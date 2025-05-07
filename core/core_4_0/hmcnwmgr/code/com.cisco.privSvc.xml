@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/com/cisco/privSvc">
+        <interface name="com.cisco.privSvc">
+		<method name="exec_cmd">
+			<arg name="cmd" type="s" direction="in"/>
+				<arg name="resp" type="s" direction="out"/>
+		</method>
+	</interface>
+</node>

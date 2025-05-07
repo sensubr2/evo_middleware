@@ -1,0 +1,34 @@
+					NOTICE
+
+Any programs, object or source code, and any documentation (hereinafter the "Software")
+made available to you is protected by copyright laws, international copyright, patents,
+trade secrets and other intellectual property rights.
+
+Except otherwise specified by EXPWAY S.A., EXPWAY S.A. shall retain all right, title,
+interest, ownership and intellectual property rights in and to the Software.
+
+The extent of the rights granted to you are those expressly provided in the relevant
+written license agreement duly executed between you and EXPWAY S.A.
+
+Such a license confers no title or ownership in the Software and is not a sale of any
+rights in the Software.
+
+Access to and use of the Software are authorized strictly on a need to know basis.
+You shall be responsible to take any appropriate security measures to avoid any unauthorized
+access/use.
+
+Whatever the rights granted to you, you shall not, in any case, modify or create derivative
+works of the Software in whole or part.
+
+EXPWAY S.A. reserves any and all rights not expressly granted to you.
+
+Any copyright notice, trademarks or other proprietary rights notice that appear on the
+Software or on any copy or portion thereof, shall not be removed nor altered.
+
+If you are a legal entity, you agree to be responsible for the compliance with the terms
+hereof of each of your employees and provided duly authorized, your contractors and agents.
+You agree to indemnify, hold harmless and defend EXPWAY S.A. from and against any claims or
+suits, including attorneys' fees and expenses, which arise or result from any unauthorized
+access/use of the Software.
+
+(c) EXPWAY S.A. - 2005

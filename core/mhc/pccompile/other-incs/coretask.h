@@ -1,0 +1,428 @@
+/*****************************************************************************
+*  Copyright (c) 1996-1999  : NDS Ltd.
+*
+*  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+*
+*  The copyright of this document is vested in NDS Ltd. without
+*  whose prior written permission its contents must not be published,adapted
+*  or reproduced in any form or disclosed or issued to any third party.
+******************************************************************************
+*
+*  Project Name        :
+*  Task/Module Name    : CORE 2.5
+*  File Name           : coretask.h
+*  Author              : David Cox
+*  Originated          :
+*
+*  Description         : System wide core ids, sems, queus, prios and tasks
+*                      :
+*
+******************************************************************************
+*
+*  Last Modification  (Ref. PVCS for Modification History)
+*  -------------------------------------------------------
+*  $Revision:   1.30  $$Author:   natarajanb  $$Date:   Apr 24 2007 11:30:20  $
+*
+******************************************************************************/
+
+#ifndef _CORETASK_H
+#define _CORETASK_H
+
+/* Task Labels */
+#define DBM_TASK    (0x00)
+#define APP_TASK    (0x01)
+#define SVM_TASK    (0x02)
+#define MRX_TASK    (0x03)
+#define MTX_TASK    (0x04)
+#define ECM_TASK    (0x05)
+#define EMM_TASK    (0x06)
+#define VER_TASK    (0x07)
+#define RMT_TASK    (0x08)
+#define DMW_TASK    (0x09)
+#define STT_TASK    (0x0A)
+#define LSD_TASK    (0x0B)
+#define DLD_TASK    (0x0C)
+/*#define CASM_TASK (0x0D)      Defined in CASM*/
+#define SUB_TASK    (0x0E)
+#define SDF_TASK    (0x0F)
+
+#define RTC_TASK    (0x10)
+#define MFR_TASK    (0x11)
+
+#ifdef GFXTASK_USED
+#define GFX_TASK    (0x12)
+#endif
+
+#ifdef CMM_USED
+#define CMM_TASK    (0x13)
+#endif
+
+#ifdef OFS_USED
+#define OFS_TASK    (0x14)
+#endif
+
+#ifdef ENABLE_STB_TTXT_SUPPORT
+#define TTXT_TASK   (0x15)
+#endif /*ENABLE_STB_TTXT_SUPPORT*/
+
+#ifdef DSMCC_USED
+#define DSM_TASK    (0x16)
+#endif
+
+#ifdef HTTPC_USED
+#define HTT_TASK    (0x17)
+#endif
+
+#ifdef IP_STACK_USED
+#define IP_TASK     (0x18)
+#endif
+
+#define PSC_TASK            (0x19) /* Program Scheduler and Catalog (PSC) */
+#define PES_TASK            (0x1A) /* PES task */
+#define PLB_TASK            (0x1B) /* Playback task */
+#define REC_TASK            (0x1C) /* Record task */
+#define HUFF_TASK           (0x1D) /* Huffman compressor task */
+#define TRG_TASK            (0x1E) /* Event monitor trigger task */
+#define VOD_CONTROL_TASK    (0x20)
+#define STRMGR_TASK         (0x21)
+#define PFM_TASK            (0x22)
+#define PLAYER_TASK         (0x23)
+#ifdef ENABLE_OOB_SUPPORT
+#define OOB_TASK (0x24)
+#endif
+#ifdef GIFTASK_USED
+#define GIF_TASK            (0x25)
+#endif  /* GIFTASK_USED */
+
+#define CRI_TASK            (0x26) /* CRID Resolver Interface task */
+#define CRS_TASK            (0x27) /* CRID Resolver Search task */
+
+#ifdef GRAPHICS_DV3_USED
+#define OSD_REFRESH_TASK    (0x31)
+#endif
+
+#define SEI_ISR     (0x80)
+#define DCI_ISR     (0x81)
+#define CAI_ISR     (0x82)
+#define VID_ISR     (0x83)
+#define OQTP_TASK   (0x84)
+
+#ifdef FFS_USED
+#define FFS_TASK    (0x85)
+#endif
+
+#ifdef CDB_USED
+#define CDB_TASK    (0xFE)
+#endif
+
+#ifdef ENABLE_MHC_SUPPORT
+#define MHC_TASK (0x86)
+#endif /* ENABLE_MHC_SUPPORT */
+
+/* Task Identifier for Util Task */
+#define UTIL_TASK   (0x87)
+
+/* Task Priorities for 256 tasks version of uCOS
+
+  0-7       NDS-UK (Core very high priority: RTC, etc)
+  8-23      Drivers
+  24-31     NDS-TI
+  32-39     Drivers
+  40-47     NDS-TI
+  48-55     Drivers
+  56-71     NDS-UK
+  72-87     Drivers
+  88-95     NDS-UK
+  96-111    NDS-TI
+  112-127   Drivers
+  128-175   NDS-UK (Core high priority)
+  176-191   Drivers
+  192-215   NDS-UK (Core medium priority)
+  216-223   NDS-TI (PSC, etc)
+  224-231   NDS-UK (Core low priority & App)
+  232-239   Drivers
+  240-247   NDS-TI
+  248-255   NDS-UK (Core very low priority: CMM, etc)
+*/
+
+#define RTC_PRIORITY                        (0)
+
+/* #define CASM_PRIORITY        Defined in CASM */
+#ifdef GRAPHICS_DV3_USED
+#define OSD_REFRESH_PRIORITY                (89)
+#endif
+/*
+    defined in config.h in usbware.
+
+#define CONFIG_THREAD_CONTROLLER_PRIORITY   (67)
+#define CONFIG_THREAD_DSR_PRIORITY          (68)
+#define CONFIG_THREAD_CORE_PRIORITY         (69)
+#define CONFIG_THREAD_DRIVER_PRIORITY       (70)
+#define CONFIG_THREAD_OTHER_PRIORITY        (71)
+*/
+
+#ifdef HTTPC_USED
+#ifdef HTTP_OPTIMIZATION
+#define HTT_PRIORITY            (132)
+#else
+#define HTT_PRIORITY            (198)
+#endif
+#endif
+
+#define PES_PRIORITY            (134)
+#define SUB_PRIORITY            (135)
+#define SDF_PRIORITY            (136)
+#ifdef ENABLE_STB_TTXT_SUPPORT
+#define TTXT_PRIORITY           (137)
+#endif /*ENABLE_STB_TTXT_SUPPORT*/
+
+#define FFS_PRIORITY            (138)
+
+#define LSD_PRIORITY            (140)
+#define DBM_WDG_PRIORITY        (145)
+
+#ifdef IP_STACK_USED
+#define IP_PRIORITY             (150)
+#endif
+
+#define SVM_PRIORITY            (156)
+
+#define PLB_PRIORITY            (160)
+#define REC_PRIORITY            (161)
+#define MFR_PRIORITY            (165)   /* One lower numerically than DBManager. */
+#define DBM_PRIORITY            (166)
+
+#define MDM_PRIORITY            (195)   /* modem task */
+
+#define UTIL_PRIORITY           (196)   /* Utility task */
+
+#ifdef DSMCC_USED
+#define DSM_PRIORITY            (200)
+#endif
+
+#ifdef ENABLE_MHC_SUPPORT
+#define MHC_PRIORITY            (201)
+#endif /* ENABLE_MHC_SUPPORT */
+#ifdef OFS_USED
+#define OFS_PRIORITY            (202)
+#endif
+#define OQTP_PRIORITY           (203)
+#define IENGINE_PRIORITY        (209)
+#define IPDEBUG_PRIORITY        (210)
+#define TRG_PRIORITY            (211)
+#define IP_PRIORITY_STREAMING   (212)
+#define VOD_STREAMING_PRIORITY  (213)
+#define PFM_TASK_PRIORITY       (214)
+#define VOD_CONTROL_PRIORITY    (215)
+#ifdef ENABLE_OOB_SUPPORT
+#define OOB_PRIORITY            (216)
+#endif
+#define PLAYER_PRIORITY         (225)
+#define APP_PRIORITY            (226)
+#define CDB_TASK_PRIORITY       (227)
+#define CRS_PRIORITY            (228)
+#define CRI_PRIORITY            (229)
+#define DLD_PRIORITY            (231)
+
+#define AMS_PRIORITY            (247)   /* For XTV this lies in NDS-TI domain */
+
+#ifdef IP_STACK_USED
+#define SNMP_PRIORITY           (248)
+/* This task had priority as 230. It is changed due to CQ248539 after CDB_TASK was created. Now CDB_TASK has the priority 230. */
+#endif
+
+#ifdef GFXTASK_USED
+#define GFX_PRIORITY            (249)
+#endif
+
+
+#ifdef GIFTASK_USED
+#define GIF_PRIORITY            (250)
+#endif  /* GIFTASK_USED */
+
+#define HUFF_PRIORITY           (252)
+
+#ifdef CMM_USED
+#define CMM_PRIORITY            (253)
+#endif
+
+#define T254_PRIORITY           (254)
+
+
+
+#if (defined (ENABLE_SATCR_SUPPORT) && !defined (CDI))
+#define SATCR_PRIORITY		(229)
+#endif /* (defined (ENABLE_SATCR_SUPPORT) && !defined (CDI)) */
+
+
+/* Semaphores */
+extern OS_EVENT *task_sync_sem;
+extern OS_EVENT *driver_sync_sem;
+extern OS_EVENT *run_core_sem;
+extern OS_EVENT *run_test_sem;
+extern OS_EVENT *subtitle_reset_sem;
+extern OS_EVENT *modem_sem;
+extern OS_EVENT *g_snmp_start_sem;
+extern OS_EVENT *sems_semaphore;
+extern OS_EVENT *g_nvram_sem;
+
+#ifdef PLAYER_USED
+extern OS_EVENT *client_sync_sem;
+#endif
+
+extern OS_EVENT *ticket_md_sync_sem;
+
+#if (defined (ENABLE_SATCR_SUPPORT) && !defined (CDI))
+extern OS_EVENT *core_satcr_sem;
+#endif /* (defined (ENABLE_SATCR_SUPPORT) && !defined (CDI)) */
+
+#if defined (DEBUG_OVER_IP_USED) && !defined (CDI)
+extern OS_EVENT *ipdebug_eth_sem;
+#endif
+
+/* Queues */
+extern OS_EVENT *LSD_EV_QUEUE;
+extern OS_EVENT *APP_EV_QUEUE;
+extern OS_EVENT *DBM_EV_QUEUE;
+extern OS_EVENT *MFR_EV_QUEUE;
+extern OS_EVENT *DLD_EV_QUEUE;
+extern OS_EVENT *SVM_EV_QUEUE;
+#ifdef ENABLE_XTV_SUPPORT
+extern OS_EVENT *PLB_EV_QUEUE;
+extern OS_EVENT *REC_EV_QUEUE;
+#endif /* ENABLE_XTV_SUPPORT */
+#ifdef ENABLE_CRID_RESOLVER_SUPPORT
+extern OS_EVENT *CRS_EV_QUEUE;
+extern OS_EVENT *CRI_EV_QUEUE;
+#endif /* ENABLE_CRID_RESOLVER_SUPPORT */
+extern OS_EVENT *SUB_EV_QUEUE;
+#ifdef ENABLE_STB_TTXT_SUPPORT
+extern OS_EVENT *TTXT_EV_QUEUE;
+#endif /*ENABLE_STB_TTXT_SUPPORT*/
+extern OS_EVENT *SDF_EV_QUEUE;
+extern OS_EVENT *PES_EV_QUEUE;
+extern OS_EVENT *MDM_EV_QUEUE;
+extern OS_EVENT *HUFF_EV_QUEUE;
+#ifdef GFXTASK_USED
+extern OS_EVENT *GFX_EV_QUEUE;
+#endif
+#ifdef GIFTASK_USED
+extern OS_EVENT *GIF_EV_QUEUE;
+#endif  /* GIFTASK_USED */
+#ifdef OFS_USED
+extern OS_EVENT *OFS_EV_QUEUE;
+#endif
+#ifdef DSMCC_USED
+extern OS_EVENT *DSM_EV_QUEUE;
+#endif
+#ifdef HTTPC_USED
+extern OS_EVENT *HTT_EV_QUEUE;
+#endif
+#ifdef IP_STACK_USED
+extern OS_EVENT *IP_EV_QUEUE;
+#endif
+
+#ifdef CDB_USED
+extern OS_EVENT *CDB_EV_QUEUE;
+#endif
+
+#ifdef FFS_USED
+extern OS_EVENT *FFS_EV_QUEUE;
+#endif /* FFS_USED */
+
+#ifdef GRAPHICS_DV3_USED
+extern OS_EVENT * OSD_EV_QUEUE;
+#endif
+
+#ifdef ENABLE_XTV_SUPPORT
+extern OS_EVENT *TRG_EV_QUEUE;
+#endif /* ENABLE_XTV_SUPPORT */
+
+#if defined (IP_VOD_PLAYER_USED) && !defined (CDI)
+extern OS_EVENT *PFM_EV_QUEUE;
+#endif
+
+extern OS_EVENT *PLAYER_EV_QUEUE;
+#ifdef ENABLE_OOB_SUPPORT
+extern OS_EVENT *OOB_EV_QUEUE;
+#endif
+
+extern OS_EVENT *UTIL_EV_QUEUE;
+
+/* Tasks */
+extern void ServiceMonitorTask (void *pdata);
+extern void PlaybackCoreTask (void *pdata);
+extern void RecordCoreTask (void *pdata);
+extern void EventCRSearchTask(void *pdata);
+extern void EventCRInterfaceTask(void *pdata);
+extern void DatabaseManagerTask(void *pdata);
+extern void DbmWatchdogTask(void *pdata);
+extern void MemFreeTask(void *pdata);
+extern void LowSpeedTask(void *pdata);
+extern void DownloadTask(void *pdata);
+extern void Task254(void *pdata);
+extern void SubtitleTask(void *pdata);
+extern void SubDataFilterTask(void *pdata);
+extern void PesProcessTask (void *data);
+#ifdef ENABLE_STB_TTXT_SUPPORT
+extern void TeletextTask(void *data);
+#endif /*ENABLE_STB_TTXT_SUPPORT*/
+
+extern void RtcTask(void *pdata);
+extern void TaskModem(void *pdata);
+extern void TaskApp(void *pdata);
+extern void HuffmanCompTask(void *pdata);
+#ifdef GFXTASK_USED
+extern void GfxTask(void *pdata);
+#endif
+#ifdef GIFTASK_USED
+extern void GifTask(void *pdata);
+#endif  /* GIFTASK_USED */
+#ifdef CMM_USED
+extern void CMMTask (void *pdata);
+#endif
+#ifdef OFS_USED
+extern void OfsTask (void *pdata);
+#endif
+#ifdef DSMCC_USED
+extern void DsmccTask(void *pdata);
+#endif
+#ifdef HTTPC_USED
+extern void HttpcTask(void *pdata);
+#endif
+#ifdef IP_STACK_USED
+extern void ipTask(void *pdata);
+extern void snmpAgentTask(void *pdata);
+#endif
+
+extern void EventTriggerCoreTask (void *pdata);
+
+extern void PlayFromMemoryTask(void *pdata);
+extern void PlayerTask(void *pdata);
+
+#ifdef CDB_USED
+extern void CDBTask(void *pdata);
+#endif
+
+#ifdef ENABLE_OOB_SUPPORT
+extern void OobTask(void *pdata);
+#endif
+#ifdef GRAPHICS_DV3_USED
+extern void OSDRefreshTask(void *pdata);
+#endif
+
+#ifdef FFS_USED
+extern void FFS_Task(void *pdata);
+#endif /* FFS_USED */
+
+#ifdef DEBUG_OVER_IP_USED
+extern void IPDebugTask(void *pdata);
+#endif
+
+#if (defined (ENABLE_SATCR_SUPPORT) && !defined (CDI))
+extern void SATCRTask(void *pdata);
+#endif /* (defined (ENABLE_SATCR_SUPPORT) && !defined (CDI)) */
+
+extern void UtilTask(void *pdata);
+
+#endif /* #ifndef _CORETASK_H */

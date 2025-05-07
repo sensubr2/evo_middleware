@@ -1,0 +1,15 @@
+config=all
+full=false
+compile_mode=r
+App.dir=${AMSRoot.dir}
+CompilersRoot.dir=${App.dir}/../compilers
+Relative.suffix=/
+BuildConfig.dir=${App.dir}/ant
+Toolset.file=${BuildConfig.dir}/toolsets_data.xml
+#LibTarget.dir=
+What.build=AMSEngine
+PackageLibs=true
+ApplicationBuild=false
+CompilationLog.file=${App.dir}/AMSEngine.log
+package.files=**/*.cpp,**/**/*.cpp
+Version=dev

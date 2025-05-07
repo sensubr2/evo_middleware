@@ -1,0 +1,56 @@
+#
+# Core version 4.0
+#
+# File:			apihdr.bd
+# Description: 	This script retrieves the header files for this core version
+#
+#  $Revision$$Author$$Date$
+#
+#.RejectInitFile
+
+# Replace the word subject in this generic build script
+Project = -CJ:\pvcsproj\plctnsf3.prj\plctnsf3.cfg
+
+#Set this to the compile options you want
+#PrivateCompile=
+AutoCompilerFile=NO
+
+#.Debug
+.Rebuild $(Label)
+
+.Include W:\pvcsinc\boxspec.inc
+.Include W:\pvcsinc\use_pvcs.inc
+.Include W:\pvcsinc\comp_lnk.inc
+
+.Path.h_v = $(ApiArchiveRoot);$(ApiSharedArchiveRoot);$(ApiEarlierSharedArchiveRoot)
+
+.Source.h: $(ApiInc)
+
+# Change config file to prevent this script from interfering 
+# with the script that calls it
+VerManConfigFile=$(ApiInc)\apihdr.cfg
+
+.Prolog:
+    %If %Defined(Label)
+		echo $(Project) $(Group) -v$(Label) > $(VerManConfigFile)
+	%Else
+    	echo $(Project) $(Group) > $(VerManConfigFile)
+	%EndIf
+
+ # DEVELOPMENT ENGINEERS BEGIN EDITTING BELOW THIS LINE
+
+ARCHIVED_HEADERS = API_CA.H    API_CMM.H   APIDBM.H    APIDEV.H    APIDLD.H    APIDLDDG.H  \
+                   APIDSMCC.H  APIDSMR.H   APIEVENT.H  APIGFX.H    APIGUI.H    APIINIT.H   \
+                   APIMISC.H   APIMODEM.H  APINVRAM.H  APIOFS.H    APIRTC.H    APISCRMN.H  \
+                   APISIENQ.H  APISVM.H    APITYPE.H   APIUSRIO.H  APPMGR.H    BROW_LIB.H  \
+                   API_IENG.H  N3t309.h
+
+Everything : $(ARCHIVED_HEADERS)
+
+#DEVELOPMENT ENGINEER STOP EDITTING !!!
+
+#UPDATE#
+#ENDUPDATE#
+ 
+.Epilog:
+    del $(VerManConfigFile)

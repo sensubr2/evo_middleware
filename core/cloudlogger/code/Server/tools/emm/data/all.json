@@ -1,0 +1,12 @@
+{
+    "TimeToLive": 3600,
+    "LoggingEnabled": 1,
+    "PeriodicLogPushEnabled": 1,
+    "ScenarioFlags": 0,
+    "AutoFailureDetectionInterval": 100,
+    "PersistenceEnabled": 1,
+    "CrashReportEnabled": 1,
+    "HangReportEnabled": 1,
+    "ScenarioReportEnabled": 1,
+    "PeriodicLogPushInterval": 900
+}

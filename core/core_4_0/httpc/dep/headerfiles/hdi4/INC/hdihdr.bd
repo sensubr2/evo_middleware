@@ -1,0 +1,58 @@
+#  
+# Driver HDI Issue 4 
+#
+# File:			hdihdr.bd
+# Description: 	This script retrieves the header files for this hdi issue
+#
+#  $Revision:   1.7  $$Author:   CRXBUILD  $$Date:   21 May 2001 14:31:10  $
+#
+#.RejectInitFile
+
+# Replace the word subject in this generic build script
+Project = -CJ:\PVCSPROJ\Drvrss4H.prj\Drvrss4H.cfg
+
+#Set this to the compile options you want
+#PrivateCompile=
+AutoCompilerFile=NO
+
+#.Debug
+.MemSwap
+.Rebuild $(Label)
+
+.Include W:\pvcsinc\boxspec.inc
+.Include W:\pvcsinc\use_pvcs.inc
+.Include W:\pvcsinc\comp_lnk.inc
+
+.Path.h_v = $(HdiArchiveRoot)
+
+.Source.h: $(HdiInc)
+
+# Change config file to prevent this script from interfering 
+# with the script that calls it
+VerManConfigFile=$(HdiInc)\linkapp.cfg
+
+.Prolog:
+    %If %Defined(Label)
+		echo $(Project) $(Group) -v$(Label) > $(VerManConfigFile)
+	%Else
+    	echo $(Project) $(Group) > $(VerManConfigFile)
+	%EndIf
+
+ # DEVELOPMENT ENGINEERS BEGIN EDITTING BELOW THIS LINE
+
+ARCHIVED_HEADERS =	hdianim.h	hdiaudio.h	hdiboot.h	hdicntct.h	hdicore.h	\
+					hdidemux.h	hdidrive.h	hdievent.h	hdifront.h	hdihsdat.h	\
+					hdikernl.h	hdikeybd.h	hdimodem.h	hdinvram.h	hdiosd.h	\
+					hdirs232.h	hdiscart.h	hdisectn.h	hdistill.h	hdisys.h	\
+					hditype.h	hdiusrio.h	hdivideo.h  hdicable.h	hx_vcr.h	\
+					device.h        type.h
+
+Everything : $(ARCHIVED_HEADERS)
+
+#DEVELOPMENT ENGINEER STOP EDITTING !!!
+
+#UPDATE#
+#ENDUPDATE#
+ 
+.Epilog:
+    del $(VerManConfigFile)

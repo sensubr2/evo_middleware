@@ -1,0 +1,25 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../../..
+
+include $(TOPDIR)/envir.mak
+
+C_INCLUDES += \
+	-I$(TOPDIR)/protocols/qmi/include \
+	-I$(TOPDIR)/protocols/qmi/service
+
+# TODO: decide if we want to use separate configs to services
+C_OBJS = \
+        qmi_ctl.$(OBJ_EXT) \
+        qmi_wds.$(OBJ_EXT) \
+        qmi_dms.$(OBJ_EXT) \
+        qmi_nas.$(OBJ_EXT) \
+        qmi_init.$(OBJ_EXT) \
+        qmi_pnp.$(OBJ_EXT) \
+        qmi_parse.$(OBJ_EXT) \
+        qmi_service_common.$(OBJ_EXT) \
+        qmi_kernel_api.$(OBJ_EXT)
+
+L_TARGET = qmi_service.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

@@ -1,0 +1,20 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "yesDboxConsole", "yesDboxConsole.vcproj", "{28C8B339-D102-43B4-B967-7F2FB2F85D9B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Debug|Win32.Build.0 = Debug|Win32
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Release|Win32.ActiveCfg = Release|Win32
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

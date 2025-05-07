@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    VAC interacts with AVS SDK object
+    to provide AVS SDK features.
+-->
+<node name="/synamedia/voice/control">
+  <interface name="synamedia.voice.control">
+    <method name="sendVcCmd">
+      <arg type="s"
+           name="cmd"
+           direction="in" />
+      <arg type="u"
+           name="status"
+           direction="out" />
+      <arg type="s"
+           name="response"
+           direction="out" />
+    </method>
+    <signal name="iux_notify">
+      <arg type="s"
+           name="notifyStatus" />
+    </signal>
+    <signal name="WEB_notify">
+      <arg type="s"
+           name="notifyStatus" />
+    </signal>
+    <signal name="SYSUI_notify">
+      <arg type="s"
+           name="notifyStatus" />
+    </signal>
+    <signal name="AFM_notify">
+      <arg type="s"
+           name="notifyStatus" />
+    </signal>
+  </interface>
+</node>

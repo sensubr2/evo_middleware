@@ -1,0 +1,163 @@
+|Nvm Set Size|
+|Size |
+|65536|
+
+
+|Nvm File Header Set|
+|Signature |Nvm File Start |Core Area Checksum|
+|3735928559|380            |0                 |
+
+
+!|script|Load Nvram Manager|
+|Set Comp Index |0 | With Start Addr |380  | Size |0   | Checksum |0  |
+|Set Comp Index |1 | With Start Addr |380  | Size |744 | Checksum |359|
+|Set Comp Index |2 | With Start Addr |1124 | Size |1024| Checksum |108|
+|Set Comp Index |3 | With Start Addr |2148 | Size |1024| Checksum |112|
+|Set Comp Index |4 | With Start Addr |3172 | Size |1024| Checksum |116|
+|Set Comp Index |5 | With Start Addr |4196 | Size |1024| Checksum |120|
+|Set Comp Index |6 | With Start Addr |5220 | Size |1024| Checksum |124|
+|Set Comp Index |7 | With Start Addr |6244 | Size |1024| Checksum |128|
+|Set Comp Index |8 | With Start Addr |7268 | Size |1024| Checksum |132|
+|Set Comp Index |9 | With Start Addr |8292 | Size |1024| Checksum |136|
+|Set Comp Index |10| With Start Addr |9316 | Size |1024| Checksum |140|
+|Set Comp Index |11| With Start Addr |10340| Size |1024| Checksum |144|
+|Set Comp Index |12| With Start Addr |11364| Size |1024| Checksum |148|
+|Set Comp Index |13| With Start Addr |12388| Size |1024| Checksum |152|
+|Set Comp Index |14| With Start Addr |13412| Size |1024| Checksum |156|
+|Set Comp Index |15| With Start Addr |14436| Size |1024| Checksum |160|
+|Set Comp Index |16| With Start Addr |15460| Size |1024| Checksum |164|
+|Set Comp Index |17| With Start Addr |16484| Size |1024| Checksum |168|
+|Set Comp Index |18| With Start Addr |17508| Size |1024| Checksum |172|
+|Set Comp Index |19| With Start Addr |18532| Size |1024| Checksum |176|
+|Set Comp Index |20| With Start Addr |19556| Size |1024| Checksum |180|
+|Set Comp Index |21| With Start Addr |20580| Size |1024| Checksum |184|
+|Set Comp Index |22| With Start Addr |21604| Size |1024| Checksum |188|
+
+
+!|Script | Nvram Initialization Sequence |
+| check  | Nvm Init Status          | OK |
+
+NVRAM HEADER INITIALIZATION COMPLETED !!
+VALIDATION TESTS TO FOLLOW
+
+|Query:Nvram Header Query|
+|comp name           | start addr | comp size | nvm used |
+|CA_AREA_NVRAM       |            |           |
+|EMAIL_AREA_NVRAM    |            |           |
+|CHAINING_AREA_NVRAM |            |           |
+|IVG_AREA_NVRAM      |            |           |
+|XTV_AREA_NVRAM      |            |           |
+|HOST_CFG_AREA_NVRAM |            |           |
+|SE_AREA_NVRAM       |            |           |
+|PSC_AREA_NVRAM      |            |           |
+|CI_CASM_AREA_NVRAM  |            |           |
+|EPG_AREA_NVRAM      |            |           |
+|CASM_AREA_NVRAM     |            |           |
+|AREA_RESERVED_1     |            |           |
+|AREA_RESERVED_2     |            |           |
+|AREA_RESERVED_3     |            |           |
+|AREA_RESERVED_4     |            |           |
+|AREA_RESERVED_5     |            |           |
+|AREA_RESERVED_6     |            |           |
+|AREA_RESERVED_7     |            |           |
+|AREA_RESERVED_8     |            |           |
+|AREA_RESERVED_9     |            |           |
+|AREA_RESERVED_10    |            |           |
+|AREA_RESERVED_11    |            |           |          |
+
+
+
+
+!|Script |Nvm Component Request                             |
+| Request Nvram for Component Index  | 1 | with Size | 744|
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 2 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 3 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 4 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 5 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 6 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 7 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 8 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 9 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 10 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 11 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 12 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 13 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 14 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 15 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 16 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 17 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 18 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 19 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 20 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 21 | with Size | 2048 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+| Request Nvram for Component Index  | 22 | with Size | 1024 |
+| check  | Is Component Valid |  OK  |
+| show   | Is Corruption Status Set  |
+
+
+|Query:Nvram Header Query|
+|comp name           | start addr | comp size | nvm used |
+|CA_AREA_NVRAM       |            |           |
+|EMAIL_AREA_NVRAM    |            |           |
+|CHAINING_AREA_NVRAM |            |           |
+|IVG_AREA_NVRAM      |            |           |
+|XTV_AREA_NVRAM      |            |           |
+|HOST_CFG_AREA_NVRAM |            |           |
+|SE_AREA_NVRAM       |            |           |
+|PSC_AREA_NVRAM      |            |           |
+|CI_CASM_AREA_NVRAM  |            |           |
+|EPG_AREA_NVRAM      |            |           |
+|CASM_AREA_NVRAM     |            |           |
+|AREA_RESERVED_1     |            |           |
+|AREA_RESERVED_2     |            |           |
+|AREA_RESERVED_3     |            |           |
+|AREA_RESERVED_4     |            |           |
+|AREA_RESERVED_5     |            |           |
+|AREA_RESERVED_6     |            |           |
+|AREA_RESERVED_7     |            |           |
+|AREA_RESERVED_8     |            |           |
+|AREA_RESERVED_9     |            |           |
+|AREA_RESERVED_10    |            |           |
+|AREA_RESERVED_11    |            |           |          |

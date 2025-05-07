@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_MHSI" type="STRING" value="AFEWM"></key>
+   </section>
+  </file>
+  <file name="mhsi.cfg">
+   <section name="MEMORY_CONFIGURATION">
+    <key name="POOL_NAME" type="STRING" value="MHSI_MEMORY_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="155648">
+     <comment date="2010/09/10 11:44:40" text="POOL_SIZE is common for both MHSI and Search Task. The stack for both the tasks is allocated from this pool." />
+    </key>
+   </section>
+   <section name="DB_COLUMN_CONFIGURATION">
+    <comment date="2012/12/07 12:00:00" text="Below config values signify which DB columns are enabled which will be used in extracting values from service db." />
+    <key name="SERVICE_DB" type="INTEGER" value="1823">
+     <comment date="2012/12/07 12:00:00" text="Bitfield ( 0x00 | 0x00 | 00000111 | 00011111 ) where values relate to ( unused | unused | service group table | service table ). Service table: bit0=s_handle bit1=service_id bit2=ts_id bit3=network_id bit4=binxml_fragment bit5=key. Service group table: bit0=sg_handle bit1=service_group_id bit2=binxml_fragment."/>
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="MHSI_TASK_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="MHSI_TASK_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="MHSI_SEARCH_TASK_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="MHSI_SEARCH_TASK_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+   </section>
+   <section name="SCHEDULE_DEPTH_CONFIG">
+    <comment date="2010/09/10 11:47:57" text="These config values are minimum and maximum DB hours for each database. The files will be acquired only if the DB max depth is non-zero and should be greater than or equal to zero. For Group DB acquisition max should be set to &apos;one&apos;. If min is also set to &apos;one&apos;, files will be acquired as part of min depth, otherwise they will be acquired with max depth." />
+    <key name="MAX_EVENT_DB_HOURS" type="INTEGER" value="360">
+    </key>
+    <key name="MIN_EVENT_DB_HOURS" type="INTEGER" value="72">
+    </key>
+    <key name="MAX_EXT_EVENT_DB_HOURS" type="INTEGER" value="168">
+    </key>
+    <key name="MIN_EXT_EVENT_DB_HOURS" type="INTEGER" value="72">
+    </key>
+    <key name="DYNAMIC_BINXML_SCHEMA" type="BOOLEAN" value="TRUE">
+    </key>
+    <key name="MHSI_INTERMEDIATE_SERV_DB" type="BOOLEAN" value="TRUE">
+     <comment date="2014/07/11 06:10:00" text="Enables use of the intermediate service DB for multi-service queries. Currently used for all Fusion based projects." />
+    </key>
+    <key name="ENABLE_GROUP_DB" type="BOOLEAN" value="TRUE">
+    </key>
+   </section>
+   <section name="CACHE_CONFIG">
+    <key name="MHSI_INTERMEDIATE_SERV_DB_FOR_SVC_CACHE" type="BOOLEAN" value="FALSE">
+     <comment date="2014/07/11 06:10:00" text="Enables use of the intermediate service DB for service cache lookup. Currently not fully implemented." />
+    </key>
+   </section>
+   <section name="SEARCH_CONFIG">
+    <key name="SEARCH_TEMP_DB_SIZE" type="INTEGER" value="204800">
+    </key>
+   </section>
+   <section name="SOURCE_CONFIG">
+    <key name="MHSI_SOURCE_TYPE" type="INTEGER" value="1">
+     <comment date="2010/09/10 11:51:24" text="Source to be used: Currently only MHC supported (MHC = 1)" />
+    </key>
+    <key name="MHSI_USE_SERVICE_KEY_AS_REF" type="BOOLEAN" value="FALSE">
+     <comment date="2014/07/11 06:10:00" text="Service triplet used as service reference by default" />
+    </key>
+   </section>
+   <section name="SCHEDULE_STORAGE_INFO">
+    <key name="MHSI_STORAGE_FILE_SYSTEM_0" type="INTEGER" value="3"></key>
+    <key name="MHSI_STORAGE_PATH_0" type="STRING" value="/tmp/"></key>
+    <key name="MHSI_STORAGE_SIZE_0" type="INTEGER" value="20971520"></key>
+    <key name="NUMBER_OF_SCHEDULE_STORAGE_INFO" type="INTEGER" value="1"></key>
+    <key name="MHSI_STORAGE_MAX_NUM_SEG_0" type="INTEGER" value="255"></key>
+    <key name="MHSI_STORAGE_PARTITION_TYPE_0" type="INTEGER" value="1"></key>
+   </section>
+   <section name="MHSI_MEMORY_CONFIG">
+    <key name="MHSI_RICH_IN_MEMORY" type="BOOLEAN" value="TRUE">
+    </key>
+   </section>
+   <section name="MHC_CONFIGURATION">
+    <key name="MHC_VALID_APP_PID" type="BOOLEAN" value="FALSE">
+     <comment date="2012/12/10 09:56:15" text="APP PID mentioned in config is valid or not" />
+    </key>
+    <key name="MHC_APPLICATION_PID" type="INTEGER" value="123">
+     <comment date="2010/09/10 11:54:15" text="MHC App PID on which MHSI files are transmitted." />
+    </key>
+    <key name="MHC_APPLICATION_ID" type="INTEGER" value="1">
+     <comment date="2010/09/10 11:54:33" text="MHC App ID used for MHSI." />
+    </key>
+    <key name="MHC_APPLICATION_NAME" type="STRING" value="MHSI">
+     <comment date="2012/12/10 09:59:25" text="Application name to be provided to MHC" />
+    </key>
+    <key name="MHC_APP_CONTAINER_ACQUISITION_TIMEOUT" type="INTEGER" value="30">
+     <comment date="2013/08/05 12:00:00" text="Timeout value in seconds for application container acquisition." />
+    </key>
+   </section>
+   <section name="MHSI_MAX_FILE_CONFIG">
+    <key name="MHSI_CONFIG_GET_MAX_FILES_TO_BE_ACQUIRED" type="INTEGER" value="4">
+    </key>
+    <key name="MHC_APPLICATION_NAME" type="STRING" value="MHSIP1">
+     <comment date="2010/09/10 11:54:33" text="MHSI Application Name, as broadcasted on the Carousel." />
+    </key>
+    <key name="MHC_VALID_APP_PID" type="BOOLEAN" value="TRUE">
+     <comment date="2013/03/10 11:54:33" text="Indicates if APP PID is valid or not." />
+    </key>
+   </section>
+   <section name="MHSI_MAX_FILE_CONFIG">
+    <key name="MHSI_CONFIG_GET_MAX_FILES_TO_BE_ACQUIRED" type="INTEGER" value="4">
+    </key>
+   </section>
+   <section name="MAX_OCCURRENCES_CONFIG">
+    <key name="MAX_PRICE_INFO_OCCURRENCES" type="INTEGER" value="1">
+    </key>
+    <key name="MAX_AUDIO_OCCURRENCES" type="INTEGER" value="8">
+    </key>
+    <key name="MAX_SUBTITLE_OCCURRENCES" type="INTEGER" value="8">
+    </key>
+    <key name="MAX_PARENTAL_RATING_OCCURRENCES" type="INTEGER" value="1">
+    </key>
+    <key name="MAX_GROUP_OCCURRENCES" type="INTEGER" value="15">
+    </key>
+    <key name="MAX_EVENT_TITLE_OCCURRENCES" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_EVENT_SYNOPSIS_OCCURRENCES" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_NUM_SERVICES_SUPPORTED" type="INTEGER" value="1500">
+    </key>
+   </section>
+   <section name="MHSI_STORAGE_PARTITION_TYPE_CONFIG">
+    <key name="MHSI_STORAGE_PARTITION_CONFIG" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="MHSI_DD_CONFIG">
+     <key name="KEEP_FILES_DECOMPRESSED" type="BOOLEAN" value="TRUE">
+     </key>
+   </section>
+   <section name="SCHEDULE_NOTIFICATION_DEPENDENCIES">
+     <key name="NUM_DEPENDENCIES" type="INTEGER" value="1">
+     </key>
+     <key name="NOTIFICATION_TYPE_0" type="INTEGER" value="4">
+     </key>
+     <key name="NOTIFICATION_DEPENDENCY_0" type="INTEGER" value="4879">
+     </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="COGECO_GATEWAY_SAMSUNG">
+   <file name="mhsi.cfg">
+    <section name="MHC_CONFIGURATION">
+     <key name="MHC_VALID_APP_PID" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_GATEWAY">
+   <file name="mhsi.cfg">
+   <section name="SOURCE_CONFIG">
+    <key name="MHSI_USE_SERVICE_KEY_AS_REF" type="BOOLEAN" value="TRUE">
+     <comment date="2014/07/11 06:10:00" text="Service reference is the XSI service key" />
+    </key>
+   </section>
+   </file>
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

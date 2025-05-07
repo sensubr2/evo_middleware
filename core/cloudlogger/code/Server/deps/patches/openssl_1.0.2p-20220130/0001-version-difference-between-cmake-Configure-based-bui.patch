@@ -1,0 +1,27 @@
+From 25a9403f1b2337b789139d19ea99a6ba2d1bdb59 Mon Sep 17 00:00:00 2001
+From: Shrinivas Kamath <skamath@synamedia.com>
+Date: Wed, 6 Apr 2022 19:53:08 +0530
+Subject: [PATCH] version difference between cmake & Configure based builds
+
+---
+ CMakeLists.txt | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d7d1217..95e90bb 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -39,8 +39,8 @@ set( VERSION_MINOR 0  )
+ set( VERSION_PATCH 2p )
+
+ set( VERSION_STRING ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} )
+-set( LIB_VERSION ${VERSION_MAJOR}.${VERSION_MINOR} )
+-set( LIB_SOVERSION ${VERSION_MAJOR}.${VERSION_MINOR} )
++set( LIB_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.0 )
++set( LIB_SOVERSION ${VERSION_MAJOR}.${VERSION_MINOR}.0 )
+
+ include_directories ( BEFORE SYSTEM
+     ${CMAKE_CURRENT_BINARY_DIR}/crypto
+--
+2.25.1
+

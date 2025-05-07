@@ -1,0 +1,74 @@
+<cruisecontrol>
+
+<plugin name="ClearCaseViewstrapper" classname="net.sourceforge.cruisecontrol.bootstrappers.ClearCaseViewstrapper"/>
+<plugin name="ucm" classname="net.sourceforge.cruisecontrol.sourcecontrols.UCM"/>
+
+<project name="AMS">
+<!-- modifiable properties -->
+        <property file="common_build.props"/>
+
+        <dateformat format="${date.format}"/>
+        <labelincrementer preBuildIncrementer="true" defaultLabel="AMSEngine_1.5.1.0"/>
+
+        <property name="build.file" value="${clearcase.drive}\${build.view}\AMS\AMS_Engine\CruiseControl\${project.name}${build.file.suffix}"/>
+
+        <listeners>
+                <currentbuildstatuslistener file="${log.dir}/${project.name}/${status.file}"/>
+        </listeners>
+
+        <bootstrappers>
+                <ClearCaseViewstrapper viewpath="${clearcase.drive}\${build.view}" voblist="${vob.list}"/>
+        </bootstrappers>
+
+        <modificationset requiremodification="true" quietperiod="${quiet.sec}">
+                <ucm stream="${build.branch}" viewpath="${clearcase.drive}\${build.view}\AMS\AMS_Engine" contributors="true"/>
+        </modificationset>
+
+        <schedule interval="${interval.sec}">
+                <ant antscript="${ant.script}"
+                        uselogger="true"
+                        usequiet="true"
+                        buildfile="${build.file}"
+                        target="build"/>
+        </schedule>
+        <log dir="${log.dir}/${project.name}">
+            <merge dir="${buildart.dir}\junit-reports"/>
+        </log>
+
+
+        <publishers>
+                <artifactspublisher dir="${buildart.dir}" dest="${log.dir}/${project.name}"/>
+
+                <onsuccess>
+                        <antpublisher antscript="${ant.script}"
+                                uselogger="true"
+                                usequiet="true"
+                                buildfile="${build.file}"
+                                target="set_baseline"/>
+                </onsuccess>
+
+                <htmlemail mailhost="${mailhost.name}"
+                                returnaddress="${return.address}"
+                                returnname="${return.name}"
+                                subjectprefix="${mail.subject.prefix}"
+                                buildresultsurl="${results.site}/${project.name}"
+                                logdir="${log.dir}/${project.name}"
+                                spamwhilebroken="true">
+                        <propertiesmapper file="${mailmapper.file}"/>
+                        <always address="${always.address}"/>
+                </htmlemail>
+        </publishers>
+</project>
+
+
+
+
+
+
+</cruisecontrol>
+
+
+
+
+
+

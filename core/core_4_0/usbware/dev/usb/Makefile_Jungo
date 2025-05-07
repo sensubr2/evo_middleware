@@ -1,0 +1,93 @@
+# /* Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com */
+TOPDIR=../..
+include $(TOPDIR)/envir.mak
+
+ifdef CONFIG_JOTG
+C_INCLUDES += -I$(TOPDIR)/jotg/include 
+endif
+
+ifdef CONFIG_JTRANSCEIVER
+C_INCLUDES += -I$(TOPDIR)/jtransceiver/include 
+endif
+
+USB_CORE_OBJS = uhub.$(OBJ_EXT) usbdi.$(OBJ_EXT) \
+	usb.$(OBJ_EXT) usb_subr.$(OBJ_EXT) usbdi_util.$(OBJ_EXT) \
+	usb_quirks.$(OBJ_EXT) root_hub.$(OBJ_EXT) xfrag.$(OBJ_EXT) \
+	ucompdev.$(OBJ_EXT) devmon.$(OBJ_EXT)
+
+ifdef CONFIG_USB_TESTING
+	USB_CORE_OBJS += usbdi_test.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_UHCI
+	USB_CONTROLLER_OBJS += uhci.$(OBJ_EXT) uhci_hw.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_OHCI
+	USB_CONTROLLER_OBJS += ohci.$(OBJ_EXT) 
+ifdef CONFIG_BUS_PCI
+	USB_CONTROLLER_OBJS += ohci_pci.$(OBJ_EXT)
+else
+	USB_CONTROLLER_OBJS += ohci_local.$(OBJ_EXT)
+endif
+endif
+
+ifdef CONFIG_XXX
+	USB_CONTROLLER_OBJS += xxx.$(OBJ_EXT) xxx_hw.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_EHCI
+	USB_CONTROLLER_OBJS += ehci.$(OBJ_EXT) 
+ifdef CONFIG_BUS_PCI
+	USB_CONTROLLER_OBJS += ehci_pci.$(OBJ_EXT)
+else
+	USB_CONTROLLER_OBJS += ehci_local.$(OBJ_EXT)
+endif
+endif
+
+ifdef CONFIG_AHCI
+	USB_CONTROLLER_OBJS += ahci.$(OBJ_EXT) ahci_hw.$(OBJ_EXT) \
+	ahci_local.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_ISP176x
+	USB_CONTROLLER_OBJS += isp176x.$(OBJ_EXT) isp176x_hw.$(OBJ_EXT) \
+	isp176x_util.$(OBJ_EXT) isp176x_sched.$(OBJ_EXT) \
+	isp176x_local.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_ISP116X
+	USB_CONTROLLER_OBJS += isp116x.$(OBJ_EXT) isp116x_hw.$(OBJ_EXT) 
+ifdef CONFIG_BUS_PCI
+	USB_CONTROLLER_OBJS += isp116x_pci.$(OBJ_EXT)
+endif
+endif
+
+ifdef CONFIG_ISP1362
+	USB_CONTROLLER_OBJS += isp1362.$(OBJ_EXT) isp1362_hw.$(OBJ_EXT) \
+	isp1362_sched.$(OBJ_EXT) isp1362_bus.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_TD243HC
+	USB_CONTROLLER_OBJS += td243.$(OBJ_EXT) td243_hw.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_CI13HC
+	USB_CONTROLLER_OBJS += ci13010.$(OBJ_EXT) ci13010_hw.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_HCD_TEMPLATE
+	USB_CONTROLLER_OBJS += xxx_bus.$(OBJ_EXT) xxx.$(OBJ_EXT) \
+	xxx_hw.$(OBJ_EXT) xxx_sched.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_SYN_HSHC
+	USB_CONTROLLER_OBJS += syn_hshc.$(OBJ_EXT) syn_hshc_hw.$(OBJ_EXT)
+endif
+
+C_OBJS = $(USB_CORE_OBJS) $(USB_CONTROLLER_OBJS)
+
+L_TARGET = usbstack.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

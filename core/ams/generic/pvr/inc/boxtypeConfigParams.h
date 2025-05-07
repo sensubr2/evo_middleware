@@ -1,0 +1,15 @@
+#ifndef BOXTYPE_CONFIG_PARAMS_H
+#define BOXTYPE_CONFIG_PARAMS_H
+
+const unsigned short MAX_AMS_DESC_SIZE = 35;
+
+#include "x37_client.h"
+/* for PscClient::Init(...) */
+
+const int AMS_XCLIENT_MSG_GROUPS =	F_XCLIENT_MSG_GROUP_CATALOG_DELETE |
+									F_XCLIENT_MSG_GROUP_CATALOG_RECORD |
+									F_XCLIENT_MSG_GROUP_PVR_REVIEW_BUFFER |
+									F_XCLIENT_MSG_GROUP_CATALOG_ADD |
+									F_XCLIENT_MSG_GROUP_PVR_PLAY;
+
+#endif /* BOXTYPE_CONFIG_PARAMS_H */

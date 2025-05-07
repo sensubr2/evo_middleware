@@ -1,0 +1,16 @@
+# Makefile to build for pc linux x86_64
+
+BUILD_DIR ?= build_x86_64
+CMAKE ?= cmake
+
+all: $(BUILD_DIR)/CMakeCache.txt
+	make -C $(BUILD_DIR) VERBOSE=1 -j4
+
+$(BUILD_DIR)/CMakeCache.txt: CMakeLists.txt
+	$(CMAKE) -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Debug -DCMAKE_FIND_ROOT_PATH=$(PWD)/deps/build/x86_64/out/NDS -DCMAKE_PREFIX_PATH=$(PWD)/deps/build/x86_64/out/NDS $(CMAKE_FLAGS)
+
+check: all
+	cd $(BUILD_DIR)/test && ctest -VV --output-junit test_results.xml
+
+run: all
+	${BUILD_DIR}/test/mor_cloudlogger

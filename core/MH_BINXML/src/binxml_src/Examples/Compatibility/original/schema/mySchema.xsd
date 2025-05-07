@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema 	targetNamespace="expway.com/mySchema"
+			xmlns="expway.com/mySchema"
+			xmlns:xs="http://www.w3.org/2001/XMLSchema"
+			elementFormDefault="qualified">
+
+	<!-- Root Element and Type -->
+	<xs:element name="Root" type="Root.CT"/>
+
+	<xs:complexType name="Root.CT">
+		<xs:sequence maxOccurs="unbounded">
+			<xs:element name="A" type="xs:string"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="RootE.CT">
+		<xs:complexContent>
+			<xs:extension base="Root.CT">
+				<xs:choice>
+					<xs:element name="B" type="xs:int"/>
+					<xs:element name="C" type="xs:float"/>
+				</xs:choice>
+				<xs:attribute name="myBool" type="xs:boolean" use="required"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>

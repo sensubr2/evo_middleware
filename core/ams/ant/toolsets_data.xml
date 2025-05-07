@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Toolsets>
+  <Toolset name="Common" root="">
+    <Tool name="DependBuilder" executable="makedepend.exe" flags="-Y -f-"/>
+    <Tool name="H2C" executable="H2C.exe" flags="-iEngFlavor genesis -itvConfig">
+      <Flags name="Rebuild" value="-f"/>
+      <Flags name="debug" value="-debug"/>
+      <Flags name="release" value="-release"/>
+      <Flags name="CP" value="-platformDir"/>
+    </Tool>
+  </Toolset>
+
+  <Toolset name="st20_196" root="${CompilersRoot.dir}/st20_196/bin/">
+  	<Env name="ST20ROOT" value="${CompilersRoot.dir}/st20_196"/>
+    <Tool name="Compiler" executable="st20cc">
+      <Flags name="Compile" value="-finl-ffc -finl-functions -c -c2 -O0 -g"/>
+      <Flags name="Defines" value="-DDCU_TOOLSET -DAPISTRINGS -DDTV_TEST_STREAMS=1 -DTHV01MS -DHDI=42 -DAPI=42 -DCORE=42 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 -DCORE_4_0 -DCORE_4_2 -DDRAMSpace=0x400000 -DHDI_ISS=42 -DCOREOPTIONS_D"/>
+	  <Flags name="Release" value=""/>
+	  <Flags name="Debug" value="-DDEBUG -DAMS_DEBUG -g"/>
+    </Tool>
+    <Tool name="Linker" executable="st20libr" flags="-o"/>
+	<Ext name="header.ext" value="*.h"/>
+	<Ext name="source.ext" value="*.cpp"/>
+	<Ext name="obj.ext" value=".tco"/>
+	<Ext name="out.ext" value=".lib"/>
+        <Suffix name="debug" value="_debug_st20196"/>
+        <Suffix name="release" value="_release_st20196"/>
+  </Toolset>
+
+ <Toolset name="st20_221" root="${CompilersRoot.dir}/st20_221/bin/">
+        <Env name="ST20ROOT" value="${CompilersRoot.dir}/st20_221"/>
+    <Tool name="Compiler" executable="st20cc">
+      <Flags name="Compile" value="-finl-ffc -finl-functions -finl-timeslice -c -fshift -c2 -O0 -g"/>
+      <Flags name="Defines" value="-DDCU_TOOLSET -DDEBUG -DAMS_DEBUG -DAPISTRINGS -DDTV_TEST_STREAMS=1 -DTHV01MS -DHDI=42 -DAPI=42 -DCORE=42 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 -DCORE_4_0 -DCORE_4_2 -DDRAMSpace=0x400000 -DHDI_ISS=42 -DCOREOPTIONS_D"/>
+	  <Flags name="Release" value=""/>
+	  <Flags name="Debug" value="-DDEBUG -DAMS_DEBUG -g"/>
+    </Tool>
+    <Tool name="Linker" executable="st20libr" flags="-o"/>
+	<Ext name="header.ext" value="*.h"/>
+	<Ext name="source.ext" value="*.cpp"/>
+	<Ext name="obj.ext" value=".tco"/>
+	<Ext name="out.ext" value=".lib"/>
+        <Suffix name="debug" value="_debug_st20221"/>
+        <Suffix name="release" value="_release_st20221"/>
+  </Toolset>
+
+  <Toolset name="st200_5301" root="/cygdrive/${CompilersRoot.dir}/st20_221/bin/">
+    <Env name="ST200ROOT" value="${CompilersRoot.dir}/st200r4.2"/>
+    <Tool name="Compiler" executable="st200cc">
+      <Flags name="Compile" value="-mcore=st231 -Os -c -fno-strict-aliasing -mruntime=os21 -DOS21_RUNTIME -DST200_OS21 -Dmb390 -DST_5301 -DARCHITECTURE_ST200 -DST_OS21 -DEPLD_B -DST200_4_0 -DTM_BSD_ -DTM_BSD_TYPES_CLASH -Wp,-OPT:fold_aggressive=0 -OPT:fold_aggressive=0 -fno-rtti"/>
+      <Flags name="Defines" value="-DDCU_TOOLSET -DAPISTRINGS -DDTV_TEST_STREAMS=1 -DTHV01MS -DHDI=42 -DAPI=42 -DCORE=42 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 -DCORE_4_0 -DCORE_4_2 -DDRAMSpace=0x400000 -DHDI_ISS=42 -DCOREOPTIONS_D"/>
+      <Flags name="Release" value=""/>
+      <Flags name="Debug" value="-DDEBUG -DAMS_DEBUG -g"/>
+    </Tool>
+    <Tool name="Linker" executable="st200ar" flags="-r"/>
+    <Ext name="header.ext" value="*.h"/>
+    <Ext name="source.ext" value="*.cpp"/>
+    <Ext name="obj.ext" value=".tco"/>
+    <Ext name="out.ext" value=".a"/>
+    <Suffix name="debug" value="_debug_st200"/>
+    <Suffix name="release" value="_release_st200"/>
+  </Toolset>
+
+  <Toolset name="arm12" root="${CompilersRoot.dir}/arm12/bin/">
+   <Env name="GHS_LMHOST" value="@xtvsrv1"/>
+   <Env name="ARMLMD_LICENSE_FILE" value="8224@ilpvcs"/>
+   <Env name="GHS_LMHOST" value="@xtvsrv1"/>
+    <Tool name="Compiler" executable="tcpp">
+      <Flags name="Compile" value="-O0 -D_ARM9 -cpu ARM9TDMI -zo -zc -fy -c -apcs /noswst/inter -fpu softfpa -li"/>
+      <Flags name="Defines" value="-DPRODUCT  -DNDS_CORE_BUILD -DXTV -DINTERACTIVE -DJAVA_APPLICATION -DGAP_HANDLING -DTRECK_USED  -DTHA02MS -DHDI=42 -DAPI=42 -DDTVX_JEPG -DCORE=42 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 -DCORE_4_0 -DCORE_4_2 -DDRAMSpace=0x400000 -DHDI_ISS=42 -DSCHEDULE_APG -DCA_VERSION_10 -DTWOFIVESIX_COLOURS_USED -DGFXTASK_USED -DPNGDECODE_USED -DGIFDECODE_USED -DCMM_USED -DFILE_SYS_USED -DOFS_USED -DDSMCC_USED -DOLD_FONT_DEF_UNUSED -DDOUBLEBYTE_CHARSET_UNUSED -DFONTFUSION_UNUSED -DCORE_WORD_WRAP_UNUSED -DHTTPC_USED -DIP_STACK_USED -DCOREOPTIONS_X -DCLOSED_CAPTIONS_UNUSED -DATSC_UNUSED -DXTV -DINTERACTIVE -DJAVA_APPLICATION -DGAP_HANDLING -DFFS_UNUSED"/>
+	  <Flags name="Release" value=""/>
+	  <Flags name="Debug" value="-DDEBUG -DAMS_DEBUG -g"/>
+    </Tool>
+    <Tool name="Linker" executable="armar" flags="-r"/>
+	<Ext name="header.ext" value="*.h"/>
+	<Ext name="source.ext" value="*.cpp"/>
+	<Ext name="obj.ext" value=".o"/>
+	<Ext name="out.ext" value=".lib"/>
+        <Suffix name="debug" value="_debug_arm12"/>
+        <Suffix name="release" value="_release_arm12"/>
+  </Toolset>
+  
+  <Toolset name="ghs_mips35" root="${CompilersRoot.dir}/ghs_mips35/">
+    <Env name="GHS_LMHOST" value="@xtvsrv1"/>
+    <Tool name="Compiler" executable="ccmips">
+      <Flags name="Compile" value="-c -Z848 -X722 -X682 -X735 -X780 -X1165 -X316 -Z667 -X1042 -X205 -Z127 -X405 -X55 -Z70 -X932 -X2086 -X78 -X947 -X1250 -Z1526 -X875 -X879 -X1141 -X1171 -Z908 -Z755 -Z868 -X1312 -X1534 -X1278 -X698 -X1361 -X1293 -X1189 -X1610 -X1936 -X1116 -Z1875 -X614 -D__LANGUAGE_C -D__LANGUAGE_C__ -asm=-r4100 -asm=-b1 -asm=-elf -asm=-noundefined"/>
+      <Flags name="Defines" value="-DPRODUCT  -DNDS_CORE_BUILD -DXTV -DINTERACTIVE -DJAVA_APPLICATION -DGAP_HANDLING -DTRECK_USED  -DTHA02MS -DHDI=42 -DAPI=42 -DDTVX_JEPG -DCORE=42 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 -DCORE_4_0 -DCORE_4_2 -DDRAMSpace=0x400000 -DHDI_ISS=42 -DSCHEDULE_APG -DCA_VERSION_10 -DTWOFIVESIX_COLOURS_USED -DGFXTASK_USED -DPNGDECODE_USED -DGIFDECODE_USED -DCMM_USED -DFILE_SYS_USED -DOFS_USED -DDSMCC_USED -DOLD_FONT_DEF_UNUSED -DDOUBLEBYTE_CHARSET_UNUSED -DFONTFUSION_UNUSED -DCORE_WORD_WRAP_UNUSED -DHTTPC_USED -DIP_STACK_USED -DCOREO-D__PROTOTYPES__ -D__STDC__=0 -D__ghs -D__ghs__ -fno-rtti -D__SoftwareFloat -D__SoftwareDouble -D__ghs_asm -D__ELF -D__mips -D__MIPSEB -D__mips2 -D__R4100__ -D__mips16 -D__ghs_alignment=8 -D__ghs_zda -D__BigEndian -D__DOUBLE_HL -D__IeeeFloat -D__Char_Is_Unsigned__ -D__Ptr_Is_Signed__ -D__Int_Is_32 -D__Long_Is_32 -D__LL_Is_64 -D__Ptr_Is_32 -D__CHAR_BIT=8 -D__SHRT_BIT=16 -D__INT_BIT=32 -D__LONG_BIT=32 -D__WCHAR_BIT=32 -D__PTR_BIT=32 -D__FUNCPTR_BIT=32 -D__LL_BIT=64 -D__LLONG_BIT=64 -D__REG_BIT=32 -D__Reg_Is_32 -D__WChar_Is_Signed__ -D__WChar_Is_Long__ -D__ghs_stdcall"/>
+          <Flags name="Release" value=""/>
+          <Flags name="Debug" value="-DDEBUG -DAMS_DEBUG -g"/>
+    </Tool>
+    <Tool name="Linker" executable="ax" flags="-rc"/>
+    <Ext name="header.ext" value="*.h"/>
+    <Ext name="source.ext" value="*.cpp"/>
+    <Ext name="obj.ext" value=".o"/>
+    <Ext name="out.ext" value=".a"/>
+    <Suffix name="debug" value="_debug_mips35"/>
+    <Suffix name="release" value="_release_mips35"/>
+  </Toolset>
+
+  <Toolset name="sde_503" root="${CompilersRoot.dir}/sde503">
+	<Env name="SDE" value="${CompilersRoot.dir}/sde503"/>
+    <Tool name="Compiler" executable="/bin/sde-gcc">
+      <Flags name="Compile" value="-msoft-float -EB -G 0 -DCPU=MIPS32 -mips2 -mcpu=r4k -Wimplicit -c -mcheck-zero-division -funaligned-pointers -fembedded-cxx"/>
+      <Flags name="Defines" value="-DBRCM_FLASH=1 -DLANGUAGE_C"/>
+      <Flags name="Release" value=""/>
+      <Flags name="Debug" value="-DDEBUG -DAMS_DEBUG -g"/>
+    </Tool>
+    <Tool name="Linker" executable="/bin/sde-ar" flags="-r"/>
+    <Ext name="header.ext" value="*.h"/>
+    <Ext name="source.ext" value="*.cpp"/>
+    <Ext name="obj.ext" value=".o"/>
+    <Ext name="out.ext" value=".a"/>
+    <Suffix name="debug" value="_debug"/>
+    <Suffix name="release" value="_release"/>
+  </Toolset>
+</Toolsets>
+

@@ -1,0 +1,10 @@
+#* Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../../..
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jeth_asix8817x.$(OBJ_EXT) \
+	jeth_asix88772.$(OBJ_EXT)
+
+L_TARGET = jeth_asix.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak

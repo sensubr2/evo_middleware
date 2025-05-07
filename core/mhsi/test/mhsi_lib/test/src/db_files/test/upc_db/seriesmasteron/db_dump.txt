@@ -1,0 +1,2448 @@
+ main Directory version 0: 7 
+ main Directory size 1: 4256 
+ main Directory compressed_size 2: 0 
+ main Directory start_date_time 3: (null)
+ main Directory end_date_time 4: (null)
+ main Directory filename 5: binxml-content-v00007.nsa 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 13 
+ main Directory key_start 8: 0 
+ main Directory key_end 9: 0 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: (null) 
+ main Directory char_set 12: -1 
+
+ main Directory version 0: 7 
+ main Directory size 1: 4200 
+ main Directory compressed_size 2: 0 
+ main Directory start_date_time 3: (null)
+ main Directory end_date_time 4: (null)
+ main Directory filename 5: binxml-event-v00007.nsa 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 9 
+ main Directory key_start 8: 0 
+ main Directory key_end 9: 0 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: (null) 
+ main Directory char_set 12: -1 
+
+ main Directory version 0: 4 
+ main Directory size 1: 3992 
+ main Directory compressed_size 2: 0 
+ main Directory start_date_time 3: (null)
+ main Directory end_date_time 4: (null)
+ main Directory filename 5: binxml-groups-v00004.nsa 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 10 
+ main Directory key_start 8: 0 
+ main Directory key_end 9: 0 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: (null) 
+ main Directory char_set 12: -1 
+
+ main Directory version 0: 3 
+ main Directory size 1: 4068 
+ main Directory compressed_size 2: 0 
+ main Directory start_date_time 3: (null)
+ main Directory end_date_time 4: (null)
+ main Directory filename 5: binxml-service-v00003.nsa 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 14 
+ main Directory key_start 8: 0 
+ main Directory key_end 9: 0 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: (null) 
+ main Directory char_set 12: -1 
+
+ main Directory version 0: 1 
+ main Directory size 1: 8192 
+ main Directory compressed_size 2: 247 
+ main Directory start_date_time 3: (null)
+ main Directory end_date_time 4: (null)
+ main Directory filename 5: services.db-v00001.zlib 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 1 
+ main Directory key_start 8: 0 
+ main Directory key_end 9: 0 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: (null) 
+ main Directory char_set 12: -1 
+Comp: services.db-v00001.zlib Decomp: services.db-v00001.zlib.tmp
+
+ main Directory version 0: 1 
+ main Directory size 1: 8192 
+ main Directory compressed_size 2: 712 
+ main Directory start_date_time 3: (null)
+ main Directory end_date_time 4: (null)
+ main Directory filename 5: group.db-v00001.zlib 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 4 
+ main Directory key_start 8: 1 
+ main Directory key_end 9: 2078305755 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: (null) 
+ main Directory char_set 12: -1 
+Comp: group.db-v00001.zlib Decomp: group.db-v00001.zlib.tmp
+
+ main Directory version 0: 1 
+ main Directory size 1: 20480 
+ main Directory compressed_size 2: 3556 
+ main Directory start_date_time 3: 1347364800 
+ main Directory end_date_time 4: 1347451199 
+ main Directory filename 5: eng-strings-segment0.db-v00001.zlib 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 3 
+ main Directory key_start 8: 1022 
+ main Directory key_end 9: 126761 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: eng 
+ main Directory char_set 12: 0 
+Comp: eng-strings-segment0.db-v00001.zlib Decomp: eng-strings-segment0.db-v00001.zlib.tmp
+
+ main Directory version 0: 1 
+ main Directory size 1: 12288 
+ main Directory compressed_size 2: 2831 
+ main Directory start_date_time 3: 1347364800 
+ main Directory end_date_time 4: 1347451199 
+ main Directory filename 5: events-segment0.db-v00001.zlib 
+ main Directory model_id 6: 1 
+ main Directory usage 7: 2 
+ main Directory key_start 8: 19805774 
+ main Directory key_end 9: 1035555214 
+ main Directory schema_version 10: 1 
+ main Directory lang 11: (null) 
+ main Directory char_set 12: -1 
+Comp: events-segment0.db-v00001.zlib Decomp: events-segment0.db-v00001.zlib.tmp
+
+SQLFILE: binxml-service-v00003.nsa 
+SQLFILE: services.db-v00001.zlib.tmp 
+ main Service s_handle 0: 0 
+ main Service service_id 1: 1 
+ main Service ts_id 2: 1 
+ main Service network_id 3: 1 
+ main Service binxml_fragment 4:  01 3F 01 10 12 01 44 04 53 2B 73 39 69 8A B2 7A 21 69 88 07
+ main Service key 5: (null)
+
+<q2:service>
+<description> lang=eng 
+<q3:name> q3:name=eng-1VOD-1 </q3:name>
+</description>
+
+<flags> value=0 </flags>
+</q2:service>
+
+SQLFILE: group.db-v00001.zlib.tmp 
+ main Groups g_handle 0: 1 
+ main Groups group_type 1: 8 
+ main Groups group_expiration 2: 1647345600 
+ main Groups binxml_fragment 3:  01 3F 01 16 12 00 84 14 9D 17 6F EF C2 72 88 7F 18 4C F0 A3 03 F9 C2 C1 86 81
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=35767 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=64551 </q3:shortDescr>
+</description>
+
+<members>
+<childGroups>
+<q3:group> groupType=0  handleRef=815391046 </q3:group>
+
+<q3:group> groupType=0  handleRef=1890607520 </q3:group>
+</childGroups>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 3 
+ main Groups group_type 1: 1 
+ main Groups group_expiration 2: 1647345600 
+ main Groups binxml_fragment 3:  01 3F 01 4A 12 00 84 14 9C 58 C3 E3 F1 13 09 FC A4 61 2A 84 FE 4B 98 B7 8A 07 F0 EE 82 AC CF F2 91 84 AA 13 F8 8D 37 64 5C 1F A8 1C 18 D7 F9 48 C2 55 09 FC 46 9B B2 2C 0F E1 D1 A6 7D AF E5 23 09 54 27 F2 5C C5 BC 60 3F 87 41 AB 84 9F
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=11361 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=16145 </q3:shortDescr>
+</description>
+
+<members>
+<member> expiry=1378915650  programId=1268299658 
+<q3:contentRef> handleRef=500192665 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=592304407 
+<q3:contentRef> handleRef=168232501 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=592304406 
+<q3:contentRef> handleRef=488269786 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=1268299660 
+<q3:contentRef> handleRef=486977042 </q3:contentRef>
+</member>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 5 
+ main Groups group_type 1: 2 
+ main Groups group_expiration 2: 1647345600 
+ main Groups binxml_fragment 3:  01 3F 01 2A 12 00 84 14 9B 65 BD F1 8C 60 BF 94 8C 25 50 9F C9 73 16 F1 60 FE 21 03 5A 31 FE 52 30 95 42 7F 25 CC 5B C7 03 F8 E7 F1 D6 ED
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=3478 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=63686 </q3:shortDescr>
+</description>
+
+<members>
+<member> expiry=1378915650  programId=1268299659 
+<q3:contentRef> handleRef=553867825 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=1268299662 
+<q3:contentRef> handleRef=972846523 </q3:contentRef>
+</member>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 704456291 
+ main Groups group_type 1: 1 
+ main Groups group_expiration 2: 1647345600 
+ main Groups binxml_fragment 3:  01 3F 01 39 12 00 84 14 9C 59 01 D1 60 60 FF 94 8C 25 50 9F C9 A4 17 E7 E0 FC F4 C1 79 DF CA 46 12 A8 4F E4 D2 0B F4 00 7F 09 94 68 24 7F 29 18 4A A1 3F 88 D3 76 45 41 FC 37 81 E1 64
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=11392 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=2224 </q3:shortDescr>
+</description>
+
+<members>
+<member> expiry=1378915650  programId=1293991743 
+<q3:contentRef> handleRef=128322510 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=1293991744 
+<q3:contentRef> handleRef=321441864 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=592304405 
+<q3:contentRef> handleRef=465629362 </q3:contentRef>
+</member>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 815391046 
+ main Groups group_type 1: 0 
+ main Groups group_expiration 2: 1378915650 
+ main Groups binxml_fragment 3:  01 3F 01 2F 12 00 84 14 9D 6F 97 E2 83 B3 05 FC A4 61 2A 85 00 01 FE 4D 20 BF 41 07 F0 A6 93 CF 1F F2 91 84 AA 14 00 0B F9 34 82 FD 08 1F C3 29 F2 B3 8F
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=47051 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=10299 </q3:shortDescr>
+</description>
+
+<members>
+<member> expiry=1378915650  orderNum=1  programId=1293991745 
+<q3:contentRef> handleRef=349338083 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  orderNum=2  programId=1293991746 
+<q3:contentRef> handleRef=424646044 </q3:contentRef>
+</member>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 1000872780 
+ main Groups group_type 1: 2 
+ main Groups group_expiration 2: 1647345600 
+ main Groups binxml_fragment 3:  01 3F 01 49 12 00 84 14 9B 6D 7D 84 CA 61 3F 94 8C 25 50 9F CF 94 BC FB C0 FE 1D 81 CD F1 FE 52 30 95 42 7F 3E 52 F3 ED 03 F5 8A B8 A7 FF 29 18 4A A1 3F 9F 29 79 F7 01 FC 3A BF 97 A5 FC A4 61 2A 84 FE 7C A5 E7 DD 07 F0 DD C1 C6 7B
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=3509 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=49765 </q3:shortDescr>
+</description>
+
+<members>
+<member> expiry=1378915650  programId=2091247582 
+<q3:contentRef> handleRef=495046129 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=2091247578 
+<q3:contentRef> handleRef=185954639 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=2091247580 
+<q3:contentRef> handleRef=492817362 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  programId=2091247581 
+<q3:contentRef> handleRef=465057999 </q3:contentRef>
+</member>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 1068204419 
+ main Groups group_type 1: 8 
+ main Groups group_expiration 2: 1647345600 
+ main Groups binxml_fragment 3:  01 3F 01 11 12 00 84 14 9D 17 6F EF C2 72 80 7F 3D F0 36 ED BF
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=35767 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=64551 </q3:shortDescr>
+</description>
+
+<members>
+<childGroups>
+<q3:group> groupType=0  handleRef=2078305755 </q3:group>
+</childGroups>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 1890607520 
+ main Groups group_type 1: 0 
+ main Groups group_expiration 2: 1378915650 
+ main Groups binxml_fragment 3:  01 3F 01 2E 12 00 84 14 9D 6F D5 E2 85 A3 05 FC A4 61 2A 85 00 03 FE 23 4D D9 18 07 F0 FA 28 88 7F F2 91 84 AA 14 00 13 F8 8D 37 64 64 1F 84 B8 D9 39
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=47082 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=10330 </q3:shortDescr>
+</description>
+
+<members>
+<member> expiry=1378915650  orderNum=3  programId=592304408 
+<q3:contentRef> handleRef=524620047 </q3:contentRef>
+</member>
+
+<member> expiry=1378915650  orderNum=4  programId=592304409 
+<q3:contentRef> handleRef=19805774 </q3:contentRef>
+</member>
+</members>
+</q2:group>
+
+ main Groups g_handle 0: 2078305755 
+ main Groups group_type 1: 0 
+ main Groups group_expiration 2: 1378915650 
+ main Groups binxml_fragment 3:  01 3F 01 1D 12 00 84 14 9D 6F 97 E2 83 B3 03 FC A4 61 2A 85 00 01 FE 4B 98 B7 8D 07 E5 BB 75 B9 7F
+
+<q2:group>
+<description> lang=eng 
+<q3:name> q3:name=47051 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=10299 </q3:shortDescr>
+</description>
+
+<members>
+<member> expiry=1378915650  orderNum=1  programId=1268299661 
+<q3:contentRef> handleRef=96171449 </q3:contentRef>
+</member>
+</members>
+</q2:group>
+
+SQLFILE: eng-strings-segment0.db-v00001.zlib.tmp 
+ main String gs_handle 0: 1022 
+ main String string 1:  45 6E 74 65 72 74 61 69 6E 6D 65 6E 74 20 6E 65 77 73 20 66 72 6F 6D 20 54 4D 5A 2E 63 6F 6D 2E
+ main String string_type 2: 2 
+ STRING: Entertainment news from TMZ.com.
+
+ main String gs_handle 0: 1368 
+ main String string 1:  4E 43 41 41 20 42 61 73 6B 65 74 62 61 6C 6C 20 54 6F 75 72 6E 61 6D 65 6E 74 20 50 72 65 73 73 20 43 6F 6E 66 65 72 65 6E 63 65
+ main String string_type 2: 1 
+ STRING: NCAA Basketball Tournament Press Conference
+
+ main String gs_handle 0: 2224 
+ main String string 1:  50 75 73 68 20 67 72 6F 75 70 20 42 20 64 65 73 63 72 69 70 74 69 6F 6E
+ main String string_type 2: 16 
+ STRING: Push group B description
+
+ main String gs_handle 0: 3478 
+ main String string 1:  50 75 6C 6C 20 67 72 6F 75 70 20 41
+ main String string_type 2: 4 
+ STRING: Pull group A
+
+ main String gs_handle 0: 3509 
+ main String string 1:  50 75 6C 6C 20 67 72 6F 75 70 20 42
+ main String string_type 2: 4 
+ STRING: Pull group B
+
+ main String gs_handle 0: 5611 
+ main String string 1:  26 23 78 43 33 3B 26 23 78 38 39 3B 6D 69 73 73 69 6F 6E 20 63 6F 6E 73 61 63 72 26 23 78 43 33 3B 26 23 78 41 39 3B 65 20 61 75 78 20 65 6E 6A 65 75 78 20 70 6F 6C 69 74 69 71 75 65 73 20 65 74 20 73 6F 63 69 61 75 78 2E
+ main String string_type 2: 2 
+ STRING: &#xC3;&#x89;mission consacr&#xC3;&#xA9;e aux enjeux politiques et sociaux.
+
+ main String gs_handle 0: 10299 
+ main String string 1:  47 72 6F 75 70 20 64 65 73 63 72 69 70 74 69 6F 6E 20 2D 20 53 65 61 73 6F 6E 20 31
+ main String string_type 2: 16 
+ STRING: Group description - Season 1
+
+ main String gs_handle 0: 10330 
+ main String string 1:  47 72 6F 75 70 20 64 65 73 63 72 69 70 74 69 6F 6E 20 2D 20 53 65 61 73 6F 6E 20 32
+ main String string_type 2: 16 
+ STRING: Group description - Season 2
+
+ main String gs_handle 0: 10842 
+ main String string 1:  43 27 65 73 74 20 26 23 78 43 33 3B 26 23 78 41 37 3B 61 20 6C 61 20 76 69 65
+ main String string_type 2: 1 
+ STRING: C'est &#xC3;&#xA7;a la vie
+
+ main String gs_handle 0: 11361 
+ main String string 1:  50 75 73 68 20 67 72 6F 75 70 20 41
+ main String string_type 2: 4 
+ STRING: Push group A
+
+ main String gs_handle 0: 11392 
+ main String string 1:  50 75 73 68 20 67 72 6F 75 70 20 42
+ main String string_type 2: 4 
+ STRING: Push group B
+
+ main String gs_handle 0: 16145 
+ main String string 1:  50 75 73 68 20 67 72 6F 75 70 20 41 20 64 65 73 63 72 69 70 74 69 6F 6E
+ main String string_type 2: 16 
+ STRING: Push group A description
+
+ main String gs_handle 0: 18154 
+ main String string 1:  4C 26 23 78 45 32 3B 26 23 78 38 30 3B 26 23 78 39 39 3B 6F 72 67 61 6E 69 73 6D 65 20 4A 65 75 6E 65 73 20 65 6E 20 73 61 6E 74 26 23 78 43 33 3B 26 23 78 41 39 3B 20 70 72 6F 70 6F 73 65 20 61 75 78 20 65 6E 66 61 6E 74 73 20 64 65 20 32 20 26 23 78 43 33 3B 26 23 78 41 30 3B 20 38 20 61 6E 73 20 64 65 73 20 73 26 23 78 43 33 3B 26 23 78 41 39 3B 61 6E 63 65 73 20 64 26 23 78 45 32 3B 26 23 78 38 30 3B 26 23 78 39 39 3B 61 63 74 69 76 69 74 26 23 78 43 33 3B 26 23 78 41 39 3B 73 20 61 6D 75 73 61 6E 74 65 73 20 26 23 78 43 33 3B 26 23 78 41 30 3B 20 66 61 69 72 65 20 26 23 78 43 33 3B 26 23 78 41 30 3B 20 6C 61 20 6D 61 69 73 6F 6E 20 61 76 65 63 20 70 61 70 61 20 65 74 20 6D 61 6D 61 6E 2E 20 2E
+ main String string_type 2: 2 
+ STRING: L&#xE2;&#x80;&#x99;organisme Jeunes en sant&#xC3;&#xA9; propose aux enfants de 2 &#xC3;&#xA0; 8 ans des s&#xC3;&#xA9;ances d&#xE2;&#x80;&#x99;activit&#xC3;&#xA9;s amusantes &#xC3;&#xA0; faire &#xC3;&#xA0; la maison avec papa et maman. .
+
+ main String gs_handle 0: 20283 
+ main String string 1:  43 68 61 72 6C 69 65 20 52 6F 73 65
+ main String string_type 2: 1 
+ STRING: Charlie Rose
+
+ main String gs_handle 0: 28057 
+ main String string 1:  4D 61 67 61 7A 69 6E 65 20 63 6F 6E 73 61 63 72 26 23 78 43 33 3B 26 23 78 41 39 3B 20 26 23 78 43 33 3B 26 23 78 41 30 3B 20 6C 27 61 63 74 75 61 6C 69 74 26 23 78 43 33 3B 26 23 78 41 39 3B 20 73 70 6F 72 74 69 76 65 2E
+ main String string_type 2: 2 
+ STRING: Magazine consacr&#xC3;&#xA9; &#xC3;&#xA0; l'actualit&#xC3;&#xA9; sportive.
+
+ main String gs_handle 0: 30716 
+ main String string 1:  41 66 66 61 69 72 65 20 63 72 69 6D 69 6E 65 6C 6C 65
+ main String string_type 2: 1 
+ STRING: Affaire criminelle
+
+ main String gs_handle 0: 32926 
+ main String string 1:  49 6E 66 6F 70 75 62 6C 69 63 69 74 26 23 78 43 33 3B 26 23 78 41 39 3B
+ main String string_type 2: 1 
+ STRING: Infopublicit&#xC3;&#xA9;
+
+ main String gs_handle 0: 33269 
+ main String string 1:  43 6F 6E 64 65 6E 73 65 64 20 68 69 67 68 6C 69 67 68 74 73 20 6F 66 20 4D 61 70 6C 65 20 4C 65 61 66 73 20 67 61 6D 65 73 2E
+ main String string_type 2: 2 
+ STRING: Condensed highlights of Maple Leafs games.
+
+ main String gs_handle 0: 33915 
+ main String string 1:  49 6E 74 65 72 6E 61 74 69 6F 6E 61 6C 20 6E 65 77 73 20 66 72 6F 6D 20 74 68 65 20 42 72 69 74 69 73 68 20 42 72 6F 61 64 63 61 73 74 69 6E 67 20 43 6F 72 70 6F 72 61 74 69 6F 6E 2E
+ main String string_type 2: 2 
+ STRING: International news from the British Broadcasting Corporation.
+
+ main String gs_handle 0: 35498 
+ main String string 1:  43 54 56 20 4E 65 77 73
+ main String string_type 2: 1 
+ STRING: CTV News
+
+ main String gs_handle 0: 35561 
+ main String string 1:  49 6E 20 74 68 65 20 48 6F 75 73 65 20 57 69 74 68 20 50 65 74 65 72 20 42 61 72 74 20 26 61 6D 70 3B 20 50 65 74 65 72 20 47 75 62 65 72
+ main String string_type 2: 1 
+ STRING: In the House With Peter Bart &amp; Peter Guber
+
+ main String gs_handle 0: 35767 
+ main String string 1:  47 72 6F 75 70 20 74 69 74 6C 65 20 2D 20 53 65 72 69 65 73 20 31
+ main String string_type 2: 4 
+ STRING: Group title - Series 1
+
+ main String gs_handle 0: 36915 
+ main String string 1:  50 61 69 64 20 50 72 6F 67 72 61 6D 6D 69 6E 67
+ main String string_type 2: 1 
+ STRING: Paid Programming
+
+ main String gs_handle 0: 38862 
+ main String string 1:  42 61 63 68 65 6C 6F 72 20 3A 20 4C 65 20 67 65 6E 74 6C 65 6D 61 6E 20 63 26 23 78 43 33 3B 26 23 78 41 39 3B 6C 69 62 61 74 61 69 72 65
+ main String string_type 2: 1 
+ STRING: Bachelor : Le gentleman c&#xC3;&#xA9;libataire
+
+ main String gs_handle 0: 39600 
+ main String string 1:  52 69 63 61 72 64 6F
+ main String string_type 2: 1 
+ STRING: Ricardo
+
+ main String gs_handle 0: 39844 
+ main String string 1:  4C 65 73 20 6D 65 69 6C 6C 65 75 72 65 73 20 61 64 72 65 73 73 65 73 20 64 65 20 6C 61 20 73 74 79 6C 69 73 74 65 20 4A 75 6C 69 65 74 74 65 20 4C 6F 6E 67 75 65 74 20 70 6F 75 72 20 6C 65 20 73 68 6F 70 70 69 6E 67 20 65 74 20 6C 65 73 20 73 6F 72 74 69 65 73 20 26 23 78 43 33 3B 26 23 78 41 30 3B 20 4E 65 77 20 59 6F 72 6B 2E
+ main String string_type 2: 2 
+ STRING: Les meilleures adresses de la styliste Juliette Longuet pour le shopping et les sorties &#xC3;&#xA0; New York.
+
+ main String gs_handle 0: 40058 
+ main String string 1:  4C 27 45 67 79 70 74 65 20 65 73 74 20 6C 27 75 6E 65 20 64 65 73 20 63 69 76 69 6C 69 73 61 74 69 6F 6E 73 20 6D 6F 6E 64 69 61 6C 65 73 20 6C 65 73 20 70 6C 75 73 20 61 6E 63 69 65 6E 6E 65 73 20 65 74 20 61 74 74 69 72 65 20 63 68 61 71 75 65 20 61 6E 6E 26 23 78 43 33 3B 26 23 78 41 39 3B 65 20 64 27 69 6E 6F 6D 62 72 61 62 6C 65 73 20 74 6F 75 72 69 73 74 65 73 2E 20 44 65 20 73 6F 6E 20 63 26 23 78 43 33 3B 26 23 78 42 34 3B 74 26 23 78 43 33 3B 26 23 78 41 39 3B 2C 20 41 6E 74 68 6F 6E 79 20 70 72 26 23 78 43 33 3B 26 23 78 41 39 3B 66 26 23 78 43 33 3B 26 23 78 41 38 3B 72 65 20 61 75 20 53 70 68 79 6E 78 2C 20 6C 61 20 64 26 23 78 43 33 3B 26 23 78 41 39 3B 63 6F 75 76 65 72 74 65 20 64 65 20 6C 61 20 70 6F 70 75 6C 61 74 69 6F 6E 20 65 74 20 64 65 20 73 6F 6E 20 73 61 76 6F 69 72 2D 66 61 69 72 65 20 63 75 6C 69 6E 61 69 72 65 2E
+ main String string_type 2: 2 
+ STRING: L'Egypte est l'une des civilisations mondiales les plus anciennes et attire chaque ann&#xC3;&#xA9;e d'inombrables touristes. De son c&#xC3;&#xB4;t&#xC3;&#xA9;, Anthony pr&#xC3;&#xA9;f&#xC3;&#xA8;re au Sphynx, la d&#xC3;&#xA9;couverte de la population et de son savoir-faire culinaire.
+
+ main String gs_handle 0: 42080 
+ main String string 1:  4C 27 26 23 78 43 33 3B 26 23 78 41 39 3B 71 75 69 70 65 20 72 65 26 23 78 43 33 3B 26 23 78 41 37 3B 6F 69 74 20 64 65 73 20 69 6E 76 69 74 26 23 78 43 33 3B 26 23 78 41 39 3B 73 20 6D 61 72 71 75 61 6E 74 73 20 64 65 20 6C 61 20 73 63 26 23 78 43 33 3B 26 23 78 41 38 3B 6E 65 20 63 75 6C 74 75 72 65 6C 6C 65 20 65 74 20 73 6F 63 69 61 6C 65 2E
+ main String string_type 2: 2 
+ STRING: L'&#xC3;&#xA9;quipe re&#xC3;&#xA7;oit des invit&#xC3;&#xA9;s marquants de la sc&#xC3;&#xA8;ne culturelle et sociale.
+
+ main String gs_handle 0: 43110 
+ main String string 1:  26 23 78 43 33 3B 26 23 78 38 30 3B 20 4B 6E 6F 77 6C 74 6F 6E 2C 20 48 26 23 78 43 33 3B 26 23 78 41 39 3B 6C 26 23 78 43 33 3B 26 23 78 41 38 3B 6E 65 20 73 65 20 72 65 6E 64 20 63 68 65 7A 20 42 72 69 61 6E 20 44 61 76 69 65 73 2C 20 75 6E 20 61 6E 74 69 71 75 61 69 72 65 2E 20 45 6C 6C 65 20 64 26 23 78 43 33 3B 26 23 78 41 39 3B 63 6F 75 76 72 65 20 6C 65 73 20 74 72 26 23 78 43 33 3B 26 23 78 41 39 3B 73 6F 72 73 20 64 65 20 73 61 20 62 6F 75 74 69 71 75 65 2E 20 55 6E 20 70 65 75 20 70 6C 75 73 20 74 61 72 64 2C 20 48 26 23 78 43 33 3B 26 23 78 41 39 3B 6C 26 23 78 43 33 3B 26 23 78 41 38 3B 6E 65 20 74 72 6F 75 76 65 20 75 6E 65 20 73 63 75 6C 70 74 75 72 65 20 65 6E 20 62 72 6F 6E 7A 65 20 72 65 70 72 26 23 78 43 33 3B 26 23 78 41 39 3B 73 65 6E 74 61 6E 74 20 6C 65 20 6A 6F 75 65 75 72 20 64 65 20 68 6F 63 6B 65 79 20 47 75 79 20 4C 61 66 6C 65 75 72 2E
+ main String string_type 2: 2 
+ STRING: &#xC3;&#x80; Knowlton, H&#xC3;&#xA9;l&#xC3;&#xA8;ne se rend chez Brian Davies, un antiquaire. Elle d&#xC3;&#xA9;couvre les tr&#xC3;&#xA9;sors de sa boutique. Un peu plus tard, H&#xC3;&#xA9;l&#xC3;&#xA8;ne trouve une sculpture en bronze repr&#xC3;&#xA9;sentant le joueur de hockey Guy Lafleur.
+
+ main String gs_handle 0: 45883 
+ main String string 1:  31 30 20 6D 69 6E 75 74 65 73 20 70 6F 75 72 20 6C 65 20 64 69 72 65
+ main String string_type 2: 1 
+ STRING: 10 minutes pour le dire
+
+ main String gs_handle 0: 47051 
+ main String string 1:  47 72 6F 75 70 20 74 69 74 6C 65 20 2D 20 53 65 61 73 6F 6E 20 31
+ main String string_type 2: 4 
+ STRING: Group title - Season 1
+
+ main String gs_handle 0: 47082 
+ main String string 1:  47 72 6F 75 70 20 74 69 74 6C 65 20 2D 20 53 65 61 73 6F 6E 20 32
+ main String string_type 2: 4 
+ STRING: Group title - Season 2
+
+ main String gs_handle 0: 49319 
+ main String string 1:  65 74 61 6C 6B
+ main String string_type 2: 1 
+ STRING: etalk
+
+ main String gs_handle 0: 49765 
+ main String string 1:  50 75 6C 6C 20 67 72 6F 75 70 20 42 20 64 65 73 63 72 69 70 74 69 6F 6E
+ main String string_type 2: 16 
+ STRING: Pull group B description
+
+ main String gs_handle 0: 60703 
+ main String string 1:  43 68 65 66 2D 61 75 74 68 6F 72 20 52 69 63 6B 20 42 61 79 6C 65 73 73 20 64 69 73 63 75 73 73 65 73 20 74 68 65 20 63 75 69 73 69 6E 65 20 6F 66 20 4D 65 78 69 63 6F 20 61 6E 64 20 67 6F 65 73 20 6F 6E 20 6C 6F 63 61 74 69 6F 6E 2E
+ main String string_type 2: 2 
+ STRING: Chef-author Rick Bayless discusses the cuisine of Mexico and goes on location.
+
+ main String gs_handle 0: 63409 
+ main String string 1:  4C 6F 63 61 6C 20 6E 65 77 73 2C 20 73 70 6F 72 74 73 20 61 6E 64 20 77 65 61 74 68 65 72 2E
+ main String string_type 2: 2 
+ STRING: Local news, sports and weather.
+
+ main String gs_handle 0: 63686 
+ main String string 1:  50 75 6C 6C 20 67 72 6F 75 70 20 41 20 64 65 73 63 72 69 70 74 69 6F 6E
+ main String string_type 2: 16 
+ STRING: Pull group A description
+
+ main String gs_handle 0: 64551 
+ main String string 1:  47 72 6F 75 70 20 64 65 73 63 72 69 70 74 69 6F 6E 20 2D 20 53 65 72 69 65 73 20 31
+ main String string_type 2: 16 
+ STRING: Group description - Series 1
+
+ main String gs_handle 0: 66900 
+ main String string 1:  52 61 70 20 61 6E 64 20 52 26 61 6D 70 3B 42 20 76 69 64 65 6F 73 2E
+ main String string_type 2: 2 
+ STRING: Rap and R&amp;B videos.
+
+ main String gs_handle 0: 70298 
+ main String string 1:  4A 65 72 73 65 79 20 53 68 6F 72 65 20 61 74 20 53 68 65 65 6E 61 27 73 20 48 6F 75 73 65
+ main String string_type 2: 1 
+ STRING: Jersey Shore at Sheena's House
+
+ main String gs_handle 0: 71631 
+ main String string 1:  54 68 65 72 65 20 69 73 20 6F 6E 6C 79 20 6F 6E 65 20 77 6F 72 64 20 6E 65 65 64 65 64 20 74 6F 20 64 65 73 63 72 69 62 65 20 74 68 69 73 20 63 68 61 6E 6E 65 6C 2E 20 52 6F 63 6B 2E 20 4C 69 73 74 65 6E 20 74 6F 20 74 68 65 20 67 72 65 61 74 20 72 6F 63 6B 20 6D 75 73 69 63 20 79 6F 75 20 6B 6E 6F 77 20 62 65 73 74 20 66 72 6F 6D 20 74 68 65 20 65 69 67 68 74 69 65 73 2C 20 6E 69 6E 65 74 69 65 73 20 61 6E 64 20 74 6F 64 61 79 3A 20 66 72 6F 6D 20 47 75 6E 73 20 4E 27 20 52 6F 73 65 73 2C 20 41 43 2F 44 43 20 61 6E 64 20 6D 61 6E 79 20 6F 66 20 74 68 65 20 68 61 69 72 20 62 61 6E 64 73 20 6F 66 20 74 68 65 20 65 69 67 68 74 69 65 73 2C 20 74 6F 20 4E 69 63 6B 65 6C 62 61 63 6B 2C 20 53 68 69 6E 65 64 6F 77 6E 20 61 6E 64 20 6D 6F 72 65 2E
+ main String string_type 2: 2 
+ STRING: There is only one word needed to describe this channel. Rock. Listen to the great rock music you know best from the eighties, nineties and today: from Guns N' Roses, AC/DC and many of the hair bands of the eighties, to Nickelback, Shinedown and more.
+
+ main String gs_handle 0: 74046 
+ main String string 1:  41 20 63 6F 6D 65 6C 79 20 64 65 6D 6F 6E 6F 6C 6F 67 69 73 74 20 6A 6F 69 6E 73 20 66 6F 72 63 65 73 20 77 69 74 68 20 70 61 72 61 6E 6F 72 6D 61 6C 20 69 6E 76 65 73 74 69 67 61 74 6F 72 73 20 77 68 6F 20 61 72 65 20 68 65 6C 6C 62 65 6E 74 20 6F 6E 20 72 69 64 64 69 6E 67 20 61 20 68 61 75 6E 74 65 64 20 68 6F 75 73 65 20 6F 66 20 74 68 65 20 73 75 70 65 72 6E 61 74 75 72 61 6C 20 62 65 69 6E 67 73 20 74 68 61 74 20 61 72 65 20 62 65 64 65 76 69 6C 69 6E 67 20 69 74 2E
+ main String string_type 2: 2 
+ STRING: A comely demonologist joins forces with paranormal investigators who are hellbent on ridding a haunted house of the supernatural beings that are bedeviling it.
+
+ main String gs_handle 0: 77592 
+ main String string 1:  41 20 77 6F 6D 61 6E 20 73 65 65 6B 73 20 72 65 69 6D 62 75 72 73 65 6D 65 6E 74 20 66 72 6F 6D 20 68 65 72 20 65 78 20 66 6F 72 20 68 6F 6D 65 2D 72 65 70 61 69 72 20 77 6F 72 6B 3B 20 61 6E 6F 74 68 65 72 20 77 6F 6D 61 6E 20 6C 6F 6F 6B 73 20 74 6F 20 72 65 63 6F 75 70 20 76 65 74 65 72 69 6E 61 72 79 20 62 69 6C 6C 73 2E
+ main String string_type 2: 2 
+ STRING: A woman seeks reimbursement from her ex for home-repair work; another woman looks to recoup veterinary bills.
+
+ main String gs_handle 0: 77717 
+ main String string 1:  44 72 20 51 75 69 6E 6E 2C 20 66 65 6D 6D 65 20 6D 26 23 78 43 33 3B 26 23 78 41 39 3B 64 65 63 69 6E
+ main String string_type 2: 1 
+ STRING: Dr Quinn, femme m&#xC3;&#xA9;decin
+
+ main String gs_handle 0: 81901 
+ main String string 1:  54 68 65 20 50 61 69 6E 74 20 5A 6F 6F 6D 20 70 6F 77 65 72 20 73 70 72 61 79 65 72 20 64 6F 65 73 20 74 68 65 20 68 61 72 64 20 77 6F 72 6B 20 66 6F 72 20 79 6F 75 2D 2D 2D 70 61 69 6E 74 69 6E 67 20 69 6E 20 6A 75 73 74 20 6D 69 6E 75 74 65 73 20 69 6E 73 74 65 61 64 20 6F 66 20 68 6F 75 72 73 2E
+ main String string_type 2: 2 
+ STRING: The Paint Zoom power sprayer does the hard work for you---painting in just minutes instead of hours.
+
+ main String gs_handle 0: 82292 
+ main String string 1:  54 56 20 57 69 74 68 20 4A 6F 6E 61 74 68 61 6E 20 54 6F 72 72 65 6E 73
+ main String string_type 2: 1 
+ STRING: TV With Jonathan Torrens
+
+ main String gs_handle 0: 83173 
+ main String string 1:  48 69 67 68 6C 69 67 68 74 73 20 61 6E 64 20 61 20 72 65 63 61 70 20 6F 66 20 54 6F 72 6F 6E 74 6F 20 4D 61 70 6C 65 20 4C 65 61 66 73 20 61 63 74 69 6F 6E 2E
+ main String string_type 2: 2 
+ STRING: Highlights and a recap of Toronto Maple Leafs action.
+
+ main String gs_handle 0: 94368 
+ main String string 1:  54 6F 63 20 74 6F 63 20 74 6F 63
+ main String string_type 2: 1 
+ STRING: Toc toc toc
+
+ main String gs_handle 0: 94419 
+ main String string 1:  54 68 61 6E 65 20 44 69 72 65 63 74
+ main String string_type 2: 1 
+ STRING: Thane Direct
+
+ main String gs_handle 0: 94844 
+ main String string 1:  43 6F 6E 74 61 63 74 20 61 6E 69 6D 61 6C
+ main String string_type 2: 1 
+ STRING: Contact animal
+
+ main String gs_handle 0: 95109 
+ main String string 1:  53 63 6F 72 65 20 54 6F 64 61 79
+ main String string_type 2: 1 
+ STRING: Score Today
+
+ main String gs_handle 0: 95451 
+ main String string 1:  52 65 6C 69 65 46 20 73 75 72 20 6C 61 20 72 6F 75 74 65
+ main String string_type 2: 1 
+ STRING: RelieF sur la route
+
+ main String gs_handle 0: 100180 
+ main String string 1:  41 20 67 72 69 7A 7A 6C 79 2D 62 65 61 72 20 65 6E 63 6F 75 6E 74 65 72 20 69 6E 20 42 72 69 74 69 73 68 20 43 6F 6C 75 6D 62 69 61 2E 20 41 6C 73 6F 3A 20 74 77 6F 20 62 72 6F 74 68 65 72 73 20 66 61 63 65 20 61 20 72 68 69 6E 6F 20 6F 6E 20 61 20 53 6F 75 74 68 20 41 66 72 69 63 61 6E 20 73 61 66 61 72 69 2E
+ main String string_type 2: 2 
+ STRING: A grizzly-bear encounter in British Columbia. Also: two brothers face a rhino on a South African safari.
+
+ main String gs_handle 0: 102265 
+ main String string 1:  44 65 73 20 61 73 70 69 72 61 6E 74 73 20 65 6E 74 72 65 70 72 65 6E 65 75 72 73 20 73 27 61 66 66 72 6F 6E 74 65 6E 74 20 70 6F 75 72 20 67 61 67 6E 65 72 20 75 6E 65 20 66 72 61 6E 63 68 69 73 65 20 53 74 2D 48 75 62 65 72 74 20 45 78 70 72 65 73 73 2E 20 4C 65 20 67 61 67 6E 61 6E 74 20 72 65 63 65 76 72 61 20 26 23 78 43 33 3B 26 23 78 41 39 3B 67 61 6C 65 6D 65 6E 74 20 75 6E 65 20 6D 69 73 65 20 64 65 20 66 6F 6E 64 73 20 64 65 20 31 35 30 20 30 30 30 24 20 65 74 20 75 6E 20 65 6E 64 6F 73 73 65 6D 65 6E 74 20 64 65 20 70 72 26 23 78 43 33 3B 26 23 78 41 41 3B 74 20 70 6F 75 72 20 6C 61 20 62 61 6C 61 6E 63 65 20 64 75 20 6D 6F 6E 74 61 6E 74 2E
+ main String string_type 2: 2 
+ STRING: Des aspirants entrepreneurs s'affrontent pour gagner une franchise St-Hubert Express. Le gagnant recevra &#xC3;&#xA9;galement une mise de fonds de 150 000$ et un endossement de pr&#xC3;&#xAA;t pour la balance du montant.
+
+ main String gs_handle 0: 109269 
+ main String string 1:  4C 65 73 20 68 61 75 74 73 20 65 74 20 6C 65 73 20 62 61 73 20 64 65 73 20 68 61 62 69 74 61 6E 74 73 20 64 27 75 6E 65 20 76 69 6C 6C 65 20 71 75 69 20 76 69 76 65 6E 74 20 64 69 76 65 72 73 20 70 72 6F 62 6C 26 23 78 43 33 3B 26 23 78 41 38 3B 6D 65 73 20 73 6F 63 69 61 75 78 20 65 74 20 70 65 72 73 6F 6E 6E 65 6C 73 2E
+ main String string_type 2: 2 
+ STRING: Les hauts et les bas des habitants d'une ville qui vivent divers probl&#xC3;&#xA8;mes sociaux et personnels.
+
+ main String gs_handle 0: 110040 
+ main String string 1:  41 44 52 20 2D 20 53 75 73 70 65 63 74 73
+ main String string_type 2: 1 
+ STRING: ADR - Suspects
+
+ main String gs_handle 0: 113055 
+ main String string 1:  52 68 6F 64 61 20 66 65 65 6C 73 20 72 65 73 70 6F 6E 73 69 62 6C 65 20 66 6F 72 20 61 20 68 6F 72 73 65 27 73 20 64 65 61 74 68 2C 20 61 6E 64 20 70 61 79 73 20 61 20 63 61 6C 61 6D 69 74 6F 75 73 20 76 69 73 69 74 20 74 6F 20 74 68 65 20 70 6F 6C 69 63 65 6D 61 6E 20 77 68 6F 20 6F 77 6E 65 64 20 74 68 65 20 61 6E 69 6D 61 6C 2E 20 56 61 6C 65 72 69 65 20 48 61 72 70 65 72 2E 20 49 64 61 3A 20 4E 61 6E 63 79 20 57 61 6C 6B 65 72 2E 20 54 6F 6E 79 3A 20 43 61 72 6D 69 6E 65 20 43 61 72 69 64 69 2E 20 42 72 65 6E 64 61 3A 20 4A 75 6C 69 65 20 4B 61 76 6E 65 72 2E 20 47 61 72 79 3A 20 52 6F 6E 20 53 69 6C 76 65 72 2E 20 42 65 6E 6E 79 3A 20 52 61 79 20 42 75 6B 74 65 6E 69 63 61 2E 20 4A 61 63 6B 3A 20 4B 65 6E 6E 65 74 68 20 4D 63 4D 69 6C 6C 61 6E 2E
+ main String string_type 2: 2 
+ STRING: Rhoda feels responsible for a horse's death, and pays a calamitous visit to the policeman who owned the animal. Valerie Harper. Ida: Nancy Walker. Tony: Carmine Caridi. Brenda: Julie Kavner. Gary: Ron Silver. Benny: Ray Buktenica. Jack: Kenneth McMillan.
+
+ main String gs_handle 0: 114014 
+ main String string 1:  54 68 65 20 43 61 6E 61 64 69 61 6E 20 4F 6C 79 6D 70 69 63 20 74 72 69 61 6C 73 20 69 6E 20 4D 6F 6E 74 72 65 61 6C 2E
+ main String string_type 2: 2 
+ STRING: The Canadian Olympic trials in Montreal.
+
+ main String gs_handle 0: 114128 
+ main String string 1:  42 75 73 79 74 6F 77 6E 20 4D 79 73 74 65 72 69 65 73
+ main String string_type 2: 1 
+ STRING: Busytown Mysteries
+
+ main String gs_handle 0: 114652 
+ main String string 1:  46 65 61 74 75 72 65 73 20 61 6E 64 20 74 69 70 73 20 6F 6E 20 61 72 63 68 65 72 79 2E
+ main String string_type 2: 2 
+ STRING: Features and tips on archery.
+
+ main String gs_handle 0: 115055 
+ main String string 1:  4F 74 74 61 77 61 20 52 65 70 6F 72 74 20 2D 20 54 65 72 65 6E 63 65 20 59 6F 75 6E 67
+ main String string_type 2: 1 
+ STRING: Ottawa Report - Terence Young
+
+ main String gs_handle 0: 123845 
+ main String string 1:  48 6F 75 73 65 20 48 75 6E 74 65 72 73
+ main String string_type 2: 1 
+ STRING: House Hunters
+
+ main String gs_handle 0: 124573 
+ main String string 1:  41 20 6C 6F 6F 6B 20 61 74 20 74 68 65 20 4E 46 4C 20 64 72 61 66 74 2C 20 69 6E 63 6C 75 64 69 6E 67 20 66 65 61 74 75 72 65 73 20 6F 6E 20 70 72 6F 73 70 65 63 74 69 76 65 20 70 69 63 6B 73 20 61 6E 64 20 65 61 63 68 20 74 65 61 6D 27 73 20 6E 65 65 64 73 2E
+ main String string_type 2: 2 
+ STRING: A look at the NFL draft, including features on prospective picks and each team's needs.
+
+ main String gs_handle 0: 125026 
+ main String string 1:  4A 69 6C 6C 69 61 6E 20 4D 69 63 68 61 65 6C 73 2C 20 54 56 27 73 20 74 6F 75 67 68 65 73 74 20 74 72 61 69 6E 65 72 2C 20 68 61 73 20 61 20 74 72 69 70 6C 65 2D 74 68 72 65 61 74 2C 20 73 74 65 70 2D 62 79 2D 73 74 65 70 20 70 6C 61 6E 20 74 68 61 74 20 77 69 6C 6C 20 68 65 6C 70 20 79 6F 75 20 6C 6F 73 65 20 77 65 69 67 68 74 2C 20 73 68 61 70 65 20 75 70 20 61 6E 64 20 67 65 74 20 74 68 65 20 62 6F 64 79 20 79 6F 75 20 61 6C 77 61 79 73 20 77 61 6E 74 65 64 21
+ main String string_type 2: 2 
+ STRING: Jillian Michaels, TV's toughest trainer, has a triple-threat, step-by-step plan that will help you lose weight, shape up and get the body you always wanted!
+
+ main String gs_handle 0: 126761 
+ main String string 1:  66 69 6E 20 64 65 73 20 65 6D 69 73 73 69 6F 73
+ main String string_type 2: 1 
+ STRING: fin des emissios
+
+ main String_Index e_handle 0: 18451 
+ main String_Index name_handle 1: 38862 
+ main String_Index short_descr_handle 2: 43110 
+
+ main String_Index e_handle 0: 19351 
+ main String_Index name_handle 1: 1368 
+ main String_Index short_descr_handle 2: 5611 
+
+ main String_Index e_handle 0: 22951 
+ main String_Index name_handle 1: 39600 
+ main String_Index short_descr_handle 2: 42080 
+
+ main String_Index e_handle 0: 24751 
+ main String_Index name_handle 1: 32926 
+ main String_Index short_descr_handle 2: 60703 
+
+ main String_Index e_handle 0: 28351 
+ main String_Index name_handle 1: 35498 
+ main String_Index short_descr_handle 2: 1022 
+
+ main String_Index e_handle 0: 31951 
+ main String_Index name_handle 1: 45883 
+ main String_Index short_descr_handle 2: 39844 
+
+ main String_Index e_handle 0: 32851 
+ main String_Index name_handle 1: 10842 
+ main String_Index short_descr_handle 2: 33269 
+
+ main String_Index e_handle 0: 33751 
+ main String_Index name_handle 1: 20283 
+ main String_Index short_descr_handle 2: 28057 
+
+ main String_Index e_handle 0: 34651 
+ main String_Index name_handle 1: 30716 
+ main String_Index short_descr_handle 2: 40058 
+
+ main String_Index e_handle 0: 38251 
+ main String_Index name_handle 1: 35561 
+ main String_Index short_descr_handle 2: 18154 
+
+ main String_Index e_handle 0: 39151 
+ main String_Index name_handle 1: 49319 
+ main String_Index short_descr_handle 2: 33915 
+
+ main String_Index e_handle 0: 42751 
+ main String_Index name_handle 1: 36915 
+ main String_Index short_descr_handle 2: 63409 
+
+ main String_Index e_handle 0: 44551 
+ main String_Index name_handle 1: 70298 
+ main String_Index short_descr_handle 2: 77592 
+
+ main String_Index e_handle 0: 48151 
+ main String_Index name_handle 1: 110040 
+ main String_Index short_descr_handle 2: 125026 
+
+ main String_Index e_handle 0: 51751 
+ main String_Index name_handle 1: 10842 
+ main String_Index short_descr_handle 2: 102265 
+
+ main String_Index e_handle 0: 52651 
+ main String_Index name_handle 1: 95451 
+ main String_Index short_descr_handle 2: 81901 
+
+ main String_Index e_handle 0: 56251 
+ main String_Index name_handle 1: 126761 
+ main String_Index short_descr_handle 2: 83173 
+
+ main String_Index e_handle 0: 59851 
+ main String_Index name_handle 1: 82292 
+ main String_Index short_descr_handle 2: 124573 
+
+ main String_Index e_handle 0: 63451 
+ main String_Index name_handle 1: 94419 
+ main String_Index short_descr_handle 2: 114014 
+
+ main String_Index e_handle 0: 65251 
+ main String_Index name_handle 1: 94844 
+ main String_Index short_descr_handle 2: 74046 
+
+ main String_Index e_handle 0: 67051 
+ main String_Index name_handle 1: 77717 
+ main String_Index short_descr_handle 2: 63409 
+
+ main String_Index e_handle 0: 68851 
+ main String_Index name_handle 1: 115055 
+ main String_Index short_descr_handle 2: 66900 
+
+ main String_Index e_handle 0: 72451 
+ main String_Index name_handle 1: 114128 
+ main String_Index short_descr_handle 2: 114652 
+
+ main String_Index e_handle 0: 76051 
+ main String_Index name_handle 1: 95109 
+ main String_Index short_descr_handle 2: 109269 
+
+ main String_Index e_handle 0: 79651 
+ main String_Index name_handle 1: 94368 
+ main String_Index short_descr_handle 2: 100180 
+
+ main String_Index e_handle 0: 81151 
+ main String_Index name_handle 1: 35498 
+ main String_Index short_descr_handle 2: 71631 
+
+ main String_Index e_handle 0: 84751 
+ main String_Index name_handle 1: 123845 
+ main String_Index short_descr_handle 2: 113055 
+
+SQLFILE: events-segment0.db-v00001.zlib.tmp 
+ main Event e_handle 0: 18451 
+ main Event event_id 1: 1 
+ main Event duration 2: 0 
+ main Event c_handle 3: 486977042 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:8077685737765340437 
+ main Event flags 6: 2890880 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 37 38 35 37 A6 73 25 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:8077685737765340437
+
+<q2:event>
+<oppvCode> oppvCode=07857 </oppvCode>
+
+<price> price=39372 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 19351 
+ main Event event_id 1: 2 
+ main Event duration 2: 0 
+ main Event c_handle 3: 488269786 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-6753450655979806150 
+ main Event flags 6: 2886784 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 30 30 33 34 AA 91 A5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 D9
+ TVA_IMI: crid://nds.com/auto_test#imi:-6753450655979806150
+
+<q2:event>
+<oppvCode> oppvCode=00034 </oppvCode>
+
+<price> price=43590 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 22951 
+ main Event event_id 1: 3 
+ main Event duration 2: 0 
+ main Event c_handle 3: 424646044 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-4665081904757593393 
+ main Event flags 6: 797856 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 38 36 30 30 8B C2 E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:-4665081904757593393
+
+<q2:event>
+<oppvCode> oppvCode=08600 </oppvCode>
+
+<price> price=12043 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 24751 
+ main Event event_id 1: 4 
+ main Event duration 2: 0 
+ main Event c_handle 3: 492817362 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-745367077270561992 
+ main Event flags 6: 2366592 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 34 31 35 30 B0 77 E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:-745367077270561992
+
+<q2:event>
+<oppvCode> oppvCode=04150 </oppvCode>
+
+<price> price=49631 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 28351 
+ main Event event_id 1: 5 
+ main Event duration 2: 0 
+ main Event c_handle 3: 168232501 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:6053707821558529611 
+ main Event flags 6: 2372736 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 36 38 34 31 B3 77 E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:6053707821558529611
+
+<q2:event>
+<oppvCode> oppvCode=06841 </oppvCode>
+
+<price> price=52703 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 31951 
+ main Event event_id 1: 6 
+ main Event duration 2: 0 
+ main Event c_handle 3: 465057999 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-8524111785961524551 
+ main Event flags 6: 2897024 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 34 32 34 33 B1 C5 E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 D9
+ TVA_IMI: crid://nds.com/auto_test#imi:-8524111785961524551
+
+<q2:event>
+<oppvCode> oppvCode=04243 </oppvCode>
+
+<price> price=50967 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 32851 
+ main Event event_id 1: 7 
+ main Event duration 2: 0 
+ main Event c_handle 3: 349338083 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:378365109445542739 
+ main Event flags 6: 799904 
+ main Event binxml_fragment 7:  01 3F 01 1C 12 00 C4 25 30 30 39 38 30 4A 6C 6E 70 72 60 4A 62 64 66 68 6B 00 C4 89 04 20 83 B7
+ TVA_IMI: crid://nds.com/auto_test#imi:378365109445542739
+
+<q2:event>
+<oppvCode> oppvCode=00980 </oppvCode>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 33751 
+ main Event event_id 1: 8 
+ main Event duration 2: 0 
+ main Event c_handle 3: 495046129 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-5788335551837545793 
+ main Event flags 6: 2366592 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 35 37 36 39 92 11 E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 EB
+ TVA_IMI: crid://nds.com/auto_test#imi:-5788335551837545793
+
+<q2:event>
+<oppvCode> oppvCode=05769 </oppvCode>
+
+<price> price=18503 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 34651 
+ main Event event_id 1: 9 
+ main Event duration 2: 0 
+ main Event c_handle 3: 786970291 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:5533145875064425605 
+ main Event flags 6: 2892928 
+ main Event binxml_fragment 7:  01 3F 01 1C 12 00 C4 25 30 31 37 32 35 4A 6C 6E 70 72 60 4A 62 64 66 68 6B 00 C4 89 01 20 83 B7
+ TVA_IMI: crid://nds.com/auto_test#imi:5533145875064425605
+
+<q2:event>
+<oppvCode> oppvCode=01725 </oppvCode>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 38251 
+ main Event event_id 1: 10 
+ main Event duration 2: 0 
+ main Event c_handle 3: 465629362 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-8007552801940531013 
+ main Event flags 6: 789632 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 35 39 39 38 B9 D6 E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:-8007552801940531013
+
+<q2:event>
+<oppvCode> oppvCode=05998 </oppvCode>
+
+<price> price=59227 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 39151 
+ main Event event_id 1: 11 
+ main Event duration 2: 0 
+ main Event c_handle 3: 1027064841 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-3068896887020600363 
+ main Event flags 6: 269440 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 38 38 33 38 B8 08 A5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:-3068896887020600363
+
+<q2:event>
+<oppvCode> oppvCode=08838 </oppvCode>
+
+<price> price=57378 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 42751 
+ main Event event_id 1: 12 
+ main Event duration 2: 0 
+ main Event c_handle 3: 235513407 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:5221684402452912760 
+ main Event flags 6: 2894976 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 34 37 35 31 8E 74 A5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 E9
+ TVA_IMI: crid://nds.com/auto_test#imi:5221684402452912760
+
+<q2:event>
+<oppvCode> oppvCode=04751 </oppvCode>
+
+<price> price=14802 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 44551 
+ main Event event_id 1: 13 
+ main Event duration 2: 0 
+ main Event c_handle 3: 972846523 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:8557974321047468507 
+ main Event flags 6: 265344 
+ main Event binxml_fragment 7:  01 3F 01 1C 12 00 C4 25 30 36 36 37 31 4A 6C 6E 70 72 60 4A 62 64 66 68 6B 00 C4 89 01 20 83 B3
+ TVA_IMI: crid://nds.com/auto_test#imi:8557974321047468507
+
+<q2:event>
+<oppvCode> oppvCode=06671 </oppvCode>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 48151 
+ main Event event_id 1: 14 
+ main Event duration 2: 0 
+ main Event c_handle 3: 899961347 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-1276366643864356185 
+ main Event flags 6: 789632 
+ main Event binxml_fragment 7:  01 3F 01 1C 12 00 C4 25 30 35 30 36 34 4A 6C 6E 70 72 60 4A 62 64 66 68 6B 00 C4 89 01 20 83 B3
+ TVA_IMI: crid://nds.com/auto_test#imi:-1276366643864356185
+
+<q2:event>
+<oppvCode> oppvCode=05064 </oppvCode>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 51751 
+ main Event event_id 1: 15 
+ main Event duration 2: 0 
+ main Event c_handle 3: 553867825 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:6835128474370613167 
+ main Event flags 6: 2360448 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 35 33 35 30 B4 5E A5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 EB
+ TVA_IMI: crid://nds.com/auto_test#imi:6835128474370613167
+
+<q2:event>
+<oppvCode> oppvCode=05350 </oppvCode>
+
+<price> price=53626 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 52651 
+ main Event event_id 1: 16 
+ main Event duration 2: 0 
+ main Event c_handle 3: 507425100 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:6366714064346059200 
+ main Event flags 6: 797824 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 34 34 39 33 99 EA A5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 EB
+ TVA_IMI: crid://nds.com/auto_test#imi:6366714064346059200
+
+<q2:event>
+<oppvCode> oppvCode=04493 </oppvCode>
+
+<price> price=26538 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 56251 
+ main Event event_id 1: 17 
+ main Event duration 2: 0 
+ main Event c_handle 3: 1035555214 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:6441242949446839503 
+ main Event flags 6: 2364544 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 32 36 34 30 80 6D 65 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 E9
+ TVA_IMI: crid://nds.com/auto_test#imi:6441242949446839503
+
+<q2:event>
+<oppvCode> oppvCode=02640 </oppvCode>
+
+<price> price=437 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 59851 
+ main Event event_id 1: 18 
+ main Event duration 2: 0 
+ main Event c_handle 3: 500192665 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:7821461997814957504 
+ main Event flags 6: 277632 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 35 33 37 38 91 2B 25 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:7821461997814957504
+
+<q2:event>
+<oppvCode> oppvCode=05378 </oppvCode>
+
+<price> price=17580 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 63451 
+ main Event event_id 1: 19 
+ main Event duration 2: 0 
+ main Event c_handle 3: 19805774 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-1293235298319823985 
+ main Event flags 6: 2884768 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 31 30 33 35 82 2F E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 DB
+ TVA_IMI: crid://nds.com/auto_test#imi:-1293235298319823985
+
+<q2:event>
+<oppvCode> oppvCode=01035 </oppvCode>
+
+<price> price=2239 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 65251 
+ main Event event_id 1: 20 
+ main Event duration 2: 0 
+ main Event c_handle 3: 128322510 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-7400354897297558643 
+ main Event flags 6: 2899072 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 37 32 34 30 A0 2F 65 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 E9
+ TVA_IMI: crid://nds.com/auto_test#imi:-7400354897297558643
+
+<q2:event>
+<oppvCode> oppvCode=07240 </oppvCode>
+
+<price> price=32957 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 67051 
+ main Event event_id 1: 21 
+ main Event duration 2: 0 
+ main Event c_handle 3: 299988383 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-3125974032589010970 
+ main Event flags 6: 267392 
+ main Event binxml_fragment 7:  01 3F 01 1C 12 00 C4 25 30 37 38 31 36 4A 6C 6E 70 72 60 4A 62 64 66 68 6B 00 C4 89 01 20 83 B3
+ TVA_IMI: crid://nds.com/auto_test#imi:-3125974032589010970
+
+<q2:event>
+<oppvCode> oppvCode=07816 </oppvCode>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 68851 
+ main Event event_id 1: 22 
+ main Event duration 2: 0 
+ main Event c_handle 3: 185954639 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:444690641481220925 
+ main Event flags 6: 273536 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 35 35 31 31 A2 2E 25 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 E9
+ TVA_IMI: crid://nds.com/auto_test#imi:444690641481220925
+
+<q2:event>
+<oppvCode> oppvCode=05511 </oppvCode>
+
+<price> price=35000 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 72451 
+ main Event event_id 1: 23 
+ main Event duration 2: 0 
+ main Event c_handle 3: 486416464 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:6177626451781330048 
+ main Event flags 6: 2884736 
+ main Event binxml_fragment 7:  01 3F 01 1C 12 00 C4 25 30 35 31 39 32 4A 6C 6E 70 72 60 4A 62 64 66 68 6B 00 C4 89 04 20 83 D7
+ TVA_IMI: crid://nds.com/auto_test#imi:6177626451781330048
+
+<q2:event>
+<oppvCode> oppvCode=05192 </oppvCode>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 76051 
+ main Event event_id 1: 24 
+ main Event duration 2: 0 
+ main Event c_handle 3: 524620047 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-5368742706103719896 
+ main Event flags 6: 2886816 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 37 36 30 38 8E E3 65 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 E9
+ TVA_IMI: crid://nds.com/auto_test#imi:-5368742706103719896
+
+<q2:event>
+<oppvCode> oppvCode=07608 </oppvCode>
+
+<price> price=15245 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=2  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 79651 
+ main Event event_id 1: 25 
+ main Event duration 2: 0 
+ main Event c_handle 3: 194332160 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-1747479476851915938 
+ main Event flags 6: 267392 
+ main Event binxml_fragment 7:  01 3F 01 1C 12 00 C4 25 30 34 37 32 32 4A 6C 6E 70 72 60 4A 62 64 66 68 6B 00 C4 89 04 20 83 B7
+ TVA_IMI: crid://nds.com/auto_test#imi:-1747479476851915938
+
+<q2:event>
+<oppvCode> oppvCode=04722 </oppvCode>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=1 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 81151 
+ main Event event_id 1: 26 
+ main Event duration 2: 0 
+ main Event c_handle 3: 321441864 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:8132519072986933665 
+ main Event flags 6: 795776 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 37 37 34 38 A6 EF E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 80 90 41 D9
+ TVA_IMI: crid://nds.com/auto_test#imi:8132519072986933665
+
+<q2:event>
+<oppvCode> oppvCode=07748 </oppvCode>
+
+<price> price=39871 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=4 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Event e_handle 0: 84751 
+ main Event event_id 1: 27 
+ main Event duration 2: 0 
+ main Event c_handle 3: 96171449 
+ main Event genre_rating 4: 17166 
+ main Event event_ref 5: crid://nds.com/auto_test#imi:-6228747163322342114 
+ main Event flags 6: 267424 
+ main Event binxml_fragment 7:  01 3F 01 1E 12 00 C4 25 30 37 37 34 34 BA 8B E5 36 37 38 39 30 25 31 32 33 34 35 80 62 44 82 10 41 D9
+ TVA_IMI: crid://nds.com/auto_test#imi:-6228747163322342114
+
+<q2:event>
+<oppvCode> oppvCode=07744 </oppvCode>
+
+<price> price=59951 </price>
+
+<ippvProductId> id=67890 </ippvProductId>
+
+<caDescriptor> caDescriptor=12345 </caDescriptor>
+
+<copyControlInfo> value=196 </copyControlInfo>
+
+<audioFormat>
+<q3:audio> lang=eng  value=16 </q3:audio>
+</audioFormat>
+
+<subtitles>
+<q3:subtitle> lang=eng  value=1 </q3:subtitle>
+</subtitles>
+
+<xtvRecordReplay> record=1  replay=0 </xtvRecordReplay>
+</q2:event>
+
+ main Content c_handle 0: 19805774 
+ main Content binxml_fragment 1:  01 3F 01 2B 12 00 04 29 3C 2E 1A 7F 0D EA F4 C6 06 46 65 E6 06 F4 9F F9 48 C2 55 0B F8 8D 37 64 66 C0 3A 30 10 7F 38 58 30 D0 20 EF 7D B8 5F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-298698238029064825 
+ TVA_CRID: crid://nds.com/auto_test#imi:-298698238029064825
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=94419 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=114014 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=592304409 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=8  handleRef=1 </q3:group>
+
+<q3:group> groupType=0  handleRef=1890607520 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=63451 </q3:eventHandle>
+</eventReferences>
+
+<contentFlags> value=1 </contentFlags>
+</q1:content>
+
+ main Content c_handle 0: 96171449 
+ main Content binxml_fragment 1:  01 3F 01 2F 12 00 04 29 3C 3C 78 BF 0D CC FC C6 06 46 65 E6 06 F4 9F F9 48 C2 55 0B F9 2E 62 DE 36 C0 3A 31 FC 7F 57 03 06 0F E7 BE 06 DD B4 1E 14 B0 F3
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-7951723316051540776 
+ TVA_CRID: crid://nds.com/auto_test#imi:-7951723316051540776
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=123845 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=113055 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1268299661 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=8  handleRef=1068204419 </q3:group>
+
+<q3:group> groupType=0  handleRef=2078305755 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=84751 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 128322510 
+ main Content binxml_fragment 1:  01 3F 01 29 12 00 04 29 3C 2E 4F 9F 09 09 F4 C6 06 46 65 E6 06 F4 9F F9 48 C2 55 0B F9 34 82 FC FE C0 3A 03 FC 53 FA 4C C6 83 BF B8 CF
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-9148492272725397588 
+ TVA_CRID: crid://nds.com/auto_test#imi:-9148492272725397588
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=94844 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=74046 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1293991743 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=1  handleRef=704456291 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=65251 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 168232501 
+ main Content binxml_fragment 1:  01 3F 01 23 12 00 04 29 3A 2A AB 8F FA 63 03 23 32 F3 03 7A 4F FC A4 61 2A 85 FC 46 9B B2 2F 60 1D 01 1A 0E 6E BF 3F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:9170883982456816460 
+ TVA_CRID: crid://nds.com/auto_test#imi:9170883982456816460
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=35498 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=1022 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=592304407 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=1  handleRef=3 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=28351 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 185954639 
+ main Content binxml_fragment 1:  01 3F 01 2A 12 00 04 29 3C 38 2D FF 08 2A A4 C6 06 46 65 E6 06 F4 9F F9 48 C2 55 0B F9 F2 97 9F 6A C0 3A 05 FC 77 50 36 98 83 C2 19 E6 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:5182541500612700193 
+ TVA_CRID: crid://nds.com/auto_test#imi:5182541500612700193
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=115055 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=66900 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=2091247578 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=2  handleRef=1000872780 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=68851 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 194332160 
+ main Content binxml_fragment 1:  01 3F 01 19 12 00 04 29 3C 2E 14 1F 0C 3A A4 C6 06 46 65 E6 06 F4 9A C0 39 07 84 DC 8C
+ main Content content_ref 2: crid://nds.com/auto_test#imi:749970296712657336 
+ TVA_CRID: crid://nds.com/auto_test#imi:749970296712657336
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=94368 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=100180 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=79651 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 235513407 
+ main Content binxml_fragment 1:  01 3F 01 18 12 00 04 29 3A 40 CF DE F6 33 18 19 19 97 98 1B D2 6B 00 E4 1D 4D FE 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-2651135040911298707 
+ TVA_CRID: crid://nds.com/auto_test#imi:-2651135040911298707
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=36915 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=63409 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=42751 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 299988383 
+ main Content binxml_fragment 1:  01 3F 01 19 12 00 04 29 3C 25 F2 BE F7 B1 98 C0 C8 CC BC C0 DE 93 58 07 20 F0 82 F5 9F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:8022401886366687105 
+ TVA_CRID: crid://nds.com/auto_test#imi:8022401886366687105
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=77717 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=63409 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=67051 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 321441864 
+ main Content binxml_fragment 1:  01 3F 01 29 12 00 04 29 3A 2A AB E1 17 CF 98 C0 C8 CC BC C0 DE 93 FF 29 18 4A A1 7F 26 90 5F A0 58 07 40 7F 8A 7F 49 98 D0 78 4F 3F CF
+ main Content content_ref 2: crid://nds.com/auto_test#imi:1872291339745348968 
+ TVA_CRID: crid://nds.com/auto_test#imi:1872291339745348968
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=35498 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=71631 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1293991744 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=1  handleRef=704456291 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=81151 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 349338083 
+ main Content binxml_fragment 1:  01 3F 01 2A 12 00 04 29 38 A9 6B D0 3E B3 18 19 19 97 98 1B D2 7F E5 23 09 54 2F E4 D2 0B F4 1B 00 E8 C0 41 FC 61 33 C2 8C 83 A0 14 E1 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-5418397241561590371 
+ TVA_CRID: crid://nds.com/auto_test#imi:-5418397241561590371
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=10842 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=33269 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1293991745 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=8  handleRef=1 </q3:group>
+
+<q3:group> groupType=0  handleRef=815391046 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=32851 </q3:eventHandle>
+</eventReferences>
+
+<contentFlags> value=1 </contentFlags>
+</q1:content>
+
+ main Content c_handle 0: 424646044 
+ main Content binxml_fragment 1:  01 3F 01 2A 12 00 04 29 3A 6A C3 D4 8C 13 18 19 19 97 98 1B D2 7F E5 23 09 54 2F E4 D2 0B F4 2B 00 E8 C0 41 FC 61 33 C2 8C 83 96 69 E1 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-7097694986529571211 
+ TVA_CRID: crid://nds.com/auto_test#imi:-7097694986529571211
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=39600 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=42080 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1293991746 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=8  handleRef=1 </q3:group>
+
+<q3:group> groupType=0  handleRef=815391046 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=22951 </q3:eventHandle>
+</eventReferences>
+
+<contentFlags> value=1 </contentFlags>
+</q1:content>
+
+ main Content c_handle 0: 465057999 
+ main Content binxml_fragment 1:  01 3F 01 28 12 00 04 29 3A CC EF D3 74 93 18 19 19 97 98 1B D2 7F E5 23 09 54 2F E7 CA 5E 7D DB 00 E8 17 F1 DD 40 DA 62 0E 7C CF 3F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-8175613167057096469 
+ TVA_CRID: crid://nds.com/auto_test#imi:-8175613167057096469
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=45883 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=39844 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=2091247581 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=2  handleRef=1000872780 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=31951 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 465629362 
+ main Content binxml_fragment 1:  01 3F 01 28 12 00 04 29 3A 2B A7 C8 DD 53 18 19 19 97 98 1B D2 7F E5 23 09 54 2F E2 34 DD 91 5B 00 E8 0F F1 4F E9 33 1A 0E 95 6B 3F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:4173557502985391812 
+ TVA_CRID: crid://nds.com/auto_test#imi:4173557502985391812
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=35561 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=18154 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=592304405 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=1  handleRef=704456291 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=38251 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 486416464 
+ main Content binxml_fragment 1:  01 3F 01 19 12 00 04 29 3C 37 BA 1F 0D FE E4 C6 06 46 65 E6 06 F4 9A C0 39 07 84 6C 0C
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-1734390942924866758 
+ TVA_CRID: crid://nds.com/auto_test#imi:-1734390942924866758
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=114128 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=114652 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=72451 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 486977042 
+ main Content binxml_fragment 1:  01 3F 01 23 12 00 04 29 3A 5F 3B D5 0C D3 18 19 19 97 98 1B D2 7F E5 23 09 54 2F E4 B9 8B 78 CB 00 E8 08 D0 72 40 99
+ main Content content_ref 2: crid://nds.com/auto_test#imi:2316669262467064086 
+ TVA_CRID: crid://nds.com/auto_test#imi:2316669262467064086
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=38862 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=43110 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1268299660 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=1  handleRef=3 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=18451 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 488269786 
+ main Content binxml_fragment 1:  01 3F 01 23 12 00 04 29 32 AC 78 57 AE 63 03 23 32 F3 03 7A 4F FC A4 61 2A 85 FC 46 9B B2 2D 60 1D 01 1A 0E 4B 97 3F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-2467024706229135810 
+ TVA_CRID: crid://nds.com/auto_test#imi:-2467024706229135810
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=1368 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=5611 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=592304406 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=1  handleRef=3 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=19351 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 492817362 
+ main Content binxml_fragment 1:  01 3F 01 28 12 00 04 29 3A 02 7B DD A3 F3 18 19 19 97 98 1B D2 7F E5 23 09 54 2F E7 CA 5E 7D CB 00 E8 17 F1 DD 40 DA 62 0E 60 AF 3F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:8977361375501314673 
+ TVA_CRID: crid://nds.com/auto_test#imi:8977361375501314673
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=32926 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=60703 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=2091247580 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=2  handleRef=1000872780 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=24751 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 495046129 
+ main Content binxml_fragment 1:  01 3F 01 28 12 00 04 29 39 3C EF CD B3 33 18 19 19 97 98 1B D2 7F E5 23 09 54 2F E7 CA 5E 7D EB 00 E8 17 F1 DD 40 DA 62 0E 83 D7 3F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-8577282303229643038 
+ TVA_CRID: crid://nds.com/auto_test#imi:-8577282303229643038
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=20283 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=28057 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=2091247582 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=2  handleRef=1000872780 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=33751 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 500192665 
+ main Content binxml_fragment 1:  01 3F 01 25 12 00 04 29 3C 28 2E 9F 0F 34 EC C6 06 46 65 E6 06 F4 9F F9 48 C2 55 0B F9 2E 62 DE 2A C0 3A 02 34 1D D3 96 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-1869091233648566845 
+ TVA_CRID: crid://nds.com/auto_test#imi:-1869091233648566845
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=82292 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=124573 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1268299658 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=1  handleRef=3 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=59851 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 507425100 
+ main Content binxml_fragment 1:  01 3F 01 19 12 00 04 29 3C 2E 9B 7F 09 FF 6C C6 06 46 65 E6 06 F4 9A C0 39 07 66 D5 9F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-2541702790657517318 
+ TVA_CRID: crid://nds.com/auto_test#imi:-2541702790657517318
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=95451 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=81901 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=52651 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 524620047 
+ main Content binxml_fragment 1:  01 3F 01 2B 12 00 04 29 3C 2E 70 BF 0D 56 AC C6 06 46 65 E6 06 F4 9F F9 48 C2 55 0B F8 8D 37 64 62 C0 3A 30 10 7F 38 58 30 D0 20 F0 94 89 9F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:4864260254430401813 
+ TVA_CRID: crid://nds.com/auto_test#imi:4864260254430401813
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=95109 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=109269 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=592304408 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=8  handleRef=1 </q3:group>
+
+<q3:group> groupType=0  handleRef=1890607520 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=76051 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 553867825 
+ main Content binxml_fragment 1:  01 3F 01 24 12 00 04 29 38 A9 6B E1 8F 79 98 C0 C8 CC BC C0 DE 93 FF 29 18 4A A1 7F 25 CC 5B C5 D8 07 40 8A 83 B2 89 CF
+ main Content content_ref 2: crid://nds.com/auto_test#imi:4482040356582718966 
+ TVA_CRID: crid://nds.com/auto_test#imi:4482040356582718966
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=10842 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=102265 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1268299659 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=2  handleRef=5 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=51751 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 786970291 
+ main Content binxml_fragment 1:  01 3F 01 18 12 00 04 29 39 DF F3 D3 8F 53 18 19 19 97 98 1B D2 6B 00 E4 1D 0E B6 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:7241416736476862618 
+ TVA_CRID: crid://nds.com/auto_test#imi:7241416736476862618
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=30716 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=40058 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=34651 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 899961347 
+ main Content binxml_fragment 1:  01 3F 01 19 12 00 04 29 3C 35 BB 1F 0F 43 14 C6 06 46 65 E6 06 F4 9A C0 39 07 5E 0B 9F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-273010133911403087 
+ TVA_CRID: crid://nds.com/auto_test#imi:-273010133911403087
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=110040 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=125026 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=48151 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 972846523 
+ main Content binxml_fragment 1:  01 3F 01 25 12 00 04 29 3C 22 53 5F 09 78 C4 C6 06 46 65 E6 06 F4 9F F9 48 C2 55 0B F9 2E 62 DE 3A C0 3A 04 54 1D 5C 0E 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:1835171984992446952 
+ TVA_CRID: crid://nds.com/auto_test#imi:1835171984992446952
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=70298 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=77592 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<programId> expiry=1378915650  programId=1268299662 </programId>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<groups>
+<q3:group> groupType=2  handleRef=5 </q3:group>
+</groups>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=44551 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 1027064841 
+ main Content binxml_fragment 1:  01 3F 01 18 12 00 04 29 3B 02 9F D0 8F 73 18 19 19 97 98 1B D2 6B 00 E4 1D 31 DE 7F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-7432228296888184000 
+ TVA_CRID: crid://nds.com/auto_test#imi:-7432228296888184000
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=49319 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=33915 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=39151 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+ main Content c_handle 0: 1035555214 
+ main Content binxml_fragment 1:  01 3F 01 19 12 00 04 29 3C 3D E5 3F 0A 27 2C C6 06 46 65 E6 06 F4 9A C0 39 07 6D DD 9F
+ main Content content_ref 2: crid://nds.com/auto_test#imi:-1318417626429111076 
+ TVA_CRID: crid://nds.com/auto_test#imi:-1318417626429111076
+
+<q1:content>
+<description> lang=eng 
+<q3:name> q3:name=126761 </q3:name>
+
+<q3:shortDescr> q3:shortDescr=83173 </q3:shortDescr>
+
+<q3:seriesInfo> q3:seriesInfo=023/07 </q3:seriesInfo>
+</description>
+
+<contentNibble1> contentNibble1=4 </contentNibble1>
+
+<contentNibble2> contentNibble2=3 </contentNibble2>
+
+<parRating> country=NLD  parRating=14 </parRating>
+
+<eventReferences>
+<q3:eventHandle> q3:eventHandle=56251 </q3:eventHandle>
+</eventReferences>
+</q1:content>
+
+FileName: mhsi-upc-event-schema.pbd
+NewFileName: mhsi-upc-event-schema.pbd.h
+FileName: upc-eventDecoderInit
+NewFileName: upc-eventDecoderInit.h
+FileName: mhsi-upc-content-schema.pbd
+NewFileName: mhsi-upc-content-schema.pbd.h
+FileName: upc-contentDecoderInit
+NewFileName: upc-contentDecoderInit.h
+File Copied: mhsi-group-schema.pbd Len: 3822
+FileName: mhsi-group-schema.pbd
+NewFileName: mhsi-group-schema.pbd.h
+FileName: groupDecoderInit
+NewFileName: groupDecoderInit.h

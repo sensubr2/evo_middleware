@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    VAC interacts with AVS SDK object
+    to provide AVS SDK features.
+-->
+<node name="/synamedia/SDK/control">
+  <interface name="synamedia.SDK.control">
+    <method name="validateToken">
+      <arg type="s" name="cmd" direction="in" />
+      <arg type="b" name="status" direction="out" />
+    </method>
+    <method name="getAudioResourceStatus">
+      <arg type="b" name="status" direction="out" />
+    </method>
+  </interface>
+</node>

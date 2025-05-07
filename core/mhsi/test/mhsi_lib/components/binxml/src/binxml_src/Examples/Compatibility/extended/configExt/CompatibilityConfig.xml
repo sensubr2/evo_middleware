@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompatibilityInformation>
+	<Schema uri="originalSchema">
+		<Import targetNamespace="expway.com/mySchema"/>
+	</Schema>
+	<Schema uri="extendedSchema">
+		<BackwardsCompatibleSchema	uri="originalSchema"/>
+		<Import targetNamespace="expway.com/mySchemaExtended"/>
+	</Schema>
+</CompatibilityInformation>

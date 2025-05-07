@@ -1,0 +1,49 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "mocks", "mocks\mocks.vcxproj", "{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tests", "tests\tests.vcxproj", "{F63B15D8-033F-4986-9F61-2B3FD110975D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{827DB01E-687C-4CE7-953C-57D1C69B1EC9} = {827DB01E-687C-4CE7-953C-57D1C69B1EC9}
+		{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3} = {4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "fixtures", "fixtures\fixtures.vcxproj", "{8E2903F7-40AA-42D4-98A6-F79FB7754146}"
+	ProjectSection(ProjectDependencies) = postProject
+		{827DB01E-687C-4CE7-953C-57D1C69B1EC9} = {827DB01E-687C-4CE7-953C-57D1C69B1EC9}
+		{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3} = {4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "source", "source\source.vcxproj", "{827DB01E-687C-4CE7-953C-57D1C69B1EC9}"
+	ProjectSection(ProjectDependencies) = postProject
+		{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3} = {4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}.Debug|Win32.ActiveCfg = Debug|Win32
+		{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}.Debug|Win32.Build.0 = Debug|Win32
+		{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}.Release|Win32.ActiveCfg = Release|Win32
+		{4F0F3CB9-A8F0-44D0-903F-A3FDD329E7A3}.Release|Win32.Build.0 = Release|Win32
+		{F63B15D8-033F-4986-9F61-2B3FD110975D}.Debug|Win32.ActiveCfg = Debug|Win32
+		{F63B15D8-033F-4986-9F61-2B3FD110975D}.Debug|Win32.Build.0 = Debug|Win32
+		{F63B15D8-033F-4986-9F61-2B3FD110975D}.Release|Win32.ActiveCfg = Release|Win32
+		{F63B15D8-033F-4986-9F61-2B3FD110975D}.Release|Win32.Build.0 = Release|Win32
+		{8E2903F7-40AA-42D4-98A6-F79FB7754146}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8E2903F7-40AA-42D4-98A6-F79FB7754146}.Debug|Win32.Build.0 = Debug|Win32
+		{8E2903F7-40AA-42D4-98A6-F79FB7754146}.Release|Win32.ActiveCfg = Release|Win32
+		{8E2903F7-40AA-42D4-98A6-F79FB7754146}.Release|Win32.Build.0 = Release|Win32
+		{827DB01E-687C-4CE7-953C-57D1C69B1EC9}.Debug|Win32.ActiveCfg = Debug|Win32
+		{827DB01E-687C-4CE7-953C-57D1C69B1EC9}.Debug|Win32.Build.0 = Debug|Win32
+		{827DB01E-687C-4CE7-953C-57D1C69B1EC9}.Release|Win32.ActiveCfg = Release|Win32
+		{827DB01E-687C-4CE7-953C-57D1C69B1EC9}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

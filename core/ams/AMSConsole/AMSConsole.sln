@@ -1,0 +1,93 @@
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DoganDboxConsole", "..\Dogan\DoganDboxConsole\DoganDboxConsole.vcproj", "{2166AF79-23DF-4E09-B5AE-F61691F2A0E8}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SkyNzDboxConsole", "..\SkyNz\SkyNzDboxConsole\SkyNzDboxConsole.vcproj", "{048A5430-242D-4D94-B022-8637CD8DF746}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HotDboxConsole", "..\Hot\HotDboxConsole\HotDboxConsole.vcproj", "{32EE32F6-FA9D-43D0-8495-8A9ED04D0010}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DtvDboxConsole", "..\Directv\DtvDboxConsole\DtvDboxConsole.vcproj", "{78B04813-61F2-4034-B16C-39163B961E0B}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DtvPvrConsole", "..\Directv\DtvPvrConsole\DtvPvrConsole.vcproj", "{53D6427E-CCA7-49B2-B7BF-E7AFED519D87}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HotPvrConsole", "..\Hot\HotPvrConsole\HotPvrConsole.vcproj", "{5CD76698-899D-43B6-A8C4-1E2C27C47825}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "yesDboxConsole", "..\YES\yesDboxConsole\yesDboxConsole.vcproj", "{28C8B339-D102-43B4-B967-7F2FB2F85D9B}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "yesPVRConsole", "O:\agolbert_AMS_project\AMS\AMS_Engine\YES\yesPVRConsole\yesPVRConsole.vcproj", "{8EC448FD-37F0-45D8-AB53-D83F1BE07536}"
+	ProjectSection(WebsiteProperties) = preProject
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.Debug = "False"
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2166AF79-23DF-4E09-B5AE-F61691F2A0E8}.Debug|Win32.ActiveCfg = Debug|Win32
+		{2166AF79-23DF-4E09-B5AE-F61691F2A0E8}.Debug|Win32.Build.0 = Debug|Win32
+		{2166AF79-23DF-4E09-B5AE-F61691F2A0E8}.Release|Win32.ActiveCfg = Release|Win32
+		{2166AF79-23DF-4E09-B5AE-F61691F2A0E8}.Release|Win32.Build.0 = Release|Win32
+		{048A5430-242D-4D94-B022-8637CD8DF746}.Debug|Win32.ActiveCfg = Debug|Win32
+		{048A5430-242D-4D94-B022-8637CD8DF746}.Debug|Win32.Build.0 = Debug|Win32
+		{048A5430-242D-4D94-B022-8637CD8DF746}.Release|Win32.ActiveCfg = Release|Win32
+		{048A5430-242D-4D94-B022-8637CD8DF746}.Release|Win32.Build.0 = Release|Win32
+		{32EE32F6-FA9D-43D0-8495-8A9ED04D0010}.Debug|Win32.ActiveCfg = Debug|Win32
+		{32EE32F6-FA9D-43D0-8495-8A9ED04D0010}.Debug|Win32.Build.0 = Debug|Win32
+		{32EE32F6-FA9D-43D0-8495-8A9ED04D0010}.Release|Win32.ActiveCfg = Release|Win32
+		{32EE32F6-FA9D-43D0-8495-8A9ED04D0010}.Release|Win32.Build.0 = Release|Win32
+		{78B04813-61F2-4034-B16C-39163B961E0B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{78B04813-61F2-4034-B16C-39163B961E0B}.Debug|Win32.Build.0 = Debug|Win32
+		{78B04813-61F2-4034-B16C-39163B961E0B}.Release|Win32.ActiveCfg = Release|Win32
+		{78B04813-61F2-4034-B16C-39163B961E0B}.Release|Win32.Build.0 = Release|Win32
+		{53D6427E-CCA7-49B2-B7BF-E7AFED519D87}.Debug|Win32.ActiveCfg = Debug|Win32
+		{53D6427E-CCA7-49B2-B7BF-E7AFED519D87}.Debug|Win32.Build.0 = Debug|Win32
+		{53D6427E-CCA7-49B2-B7BF-E7AFED519D87}.Release|Win32.ActiveCfg = Release|Win32
+		{53D6427E-CCA7-49B2-B7BF-E7AFED519D87}.Release|Win32.Build.0 = Release|Win32
+		{5CD76698-899D-43B6-A8C4-1E2C27C47825}.Debug|Win32.ActiveCfg = Debug|Win32
+		{5CD76698-899D-43B6-A8C4-1E2C27C47825}.Debug|Win32.Build.0 = Debug|Win32
+		{5CD76698-899D-43B6-A8C4-1E2C27C47825}.Release|Win32.ActiveCfg = Release|Win32
+		{5CD76698-899D-43B6-A8C4-1E2C27C47825}.Release|Win32.Build.0 = Release|Win32
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Debug|Win32.Build.0 = Debug|Win32
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Release|Win32.ActiveCfg = Release|Win32
+		{28C8B339-D102-43B4-B967-7F2FB2F85D9B}.Release|Win32.Build.0 = Release|Win32
+		{8EC448FD-37F0-45D8-AB53-D83F1BE07536}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8EC448FD-37F0-45D8-AB53-D83F1BE07536}.Debug|Win32.Build.0 = Debug|Win32
+		{8EC448FD-37F0-45D8-AB53-D83F1BE07536}.Release|Win32.ActiveCfg = Release|Win32
+		{8EC448FD-37F0-45D8-AB53-D83F1BE07536}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

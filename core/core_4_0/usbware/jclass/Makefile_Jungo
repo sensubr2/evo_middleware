@@ -1,0 +1,66 @@
+# *  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=..
+include $(TOPDIR)/envir.mak
+
+ifdef CONFIG_JHOST_ETEST
+        SUBDIRS=jetest
+endif
+
+ifdef CONFIG_JUMASS
+	SUBDIRS+=jmass
+endif
+
+ifdef CONFIG_JHOST_HID
+	SUBDIRS+=jhid
+endif
+
+ifdef CONFIG_JHOST_SERIAL
+	SUBDIRS+=jserial
+endif
+
+ifdef CONFIG_USB_TESTING
+	SUBDIRS+=jtest
+endif
+
+ifdef CONFIG_JHOST_LOOPBACK
+	SUBDIRS+=jloopback
+endif
+
+ifdef CONFIG_JHOST_PRINTER
+	SUBDIRS+=jprinter
+endif
+
+ifdef CONFIG_JHOST_CDC
+	SUBDIRS+=jcdc
+endif
+
+ifdef CONFIG_JHOST_BLUETOOTH
+	SUBDIRS+=jbluetooth
+endif
+
+ifdef CONFIG_JHOST_SICD
+	SUBDIRS+=jsicd
+endif
+
+ifdef CONFIG_JHOST_AUDIO
+	SUBDIRS+=jaudio
+endif
+
+ifdef CONFIG_JHOST_WIFI
+	SUBDIRS+=jwifi
+endif
+
+ifdef CONFIG_JHOST_ETH
+	SUBDIRS+=jeth
+endif
+
+ifdef CONFIG_JHOST_IPOD
+	SUBDIRS+=jipod
+endif
+
+ifdef CONFIG_JHOST_VIDEO
+	SUBDIRS+=jvideo
+endif
+
+include $(TOPDIR)/rules.mak
+

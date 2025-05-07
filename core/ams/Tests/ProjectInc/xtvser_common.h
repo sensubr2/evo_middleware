@@ -1,0 +1,290 @@
+/*****************************************************************************\
+  Copyright (C) 2003  : NDS Ltd.
+
+  P R O P R I E T A R Y        C O N F I D E N T I A L
+
+  The copyright of this document is vested in NDS Ltd. without whose prior
+  written permission its contents must not be published,adapted
+  or reproduced in any form or disclosed or issued to any third party.
+
+  ===========================================================================
+  \Purpose: XTV services common include file
+
+  ===========================================================================
+  VSS file:    $Workfile: XTVSer_common.h $    $Revision: 11 $
+  VSS last change:    $Author: Dkharito $    $Date: 7/20/04 3:45p $    $Modtime: 7/20/04 3:40p $
+
+\*****************************************************************************/
+
+#ifndef _XTVSER_COMMON_H_
+#define _XTVSER_COMMON_H_
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*****************************************************************************\
+  \Include files
+\*****************************************************************************/
+/* system include files */
+
+
+/* project include files */
+#include "xtvtypes.h" /* XTV common types visible for 3rd parties */
+#include "tv_core.h" /* XTV common types defined by the middleware vendor */
+
+#include "xdebug.h" /* XTV common debug library */
+#include "xtv_version.h"
+    
+
+/*****************************************************************************\
+  \Definitions
+\*****************************************************************************/
+/* check that we compile with all the necessary definitions */
+#ifndef SKIT_EPG_BRIDGE_COMPILATION
+
+#if ! defined (XTVSER_CONFIG_PROJECT_NAME)
+#error "XTVSER_CONFIG_PROJECT_NAME not defined"
+#endif
+#if ! defined (XTVSER_CONFIG_MW_NAME)
+#error "XTVSER_CONFIG_MW_NAME not defined"
+#endif
+#if ! defined (XTVSER_CONFIG_PLATFORM_NAME)
+#error "XTVSER_CONFIG_PLATFORM_NAME not defined"
+#endif
+#if ! defined (XTVSER_CONFIG_CPU_NAME)
+#error "XTVSER_CONFIG_CPU_NAME not defined"
+#endif
+#if ! defined (XTVSER_CONFIG_CPU_BIG_ENDIAN) && ! defined(XTVSER_CONFIG_CPU_LITTLE_ENDIAN)
+#error "XTVSER_CONFIG_CPU_BIG/LITTLE_ENDIAN not defined"
+#endif
+    
+#endif /* SKIT_EPG_BRIDGE_COMPILATION */
+    
+/*****************************************************************************/
+/* XTV version numbers */
+
+#define XTV_CP058_VERSION_NUMBER					0
+#define XTV_CP065_MAN_REC_VERSION_NUMBER			1
+#define XTV_RB_VERSION_NUMBER 						2
+#define XTV_SL_NO_DST_VERSION_NUMBER				3
+#define XTV_SL_VERSION_NUMBER						4
+#define XTV_2SR_NO_DST_VERSION_NUMBER				5
+#define XTV_NO_DST_VERSION_NUMBER					XTV_2SR_NO_DST_VERSION_NUMBER
+#define XTV_2SR_VERSION_NUMBER						6
+#define XTV_PHASE4_VERSION_NUMBER					7
+#define XTV_HD_VERSION_NUMBER						8
+#define XTV_HPF1_VERSION_NUMBER						9
+#define XTV_PVOD_VERSION_NUMBER						11
+#define XTV_ORCHID_VERSION_NUMBER					12
+#define XTV_IP_VOD_VERSION_NUMBER					13
+
+#ifdef XTVSER_CONFIG_PROJECT_MOR
+/* MOR versions */ 
+#define XTV_CATALOG_VERSION_MOR_PRIORITY_UPDATE		14
+#define XTV_CATALOG_VERSION_MOR_NEW_STATUSES    	15
+#define XTV_CATALOG_VERSION_MOR_EXTERNAL_DISK       16
+#endif /* MOR */
+
+#ifdef XTVSER_CONFIG_PROJECT_SKY_PLUS
+/* SKY PLUS versions */ 
+#define XTV_CATALOG_VERSION_SKY_PLUS_PR7				14
+#endif /* SkyPlus */
+
+#ifdef XTVSER_CONFIG_PROJECT_FOXTEL
+/* FOXTEL versions */
+#define XTV_CATALOG_VERSION_FOXTEL_IQ2_POST_LAUNCH      15
+#endif /* Foxtel */
+
+#ifdef XTVSER_CONFIG_PROJECT_SKYIT
+/* SKIT versions */
+#define XTV_CATALOG_VERSION_SKIT_OLIVIA_PHASE_I         15	/*dvb triplet*/
+#define XTV_CATALOG_VERSION_SKIT_OLIVIA_PHASE_II        16	/*extended locator*/
+#endif /* SKIT */
+
+/* the current build version number - one of the above */
+/* TODO move this define to makefile - see CQ 132699 */
+#ifdef XTVSER_CONFIG_PROJECT_MOR
+/* MOR Project Version Number */
+#define XTV_VERSION_NUMBER							XTV_CATALOG_VERSION_MOR_EXTERNAL_DISK
+#elif defined XTVSER_CONFIG_PROJECT_FOXTEL
+/* Foxtel Project Version Number */
+#define XTV_VERSION_NUMBER                          XTV_CATALOG_VERSION_FOXTEL_IQ2_POST_LAUNCH
+/* SKIT Project Version Number */
+#elif defined XTVSER_CONFIG_PROJECT_SKYIT
+#define XTV_VERSION_NUMBER							XTV_CATALOG_VERSION_SKIT_OLIVIA_PHASE_II
+#else
+/* Default Version (SKY) */
+#define XTV_VERSION_NUMBER							XTV_CATALOG_VERSION_SKY_PLUS_PR7
+#endif
+
+
+/*****************************************************************************/
+
+/*#define XASSERT		XDEBUG_ASSERT*/
+
+/* find number of elements of an array */
+#define XELEMENTS(a)         (sizeof(a)/sizeof(*(a)))
+
+
+/*****************************************************************************/
+/* more XTV common types */
+
+/* XTV services message */
+
+union XMESSAGE_INFO_ 
+{
+ XCHAR c[8];
+ XSHORT s[4];
+ XLONG l[2];
+ void*   vfp[2];
+};
+typedef union XMESSAGE_INFO_ XMESSAGE_INFO;
+
+typedef struct XMSG_
+{
+	XUSHORT	msg_class;
+	XUSHORT	type;
+	XMESSAGE_INFO	info;
+} XMSG;
+
+#define XCLASS msg_class
+#define XTYPE  type
+
+#define XTVSER_MSG_CLASS       256 /* XTV services message class */
+
+#define XNOTIFY_TYPE_PSC_RANGE_START  0x7001
+#define XNOTIFY_TYPE_PSC_RANGE_END  0x7200
+
+#define XNOTIFY_TYPE_OCP_RANGE_START  0x7201
+#define XNOTIFY_TYPE_OCP_RANGE_END  0x7600
+
+#define XNOTIFY_TYPE_RCM_RANGE_START  0x7601
+#define XNOTIFY_TYPE_RCM_RANGE_END  0x7700
+
+#define XNOTIFY_TYPE_XUTILS_RANGE_START  0x7701
+#define XNOTIFY_TYPE_XUTILS_RANGE_END  0x7800
+
+#define XNOTIFY_TYPE_XTV_PROJECT_RANGE_START  0x7801
+#define XNOTIFY_TYPE_XTV_PROJECT_RANGE_END  0x7900
+
+#define XNOTIFY_TYPE_IMPEXP_RANGE_START  0x7901
+#define XNOTIFY_TYPE_IMPEXP_RANGE_END  0x8000
+
+/* recording event states */
+typedef enum RECORD_STATE_ {
+	E_RECORD_STATE_UNDEF = 0,
+
+	E_RECORD_STATE_PRE_TUNE,
+	E_RECORD_STATE_SGT,
+	E_RECORD_STATE_SREX,
+	E_RECORD_STATE_BODY,
+	E_RECORD_STATE_EREX,
+	E_RECORD_STATE_EGT,
+	E_RECORD_STATE_PAST_EGT,
+	E_RECORD_STATE_STOPPING,
+	E_RECORD_STATE_STOPPED,
+
+	E_RECORD_STATE_LAST /* enum last value */
+} RECORD_STATE;
+
+/*****************************************************************************/
+/* XTV common messages payload fields */
+
+/* Note: >>>??? we should not have XTV common messages - each component has to define internal. Dany K. */
+
+/* PVR messages */
+#define PVR_MSG_PROGRAM_ID		info.l[0]
+#define PVR_MSG_CONNECTION_ID	info.l[0]
+#define PVR_MSG_SHORT_CONNECTION_ID info.s[0]
+#define PVR_MSG_REASON			info.l[1]
+#define PVR_MSG_SHORT_REASON        info.s[1]
+/*for speed and offset position*/
+#define PVR_MSG_SPEED			info.l[1]
+#define PVR_MSG_OFFSET			info.l[1]
+
+/* catalog messages */
+#define CATALOG_MSG_PROGRAM_ID		info.l[0]
+#define CATALOG_MSG_STATUS			info.l[1]
+
+/* conflict messages */
+#define CONFLICT_MSG_PROGRAM_ID		info.l[0]
+#define CONFLICT_MSG_INTERACTIVE    info.s[2]
+
+/*****************************************************************************/
+/* XTV common steps definitions - used for flagging initialization / termination steps for
+ tracking errors. */
+
+#define XTV_STEP_NONE	0
+#define XTV_STEP_XMW_STEP_RANGE_START	(0x01)
+#define XTV_STEP_XMW_STEP_RANGE_END		(0xFF)
+
+/*****************************************************************************/
+/* DVB definitions section */
+
+/* service & event references */
+
+/* Note: >>>??? these should be moved to CorePorting after EPG bridge uses new XT-T037 API. Dany K. */
+
+typedef XUSHORT                  NETWORK_ID;
+typedef XUSHORT                  SERVICE_ID;
+typedef XUSHORT		        	 TRANSPORT_ID;
+typedef XUSHORT                  XEVENT_ID;
+
+typedef struct _XSERVICE_REF {
+	NETWORK_ID network_id;
+	TRANSPORT_ID transport_id;
+	SERVICE_ID service_id;
+}XSERVICE_REF;
+
+typedef struct _XEVENT_REF {
+	XSERVICE_REF service_ref;
+	XEVENT_ID event_id;
+} XEVENT_REF;
+
+
+/*****************************************************************************/
+/* XSI  definitions section */
+
+/* service & event references */
+
+/* Note: >>>??? these should be moved to CorePorting after EPG bridge uses new XT-T037 API. Dany K. */
+
+typedef struct _XSI_SERVICE_REF {
+	XUSHORT channel_key;
+	XUSHORT svl_id;
+} XSI_SERVICE_REF;
+
+typedef struct _XSI_EVENT_REF{
+	XSI_SERVICE_REF service_ref;
+	XEVENT_ID event_id;
+} XSI_EVENT_REF;
+
+
+/*****************************************************************************/
+
+/* language descriptor */
+/* Note: >>>??? this should move to xsetup.c after EPG bridge uses new XT-T037 API. Dany K. */
+
+typedef struct _XLANG {
+	XULONG  code;
+	XUCHAR  name [3];
+} XLANG;
+
+
+/* CA stream reference */
+typedef struct _XSTREAM_REF {
+    XULONG stream_type;
+    XULONG stream_number;
+} XSTREAM_REF;
+
+
+/*****************************************************************************\
+  \Functions prototypes
+\*****************************************************************************/
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* _XTVSER_COMMON_H_ */

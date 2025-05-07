@@ -1,0 +1,125 @@
+<?xml version="1.0" ?>
+<xs:schema id="Packages" xmlns:mstns="http://tempuri.org/package_data.xsd" xmlns="http://tempuri.org/package_data.xsd"
+	xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+	attributeFormDefault="qualified" elementFormDefault="qualified">
+	<xs:element name="Packages" msdata:IsDataSet="true" msdata:EnforceConstraints="False">
+		<xs:complexType>
+			<xs:sequence maxOccurs="unbounded">
+				<xs:element name="LibInclude" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="path" form="unqualified" type="xs:string" />
+						<xs:attribute name="onFlag" form="unqualified" type="xs:string" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Package">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="AppInclude" minOccurs="0" maxOccurs="unbounded">
+								<xs:complexType>
+									<xs:attribute name="path" form="unqualified" type="xs:string" />
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="AppFlag" minOccurs="0" maxOccurs="unbounded">
+								<xs:complexType>
+									<xs:attribute name="name" form="unqualified" type="xs:string" />
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="Flag" minOccurs="0" maxOccurs="unbounded">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="Component" minOccurs="0" maxOccurs="unbounded">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="CompInclude" minOccurs="0" maxOccurs="unbounded">
+														<xs:complexType>
+															<xs:attribute name="path" form="unqualified" type="xs:string" />
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+												<xs:choice>
+													<xs:element name="Archive" minOccurs="0" maxOccurs="unbounded">
+														<xs:complexType>
+															<xs:attribute name="debug" form="unqualified" type="xs:string" />
+															<xs:attribute name="release" form="unqualified" type="xs:string" />
+															<xs:attribute name="dir" form="unqualified" type="xs:string" />
+														</xs:complexType>
+													</xs:element>
+													<xs:element name="SubConfiguration" minOccurs="0" maxOccurs="unbounded">
+														<xs:complexType>
+															<xs:attribute name="ITV_SUB_CONFIG" form="unqualified" type="xs:string" />
+															<xs:attribute name="Defines" form="unqualified" type="xs:string" />
+														</xs:complexType>
+													</xs:element>
+												</xs:choice>
+												<xs:attribute name="name" form="unqualified" type="xs:string" />
+												<xs:attribute name="resource" form="unqualified" type="xs:string" />
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="HTMLEnvir" minOccurs="0" maxOccurs="1">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="CompInclude" minOccurs="0" maxOccurs="unbounded">
+														<xs:complexType>
+															<xs:attribute name="path" form="unqualified" type="xs:string" />
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+												<xs:attribute name="name" form="unqualified" type="xs:string" />
+												<xs:attribute name="appdef" form="unqualified" type="xs:string" />
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="Plugin" minOccurs="0" maxOccurs="unbounded">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="CompInclude" minOccurs="0" maxOccurs="unbounded">
+														<xs:complexType>
+															<xs:attribute name="path" form="unqualified" type="xs:string" />
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+												<xs:attribute name="name" form="unqualified" type="xs:string" />
+												<xs:attribute name="lib" form="unqualified" type="xs:string" />
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="DebugComponents" minOccurs="0" maxOccurs="unbounded">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="DebugComponent" minOccurs="0" maxOccurs="unbounded">
+														<xs:complexType>
+															<xs:attribute name="name" form="unqualified" type="xs:string" />
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+									<xs:attribute name="name" form="unqualified" type="xs:string" />
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="LinkLibraries" minOccurs="0" maxOccurs="unbounded">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="Configuration" minOccurs="1" maxOccurs="unbounded">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="LinkedFile" minOccurs="1" maxOccurs="unbounded">
+														<xs:complexType>
+															<xs:attribute name="name" type="xs:string" />
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+												<xs:attribute name="name" type="xs:string" />
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+									<xs:attribute name="dir" type="xs:string" />
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="name" form="unqualified" type="xs:string" />
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

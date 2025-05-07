@@ -1,0 +1,827 @@
+#############################################################################
+#  Copyright (c) 2005  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  graphics_defines.mk
+#  Version      :
+#  Type of file :  makefile
+#  Project      :
+#  Description  :  
+#
+##############################################################################
+ 
+ 
+#*********************************************************
+# Compiler defines for this component
+#*********************************************************
+
+#droid defines
+ifeq ($(APP), droid)
+FEATURE_DV3_IMAGE_LOGGER:=used
+endif
+
+ifeq ($(strip $(FEATURE_MULTI_PROC_SYSTEM)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_MULTIPROCESS_FRAMEWORK
+COMPONENT_CC_DEFINES+=GRAPHICS_ALIGNMENT_PAGESIZE=4096
+endif
+
+ifdef FEATURE_MULTI_PROC_SYSTEM_GRAPHICS_CLIENT_PROCESS_NAME
+COMPONENT_CC_DEFINES+=GRAPHICS_CLIENT_PROCESS_NAME="\"$(FEATURE_MULTI_PROC_SYSTEM_GRAPHICS_CLIENT_PROCESS_NAME)\""
+endif
+
+ifdef FEATURE_MULTI_PROC_MW_PROCESS_NAME
+COMPONENT_CC_DEFINES+=MW_PROCESS_NAME=$(FEATURE_MULTI_PROC_MW_PROCESS_NAME)
+endif
+
+ifdef FEATURE_MULTI_PROC_GRAPHICS_INTERFACE_NAME
+COMPONENT_CC_DEFINES+=GRAPHICS_INTERFACE_NAME=$(FEATURE_MULTI_PROC_GRAPHICS_INTERFACE_NAME)
+endif
+
+ifdef PLATFORM_GRAPHICS_CLIENT_VERSION_RANGE_START
+COMPONENT_CC_DEFINES+=GRAPHICS_CLIENT_VERSION_RANGE_START=$(PLATFORM_GRAPHICS_CLIENT_VERSION_RANGE_START)
+endif
+
+ifdef PLATFORM_GRAPHICS_CLIENT_COUNT_MAX
+COMPONENT_CC_DEFINES+=GRAPHICS_CLIENT_COUNT_MAX=$(PLATFORM_GRAPHICS_CLIENT_COUNT_MAX)
+endif
+
+
+ifdef PLATFORM_GFX_VIEWPORT_SUPPORT_VERTICAL_SCALING
+COMPONENT_CC_DEFINES+=GRAPHICS_VIEWPORT_SUPPORT_VERTICAL_SCALING
+endif
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_CLIENT_DEFINED_BLENDING_RULE)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_CLIENT_DEFINED_BLENDING_RULE
+endif
+
+
+# STOP Compilation, if both VSYNC Blit and Flip models are enabled.
+# since these are mutual exclusive. define any one. 
+ifeq ($(strip $(PLATFORM_GRAPHICS_SYNC_REFRESH_FLIP_MODEL)),used)
+ifeq ($(strip $(PLATFORM_GRAPHICS_SYNC_REFRESH_BLIT_MODEL)),used)
+$(error STOP Compilation: PLATFORM_GRAPHICS_SYNC_REFRESH_FLIP_MODEL and  PLATFORM_GRAPHICS_SYNC_REFRESH_BLIT_MODEL are mutual exclusive, so please define only one of them)
+endif
+endif
+#*********************************************************
+# Enable Syncronized HD OSD refresh for Graphics, without
+# an additional Primary HD Buffer (Only for CDI Platforms)
+#*********************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_SYNC_REFRESH_BLIT_MODEL)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_SYNC_REFRESH_BLIT_MODEL
+COMPONENT_CC_DEFINES+=GRAPHICS_SYNC_REFRESH_WAIT_TIME_IN_VSYNCS=$(PLATFORM_GRAPHICS_SYNC_REFRESH_WAIT_TIME_IN_VSYNCS)
+ifeq ($(strip $(PLATFORM_GRAPHICS_SD_PAL_SYNC_REFRESH_BLIT_MODEL_ON_HD_BLENDER)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_SD_PAL_SYNC_REFRESH_BLIT_MODEL_ON_HD_BLENDER
+endif
+endif
+
+ifdef PLATFORM_GRAPHICS_HW_BLITTER_THRESHOLD
+COMPONENT_CC_DEFINES+=GRAPHICS_HW_BLITTER_THRESHOLD=$(PLATFORM_GRAPHICS_HW_BLITTER_THRESHOLD)
+endif
+
+ifeq ($(strip $(FEATURE_3D_UI_ENGINE)), MALI)
+COMPONENT_CC_DEFINES+=ENABLE_DV3_OPENGL_MODE
+COMPONENT_CC_DEFINES+=ENABLE_DV3_EGL_ADAPTER
+endif
+
+ifeq ($(strip $(FEATURE_DV3_OPENGL_MULTI_PROC)), used)
+COMPONENT_CC_DEFINES+=ENABLE_DV3_OPENGL_MULTI_PROC_MODE
+COMPONENT_CC_DEFINES+=ENABLE_DV3_EGL_ADAPTER
+#Default value is mailbox
+ifdef PLATFORM_GRAPHICS_XEGL_STREAM_FIFO_LENGTH
+COMPONENT_CC_DEFINES+=GRAPHICS_XEGL_STREAM_FIFO_LENGTH=$(PLATFORM_GRAPHICS_XEGL_STREAM_FIFO_LENGTH)
+endif
+
+ifdef PLATFORM_GRAPHICS_XEGL_STREAM_BUFFER_TYPE
+COMPONENT_CC_DEFINES+=GRAPHICS_XEGL_STREAM_BUFFER_TYPE=$(PLATFORM_GRAPHICS_XEGL_STREAM_BUFFER_TYPE)
+endif
+
+endif
+
+#*********************************************************
+# Define Dynamic Canvas contig Memory size (10MB, 15MB etc)
+#*********************************************************
+ifdef PLATFORM_GRAPHICS_DYNAMIC_CONTIG_MEMORY_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_CMM_MEMORY_SIZE=$(PLATFORM_GRAPHICS_DYNAMIC_CONTIG_MEMORY_SIZE)
+COMPONENT_CC_DEFINES+=GRAPHICS_CMM_PARTITION_USED
+endif
+
+ifdef PLATFORM_NETFLIX_PIXMAP_CONTIG_MEM_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_NETFLIX_PIXMAP_CONTIG_MEM_SIZE=$(PLATFORM_NETFLIX_PIXMAP_CONTIG_MEM_SIZE)
+endif
+
+
+ifdef PLATFORM_WEBKIT_PIXMAP_CONTIG_MEM_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_WEBKIT_PIXMAP_CONTIG_MEM_SIZE=$(PLATFORM_WEBKIT_PIXMAP_CONTIG_MEM_SIZE)
+endif
+
+#*********************************************************
+# Define the Font-Engine internal cache size (16KB, 32KB etc)
+#*********************************************************
+ifdef PLATFORM_GRAPHICS_3RD_PARTY_FONTCACHE_SIZE_IN_BYTES
+COMPONENT_CC_DEFINES+=GRAPHICS_3RD_PARTY_FONTCACHE_SIZE_IN_BYTES=$(PLATFORM_GRAPHICS_3RD_PARTY_FONTCACHE_SIZE_IN_BYTES)
+endif
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_CHARACTERWISE_RENDERING)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_CHARACTERWISE_RENDERING_ENABLED_STATUS=1
+else
+COMPONENT_CC_DEFINES+=GRAPHICS_CHARACTERWISE_RENDERING_ENABLED_STATUS=0
+endif
+
+COMPONENT_CC_DEFINES+=GRAPHICS_HW_FILL_THRESHOLD=0x4000
+
+#Check Platform uses Graphics Two Surface Model
+ifeq ($(strip $(PLATFORM_GRAPHICS_TWO_SURFACE_MODEL)), used)
+#COMPONENT_CC_DEFINES+=GRAPHICS_TWO_SURFACE_MODEL_ENABLE_FLUSH
+COMPONENT_CC_DEFINES+=GRAPHICS_TWO_SURFACE_MODEL
+endif
+ifeq ($(strip $(PLATFORM_GRAPHICS_VIDEO_OSD_ALIGNMENT)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_VIDEO_OSD_ALIGNMENT
+endif
+ifeq ($(strip $(GRAPHICS_DYNAMIC_CANVAS_PROFILING)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_DYNAMIC_CANVAS_PROFILING
+endif
+#***********************************************************************
+# Enable bitmap caching of glyphs. Cached bitmaps are stored in heap.
+# Disable this if the platform is suffing from "Fragmentation Problems"
+#***********************************************************************
+COMPONENT_CC_DEFINES+=GRAPHICS_GLYPH_CACHE_L1
+# To Enable/Disable Virtual Screen
+
+ifeq ($(strip $(FEATURE_OVERLAY_APP)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_VIRTUAL_SCREEN
+endif
+
+ifeq ($(strip $(FEATURE_PROFILING)),used)
+COMPONENT_CC_DEFINES+=ENABLE_GRAPHICS_PROFILING
+COMPONENT_CC_DEFINES+=STATIC_MEM_ALLOC
+COMPONENT_CC_DEFINES+=COUNT_CACHE_HITS
+#Enable the below define to get the exit prints(with time and other diagnostics) for each DV3 operation
+#COMPONENT_CC_DEFINES+=PROFILING_PRINT_SEQUENCE
+endif
+
+ifeq ($(strip $(FEATURE_ANIMAGIK)), used)
+ifeq ($(strip $(FEATURE_ANIMAGIK_VERSION)), 3)
+COMPONENT_CC_DEFINES+=FEATURE_ANIMAGIK_V3
+endif
+endif
+
+#*********************************************************
+# Define the way OSDRefreshTask works
+# EVENT BASED or TIMEOUT BASED
+#*********************************************************
+ifdef PLATFORM_GRAPHICS_REFRESH_TIMEOUT_TICKS
+ifeq ($(strip $(PLATFORM_GRAPHICS_REFRESH_TIMEOUT_TICKS)),0)
+# Enable event based refresh
+# DO NOT define OSD_REFRESH_TIMER_USED
+else
+COMPONENT_CC_DEFINES+=OSD_REFRESH_TIMER_USED
+COMPONENT_CC_DEFINES+=OSD_REFRESH_TIMEOUT=$(PLATFORM_GRAPHICS_REFRESH_TIMEOUT_TICKS)
+COMPONENT_CC_DEFINES+=OSD_REFRESH_RATE_CORRECTION
+endif
+
+#*********************************************************
+# Enable Syncronized HD OSD refresh for Graphics
+# This is applicable only for CDI Platforms
+#*********************************************************
+
+ifeq ($(DRIVERS_API), cdi)
+ifeq ($(strip $(FEATURE_HD_OSD)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_HD_OSD
+ifeq ($(strip $(PLATFORM_GRAPHICS_SYNC_REFRESH_FLIP_MODEL)),used)
+GRAPHICS_SYNC_REFRESH_FLIP_MODEL:=used
+COMPONENT_CC_DEFINES+=GRAPHICS_SYNC_REFRESH_FLIP_MODEL
+endif
+endif
+endif
+
+else
+# define the default behavior of the OSDRefreshTask, that is timer based with timeout of 3 ticks
+COMPONENT_CC_DEFINES+=OSD_REFRESH_TIMER_USED
+COMPONENT_CC_DEFINES+=OSD_REFRESH_TIMEOUT=3
+COMPONENT_CC_DEFINES+=OSD_REFRESH_RATE_CORRECTION
+
+#*********************************************************
+# Enable Syncronized HD OSD refresh for Graphics
+# This is applicable only for CDI Platforms
+#*********************************************************
+ifeq ($(DRIVERS_API), cdi)
+ifeq ($(strip $(FEATURE_HD_OSD)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_HD_OSD
+ifeq ($(strip $(PLATFORM_GRAPHICS_SYNC_REFRESH_FLIP_MODEL)),used)
+GRAPHICS_SYNC_REFRESH_FLIP_MODEL:=used
+COMPONENT_CC_DEFINES+=GRAPHICS_SYNC_REFRESH_FLIP_MODEL
+endif
+endif
+endif
+endif
+
+ifdef PLATFORM_GRAPHICS_OSDREFRESHTASK_MIN_WAIT_TIME_IN_MS
+COMPONENT_CC_DEFINES+=GRAPHICS_OSDREFRESHTASK_MIN_WAIT_TIME_IN_MS=$(PLATFORM_GRAPHICS_OSDREFRESHTASK_MIN_WAIT_TIME_IN_MS)
+endif
+ifeq ($(strip $(DRIVERS_API)), cdi)
+ifeq ($(strip $(FEATURE_POWER_MANAGER)), shutdown)
+COMPONENT_CC_DEFINES+=GRAPHICS_CONFIG_POWER_MANAGEMENT_SUPPORT
+endif
+ifeq ($(strip $(FEATURE_POWER_MANAGER)), suspend)
+COMPONENT_CC_DEFINES+=GRAPHICS_CONFIG_POWER_MANAGEMENT_SUPPORT
+endif
+ifeq ($(strip $(FEATURE_PRE_INTEGRATED_OTT_APPS)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_OTT_APPS_DEVICE_SHARING_ENABLED
+endif
+endif
+
+ifdef PLATFORM_GRAPHICS_SET_CPU_AFFINITY_TO_OSDREFRESH_TASK
+COMPONENT_CC_DEFINES+=GRAPHICS_SET_CPU_AFFINITY_TO_OSDREFRESH_TASK=$(PLATFORM_GRAPHICS_SET_CPU_AFFINITY_TO_OSDREFRESH_TASK)
+endif
+
+#*********************************************************
+# Adjust the refresh task delay period
+# This is applicable only for CDI Platforms
+#*********************************************************
+ifdef PLATFORM_GRAPHICS_REFRESH_FORCED_DELAY_IN_TICKS
+COMPONENT_CC_DEFINES+=GRAPHICS_REFRESH_FORCED_DELAY_IN_TICKS=$(strip $(PLATFORM_GRAPHICS_REFRESH_FORCED_DELAY_IN_TICKS))
+endif
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_ST_RENDER_MODE_AUTO)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_GO_RENDER_MODE_AUTO
+endif
+
+#***********************************************************
+# This is applicable for disabling the Premult Pixel Format.
+#***********************************************************
+ifneq ($(strip $(PLATFORM_GRAPHICS_ARGB8888_PREMULT)),unused)
+COMPONENT_CC_DEFINES+=GRAPHICS_ENABLE_PREMULT
+endif
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_USE_MEMCPY)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_USE_MEMCPY
+endif
+
+ifeq ($(DRIVERS_API), cdi)
+
+#*********************************************************
+# Enable this to use CMM partition for Graphics
+#*********************************************************
+COMPONENT_CC_DEFINES+=GRAPHICS_PLATFORM_CDI
+
+
+
+#*********************************************************
+# Enable memory caching for Graphics Contig Memory
+# This is applicable only for CDI Platforms for which
+# chipset drivers support memory caching
+#*********************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_CPU_CACHE)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_ENABLE_MEMORY_CACHE
+endif
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_ENABLE_MSYNC_ONLY_FOR_SW_CALL)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_ENABLE_MSYNC_ONLY_FOR_SW_CALL
+endif
+
+endif
+#If the switch is enabled then , Graphics will not close down completley
+ifeq ($(strip $(FEATURE_EPG_FREEZE_ON_ITV_TRANSITION)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_ALWAYS_ACTIVE
+endif
+### Temporary Fix for avoiding compilation errors - CQ 247818 ###
+# Following features are mandatory for successful compilation.
+#FEATURE_BORAZONE_FONT:=used
+#FEATURE_JPEG_IMAGE:=used
+#FEATURE_SINOTYPE_FONT:=used
+###  End of Temporary Fix  ###
+COMPONENT_CC_DEFINES+=GRAPHICS_BUILD_TYPE="\"$(NDS_BUILD_TYPE)\""
+COMPONENT_CC_DEFINES+=GRAPHICS_BUILD_TARGET="\"$(NDS_PLATFORM)\""
+
+# Defines Generic to platform for this component
+#*********************************************************
+
+#COMPONENT_CC_DEFINES+=DISABLE_HD_DOUBLE_BUFFERING
+COMPONENT_CC_DEFINES+=OSD_WRAPPER_USED
+ifeq ($(DRIVERS_API), cdi)
+COMPONENT_CC_DEFINES+=CDI_IMPLEMENTATION
+endif
+COMPONENT_CC_DEFINES+=STBS_PLATFORM
+COMPONENT_CC_DEFINES+=GRAPHICS_DV3_USED
+#COMPONENT_CC_DEFINES+=ALLOW_BLIT_TRANSPARENT_BLEND
+ifeq ($(DRIVERS_API), hdi)
+COMPONENT_CC_DEFINES+=HDI_IMPLEMENTATION
+COMPONENT_CC_DEFINES+=VIDEO_DECODER_FROM_DAVINCI
+
+
+# Upgrade Graphics to HDI 4.0 Spec, Version 18, Amendment 3
+ifeq ($(strip $(PLATFORM_GRAPHICS_HDI_ENHANCEMENTS_EXP)),used)
+COMPONENT_CC_DEFINES+=GRAPHICS_ADVANCED_BLITTER_SUPPORT
+COMPONENT_CC_DEFINES+=GRAPHICS_CMM_PARTITION_USED
+endif
+endif
+
+# Define Specific to platform for this component
+#*********************************************************
+ifeq ($(strip $(PLATFORM_API)), 40)
+COMPONENT_CC_DEFINES+=API=40
+endif
+ifeq ($(strip $(PLATFORM_HDI)), 40)
+COMPONENT_CC_DEFINES+=HDI=40
+endif
+ifeq ($(strip $(PLATFORM_CPU)), CPU_BIG_ENDIAN)
+COMPONENT_CC_DEFINES+=CPU_BIG_ENDIAN
+endif
+ifeq ($(strip $(PLATFORM_CPU)), CPU_LITTLE_ENDIAN)
+COMPONENT_CC_DEFINES+=CPU_LITTLE_ENDIAN
+endif
+
+##### Please Add Feature Specific Defines for this component #######
+#*********************************************************
+# Driver new blitter Support Releated
+#*************************************************
+ifeq ($(strip $(FEATURE_HD_OSD)), used)
+# If FEATURE_HD_OSD is defined, it means that the drivers have new Blitter Support and HD Support
+COMPONENT_CC_DEFINES+=HD_GRAPHICS
+endif
+
+# CUSTOM_MAX_STRING_BUFFER_SIZE Releated
+#*************************************************
+
+ifdef PLATFORM_CUSTOM_MAX_STRING_BUFFER_SIZE
+COMPONENT_CC_DEFINES+=CUSTOM_MAX_STRING_BUFFER_SIZE=$(strip $(PLATFORM_CUSTOM_MAX_STRING_BUFFER_SIZE))
+endif
+
+# Driver CDI Issue 10 Related
+#*************************************************
+ifeq ($(strip $(UPGRADE_TO_CDI_ISSUE_10)),used)
+COMPONENT_CC_DEFINES+=CDI_ISSUE_10_SUPPORT
+endif
+
+# Transition Related
+#**************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD
+endif
+
+# Flicker Related
+#**************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_ENABLE_VIEWPORT_ANTI_FLICKER_FILTER)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_ENABLE_VIEWPORT_ANTI_FLICKER_FILTER
+endif
+
+# DV2/DV3-Flow Related
+#**************************************************
+ifeq ($(strip $(FEATURE_DV3)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_DV3_USED
+endif
+
+COMPONENT_CC_DEFINES+=GFXTASK_USED
+# Font Engine Support Releated
+#*************************************************
+ifeq ($(strip $(FEATURE_BORAZONE_FONT)), used)
+COMPONENT_CC_DEFINES+=BORAZONEFONT_USED
+endif
+ifeq ($(strip $(FEATURE_SINOTYPE_FONT)), used)
+COMPONENT_CC_DEFINES+=SINOTYPEFONT_USED
+endif
+
+ifeq ($(strip $(FEATURE_FONT_FUSION_FONT)), used)
+COMPONENT_CC_DEFINES+=FONTFUSION_USED
+    ifeq ($(strip $(PLATFORM_GRAPHICS_AUTO_FONT_HINTING)), used)
+        COMPONENT_CC_DEFINES+=GRAPHICS_FONT_HINTING_AUTO
+    endif
+endif
+
+
+# STOP Compilation, if both FEATURE_PANORAMA_FONT and FEATURE_MONOTYPE_FONT models are enabled.
+# since these are mutual exclusive. define any one. 
+ifeq ($(strip $(FEATURE_PANORAMA_FONT)),used)
+ifeq ($(strip $(FEATURE_MONOTYPE_FONT)),used)
+$(error STOP Compilation: FEATURE_MONOTYPE_FONT and  FEATURE_PANORAMA_FONT are mutual exclusive, so please define only one of them)
+endif
+endif
+
+
+ifeq ($(strip $(FEATURE_PANORAMA_FONT)), used)
+    COMPONENT_CC_DEFINES+=PANORAMAFONT_USED
+    ifeq ($(strip $(PLATFORM_GRAPHICS_USE_GLOBAL_METRICS_FOR_GLYPH_HEIGHT)), used)
+        COMPONENT_CC_DEFINES+=GRAPHICS_USE_GLOBAL_METRICS_FOR_GLYPH_HEIGHT
+    endif
+endif
+ifeq ($(strip $(FEATURE_MONOTYPE_FONT)), used)
+COMPONENT_CC_DEFINES+=WTLE_FONT_ENGINE_USED
+COMPONENT_CC_DEFINES+=ITYPE_FENG
+endif
+ifeq ($(strip $(FEATURE_PANORAMAV7_FONT)), used)
+    COMPONENT_CC_DEFINES+=PANORAMAFONT_USED
+    COMPONENT_CC_DEFINES+=PANORAMAV7FONT_USED
+    ifeq ($(strip $(PLATFORM_GRAPHICS_USE_GLOBAL_METRICS_FOR_GLYPH_HEIGHT)), used)
+        COMPONENT_CC_DEFINES+=GRAPHICS_USE_GLOBAL_METRICS_FOR_GLYPH_HEIGHT
+    endif
+    ifeq ($(strip $(FEATURE_PANORAMA_BORDER_SUPPORT)), used)
+        COMPONENT_CC_DEFINES+=ENABLE_TRUE_COLOR_GLYPH
+    endif
+endif
+
+ifeq ($(strip $(FEATURE_SCHIMA_COMPLEXSCRIPT_FONT)), used)
+    COMPONENT_CC_DEFINES+=HARFBUZZ_EXPORTS
+    COMPONENT_CC_DEFINES+=HAVE_OT
+    COMPONENT_CC_DEFINES+=HAVE_FREETYPE
+    COMPONENT_CC_DEFINES+=HAVE_UCDN
+    COMPONENT_CC_DEFINES+=SCHIMA_COMPLEXSCRIPT_FONT_USED
+    GRAPHICS_SCHIMA_ENABLE_CACHE_SHAPE_ITEM:=used
+    FEATURE_SCHIMA_SIMPLESCRIPT_FONT:=used
+endif
+
+ifeq ($(strip $(FEATURE_SCHIMA_SIMPLESCRIPT_FONT)), used)
+    COMPONENT_CC_DEFINES+=FT2_BUILD_LIBRARY
+    COMPONENT_CC_DEFINES+=SCHIMA_SIMPLESCRIPT_FONT_USED
+endif
+ifeq ($(strip $(GRAPHICS_SCHIMA_ENABLE_CACHE_SHAPE_ITEM)), used)
+    COMPONENT_CC_DEFINES+=SCHIMA_ENABLE_CACHE_SHAPE_ITEM
+endif
+
+#To enable arabic related switches in panorama font engine
+ifeq ($(strip $(PLATFORM_GRAPHICS_PANORAMA_RIGHT_TO_LEFT_LANG_SUPPORT)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_PANORAMA_RIGHT_TO_LEFT_LANG_SUPPORT
+endif
+
+# Image Decoding Support Releated
+#*************************************************
+ifeq ($(strip $(FEATURE_GIF_IMAGE)), used)
+COMPONENT_CC_DEFINES+=GIFDECODE_USED
+endif
+
+ifeq ($(strip $(FEATURE_JPEG_IMAGE)), used)
+COMPONENT_CC_DEFINES+=JPEGDECODE_USED
+endif
+
+ifeq ($(strip $(FEATURE_PNGDECODE)), used)
+COMPONENT_CC_DEFINES+=PNGDECODE_USED
+endif
+
+ifeq ($(strip $(FEATURE_JPEG_SRGB_IMAGE)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_MEM_FOR_SRGB_DECODING
+endif
+
+# Animation Engine Releated
+#*************************************************
+ifeq ($(strip $(FEATURE_ANIMAGIK)), used)
+COMPONENT_CC_DEFINES+=FEATURE_ANIMAGIK
+endif
+#*********************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_SD_VIDEO_STANDARD)), NTSC)
+COMPONENT_CC_DEFINES+=GRAPHICS_SD_VIDEO_STANDARD_NTSC
+else
+ifeq ($(strip $(PLATFORM_GRAPHICS_SD_VIDEO_STANDARD)), PAL_M)
+COMPONENT_CC_DEFINES+=GRAPHICS_SD_VIDEO_STANDARD_NTSC
+else
+COMPONENT_CC_DEFINES+=GRAPHICS_SD_VIDEO_STANDARD_PAL
+endif
+endif
+
+# Over-ride Graphics pixel format
+#*************************************************
+ifdef PLATFORM_GRAPHICS_OSD_PIXEL_FORMAT
+ifeq ($(strip $(PLATFORM_GRAPHICS_OSD_PIXEL_FORMAT)), PALETTE)
+PLATFORM_GRAPHICS_OSD_PIXEL_FORMAT:=8
+endif
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_OSD_PIXEL_FORMAT)), RGBA_4444)
+COMPONENT_CC_DEFINES+=GRAPHICS_OSD_PIXEL_FORMAT_RGBA4444
+endif
+
+COMPONENT_CC_DEFINES+=GRAPHICS_OSD_PIXEL_FORMAT=$(PLATFORM_GRAPHICS_OSD_PIXEL_FORMAT)
+
+endif
+
+# Max number of panorama font supported
+#*******************************
+COMPONENT_CC_DEFINES+=GRAPHICS_MAX_NUMBER_OF_SCALABLE_FONTS=10
+
+# In case of bitmap we assume 80 percent of font lines as  font ascent
+#*************************************************
+ifdef PLATFORM_GRAPHICS_FONT_ASCENT_PERCENTAGE_WRT_BITMAP_FONT_LINES
+COMPONENT_CC_DEFINES+=GRAPHICS_FONT_ASCENT_PERCENTAGE_WRT_BITMAP_FONT_LINES=$(strip $(PLATFORM_GRAPHICS_FONT_ASCENT_PERCENTAGE_WRT_BITMAP_FONT_LINES))
+else
+COMPONENT_CC_DEFINES+=GRAPHICS_FONT_ASCENT_PERCENTAGE_WRT_BITMAP_FONT_LINES=80
+endif
+
+
+#Underline offset for all Fontengines
+#*************************************************
+ifdef PLATFORM_GRAPHICS_UNDERLINE_OFFSET
+COMPONENT_CC_DEFINES+=GRAPHICS_UNDERLINE_OFFSET=$(strip $(PLATFORM_GRAPHICS_UNDERLINE_OFFSET))
+endif
+
+#Underline font pointsize offset for all Fontengines
+#*************************************************
+ifdef PLATFORM_GRAPHICS_UNDERLINE_POINTSIZE_OFFSET
+COMPONENT_CC_DEFINES+=GRAPHICS_UNDERLINE_POINTSIZE_OFFSET=$(strip $(PLATFORM_GRAPHICS_UNDERLINE_POINTSIZE_OFFSET))
+else
+COMPONENT_CC_DEFINES+=GRAPHICS_UNDERLINE_POINTSIZE_OFFSET=10
+endif
+
+#To enable kerning in panorama font engine to solve kerning issues with the font.
+#*******************************************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_SET_AUTO_KERNING)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_SET_AUTO_KERNING
+endif
+
+#To enable Yalign in panorama font engine to solve character yallignment issues with the font
+#*****************************************************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_SET_YALLIGN)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_SET_YALLIGN
+endif
+
+ifeq ($(FEATURE_ANDROID_PROFILE),used)
+COMPONENT_CC_DEFINES+=FEATURE_ANDROID_PROFILE
+endif
+#Adjust the thinkness of underline
+ifdef PLATFORM_GRAPHICS_UNDERLINE_THICKNESS
+COMPONENT_CC_DEFINES+=GRAPHICS_UNDERLINE_THICKNESS=$(strip $(PLATFORM_GRAPHICS_UNDERLINE_THICKNESS))
+endif
+
+#Performance tweak related defines.
+#************************************
+
+#COMPONENT_CC_DEFINES+=GRAPHICS_PERFORMANCE_TWEAK_FOR_TEXT_CLIP
+
+
+#By default Graphics creates screens capable of supporting 720 resolution in HD mode, If a project requires higher input resolution support it can be configured
+#by defining proper resolution to the below FD.
+ifdef PLATFORM_GRAPHICS_HD_OSD_INPUT_RESOLUTION
+COMPONENT_CC_DEFINES+=GRAPHICS_HD_OSD_INPUT_RESOLUTION=$(strip $(PLATFORM_GRAPHICS_HD_OSD_INPUT_RESOLUTION))
+endif
+
+
+#*************************************************
+#"During boot up Graphics by default considers memory for ON/OFF screen as per the Input resolution , this memory is used by JAVA App to create planes or ON/OFF screen.
+#This switch allows to disable default Graphics memory cfg for these screens.
+#when this switch is enabled Graphics do not consider memory for ON/OFF screen while allocating ContigMem.
+#This switch should be enabled only in the scenario when JAVA App is not required by the project.Ex: Native HTML EPG on Evo MW."
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_DISABLE_ON_OFF_SCREEN_CONTIGMEM)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_DISABLE_ON_OFF_SCREEN_CONTIGMEM
+endif
+
+ifeq ($(strip $(PLATFORM_JPEG_SHARED_LIB)), used)
+COMPONENT_CC_DEFINES+=JPEG_SHARED_LIB
+endif
+
+ifeq ($(strip $(PLATFORM_PNG_SHARED_LIB)), used)
+COMPONENT_CC_DEFINES+=PNG_SHARED_LIB
+endif
+
+ifdef PLATFORM_GRAPHICS_IMAGE_CACHE_RESERVED_SIZE_IN_BYTES
+COMPONENT_CC_DEFINES+=GRAPHICS_CANVAS_CACHE_RESERVED_SIZE=$(PLATFORM_GRAPHICS_IMAGE_CACHE_RESERVED_SIZE_IN_BYTES)
+ifndef PLATFORM_GRAPHICS_MAX_CACHE_PARTITIONS
+COMPONENT_CC_DEFINES+=GRAPHICS_MAX_CACHE_PARTITIONS=1
+COMPONENT_CC_DEFINES+=GRAPHICS_CACHE_PARTITION_0_SIZE=$(PLATFORM_GRAPHICS_IMAGE_CACHE_RESERVED_SIZE_IN_BYTES)
+else
+COMPONENT_CC_DEFINES+=GRAPHICS_MAX_CACHE_PARTITIONS=$(PLATFORM_GRAPHICS_MAX_CACHE_PARTITIONS)
+ifdef PLATFORM_GRAPHICS_CACHE_PARTITION_0_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_CACHE_PARTITION_0_SIZE=$(PLATFORM_GRAPHICS_CACHE_PARTITION_0_SIZE)
+endif
+ifdef PLATFORM_GRAPHICS_CACHE_PARTITION_1_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_CACHE_PARTITION_1_SIZE=$(PLATFORM_GRAPHICS_CACHE_PARTITION_1_SIZE)
+endif
+ifdef PLATFORM_GRAPHICS_CACHE_PARTITION_2_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_CACHE_PARTITION_2_SIZE=$(PLATFORM_GRAPHICS_CACHE_PARTITION_2_SIZE)
+endif
+ifdef PLATFORM_GRAPHICS_CACHE_PARTITION_3_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_CACHE_PARTITION_3_SIZE=$(PLATFORM_GRAPHICS_CACHE_PARTITION_3_SIZE)
+endif
+endif
+else
+COMPONENT_CC_DEFINES+=GRAPHICS_MAX_CACHE_PARTITIONS=1
+COMPONENT_CC_DEFINES+=GRAPHICS_CACHE_PARTITION_0_SIZE=0
+endif
+
+ifdef PLATFORM_GRAPHICS_MAX_IMAGE_DECODE_REQUEST
+COMPONENT_CC_DEFINES+=DAVINCI_MAX_NO_OF_IMAGE_DECODE_REQUEST=$(PLATFORM_GRAPHICS_MAX_IMAGE_DECODE_REQUEST)
+endif
+
+
+ifdef PLATFORM_GRAPHICS_NETFRONT_CONTIG_MEM_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_NETFRONT_MEMORY_SIZE=$(PLATFORM_GRAPHICS_NETFRONT_CONTIG_MEM_SIZE)
+endif
+
+ifdef PLATFORM_GRAPHICS_WATERMARK_CONTIG_MEM_SIZE
+COMPONENT_CC_DEFINES+=GRAPHICS_WATERMARK_MEMORY_SIZE=$(PLATFORM_GRAPHICS_WATERMARK_CONTIG_MEM_SIZE)
+endif
+
+#Defines related to CMM Compaction using Blitter
+ifeq ($(strip $(DRIVERS_API)), cdi)
+ifeq ($(strip $(PLATFORM_GRAPHICS_COMPACTION_THROUGH_BLITTER)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_COMPACTION_THROUGH_BLITTER
+endif
+
+ifdef PLATFORM_GRAPHICS_BLITTER_MAX_WIDTH
+COMPONENT_CC_DEFINES+=GRAPHICS_BLITTER_MAX_WIDTH=$(PLATFORM_GRAPHICS_BLITTER_MAX_WIDTH)
+endif
+
+ifdef PLATFORM_GRAPHICS_BLITTER_MAX_HEIGHT
+COMPONENT_CC_DEFINES+=GRAPHICS_BLITTER_MAX_HEIGHT=$(PLATFORM_GRAPHICS_BLITTER_MAX_HEIGHT)
+endif
+
+ifdef PLATFORM_GRAPHICS_VIEWPORT_GFX_HDR_CLIENT_ADJUST_GAIN
+COMPONENT_CC_DEFINES+=GRAPHICS_VIEWPORT_GFX_HDR_CLIENT_ADJUST_GAIN=$(PLATFORM_GRAPHICS_VIEWPORT_GFX_HDR_CLIENT_ADJUST_GAIN)
+else
+COMPONENT_CC_DEFINES+=GRAPHICS_VIEWPORT_GFX_HDR_CLIENT_ADJUST_GAIN=0
+endif
+
+ifeq ($(strip $(PLATFORM_GRAPHICS_BLITTER_DIMENSIONS_TEST)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_BLITTER_DIMENSIONS_TEST
+ifeq ($(strip $(PLATFORM_GRAPHICS_BLITTER_MAX_WIDTH_TEST)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_BLITTER_MAX_WIDTH_TEST
+endif
+ifeq ($(strip $(PLATFORM_GRAPHICS_BLITTER_MAX_HEIGHT_TEST)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_BLITTER_MAX_HEIGHT_TEST
+endif
+endif
+
+endif
+#*********************************************************
+
+# Display undefined character
+#*********************************************************
+ifdef PLATFORM_GRAPHICS_UNKNOWN_CHARACTER
+COMPONENT_CC_DEFINES+=GRAPHICS_UNKNOWN_CHARACTER=$(PLATFORM_GRAPHICS_UNKNOWN_CHARACTER)
+endif
+
+# Plane Manager
+#*********************************************************
+
+ifeq (used, $(strip $(FEATURE_MULTIPLE_SURFACE_CANVAS)))
+COMPONENT_CC_DEFINES+=DAVINCI_DYNAMIC_OSD_PLANES
+endif
+
+ifeq (used, $(strip $(FEATURE_MULTIPLE_SURFACE_PLANES)))
+COMPONENT_CC_DEFINES+=DAVINCI_DYNAMIC_OSD_PLANES
+endif
+
+#*********************************************************
+#Finger Print (Poll Model)
+#*********************************************************
+ifeq (used, $(strip $(FEATURE_FP_POLL_MODEL)))
+COMPONENT_CC_DEFINES+=GRAPHICS_FP_POLL_MODEL
+endif
+
+#*********************************************************
+#Native Finger Print
+#*********************************************************
+ifeq (used, $(strip $(FEATURE_NATIVE_FP)))
+COMPONENT_CC_DEFINES+=GRAPHICS_NATIVE_FP
+ifeq ($(strip $(PLATFORM_GRAPHICS_NATIVE_FP_TO_FOLLOW_VIDEO_WINDOW)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_FP_FOLLOW_VIDEO_WINDOW
+endif
+endif
+
+#*********************************************************
+#                      DEBUG OPTIONS                     #
+#*********************************************************
+
+# ENABLE BELOW TWO STATEMENTS TO SEE DEBUGS IN RELEASE BUILD
+#DAVINCI_DEBUG_ENABLED:=yes
+#DAVINCI_DEBUG_RUNTIME_SUPPORT:=yes
+#DAVINCI_ENABLE_CANVAS_VALIDATION:=yes
+#DAVINCI_DEBUG_RUNTIME_SUPPORT:=yes
+#COMPONENT_CC_DEFINES+=GRAPHICS_DEBUG_USE_PRINTF
+#COMPONENT_CC_DEFINES+=GFX_CLIENT_DEBUG
+#DAVINCI_SHOW_FPS_COUNTER:=yes
+
+ifeq ($(strip $(NDS_BUILD_TYPE_graphics)), debug)
+DAVINCI_DEBUG_ENABLED:=yes
+DAVINCI_DEBUG_RUNTIME_SUPPORT:=yes
+endif
+
+
+ifeq ($(strip $(NDS_BUILD_TYPE)), debug)
+DAVINCI_DEBUG_ENABLED:=yes
+DAVINCI_DEBUG_RUNTIME_SUPPORT:=yes
+endif
+
+ifeq ($(DEBUG_LOG_APP_PERFORMANCE), on)
+DAVINCI_DEBUG_ENABLED:=yes
+DAVINCI_DEBUG_RUNTIME_SUPPORT:=yes
+COMPONENT_CC_DEFINES+=GRAPHICS_APP_PERFORMANCE_SYS_LOGS
+endif
+
+
+# This debug to be  enabled only for animagik rendering
+ifeq ($(strip $(DAVINCI_ENABLE_CANVAS_VALIDATION)), yes)
+COMPONENT_CC_DEFINES+=GRAPHICS_DEBUG
+COMPONENT_CC_DEFINES+=DAVINCI_ENABLE_CANVAS_VALIDATION
+endif
+
+# This debug to be  enabled  for showing fps counter
+ifeq ($(strip $(DAVINCI_SHOW_FPS_COUNTER)), yes)
+COMPONENT_CC_DEFINES+=GRAPHICS_DEBUG
+COMPONENT_CC_DEFINES+=DAVINCI_SHOW_FPS_COUNTER
+endif
+
+#********************************************************************
+#    OLD DEFINTIONS - RETATINING HERE FOR BACKWARD COMPATIBILITY    #
+#********************************************************************
+ifeq ($(strip $(PLATFORM_GRAPHICS_DEBUG)), GRAPHICS_DEBUG)
+DAVINCI_DEBUG_ENABLED:=yes
+DAVINCI_DEBUG_RUNTIME_SUPPORT:=yes
+endif
+
+ifeq ($(strip $(FEATURE_PROFILING)), used)
+DAVINCI_DEBUG_ENABLED:=yes
+COMPONENT_CC_DEFINES+=GRAPHICS_DEBUG_USE_PRINTF
+DAVINCI_DEBUG_RUNTIME_SUPPORT:=yes
+#COMPONENT_CC_DEFINES+=DAVINCI_DEBUG_USE_COMPONENT_DEBUG_MATRIX
+endif
+
+#if iframe caching is enabled, iframe decoder is closed after iframe decoding.we cannot blit from iframe to backbuffer in plane composition if the attached decoder is closed.
+ifndef PLATFORM_GRAPHICS_IFRAME_CACHE_SIZE
+ifdef PLATFORM_GRAPHICS_CDI_DISABLE_INTERMEDIATE_IFRAME_BUFFER
+COMPONENT_CC_DEFINES+=GRAPHICS_CDI_DISABLE_INTERMEDIATE_IFRAME_BUFFER
+endif
+endif
+
+COMPONENT_CC_DEFINES+=MAX_OPERATION_FOR_BLITTER_LIST=100
+
+ifndef PLATFORM_GRAPHICS_MAX_SIZE_CLIENT_BLITTER_OP_LIST
+COMPONENT_CC_DEFINES+=MAX_SIZE_CLIENT_BLITTER_OP_LIST=4
+else
+COMPONENT_CC_DEFINES+=MAX_SIZE_CLIENT_BLITTER_OP_LIST=$(PLATFORM_GRAPHICS_MAX_SIZE_CLIENT_BLITTER_OP_LIST)
+endif
+# set the max batch blit client needed for the projects. Client 1 is always used by Refresh Task. So PLATFORM_GRAPHICS_MAX_NO_OF_BATCHBLIT_CLIENT should be always greater than  1
+ifdef PLATFORM_GRAPHICS_MAX_NO_OF_BATCHBLIT_CLIENT
+COMPONENT_CC_DEFINES+=MAX_NO_OF_BATCHBLIT_CLIENT=$(PLATFORM_GRAPHICS_MAX_NO_OF_BATCHBLIT_CLIENT)
+else
+COMPONENT_CC_DEFINES+=MAX_NO_OF_BATCHBLIT_CLIENT=1
+endif
+
+ifeq ($(strip $(FEATURE_ASYNC_IMAGE_DECODING)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_SMP_AFFINITY_MODEL
+COMPONENT_CC_DEFINES+=GRAPHICS_WORKER_THREADS_ENABLE
+COMPONENT_CC_DEFINES+=WORKER_THREAD_UCOS_PRIORITY=$(PLATFORM_GRAPHICS_WORKER_THREAD_UCOS_PRIORITY)
+COMPONENT_CC_DEFINES+=WORKER_THREAD_COUNT=$(PLATFORM_GRAPHICS_WORKER_THREAD_COUNT)
+COMPONENT_CC_DEFINES+=WORKER_THREAD_AFFINITY_MASK=$(PLATFORM_GRAPHICS_WORKER_THREAD_CPU_AFFINITY_MASK)
+COMPONENT_CC_DEFINES+=WORKER_THREAD_Q_SIZE=$(PLATFORM_GRAPHICS_WORKER_THREAD_Q_SIZE)
+
+endif
+ifeq ($(strip $(PLATFORM_GRAPHICS_UNICODE_RANGE_MAPPING)), used)
+    COMPONENT_CC_DEFINES+=ENABLE_LLM_UNICODE_RANGE
+endif
+# The below macro is for enabling double buffering for copying Video Surface to Destination Canvas
+ifeq ($(strip $(PLATFORM_GRAPHICS_TWO_PASS_VIDEO_FRAME_CAPTURE)), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_TWO_PASS_VIDEO_FRAME_CAPTURE
+endif
+
+ifdef PLATFORM_NUM_SURFACES
+COMPONENT_CC_DEFINES+=PLATFORM_NUM_SURFACES=$(PLATFORM_NUM_SURFACES)
+endif
+
+ifdef PLATFORM_NUM_VIEWPORTS
+COMPONENT_CC_DEFINES+=PLATFORM_NUM_VIEWPORTS=$(PLATFORM_NUM_VIEWPORTS)
+endif
+
+ifdef PLATFORM_NUM_BLENDERS
+COMPONENT_CC_DEFINES+=PLATFORM_NUM_BLENDERS=$(PLATFORM_NUM_BLENDERS)
+endif
+
+ifeq ($(strip $(FEATURE_DV3_IMAGE_LOGGER)), used)
+COMPONENT_CC_DEFINES+=DV3_IMAGE_LOGGER
+endif
+
+ifeq ($(FEATURE_MEM_STATS),used)
+COMPONENT_CC_DEFINES+=ENABLE_MEM_STATS
+endif
+
+
+ifeq ($(strip $(FEATURE_LEGACY_ANDROID)), used)
+COMPONENT_CC_DEFINES+=ENABLE_LEGACY_ANDROID
+endif
+
+ifeq ($(FEATURE_CMAF_2_0),used)
+COMPONENT_CC_DEFINES+=FEATURE_CMAF_2_0
+endif
+
+ifeq ($(CMAF_LOGS_ENABLE), ON)
+COMPONENT_CC_DEFINES+=ENABLE_CMAF_LOGS
+endif
+
+ifeq ($(FEATURE_ADVANCE_KEY_EVENT_BEHAVIOR), used)
+COMPONENT_CC_DEFINES+=ADVANCE_KEY_EVENT
+endif
+
+ifeq ($(PLATFORM_GRAPHICS_BITMAP_BUFFER_BASE_ALIGNMENT), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_BITMAP_BUFFER_BASE_ALIGNMENT
+endif
+
+# For Gnu malloc on CDI platform
+ifdef PLATFORM_GRAPHICS_GLIB_MALLOC_USED
+COMPONENT_CC_DEFINES+=GRAPHICS_GLIB_MALLOC_USED
+endif
+
+###################
+# End of Makefile #
+###################

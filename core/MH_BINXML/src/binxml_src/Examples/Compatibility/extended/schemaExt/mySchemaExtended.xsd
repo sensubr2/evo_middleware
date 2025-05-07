@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema 	targetNamespace="expway.com/mySchemaExtended"
+			xmlns="expway.com/mySchemaExtended"
+			xmlns:xs="http://www.w3.org/2001/XMLSchema"
+			xmlns:S0="expway.com/mySchema"
+			elementFormDefault="qualified">
+	<xs:import namespace="expway.com/mySchema" schemaLocation="mySchema.xsd"/>
+
+	<!-- Root belonging to the extended schema to create extra FUs -->
+	<xs:complexType name="RootExtension.CT">
+		<xs:complexContent>
+			<xs:extension base="S0:RootE.CT">
+				<xs:sequence>
+					<xs:element name="D" type="xs:string"/>
+				</xs:sequence>
+				<xs:attribute name="myByte" type="xs:byte" use="optional"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>

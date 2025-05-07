@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Packages xmlns:xsi= "http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="package_data.xsd">
+    <LibInclude path="."/>
+    <LibInclude path="${AMSRoot.dir}"/>
+
+    <LibInclude path="${AMSRoot.dir}/AmsPortingLayer"/>
+	<LibInclude path="${AMSRoot.dir}/AmsPortingLayer/Core" onFlag="DIRECTV_PLATFORM"/>
+    <LibInclude path="${AMSRoot.dir}/AmsPortingLayer/Core" onFlag="DOGAN_PLATFORM"/>
+	
+
+
+	<LibInclude path="${AMSRoot.dir}/Directv" onFlag="DIRECTV_PLATFORM"/>
+	<LibInclude path="${AMSRoot.dir}/Directv/include" onFlag="DIRECTV_PLATFORM"/>
+	<LibInclude path="${AMSRoot.dir}/Directv/include-xtv6" onFlag="DIRECTV_PLATFORM"/>
+    <LibInclude path="${TreeRoot.dir}" onFlag="DIRECTV_PLATFORM"/>
+   	<LibInclude path="${AMSRoot.dir}/Directv/Dbox" onFlag="DIRECTV_Dbox"/>
+	<LibInclude path="${AMSRoot.dir}/Directv/PVR" onFlag="DIRECTV_PVR"/>
+
+	
+    <LibInclude path="${AMSRoot.dir}/Dogan" onFlag="DOGAN_PLATFORM"/>
+    <LibInclude path="${TreeRoot.dir}" onFlag="DOGAN_PLATFORM"/>
+    <LibInclude path="${TreeRoot.dir}/core" onFlag="DOGAN_PLATFORM"/>
+    <LibInclude path="${AMSRoot.dir}/Live/Dogan" onFlag="DOGAN_PLATFORM"/>
+    <LibInclude path="${AMSRoot.dir}/Signal/Dogan" onFlag="DOGAN_PLATFORM"/>
+    <LibInclude path="${AMSRoot.dir}/iApp/Dogan" onFlag="DOGAN_PLATFORM"/>
+
+
+    <LibInclude path="${AMSRoot.dir}/SkyNz" onFlag="SKY_NZ_PLATFORM"/>
+    <LibInclude path="${TreeRoot.dir}" onFlag="SKY_NZ_PLATFORM"/>
+    <LibInclude path="${AMSRoot.dir}/Live/SkyNz" onFlag="SKY_NZ_PLATFORM"/>
+    <LibInclude path="${CompilersRoot.dir}/st20_196/include" onFlag="SKY_NZ_PLATFORM"/>
+
+
+
+	<Package name=".">
+        <Flag name="*">
+			<Component name="SsfMngr"/>
+            <Component name="Framework"/>
+            <Component name="Live"/>
+            <Component name="Config"/>
+
+        </Flag>
+		
+        <Flag name="DIRECTV_PLATFORM">
+		    <Component name="AmsPortingLayer/Core"/>
+            <Component name="Config/Core"/>
+		    <Component name="iApp/DirecTV"/>
+            <Component name="DirecTV"/>
+			<Component name="Live/DirecTV"/>
+			<Component name="Signal"/>
+            <Component name="Signal/DirecTV"/>
+			<Component name="SsfMngr/DirecTV"/>
+			<Component name="SsfMngr/Core"/>
+        </Flag>
+		
+		<Flag name="DIRECTV_Dbox">
+            <Component name="DirecTV/Dbox"/>
+	    </Flag>
+		
+		<Flag name="DIRECTV_PVR">
+            <Component name="DirecTV/PVR"/>
+			<Component name="DVR"/>
+			<Component name="DVR/DirecTV"/>
+			<Component name="Play"/>
+			<Component name="Play/DirecTV"/>
+			<Component name="Diagnostic"/>
+			<Component name="Framework/PVR"/>
+			<Component name="Framework/PVR/core"/>
+	    </Flag>
+		
+		<Flag name="DOGAN_PLATFORM">
+            <Component name="AmsPortingLayer/Core"/>
+            <Component name="SsfMngr/Dogan"/>
+            <Component name="Live/Dogan"/>
+            <Component name="Config/Core"/>
+			<Component name="Signal"/>
+            <Component name="Signal/Dogan"/>
+            <Component name="iApp/Dogan"/>
+            <Component name="Dogan"/>
+            <Component name="Dogan/Dbox"/>
+            <Component name="iApp/Dogan"/>
+			<Component name="SsfMngr/Core"/>
+         </Flag>
+
+         <Flag name="SKY_NZ_PLATFORM">
+            <Component name="AmsPortingLayer/Otv"/>
+            <Component name="Live/SkyNz"/>
+            <Component name="Config/SkyNz"/>
+            <Component name="SsfMngr/SkyNz"/>
+            <Component name="SkyNz"/>
+            <Component name="SkyNz/Dbox"/>
+        </Flag>
+      
+    </Package>
+</Packages>

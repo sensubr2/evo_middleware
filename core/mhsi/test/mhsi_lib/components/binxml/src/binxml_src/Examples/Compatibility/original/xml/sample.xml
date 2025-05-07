@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Root xmlns="expway.com/mySchema"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	myBool="false"
+	xsi:type="RootE.CT" >
+	<A>a string</A>
+	<C>2.5</C>
+</Root>

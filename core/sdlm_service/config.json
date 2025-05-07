@@ -1,0 +1,9 @@
+{
+	"minBackOffTimeSec":10,
+	"maxBackOffTimeSec":340,
+	"stableRequestTimeBenchMarkSec":600,
+	"isSWDLManagerForRestRequestsEnabled": true,
+	"waitTimeToStartExtPackagesSec":60,
+	"minRetryTimeForSWDLMgrSec":10,
+	"supportedExternalPackages":["browser"]
+}

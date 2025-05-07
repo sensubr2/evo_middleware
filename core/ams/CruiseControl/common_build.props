@@ -1,0 +1,30 @@
+ant.script=ant.bat
+clearcase.drive=O:
+status.file=status.txt
+date.format=dd/MM/yyyy HH:mm:ss
+quiet.sec=60
+interval.sec=1200
+
+log.dir=d:/projects/logs
+results.site=http://amsxp:8080/cruisecontrol/buildresults
+
+mailhost.name=ILEX5.IL.NDS.COM
+return.address=ylandman@nds.com
+return.name=AMS CruiseControl
+mail.subject.prefix=[CruiseControl]:
+build.file.suffix=_build.xml
+mailmapper.file=mail_mapper.props
+always.address=agolbert@nds.com,ylandman@nds.com,akafri@nds.com,dtoubiana@nds.com
+
+
+build.view=ams_AMS_project_int
+build.vob=EPGBuild
+build.pvob=\AMS_pvob
+build.branch=AMS_project_Integration
+vob.list=\EPGBuild,\AMS
+proj.vob=\AMS
+proj.view=ams_AMS_project_int
+
+buildart.dir=${clearcase.drive}/${build.view}/${proj.vob}/AMS_Engine/CruiseControl/artifacts
+
+

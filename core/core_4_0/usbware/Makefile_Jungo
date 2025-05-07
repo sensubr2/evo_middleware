@@ -1,0 +1,88 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=.
+
+config_exist = $(shell [ -e $(TOPDIR)/config/config.mak ] && echo 1)
+
+ifeq ($(config_exist), 1)
+
+include $(TOPDIR)/envir.mak
+SUBDIRS=port jos
+
+TARGET = usbware$(MODULE_EXT)
+ifdef CONFIG_JSLAVE
+  SUBDIRS+=jslave
+endif
+
+ifdef CONFIG_JHOST
+	SUBDIRS+=dev jclass
+endif
+
+ifdef CONFIG_JOTG
+  SUBDIRS+=jotg
+endif
+
+ifdef CONFIG_JTRANSCEIVER
+  SUBDIRS+=jtransceiver
+endif
+
+ifdef CONFIG_TEST
+	SUBDIRS+=test
+endif
+
+ifdef CONFIG_HOST_TEST
+	SUBDIRS+=test
+endif
+
+ifdef CONFIG_EM_FS_TEST
+	SUBDIRS+=test
+endif
+
+ifdef CONFIG_VENDOR
+	SUBDIRS+=vendor
+endif
+
+ifdef CONFIG_PKG
+	SUBDIRS+=pkg
+endif
+
+ifdef CONFIG_PROTO
+	SUBDIRS+=protocols
+endif
+
+else
+
+archconfig:
+	make -C config
+
+endif
+
+ifdef CONFIG_POST_LINK
+	POST_LINK=$(CONFIG_POST_LINK)
+endif
+
+include $(TOPDIR)/rules.mak
+
+ifeq ($(config_exist), 1)
+port_rule_mak_exist= $(shell [ -e $(TOPDIR)/port/$(CONFIG_PORT)/rules.mak ] && echo 1)
+ifeq ($(port_rule_mak_exist), 1)
+	include $(TOPDIR)/port/$(CONFIG_PORT)/rules.mak
+endif
+
+archconfig:
+	@echo config already set to `cat $(CONFIG)`.
+	@echo run make distclean first
+endif
+
+distclean : clean
+	$(CDMAKE) config clean
+
+distcreate : $(CONFIG) 
+	$(CDMAKE) docs
+	@echo dist_create . ../target $(CONFIG_PORT) $(CONFIG_FILE_LIST)
+	./dist_create . ../target $(CONFIG_PORT) $(CONFIG_FILE_LIST)
+
+ramdisk:
+	$(CDMAKE) utils/ramdisk
+	
+ramdisk_clean:
+	$(CDMAKE) utils/ramdisk clean

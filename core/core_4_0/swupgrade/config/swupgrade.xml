@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/cisco/RF4CE/SWUpgrade">
+    <interface name="cisco.RF4CE.SWUpgrade">
+         <method name="getDeviceSWVersion">
+           <arg direction="in" type="ay" name="deviceId"/>
+       <arg type="u" name="versionStringLenMax" direction="in"/>
+       <arg type="s" name="versionString" direction="out"/>
+       <arg type="u" name="status" direction="out"/>
+         </method>
+         <method name="checkDeviceSWUpgradeRequired">
+           <arg direction="in" type="ay" name="deviceId"/>
+           <arg direction="in" type="u" name="upgradeSrcType"/>
+           <arg direction="in" type="ay" name="upgradeSrc"/>
+           <arg type="u" name="upgradeMode" direction="in"/>
+	   <arg direction="out" type="(uus)" name="statusInfo"/>
+           <arg type="u" name="status" direction="out"/>
+         </method>
+    <method name="setSWUpgradeParams">
+            <arg direction="in" type="ay" name="deviceId"/>
+            <arg type="u" name="upgradeSrcType" direction="in"/>
+            <arg type="ay" name="upgradeSrc" direction="in"/>
+            <arg type="u" name="upgradeMode" direction="in"/>
+            <arg type="u" name="status" direction="out"/>
+         </method>
+        <method name="upgradeDeviceSW">
+            <arg direction="in" type="ay" name="deviceId"/>
+            <arg type="u" name="status" direction="out"/>
+         </method>
+        <method name="getDeviceSWUpgradeStatus">
+            <arg direction="in" type="ay" name="deviceId"/>
+            <arg type="(uuus(uus))" name="upgradestatus" direction="out"/>
+            <arg type="u" name="status" direction="out"/>
+         </method>
+        <method name="setSWupgradeCancel">
+            <arg direction="in" type="ay" name="deviceId"/>
+            <arg type="u" name="status" direction="out"/>
+         </method>
+   </interface>
+</node>

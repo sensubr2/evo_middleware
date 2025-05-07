@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    VAC interacts with AVS SDK object
+    to provide AVS SDK features.
+-->
+<node name="/synamedia/alexavac/control">
+    <interface name="synamedia.alexavac.control">
+
+        <method name="sendCmd">
+            <arg type="s" name="cmd" direction="in" />
+            <arg type="u" name="status" direction="out" />
+            <arg type="s" name="response" direction="out"/>
+        </method>
+
+        <signal name="notifyAppStatus">
+            <arg type="s" name="notifyStatus" />
+        </signal>
+
+    </interface>
+</node>

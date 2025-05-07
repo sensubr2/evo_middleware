@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="../../" />
+ <include name="components/information_services/dbengine/inc/config/dbengine_master_config.xml" />
+ <include name="components/system_libraries/systemlocator/inc/config/systemlocator_master_config.xml" />
+ <include name="components/system_libraries/systemcommon/inc/config/systemcommon_master_config.xml" />
+ <include name="components/system_libraries/systemstring/inc/config/systemstring_master_config.xml" />
+ <include name="components/system_libraries/systemtime/inc/config/systemtime_master_config.xml" />
+ <include name="components/system_libraries/systemlang/inc/config/systemlang_master_config.xml" />
+ <include name="components/system_libraries/systemobject/inc/config/systemobject_master_config.xml" />
+ <include name="components/system_libraries/ipc/inc/config/ipc_master_config.xml" />
+ <include name="components/system_libraries/systemalarm/inc/config/systemalarm_master_config.xml" />
+ <include name="components/system_libraries/diag/inc/config/diag_master_config.xml" />
+ <include name="components/system_control_and_diagnostics/sysinit/inc/config/sysinit_master_config.xml" />
+ <include name="projects/common/mhsi_master_config.xml" />
+ <include name="projects/common/mhsi_test_config.xml" />
+  <baseset name="BASESET">
+   <file name="mhsi.cfg">
+      <section name="SCHEDULE_DEPTH_CONFIG">
+        <key name="MAX_EVENT_DB_HOURS" type="INTEGER" value="168"></key>
+        <key name="MAX_EXT_EVENT_DB_HOURS" type="INTEGER" value="168"></key>
+        <key name="MIN_EVENT_DB_HOURS"     type="INTEGER" value="48"></key>
+        <key name="ENABLE_GROUP_DB"     type="BOOLEAN" value="TRUE"></key>
+        <key name="MIN_EXT_EVENT_DB_HOURS"     type="INTEGER" value="48"></key>
+        <key name="DYNAMIC_BINXML_SCHEMA"     type="BOOLEAN" value="TRUE"></key>
+        <key name="MHSI_INTERMEDIATE_SERV_DB"     type="BOOLEAN" value="TRUE"></key>
+      </section>
+      <section name="SCHEDULE_STORAGE_INFO">
+        <key name="NUMBER_OF_SCHEDULE_STORAGE_INFO" type="INTEGER" value="1"></key>
+        <key name="MHSI_STORAGE_FILE_SYSTEM_0" type="INTEGER" value="3"></key>
+        <key name="MHSI_STORAGE_SIZE_0"     type="INTEGER" value="20971520"></key>
+        <key name="MHSI_STORAGE_PATH_0"     type="STRING" value="/NDS/MHSI/"></key>
+        <key name="MHSI_STORAGE_PARTITION_TYPE_0"     type="INTEGER" value="1"></key>
+        <key name="MHSI_STORAGE_MAX_NUM_SEG_0"     type="INTEGER" value="255"></key>
+      </section>
+      <section name="SCHEDULE_NOTIFICATION_DEPENDENCIES">
+        <key name="NUM_DEPENDENCIES" type="INTEGER" value="1"></key>
+        <key name="NOTIFICATION_TYPE_0" type="INTEGER" value="4"></key>
+        <key name="NOTIFICATION_DEPENDENCY_0"     type="INTEGER" value="4879"></key>
+      </section>
+       <section name="SEARCH_CONFIG">
+        <key name="SEARCH_TEMP_DB_SIZE" type="INTEGER" value="20480"></key>
+      </section>
+       <section name="MHC_CONFIGURATION">
+        <key name="MHC_APPLICATION_PID" type="INTEGER" value="141"></key>
+        <key name="MHC_VALID_APP_PID" type="BOOLEAN" value="FALSE"></key>
+        <key name="MHC_APPLICATION_NAME"     type="STRING" value="MHSI"></key>
+        <key name="MHC_APPLICATION_ID"     type="INTEGER" value="1"></key>
+      </section>
+      <section name="DESTINATION_CONFIG">
+        <key name="MHSI_STORAGE_PATH" type="STRING" value="/NDS"></key>
+      </section>
+    </file>
+    <file name="diag.cfg">
+      <section name="DEFAULT_VALUES">
+        <key name="TRACE_FORMAT" type="STRING" value="%P %p %T %t %m %f %l" />
+      </section>
+      <section name="OVERRIDDEN_VALUES">
+        <key name="TRACE_LEVEL_SYSTEMALARM" type="STRING" value="">
+          <comment date="2013/06/14 10:00:00" text="Suppress spam - component programmatically overrides the default diag level"></comment>
+        </key>
+        <key name="TRACE_LEVEL_MHSI_CC" type="STRING" value="FEWMI"></key>
+        <key name="TRACE_LEVEL_MHSI_QC" type="STRING" value="FEWMI"></key>
+        <key name="TRACE_LEVEL_MHSI_CUNIT" type="STRING" value="FEWM&lt;&gt;I"></key>
+      </section>
+    </file>
+    <file name="dbengine.cfg">
+      <section name="DBENGINE_JOURNAL">
+        <key name="DBENGINE_JOURNAL_MODE" type="STRING" value="DELETE" />
+      </section>
+     <section name="DBENGINE_MEMMAN_CONFIGURATION">
+    <key name="DBENGINE_SQL_POOL_SIZE" type="INTEGER" value="6403">
+    </key>
+    <key name="DBENGINE_SQL_GENERAL_CHUNK_SIZE" type="INTEGER" value="5829">
+    </key>
+    </section>
+    </file>
+    <file name="systemstring.cfg">
+      <section name="SYSTEMUTIL_MEMORY_MW_Process">
+        <key name="SYSTEMSTRING_SIZE" type="INTEGER" value="53248"></key>
+      </section>
+    </file>
+  </baseset>
+
+   <profiles>
+   <profile name="fusion2_mhsi">
+   </profile>
+   <profile name="SAM_BCM_MIPS4K_LNUX_DARWIN_03">
+   </profile>
+   <profile name="FUSION_PACE865_BCM7335_LNUX_01">
+   </profile>
+   <profile name="NDS_INTEL_X86_LNUX_FLIP_01">
+   </profile>
+   <profile name="AMS_NXP_ARM9_LNUX_DARWIN_03">
+   </profile>
+   <profile name="UPCH_PACE_BCM7335_LNUX_01">
+   </profile>
+   <profile name="PACE_BCM_MIPS4K_LNUX_GPVR_02">
+   </profile>
+   <profile name="SAM_BCM_MIPS4K_LNUX_DARWIN_02">
+   </profile>
+   <profile name="PHI_STM_ST20_OS20_GNS_01">
+   </profile>
+   <profile name="PACE_BCM_MIPS4K_LNUX_GPVR_02">
+   </profile>
+   <profile name="UPCH_SAMVGW_INTELGRV_LNUX_01">
+   </profile>
+   <profile name="NDS_INTEL_X86_WIN_STBS_02">
+   </profile>
+   <profile name="ams0201">
+   </profile>
+   <profile name="BSKYB_HD_PVR">
+   </profile>
+   <profile name="SKIT_HD_PVR">
+   </profile>
+   <profile name="SKYD_HD_PVR_SIMSQL">
+   </profile>
+   <profile name="UPC_GATEWAY">
+   </profile>
+   <profile name="SUNRISE">
+   </profile>
+   <profile name="NDS_DYNAMIC">
+   </profile>
+   <profile name="BSKYB_ADSMART">
+   </profile>
+   <profile name="TOTT">
+   </profile>
+  </profiles>
+
+</fusion_config_database>
+
+

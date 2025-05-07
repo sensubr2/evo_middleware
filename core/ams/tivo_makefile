@@ -1,0 +1,118 @@
+export CPP=${BIN}/mips-TiVo-linux-gnu-g++
+
+ifeq ($(dbg),non)
+DebugFlags =
+else
+DebugFlags = -D AMS_DEBUG -D XDEBUG_LAB_COMPILE_LEVEL -D DEBUG
+endif
+
+ifeq ($(dbg),special)
+DebugFlags =??? 
+endif
+
+
+ifeq ($(HR21),true)
+HR21_FLAGS = -msoft-float
+else
+HR21_FLAGS =
+endif
+
+CCFLAGS = 	-D SSF_GHOST_FILE_SOLUTION=0 \
+		-D VERIFIER_WITHOUT_NATIVE_NOTIFICATION_API \
+		-D VERSION_PREFIX \
+		-D COMP_NAME \
+		-D AMS_BUILD \
+		-D TOOLSET_NAME \
+		 $(INCLUDE) \
+		-I $(CDI_INC_DIR) \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/tivoextinc/ \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/ssfmngr/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/TiVo/pvr/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/TiVo/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/directv/inc \
+		-I $(HOME_DIR)/ext_inc/include-xtv6 \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/amsportinglayer/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/config/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/dvr/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/live/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/play/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/framework/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/iapp/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/signal/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/diagnostic/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/ \
+		-Wall $(DebugFlags) $(HR21_FLAGS) -Os -g \
+		-fno-strict-aliasing -gstabs+ -fno-exceptions \
+		-Wcast-qual -Wconversion -Wimplicit -Wundef -W \
+		-Wunused -fno-inline -fmessage-length=0 -pipe
+
+LDFLAGS = -shared -L $(NDS_LIB_DIR) -g
+
+ifeq ($(dbg),non)
+OUTPUT = bin/ams_rel.a
+else
+OUTPUT = bin/ams_dbg.a
+endif
+ifeq ($(dbg),special)
+OUTPUT = bin/ams_special.a
+endif
+### OUTPUT = bin/ams.a
+
+SRCS = ams_comp/amsportinglayer/src/TiVo/Timer.cpp \
+       ams_comp/amsportinglayer/src/ams_debug/tivo_traces/AmsDebugOutput.cpp \
+       ams_comp/amsportinglayer/src/TiVo/System.cpp \
+       ams_comp/TiVo/src/amsQueue.cpp \
+       ams_comp/TiVo/pvr/src/ams.cpp \
+	   ams_comp/ssfmngr/src/ssfAdapter.cpp \
+	   ams_comp/ssfmngr/src/ssfMngr.cpp \
+	   ams_comp/ssfmngr/src/ssfMngrEP.cpp \
+	   ams_comp/ssfmngr/src/VerifierAdapter.cpp \
+	   ams_comp/ssfmngr/src/generic/PersistDataNV.cpp \
+	   ams_comp/ssfmngr/src/directv/headersCompactor.cpp \
+	   ams_comp/framework/src/stateBase.cpp \
+	   ams_comp/framework/src/scheduler.cpp \
+	   ams_comp/framework/src/notifier.cpp \
+	   ams_comp/framework/src/eventProcessor.cpp \
+	   ams_comp/framework/src/compactor.cpp \
+	   ams_comp/framework/src/utils.cpp \
+	   ams_comp/framework/src/observer.cpp \
+	   ams_comp/config/src/configEP.cpp \
+	   ams_comp/config/src/generic/config.cpp \
+	   ams_comp/live/src/liveState.cpp \
+	   ams_comp/live/src/liveEP.cpp \
+	   ams_comp/live/src/directv/liveCompactor.cpp \
+	   ams_comp/play/src/directv/playCompactor.cpp \
+	   ams_comp/play/src/playEP.cpp \
+	   ams_comp/play/src/playState.cpp \
+	   ams_comp/dvr/src/TiVo/dvrCompactor.cpp \
+	   ams_comp/iapp/src/directv/iAppCompactor.cpp \
+	   ams_comp/signal/src/signalEP.cpp \
+	   ams_comp/signal/src/signalState.cpp \
+	   ams_comp/signal/src/directv/signalCompactor.cpp \
+	   ams_comp/generic/src/amsDebugUtils.cpp \
+	   ams_comp/diagnostic/src/TiVo/DiskMngCompactor.cpp
+	   
+##################################################	
+
+OBJS:=$(SRCS:ams_comp/%.cpp=%.o)
+
+RaspHigh: $(OBJS)
+	$(AR) $(OUTPUT) $(OBJS)
+
+$(OBJS) : %.o : %.cpp
+	mkdir -p OBJ
+	mkdir -p bin
+	$(CPP) $(CCFLAGS) -o $@ -c $<
+
+all: RaspHigh
+
+warn: LDFLAGS = -g
+warn: RaspHigh
+
+install:
+	cp $(OUTPUT) $(NDS_LIB_DIR)
+
+clean:
+	rm -f $(OUTPUT) $(OBJS)
+	rm -rf ./*.o
+

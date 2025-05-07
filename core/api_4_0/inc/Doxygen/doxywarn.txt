@@ -1,0 +1,817 @@
+D:/doxygen/API_4_0/Inc/coresock.h:1495: Warning: reached end of file while inside a code block!
+
+D:/doxygen/API_4_0/inc/doxystruct.txt:337: Warning: group apicdb already documented. Skipping documentation.
+D:/doxygen/API_4_0/inc/doxystruct.txt:341: Warning: group apicdb_defines already documented. Skipping documentation.
+D:/doxygen/API_4_0/inc/doxystruct.txt:345: Warning: group apicdb_functions already documented. Skipping documentation.
+D:/doxygen/API_4_0/Inc/apidsmr.h:32: Warning: the name `apidsmR.h' supplied as the second argument in the \file statement is not an input file
+D:/doxygen/API_4_0/Inc/socket.h:67: Warning: the name `Socket.h' supplied as the second argument in the \file statement is not an input file
+D:/doxygen/API_4_0/Inc/apisienq.h:854: Warning: member APIGetReplacementServiceBATLinkage: ignoring the detailed description found here, since another one was found at line 742 of file D:/doxygen/API_4_0/Inc/apisienq.h!
+D:/doxygen/API_4_0/Inc/apisienq.h:855: Warning: member APIGetReplacementServiceBATLinkage: ignoring the brief description found here, since another one was found at line 743 of file D:/doxygen/API_4_0/Inc/apisienq.h!
+D:/doxygen/API_4_0/Inc/api_cmm.h:300: Warning: unable to resolve reference to `APIMallocfunction' for \ref command
+D:/doxygen/API_4_0/Inc/api_ca.h:992: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:610: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:611: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:610: Warning: The following parameters of APICancelPpvRecord(UBYTE slot_number, USHORT ppv_id) are not documented:
+  parameter slot_number
+  parameter ppv_id
+D:/doxygen/API_4_0/Inc/api_ca.h:831: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:961: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:936: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:936: Warning: The following parameters of APIDeleteEmailMsg(USHORT email_id) are not documented:
+  parameter email_id
+D:/doxygen/API_4_0/Inc/api_ca.h:625: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:625: Warning: The following parameters of APIGetCardStatus(UBYTE *card_status) are not documented:
+  parameter card_status
+D:/doxygen/API_4_0/Inc/api_ca.h:1006: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:1007: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:1006: Warning: The following parameters of APIGetCaSystemDiag(UBYTE *diag_data, USHORT *card_sw_version) are not documented:
+  parameter diag_data
+  parameter card_sw_version
+D:/doxygen/API_4_0/Inc/api_ca.h:901: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:902: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:903: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:904: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:905: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:901: Warning: The following parameters of APIGetEmailMsg(UBYTE message, UBYTE segment, EMAIL *email, UBYTE email_broadcast_type, BOOLEAN use_broadcast_type) are not documented:
+  parameter message
+  parameter segment
+  parameter email
+  parameter email_broadcast_type
+  parameter use_broadcast_type
+D:/doxygen/API_4_0/Inc/api_ca.h:723: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:723: Warning: The following parameters of APIGetUserCardIDParameter(UBYTE *card_id_str) are not documented:
+  parameter card_id_str
+D:/doxygen/API_4_0/Inc/api_ca.h:639: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:639: Warning: The following parameters of APIGetUserPasswordParameter(ULONG *param_value) are not documented:
+  parameter param_value
+D:/doxygen/API_4_0/Inc/api_ca.h:653: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:653: Warning: The following parameters of APIGetUserRatingParameter(UBYTE *parental_rating) are not documented:
+  parameter parental_rating
+D:/doxygen/API_4_0/Inc/api_ca.h:667: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:667: Warning: The following parameters of APIGetUserSpendingParameter(USHORT *spending_limit) are not documented:
+  parameter spending_limit
+D:/doxygen/API_4_0/Inc/api_ca.h:751: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:845: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:845: Warning: The following parameters of APINumEmailMsg(UBYTE *number_email_messages) are not documented:
+  parameter number_email_messages
+D:/doxygen/API_4_0/Inc/api_ca.h:803: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:435: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:435: Warning: The following parameters of APIOsdAccess(UBYTE osd_availability) are not documented:
+  parameter osd_availability
+D:/doxygen/API_4_0/Inc/api_ca.h:566: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:567: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:568: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:566: Warning: The following parameters of APIPpvData(UBYTE slot_number, PPV_RECORD *data, PPV_EVENT_DESCRIPTOR *purchase_info) are not documented:
+  parameter slot_number
+  parameter data
+  parameter purchase_info
+D:/doxygen/API_4_0/Inc/api_ca.h:531: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:532: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:533: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:534: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:535: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:536: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:531: Warning: The following parameters of APIPurchaseEvent(UBYTE action, PPV_EVENT_DESCRIPTOR *purchase_info, PPV *info, UBYTE *fecm, UBYTE *osd_message, UBYTE *slot_num) are not documented:
+  parameter action
+  parameter purchase_info
+  parameter info
+  parameter fecm
+  parameter osd_message
+  parameter slot_num
+D:/doxygen/API_4_0/Inc/api_ca.h:737: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:737: Warning: The following parameters of APIRequestPasswordStatus(UBYTE *param_value) are not documented:
+  parameter param_value
+D:/doxygen/API_4_0/Inc/api_ca.h:517: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:517: Warning: The following parameters of APISetCaLanguage(UBYTE language) are not documented:
+  parameter language
+D:/doxygen/API_4_0/Inc/api_ca.h:681: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:681: Warning: The following parameters of APISetUserPasswordParameter(ULONG param_value) are not documented:
+  parameter param_value
+D:/doxygen/API_4_0/Inc/api_ca.h:695: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:695: Warning: The following parameters of APISetUserRatingParameter(UBYTE parental_rating) are not documented:
+  parameter parental_rating
+D:/doxygen/API_4_0/Inc/api_ca.h:709: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:709: Warning: The following parameters of APISetUserSpendingParameter(USHORT spending_limit) are not documented:
+  parameter spending_limit
+D:/doxygen/API_4_0/Inc/api_ca.h:765: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:779: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/api_ca.h:779: Warning: The following parameters of APIVerifyPassword(ULONG param_value) are not documented:
+  parameter param_value
+D:/doxygen/API_4_0/inc/doxystruct.txt:71: Warning: unable to resolve reference to `APIMemoryClientRequest' for \ref command
+D:/doxygen/API_4_0/inc/doxystruct.txt:96: Warning: unable to resolve reference to `APIMemoryClientRequest' for \ref command
+D:/doxygen/API_4_0/inc/doxystruct.txt:112: Warning: unable to resolve reference to `APIClientPseudoMalloc' for \ref command
+D:/doxygen/API_4_0/inc/doxystruct.txt:114: Warning: unable to resolve reference to `APIClientPseudoRealloc' for \ref command
+D:/doxygen/API_4_0/Inc/api_cmm.h:300: Warning: unable to resolve reference to `APIMallocfunction' for \ref command
+D:/doxygen/API_4_0/Inc/api_cmm.h:300: Warning: unable to resolve reference to `APIMallocfunction' for \ref command
+D:/doxygen/API_4_0/inc/doxystruct.txt:189: Warning: unable to resolve reference to `APIMemoryClientRequest' for \ref command
+D:/doxygen/API_4_0/Inc/api_vod.h:278: Warning: Found unknown command `\paarm'
+D:/doxygen/API_4_0/Inc/apiams.h:71: Warning: The following parameters of APILogAMSInteractiveEvent(ULONG app_id, ULONG provider_id, USHORT event_type, UBYTE *data, USHORT data_length) are not documented:
+  parameter app_id
+  parameter provider_id
+  parameter event_type
+  parameter data
+  parameter data_length
+D:/doxygen/API_4_0/Inc/apiams.h:102: Warning: The following parameters of APILogInteractiveEvent(USHORT app_id, UBYTE flags, UBYTE *data, UBYTE data_length, TAG extended_info) are not documented:
+  parameter app_id
+  parameter flags
+  parameter data
+  parameter data_length
+  parameter extended_info
+D:/doxygen/API_4_0/Inc/apidbm.h:386: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidbm.h:312: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidbm.h:403: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidbm.h:430: Warning: argument `network' of command @param is not found in the argument list of APISetNetworkId(USHORT network_id)
+D:/doxygen/API_4_0/Inc/apidbm.h:430: Warning: The following parameters of APISetNetworkId(USHORT network_id) are not documented:
+  parameter network_id
+D:/doxygen/API_4_0/Inc/apidbm.h:457: Warning: argument `other' of command @param is not found in the argument list of APISetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout)
+D:/doxygen/API_4_0/Inc/apidbm.h:457: Warning: The following parameters of APISetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout) are not documented:
+  parameter Other
+D:/doxygen/API_4_0/Inc/apidld.h:77: Warning: The following parameters of APIDownloadAcceptanceRequired(BOOLEAN *acceptance) are not documented:
+  parameter acceptance
+D:/doxygen/API_4_0/Inc/apidld.h:143: Warning: The following parameters of APIGetDownloadDeliveryDesc(DELIVERY_DESC *delivery) are not documented:
+  parameter delivery
+D:/doxygen/API_4_0/Inc/apidld.h:113: Warning: The following parameters of APIGetDownloadMode(BOOLEAN *foreground) are not documented:
+  parameter foreground
+D:/doxygen/API_4_0/Inc/apidld.h:230: Warning: The following parameters of APIInitiateManualDownload(const SW_DWLD_TYPE dwldtype, const USHORT sw_dwld_version) are not documented:
+  parameter dwldtype
+  parameter sw_dwld_version
+D:/doxygen/API_4_0/Inc/apidld.h:127: Warning: The following parameters of APISetDownloadDeliveryDesc(DELIVERY_DESC *delivery) are not documented:
+  parameter delivery
+D:/doxygen/API_4_0/Inc/apidld.h:183: Warning: The following parameters of App_InDownloadWindow(BOOLEAN *available) are not documented:
+  parameter available
+D:/doxygen/API_4_0/Inc/apidld.h:205: Warning: The following parameters of App_NextDownloadWindow(NDS_TIME *nds_time) are not documented:
+  parameter nds_time
+D:/doxygen/API_4_0/Inc/apidsmr.h:113: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidsmr.h:114: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidsmr.h:115: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidsmr.h:113: Warning: The following parameters of APIReadDsmccObject(OBJ_TAG object_tag, UBYTE *buffer, ULONG buffer_size) are not documented:
+  parameter object_tag
+  parameter buffer
+  parameter buffer_size
+D:/doxygen/API_4_0/Inc/apidsmr.h:97: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidsmr.h:98: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidsmr.h:99: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apidsmr.h:97: Warning: The following parameters of APIRequestDsmccObject(OBJ_TAG *object_tag, UBYTE *object_name, UBYTE object_name_len) are not documented:
+  parameter object_tag
+  parameter object_name
+  parameter object_name_len
+D:/doxygen/API_4_0/Inc/apigfx.h:136: Warning: The following parameters of APIClearStillPlane(USHORT x, USHORT y, USHORT width, USHORT height, OSDYUVCOLOUR *colour_p) are not documented:
+  parameter x
+  parameter y
+  parameter width
+  parameter height
+  parameter colour_p
+D:/doxygen/API_4_0/Inc/apigfx.h:289: Warning: The following parameters of APIDrawBitmapPng(TAG area, USHORT x, USHORT y, const UBYTE *png_data, TAG *png_tag) are not documented:
+  parameter area
+  parameter x
+  parameter y
+  parameter png_data
+  parameter png_tag
+D:/doxygen/API_4_0/Inc/apigfx.h:86: Warning: The following parameters of APIDrawDataToStillPlane(UBYTE *i_frame, ULONG num_bytes, USHORT x, USHORT y, UBYTE event_qualifier) are not documented:
+  parameter i_frame
+  parameter num_bytes
+  parameter x
+  parameter y
+  parameter event_qualifier
+D:/doxygen/API_4_0/Inc/apigfx.h:219: Warning: The following parameters of APIEnableIOVideoWindows(BOOLEAN input_enable, BOOLEAN output_enable) are not documented:
+  parameter input_enable
+  parameter output_enable
+D:/doxygen/API_4_0/Inc/apigfx.h:113: Warning: The following parameters of APIEnableStillPlane(BOOLEAN still_plane_enabled) are not documented:
+  parameter still_plane_enabled
+D:/doxygen/API_4_0/Inc/apigfx.h:266: Warning: The following parameters of APIEnableVideoPlane(BOOLEAN video_plane_enabled) are not documented:
+  parameter video_plane_enabled
+D:/doxygen/API_4_0/Inc/apigfx.h:868: Warning: The following parameters of APIFadeOSDArea(TAG area, BOOLEAN fade_out, BOOLEAN synchronous, USHORT duration) are not documented:
+  parameter area
+  parameter fade_out
+  parameter synchronous
+  parameter duration
+D:/doxygen/API_4_0/Inc/apigfx.h:552: Warning: The following parameters of APIGetGifSize(const UBYTE *gif_data, USHORT *width, USHORT *height) are not documented:
+  parameter gif_data
+  parameter width
+  parameter height
+D:/doxygen/API_4_0/Inc/apigfx.h:317: Warning: The following parameters of APIGetPngSize(const UBYTE *png_data, USHORT *width, USHORT *height) are not documented:
+  parameter png_data
+  parameter width
+  parameter height
+D:/doxygen/API_4_0/Inc/apigfx.h:588: Warning: The following parameters of APIGifDecodeIntoBuffer(UBYTE *imageBuffer, OSDYUVCOLOUR *palette, const UBYTE *gif_data) are not documented:
+  parameter imageBuffer
+  parameter palette
+  parameter gif_data
+D:/doxygen/API_4_0/Inc/apigfx.h:516: Warning: The following parameters of APIGifDestroy(TAG gif_tag) are not documented:
+  parameter gif_tag
+D:/doxygen/API_4_0/Inc/apigfx.h:532: Warning: The following parameters of APIGifGetAnimationStatus(TAG gif_tag, USHORT *ani_status, USHORT *frame_number) are not documented:
+  parameter gif_tag
+  parameter ani_status
+  parameter frame_number
+D:/doxygen/API_4_0/Inc/apigfx.h:465: Warning: The following parameters of APIGifHide(TAG gif_tag) are not documented:
+  parameter gif_tag
+D:/doxygen/API_4_0/Inc/apigfx.h:402: Warning: The following parameters of APIGifInitialize(const UBYTE *gif_data, TAG *gif_tag) are not documented:
+  parameter gif_data
+  parameter gif_tag
+D:/doxygen/API_4_0/Inc/apigfx.h:422: Warning: The following parameters of APIGifSetDisplayParameters(TAG area, TAG gif_tag, USHORT x, USHORT y, USHORT dw, USHORT dh) are not documented:
+  parameter area
+  parameter gif_tag
+  parameter x
+  parameter y
+  parameter dw
+  parameter dh
+D:/doxygen/API_4_0/Inc/apigfx.h:449: Warning: The following parameters of APIGifShow(TAG gif_tag) are not documented:
+  parameter gif_tag
+D:/doxygen/API_4_0/Inc/apigfx.h:481: Warning: The following parameters of APIGifStart(TAG gif_tag, BOOLEAN anim_infinite) are not documented:
+  parameter gif_tag
+  parameter anim_infinite
+D:/doxygen/API_4_0/Inc/apigfx.h:500: Warning: The following parameters of APIGifStop(TAG gif_tag) are not documented:
+  parameter gif_tag
+D:/doxygen/API_4_0/Inc/apigfx.h:570: Warning: The following parameters of APIIsAnimatedGif(const UBYTE *gif_data, BOOLEAN *isAnimated) are not documented:
+  parameter gif_data
+  parameter isAnimated
+D:/doxygen/API_4_0/Inc/apigfx.h:679: Warning: The following parameters of APIJPEGDecodeIntoBuffer(BYTE *input_image_buffer, ULONG input_buffer_length, COLOUR_DEPTH color_depth, OSDYUVCOLOUR *input_palette, UBYTE *output_image_buffer, ULONG output_buffer_length, OSDYUVCOLOUR *output_palette) are not documented:
+  parameter input_image_buffer
+  parameter input_buffer_length
+  parameter color_depth
+  parameter input_palette
+  parameter output_image_buffer
+  parameter output_buffer_length
+  parameter output_palette
+D:/doxygen/API_4_0/Inc/apigfx.h:646: Warning: The following parameters of APIJPEGGetImageSize(BYTE *input_image_buffer, ULONG input_buffer_length, USHORT *image_width, USHORT *image_height) are not documented:
+  parameter input_image_buffer
+  parameter input_buffer_length
+  parameter image_width
+  parameter image_height
+D:/doxygen/API_4_0/Inc/apigfx.h:925: Warning: The following parameters of APIMarqueeCreate(TAG area, USHORT x, USHORT y, USHORT w, USHORT h, UBYTE *text, FONT_FORMAT *ff, USHORT scroll_step, UBYTE marquee_mode, USHORT tick_delay, USHORT border, ULONG group_id, ULONG *id) are not documented:
+  parameter area
+  parameter x
+  parameter y
+  parameter w
+  parameter h
+  parameter text
+  parameter ff
+  parameter scroll_step
+  parameter marquee_mode
+  parameter tick_delay
+  parameter border
+  parameter group_id
+  parameter id
+D:/doxygen/API_4_0/Inc/apigfx.h:955: Warning: The following parameters of APIMarqueeDestroy(ULONG id) are not documented:
+  parameter id
+D:/doxygen/API_4_0/Inc/apigfx.h:974: Warning: The following parameters of APIMarqueeDestroyGroup(ULONG group_id) are not documented:
+  parameter group_id
+D:/doxygen/API_4_0/Inc/apigfx.h:795: Warning: The following parameters of APIMoveOutputVideoWindow(USHORT x, USHORT y, USHORT width, USHORT height, USHORT steps) are not documented:
+  parameter x
+  parameter y
+  parameter width
+  parameter height
+  parameter steps
+D:/doxygen/API_4_0/Inc/apigfx.h:242: Warning: The following parameters of APISetBackground(OSDYUVCOLOUR *colour_p) are not documented:
+  parameter colour_p
+D:/doxygen/API_4_0/Inc/apigfx.h:166: Warning: The following parameters of APISetInputVideoWindow(USHORT horz_ratio, USHORT vert_ratio, USHORT width_ratio, USHORT height_ratio) are not documented:
+  parameter horz_ratio
+  parameter vert_ratio
+  parameter width_ratio
+  parameter height_ratio
+D:/doxygen/API_4_0/Inc/apigfx.h:195: Warning: The following parameters of APISetOutputVideoWindow(USHORT x, USHORT y, USHORT width, USHORT height) are not documented:
+  parameter x
+  parameter y
+  parameter width
+  parameter height
+D:/doxygen/API_4_0/Inc/apigfx.h:848: Warning: The following parameters of APISlideOSDArea(TAG area, API_OSD_SLIDE_DIRECTION direction, USHORT duration) are not documented:
+  parameter area
+  parameter direction
+  parameter duration
+D:/doxygen/API_4_0/Inc/apigui.h:1691: Warning: Found unknown command `\briefs'
+D:/doxygen/API_4_0/Inc/apigui.h:2347: Warning: The following parameters of APICopyPixels(TAG area, USHORT x, USHORT y, USHORT w, USHORT h, TAG dest_area, USHORT new_x, USHORT new_y) are not documented:
+  parameter area
+  parameter x
+  parameter y
+  parameter w
+  parameter h
+  parameter dest_area
+  parameter new_x
+  parameter new_y
+D:/doxygen/API_4_0/Inc/apigui.h:1717: Warning: The following parameters of APICreateList(const LIST_CONTROL *list, TAG *list_tag) are not documented:
+  parameter list
+  parameter list_tag
+D:/doxygen/API_4_0/Inc/apigui.h:731: Warning: The following parameters of APICreateObject(const void *obj, TAG *tag) are not documented:
+  parameter obj
+  parameter tag
+D:/doxygen/API_4_0/Inc/apigui.h:1747: Warning: The following parameters of APIDeleteList(TAG list_tag) are not documented:
+  parameter list_tag
+D:/doxygen/API_4_0/Inc/apigui.h:753: Warning: The following parameters of APIDeleteObject(TAG obj) are not documented:
+  parameter obj
+D:/doxygen/API_4_0/Inc/apigui.h:2305: Warning: The following parameters of APIDrawBitmap(TAG area, USHORT x, USHORT y, const BITMAP *bm, const UBYTE *colour_map, enum SF scale) are not documented:
+  parameter area
+  parameter x
+  parameter y
+  parameter bm
+  parameter colour_map
+  parameter scale
+D:/doxygen/API_4_0/Inc/apigui.h:2280: Warning: The following parameters of APIDrawBorder(TAG area_tag, USHORT x1, USHORT x2, USHORT y1, USHORT y2, const OSDOBJFORMAT *format) are not documented:
+  parameter area_tag
+  parameter x1
+  parameter x2
+  parameter y1
+  parameter y2
+  parameter format
+D:/doxygen/API_4_0/Inc/apigui.h:2263: Warning: The following parameters of APIDrawFrame(TAG area_tag, USHORT x1, USHORT x2, USHORT y1, USHORT y2, UBYTE colour, const LINE_FORMAT *style) are not documented:
+  parameter area_tag
+  parameter x1
+  parameter x2
+  parameter y1
+  parameter y2
+  parameter colour
+  parameter style
+D:/doxygen/API_4_0/Inc/apigui.h:3053: Warning: The following parameters of APIDrawImage(TAG area_tag, USHORT x, USHORT y, const UBYTE *image_data, ULONG length) are not documented:
+  parameter area_tag
+  parameter x
+  parameter y
+  parameter image_data
+  parameter length
+D:/doxygen/API_4_0/Inc/apigui.h:2219: Warning: The following parameters of APIDrawLine(TAG area_tag, USHORT x1, USHORT x2, USHORT y1, USHORT y2, UBYTE colour, const LINE_FORMAT *style) are not documented:
+  parameter area_tag
+  parameter x1
+  parameter x2
+  parameter y1
+  parameter y2
+  parameter colour
+  parameter style
+D:/doxygen/API_4_0/Inc/apigui.h:981: Warning: The following parameters of APIDrawOSDObject(TAG obj, enum DR_OPT option) are not documented:
+  parameter obj
+  parameter option
+D:/doxygen/API_4_0/Inc/apigui.h:2236: Warning: The following parameters of APIDrawRectangle(TAG area_tag, USHORT x1, USHORT x2, USHORT y1, USHORT y2, UBYTE colour) are not documented:
+  parameter area_tag
+  parameter x1
+  parameter x2
+  parameter y1
+  parameter y2
+  parameter colour
+D:/doxygen/API_4_0/Inc/apigui.h:3000: Warning: The following parameters of APIDrawText(TAG area_tag, USHORT x, USHORT y, USHORT width, USHORT height, const UBYTE string[], const TEXTFORMAT *format) are not documented:
+  parameter area_tag
+  parameter x
+  parameter y
+  parameter width
+  parameter height
+  parameter string
+  parameter format
+D:/doxygen/API_4_0/Inc/apigui.h:2330: Warning: The following parameters of APIDrawTextFont(TAG area_tag, USHORT x, USHORT y, USHORT width, USHORT height, const UBYTE *string, const FONT_FORMAT *format) are not documented:
+  parameter area_tag
+  parameter x
+  parameter y
+  parameter width
+  parameter height
+  parameter string
+  parameter format
+D:/doxygen/API_4_0/Inc/apigui.h:2122: Warning: The following parameters of APIExtractLanguageText(USHORT text_no, const UBYTE **string) are not documented:
+  parameter text_no
+  parameter string
+D:/doxygen/API_4_0/Inc/apigui.h:1604: Warning: The following parameters of APIFocusManHandleEvent(ULONG event, void *payload) are not documented:
+  parameter event
+  parameter payload
+D:/doxygen/API_4_0/Inc/apigui.h:1255: Warning: The following parameters of APIGetActiveObjActiveFlag(TAG obj, BOOLEAN *active) are not documented:
+  parameter obj
+  parameter active
+D:/doxygen/API_4_0/Inc/apigui.h:1169: Warning: The following parameters of APIGetActiveObjCallback(TAG obj, STATUS(**Callback)(TAG obj, ULONG msg, void *payload)) are not documented:
+  parameter obj
+  parameter Callback
+D:/doxygen/API_4_0/Inc/apigui.h:1211: Warning: The following parameters of APIGetActiveObjLinks(TAG obj, TAG *left, TAG *right, TAG *up, TAG *down) are not documented:
+  parameter obj
+  parameter left
+  parameter right
+  parameter up
+  parameter down
+D:/doxygen/API_4_0/Inc/apigui.h:2528: Warning: The following parameters of APIGetAreaPalette(TAG area_tag, OSDYUVCOLOUR **palette) are not documented:
+  parameter area_tag
+  parameter palette
+D:/doxygen/API_4_0/Inc/apigui.h:1452: Warning: The following parameters of APIGetBitmapColourTable(TAG obj, const UBYTE **colour_table) are not documented:
+  parameter obj
+  parameter colour_table
+D:/doxygen/API_4_0/Inc/apigui.h:1413: Warning: The following parameters of APIGetBitmapData(TAG obj, const BITMAP **bm, enum SF *scale) are not documented:
+  parameter obj
+  parameter bm
+  parameter scale
+D:/doxygen/API_4_0/Inc/apigui.h:1492: Warning: The following parameters of APIGetBitmapObjectOfset(TAG tag, USHORT *x_offset, USHORT *y_offset) are not documented:
+  parameter tag
+  parameter x_offset
+  parameter y_offset
+D:/doxygen/API_4_0/Inc/apigui.h:1985: Warning: The following parameters of APIGetCheckBoxState(TAG obj, BOOLEAN *set) are not documented:
+  parameter obj
+  parameter set
+D:/doxygen/API_4_0/Inc/apigui.h:1765: Warning: The following parameters of APIGetCurrentListItem(TAG list_tag, TAG *obj) are not documented:
+  parameter list_tag
+  parameter obj
+D:/doxygen/API_4_0/Inc/apigui.h:1570: Warning: The following parameters of APIGetFocus(TAG *obj) are not documented:
+  parameter obj
+D:/doxygen/API_4_0/Inc/apigui.h:1042: Warning: The following parameters of APIGetFontFormat(TAG obj, FONT_FORMAT **font_format) are not documented:
+  parameter obj
+  parameter font_format
+D:/doxygen/API_4_0/Inc/apigui.h:1000: Warning: The following parameters of APIGetGraphicObjectData(TAG go_tag, GRAPHIC_OBJ_DATA *go_data) are not documented:
+  parameter go_tag
+  parameter go_data
+D:/doxygen/API_4_0/Inc/apigui.h:3080: Warning: The following parameters of APIGetImageSize(const UBYTE *image_data, ULONG length, USHORT *width, USHORT *height) are not documented:
+  parameter image_data
+  parameter length
+  parameter width
+  parameter height
+D:/doxygen/API_4_0/Inc/apigui.h:1133: Warning: The following parameters of APIGetLangTextNo(TAG obj, USHORT *text_no) are not documented:
+  parameter obj
+  parameter text_no
+D:/doxygen/API_4_0/Inc/apigui.h:1331: Warning: The following parameters of APIGetListObjAssociate(TAG obj, TAG *associate) are not documented:
+  parameter obj
+  parameter associate
+D:/doxygen/API_4_0/Inc/apigui.h:1293: Warning: The following parameters of APIGetListObjCallback(TAG obj, STATUS(**Callback)(TAG obj, ULONG msg, void *payload)) are not documented:
+  parameter obj
+  parameter Callback
+D:/doxygen/API_4_0/Inc/apigui.h:1371: Warning: The following parameters of APIGetListObjExtraData(TAG obj, void *data, size_t length) are not documented:
+  parameter obj
+  parameter data
+  parameter length
+D:/doxygen/API_4_0/Inc/apigui.h:1785: Warning: The following parameters of APIGetListPos(TAG list_tag, USHORT *pos) are not documented:
+  parameter list_tag
+  parameter pos
+D:/doxygen/API_4_0/Inc/apigui.h:3103: Warning: The following parameters of APIGetNumberOfGraphicObjects(TAG comp_go_tag, USHORT *num_objects) are not documented:
+  parameter comp_go_tag
+  parameter num_objects
+D:/doxygen/API_4_0/Inc/apigui.h:903: Warning: The following parameters of APIGetOSDObjectArea(TAG obj_tag, TAG *area_tag) are not documented:
+  parameter obj_tag
+  parameter area_tag
+D:/doxygen/API_4_0/Inc/apigui.h:962: Warning: The following parameters of APIGetOSDObjectFormat(TAG obj_tag, const OSDOBJFORMAT **format) are not documented:
+  parameter obj_tag
+  parameter format
+D:/doxygen/API_4_0/Inc/apigui.h:884: Warning: The following parameters of APIGetOSDObjectNext(TAG obj_tag, TAG *next_obj_tag) are not documented:
+  parameter obj_tag
+  parameter next_obj_tag
+D:/doxygen/API_4_0/Inc/apigui.h:921: Warning: The following parameters of APIGetOSDObjectPos(TAG obj_tag, USHORT *x, USHORT *y) are not documented:
+  parameter obj_tag
+  parameter x
+  parameter y
+D:/doxygen/API_4_0/Inc/apigui.h:942: Warning: The following parameters of APIGetOSDObjectSize(TAG obj_tag, USHORT *height, USHORT *width) are not documented:
+  parameter obj_tag
+  parameter height
+  parameter width
+D:/doxygen/API_4_0/Inc/apigui.h:866: Warning: The following parameters of APIGetOSDObjectType(TAG obj_tag, USHORT *type) are not documented:
+  parameter obj_tag
+  parameter type
+D:/doxygen/API_4_0/Inc/apigui.h:2064: Warning: The following parameters of APIGetScale(TAG obj, USHORT *scale) are not documented:
+  parameter obj
+  parameter scale
+D:/doxygen/API_4_0/Inc/apigui.h:1532: Warning: The following parameters of APIGetStringFontObjText(TAG obj, UBYTE *text, size_t length) are not documented:
+  parameter obj
+  parameter text
+  parameter length
+D:/doxygen/API_4_0/Inc/apigui.h:2941: Warning: The following parameters of APIGetStringText(TAG obj, UBYTE *text, size_t length) are not documented:
+  parameter obj
+  parameter text
+  parameter length
+D:/doxygen/API_4_0/Inc/apigui.h:3123: Warning: The following parameters of APIGetTagsFromCompositeGraphicObject(TAG comp_go_tag, USHORT *num_objects, TAG *tags_store) are not documented:
+  parameter comp_go_tag
+  parameter num_objects
+  parameter tags_store
+D:/doxygen/API_4_0/Inc/apigui.h:2981: Warning: The following parameters of APIGetTextFormat(TAG obj, TEXTFORMAT **text_format) are not documented:
+  parameter obj
+  parameter text_format
+D:/doxygen/API_4_0/Inc/apigui.h:1089: Warning: The following parameters of APIGetTextMargin(TAG tag, USHORT *lm, USHORT *rm, USHORT *tm, USHORT *bm) are not documented:
+  parameter tag
+  parameter lm
+  parameter rm
+  parameter tm
+  parameter bm
+D:/doxygen/API_4_0/Inc/apigui.h:1823: Warning: The following parameters of APIListManHandleEvent(TAG list_tag, ULONG event, void *payload) are not documented:
+  parameter list_tag
+  parameter event
+  parameter payload
+D:/doxygen/API_4_0/Inc/apigui.h:2196: Warning: The following parameters of APIMoveObject(TAG obj, USHORT x, USHORT y, TAG new_area) are not documented:
+  parameter obj
+  parameter x
+  parameter y
+  parameter new_area
+D:/doxygen/API_4_0/Inc/apigui.h:2141: Warning: The following parameters of APIRegisterFont(CORE_FONT *font) are not documented:
+  parameter font
+D:/doxygen/API_4_0/Inc/apigui.h:2396: Warning: The following parameters of APIRegisterSubtitleFonts(SUBTITLE_FONTS *subtitle_fonts, USHORT count) are not documented:
+  parameter subtitle_fonts
+  parameter count
+D:/doxygen/API_4_0/Inc/apigui.h:2419: Warning: The following parameters of APIRegisterTeletextTriplets(TELETEXT_TRIPLET_DETAILS *teletext_triplet_details, USHORT count) are not documented:
+  parameter teletext_triplet_details
+  parameter count
+D:/doxygen/API_4_0/Inc/apigui.h:2485: Warning: The following parameters of APIRgb2Yuv(const OSDRGBCOLOUR *rgb, OSDYUVCOLOUR *yuv) are not documented:
+  parameter rgb
+  parameter yuv
+D:/doxygen/API_4_0/Inc/apigui.h:1236: Warning: The following parameters of APISetActiveObjActiveFlag(TAG obj, BOOLEAN active) are not documented:
+  parameter obj
+  parameter active
+D:/doxygen/API_4_0/Inc/apigui.h:1152: Warning: The following parameters of APISetActiveObjCallback(TAG obj, STATUS(*Callback)(TAG obj, ULONG msg, void *payload)) are not documented:
+  parameter obj
+  parameter Callback
+D:/doxygen/API_4_0/Inc/apigui.h:1186: Warning: The following parameters of APISetActiveObjLinks(TAG obj, TAG left, TAG right, TAG up, TAG down) are not documented:
+  parameter obj
+  parameter left
+  parameter right
+  parameter up
+  parameter down
+D:/doxygen/API_4_0/Inc/apigui.h:2509: Warning: The following parameters of APISetAreaPalette(TAG area_tag, const OSDYUVCOLOUR *palette) are not documented:
+  parameter area_tag
+  parameter palette
+D:/doxygen/API_4_0/Inc/apigui.h:2547: Warning: The following parameters of APISetAreaPaletteColour(TAG area_tag, UBYTE colour, const OSDYUVCOLOUR *palette) are not documented:
+  parameter area_tag
+  parameter colour
+  parameter palette
+D:/doxygen/API_4_0/Inc/apigui.h:1434: Warning: The following parameters of APISetBitmapColourTable(TAG obj, const UBYTE *colour_table) are not documented:
+  parameter obj
+  parameter colour_table
+D:/doxygen/API_4_0/Inc/apigui.h:1392: Warning: The following parameters of APISetBitmapData(TAG obj, const BITMAP *bm, enum SF scale) are not documented:
+  parameter obj
+  parameter bm
+  parameter scale
+D:/doxygen/API_4_0/Inc/apigui.h:1471: Warning: The following parameters of APISetBitmapObjectOfset(TAG tag, USHORT x_offset, USHORT y_offset) are not documented:
+  parameter tag
+  parameter x_offset
+  parameter y_offset
+D:/doxygen/API_4_0/Inc/apigui.h:2004: Warning: The following parameters of APISetCheckBoxBitmaps(TAG tag, const BITMAP *bm_set, const BITMAP *bm_clear, const UBYTE *cm_set, const UBYTE *cm_clear) are not documented:
+  parameter tag
+  parameter bm_set
+  parameter bm_clear
+  parameter cm_set
+  parameter cm_clear
+D:/doxygen/API_4_0/Inc/apigui.h:1968: Warning: The following parameters of APISetCheckBoxState(TAG obj, BOOLEAN set) are not documented:
+  parameter obj
+  parameter set
+D:/doxygen/API_4_0/Inc/apigui.h:1553: Warning: The following parameters of APISetFocus(TAG obj) are not documented:
+  parameter obj
+D:/doxygen/API_4_0/Inc/apigui.h:1587: Warning: The following parameters of APISetFocusAttemptOnReject(TAG obj) are not documented:
+  parameter obj
+D:/doxygen/API_4_0/Inc/apigui.h:1022: Warning: The following parameters of APISetFontFormat(TAG obj, const FONT_FORMAT *font_format) are not documented:
+  parameter obj
+  parameter font_format
+D:/doxygen/API_4_0/Inc/apigui.h:1114: Warning: The following parameters of APISetLangTextNo(TAG obj, USHORT text_no) are not documented:
+  parameter obj
+  parameter text_no
+D:/doxygen/API_4_0/Inc/apigui.h:2082: Warning: The following parameters of APISetLanguageTable(const UBYTE *const table[], const ISO639 *lang, USHORT length) are not documented:
+  parameter table
+  parameter lang
+  parameter length
+D:/doxygen/API_4_0/Inc/apigui.h:1312: Warning: The following parameters of APISetListObjAssociate(TAG obj, TAG associate) are not documented:
+  parameter obj
+  parameter associate
+D:/doxygen/API_4_0/Inc/apigui.h:1274: Warning: The following parameters of APISetListObjCallback(TAG obj, STATUS(*Callback)(TAG obj, ULONG msg, void *payload)) are not documented:
+  parameter obj
+  parameter Callback
+D:/doxygen/API_4_0/Inc/apigui.h:1350: Warning: The following parameters of APISetListObjExtraData(TAG obj, void *data, size_t length) are not documented:
+  parameter obj
+  parameter data
+  parameter length
+D:/doxygen/API_4_0/Inc/apigui.h:1804: Warning: The following parameters of APISetListPos(TAG list_tag, USHORT pos) are not documented:
+  parameter list_tag
+  parameter pos
+D:/doxygen/API_4_0/Inc/apigui.h:2105: Warning: The following parameters of APISetOSDLanguage(const ISO639 *lang) are not documented:
+  parameter lang
+D:/doxygen/API_4_0/Inc/apigui.h:788: Warning: The following parameters of APISetOSDObjectArea(TAG obj_tag, TAG area_tag) are not documented:
+  parameter obj_tag
+  parameter area_tag
+D:/doxygen/API_4_0/Inc/apigui.h:847: Warning: The following parameters of APISetOSDObjectFormat(TAG obj_tag, const OSDOBJFORMAT *format) are not documented:
+  parameter obj_tag
+  parameter format
+D:/doxygen/API_4_0/Inc/apigui.h:769: Warning: The following parameters of APISetOSDObjectNext(TAG obj_tag, TAG next_obj_tag) are not documented:
+  parameter obj_tag
+  parameter next_obj_tag
+D:/doxygen/API_4_0/Inc/apigui.h:807: Warning: The following parameters of APISetOSDObjectPos(TAG obj_tag, USHORT x, USHORT y) are not documented:
+  parameter obj_tag
+  parameter x
+  parameter y
+D:/doxygen/API_4_0/Inc/apigui.h:827: Warning: The following parameters of APISetOSDObjectSize(TAG obj_tag, USHORT height, USHORT width) are not documented:
+  parameter obj_tag
+  parameter height
+  parameter width
+D:/doxygen/API_4_0/Inc/apigui.h:2444: Warning: The following parameters of APISetOvertFingerPrintFont(const FONT *font) are not documented:
+  parameter font
+D:/doxygen/API_4_0/Inc/apigui.h:2028: Warning: The following parameters of APISetScale(TAG obj, USHORT scale) are not documented:
+  parameter obj
+  parameter scale
+D:/doxygen/API_4_0/Inc/apigui.h:2045: Warning: The following parameters of APISetScalePercent(TAG obj, USHORT scale_percent) are not documented:
+  parameter obj
+  parameter scale_percent
+D:/doxygen/API_4_0/Inc/apigui.h:1513: Warning: The following parameters of APISetStringFontObjText(TAG obj, const UBYTE *text) are not documented:
+  parameter obj
+  parameter text
+D:/doxygen/API_4_0/Inc/apigui.h:2924: Warning: The following parameters of APISetStringObjectText(TAG obj, const UBYTE *text) are not documented:
+  parameter obj
+  parameter text
+D:/doxygen/API_4_0/Inc/apigui.h:2378: Warning: The following parameters of APISetSubtitleFont(const FONT *font) are not documented:
+  parameter font
+D:/doxygen/API_4_0/Inc/apigui.h:2962: Warning: The following parameters of APISetTextFormat(TAG obj, const TEXTFORMAT *text_format) are not documented:
+  parameter obj
+  parameter text_format
+D:/doxygen/API_4_0/Inc/apigui.h:1064: Warning: The following parameters of APISetTextMargin(TAG tag, USHORT lm, USHORT rm, USHORT tm, USHORT bm) are not documented:
+  parameter tag
+  parameter lm
+  parameter rm
+  parameter tm
+  parameter bm
+D:/doxygen/API_4_0/Inc/apigui.h:2673: Warning: The following parameters of APISprintf(UBYTE charset, UBYTE *dest, const UBYTE *format,...) are not documented:
+  parameter charset
+  parameter dest
+  parameter format
+D:/doxygen/API_4_0/Inc/apigui.h:2652: Warning: The following parameters of APIStrCat(UBYTE *dest, const UBYTE *src) are not documented:
+  parameter dest
+  parameter src
+D:/doxygen/API_4_0/Inc/apigui.h:2632: Warning: The following parameters of APIStrCmp(const UBYTE *string1, const UBYTE *string2, BOOLEAN *same) are not documented:
+  parameter string1
+  parameter string2
+  parameter same
+D:/doxygen/API_4_0/Inc/apigui.h:2588: Warning: The following parameters of APIStrCpy(UBYTE *dest, const UBYTE *src) are not documented:
+  parameter dest
+  parameter src
+D:/doxygen/API_4_0/Inc/apigui.h:2175: Warning: The following parameters of APIStringFontWidth(const UBYTE *string, const FONT_FORMAT *format, USHORT *width) are not documented:
+  parameter string
+  parameter format
+  parameter width
+D:/doxygen/API_4_0/Inc/apigui.h:3029: Warning: The following parameters of APIStringWidth(UBYTE ch[], const FONT *font, USHORT *width) are not documented:
+  parameter ch
+  parameter font
+  parameter width
+D:/doxygen/API_4_0/Inc/apigui.h:2567: Warning: The following parameters of APIStrLen(const UBYTE *string, USHORT *length) are not documented:
+  parameter string
+  parameter length
+D:/doxygen/API_4_0/Inc/apigui.h:2608: Warning: The following parameters of APIStrnCpy(UBYTE *dest, const UBYTE *src, USHORT count) are not documented:
+  parameter dest
+  parameter src
+  parameter count
+D:/doxygen/API_4_0/Inc/apigui.h:2158: Warning: The following parameters of APIUnregisterFont(CORE_FONT *font) are not documented:
+  parameter font
+D:/doxygen/API_4_0/Inc/apigui.h:2461: Warning: The following parameters of APIYuv2Rgb(const OSDYUVCOLOUR *yuv, OSDRGBCOLOUR *rgb) are not documented:
+  parameter yuv
+  parameter rgb
+D:/doxygen/API_4_0/Inc/apiinit.h:88: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apiinit.h:89: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apiinit.h:90: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apiinit.h:88: Warning: The following parameters of APISendSelfEvent(ULONG event, void *payload, int payload_length) are not documented:
+  parameter event
+  parameter payload
+  parameter payload_length
+D:/doxygen/API_4_0/Inc/apindld.h:116: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apindld.h:116: Warning: The following parameters of APIActivateFgDownload(USHORT sw_version) are not documented:
+  parameter sw_version
+D:/doxygen/API_4_0/Inc/apiofs.h:1184: Warning: The following parameters of APIOfsCloseConnectionEx(OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:731: Warning: The following parameters of APIOfsConfigProxyServer(PROXY_SERVER *proxy_config) are not documented:
+  parameter proxy_config
+D:/doxygen/API_4_0/Inc/apiofs.h:1092: Warning: The following parameters of APIOfsConfigProxyServerEx(PROXY_SERVER *proxy_config, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter proxy_config
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:717: Warning: The following parameters of APIOfsConfigReturnPath(IP_NETWK_IFACE *netwk_if_config) are not documented:
+  parameter netwk_if_config
+D:/doxygen/API_4_0/Inc/apiofs.h:1053: Warning: The following parameters of APIOfsConfigReturnPathEx(IP_NETWK_IFACE *netwk_if_config, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter netwk_if_config
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:843: Warning: The following parameters of APIOfsConfigUserAgent(const UBYTE *user_agent) are not documented:
+  parameter user_agent
+D:/doxygen/API_4_0/Inc/apiofs.h:1165: Warning: The following parameters of APIOfsConfigUserAgentEx(const UBYTE *user_agent, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter user_agent
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:1199: Warning: The following parameters of APIOfsCreateObjectTag(OBJ_TAG *p_object_tag, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter p_object_tag
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:781: Warning: The following parameters of APIOfsEstablishConnectionEx(IP_IF_TYPE ifType) are not documented:
+  parameter ifType
+D:/doxygen/API_4_0/Inc/apiofs.h:975: Warning: The following parameters of APIOfsGetApplicationReturnPathStatus(APP_RETURN_PATH_STATUS *return_path_status) are not documented:
+  parameter return_path_status
+D:/doxygen/API_4_0/Inc/apiofs.h:1028: Warning: The following parameters of APIOfsGetCommLinkState(COMM_LINK_IF_TYPE comm_link_type, UBYTE if_device_no, COMM_LINK_STATE *comm_link_state) are not documented:
+  parameter comm_link_type
+  parameter if_device_no
+  parameter comm_link_state
+D:/doxygen/API_4_0/Inc/apiofs.h:859: Warning: The following parameters of APIOfsGetHttpExtendedError(UBYTE *area, UBYTE *fault) are not documented:
+  parameter area
+  parameter fault
+D:/doxygen/API_4_0/Inc/apiofs.h:745: Warning: The following parameters of APIOfsGetInterfaceAvailability(IP_IF_TYPE if_type, BOOLEAN *available, ULONG *accessible) are not documented:
+  parameter if_type
+  parameter available
+  parameter accessible
+D:/doxygen/API_4_0/Inc/apiofs.h:1011: Warning: The following parameters of APIOfsGetObjectInformation(OBJ_TAG object_tag, OFS_OBJECT_INFORMATION *obj_info) are not documented:
+  parameter object_tag
+  parameter obj_info
+D:/doxygen/API_4_0/Inc/apiofs.h:1235: Warning: The following parameters of APIOfsGetObjectProperty(OBJ_TAG object_tag, OFS_OBJ_PROPERTY *obj_property) are not documented:
+  parameter object_tag
+  parameter obj_property
+D:/doxygen/API_4_0/Inc/apiofs.h:1072: Warning: The following parameters of APIOfsMakeConnectionEx(IP_IF_TYPE ifType, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter ifType
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:689: Warning: The following parameters of APIOfsObjectClose(OBJ_TAG object_tag) are not documented:
+  parameter object_tag
+D:/doxygen/API_4_0/Inc/apiofs.h:1354: Warning: The following parameters of APIOfsObjectCloseEx(OBJ_TAG object_tag, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter object_tag
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:648: Warning: The following parameters of APIOfsObjectOpen(const UBYTE *object_name, UBYTE *open_mode, ULONG size, OBJ_TAG *object_tag) are not documented:
+  parameter object_name
+  parameter open_mode
+  parameter size
+  parameter object_tag
+D:/doxygen/API_4_0/Inc/apiofs.h:1272: Warning: The following parameters of APIOfsObjectOpenEx(const UBYTE *object_name, UBYTE *open_mode, ULONG size, OBJ_TAG object_tag, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter object_name
+  parameter open_mode
+  parameter size
+  parameter object_tag
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:675: Warning: The following parameters of APIOfsObjectPreload(const UBYTE *object_name) are not documented:
+  parameter object_name
+D:/doxygen/API_4_0/Inc/apiofs.h:703: Warning: The following parameters of APIOfsObjectRemove(const UBYTE *object_name) are not documented:
+  parameter object_name
+D:/doxygen/API_4_0/Inc/apiofs.h:875: Warning: The following parameters of APIOfsPostData(const UBYTE *object_name, ULONG post_data_size, const UBYTE *post_data, OBJ_TAG *object_tag) are not documented:
+  parameter object_name
+  parameter post_data_size
+  parameter post_data
+  parameter object_tag
+D:/doxygen/API_4_0/Inc/apiofs.h:1322: Warning: The following parameters of APIOfsPostDataEx(const UBYTE *object_name, ULONG post_data_size, const UBYTE *post_data, OBJ_TAG object_tag, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter object_name
+  parameter post_data_size
+  parameter post_data
+  parameter object_tag
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:807: Warning: The following parameters of APIOfsReadAtvefTriggerPayload(TAG tag, UBYTE *ptr, UBYTE ptr_len) are not documented:
+  parameter tag
+  parameter ptr
+  parameter ptr_len
+D:/doxygen/API_4_0/Inc/apiofs.h:1302: Warning: The following parameters of APIOfsReadObject(OBJ_TAG object_tag, UBYTE *buffer, ULONG length) are not documented:
+  parameter object_tag
+  parameter buffer
+  parameter length
+D:/doxygen/API_4_0/Inc/apiofs.h:825: Warning: The following parameters of APIOfsReadStartUrlTriggerPayload(TAG tag, UBYTE *ptr, UBYTE ptr_len) are not documented:
+  parameter tag
+  parameter ptr
+  parameter ptr_len
+D:/doxygen/API_4_0/Inc/apiofs.h:1253: Warning: The following parameters of APIOfsSetClientProperty(OFS_CLIENT_PROPERTY *client_property, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter client_property
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:1109: Warning: The following parameters of APIOfsSetConnectionType(IP_IF_TYPE if_type, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter if_type
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:1217: Warning: The following parameters of APIOfsSetObjectProperty(OBJ_TAG object_tag, OFS_OBJ_PROPERTY *obj_property) are not documented:
+  parameter object_tag
+  parameter obj_property
+D:/doxygen/API_4_0/Inc/apiofs.h:959: Warning: The following parameters of APIOfsSetRemoteDialNumber(UBYTE *phone_number) are not documented:
+  parameter phone_number
+D:/doxygen/API_4_0/Inc/apiofs.h:1147: Warning: The following parameters of APIOfsSetRemoteDialNumberEx(UBYTE *phone_number, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter phone_number
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:941: Warning: The following parameters of APIOfsSetRemoteLoginDetails(UBYTE *user_name, UBYTE *password) are not documented:
+  parameter user_name
+  parameter password
+D:/doxygen/API_4_0/Inc/apiofs.h:1127: Warning: The following parameters of APIOfsSetRemoteLoginDetailsEx(UBYTE *user_name, UBYTE *password, OFSFNCLBK OFSSendClientEvent) are not documented:
+  parameter user_name
+  parameter password
+  parameter OFSSendClientEvent
+D:/doxygen/API_4_0/Inc/apiofs.h:994: Warning: The following parameters of APIOfsSetSecurityMode(UBYTE *security_blob) are not documented:
+  parameter security_blob
+D:/doxygen/API_4_0/Inc/apiofs.h:904: Warning: The following parameters of APIOfsStartMonitoringObject(const UBYTE *object_name, TAG *tag) are not documented:
+  parameter object_name
+  parameter tag
+D:/doxygen/API_4_0/Inc/apiofs.h:924: Warning: The following parameters of APIOfsStopMonitoringObject(TAG tag) are not documented:
+  parameter tag
+D:/doxygen/API_4_0/Inc/apiofs.h:632: Warning: The following parameters of FMInit(const FAT *flash_files) are not documented:
+  parameter flash_files
+D:/doxygen/API_4_0/Inc/apisienq.h:769: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:1215: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:980: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:290: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:785: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:1232: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:996: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:307: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:1080: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:1078: Warning: argument `in' of command @param is not found in the argument list of APIGetNITLinkageDescriptor(USHORT network_id, UBYTE linkage_type, UBYTE *private_data_buffer, USHORT *private_data_len, SERVICE_REF *linkage_service)
+D:/doxygen/API_4_0/Inc/apisienq.h:1078: Warning: argument `out' of command @param is not found in the argument list of APIGetNITLinkageDescriptor(USHORT network_id, UBYTE linkage_type, UBYTE *private_data_buffer, USHORT *private_data_len, SERVICE_REF *linkage_service)
+D:/doxygen/API_4_0/Inc/apisienq.h:1078: Warning: The following parameters of APIGetNITLinkageDescriptor(USHORT network_id, UBYTE linkage_type, UBYTE *private_data_buffer, USHORT *private_data_len, SERVICE_REF *linkage_service) are not documented:
+  parameter private_data_buffer
+  parameter private_data_len
+  parameter linkage_service
+D:/doxygen/API_4_0/Inc/apisienq.h:581: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisienq.h:598: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisvm.h:2723: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisvm.h:2066: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisvm.h:1190: Warning: The following parameters of APICurrentServiceStatus(SERVICE_REF *service, SERVICE_STATUS *status, XCONNECTION xconnection) are not documented:
+  parameter xconnection
+D:/doxygen/API_4_0/Inc/apisvm.h:1342: Warning: The following parameters of APIDisplaySubtitles(BOOLEAN subtitles_on, XCONNECTION xconnection) are not documented:
+  parameter xconnection
+D:/doxygen/API_4_0/Inc/apisvm.h:1845: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisvm.h:1844: Warning: argument `o' of command @param is not found in the argument list of APIEnquireAudioLimits(BYTE *min_level, BYTE *max_level, BOOLEAN *balance)
+D:/doxygen/API_4_0/Inc/apisvm.h:1844: Warning: The following parameters of APIEnquireAudioLimits(BYTE *min_level, BYTE *max_level, BOOLEAN *balance) are not documented:
+  parameter max_level
+D:/doxygen/API_4_0/Inc/apisvm.h:1761: Warning: The following parameters of APIGetCompositeVideoOutput(CHANNEL_MODE *mode, UBYTE *ch) are not documented:
+  parameter ch
+D:/doxygen/API_4_0/Inc/apisvm.h:2618: Warning: argument `copy_protection_inf' of command @param is not found in the argument list of APIGetCopyProtectionInfo(XCONNECTION xconnection, ULONG *copy_protection_info)
+D:/doxygen/API_4_0/Inc/apisvm.h:2618: Warning: The following parameters of APIGetCopyProtectionInfo(XCONNECTION xconnection, ULONG *copy_protection_info) are not documented:
+  parameter copy_protection_info
+D:/doxygen/API_4_0/Inc/apisvm.h:1513: Warning: argument `allow_625' of command @param is not found in the argument list of APIGetLineStandard(BOOLEAN *allowed_625, BOOLEAN *allowed_525)
+D:/doxygen/API_4_0/Inc/apisvm.h:1513: Warning: argument `allow_525' of command @param is not found in the argument list of APIGetLineStandard(BOOLEAN *allowed_625, BOOLEAN *allowed_525)
+D:/doxygen/API_4_0/Inc/apisvm.h:1513: Warning: The following parameters of APIGetLineStandard(BOOLEAN *allowed_625, BOOLEAN *allowed_525) are not documented:
+  parameter allowed_625
+  parameter allowed_525
+D:/doxygen/API_4_0/Inc/apisvm.h:2394: Warning: argument `resreved' of command @param is not found in the argument list of APIRegisterSIMonitoringTS(SERVICE_REF *service_ref, UBYTE num_of_ts, ULONG reserved)
+D:/doxygen/API_4_0/Inc/apisvm.h:2394: Warning: The following parameters of APIRegisterSIMonitoringTS(SERVICE_REF *service_ref, UBYTE num_of_ts, ULONG reserved) are not documented:
+  parameter reserved
+D:/doxygen/API_4_0/Inc/apisvm.h:2906: Warning: argument `none' of command @param is not found in the argument list of APIResetSTB(void)
+D:/doxygen/API_4_0/Inc/apisvm.h:2999: Warning: argument `lang' of command @param is not found in the argument list of APISelectOverrideLanguage(ISO639 *language, COMPONENT_OVERRIDE_SELECTION_INFO *info)
+D:/doxygen/API_4_0/Inc/apisvm.h:2999: Warning: The following parameters of APISelectOverrideLanguage(ISO639 *language, COMPONENT_OVERRIDE_SELECTION_INFO *info) are not documented:
+  parameter language
+D:/doxygen/API_4_0/Inc/apisvm.h:1914: Warning: expected whitespace after param command
+D:/doxygen/API_4_0/Inc/apisvm.h:1913: Warning: argument `in' of command @param is not found in the argument list of APISetDefaultVolume(BYTE left_level, BYTE right_level)
+D:/doxygen/API_4_0/Inc/apisvm.h:1913: Warning: The following parameters of APISetDefaultVolume(BYTE left_level, BYTE right_level) are not documented:
+  parameter right_level
+D:/doxygen/API_4_0/inc/doxystruct.txt:994: Warning: unable to resolve reference to `apiother_types' for \ref command
+D:/doxygen/API_4_0/inc/doxystruct.txt:998: Warning: unable to resolve reference to `apitype_clients' for \ref command

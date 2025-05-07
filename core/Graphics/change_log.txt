@@ -1,0 +1,18 @@
+This Graphics version contains below Features and Fixes
+=======================================================
+<your new activity here>
+ULive01487632 - [SMP] Phase-II - Worker Threads Implementation - Image decoding in parallel threads on SMP cores (for VOD Posters)
+ULive01496796 - [SCTV] NGBH  Webkit Multiprocess Graphics support - Client - Server Model
+ULive01488993 - [DBS]: Collapsed key handling in Engine. - A minor compilation error
+ULive01486678 - CLONE of 1486101: ANDROID - Option A- Phase I - Request to add the Evolution Gaming Profile(EGP) running on android platform
+ULive01484474 - [DBS IL] : Some of the characters in the menu options and in other EPG settings sometimes display junk characters
+ULive01484482 - [DBS IL]  : The font size of the menu options changes to bold and  font size vary with in the option.
+ULive01468534 - [MW Comp QC]:Bi-weekly Cycle <Bharti HD PVR>]:Image for Bharti is loading but there is no text displayed for English language
+ULive01466605 - [Performance] Glyph Cache Enhancements
+ULive01461368 - [Performance] - DBS New EPG Framework - [Porting to Main] CLONE of 1294748: Glyph by Glyph Rendering and aligning the text (2012-OCT-22)
+ULive01463474 - Optimization of string rendering when Clip is set (2012-OCT-12)
+ULive01289865 - Provide Panorama Font Configuration (2012-OCT-12)
+ULive01299067 - [Requirement for DBS MRDVR] Blit on Stillplane API on main (2012-OCT-08)
+ULive01461366 - Requirement for Text Alignment (2012-OCT-08)
+ULive01300966 - [Tear Problem in Animations - Solution-II ] Sync OSDRefresh with VSync  (2012-OCT-08)
+

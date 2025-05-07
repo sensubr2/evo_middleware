@@ -1,0 +1,399 @@
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <semaphore.h>
+#include <pthread.h>
+#include <time.h>
+#include <errno.h>
+
+#include "system_common.h"
+#include "diag.h"
+#include "diag_log.h"
+#include "systemtime.h"
+#include "systemlang.h"
+#include "systemalarm.h"
+#include "systemconfig_common.h"
+#include "systemconfig.h"
+#include "systemutil_ctx.h"
+#include "systemutil_common.h"
+#include "systemutil_thread.h"
+#include "systemitc_api.h"
+#include "storage_LongLong.h"
+#include "memman_api.h"
+#include "apitype.h"
+
+#include "ucos.h"
+
+#if 0
+#ifdef ENABLE_SAFEC_LIB_SUPPORT
+/* SafeC includes */
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_str_lib.h"
+#include "safec_mem_lib.h"
+#endif
+#endif
+
+
+#include "safe_lib.h"
+
+errno_t
+strcasecmp_s (const char *s1, rsize_t s1max,
+              const char *s2, int *indicator)
+{
+    strcmp_s(s1,s1max,s2,indicator);
+    return (EOK);
+}
+
+errno_t
+strcmp_s (const char *s1, rsize_t s1max,
+          const char *s2, int *indicator)
+{
+    size_t s1_size;
+
+    if (indicator == NULL) {
+        return (EINVAL);
+    }
+    *indicator = -1;
+
+    if (s1 == NULL) {
+        return (EINVAL);
+    }
+
+    if (s2 == NULL) {
+        return (EINVAL);
+    }
+
+    if (s1max == 0) {
+        return (EINVAL);
+    }
+
+    if (s1max > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    s1_size = strnlen(s1, s1max);
+
+    if (s1[s1_size] != '\0') {
+        return (EINVAL);
+    }
+
+    *indicator = strcmp(s1, s2);
+    return (EOK);
+}
+
+errno_t
+strncmp_s (const char *s1, rsize_t s1max,
+          const char *s2, rsize_t n, int *indicator)
+{
+    size_t s1_size;
+
+    if (indicator == NULL) {
+        return (EINVAL);
+    }
+    *indicator = -1;
+
+    if (s1 == NULL) {
+        return (EINVAL);
+    }
+
+    if (s2 == NULL) {
+        return (EINVAL);
+    }
+
+    if (s1max == 0) {
+        return (EINVAL);
+    }
+
+    if (s1max > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    s1_size = strnlen(s1, s1max);
+    if (s1[s1_size] != '\0') {
+        return (EINVAL);
+    }
+
+    if (n > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    if (n > s1_size) {
+        return (EINVAL);
+    }
+
+    *indicator = strncmp(s1, s2, n);
+
+    return (EOK);
+}
+
+#ifndef CISCOSAFEC_NO_MS_OVERLAP
+errno_t
+strncpy_s (char *  __restrict__ dest, rsize_t dmax,
+           const char *  __restrict__ src, rsize_t n)
+{
+
+    rsize_t m;
+
+    if (dest == NULL) {
+        return (EINVAL);
+    }
+
+    if (dmax == 0) {
+        return (EINVAL);
+    }
+
+    if (dmax > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    if (src == NULL) {
+        return (EINVAL);
+    }
+
+    if (n > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    if (n >= dmax) {
+        m = strnlen(src, dmax);
+    } else {
+        m = n;
+    }
+
+    if (m >= dmax) {
+        return (EINVAL);
+    }
+
+    /*
+     * overlap is undefined behavior, do not allow
+     */
+    if ((((uintptr_t)dest > (uintptr_t)src) &&
+        ((uintptr_t)dest <= (uintptr_t)(src+m))) ||
+        (((uintptr_t)src > (uintptr_t)dest) &&
+         ((uintptr_t)src <= (uintptr_t)(dest+m))) ||
+        ((uintptr_t)dest == (uintptr_t)src)) {
+        return (EINVAL);
+    }
+
+    /*
+     * now perform the copy
+     */
+    strncpy(dest, src, m);
+    /* must null terminate string */
+    dest[m] = '\0';
+
+    return (EOK);
+}
+
+errno_t
+strcpy_s (char *__restrict__ dest, rsize_t dmax, const char * __restrict__ src)
+{
+
+    rsize_t m;
+
+    if (dest == NULL) {
+        return (EINVAL);
+    }
+
+    if (dmax == 0) {
+        return (EINVAL);
+    }
+
+    if (dmax > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    if (src == NULL) {
+        return (EINVAL);
+    }
+
+    m = strnlen(src, dmax);
+
+    if (m >= dmax) {
+        return (EINVAL);
+    }
+
+    /*
+     * overlap is undefined behavior, do not allow
+     */
+    if ((((uintptr_t)dest > (uintptr_t)src) &&
+        ((uintptr_t)dest <= (uintptr_t)(src+m))) ||
+        (((uintptr_t)src > (uintptr_t)dest) &&
+        ((uintptr_t)src <= (uintptr_t)(dest+m))) ||
+         ((uintptr_t)dest == (uintptr_t)src)) {
+        return (EINVAL);
+    }
+
+    /*
+     * now perform the copy
+     */
+    strcpy(dest, src);
+
+    return (EOK);
+
+}
+
+size_t
+strnlen_s (const char *s, size_t maxsize)
+{
+
+    if (s == NULL) {
+        return (0);
+    }
+    return (strnlen(s, maxsize));
+
+}
+
+#endif
+
+errno_t
+strstr_s (char *s1, rsize_t s1max,
+          const char *s2, rsize_t s2max, char **substring)
+{
+
+    size_t s1_size, s2_size;
+
+
+    if (substring == NULL) {
+        return (EINVAL);
+    }
+    *substring = NULL;
+
+    if (s1 == NULL) {
+        return (EINVAL);
+    }
+
+    if (s1max == 0) {
+        return (EINVAL);
+    }
+
+    if (s1max > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    if (s2 == NULL) {
+        return (EINVAL);
+    }
+
+    if (s2max == 0) {
+        return (EINVAL);
+    }
+
+    if (s2max > RSIZE_MAX_STR) {
+        return (EINVAL);
+    }
+
+    /*
+     * s2 points to a string with zero length, or
+     * s2 equals s1, return s1
+     */
+    if (*s2 == '\0' || s1 == s2) {
+        *substring = s1;
+        return (EOK);
+    }
+
+    s1_size = strnlen(s1,s1max);
+    if (s1[s1_size] != '\0') {
+        return (EINVAL);
+    }
+
+    s2_size = strnlen(s2, s2max);
+    if (s2[s2_size] != '\0') {
+        return (EINVAL);
+    }
+
+    /*
+     * If needle > haystack, it won't find match.
+     */
+    if (s2_size > s1_size) {
+        return (ESRCH);
+    }
+
+    *substring = strstr(s1,s2);
+
+    if (*substring == NULL) {
+        return (ESRCH);
+    }
+    return (EOK);
+}
+
+errno_t
+memset_s (void *s, rsize_t smax, int c, rsize_t n)
+{
+    if (s == NULL) {
+        return (EINVAL);
+    }
+
+    if (smax > RSIZE_MAX_MEM) {
+        return (EINVAL);
+    }
+    if (n > RSIZE_MAX_MEM) {
+        memset(s, c, smax);
+        return (EINVAL);
+    }
+
+    if (n > smax ) {
+        memset(s, c, smax);
+        return (EINVAL);
+    }
+
+    memset(s, c, n);
+
+    return (EOK);
+}
+
+errno_t
+memcpy_s (void * __restrict__ dest, rsize_t dmax,
+          const void * __restrict__ src, rsize_t n)
+{
+
+    uint8_t *dp;
+    const uint8_t  *sp;
+
+    dp = dest;
+    sp = src;
+
+    if (dp == NULL) {
+        return (EINVAL);
+    }
+
+    if (dmax > RSIZE_MAX_MEM) {
+        return (EINVAL);
+    }
+
+    if (n > RSIZE_MAX_MEM) {
+        return (EINVAL);
+    }
+
+    if (n > dmax) {
+        return (EINVAL);
+    }
+
+    if (sp == NULL) {
+        return (EINVAL);
+    }
+
+
+    /*
+     * overlap is undefined behavior, do not allow
+     */
+    if( (((uintptr_t)dp > (uintptr_t)sp) &&
+        ((uintptr_t)dp < (uintptr_t)(sp+n))) ||
+        (((uintptr_t)sp > (uintptr_t)dp) &&
+        ((uintptr_t)sp < (uintptr_t)(dp+dmax))) ) {
+        return (EINVAL);
+    }
+
+    /*
+     * now perform the copy
+     */
+    if (n != 0 && dp != sp) {
+        memcpy(dp, sp, n);;
+    }
+
+    return (EOK);
+}
+

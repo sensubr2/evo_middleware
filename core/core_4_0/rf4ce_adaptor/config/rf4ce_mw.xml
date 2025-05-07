@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/cisco/evo/RF4CE/MWService">
+    <interface name="cisco.evo.RF4CE.MWService">
+	<method name="RF4CEReceive">
+      	       <arg direction="in" type="ay" name="deviceID"/>
+               <arg direction="in" type="u" name="seqNo"/>
+               <arg direction="in" type="u" name="maxMsg"/>
+               <arg direction="out" type="a(ayuay)" name="dataToReceive"/>
+               <arg type="u" name="status" direction="out"/>
+         </method>
+	
+	 <method name="RF4CESend">
+               <arg direction="in" type="ay" name="deviceID"/>
+               <arg direction="in" type="a(ayuay)" name="dataToWrite"/>
+               <arg type="u" name="uint32_t" direction="out"/>
+         </method>
+
+	<signal name="NotifyDataReceived">
+		<arg direction="in" type="ay" name="deviceID"/>
+		<arg direction="in" type="u" name="seqNo"/>
+	</signal>		 
+
+	<signal name="NotifySendConfirm">
+		<arg direction="in" type="ay" name="deviceID"/>
+	</signal> 
+
+   </interface>
+</node>

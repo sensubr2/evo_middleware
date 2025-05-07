@@ -1,0 +1,108 @@
+<html>
+<head>
+</head>
+<body bgcolor="#000000" text="#FFFFFF" link="#FFCC00" alink="#FFCC00">
+<H1>HTML Browser - True Color Display</H1>
+
+<table border="0">
+<colgroup>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+    <col width='15'>
+</colgroup>
+
+<script language="JavaScript">
+<!-- 
+
+var row, col;
+var colorComp = 0;
+var colorValue = "#";
+var zeroComp = "00";
+var optedColor = 1;
+var colorIncrement = 15;
+
+for(row = 0; row < 4; row++)
+{
+    document.write("<tr>");
+    for(col = 0; col < 36; col++)
+    {
+        colorValue = "#";
+        if(optedColor == 1) //RED
+            colorValue += colorComp.toString(16) + zeroComp + zeroComp;
+        else if(optedColor == 2) //GREEN
+            colorValue += zeroComp + colorComp.toString(16) + zeroComp;
+        else if(optedColor == 3) //BLUE
+            colorValue += zeroComp + zeroComp + colorComp.toString(16);
+            
+        document.write("<td bgcolor='" + colorValue + "'>&nbsp;</td>");
+        colorComp += colorIncrement;
+        if(colorComp > 255)
+        {
+            colorComp = 10;
+            optedColor++;
+            if(optedColor > 3)
+                optedColor = 1;
+        }
+    }
+    document.write("</tr>");
+}
+
+//-->
+</script>
+
+</table>
+
+
+<table>
+<tr>
+    <td>
+        <img src="TrueColor.jpg" width="198" height="188">
+    </td>
+    <td></td>
+    <td>
+        <img src="TrueColor_24bit.png" width="198" height="188">
+    </td>
+</tr>
+<tr>
+    <td>JPEG</td>
+    <td>&nbsp;</td>
+    <td>PNG</td>
+</tr>
+</table>  
+
+
+</body>
+</html>

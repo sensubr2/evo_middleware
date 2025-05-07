@@ -1,0 +1,18 @@
+[submodule "code/Server/deps/third_party/zlib"]
+	path = code/Server/deps/third_party/zlib
+	url = https://github.com/madler/zlib.git
+[submodule "code/Server/deps/third_party/curl"]
+	path = code/Server/deps/third_party/curl
+	url = https://github.com/curl/curl.git
+[submodule "code/Server/deps/third_party/aws-sdk-cpp"]
+	path = code/Server/deps/third_party/aws-sdk-cpp
+	url = https://github.com/aws/aws-sdk-cpp.git
+[submodule "code/Server/deps/third_party/spdlog"]
+	path = code/Server/deps/third_party/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "code/Server/deps/third_party/asio"]
+	path = code/Server/deps/third_party/asio
+	url = https://github.com/chriskohlhoff/asio.git
+[submodule "code/Server/deps/third_party/boost"]
+	path = code/Server/deps/third_party/boost
+	url = https://github.com/boostorg/boost.git

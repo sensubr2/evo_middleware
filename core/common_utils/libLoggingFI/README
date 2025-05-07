@@ -1,0 +1,6 @@
+libLoggingFI :
+ When shared libraries are loaded using cmaf launcher process, syslog is the
+recommended logging mechanism. libLoggingFI is wrapper libary built over syslog.
+Refer below links for more details,
+https://wiki.cisco.com/display/SPVSSPE/Logging%20Guidelines%20and%20Format
+https://wiki.cisco.com/display/SPVSSPE/IH+Logging+Standards

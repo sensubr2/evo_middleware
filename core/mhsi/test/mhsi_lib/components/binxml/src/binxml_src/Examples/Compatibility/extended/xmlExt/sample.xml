@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Root 	xmlns:nsExt="expway.com/mySchemaExtended"
+		xmlns="expway.com/mySchema"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:type="nsExt:RootExtension.CT"
+		myBool="false"
+		myByte="3">
+	<A>a string</A>
+	<C>2.5</C>
+	<nsExt:D>Extended string</nsExt:D>
+</Root>

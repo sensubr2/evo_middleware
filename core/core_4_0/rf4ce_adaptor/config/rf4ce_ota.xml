@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/RF4CE/OTAService">
+    <interface name="RF4CE.OTAService">
+         <method name="Handshake">
+               <arg direction="in" type="s" name="msg"/>
+               <arg type="u" name="uint32_t" direction="out"/>
+         </method>
+   </interface>
+</node>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Removed softwaretype attribute which is optional field and version PAIT which is mandatory 
+   and the Parsing should return error as one of the mandatory field is missing and Pass the test
+-->
+<PAIT  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="PAIT_IB.xsd">
+    <applications count="2">
+        <application type="1" org_id="100" app_id="PACKAGE_ID1" version="1.0.0" genre="all">
+            <editorial>
+                <name lang="eng">QML Package</name>
+                <description lang="eng">QML Key App</description>
+                <icon size="64x64" src="keyapp64x64.png"/>
+            </editorial>
+            <depends platformvariant="IB" platformversion="1.0.0" apiversion="1.0.0" />
+            <signaling control="2">
+                <transport protocol="MHC">
+                    <start_object>NA</start_object>
+                    <root_directory>keyapp</root_directory>
+                    <URI>keyapp.zip</URI>
+                </transport>
+            </signaling>
+            <storage required="1" location="Flash" size="552">
+                <validity expiry="31/12/2020" />
+            </storage>
+        </application>
+        <application type="2" org_id="100" app_id="PACKAGE_ID2" version="1.0" genre="all">
+            <editorial>
+                <name lang="eng">SampleLibPid</name>
+                <description lang="eng">SampleLibPid service</description>
+                <icon size="64x64" src="service64x64.png"/>
+            </editorial>
+            <depends platformvariant="IB" platformversion="1.0.0" apiversion="1.0.0" />
+            <signaling control="2">
+                <transport protocol="MHC" >
+                    <start_object>NA</start_object>
+                    <root_directory>sample_service</root_directory>
+                    <URI>SampleLibPid.zip</URI>
+                </transport>
+            </signaling>
+            <storage required="1" location="Flash" size="8257">
+                <validity expiry="31/12/2020" />
+            </storage>
+        </application>
+    </applications>
+</PAIT>

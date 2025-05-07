@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_SSM_UPNP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SSM_UPNP_EXTRA" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="ssm_upnp.cfg">
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="SSM_UPNP_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="SSM_UPNP_STACKSIZE" type="INTEGER" value="8192">
+    </key>
+    <key name="SSM_UPNP_DEVICE_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="SSM_UPNP_DEVICE_STACKSIZE" type="INTEGER" value="8192">
+    </key>
+    <key name="SSM_UPNP_CLIENT_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="SSM_UPNP_CLIENT_STACKSIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   <section name="MEMORY_CONFIGURATION">
+    <key name="POOL_NAME_SSM_UPNP" type="STRING" value="SSM_UPNP_POOL">
+    </key>
+    <key name="POOL_SIZE_SSM_UPNP" type="INTEGER" value="5120">
+    </key>
+    <key name="POOL_FLAGS_SSM_UPNP" type="INTEGER" value="0">
+    </key>
+    <key name="POOL_NAME_SSM_UPNP_XML" type="STRING" value="SSM_UPNP_XML_POOL">
+    </key>
+    <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="275392">
+    </key>
+    <key name="POOL_FLAGS_SSM_UPNP_XML" type="INTEGER" value="0">
+    </key>
+    <key name="POOL_NAME_SSM_UPNP_DOWNLOAD" type="STRING" value="SSM_UPNP_DOWNLOAD_POOL">
+    </key>
+    <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="40000">
+    </key>
+    <key name="POOL_FLAGS_SSM_UPNP_DOWNLOAD" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="FUSION_HOME_NETWORK">
+    <key name="SUBSCRIPTION_DURATION" type="INTEGER" value="2000">
+    </key>
+    <key name="MAX_ROOT_DEVICES" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_CLIENT_COUNT" type="INTEGER" value="2">
+    </key>
+    <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="5">
+    </key>
+    <key name="UPNP_DESC_ROOT_DIR" type="STRING" value="/NDS/upnp">
+    </key>
+    <key name="UPNP_DEVICE_SCHEMA" type="STRING" value="schemas-upnp-org">
+    </key>
+    <key name="DEFAULT_EXPIRY_TIME" type="INTEGER" value="115">
+    </key>
+    <key name="MAX_CONCURRENT_ACTIONS_PER_SERVICE" type="INTEGER" value="5">
+    </key>
+    <key name="MAX_CONCURRENT_CLIENT_MSG" type="INTEGER" value="25">
+    </key>
+    <key name="MAX_DEVICE_DLNA_CLASSES" type="INTEGER" value="15">
+    </key>
+    <key name="MAX_UPNP_LISTENERS" type="INTEGER" value="10">
+    </key><key name="MAX_DM_COUNT" type="INTEGER" value="2">
+    </key>
+    <key name="X_NDS_SCHEMA_URN" type="STRING" value="urn:schemas-nds-com:device-1-0">
+    </key>
+    <key name="X_NDS_NAMESPACE_PREFIX" type="STRING" value="nds">
+    </key>
+    <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="MediaServer">
+    </key>
+    <key name="X_NDS_PRODUCT_MEDIA_RENDERER" type="STRING" value="MediaRenderer">
+    </key>
+   </section>
+   <section name="FUSION_HOME_NETWORK_DEVICE_1">
+    <key name="HOME_NETWORK_ID" type="STRING" value="DMSv2">
+    </key>
+    <key name="MAX_VIRTUAL_DEVICE_COUNT" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_SERVICE_COUNT_PER_VIRTUAL_DEVICE" type="INTEGER" value="5">
+    </key>
+    <key name="DEVICE_TYPE" type="STRING" value="MediaServer">
+    </key>
+    <key name="DEVICE_VERSION" type="INTEGER" value="2">
+    </key>
+    <key name="X_NDS_DEVICE_TYPE" type="STRING" value="">
+    </key>
+   </section>
+   <section name="FUSION_HOME_NETWORK_DEVICE_2">
+    <key name="HOME_NETWORK_ID" type="STRING" value="DMRv2">
+    </key>
+    <key name="MAX_VIRTUAL_DEVICE_COUNT" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_SERVICE_COUNT_PER_VIRTUAL_DEVICE" type="INTEGER" value="5">
+    </key>
+    <key name="DEVICE_TYPE" type="STRING" value="MediaRenderer">
+    </key>
+    <key name="DEVICE_VERSION" type="INTEGER" value="2">
+    </key>
+    <key name="X_NDS_DEVICE_TYPE" type="STRING" value="">
+    </key>
+   </section>
+   <section name="FUSION_HOME_NETWORK_DEVICE_3">
+    <key name="HOME_NETWORK_ID" type="STRING" value="RUIv2">
+    </key>
+    <key name="MAX_VIRTUAL_DEVICE_COUNT" type="INTEGER" value="1">
+    </key>
+    <key name="MAX_SERVICE_COUNT_PER_VIRTUAL_DEVICE" type="INTEGER" value="5">
+    </key>
+    <key name="DEVICE_TYPE" type="STRING" value="RemoteUIServer">
+    </key>
+    <key name="DEVICE_VERSION" type="INTEGER" value="2">
+    </key>
+    <key name="X_NDS_DEVICE_TYPE" type="STRING" value="">
+    </key>
+    </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_PVR">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_NAME_SSM_UPNP_XML" type="STRING" value="SSM_UPNP_XML_POOL">
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="51200">
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="614400">
+     </key>
+     <key name="POOL_FLAGS_SSM_UPNP_XML" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="UPNP_DEVICE_SCHEMA" type="STRING" value="schemas-nds-com">
+     </key>
+    <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="SkyServe">
+    </key>
+    <key name="X_NDS_PRODUCT_MEDIA_RENDERER" type="STRING" value="SkyControl">
+    </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="DEVICE_TYPE" type="STRING" value="SkyServe">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_2">
+     <key name="DEVICE_TYPE" type="STRING" value="SkyControl">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY">
+   <file name="ssm_upnp.cfg">
+     <section name="MEMORY_CONFIGURATION">
+       <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="1500000">
+        <comment date="2012/05/08 11:06:24" text="max_clients*(max_services_per_client+1)*125000"/>
+       </key>
+       <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="250000">
+        <comment date="2012/05/21 11:54:24" text="new pool, subtract this from xml pool"/>
+       </key>
+     </section>
+     <section name="FUSION_HOME_NETWORK">
+       <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="6">
+       </key>
+       <key name="MAX_CONCURRENT_CLIENT_MSG" type="INTEGER" value="40">
+       </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="FusionGateway">
+     </key>
+     </section>
+     <section name="FUSION_HOME_NETWORK_DEVICE_1">
+       <key name="DEVICE_TYPE" type="STRING" value="FUSION">
+     </key>
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionGateway">
+       </key>
+     </section>
+   </file>
+  </profile>
+  <profile name="COGECO_IPCLIENT">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="4250000">
+      <comment date="2012/05/08 16:13:39" text="added one cient with one service so +125000"/>
+      <comment date="2012/05/08 11:06:24" text="max_clients*(max_services_per_client+1)*125000"/>
+     </key>
+        <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="250000">
+         <comment date="2012/05/21 11:54:24" text="new pool, subtract this from xml pool"/>
+        </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_CLIENT_COUNT" type="INTEGER" value="6">
+      <comment date="2012/05/08 16:13:39" text="CQ1268367 new client (SPM) with one service monitored"/>
+     </key>
+     <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="6">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="FusionGateway">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_RENDERER" type="STRING" value="FusionIPClient">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="DEVICE_TYPE" type="STRING" value="FUSION">
+     </key>
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_2">
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionIPClient">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY_REF_PLATFORM">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="1500000">
+      <comment date="2012/05/08 11:06:24" text="max_clients*(max_services_per_client+1)*125000"/>
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="250000">
+      <comment date="2012/05/21 11:54:24" text="new pool, subtract this from xml pool"/>
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="6">
+     </key>
+     <key name="MAX_CONCURRENT_CLIENT_MSG" type="INTEGER" value="40">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="DEVICE_TYPE" type="STRING" value="FUSION">
+     </key>
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ROGERS_GATEWAY">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="1500000">
+      <comment date="2012/05/08 11:06:24" text="max_clients*(max_services_per_client+1)*125000"/>
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="250000">
+      <comment date="2012/05/21 11:54:24" text="new pool, subtract this from xml pool"/>
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="6">
+     </key>
+     <key name="MAX_CONCURRENT_CLIENT_MSG" type="INTEGER" value="40">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="DEVICE_TYPE" type="STRING" value="FUSION">
+     </key>
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ROGERS_IPCLIENT">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="4250000">
+      <comment date="2012/05/08 16:13:39" text="added one cient with one service so +125000"/>
+      <comment date="2012/05/08 11:06:24" text="max_clients*(max_services_per_client+1)*125000"/>
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="250000">
+      <comment date="2012/05/21 11:54:24" text="new pool, subtract this from xml pool"/>
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_CLIENT_COUNT" type="INTEGER" value="6">
+      <comment date="2012/05/08 16:13:39" text="CQ1268367 new client (SPM) with one service monitored"/>
+     </key>
+     <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="6">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="FusionGateway">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_RENDERER" type="STRING" value="FusionIPClient">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_2">
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionIPClient">
+     </key>
+    </section>
+   </file>
+  </profile>
+   <profile name="STAR">
+    <file name="ssm_upnp.cfg">
+     <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_NAME_SSM_UPNP_XML" type="STRING" value="SSM_UPNP_XML_POOL">
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="27200">
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="280000">
+     </key>
+     <key name="POOL_FLAGS_SSM_UPNP_XML" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="UPNP_DEVICE_SCHEMA" type="STRING" value="schemas-nds-com">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="SkyServe">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_RENDERER" type="STRING" value="SkyControl">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="DEVICE_TYPE" type="STRING" value="SkyServe">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_2">
+     <key name="DEVICE_TYPE" type="STRING" value="SkyControl">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_DVB_MH_HD_PVR">
+   <file name="ssm_upnp.cfg">
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_CLIENT_COUNT" type="INTEGER" value="3">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_DVB_MH_HD_PVR_1">
+   <file name="ssm_upnp.cfg">
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_CLIENT_COUNT" type="INTEGER" value="3">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_DVB_MH_HD_PVR_2">
+   <file name="ssm_upnp.cfg">
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_CLIENT_COUNT" type="INTEGER" value="3">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_XSI_HD_PVR">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="60000">
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="614400">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKIT_HD_PVR">
+  </profile>
+  <profile name="SKYD_HD_PVR">
+  </profile>
+  <profile name="SUNRISE">
+  </profile>
+  <profile name="CANAL_D_GATEWAY">
+  </profile>
+  <profile name="UPC_GATEWAY">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="2500000">
+      <comment date="2012/03/05 15:35:22" text="max_clients*(max_services_per_client+1)*125000"/>
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="250000">
+      <comment date="2012/05/21 11:54:24" text="new pool, subtract this from xml pool"/>
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="10">
+     </key>
+     <key name="MAX_CONCURRENT_CLIENT_MSG" type="INTEGER" value="40">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_IPCLIENT">
+   <file name="ssm_upnp.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE_SSM_UPNP_XML" type="INTEGER" value="4250000">
+      <comment date="2012/05/08 16:13:39" text="added one cient with one service so +125000"/>
+      <comment date="2012/03/05 15:35:22" text="max_clients*(max_services_per_client+1)*125000"/>
+     </key>
+     <key name="POOL_SIZE_SSM_UPNP_DOWNLOAD" type="INTEGER" value="250000">
+      <comment date="2012/05/21 11:54:24" text="new pool, subtract this from xml pool"/>
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK">
+     <key name="MAX_CLIENT_COUNT" type="INTEGER" value="6">
+      <comment date="2012/05/08 16:13:39" text="CQ1268367 new client (SPM) with one service monitored"/>
+     </key>
+     <key name="MAX_SERVICES_PER_CLIENT" type="INTEGER" value="6">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_SERVER" type="STRING" value="FusionGateway">
+     </key>
+     <key name="X_NDS_PRODUCT_MEDIA_RENDERER" type="STRING" value="FusionIPClient">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_1">
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionGateway">
+     </key>
+    </section>
+    <section name="FUSION_HOME_NETWORK_DEVICE_2">
+     <key name="X_NDS_DEVICE_TYPE" type="STRING" value="FusionIPClient">
+     </key>
+    </section>
+   </file>
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

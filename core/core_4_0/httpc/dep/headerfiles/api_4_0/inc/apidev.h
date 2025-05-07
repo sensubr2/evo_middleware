@@ -1,0 +1,794 @@
+/*****************************************************************************
+*  Copyright (c) 1999  : NDS - News Digital Systems Ltd.
+*
+*  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+*
+*  The copyright of this document is vested in News Digital Systems Ltd. without
+*  whose prior written permission its contents must not be published,adapted
+*  or reproduced in any form or disclosed or issued to any third party.
+******************************************************************************
+*
+*  Project Name        :  Core version 1.0
+*  Task/Module Name    :  Peripheral Control
+*  File Name           :  apidev.h
+*  Author              :  Bernard Wozny
+*  Originated          :  06/07/99
+*
+*  Description         :  Header file for peripheral devices 
+*
+******************************************************************************
+*
+*  Last Modification  (Ref. PVCS for Modification History)
+*  -------------------------------------------------------
+*  $Revision:   1.0  $$Author:   TAYLORST  $$Date:   May 19 2000 09:10:32  $
+*
+******************************************************************************/
+
+#ifndef APIDEV_HEADER
+#define APIDEV_HEADER
+
+/*! \file apidev.h
+ *   \brief API for peripheral devices.
+ *
+ */
+
+/*! \ingroup apidev_defines 
+ * @{
+ */
+#define MAX_LENGTH_USB_SERIAL_NUMBER 256
+                 /*!< Maximum length of USB Serial Number */
+#define MAX_LENGTH_USB_DEVICE_NAME 10 /* Not used - Added only for backward compatablity */
+                 /*!< Maximum length of USB Device Name */                
+#define MAX_LENGTH_DEVICE_NAME 10
+                 /*!< Maximum length of Device Name */
+#define MAX_NUMBER_OF_PNPDEVICES 2
+                 /*!< Maximum number of PnP Devices Supported */
+#define MAX_LENGTH_USB_VENDOR_NAME 256
+                 /*!< Maximum length of USB Device Vendor name */
+#define MAX_USB_STR_LENGTH 128
+                 /*!< Generic maximum length for USB */
+/*CQ 966971: Hot plugin support for  ESATA device*/
+#define MAX_LENGTH_FIRMWARE_REVISION_NUMBER 9
+				 /*!< Maximum length of the firmware revision of the SATA/ESATA device */
+#define MAX_LENGTH_ESATA_MODEL_ID 41
+                /*!< Maximum length of the model id of the SATA/ESATA device */
+#define MAX_LENGTH_ESATA_SERIAL_NUMBER 21
+                /*!< Maximum length of serial number of SATA/ESATA device */
+#define MAX_LENGTH_ESATA_DEVICE_NAME 64
+				/*!< Maximum length of ESATA Device Name */ 
+#define MAX_ESATA_STR_LENGTH 128
+				/*!< Generic maximum length for ESATA */
+#define MAX_DEV_NUM_STR_LENTH 4
+				/*!< Maximum length of device number string */
+/*!< Encryption Standard*/
+#define WIFI_ENCRYPTION_UNDEF       (0x00)
+                /*!< Undefined encryption method. */
+#define WIFI_ENCRYPTION_NONE        (0x01)
+                /*!< Unencrypted */
+#define WIFI_ENCRYPTION_UNSUPPORTED (0x02)
+                /*!< Unsupported encryption method */
+#define WIFI_ENCRYPTION_WEP64       (0x04)
+                /*!< WEP64 encryption */
+#define WIFI_ENCRYPTION_WEP128      (0x08)
+                /*!< WEP128 encryption */
+#define WIFI_ENCRYPTION_WPA         (0x10)
+                /*!< WPA encryption */
+#define WIFI_ENCRYPTION_WPA2        (0x20)  /*!< WPA2 encryption */
+
+/*!< WiFi Standard*/
+#define WIFI_STANDARD_802_11_A  (0x01)
+                /*!< WiFi standard 802.11a network */
+#define WIFI_STANDARD_802_11_B  (0x02)
+                /*!< WiFi standard 802.11b network */
+#define WIFI_STANDARD_802_11_G  (0x04)
+                /*!< WiFi standard 802.11g network */
+#define WIFI_STANDARD_802_11_N  (0x08)
+                /*!< WiFi standard 802.11n network */
+
+/*!< WPS Power Mode*/
+#define WIFI_POWER_MODE_OFF    0x0001
+                /*!< Power mode off*/
+#define WIFI_POWER_MODE_ON     0x0002
+                /*!< Power mode on*/
+
+/*!< WiFi operating mode*/
+#define WIFI_OPERATING_MODE_MANAGED (0x01)
+                /*!< Managed mode. Device will act as Managed STA */
+#define WIFI_OPERATING_MODE_MASTER  (0x02)
+                /*!< Master mode. Device will act as Access Point */
+
+/*!< WPS config methods supported by AP/Registrar/STA*/
+#define WIFI_WPS_CONFIG_NOT_SUPPORTED       0x0000
+                /*!< WPS Config not supported*/
+#define WIFI_WPS_CONFIG_LABEL               0x0001
+                /*!< Config method Label*/
+#define WIFI_WPS_CONFIG_DISPLAY             0x0002
+                /*!< Config method Display*/
+#define WIFI_WPS_CONFIG_PUSH_BUTTON         0x0004
+                /*!< Config method Push Button*/
+#define WIFI_WPS_CONFIG_KEYPAD              0x0008
+                /*!< Config method Key Pad*/
+
+/*!< WPS PIN type to register with a registrar*/
+#define WIFI_WPS_PIN_TYPE_DEFAULT               0x0000
+                /*!< WPS PIN type Default, used for PIN based registration*/
+#define WIFI_WPS_PIN_TYPE_USER_SPECIFIED        0x0001
+                /*!< User Specified PIN*/
+#define WIFI_WPS_PIN_TYPE_MACHINE_SPECIFIED     0x0002
+                /*!< Machine specified PIN*/
+#define WIFI_WPS_PIN_TYPE_REKEY                 0x0003
+                /*!< Re-Key PIN type*/
+#define WIFI_WPS_PIN_TYPE_PUSH_BUTTON           0x0004
+                /*!< Push button*/
+#define WIFI_WPS_PIN_TYPE_REGISTRAR_SPECIFIED   0x0005
+                /*!< Registrar specified*/
+
+/*!< WiFi features supported by network device*/
+#define WIFI_FEATURE_ACL                    (0x00000001U)
+                /*!< If this flag is set, this wireless network interface supports MAC address based access control lists (ACLs) when the wireless network interface is configured in AP mode. */
+#define WIFI_FEATURE_DENIED_LIST            (0x00000002U)
+                /*!< If this flag is set, this wireless network interface supports retrieving a list of MAC address of STAs which have requested a connection but have not been allowed to connect due to access control restrictions. */
+#define WIFI_FEATURE_UUID_AVAILABLE         (0x00000004U)
+                /*!< this flag is set, the capabilities of the wireless network interface shall include the UUID. */
+#define WIFI_FEATURE_ESTIMATED_SCAN_TIME    (0x00000008U)
+                /*!< this flag is set, the capabilities of the wireless network interface shall include an estimated time for scanning operations to complete.  */
+#define WIFI_FEATURE_ESTIMATED_CONNECT_TIME (0x00000010U)
+                /*!< this flag is set, the capabilities of the wireless network interface shall include an estimated time for connection operations to complete. */
+#define WIFI_FEATURE_SCAN_CONNECTED         (0x00000040U) /*CQ-1281136*/
+                /*!If this flag is set, the capabilities of the wireless network interface shall include the capability of a managed STA to perform a scan for wireless networks while in the connected state. */
+#define WIFI_FEATURE_GET_CONNECTION_INFO    (0x00000080U)
+                /*If this flag is set, the capability of the wireless network interface shall include support for the function wifi_get_connection_info(), to retrieve the SSID and BSSID of the AP with which the device has established a connection.*/
+
+
+/*!< WPS State of an Access point or Registrar*/
+#define WIFI_WPS_STATE_DISABLED             (0x0000)
+                /*!< WPS is disabled on the AP or registrar. */
+#define WIFI_WPS_STATE_NOT_CONFIGURED       (0x0001)
+                /*!< WPS not configured on Access point/Registrar*/
+#define WIFI_WPS_STATE_CONFIGURED           (0x0002)
+                /*!< WPS configured on Access point/Registrar*/
+
+/*!< WEP Authentication Algorithm*/
+#define WIFI_WEP_AUTH_ALG_OPEN          (0x01)
+                /*!< WEP Open authentication */
+#define WIFI_WEP_AUTH_ALG_SHARED_KEY    (0x02)
+                /*!< WEP Shared key authentication*/
+
+
+/*AP Signal strength value*/
+#define WIFI_AP_SIGNAL_STRENGTH_MIN_VALUE (0x00)
+                /*!< Signal strength minimum value */
+#define WIFI_AP_SIGNAL_STRENGTH_MAX_VALUE (0xFF)
+                /*!< Signal strength maximum value */
+
+/*!< WiFi event description */
+#define WIFI_EVENT_DESC_DEV_SCAN_COMPLETED                  (0x00)
+                /*!< wifi scan completed event descriptor */
+#define WIFI_EVENT_DESC_DEV_SCAN_TIMEOUT                    (0x01)
+                /*!< wifi scan timeout event descriptor */
+#define WIFI_EVENT_DESC_AP_CONNECT_ESTABLISHED              (0x00)
+                /*!< wifi connection established event descriptor */
+#define WIFI_EVENT_DESC_AP_CONNECT_DROPPED                  (0x01)
+                /*!< wifi event AP connection dropped event descriptor */
+#define WIFI_EVENT_DESC_AP_CONNECT_TIMEOUT                  (0x02)
+                /*!< wifi AP connection timeout event descriptor */
+#define WIFI_EVENT_DESC_WPS_REGISTRATION_SUCCESS            (0x00)
+                /*!< wifi wps registration success event descriptor */
+#define WIFI_EVENT_DESC_WPS_REGISTRATION_FAILED             (0x01)
+                /*!< wifi wps registration failed event descriptor */
+#define WIFI_EVENT_DESC_WPS_MULTIPLE_PBC_SESSIONS_DETECTED  (0x02)
+                /*!< wifi multiple PBC session detected event descriptor */
+#define WIFI_EVENT_DESC_WPS_INVALID_PIN                     (0x03)
+                /*!< wifi invalid pin event descriptor */
+#define WIFI_EVENT_DESC_WPS_REGISTRATION_TIMEOUT            (0x04)
+                /*!< wifi wps registration timeout event descriptor */
+
+/*!< Common Defines */
+#define WIFI_REGULATORY_DOMAIN_MAX_LENGTH   4
+                 /*!< Regulatory domain max length */
+#define WIFI_ACCESS_POINT_NAME_MAX_LENGTH   33
+                 /*!< Access Point name max length */
+#define WIFI_MAC_ADDR_MAX_LENGTH            6
+                 /*!< MAC address max length */
+#define WIFI_MAX_NUMBER_ENCRYPTIONS         3
+                 /*!< Max number of Encryptions */
+
+#define WIFI_UUID_MAX_LENGTH            16
+                 /*!< Maximum length of Wifi device UUID name */
+#define WIFI_WEP64_KEY_MAX_LENGTH       5
+                 /*!< Maximum length of Wifi WEP64 Key  */
+#define WIFI_WEP128_KEY_MAX_LENGTH      13
+                 /*!< Maximum length of Wifi WEP128 Key */
+#define WIFI_WPA_ASCII_KEY_MAX_LENGTH   32
+                 /*!< Maximum length of Wifi WPA ASCII Key */
+#define WIFI_WPS_MAX_DEVICE_PWD_LENGTH  8
+                 /*!< The maximum device password length in bytes. */
+
+/*! \brief  enumerations for WIFI_GET_PARAM_TYPE. */
+typedef enum
+{
+    WIFI_GET_PARAM_DEVICE_CAPABILITIES = 0,  /* Device capabilities */
+    WIFI_GET_PARAM_NUMBER_OF_SCAN_RESULT,    /* Number of scan result */
+    WIFI_GET_PARAM_SCAN_RESULT,              /* Scan result */
+    WIFI_GET_PARAM_AP_INFO_WITH_MAC,         /* Access Point info with MAC */
+    WIFI_GET_PARAM_WPS_CREDENTIALS,          /* WPS credentials type */
+    WIFI_GET_PARAM_WPS_GENERATED_PASSWORD,   /* WPS generated password type */
+    WIFI_GET_PARAM_CONNECTED_AP_SSID_AND_MAC /* Connected Access Point info (SSID and MAC address) */
+}WIFI_GET_PARAM_TYPE;
+
+/*! \brief  enumerations for WIFI_SET_PARAM_TYPE. */
+typedef enum
+{
+    WIFI_SET_PARAM_POWER_MODE = 0,              /* power mode set type */
+    WIFI_SET_PARAM_INTERFACE_CONFIGURATION      /* Interface configuration type */
+}WIFI_SET_PARAM_TYPE;
+
+/*! \brief  enumerations for WIFI_OPERATION_TYPE. */
+typedef enum
+{
+    WIFI_OPERATION_START_SCAN = 0,            /* start scan type*/
+    WIFI_OPERATION_CANCEL_SCAN,               /* cancel scan type */
+    WIFI_OPERATION_CONNECT,                   /* connect type */
+    WIFI_OPERATION_DISCONNECT,                /* disconnect type */
+    WIFI_OPERATION_START_WPS_REGISTRATION,    /* start wps registration type */
+    WIFI_OPERATION_CANCEL_WPS_REGISTRATION    /* cancel wps registration type */
+}WIFI_OPERATION_TYPE;
+
+
+/*CQ 966971: Added ESATA bus type*/
+typedef enum tag_pnp_bus_type
+{
+    BUS_TYPE_USB=0,         /* usb bus type */
+    BUS_TYPE_SATA,          /* sata bus type */
+    BUS_TYPE_ESATA,         /* Esata bus type */
+    BUS_TYPE_ANY = 0xFFFF   /* any bus type */
+} PNP_BUS_TYPE;
+
+
+typedef enum tag_pnp_usb_bus_speed
+{
+    USB_BUS_SPEED_LOW=0,    /* low speed */
+    USB_BUS_SPEED_FULL,     /* full speed */
+    USB_BUS_SPEED_HIGH      /* high speed */    
+} PNP_USB_BUS_SPEED;
+
+
+typedef struct tag_storage_dev_info
+{
+    ULONG sector_count_high;    /* high sector count */
+    ULONG sector_count_low;     /* low sector count */
+    ULONG sector_size;          /* size of sector */
+    ULONG power_state;          /* power state */
+} STORAGE_DEV_INFO;
+
+
+/*! \brief  enumerations for PnP(Plug and Play) sub device type. */
+typedef enum tag_pnp_device_type_ex
+{
+    PNP_DEVICE_CDC,                 /* CDC class device */
+    PNP_DEVICE_MASS,                /* mass storage device like pen drive, USB hard disk */
+    PNP_DEVICE_WIFI,                /* Wi-fi device */
+    PNP_DEVICE_HID,                 /* Human interface device like mouse,joystick */
+    PNP_DEVICE_SOUND,               /* Sound device like usb mic */
+    PNP_DEVICE_TYPE_ANY = 0xFFFF    /* dont care about sub device */  
+}PNP_DEVICE_TYPE_EX;
+
+
+/*! \brief  enumerations for the Plug'N Play device action to be specified in event payload. */
+typedef enum tag_pnp_device_action
+{
+    DEVICE_ATTACH,      /*!< PnP device attach event*/     
+    DEVICE_DETACH       /*!< PnP device detach event*/     
+}PNP_DEVICE_ACTION;
+
+/*! \brief info for the structure tag_wifi_dev_caps */
+typedef struct tag_wifi_dev_caps
+{
+    UBYTE   operating_modes;            /* operating modes */
+    USHORT  wps_config_methods;         /* WPS configuration methods */
+    ULONG   features;                   /* Features supported by WiFi device */
+    UBYTE   uuid[WIFI_UUID_MAX_LENGTH]; /* UUID */
+    ULONG   estimated_scan_time;        /* Estimated scan time */
+    ULONG   estimated_connect_time;     /* Estimated connect time */
+    UBYTE   mac_address[WIFI_MAC_ADDR_MAX_LENGTH];/* mac address */
+}WIFI_DEVICE_CAPS;
+
+/*! \brief info for the structure tag_wifi_ap */
+typedef struct tag_wifi_ap
+{
+    UBYTE access_point_name[WIFI_ACCESS_POINT_NAME_MAX_LENGTH];  /* access point name */
+    UBYTE mac_address[WIFI_MAC_ADDR_MAX_LENGTH];                 /* mac address */
+}WIFI_AP;
+
+/*! \brief info for the structure tag_wifi_wps_register_info */
+typedef struct tag_wifi_wps_register_info
+{
+    UBYTE  uuid[WIFI_UUID_MAX_LENGTH];                     /* uuid */
+    USHORT config_method;                                  /* configuration method */
+    USHORT device_password_type;                           /* password type */
+    UBYTE  device_password[WIFI_WPS_MAX_DEVICE_PWD_LENGTH];/* device password */
+    UBYTE  device_password_length;                         /* device password length */
+    ULONG  time_out_value;                                 /* timeout value */
+}WIFI_WPS_REGISTER_INFO;
+
+/*! \brief info for the structure tag_wifi_wps_registrar */
+typedef struct tag_wifi_wps_registrar
+{
+    USHORT  wps_device_password_type;   /* wps device password type */
+    USHORT  wps_config_method;          /* wps configuration method */
+    UBYTE   is_uuid;                    /* is uuid based */
+    UBYTE   uuid[WIFI_UUID_MAX_LENGTH]; /* uuid */
+    UBYTE   rf_bands;                   /* rf bands */
+}WIFI_WPS_REGISTRAR_INFO;
+
+/*! \brief info for the structure tag_wifi_wps_info */
+typedef struct tag_wifi_wps_info
+{
+    ULONG wps_state;                       /* state of the wps */
+    UBYTE ap_locked_status;                /* access point locked status */
+    UBYTE registrar_active_status;         /* registrar active status */
+    WIFI_WPS_REGISTRAR_INFO wps_registrar; /* wps registrar info */
+}WIFI_WPS_INFO;
+
+/*! \brief info for the structure tag_wifi_encryption_info */
+typedef struct tag_wifi_encryption_info
+{
+    UBYTE encryption;
+    UBYTE group_ciphers;
+    UBYTE pairwise_ciphers;
+    UBYTE authentication_suite;
+}WIFI_ENCRYPTION_INFO;
+
+/*! \brief info for the structure tag_wifi_ap_info */
+typedef struct tag_wifi_ap_info
+{
+    USHORT standards;                                              /* standards */
+    UBYTE operating_mode;                                          /* operating modes */
+    UBYTE rx_signal_strength;                                      /* rx signal strength */
+    WIFI_ENCRYPTION_INFO encryptions[WIFI_MAX_NUMBER_ENCRYPTIONS]; /* enctryption info */
+    UBYTE valid_wps_info;                                          /* valid wps info */
+    WIFI_WPS_INFO wps_info;                                        /* wps info */
+    UBYTE regulatory_domain[WIFI_REGULATORY_DOMAIN_MAX_LENGTH];    /* regulatory domain */
+}WIFI_AP_INFO;
+
+/*! \brief info for the structure tag_wifi_ap_scan_info */
+typedef struct tag_wifi_ap_scan_info
+{
+    WIFI_AP ap;               /* access point */
+    WIFI_AP_INFO ap_info;     /* access point info */
+}WIFI_AP_SCAN_INFO;
+
+/*! \brief info for the structure tag_wifi_scan_info */
+typedef struct tag_wifi_scan_info
+{
+    ULONG start_index;            /* start index */
+    ULONG num_scan_results;       /* number of scan results */
+    WIFI_AP_SCAN_INFO *scan_informations; /*scan informations*/
+}WIFI_SCAN_INFO;
+
+/*! \brief info for the structure tag_wifi_interface_config */
+typedef struct  tag_wifi_interface_config
+{
+    UBYTE operating_mode;                                       /* operating mode */
+    UBYTE regulatory_domain[WIFI_REGULATORY_DOMAIN_MAX_LENGTH]; /* regulatory domain */
+}WIFI_INTERFACE_CONFIG;
+
+/*! \brief info for the structure tag_wifi_wep64 */
+typedef struct tag_wifi_wep64
+{
+    UBYTE auth_alg;                       /* authentication algorithm */
+    UBYTE key[WIFI_WEP64_KEY_MAX_LENGTH]; /* key */
+}WIFI_WEP64;
+
+/*! \brief info for the structure tag_wifi_wep128 */
+typedef struct tag_wifi_wep128
+{
+    UBYTE auth_alg;                         /* authentication algorithm */
+    UBYTE key[WIFI_WEP128_KEY_MAX_LENGTH];  /* key */
+}WIFI_WEP128;
+
+/*! \brief info for the structure tag_wifi_wpa_passphrase */
+typedef struct tag_wifi_wpa_passphrase
+{
+    UBYTE length;                                     /* length */
+    UBYTE pass_phrase[WIFI_WPA_ASCII_KEY_MAX_LENGTH]; /* pass phrase */
+}WIFI_WPA_PASSPHRASE;
+
+/*! \brief info for the structure tag_wifi_wpa */
+typedef struct tag_wifi_wpa
+{
+    UBYTE is_ascii;                                          /* ASCII */
+    union
+    {
+        UBYTE pre_shared_key[WIFI_WPA_ASCII_KEY_MAX_LENGTH]; /* pre shared key */
+        WIFI_WPA_PASSPHRASE pass_phrase;                     /* pass phrase */
+    }wpa_select;
+}WIFI_WPA;
+
+/*! \brief info for the structure tag_wifi_ap_connect */
+typedef struct tag_wifi_ap_connect_details
+{
+    UBYTE encryption_type;          /* encryption type */
+    union
+    {
+        WIFI_WEP64  wifi_wep64;     /* wifi wep 64 type */
+        WIFI_WEP128 wifi_wep128;    /* wifi wep 128 type */
+        WIFI_WPA    wifi_wpa;       /* wifi wpa type */
+    }encryption;
+}WIFI_AP_CONNECT_DETAILS;
+
+/*! \brief info for the structure tag_wifi_ap_credentials */
+typedef struct tag_wifi_ap_credentials
+{
+    WIFI_AP ap;                     /* access point */
+    WIFI_AP_CONNECT_DETAILS ap_connect;     /* AP connect info */
+}WIFI_AP_CREDENTIALS;
+
+/*! \brief info for the structure tag_wifi_get_ap_info */
+typedef struct tag_wifi_get_ap_info
+{
+    UBYTE mac_addr[WIFI_MAC_ADDR_MAX_LENGTH];            /* mac address */
+    WIFI_AP_INFO ap_info;       /* access point info */
+}WIFI_GET_AP_INFO;
+
+/*! \brief info for the structure tag_wifi_connection_info */
+typedef struct tag_wifi_connection_info
+{
+    WIFI_AP         wifi_ap;           /* access point */
+    WIFI_AP_CONNECT_DETAILS encryption_info;   /* enctryption info */
+    ULONG           time_out_value;     /* time out value for connect */
+}WIFI_CONNECTION_INFO;
+
+/*! \brief info for the structure tag_wifi_scan_req_info */
+typedef struct tag_wifi_scan_req_info
+{
+    ULONG  time_out_value;   /* scan time out value */
+}WIFI_SCAN_REQ_INFO;
+
+/*! \brief info for the structure tag_wifi_get_param */
+typedef union tag_wifi_get_param
+{
+    WIFI_DEVICE_CAPS    *wifi_capabilities;   /* wifi device capabilities */
+    ULONG               *num_scan_entries;    /* number of scan entries */
+    WIFI_SCAN_INFO      *scan_info;           /* scan info */
+    WIFI_GET_AP_INFO    *ap_information;      /* ap info */
+    WIFI_AP_CREDENTIALS *credentials;         /* credentials info */
+    UBYTE               *device_pwd;          /* device password */
+    WIFI_AP             *connected_ap;        /* connected access point */
+}WIFI_GET_PARAM;
+
+/*! \brief info for the structure tag_wifi_set_param */
+typedef union tag_wifi_set_param
+{
+    UBYTE                   *power_state;      /* power state */
+    WIFI_INTERFACE_CONFIG   *interface_config; /* interface configuration */
+}WIFI_SET_PARAM;
+
+/*! \brief info for the structure tag_wifi_operation_param */
+typedef union tag_wifi_operation_param
+{
+    WIFI_SCAN_REQ_INFO      *scan_request_info;  /* scan request info */
+    WIFI_CONNECTION_INFO    *connection_info;    /* connection info */
+    WIFI_WPS_REGISTER_INFO  *register_info;      /* register info */
+}WIFI_OPERATION_PARAM;
+
+/* Event payloads */
+/* For EV_PNP_DEVICE_ATTACH & EV_PNP_DEVICE_DETACH event, payload is captured in apidev.h (no change) */
+/* For other events PL_WIFI_EVENTS will be used as payload */
+typedef struct tag_pl_wifi_events
+{
+    UBYTE device_number;        /* device number */
+    UBYTE event_description;    /* event description. Any of Wifi event_description constant value */
+    UBYTE reserved[2];          /* reserved for future use*/
+}PL_WIFI_EVENTS;
+
+/*! \brief info for the structure tag_wifi_dev_info */
+typedef struct tag_wifi_dev_info
+{
+    WIFI_DEVICE_CAPS wifi_capabilities; /* WiFi device capabilities*/
+}WIFI_DEV_INFO;
+
+/*! \brief  structure for the USB device information. */
+typedef struct tag_usb_device_info_ex
+{
+    ULONG vendor_id;                                    /* usb vender id */
+    ULONG product_id;                                   /* usb product id */
+    ULONG device_class;                                 /* usb device class */
+    ULONG sub_class;                                    /* usb sub class */
+    ULONG protocol;                                     /* usb protocol */
+    UBYTE vendor_name[MAX_LENGTH_USB_VENDOR_NAME];      /* usb vender name */  
+    UBYTE serial_number[MAX_LENGTH_USB_SERIAL_NUMBER];  /* This serial number may not be unique as its length is limited to 256 by USB helper. If it is more than 256, USB helper truncates it */
+    UBYTE device_name[MAX_LENGTH_DEVICE_NAME];          /* this is used by XTV for the read/write operations on disk, if it is mass storage device */
+    UBYTE product_name[MAX_USB_STR_LENGTH];             /* name of product */
+    UBYTE sysfs_path[MAX_USB_STR_LENGTH];
+    UBYTE usb_port[MAX_USB_STR_LENGTH];
+    PNP_USB_BUS_SPEED bus_speed;                        /* usb bus speed */
+    union
+    {
+        STORAGE_DEV_INFO storage;                       /* storage device information structure */
+        WIFI_DEV_INFO    wifi;	
+    } device_class_info;   
+} USB_DEVICE_INFO_EX;
+
+
+/* START Not used - Added only for backward compatablity */
+/*! \brief  enumerations for PnP(Plug and Play)device type. */
+typedef enum tagPnPDevType
+{   
+    USB,                           /*USB device*/  
+    UNKNOWN_DEVICE        = 0xFFFF /*UNKNOWN device*/  
+}PNP_DEVICE_TYPE;
+
+/*! \brief  enumerations for PnP(Plug and Play) sub device type. */
+typedef enum tagPnPSubDevType
+{
+    CDC,                          /*CDC class device.*/
+    MASS,                         /*mass storage device like pen drive, USB hard disk…*/
+    WIFI,                         /*Wifi device*/
+    HID,                           /*Human interface device like mouse,joystick*/
+    SUB_DEVICE_ANY        = 0xFFFF /* dont care abt sub device*/  
+}PNP_SUB_DEVICE_TYPE;
+
+/*! \brief  structure for the USB device information. */
+typedef struct tagUSBDeviceInfo
+{
+    ULONG     vendorId;                                        /*!< USB Vendor ID*/                        
+    ULONG     productId;                                       /*!< USB product ID*/  
+    ULONG     deviceClass;                                     /*!< USB device class*/              
+    ULONG     subClass;                                        /*!< USB Subclass*/          
+    ULONG     protocol;                                        /*!< USB protocol*/  
+    UBYTE     vendor_name[MAX_LENGTH_USB_VENDOR_NAME];         /*!< USB vendor name*/
+    UBYTE     serialNumber[MAX_LENGTH_USB_SERIAL_NUMBER];      /*!< this serial no. may not be unique as it's length is limited to 256 by USB helper. If it is more than 256, USB helper truncates it */
+    UBYTE     device_name[MAX_LENGTH_USB_DEVICE_NAME];         /*!< this is used by XTV for the read/write operations on disk, if it is mass storage device */
+} USB_DEVICE_INFO;
+
+/*CQ 966971: Hot plugin support for  ESATA device*/
+/*! \brief  structure for the ESATA device information. */
+typedef struct tag_esata_device_info_ex
+{
+  UBYTE model_number[MAX_LENGTH_ESATA_MODEL_ID];
+  UBYTE firmware_revision_number[MAX_LENGTH_FIRMWARE_REVISION_NUMBER]; /*will be null terminated string.*/
+  UBYTE serial_number[MAX_LENGTH_ESATA_SERIAL_NUMBER];
+  UBYTE device_name[MAX_LENGTH_ESATA_DEVICE_NAME];
+  ULONG device_name_length;
+  ULONG features; /*	If removable device like eSATA, then DEVICE_IS_REMOVABLE would be set */
+  UBYTE sysfs_path[MAX_ESATA_STR_LENGTH];
+  UBYTE esata_port[MAX_ESATA_STR_LENGTH];
+  union
+  {
+      STORAGE_DEV_INFO storage;                       /* storage device information structure */
+  } device_class_info;
+} ESATA_DEVICE_INFO_EX;
+
+
+/*! \brief  structure for the Plug'N Play device information. */
+typedef struct tagPNPDeviceInfo
+{
+    PNP_DEVICE_TYPE dev_type;                                   /*!< PnP device type*/     
+    PNP_SUB_DEVICE_TYPE sub_dev_type;                           /*!< PnP sub device type*/   
+    UBYTE device_no;                                            /*!< PnP device numbers*/        
+    union
+    {
+        USB_DEVICE_INFO usb_device_info;                          /*!< USB device Information structure*/
+    }dev_info;
+
+}PNP_DEVICE_INFO;
+
+/*! \brief  structure for the payload of the Plug'N Play device events. */
+typedef struct tagPnPDeviceStatus
+{
+    PNP_DEVICE_TYPE dev_type;                                  /*!< PnP device type*/     
+    PNP_SUB_DEVICE_TYPE sub_dev_type;                          /*!< PnP sub device type*/     
+    PNP_DEVICE_ACTION action;                                  /*!< PnP device action*/
+    UBYTE device_no;                                           /*!< PnP device number*/ 
+    UBYTE reserved[3];                                         /*!<reserved for future use*/
+}PL_PNP_DEVICE_STATUS;
+/* END- Not used - Added only backward compatablity */
+
+
+/*! \brief  structure for the Plug'N Play device information. */
+typedef struct tag_pnp_device_info_ex
+{
+    PNP_BUS_TYPE bus_type;                  /* type of bus */
+    PNP_DEVICE_TYPE_EX device_type;         /* pnp device type */
+    UBYTE device_no;                        /*!< PnP device number*/  
+    union
+    {
+        USB_DEVICE_INFO_EX usb_device_info;   /* USB device Information structure */
+        ESATA_DEVICE_INFO_EX esata_device_info; /* SATA/ESATA device Information structure */
+    } device_info;
+} PNP_DEVICE_INFO_EX;
+
+
+/*! \brief  structure for the payload of the Plug'N Play device events. */
+typedef struct tag_pl_pnp_device_status_ex
+{
+    PNP_BUS_TYPE bus_type;              /* type of bus */
+    PNP_DEVICE_TYPE_EX device_type;     /* pnp device type */
+    PNP_DEVICE_ACTION action;           /* device action */
+    UBYTE device_no;                    /* pnp device number */
+    UBYTE reserved[3];                  /*reserved for future use*/
+} PL_PNP_DEVICE_STATUS_EX;
+
+
+typedef enum _mstg_test_type
+{
+    SEQ_READ_THROUGHPUT,
+    SEQ_WRITE_THROUGHPUT,
+    SEQ_RDWR_THROUGHPUT
+} MSTG_TEST_TYPE;
+
+typedef enum _mstg_error_code
+{
+    WARN_ERROR_OK,          /* All tries successful */
+    WARN_READ_FAILURE,      /* Read failure at least once but successful at least once */
+    WARN_WRITE_FAILURE,     /* Write failure at least once but successful at least once */
+    WARN_RDWR_FAILURE,      /* Read and Write failure at least once */
+    ERROR_READ_FAILURE,     /* Read failed on all attempts */
+    ERROR_WRITE_FAILURE,    /* Write failed on all attempts */
+    ERROR_NO_DEVICE         /* When no device is available */
+} MSTG_ERROR_CODE;
+
+
+typedef struct _mstg_rdwr_test_result       /* Throughput values */
+{
+    ULONG read_throughput;              /* Not applicable for SEQ_WRITE_THROUGHPUT */
+    ULONG write_throughput;             /* Not applicable for SEQ_READ_THROUGHPUT */
+    ULONG reserved[2];                  /* Reserved for future use */
+} MSTG_RDWR_TEST_RESULT;
+
+typedef struct _pl_mstg_test_result
+{
+    UBYTE request_id;               /* Unique request ID generated by core*/
+    MSTG_TEST_TYPE test_type;    /* Type of test */
+    MSTG_ERROR_CODE error_code;      /* Error involved during testing, if any */
+    MSTG_RDWR_TEST_RESULT rdwr_test_result;
+} PL_MSTG_TEST_RESULT;
+
+
+
+/*! \ingroup apidev_functions
+ * @{
+ */
+
+/****************************************************************************
+ *
+ *  Function Name : APIGenerateIRMouseCommand
+ *
+ ******************************************************************************/
+/*!
+ *  \brief                Passes IR Mouse commands to the drivers
+ *
+ *  \param[in]      device_code             type of remote device to control
+ *  \param[in]      manufacturer_code       manufacturer device identifier
+ *  \param[in]    command               the command to send to the device
+ *
+ *  \return           STATUS        
+ *              OK, ERROR, ILLEGAL_PARAMETER, ILLEGAL_FEATURE
+ *    
+ ******************************************************************************/
+STATUS APIGenerateIRMouseCommand(IR_DEVICE_TYPE device_code, USHORT manufacturer_code, IR_COMMAND command);
+
+/****************************************************************************
+ *
+ *  Function Name : APIGetPnPDeviceInfo
+ *
+ ******************************************************************************/
+/*!
+ *  \brief           This API is to be called to get the information of the 
+ *                  plug and play device connected to the Set top box.
+ *
+ *  \param[in/out]  pnp_dev_info            pointer to device information structure
+ *  \param[in/out]  num_of_device           number of devices 
+ *
+ *  \return           ILLEGAL_PARAMETER 
+ *    
+ ******************************************************************************/
+STATUS APIGetPnPDeviceInfo (PNP_DEVICE_INFO *pnp_dev_info,USHORT *num_of_device);
+
+/****************************************************************************
+ *
+ *  Function Name : APIGetPnPDeviceInfoList
+ *
+ ******************************************************************************/
+/*!
+ *  \brief           This API is to be called to get the information of the 
+ *                  plug and play device connected to the Set top box.
+ *
+ *  \param[out]  pnp_dev_info           pointer to device information structure
+ *  \param[in/out]  num_of_device           number of devices 
+ *  \param[in]  bus_type            type of bus 
+ *  \param[in]  device_type         type of device 
+ *
+ *  \return         OK, ERROR, ILLEGAL_PARAMETER 
+ *    
+ ******************************************************************************/
+
+STATUS APIGetPnPDeviceInfoList (PNP_DEVICE_INFO_EX *pnp_dev_info, USHORT *num_of_device, PNP_BUS_TYPE bus_type, PNP_DEVICE_TYPE_EX device_type);
+
+/******************************************************************************
+ * Function: APITestMassStorageDevice
+ ******************************************************************************/
+ /*!
+ *
+ * \brief      This function is to request the throughput of the connected device.
+ *
+ *
+ * \param[in]  device_no : Instances of the device
+ * \param[in]  test_type : MSTG_TEST_TYPE
+ * \param[out] *request_id
+ *
+ * \return
+ *             OK - successful call
+ *             NOT_OK - Failure case
+ *             ILLEGAL_FEATURE - Invalid Parameters
+ *
+ *
+ *
+ *
+ ******************************************************************************/
+ STATUS APITestMassStorageDevice (UBYTE device_no, MSTG_TEST_TYPE test_type, UBYTE *request_id);
+
+/********************************************************************************************************
+ *  Function Name : APIWifiGetParam
+ ********************************************************************************************************/
+/*!
+ * \brief     This API is used to get the Wifi info.
+ *            This API is used to Get the device capabilities, Get scan result numbers, Get scan results,
+ *            Get AP info, Get WPS Credentials and Generated WPS device PWD
+ *            This is a synchronous API
+ *
+ * \param[in] - UBYTE               device_number
+ * \param[in] - WIFI_GET_PARAM_TYPE get_param_type
+ * \param[in/out] - WIFI_GET_PARAM *get_param
+ * \return     #OK                - Parameter retrieval is successful
+ *             #ILLEGAL_PARAMETER - If the given parameters are erroneous.
+ *             #ERROR             - When retrieving the params it fails for some reason
+ *
+ ********************************************************************************************************/
+STATUS APIWifiGetParam(UBYTE device_number, WIFI_GET_PARAM_TYPE get_param_type, WIFI_GET_PARAM *get_param);
+
+/************************************************************************************
+ *  Function Name : APIWifiSetParam
+ ************************************************************************************/
+/*!
+ * \brief     This API is used to Set the Wifi info.
+ *            This API is used to set Wifi Power Mode and to configure the interface.
+ *            This is a synchronous API
+ * \param[in]  - UBYTE               device_number.
+ * \param[in]  - WIFI_SET_PARAM_TYPE set_param_type
+ * \param[in]  - WIFI_SET_PARAM *set_param
+ * \param[out] - none
+ * \return     #OK                - Parameter configuration is successful
+ *             #ILLEGAL_PARAMETER - If the given parameters are erroneous.
+ *             #ERROR             - When configuring the params it fails for some reason
+ *
+ ************************************************************************************/
+STATUS APIWifiSetParam(UBYTE device_number, WIFI_SET_PARAM_TYPE set_param_type, WIFI_SET_PARAM *set_param);
+
+/********************************************************************************************************
+ *  Function Name : APIWifiPerformOperation
+ ********************************************************************************************************/
+/*!
+ * \brief     This API is used to Perform different operations. This API is used to Perform start scanning, 
+ *            abort scanning, connect to AP, disconnect to AP,initiate WPS registration and cancel WPS registration.
+ *            CANCEL_SCAN, DISCONNECT and CANCEL_WPS_REGISTRATION are synchronous operations
+ *            START_SCAN, CONNECT and START_WPS_REGISTRATION are asynchronous operations
+ *            START_SCAN operation give EV_WIFI_DEVICE_SCAN_STATUS with status of SCAN_COMPLETED or SCAN_TIMEOUT
+ *            CONNECT operation give EV_WIFI_AP_CONNECTION_STATUS with status of 
+ *            CONNECT_ESTABLISHED or CONNECT_DROPPED or CONNECT_TIMEOUT
+ *            START_WPS_REGISTRATION operation give EV_WIFI_WPS_REGISTRATION_STATUS with status of 
+ *            REGISTRATION_SUCCESS or REGISTRATION_FAILED or PBC_SESSIONS_DETECTED or INVALID_PIN or REGISTRATION_TIMEOUT
+ *
+ * \param[in]  - UBYTE .............. device_number
+ * \param[in]  - WIFI_OPERATION_TYPE  operation_type
+ * \param[in]  - WIFI_OPERATION_PARAM *operation_param
+ * \param[out] - none
+ * \return     #OK                - Initiation of operation is successful
+ *             #ILLEGAL_PARAMETER - If the given parameters are erroneous.
+ *             #ERROR             - When initiating the operation it fails for some reason
+ *
+ *******************************************************************************************************/
+STATUS APIWifiPerformOperation(UBYTE device_number, WIFI_OPERATION_TYPE operation_type, WIFI_OPERATION_PARAM *operation_param);
+/*! @} */
+#endif /* APIDEV_HEADER */ 

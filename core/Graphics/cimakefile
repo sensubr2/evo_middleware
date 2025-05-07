@@ -1,0 +1,273 @@
+#############################################################################
+#  Copyright (c) 2005  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  Makefile
+#  Version      :
+#  Type of file :  makefile
+#  Description  :  Script to compile graphics library component
+#
+##############################################################################
+#
+#  Symbols defined in this script
+#  --------------------------------
+#  Name                                 Description
+#  ----                                 -----------
+#  COMPONENT_NAME                       Name of the component library
+#  COMPONENT_INCLUDE_PATHS              Include path for headers used by this component
+#  COMPONENT_CC_DEFINES                 Compiler defines for this component
+#  COMPONENT_OUTPUT_PATH                Path where the library will be stored
+#
+#  Symbols imported into this script
+#  ---------------------------------
+#  Name                                 Description
+#  ----                                 -----------
+#  COMPONENT_C_FILES                    List of ".c" files to be compiled
+#  NDS_BUILD_ROOT                       Build root directory
+#  NDS_PLATFORM                         Platform name
+#  NDS_ROOT                             Root directory
+#
+##############################################################################
+
+#This is to get the directory path listing for the different components
+-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
+#This is to get the feature specific macros from customer specific folder
+-include $(NDS_ROOT)/projects/$(CUSTOMER)/defines.mk
+
+COMPONENTS_DIR:= $(NDS_ROOT)/components
+SOURCE_LOCATION:=$(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_graphics)
+SOURCE_OFFSET:=
+
+#************************************************************************
+# ONLY THE VARIABLES IN THE SECTION BELOW THIS LINE MAY BE EDITED
+#************************************************************************
+
+#*********************************************************
+# If COMPONENT_NAME is changed, other component level
+# makefiles, project.mk and libraries.mk  may also need to
+# be updated
+#*********************************************************
+COMPONENT_NAME := graphics
+################ Disable Features ################
+PLATFORM_GRAPHICS_CPU_CACHE:=unused
+
+FEATURE_ANIMAGIK:=unused
+FEATURE_BORAZONE_FONT:=unused
+FEATURE_SINOTYPE_FONT:=unused
+FEATURE_FONT_FUSION_FONT:=unused
+FEATURE_PANORAMA_FONT:=unused
+FEATURE_GIF_IMAGE:=unused
+FEATURE_JPEG_IMAGE:=unused
+FEATURE_PNGDECODE:=unused
+FEATURE_OVERLAY_APP:=unused
+FEATURE_EPG_FREEZE_ON_ITV_TRANSITION:=unused
+PLATFORM_GRAPHICS_USE_MEMCPY:=unused
+FEATURE_HD_OSD:=unused
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=unused
+FEATURE_MULTI_PROC_SYSTEM:=unused
+FEATURE_DV3_OPENGL_MULTI_PROC:=unused
+FEATURE_FP_FOLLOW_VIDEO_WINDOW:=unused
+FEATURE_NATIVE_FP:=unused
+FEATURE_DV3_IMAGE_LOGGER:=unused
+PLATFORM_GRAPHICS_TWO_PASS_VIDEO_FRAME_CAPTURE:=unused
+###################################################
+
+
+###################### cdi.c ########################
+ifeq ($(strip $(FEATURE_ALL_ON_CDI_REL)), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_GRAPHICS_DBG:=off
+PLATFORM_GRAPHICS_SYNC_REFRESH_BLIT_MODEL:=used
+PLATFORM_GRAPHICS_SYNC_REFRESH_WAIT_TIME_IN_VSYNCS:=1
+
+else ifeq ($(strip $(FEATURE_ALL_ON_CDI_DBG)), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_GRAPHICS_DBG:=on
+FEATURE_PROFILING:=used
+PLATFORM_GRAPHICS_SYNC_REFRESH_BLIT_MODEL:=used
+PLATFORM_GRAPHICS_SYNC_REFRESH_WAIT_TIME_IN_VSYNCS:=1
+
+else ifeq ($(strip $(FEATURE_ALL_OFF_CDI_REL)), on)
+FEATURE_ALL=off
+FEATURE_GRAPHICS_DBG:=off
+
+else ifeq ($(strip $(FEATURE_ALL_OFF_CDI_DBG)), on)
+FEATURE_ALL=off
+FEATURE_GRAPHICS_DBG:=on
+PLATFORM_GRAPHICS_SYNC_REFRESH_BLIT_MODEL:=used
+PLATFORM_GRAPHICS_SYNC_REFRESH_WAIT_TIME_IN_VSYNCS:=1
+
+################## cdi_hd.c ########################
+else ifeq ($(FEATURE_ALL_ON_CDIHD_REL), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_GRAPHICS_DBG:=off
+CDIHD_C_ENABLE:=on
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=used
+FEATURE_PROFILING:=used
+PLATFORM_GRAPHICS_CDI_DISABLE_INTERMEDIATE_IFRAME_BUFFER:=used
+
+else ifeq ($(FEATURE_ALL_ON_CDIHD_DBG), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_GRAPHICS_DBG:=on
+CDIHD_C_ENABLE:=on
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=used
+PLATFORM_GRAPHICS_CDI_DISABLE_INTERMEDIATE_IFRAME_BUFFER:=used
+
+else ifeq ($(FEATURE_ALL_OFF_CDIHD_DBG), on)
+FEATURE_ALL=off
+FEATURE_GRAPHICS_DBG:=on
+CDIHD_C_ENABLE:=on
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=used
+
+else ifeq ($(FEATURE_ALL_OFF_CDIHD_REL), on)
+FEATURE_ALL=off
+FEATURE_GRAPHICS_DBG:=off
+CDIHD_C_ENABLE:=on
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=used
+FEATURE_PROFILING:=used
+
+else ifeq ($(FEATURE_ALL_ON_CDIHD_REL_HDOSD_AUTOFIT_OFF), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_GRAPHICS_DBG:=off
+CDIHD_C_ENABLE:=on
+
+else ifeq ($(FEATURE_ALL_ON_CDIHD_DBG_HDOSD_AUTOFIT_OFF), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_GRAPHICS_DBG:=on
+CDIHD_C_ENABLE:=on
+
+else ifeq ($(FEATURE_ALL_ON_WITH_ANIMAGIK_VER_3_CDIHD_REL), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_ANIMAGIK_VERSION:=3
+FEATURE_GRAPHICS_DBG:=off
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=used
+
+else ifeq ($(FEATURE_ALL_ON_WITH_ANIMAGIK_VER_3_CDIHD_DBG), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_ANIMAGIK_VERSION:=3
+FEATURE_GRAPHICS_DBG:=on
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=used
+
+else ifeq ($(FEATURE_ALL_ON_WITH_ANIMAGIK_VER_3_CDIHD_REL_HDOSD_AUTOFIT_OFF), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_ANIMAGIK_VERSION:=3
+FEATURE_GRAPHICS_DBG:=off
+
+else ifeq ($(FEATURE_ALL_ON_WITH_ANIMAGIK_VER_3_CDIHD_DBG_HDOSD_AUTOFIT_OFF), on)
+FEATURE_ALL:=on
+FEATURE_ANIMAGIK:=used
+FEATURE_ANIMAGIK_VERSION:=3
+FEATURE_GRAPHICS_DBG:=on
+
+ 
+
+####################### Animagik ###################
+else ifeq ($(strip $(FEATURE_ANIMAGIK_OFF_CDI_REL)), on)
+FEATURE_ALL=on
+FEATURE_GRAPHICS_DBG:=off
+
+else ifeq ($(strip $(FEATURE_ANIMAGIK_OFF_CDI_DBG)), on)
+FEATURE_ALL=on
+FEATURE_GRAPHICS_DBG:=on
+
+else ifeq ($(FEATURE_ANIMAGIK_OFF_CDIHD_REL), on)
+FEATURE_ALL:=on
+FEATURE_GRAPHICS_DBG:=off
+CDIHD_C_ENABLE:=on
+
+else ifeq ($(FEATURE_ANIMAGIK_OFF_CDIHD_DBG), on)
+FEATURE_ALL:=on
+FEATURE_GRAPHICS_DBG:=on
+CDIHD_C_ENABLE:=on
+########################################################
+else ifeq ($(strip $(FEATURE_BORAZONE_FONT_GIF_IMAGE_REL)), on)
+FEATURE_BORAZONE_FONT:=used
+FEATURE_GIF_IMAGE:=used
+
+else ifeq ($(strip $(FEATURE_SINOTYPE_FONT_JPEG_IMAGE_REL)), on)
+FEATURE_SINOTYPE_FONT:=used
+FEATURE_JPEG_IMAGE:=used
+
+else ifeq ($(strip $(FEATURE_FONT_FUSION_REL)), on)
+FEATURE_FONT_FUSION_FONT:=used
+
+else ifeq ($(strip $(FEATURE_PANORAMA_FONT_REL)), on)
+FEATURE_PANORAMA_FONT:=used
+FEATURE_PROFILING:=used
+endif
+################################################
+DRIVERS_API:=cdi
+ifeq ($(CDIHD_C_ENABLE), on)
+FEATURE_HD_OSD:=used
+endif
+
+ifeq ($(strip $(FEATURE_GRAPHICS_DBG)), on)
+PLATFORM_GRAPHICS_CDI_DEBUG:=GRAPHICS_CDI_DEBUG
+PLATFORM_GRAPHICS_DEBUG:=GRAPHICS_DEBUG
+endif
+##############################################
+# FEATURE_ALL for CI , not for Project #######
+# defines all the Platform specific switches #
+# so that all the features get compiled ######
+##############################################
+ifeq ($(strip $(FEATURE_ALL)), on)
+PLATFORM_GRAPHICS_HW_BLITTER_THRESHOLD:=1024
+PLATFORM_GRAPHICS_REFRESH_TIMEOUT_TICKS:=3
+PLATFORM_GRAPHICS_CPU_CACHE:=used
+PLATFORM_API:=40
+PLATFORM_CPU:=CPU_BIG_ENDIAN
+FEATURE_BORAZONE_FONT:=used
+FEATURE_SINOTYPE_FONT:=used
+FEATURE_FONT_FUSION_FONT:=used
+FEATURE_GIF_IMAGE:=used
+FEATURE_JPEG_IMAGE:=used
+FEATURE_PNGDECODE:=used
+FEATURE_OVERLAY_APP:=used
+FEATURE_EPG_FREEZE_ON_ITV_TRANSITION:=used
+PLATFORM_GRAPHICS_USE_MEMCPY:=used
+PLATFORM_GRAPHICS_SD_VIDEO_STANDARD:=NTSC
+PLATFORM_GRAPHICS_COMPACTION_THROUGH_BLITTER:=used
+PLATFORM_GRAPHICS_BLITTER_DIMENSIONS_TEST:=used
+PLATFORM_GRAPHICS_BLITTER_MAX_WIDTH:=8191
+PLATFORM_GRAPHICS_BLITTER_MAX_HEIGHT:=8191
+PLATFORM_GRAPHICS_ENABLE_VIEWPORT_ANTI_FLICKER_FILTER:=used
+
+FEATURE_MULTI_PROC_SYSTEM:=used
+FEATURE_DV3_OPENGL_MULTI_PROC:=used
+FEATURE_ASYNC_IMAGE_DECODING:=used
+PLATFORM_GRAPHICS_WORKER_THREAD_UCOS_PRIORITY:=226
+PLATFORM_GRAPHICS_WORKER_THREAD_COUNT:=4
+PLATFORM_GRAPHICS_WORKER_THREAD_CPU_AFFINITY_MASK:=0x03
+PLATFORM_GRAPHICS_WORKER_THREAD_Q_SIZE:=4
+
+FEATURE_FP_FOLLOW_VIDEO_WINDOW:=used
+FEATURE_NATIVE_FP:=used
+FEATURE_DV3_IMAGE_LOGGER:=used
+PLATFORM_GRAPHICS_TWO_PASS_VIDEO_FRAME_CAPTURE:=used
+endif
+##############################################
+# FEATURE_ALL for CI , not for Project #######
+##############################################
+
+
+
+###################
+# End of makefile #
+###################
+

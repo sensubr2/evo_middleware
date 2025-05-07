@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+    SDLM_Service serves as adaptor to DownloadProgressApp(interface)
+    to get the download percentage for the pakage ID
+-->
+
+<node name="/com/cisco/vss/SDLM_Service">
+  <interface name="com.cisco.vss.SDLM_Service">
+    <method name="getSoftwareDownloadStatus">
+      <arg name="softwareDownloadStatus" type="s" direction="out"/>
+    </method>
+    <method name="getBootSequenceStatus">
+      <arg name="bootSequenceStatus" type="s" direction="out"/>
+    </method>
+    <method name="reboot">
+    </method>
+    <method name="getDownloadPercentage">
+      <arg name="downloadStatus" type="s" direction="out" />
+    </method>
+    <method name="processCVTMsg">
+      <arg name="cvtMsg" type="s" direction="in" />
+    </method>
+    <method name="getFailedCVTMessages">
+      <arg name="cvtMsg" type="as" direction="out" />
+    </method>
+    <method name="getSDLMServiceDiagnostics">
+      <arg name="diagnosticsList" type="as" direction="out" />
+    </method>
+    
+    <signal name="notifyDownloadStatusChanged">
+        <arg name="packageId" type="s" />
+        <arg name="status" type="i" />
+    </signal>
+  </interface>
+</node>

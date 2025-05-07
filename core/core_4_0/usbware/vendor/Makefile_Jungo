@@ -1,0 +1,26 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=..
+COMPILE_USER=1
+include $(TOPDIR)/envir.mak
+
+ifdef CONFIG_EM_FS_SEGGER_CODE
+    SUBDIRS=segger
+endif
+
+ifdef CONFIG_CHEERTEK
+    SUBDIRS=cheertek
+endif
+
+ifdef CONFIG_CSR_BLUECORE
+    SUBDIRS=csr
+endif
+
+ifdef CONFIG_ZORAN
+    SUBDIRS=zoran
+endif
+
+ifdef CONFIG_VENDOR_NDS
+    SUBDIRS=nds
+endif
+include $(TOPDIR)/rules.mak
+

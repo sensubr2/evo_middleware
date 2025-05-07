@@ -1,0 +1,53 @@
+Microsoft Visual Studio Solution File, Format Version 10.00
+# Visual Studio 2008
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PlayTest", "..\play\PlayTest\PlayTest.vcproj", "{DED37DDF-3D00-4965-A57E-058A758733C2}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FoxtelUnitTest", "..\foxtel\Foxtelunittest\FoxtelUnitTest.vcproj", "{47454EF5-AC00-43D4-A908-ED76A6592BDE}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ssfMngrTest", "..\ssfmngr\ssfMngrTest\ssfMngrTest.vcproj", "{C7A98388-6B45-44C0-837B-63FEC3E77B21}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "LiveTest", "..\live\LiveTest\LiveTest.vcproj", "{8E464753-CB1D-423D-8F39-D733346D1427}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MorTest", "..\generic_core\Mor_Test\MorTest.vcproj", "{8B06D21B-F1A3-4173-ABA9-C283DE2AA41A}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DTVUnitTest", "..\directv\dtvunittest\DtvUnitTest.vcproj", "{764C4DA9-6460-45E2-9ADB-F30A1BA4059E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DED37DDF-3D00-4965-A57E-058A758733C2}.Debug|Win32.ActiveCfg = Debug|Win32
+		{DED37DDF-3D00-4965-A57E-058A758733C2}.Debug|Win32.Build.0 = Debug|Win32
+		{DED37DDF-3D00-4965-A57E-058A758733C2}.Release|Win32.ActiveCfg = Release|Win32
+		{DED37DDF-3D00-4965-A57E-058A758733C2}.Release|Win32.Build.0 = Release|Win32
+		{47454EF5-AC00-43D4-A908-ED76A6592BDE}.Debug|Win32.ActiveCfg = Debug|Win32
+		{47454EF5-AC00-43D4-A908-ED76A6592BDE}.Debug|Win32.Build.0 = Debug|Win32
+		{47454EF5-AC00-43D4-A908-ED76A6592BDE}.Release|Win32.ActiveCfg = Release|Win32
+		{47454EF5-AC00-43D4-A908-ED76A6592BDE}.Release|Win32.Build.0 = Release|Win32
+		{C7A98388-6B45-44C0-837B-63FEC3E77B21}.Debug|Win32.ActiveCfg = Debug|Win32
+		{C7A98388-6B45-44C0-837B-63FEC3E77B21}.Debug|Win32.Build.0 = Debug|Win32
+		{C7A98388-6B45-44C0-837B-63FEC3E77B21}.Release|Win32.ActiveCfg = Release|Win32
+		{C7A98388-6B45-44C0-837B-63FEC3E77B21}.Release|Win32.Build.0 = Release|Win32
+		{8E464753-CB1D-423D-8F39-D733346D1427}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8E464753-CB1D-423D-8F39-D733346D1427}.Debug|Win32.Build.0 = Debug|Win32
+		{8E464753-CB1D-423D-8F39-D733346D1427}.Release|Win32.ActiveCfg = Release|Win32
+		{8E464753-CB1D-423D-8F39-D733346D1427}.Release|Win32.Build.0 = Release|Win32
+		{8B06D21B-F1A3-4173-ABA9-C283DE2AA41A}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8B06D21B-F1A3-4173-ABA9-C283DE2AA41A}.Debug|Win32.Build.0 = Debug|Win32
+		{8B06D21B-F1A3-4173-ABA9-C283DE2AA41A}.Release|Win32.ActiveCfg = Release|Win32
+		{8B06D21B-F1A3-4173-ABA9-C283DE2AA41A}.Release|Win32.Build.0 = Release|Win32
+		{764C4DA9-6460-45E2-9ADB-F30A1BA4059E}.Debug|Win32.ActiveCfg = Debug|Win32
+		{764C4DA9-6460-45E2-9ADB-F30A1BA4059E}.Debug|Win32.Build.0 = Debug|Win32
+		{764C4DA9-6460-45E2-9ADB-F30A1BA4059E}.Release|Win32.ActiveCfg = Release|Win32
+		{764C4DA9-6460-45E2-9ADB-F30A1BA4059E}.Release|Win32.Build.0 = Release|Win32
+		{5511CD4F-8D7A-474E-86FE-7A21F6DDFB5E}.Debug|Win32.ActiveCfg = Debug|Win32
+		{5511CD4F-8D7A-474E-86FE-7A21F6DDFB5E}.Debug|Win32.Build.0 = Debug|Win32
+		{5511CD4F-8D7A-474E-86FE-7A21F6DDFB5E}.Release|Win32.ActiveCfg = Release|Win32
+		{5511CD4F-8D7A-474E-86FE-7A21F6DDFB5E}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

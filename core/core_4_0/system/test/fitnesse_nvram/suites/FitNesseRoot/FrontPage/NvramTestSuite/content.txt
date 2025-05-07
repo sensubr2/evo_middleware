@@ -1,0 +1,9 @@
+!contents
+!define TEST_SYSTEM {slim}
+!define SLIM_VERSION {0.1}
+
+!define MHCORE_HOME {S:\MHC_CORE_4_0\CORE_4_0\system\test\fitnesse_nvram}
+
+!path "${MHCORE_HOME}\Debug"
+
+!define COMMAND_PATTERN {python -m waferslim.server --syspath %p }

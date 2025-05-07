@@ -1,0 +1,5 @@
+FILE QUARANTINED
+
+Microsoft Forefront Protection for Exchange Server INHC02 removed a file since it was found to match a filter.
+File name: "winmail.dat->httpc.rar->httpc\dep\headerfiles\hdi4\INC\makestub.bat"
+Filter name: "FILE FILTER= File: *.bat"

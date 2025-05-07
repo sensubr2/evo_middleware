@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+
+<!-- a relative path is relative to this XML file -->
+<ManagerConfig>
+    <SchemaLightFile FilePath="./schemalight.xml"/>
+	<CompatibilityConfigFile FilePath="./CompatibilityConfig.xml"/>
+</ManagerConfig>

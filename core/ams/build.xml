@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<project name="EPGComponents" default="all">
+	<description>Builds AMS Engine</description>
+	<property name="GBSBuild.dir" value="*****"/>             <!-- EPGBuild directory - full path -->
+	<property name="AMSRoot.dir" value="${basedir}"/>  <!-- EPG Genesis Components root directory full path -
+									MUST be entered from command line -->
+	<condition property="isNativeCode">
+		<istrue value="true"/>
+	</condition>
+	<property file="${AMSRoot.dir}/build.props"/>
+
+	<target name="help">
+		<loadfile srcfile="${AMSRoot.dir}/readme.txt" property="help.prop"/>
+		<echo message="${help.prop}"/>
+	</target>
+
+	<target name="all">
+		<ant antfile="${GBSBuild.dir}/Common/configuration.xml" target="all"/>
+	</target>
+</project>

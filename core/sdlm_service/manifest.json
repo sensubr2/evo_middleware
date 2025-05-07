@@ -1,0 +1,23 @@
+{
+    "package-id":"SDLM_Service",
+    "package-version": "1.0",
+    "package-name": "SDLM_Service",
+    "version": "1",
+    "description": "Native CMAF Service",
+    "manifest-version": "2.0",
+    "program":"SDLM_Service",
+    "monitor":"false",
+    "package-type": "CORE",
+    "services":[
+        {"id":"SDLM_Service",
+            "mime-type":"application/vnd.cisco.vss.qt",
+            "onstart-timeout":"30",
+            "onstop-timeout":"45"
+        }
+    ],
+    "systemd": {
+      "LimitFSIZE":"100M"
+    }
+}
+
+

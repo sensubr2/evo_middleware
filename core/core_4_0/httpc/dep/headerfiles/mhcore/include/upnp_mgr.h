@@ -1,0 +1,297 @@
+/*****************************************************************************
+*  Copyright (c) 2011  : NDS Ltd.
+*
+*  P R O P R I E T A R Y        C O N F I D E N T I A L
+*
+*  The copyright of this document is vested in NDS Ltd. without
+*  whose prior written permission its contents must not be published,adapted
+*  or reproduced in any form or disclosed or issued to any third party.
+******************************************************************************/
+/******************************************************************************
+*
+*  Project Name        :  Evolution CD
+*  Task/Module Name    :  helper utilities for upnp
+*  File Name           :  upnp_utils.h
+*  Author              :  Sujit P
+*
+*  Description         :  Currently only Network related calls for IP / MAC address
+*                      :
+*
+******************************************************************************
+*
+*  Last Modification  (Ref. PVCS for Modification History)
+*  -------------------------------------------------------
+*
+*
+******************************************************************************/
+#ifndef __UPNP_UTILS_H
+#define __UPNP_UTILS_H
+/* ANSI includes */
+#include <string.h>
+
+/* General ncludes */
+#include "type.h"
+
+/* API includes */
+#include "apitype.h"
+#include "apixdbg.h"
+#include "api_upnp.h"
+#include "device.h"             /*for apisvm*/
+#include "xtvtypes.h"           /* for apisvm*/
+#include "apisvm.h"             /* for netutils..INTERFACE_TYPE*/
+#include "netutils.h"
+
+/* Netwrk Wrap includes */
+#include "nwtype.h"
+#include "nwapi.h"
+
+
+typedef enum _UPNP_MGR_EVENT_tag
+{
+    UPNP_MGR_EV_UNDEF,
+    UPNP_MGR_EV_INIT,
+    UPNP_MGR_EV_IPADDR_NEW_IP,
+    UPNP_MGR_EV_IPADDR_NEW_STATIC_IP,
+    UPNP_MGR_EV_CARRIER_LOSS,
+    UPNP_MGR_EV_CONTROL_SERVICE,
+    UPNP_MGR_EV_SYNC_RETURN
+}UPNP_MGR_EVENT;
+
+typedef enum _UPNP_MGR_STATE_tag
+{
+    UPNP_MGR_STATE_UNDEF,
+    UPNP_MGR_STATE_INIT,
+    UPNP_MGR_STATE_STOPPED,
+    UPNP_MGR_STATE_RUNNING
+}UPNP_MGR_STATE;
+
+/* Payload for the event UPNP_MGR_EV_CONTROL_SERVICE */
+typedef struct _pl_control_upnp_service
+{
+    UPNP_SERVICES UPnPService;
+    BOOLEAN enable_disable_flag;
+}PL_CONTROL_UPNP_SERVICE;
+
+/* Payload for the Sync response from UPNP_MGR task */
+typedef struct _upnp_mgr_task_sync_pl
+{
+    STATUS status;
+}UPNP_MGR_TASK_SYNC_PL;
+
+/******************************************************************************
+ *  Function Name : UPNP_MGR_Init
+ *****************************************************************************/
+ /*!
+ *  \brief        : create task and queues and all other necessary support
+ *
+ *  \param[in]    : void
+ *
+ *  \return       : OK/ NOT_OK.
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_Init(void);
+/******************************************************************************
+ *  Function Name : UPNPMgrManagerTask
+ *****************************************************************************/
+ /*!
+ *  \brief        : task function for UPNP Manager.
+ *
+ *  \param[in]    : pData (for future use)
+ *
+ *  \return       :
+ *
+ *****************************************************************************/
+
+void UPNPMgrManagerTask(void *pdata);
+
+
+/******************************************************************************
+ *  Function Name : UPNP_MGR_InitUPNPComponents
+ *****************************************************************************/
+ /*!
+ *  \brief        : UPNP_MGR_InitUPNPComponents intiatizes SSM_UPNP, RUM
+ *
+ *  \param[in]    : void
+ *
+ *  \return       :
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_InitUPNPComponents(void);
+
+/******************************************************************************
+ *  Function Name : UPNP_MGR_InitStateHandler
+ *****************************************************************************/
+ /*!
+ *  \brief        : UPNP_MGR_InitStateHandler handles events in INIT state
+ *
+ *  \param[in]    : task_ev- event to handle
+ *              payload - payload for event if any
+ *
+ *  \return       :
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_InitStateHandler(ULONG task_ev, void * payload);
+
+/******************************************************************************
+ *  Function Name : UPNP_MGR_StartStateHandler
+ *****************************************************************************/
+ /*!
+ *  \brief        : UPNP_MGR_RunningStateHandler handles events in RUNNING state
+ *
+ *  \param[in]    : task_ev- event to handle
+ *              payload - payload for event if any
+ *
+ *  \return       :
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_RunningStateHandler(ULONG task_ev, void * payload);
+/******************************************************************************
+ *  Function Name : UPNP_MGR_StopStateHandler
+ *****************************************************************************/
+ /*!
+ *  \brief        : UPNP_MGR_StopStateHandler handles events in STOP state
+ *
+ *  \param[in]    : task_ev- event to handle
+ *              payload - payload for event if any
+ *
+ *  \return       :
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_StopStateHandler(ULONG task_ev, void * payload);
+
+/******************************************************************************
+ *  Function Name : UpnpMgrNetworkCB
+ *****************************************************************************/
+ /*!
+ *  \brief        : Callback invoked from network utils to inform of network status change.We will
+ *            post message to UPNP_MGR context to process this.
+ *  \param[in]    : interface_type - "eth0": for now
+ *              new_status - network status as defi ned in netutils.h
+ *
+ *  \return       :
+ *
+ *****************************************************************************/
+
+STATUS UpnpMgrNetworkCB(NU_INTERFACE_TYPE interface_type, NU_IP_STATUS new_status);
+
+
+
+
+/******************************************************************************
+ *  Function Name : UPNP_MGR_GetIPv4Address
+ *****************************************************************************/
+ /*!
+ *  \brief        : UPNP_MGR_GetIPv4Address - gets ip address into structre
+ *  \param[in]    : interface name
+ *  \param[in.out]    : ip address structure
+ *
+ *  \return       : OK/ NOT_OK.
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_GetIPv4Address(char * iface_name, IPADDRESS *iface_IpAddress);
+
+/******************************************************************************
+ *  Function Name : UPNP_MGR_GetIPv4AddressAsString
+ *****************************************************************************/
+ /*!
+ *  \brief        : UPNP_MGR_GetIPv4AddressAsString - gets ip address into string
+ *          Caller must have allocated enough memory for IPv4 address!!
+ *  \param[in]    : interface name
+ *  \param[in/out]    : char buffer
+ *
+ *  \return       : OK/ NOT_OK.
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_GetIPv4AddressAsString(char * iface_name, char *iface_str_IpAddress);
+
+/******************************************************************************
+ *  Function Name : UPNP_MGR_GetMACAddress
+ *****************************************************************************/
+ /*!
+ *  \brief        : UPNP_MGR_GetMACAddress - gets mac address into byte array
+ *          Caller must have allocated enough memory for mac address!!
+ *  \param[in]    : interface name
+ *  \param[in/out]    : byte buffer
+ *
+ *  \return       : OK/ NOT_OK.
+ *
+ *****************************************************************************/
+
+STATUS UPNP_MGR_GetMACAddress(char * iface_name, UBYTE * iface_mac_address);
+
+/******************************************************************************
+ * Function: UPNP_MGR_MemoryAllocate
+ ******************************************************************************/
+ /*!
+ *
+ * \brief      Allocates memory from the upnp_mgr memory pool
+ *
+ * \param[in]  size - size in bytes for the amount of memory to be allocated
+ *
+ *
+ * \return     void * - Pointer to the buffer if successfull
+ *             NULL - On failure
+ ******************************************************************************/
+void *UPNP_MGR_MemoryAllocate(ULONG size);
+
+/******************************************************************************
+ * Function: UPNP_MGR_MemoryFree
+ ******************************************************************************/
+ /*!
+ *
+ * \brief      Frees the memory allocated from the upnp_mgr memory pool
+ *
+ * \param[in]  ptr - Pointer to the buffer
+ *
+ *
+ * \return     OK - Success
+ *             ILLEGAL_PARAMETER - Invalid Parameter passed
+ *             NOT_OK - Failure
+ ******************************************************************************/
+STATUS UPNP_MGR_MemoryFree(void *ptr);
+
+/******************************************************************************
+ * Function: UPNP_MGR_SetDeviceProperties
+ ******************************************************************************/
+ /*!
+ *
+ * \brief      This interface is used to set the Device properties such as Device Name.
+ *             Friendly name, Model Name etc
+ *             These device properties shall be common for all the UPNP devices in the box
+ * \param[in]  UPNP_SET_PROPERTY property - Structure having the property name and value to be set
+ *
+ *
+ * \return     OK - Success
+ *             ILLEGAL_PARAMETER - Invalid Parameter passed
+ *             NOT_OK - Failure
+ ******************************************************************************/
+STATUS UPNP_MGR_SetDeviceProperties(UPNP_SET_PROPERTY property);
+
+/******************************************************************************
+ * Function: UPNP_MGR_ControlUpnpServices
+ ******************************************************************************/
+ /*!
+ *
+ * \brief     This interface is used to control the UPNP services that are currently running in the box.
+ *            A serice can be either enabled or disabled when required.
+ * \param[in]  UPNP_SERVICES enUPnPService - The UPNP service that has to be enabled/disabled
+ *                                           This parameter can be OR'ed with multiple bits to perform the
+ *                                           requested action on multiple services
+ *             BOOLEAN enable_disable_flag - TRUE to enable the services requested in enUPnPService
+ *                                           FALSE to disable the services requested in enUPnPService
+ * \return     OK - Success
+ *             ILLEGAL_PARAMETER - Invalid Parameter passed
+ *             NOT_OK - Failure
+ ******************************************************************************/
+STATUS UPNP_MGR_ControlUpnpServices(UPNP_SERVICES enUPnPService, BOOLEAN enable_disable_flag);
+
+
+#endif
+

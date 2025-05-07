@@ -1,0 +1,410 @@
+<project name="Cruisecontrol driver for AMS" default="build">
+        <property file="common_build.props"/>
+
+        <property name="gbs_build.dir" value="${clearcase.drive}/${build.view}/${build.vob}"/>
+        <property name="GBSBuild.dir" value="${gbs_build.dir}"/>
+        <property name="AMSRoot.dir" value="${clearcase.drive}/${proj.view}/AMS/AMS_Engine"/>
+        <property name="ams_build.dir" value="${AMSRoot.dir}"/>
+        <property name="trees_root.dir" value="D:/Trees"/>
+
+        <target name="init">
+                <exec executable="cleartool" failonerror="true">
+                        <arg line="startview ${build.view}"/>
+                </exec>
+                <exec executable="cleartool" failonerror="true">
+                        <arg line="setcs -tag ${build.view} -stream"/>
+                </exec>
+
+                <delete includeemptydirs="true">
+                        <fileset dir="${AMSRoot.dir}/CruiseControl/artifacts" includes="**/*"/>
+                </delete>
+        </target>
+
+        <target name="toolset_build" depends="init">
+                <property name="java_toolset.dir" value="..\..\..\EPGBuild\JavaToolset"/>
+                <ant antfile="build.xml" dir="${java_toolset.dir}"/>
+        </target>
+
+        <target name="UnitTest">
+                <property name="run.command" value="C:\Program Files\Microsoft Visual Studio 8\Common7\IDE\devenv.com"/>
+				<property name="sln.dir" value="${basedir}\..\UnitTest"/>
+				<property name="run.args" value="/rebuild debug ${sln.dir}\UnitTest.sln"/>
+				<property name="reports.dir" value="${sln.dir}\Debug"/>
+				<property name="junit.dir" location="${reports.dir}\..\junit-reports"/>
+				<delete dir="${reports.dir}" quiet="true" failonerror="false"/>
+                <delete dir="${junit.dir}" quiet="true" failonerror="false"/>
+                <mkdir dir="${junit.dir}"/>
+                <exec executable="${run.command}" failonerror="False" resultproperty="res.prop" outputproperty="out.prop">
+					<arg line="${run.args}" />
+				</exec>
+                <echo file="${sln.dir}\compile.log" message="${out.prop}"/>
+                <condition property="isExecSucceeded">
+                    <equals arg1="${res.prop}" arg2="0"/>
+                </condition>
+				<antcall inheritall="true" target="report_error"/>
+                <antcall inheritall="true" target="bmock2junit"/>
+        </target>				
+		
+		<target name="BuildConsole">
+                <property name="runConsole.command" value="C:\Program Files\Microsoft Visual Studio 8\Common7\IDE\devenv.com"/>
+				<property name="slnConsole.dir" value="${basedir}\..\AMSConsole"/>
+				<property name="runConsole.args" value="/rebuild debug ${slnConsole.dir}\AMSConsole.sln"/>
+				<exec executable="${runConsole.command}" failonerror="False" resultproperty="resConsole.prop" outputproperty="outConsole.prop">
+					<arg line="${runConsole.args}" />
+				</exec>
+                <echo file="${slnConsole.dir}\compile.log" message="${outConsole.prop}"/>
+				<condition property="isExecSucceeded">
+                    <equals arg1="${resConsole.prop}" arg2="0"/>
+                </condition>
+        </target>	
+		
+		<target name="report_error" unless="isExecSucceeded">
+			<echo level="error" message="${out.prop}"/>
+            <fail message="Execution failed on: ${run.command} ${run.args}"/>
+		</target>
+
+        <target name="bmock2junit">		
+			<xslt basedir="${junit.dir}" destdir="${buildart.dir}\junit-reports" style="bmock2junit.xsl" extension=".xml"/>
+		</target>
+
+		<property name="bin.dir" value="${basedir}/../QC/bin"/>
+		<property environment="env"/>
+
+		<path id="classpath.comps">
+			<pathelement path="${bin.dir}"/> <!-- assumes you put your compiled java code into ./bin directory -->
+			<pathelement path="${java.class.path}"/>
+			<pathelement path="${basedir}/../QC/ExternalJars/junit.jar"/>
+			<pathelement path="${basedir}/../QC/ExternalJars/easymock.jar"/>
+			<pathelement path="${basedir}/../QC/bin/AMSFit.jar"/>
+			<pathelement path="${basedir}/../QC/ExternalJars/easymockclassextension.jar"/>
+			<pathelement path="${basedir}/../QC/ExternalJars/fitlibraryRunner.jar"/>
+			<pathelement path="${basedir}/../QC/ExternalJars/bmockConsole.jar"/>
+		</path>
+ 
+		<target name="runFit" description="run sample FitTest"> 
+			<java classname="fitlibrary.runner.FolderRunner" fork="true" dir="${bin.dir}\..\" failonerror="false">
+				<arg value="${bin.dir}\..\tests" /> 
+				<arg value="${bin.dir}\..\results" /> 
+				<classpath refid="classpath.comps" /> 
+			</java>	
+			<copy todir="${AMSRoot.dir}/CruiseControl/artifacts/FIT_Results" flatten="false">
+                <fileset dir="${bin.dir}\..\results">
+					<include name="*.*"/>
+					<include name="**/*.htm"/>
+					<include name="files/css/*.css"/>
+					<include name="files/images/*.gif"/>
+                </fileset>
+            </copy>
+		</target>
+
+		<target name="compile">
+			<javac srcdir="${bin.dir}\..\" destdir="${bin.dir}">
+				<classpath refid="classpath.comps"/>
+			</javac>
+			<javac srcdir="${bin.dir}\..\ams" destdir="${bin.dir}">
+				<classpath refid="classpath.comps"/>
+			</javac>
+			<javac srcdir="${bin.dir}\..\ExternalJars" destdir="${bin.dir}">
+				<classpath refid="classpath.comps"/>
+			</javac>
+			<javac srcdir="${bin.dir}\..\TestEvents" destdir="${bin.dir}">
+				<classpath refid="classpath.comps"/>
+			</javac>
+			<javac srcdir="${bin.dir}\..\TestEvents\UserEvent" destdir="${bin.dir}">
+				<classpath refid="classpath.comps"/>
+			</javac>
+		</target>
+
+		<target name="FITclean">
+			<delete failonerror="false" dir="${bin.dir}" />
+			<mkdir dir="${bin.dir}" />
+		</target>
+
+		<target name="buildJar" depends="compile">
+			<jar destfile="${bin.dir}\AMSFit.jar" basedir="${bin.dir}" duplicate="fail" 
+				includes="**/*.class"/>
+		</target>
+
+        <target name="build" depends="init,toolset_build,UnitTest,BuildConsole,FITclean,buildJar,runFit">
+        <!--target name="build" depends="init,toolset_build,UnitTest"-->
+                <!--antcall inheritall="true" target="compile_dogan_emma2"/-->
+				<!--antcall inheritall="true" target="compile_dogan_Brazos"/>
+				<antcall inheritall="true" target="compile_dogan_ST5517"/>
+				<antcall inheritall="true" target="compile_dogan_ST5107"/-->
+				<!--antcall inheritall="true" target="compile_SKYNZ_Digi_TP3"/>
+				<antcall inheritall="true" target="compile_dtv_pvr_st5528"/-->
+				<!--antcall inheritall="true" target="compile_dtv_pvr_arm12"/>
+				<antcall inheritall="true" target="compile_dtv_dbox_arm12"/>
+				<antcall inheritall="true" target="compile_dtv_dbox_ST5517"/>
+				<antcall inheritall="true" target="compile_dtv_dbox_ST5528"/>
+				<antcall inheritall="true" target="compile_dtv_dbox_ST5301"/>
+				<antcall inheritall="true" target="compile_dtv_dbox_BCM503_32"/>
+				<antcall inheritall="true" target="compile_dtv_dbox_EMMA2"/-->
+        </target>
+
+        <target name="compile_dogan_emma2">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DOGAN_Digi_EMMA2.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DOGAN_Digi_EMMA2"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/ProjectInc"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/Dogan/DOGAN_Digi_EMMA2" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DOGAN_Digi_EMMA2">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dogan_Brazos">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DOGAN_Digi_Brazos.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DOGAN_Digi_Brazos"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/ProjectInc"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/Dogan/DOGAN_Digi_Brazos" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DOGAN_Digi_Brazos">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dogan_ST5517">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DOGAN_Digi_ST5517.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DOGAN_Digi_ST5517"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/ProjectInc"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/Dogan/DOGAN_Digi_ST5517" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DOGAN_Digi_ST5517">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dogan_ST5107">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DOGAN_Digi_ST5107.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DOGAN_Digi_ST5107"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/ProjectInc"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/Dogan/DOGAN_Digi_ST5107" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DOGAN_Digi_ST5107">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_SKYNZ_Digi_TP3">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/SKY_NZ_Digi_TP3.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="SKY_NZ_Digi_TP3"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/ProjectInc"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/SKY_NZ/SKY_NZ_Digi_TP3" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/SKY_NZ_Digi_TP3">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dtv_pvr_arm12">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_PVR_ARM12.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_PVR_ARM12"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_PVR_ARM12" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_PVR_ARM12">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dtv_pvr_st5528">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_PVR_ST5528.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_PVR_ST5528"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_PVR_ST5528" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_PVR_ST5528">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dtv_dbox_arm12">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_Dbox_ARM12.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_Dbox_ARM12"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_Dbox_ARM12" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_Dbox_ARM12">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+
+		<target name="compile_dtv_dbox_ST5517">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_Dbox_ST5517.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_Dbox_ST5517"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_Dbox_ST5517" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_Dbox_ST5517">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dtv_dbox_ST5528">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_Dbox_ST5528.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_Dbox_ST5528"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_Dbox_ST5528" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_Dbox_ST5528">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dtv_dbox_ST5301">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_Dbox_ST5301.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_Dbox_ST5301"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_Dbox_ST5301" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_Dbox_ST5301">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dtv_dbox_BCM503_32">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_Dbox_BCM503_32.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_Dbox_BCM503_32"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_Dbox_BCM503_32" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_Dbox_BCM503_32">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+		<target name="compile_dtv_dbox_EMMA2">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/DIRECTV_Dbox_EMMA2.log"/>
+                        <property name="compile_mode" value="r"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_Dbox_EMMA2"/>
+                        <property name="TreeRoot.dir" value="${AMSRoot.dir}/Directv/include-xtv6"/>
+                </ant>
+                <copy todir="${AMSRoot.dir}/CruiseControl/artifacts/DTV/DIRECTV_Dbox_EMMA2" flatten="true">
+                        <fileset dir="${AMSRoot.dir}/obj/DIRECTV_Dbox_EMMA2">
+                                <include name="**/**/*.lib"/>
+                                <include name="**/**/*.a"/>
+                        </fileset>
+                </copy>
+        </target>
+		
+        <!-- target name="compile" depends="init">
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/thomson-r.log"/>
+                        <property name="full" value="true"/>
+                        <property name="config" value="DIRECTV_PVR_THOMSON"/>
+                        <property name="TreeRoot.dir" value="${trees_root.dir}/Thomson"/>
+                </ant>
+
+                <ant dir="${ams_build.dir}" antfile="build.xml" target="all">
+                        <property name="Version" value="${label}"/>
+                        <property name="CompilationLog.file" value="${buildart.dir}/dsnh-d.log"/>
+                        <property name="compile_mode" value="d"/>
+                        <property name="config" value="DIRECTV_PVR_DSNH"/>
+                        <property name="TreeRoot.dir" value="${trees_root.dir}/DSNH"/>
+                </ant>
+        </target -->
+
+        <target name="set_baseline">
+                <!-- create a new baseline -->
+		<exec executable="cleartool">
+			<arg value="mkbl"/>
+			<arg value="-full"/>
+			<arg value="-identical"/>
+			<arg value="${label}"/>
+		</exec>
+                <echo message="set_baseline: ${label}"/>
+		<!-- promote to BUILT -->
+		<exec executable="cleartool">
+			<arg value="chbl"/>
+			<arg value="-level"/>
+			<arg value="BUILT"/>
+                        <arg value="${label}@\${build.pvob}"/>
+		</exec>
+		<!--recommend baseline  -->
+		<exec executable="cleartool">
+			<arg value="chstream"/>
+			<arg value="-recommend"/>
+                        <arg value="${label}@\${build.pvob}"/>
+			<arg value="-cview"/>
+		</exec>
+        </target>
+
+</project>
+

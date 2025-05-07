@@ -1,0 +1,213 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="stubs">
+      <UniqueIdentifier>{6bd5afb7-1ea5-49e1-91c4-db8f7cc66958}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="test">
+      <UniqueIdentifier>{6f43eb4e-b038-452e-bf47-eee57298433e}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="stdafx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\http_resp_export.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\http_resp_internal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\mem_obj.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\DnsMediator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\DnsMediator_internal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\httpresponseprocessor_int.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\http_session_export.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\http_session_internal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\socket_mock.h">
+      <Filter>stubs</Filter>
+    </ClInclude>
+    <ClInclude Include="code\httpresponseprocessor_export.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\ofs_communicator_fake.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\httphdr_cache.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\httphdr_stream.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\http_header.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\http_url.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="code\httpsm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="httpc.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\DnsMediator.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\osstubs.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="code\HttpSocket.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\WinSocket.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\winsock_connect.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\socket_stubs.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="code\HttpDns.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\ProcessData.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httpctsk.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\cmi_cmm_stubs.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="test\memory_stub_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="test\http_response_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httpresp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httpsm.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httpofs.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\string_stubs.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\http_ofs_stub.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\winDnsResolution.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httpresponseprocessor.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httpsession.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\HttpMemory.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\fakesocket.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="test\http_cache_time_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="test\http_session_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\socket_mock.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="test\loadsessionbuffer_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="test\socket_mock_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="test\memory_object_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\winsock_dns_wrapper.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="code\ofs_communicator_fake.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\http_header.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\http_url.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httphdr_cache.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httphdr_stream.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="code\net_loc.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="test\ofs_communicator_fake_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="test\http_resp_proc_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="stubs\rtc_stubs.c">
+      <Filter>stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="test\http_socket_session_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+    <ClCompile Include="code\httprequest.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="test\http_pending_req_queue_tester.cpp">
+      <Filter>test</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

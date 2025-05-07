@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+    SDLM_Control serves as adaptor to IUX(interface)
+-->
+
+<node name="/com/cisco/vss/SDLM_Controller">
+  <interface name="com.cisco.vss.SDLM_Control">
+    <method name="reInstallPackage">
+      <arg name="pkgName" type="s" direction="in" />
+      <arg name="status" type="i" direction="out" />
+    </method>
+    <method name="isDownloadUpdateInProgress">
+      <arg name="pkgName" type="s" direction="in" />
+      <arg name="status" type="i" direction="out" />
+    </method>
+    <signal name="notifySdlmProgressState">
+        <arg name="packageName" type="s" />
+        <arg name="state" type="(i)" />
+        <annotation name="org.qtproject.QtDBus.QtTypeName.In1" value="SDLMServiceEnums::SDLM_SERVICE_STATE"/>
+    </signal>
+  </interface>
+</node>

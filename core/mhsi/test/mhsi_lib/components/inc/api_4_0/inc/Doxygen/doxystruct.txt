@@ -1,0 +1,1239 @@
+/*****************************************************************************
+ *
+ *  Last Modification
+ *  -------------------------------------------------------
+ *  $Revision:   1.37  $$Author:   koprivai  $$Date:   Nov 02 2007 13:31:10  $4  $
+ *
+ *****************************************************************************/
+
+/*! mainpage API Documentation
+ *
+ *  This is the mainpage command
+ */
+
+/*! \defgroup core CORE Modules  */
+
+ss/**************************************************************************/
+/*     Definition of Sections for CMM Documentation Module                */
+/**************************************************************************/
+
+
+ /*! \defgroup api_cmm Compacting Memory Manager(CMM)
+ *  \ingroup core
+ *
+ * \section cmm_intro Introduction
+ * CMM Provides 2 mechanisms to dynamically allocate memory:
+ * \li a tag based memory management system that allows
+ * defragmentation of dynamically allocated memory
+ * \li a C standard library style of heap allocation.\n
+ * More can be found in 
+  *  \htmlonly
+ *     <a href="http://ukdme02/viewdocument.asp?docid=STA-25441">CMM Design Document</a>
+ *  \endhtmlonly
+ *
+ * \section cmm_1 Tag Based Memory Access
+ *  The Compact Memory Management System Provides the following services
+ *   to the client applications
+ *
+ *  \par Dynamic RAM References and Tags
+ *  Unlike some other simple memory management systems which only use
+ *  pointers to the memory, the Memory Manager utilises tags. This
+ *  technique has been adopted to enable the underlying code to change
+ *  without modification to the rest of the Core or Application code, and
+ *  also to allow the moving of blocks of memory during compaction.
+ *  The same procedures and care should be applied to these functions as
+ *  would be applied to malloc and free.
+ *  \par
+ *  \note
+ *  Care should be taken to ensure that someone always releases memory, no
+ *  matter which path of the code is executed, as no garbage collection is
+ *  performed by the Memory Manager.
+ *  \par
+ *  A tag and its associated memory block are initially owned by the task
+ *  which requested the memory.
+ *
+ *  \par Allocating and Freeing Memory
+ *  Two functions for requesting and releasing memory are provided by the
+ *  Memory Manager. Tags are used to identify the memory blocks.
+ *  \par
+ *  \ref APIMemoryClientRequest  \n
+ *  \ref APIMemoryRequest - DEPRECATED \n
+ *  \ref APIMemoryRelease  \n
+ *
+ * \par	Locking and Unlocking Memory
+ * The process of requesting memory only provides a tag for the requested
+ * memory block, and not a pointer to the memory as malloc would. To obtain
+ * a pointer to the memory, the lock function is used. When 'access' to the
+ * memory is no longer required, the unlock function must be called. All the
+ * time the memory block is in the unlocked state, the Memory Manager assumes
+ * that it is free to move the block during background de-fragmentation.
+ * \par
+ * Lock counting is supported by the Memory Manager so that a number of
+ * tasks may lock a memory block and be assured that the block will not
+ * enter the unlocked state (in which case the block may be moved) 
+ * until the corresponding number of unlock calls has been made.
+ *  \par
+ *  \ref APIMemoryLock   \n
+ *  \ref APIMemoryUnlock \n
+ * \par	Background & foreground compaction
+ Two different modes of compaction are implemented in CMM.
+ * \li background
+ * \li foreground
+ * \par
+ The main compaction is the background. It runs in context of CMMTask. The function compact is called periodically within CMMTask in order to minimize fragmentation   of CMM memory pool. Compaction means searching for holes within allocated area and filling it by suitable unlocked blocks. Although CMM task is low-prio task (right  above EPG) the delays are included during compaction to avoid long EPG stalls. The CMMTask priority issues are going to be reviewed soon.\n
+Foreground compaction is run very rarely. Basically, foreground compaction means that CMM pool is compacted during \ref APIMemoryClientRequest prior requested block is actually allocated. The foreground compaction is very "expensive" as it significantly delays response of memory request. Therefore effort has been made to avoid fg compaction as much as possible by optimizing background algorithm and OFS cache purging.\n
+OFS (\ref apiofs) cache purge helps keep enough free CMM pool memory. It is triggered during memory request call when CMM_LOW_MEMORY_THRESHOLD threshold is reached. The main idea is purge (asynchronously) certain part of oldest OFS cache items in order to enlarge free room on CMM memory pool; the OFS allocates its cache objects on CMM. The foreground compaction is usually avoided by this, because cache is purged prior CMM memory is low. Foreground compaction occurs when OFS cache purge fails and there is not enough memory to satisfy memory request.
+*
+ * \par Memory Utilities
+ * The remaining CMM functionality allows you to retrieve and modify the
+ * parameters associated with the memory_tag
+ * \par
+ * \ref APIMemorySetDiscard - DEPRECATED\n
+ * \ref APIMemoryGetDiscard - DEPRECATED\n
+ * \ref APIMemoryBecomeOwner - DEPRECATED\n
+ * \ref APIMemoryGetStats    \n
+ *
+ * \par Pseudo Heap Access
+ * The following functions provide thepointer based access as standard library malloc, realloc and free but
+ *  provide memory from the TAG based memory access pool described above.\n <B>DO NOT USE!</B>
+ * \par
+ * \ref APIClientPseudoMalloc\n
+ * \ref APIPseudoMalloc - DEPRECATED\n
+ * \ref APIClientPseudoRealloc\n
+ * \ref APIPseudoRealloc - DEPRECATED\n
+ * \ref APIPseudoFree\n
+ *
+ */
+
+/*! \defgroup api_cmm_functions CMM API Functions
+ *  \ingroup api_cmm
+ *
+ *
+ *  \todo Define subsets of STATUS values that can be returned from the API functions.
+ */
+
+/*! \defgroup api_cmm_functions_cmm CMM Access Functions
+ *  \ingroup api_cmm_functions
+ *
+ * \par Following guidelines should be followed by anyone using CMM.
+
+ * \par When use CMM:
+ * \li large blocks of memory (e.g. caches, bitmaps, data stores)
+ * \li unpredictable memory allocation behaviour (e.g. runtime for 3rd party app.)
+ * \li Core module
+ * \li passing memory blocks between tasks
+
+
+ * \par When NOT use CMM:
+ * \li small blocks of memory
+ * \li a lot of allocations during short period
+ * \li non core internal module (consider use of APIheap or another memory manager)
+ *
+ 
+ * CMM was originally designed for Core internal use and was not supposed to be 
+ * accessed by non-core components. Therefore, out of core components should not 
+ * use it. Unless it is discussed with Core develompent team.
+ * 
+ * CMM is not very performant manager. Therefore module producing large number 
+ * of allocation should use another manager. CMM uses relatively large overhead (
+ * 16bytes) so, it is not suitable for small chunks of memory.
+
+ * \par CMM etiquette - Well-behaving CMM user.
+
+ * \li Request when needed and Release ASAP\n
+ * Module should request memory only when it is necessary and only amount that is 
+ * needed. When memory is not needed anymore release it. No garbage collection 
+ * is implemented.
+ * 
+ * \li Lock/Unlock \n
+ * Since CMM provides locking of memory blocks that are currently in use, to 
+ * avoid block's relocation during compaction etc., modules MUST lock the memory 
+ * prior using it and unlock right after they finish using it. Locked blocks are 
+ * not compacted and may prevent other allocation! So, consider the locking 
+ * scheme in you module carefully to minimize period when block is locked. 
+ * Compaction task will the be allowed to compact memory. Since locking and 
+ * unlocking requires processing power including grabbing the semaphore, do not 
+ * try to over-minimize  period of locked block when designing locking scheme.\n
+ * 
+ * The worst you can do to CMM is to lock the block at the time of requesting it 
+ * and unlock prior releasing it.
+ * 
+ * 
+ * \li Avoid passing memory pointers\n
+ * Users MUST NOT pass memory pointers during functional calls. CMM's locking 
+ * mechanism supports nesting of locks up to 255, so pass the memory tag instead, 
+ * while obtaining pointer inside the function. \n
+ * Passing of memory pointers instead of tags is a bad practice.
+ */
+
+/*! \defgroup api_cmm_typedefs CMM Typedefs
+ *  \ingroup api_cmm
+ *  Types exported by CMM
+ */
+
+ /*! \defgroup api_cmm_block_priorities Defined CMM Block Prioritites - DEPRECATED
+ *  \ingroup api_cmm
+ *
+ * These are hardcoded values for use in \ref APIMemorySetDiscard,
+ * \ref APIMemoryGetDiscard and \ref APIMemoryClientRequest
+ * \deprecated
+ All functionality related to Discard priorities is not supported anymore.\n
+ * \ref NO_DISCARD\n
+ * \ref HIGH_DISCARD_PRIORITY\n
+ * \ref MED_DISCARD_PRIORITY\n
+ * \ref LOW_DISCARD_PRIORITY\n
+ 
+ * \sa api_cmm
+ */
+
+/*! \defgroup api_cmm_unused CMM Unused/Deprecated
+ *  \ingroup api_cmm
+ *  \deprecated
+ *  These definitions are no longer used.
+ *  Do not rely on them, they may be deleted.
+ *  Refer to the individual descriptions for alternatives if appropriate.\n
+ * \ref APIMemorySetDiscard \n
+ * \ref APIMemoryGetDiscard \n
+ * \ref APIMemoryBecomeOwner \n
+ * \ref APIMemoryRequest  \n
+ * \ref APIPseudoMalloc  \n
+ * \ref APIPseudoRealloc  \n
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API AZ Event Listing       	          */
+/**************************************************************************/
+
+/*! \defgroup api_eve API AZ Event Listing
+ *  \brief api_eve.h
+ *  \ingroup core
+ */
+
+/*! \defgroup api_eve_defines API AZ defines
+ *  \ingroup api_eve
+ */
+
+/*! \defgroup api_eve_typedefs API AZ typedefs
+ *  \ingroup api_eve
+ */
+
+/*! \defgroup api_eve_structure API AZ structures
+ *  \ingroup api_eve
+ */
+
+/*! \defgroup api_eve_functions API AZ functions
+ * \ingroup api_eve
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API FFS      			          */
+/**************************************************************************/
+
+/*! \defgroup api_ffs API for Flash File System
+ *  \brief api_ffs.h
+ *  \ingroup core
+ */
+
+/*! \defgroup api_ffs_defines API FFS defines
+ *  \ingroup api_ffs
+ */
+
+/*! \defgroup api_ffs_typedefs API FFS typedefs
+ *  \ingroup api_ffs
+ */
+
+/*! \defgroup api_ffs_structs API FFS structures
+ *  \ingroup api_ffs
+ */
+
+/*! \defgroup api_ffs_functions API FFS functions
+ * \ingroup api_ffs
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Video on Demand(VOD) module		  */			
+/**************************************************************************/
+
+/*! \defgroup api_vod API for Video on Demand(VOD) module
+ *  \brief api_vod.h
+ *  \ingroup core
+ */
+
+/*! \defgroup api_vod_defines Defines for Video on Demand(VOD) module
+ *  \ingroup api_vod 
+ */
+
+/*! \defgroup api_vod_typedefs Enumerated Types for Video on Demand(VOD) module
+ *  \ingroup api_vod 
+ */
+
+/*! \defgroup api_vod_functions Functions for Video on Demand(VOD) module	
+ *  \ingroup api_vod 
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for AMS                                     */
+/**************************************************************************/
+
+/*! \defgroup apiams Audience Measurement System API
+ *  \brief Apiams.h
+ *  \ingroup core
+ *  The Audience Measurement System (AMS) Engine is a component in the 
+ *  IRD that collects data related to subscriber usage of the IRD and 
+ *  its status and sends that data to the headend for further analysis.
+ *
+ *  NDS-Core calls the AMS Engine to initialize and register its 
+ *  existence in the STB software component architecture.NDS-Core 
+ *  posts relevant system events to the AMS engine task queue. The 
+ *  AMS engine creates log entries by mining the data from the system 
+ *  event payloads.
+ */
+
+/*! \defgroup apiams_events AMS Event Definitions
+ *  \ingroup apiams
+ *  \brief AMS API Events
+ */
+
+/*! \defgroup apiams_errors AMS Error Codes
+ *  \ingroup apiams
+ *  \brief AMS API Error Values
+ */
+
+/*! \defgroup apiams_functions AMS Functions
+ *  \ingroup apiams
+ *  \brief AMS interactive behaviour logging interface.
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Compact Database module		  */			
+/**************************************************************************/
+
+/*! \defgroup apicdb API for Compact Database module
+ *  \brief apicdb.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apicdb_defines Defines for Compact Database module
+ *  \ingroup apicdb
+ */
+
+/*! \defgroup apicdb_functions Functions for Compact Database module	
+ *  \ingroup apicdb
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Compact Database module		  */			
+/**************************************************************************/
+
+/*! \defgroup apicdb API for Compact Database module
+ *  \brief apicdb.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apicdb_defines Defines for Compact Database module
+ *  \ingroup apicdb
+ */
+
+/*! \defgroup apicdb_functions Functions for Compact Database module	
+ *  \ingroup apicdb
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API Database Manager Module             */
+/**************************************************************************/
+
+/*! \defgroup apidbm API Database Manager(DBMAN)
+ *  \brief apidbm.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apidbm_return_types API (DBM) return Types
+ * \ingroup apidbm
+ *  Return types.
+ */
+
+/*! \defgroup apidbm_general_types API (DBM) General Types
+ *  \ingroup apidbm
+ *  General types.
+ */
+
+/*! \defgroup apidbm_functions API Database Manager Functions
+ *  \ingroup apidbm
+ */
+
+/**************************************************************************/
+/*      Definition of Sections for API Peripheral Devices Module          */
+/**************************************************************************/
+
+/*! \defgroup apidev API Peripheral Devices 
+ *  \brief apidev.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apidev_functions API Peripheral Devices Functions
+ *  \ingroup apidev
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API Download Module                     */
+/**************************************************************************/
+
+/*! \defgroup apidld API Download
+ *  \brief apidld.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apidld_defines API Download Defines
+ *  \ingroup apidld
+ */
+
+/*! \defgroup apidld_types API Download Typedefs
+ *  \ingroup apidld
+ */
+
+/*! \defgroup apidld_functions API Download Functions
+ *  \ingroup apidld
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API Download Diagnostic Module          */
+/**************************************************************************/
+
+/*! \defgroup apidlddg API Download Diagnostic
+ *  \brief apidlddg.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apidlddg_defines Download Diagnostic Setup Defines
+ *  \ingroup apidlddg
+ */
+
+/*! \defgroup apidlddg_enum Download Diagnostic Setup Enumerated Types
+ *  \ingroup apidlddg
+ */
+
+/*! \defgroup apidlddg_functions Download Diagnostic Setup Functions	
+ *  \ingroup apidlddg
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API for Dsmcc Carousel 		  */
+/**************************************************************************/
+
+/*! \defgroup apidsmcc API for Dsmcc Carousel
+ *  \brief apidsmcc.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apidsmcc_defines Dsmcc Carousel Defines
+ *  \ingroup apidsmcc 
+ */
+
+/*! \defgroup apidsmcc_functions Dsmcc Carousel Functions	
+ *  \ingroup apidsmcc 
+ */
+
+
+/**************************************************************************/
+/*     Definition of Sections for API for DSM Referernce Eng		  */
+/**************************************************************************/
+
+/*! \defgroup apidsmr API DSM Referernce Eng
+ *  \brief apidsmr.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apidsmr_return_status DSM Referernce Return Status values
+ *  \ingroup apidsmr_defines  
+ */
+
+/*! \defgroup apidsmr_defines DSM Referernce Eng Defines
+ *  \ingroup apidsmr 
+ */
+
+/*! \defgroup apidsmr_structs DSM Referernce Eng Structures	
+ *  \ingroup apidsmr 
+ */
+
+/*! \defgroup apidsmr_functions DSM Referernce Eng Functions	
+ *  \ingroup apidsmr 
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API ERROR module                    	  */
+/*		       							  */	
+/**************************************************************************/
+
+/*! \defgroup apierror API Error
+ *  \brief apierror.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apierror_defines API error defines
+ *  \ingroup apierror 
+ */
+
+/*! \defgroup apierror_error_defines API error code defines
+ *  \ingroup apierror_defines 
+ */
+
+/*! \defgroup apierror_typedefs ERROR type definitions
+ *  \ingroup apierror 
+ */
+
+/*! \defgroup apierror_functions ERROR API Functions
+ *  \ingroup apierror 
+ */	
+
+/**************************************************************************/
+/*     Definition of Sections for Event Definitions                       */
+/**************************************************************************/
+/*! \defgroup apievents API 4.0 Events
+ *  \brief This section details events sent by Core 4.0 to its client applications
+ *  \ingroup core
+ */
+
+/*! \defgroup apievents_defines System Events Definitions
+ *  \ingroup apievents
+ *  \brief Events used by the System Module
+ */
+
+/*! \defgroup apievents_structs System Events structures
+ *  \ingroup apievents
+ *  \brief Events used by the System Module
+ */
+
+/**************************************************************************/
+/*     Definition of functions related to grafix			  */
+/*		       							  */	
+/**************************************************************************/
+
+/*! \defgroup apigfx API for graphics
+ *  \brief apigfx.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apigfx_defines API graphics defines
+ *  \ingroup apigfx 
+ */
+
+/*! \defgroup apigfx_jpeg_defines Return Values of JPEG Decoder
+ *  \ingroup apigfx_defines 
+ */
+/*! \defgroup apigfx_status_values API graphics Return Values
+ *  \ingroup apigfx_defines 
+ */
+
+/*! \defgroup apigfx_types graphics type definitions
+ *  \ingroup apigfx 
+ */
+
+/*! \defgroup apigfx_functions graphics API Functions
+ *  \ingroup apigfx 
+ */
+
+/**************************************************************************/
+/*     Definition of functions related to GUI(Graphical User Interface)   */
+/*		       						          */		
+/**************************************************************************/
+
+/*! \defgroup apigui API related to GUI(Graphical User Interface)
+ *  \brief apigui.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apigui_defines GUI defines
+ *  \ingroup apigui
+ */
+
+/*! \defgroup apigui_general_defines GUI General definitions
+ *  \ingroup apigui_defines 
+ */
+
+/*! \defgroup apigui_types GUI type definitions
+ *  \ingroup apigui
+ */
+
+/*! \defgroup apigui_general_types GUI general type definitions
+ *  \ingroup apigui_types
+ */
+
+/*! \defgroup apigui_panorama_types GUI panorama type definitions
+ *  \ingroup apigui_types
+ */
+
+/*! \defgroup apigui_font_format_types GUI font format type definitions
+ *  \ingroup apigui_types
+ */
+
+/*! \defgroup apigui_functions GUI API Functions
+ *  \ingroup apigui
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for HDTV Module                             */
+/**************************************************************************/
+
+/*! \defgroup apihdtv HDTV API
+ *  \brief apihdtv.h
+ *  \ingroup core
+ *
+ *   \#include "apihdtv.h"
+ *
+ *  The HDTV module provides an interface to the Application to allow it to control
+ *  the HD ports on the STB. This includes component and HDMI ports.
+ *
+ *  APIs are provided to:
+ *
+ *  - enable/disable ports
+ *  - get the video resolutions supported by a device connected via HDMI (via the EEDID blocks)
+ *  - set a specific output resolution
+ *  - enable/disable native mode where the output resolution automatically changes according to
+ *    the video's resolution.
+ *  - constrain the set of resolutions used to a preffered set.
+ *  - specify a set of alternative resolutions to use if a specific resolution is not available
+ *  - set a port's aspect ratio
+ *  - set a port's display format e.g. letterbox mode
+ *  - get HDCP and hot plug status for the HDMI port
+ */
+
+/*! \defgroup apihdtv_defines HDTV Definitions
+ *  \ingroup apihdtv
+ */
+
+/*! \defgroup apihdtv_types HDTV Types
+ *  \ingroup apihdtv
+ */
+
+/*! \defgroup apihdtv_enums HDTV enum definitions
+ *  \ingroup apihdtv_types
+ */
+
+/*! \defgroup apievents_hdtv HDTV events
+ *  \ingroup apihdtv
+ *  \brief Events generated by the HDTV module
+ */
+
+/*! \defgroup apihdtv_typedefs HDTV type definitions
+ *  \ingroup apihdtv_types
+ */
+
+/*! \defgroup apihdtv_functions HDTV API Functions
+ *  \ingroup apihdtv
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API Initialisation Documentation Module */
+/**************************************************************************/
+
+/*! \defgroup apiinit API Initialisation
+ *  \brief apiinit.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apiinit_types API Initialisation Typedefs
+ *  \ingroup apiinit
+ */
+
+/*! \defgroup apiinit_functions API Initialisation Functions
+ *  \ingroup apiinit
+ *  \todo Define subsets of STATUS values that can be returned from the API functions.
+ */
+
+/**************************************************************************/
+/*      Definition of Sections for API Logging Module                     */
+/**************************************************************************/
+
+/*! \defgroup apilog API Logging
+ *  \brief apilog.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apilog_functions API Logging Functions
+ *  \ingroup apilog
+ */
+
+/**************************************************************************/
+/*      Definition of Sections for API Modem Module                       */
+/**************************************************************************/
+
+/*! \defgroup apimodem API Modem
+ *  \brief apimodem.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apimodem_defines API Modem Defines
+ *  \ingroup apimodem
+ */
+
+/*! \defgroup apimodem_caller_id_flags_defines API Modem Caller ID Details Flags
+ *  \ingroup apimodem_defines
+ */
+
+/*! \defgroup apimodem_enums API Modem Enumerated Types	
+ *  \ingroup apimodem
+ */
+
+/*! \defgroup apimodem_typedefs API Modem Type definitions	
+ *  \ingroup apimodem
+ */
+
+/*! \defgroup apimodem_functions API Modem Functions	
+ *  \ingroup apimodem
+ */
+
+/**************************************************************************/
+/*  Definition of Sections for API Foregroup Application Download Module  */
+/**************************************************************************/
+
+/*! \defgroup apindld API Foreground Application Download 
+ *  \brief apindld.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apindld_defines API Foreground Application Download Defines
+ *  \ingroup apindld
+ */
+
+/*! \defgroup apindld_typedefs API Foreground Application Download Typedefs	
+ *  \ingroup apindld
+ */
+
+/*! \defgroup apindld_functions API Foreground Application Download Functions	
+ *  \ingroup apindld
+ */
+
+/***************************************************************************/
+/*   Definition of Sections for API NVRAM operations module     	   */	       		
+/**************************************************************************/
+
+/*! \defgroup apinvram NVRAM API
+ *  \brief apinvram.h
+ *  \ingroup core
+ *
+ *  Provides interfaces to the Application for the NVRAM operations.
+ */
+
+/*! \defgroup apinvram_defines NVRAM defines
+ *  \ingroup apinvram 
+ */
+
+/*! \defgroup apinvram_typedefs NVRAM type definitions
+ *  \ingroup apinvram 
+ */
+
+/*! \defgroup apinvram_enums NVRAM enum definitions
+ *  \ingroup apinvram 
+ */
+
+/*! \defgroup apinvram_functions NVRAM Functions
+ *  \ingroup apinvram 
+ */
+
+/*! \defgroup apinvram_manager_functions NVRAM Manager Functions
+ *  \ingroup apinvram_functions 
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for OFS Documentation Module                */
+/**************************************************************************/
+
+/*! \defgroup apiofs OFS API
+ *  \brief apiofs.h
+ *  \ingroup core
+ *
+ *  The Object Filing System provides interfaces to HTTP, DSMCC, and local files.
+ */
+
+/*! \defgroup apiofs_defines OFS defines
+ *  \ingroup apiofs
+ */
+
+/*! \defgroup apiofs_types OFS Type definitions
+ *  \ingroup apiofs
+ */
+
+/*! \defgroup apiofs_status_values OFS STATUS Values
+ *  \ingroup apiofs_defines
+ *  Possible values for STATUS in returns and payloads from OFS API function calls
+ *  in addition to standard values e.g. OK and NOT_OK.
+ */
+
+/*! \defgroup apiofs_functions OFS API Functions
+ *  \ingroup apiofs
+ *  \todo Define subsets of STATUS values that can be returned from the API functions.
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API for OIG Interface		  	  */
+/**************************************************************************/
+
+/*! \defgroup apioig  OIG API Interface
+ *  \brief apioig.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apioig_typedefs OIG Interface Enumerated Types
+ *  \ingroup apioig 
+ */
+
+/*! \defgroup apioig_functions OIG Interface Functions	
+ *  \ingroup apioig 
+ */	
+
+/**************************************************************************/
+/*     Definition of Sections for API Player        			  */
+/**************************************************************************/
+
+/*! \defgroup apiplay API for IP Player
+ *  \brief apiplay.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apiplay_defines IP Player defines
+ *  \ingroup apiplay
+ */
+
+/*! \defgroup apiplay_general_defines IP general defines
+ *  \ingroup apiplay_defines
+ */
+
+/*! \defgroup apiplay_general_error_codes IP General error codes
+ *  \ingroup apiplay_defines
+ */
+
+/*! \defgroup apiplay_player_error_codes IP Player error codes
+ *  \ingroup apiplay_defines
+ */
+
+/*! \defgroup apiplay_cable_player_error_codes IP Cable Player error codes
+ *  \ingroup apiplay_defines
+ */
+
+/*! \defgroup apiplay_typedefs IP Player typedefs
+ *  \ingroup apiplay
+ */
+
+/*! \defgroup apiplay_functions IP Player functions
+ * \ingroup apiplay
+ */
+
+/*! \defgroup apiplay_catalogue_API_functions IP Player catalogue API functions
+ * \ingroup apiplay_functions
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for API for functions related 		  */	
+/*					to the provision manager 	  */
+/**************************************************************************/
+
+/*! \defgroup apiprov API for provision manager
+ *  \brief apiprov.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apiprov_defines Defines for provision manager 
+ *  \ingroup apiprov 
+ */
+
+/*! \defgroup apiprov_typedefs Enumerated Types for provision manager 
+ *  \ingroup apiprov 
+ */
+
+/*! \defgroup apiprov_functions Functions for provision manager 	
+ *  \ingroup apiprov 
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for RTC                                     */
+/**************************************************************************/
+
+/*! \defgroup apirtc Real Time Clock API
+ *  \brief Apirtc.h
+ *  \ingroup core
+ *  The RTC module provides numerous functions for obtaining the time in different formats
+ *  (Including NDS_TIME, Ansi, UTC) and various functions for converting between these times.
+ *  It also provides APIs to get and set timezone settings.
+ */
+
+/*! \defgroup apirtc_types RTC Type definitions
+ *  \ingroup apirtc
+ *  \brief RTC Types definitions
+ */
+
+/*! \defgroup apirtc_sntp_enums RTC SNTP Enum definitions
+ *  \ingroup apirtc
+ *  \brief RTC ENUM definitions
+ */
+
+/*! \defgroup apirtc_defines RTC defines 
+ *  \ingroup apirtc
+ *  \brief RTC define definitions
+ */
+
+/*! \defgroup apirtc_sntp_defines RTC SNTP defines
+ *  \ingroup apirtc_defines
+ *  \brief RTC SNTP defines
+ */
+
+/*! \defgroup apirtc_sntp_typedefs RTC SNTP Typedef definitions
+ *  \ingroup apirtc_types
+ *  \brief RTC Typedef definitions
+ */
+
+/*! \defgroup apirtc_functions RTC Functions
+ *  \ingroup apirtc
+ *  \brief RTC Functions
+ */
+
+/*! \defgroup apirtc_timezone_functions RTC Timezone Functions
+ *  \ingroup apirtc_functions
+ *  \brief RTC Functions for getting and setting the current timezone
+ */
+
+/*! \defgroup apirtc_timer_functions RTC Timer Functions
+ *  \ingroup apirtc_functions
+ *  \brief RTC Functions for Setting standard and OS timers, and getting ALARM CALL, 
+ *         MINUTE, and SECOND tick events
+ */
+
+/*! \defgroup apirtc_time_conversion_functions RTC Time Conversion Functions
+ *  \ingroup apirtc_functions
+ *  \brief RTC functions for getting, setting, and incrementing the various supported RTC time formats
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Screen Manager API Module               */
+/**************************************************************************/
+
+/*! \defgroup apiscrmn Screen Manager API
+ *  \brief apiscrmn.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apiscrmn_status_values Screen Manager API STATUS Values
+ *  \ingroup apiscrmn
+ *  Possible values for STATUS in returns from apiscrmn function calls
+ *  in addition to standard values e.g. OK and ERROR.
+ */
+
+/*! \defgroup apiscrmn_enums Screen Manager API Enumerations
+ *  \ingroup apiscrmn
+ *  General types.
+ */
+
+/*! \defgroup apiscrmn_functions Screen Manager API Functions
+ *  \ingroup apiscrmn
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for SI Enquiry Module                       */
+/**************************************************************************/
+
+/*! \defgroup apisienq API Service Information Enquiries
+ *  \brief apisienq.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apisienq_defines SI Enquiry defines
+ *  \ingroup apisienq
+ */
+
+/*! \defgroup apisienq_types SI Enquiry Types
+ *  \ingroup apisienq
+ */
+
+/*! \defgroup apisienq_general_types SI Enquiry Types
+ *  \ingroup apisienq_types
+ *   General types.
+ */
+
+/*! \defgroup apisienq_functions SI Enquiry API Functions
+ *  \ingroup apisienq
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for SVM Documentation Module                */
+/**************************************************************************/
+
+/*! \defgroup apisvm SVM API
+ *  \brief apisvm.h
+ *  \ingroup core
+ *
+ *  The Service Monitor provides an interface to the Application.
+ */
+
+/*! \defgroup apisvm_functions SVM API Functions
+ *  \ingroup apisvm
+ *  \todo Define subsets of STATUS values that can be returned from the API functions.
+ */
+
+/*! \defgroup apisvm_defines SVM defines
+ *  \ingroup apisvm
+ */
+
+/*! \defgroup apisvm_types SVM Typedefs
+ *  \ingroup apisvm
+ */
+
+/*! \defgroup apisvm_status_values SVM STATUS Values
+ *  \ingroup apisvm_defines
+ *  Possible values for STATUS in returns and payloads from SVM API function calls
+ *  in addition to standard values e.g. OK and ERROR.
+ */
+
+/*! \defgroup apisvm_general_types SVM General Types
+ *  \ingroup apisvm_types
+ *  General types.
+ *  \sa apisvm_event_payloads
+ */
+
+/*! \defgroup apisvm_error SVM Error
+ *  \ingroup apisvm_defines
+ *  Used to report errors.
+ */
+
+/*! \defgroup apisvm_indicator_values SVM Indicator Values
+ *  \ingroup apisvm_defines
+ *   Defines for Front Pannel Indicators .
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Generic Type Definition Module          */
+/**************************************************************************/
+
+ /*! \defgroup apitype Generic Core Types
+  *  \ingroup core
+  *
+  * \section return_types Return Types
+  * See \ref apireturn_types   \n
+  *
+  *
+  * \section other_types Miscellaneous
+  * See \ref apiother_types   \n
+
+  * \section type_clients Client IDs
+  * 
+  * See \ref apitype_clients   \n
+  *
+  */
+
+/*! \defgroup apireturn_types Return Types
+ *  \ingroup apitype
+ *
+ */
+
+/*! \defgroup apitype_defines Defines 
+ *  \ingroup apitype
+ *
+ */
+ 
+/*! \defgroup apitype_typedefs Type definitions 
+ *  \ingroup apitype
+ *
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for USER I/O Documentation Module           */
+/**************************************************************************/
+
+/*! \defgroup apiusrio User I/O Module API
+ *  \ingroup core
+ *  \brief Provides interfaces for the control of User I/O, including
+ *         frontpanel button, IR remote control and status LEDs
+ *
+ * \#include <apiusrio.h>
+ *
+ */
+
+/*! \defgroup apiusrio_led_segments User I/O LED Segment Defines
+ *  \ingroup apiusrio
+ *  \brief User I/O LED Segment Defines
+ *
+ *  Defines to set up the bit field for LED segments. OR these values together to
+ *  build up the required segments
+ */
+
+/*! \defgroup apiusrio_functions User I/O Functions
+ *  \ingroup apiusrio
+ *  \brief User I/O API Functions
+ */
+
+/**************************************************************************/
+/*     Definition of application for Xdebug		       		  */
+/**************************************************************************/
+
+/*! \defgroup apixdbg API Error
+ *  \brief apixdbg.h
+ *  \ingroup core
+ */
+
+/*! \defgroup apixdbg_defines API definitions
+ *  \ingroup apixdbg 
+ */
+
+/*! \defgroup apixdbg_severity_levels Xdebug severity levels 
+ *  \ingroup apixdbg_defines 
+ */
+
+/*! \defgroup apixdbg_functions Graphics API Functions
+ *  \ingroup apixdbg 
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Socket interface to the 		  */
+/*		        TCP/IP stack of the CORE		 	  */
+/**************************************************************************/
+
+/*! \defgroup coresock API for Socket interface 
+ *  \brief coresock.h
+ *  \ingroup core
+ */
+
+/*! \defgroup coresock_defines Defines for Socket interface 
+ *  \ingroup coresock
+ */
+
+/*! \defgroup coresock_typedefs Enumerated Types for Socket interface 
+ *  \ingroup coresock
+ */
+
+/*! \defgroup coresock_structs Structures for Socket interface 
+ *  \ingroup coresock
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for  Treck IP Stack module		  */			
+/**************************************************************************/
+
+/*! \defgroup extsock API for Treck IP Stack
+ *  \brief extsock.h
+ *  \ingroup core
+ */
+
+/*! \defgroup extsock_defines Defines for Treck IP Stack
+ *  \ingroup extsock 
+ */
+
+/*! \defgroup extsock_typedefs Enumerated Types for Treck IP Stack
+ *  \ingroup extsock 
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Definitions related to sockets	  */			
+/**************************************************************************/
+
+/*! \defgroup Socket API for Definitions related to sockets
+ *  \brief Socket.h
+ *  \ingroup core
+ */
+
+/*! \defgroup socket_defines Defines for Definitions related to sockets
+ *  \ingroup Socket 
+ */
+
+/*! \defgroup socket_typedefs Enumerated Types for Definitions related to sockets
+ *  \ingroup Socket 
+ */
+
+/*! \defgroup socket_structs Structures for Definitions related to sockets
+ *  \ingroup Socket 
+ */
+
+
+
+/*! \defgroup casm CASM Modules */
+/***************************************************************************/
+/*     Definition for common interface management */			
+/***************************************************************************/
+
+/*! \defgroup apicaci API for common interface management
+ *  \brief apicaci.h
+ *  \ingroup casm
+ */
+
+/*! \defgroup apicaci_defines Definitions
+ *  \ingroup apicaci
+ */
+
+/*! \defgroup apicaci_events Events
+ *  \ingroup apicaci_defines
+ */
+
+/*! \defgroup apicaci_enums Enumerated Types
+ *  \ingroup apicaci
+ */
+
+/*! \defgroup apicaci_typedefs Type Definitions
+ *  \ingroup apicaci
+ */
+
+/*! \defgroup apicaci_structs Structures
+ *  \ingroup apicaci
+ */
+
+/*! \defgroup apicaci_functions Functions 
+ *  \ingroup apicaci
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for Generic Application - CA Interface      */			
+/**************************************************************************/
+
+/*! \defgroup apicagen API for Generic Application - CA Interface
+ *  \brief apicagen.h
+ *  \ingroup casm
+ */
+
+/*! \defgroup apicagen_defines Defines 
+ *  \ingroup apicagen
+ */
+
+/*! \defgroup apicagen_return_status Return values
+ *  \ingroup apicagen_defines
+ */
+
+/*! \defgroup apicagen_events Events
+ *  \ingroup apicagen_defines
+ */
+
+/*! \defgroup apicagen_typedefs Enumerated Types 
+ *  \ingroup apicagen
+ */
+
+/*! \defgroup apicagen_structs Structures 
+ *  \ingroup apicagen
+ */
+
+/*! \defgroup apicagen_functions Functions
+ *  \ingroup apicagen
+ */
+
+/**************************************************************************/
+/*     Definition of Sections for NDS Private Application - CA Interface  */			
+/**************************************************************************/
+
+/*! \defgroup apicaprv API for NDS Private Application - CA Interface
+ *  \brief apicaprv.h
+ *  \ingroup casm
+ */
+
+/*! \defgroup apicaprv_defines Defines 
+ *  \ingroup apicaprv
+ */
+
+/*! \defgroup apicaprv_return_status Return Values
+ *  \ingroup apicaprv_defines 
+ */
+
+/*! \defgroup apicaprv_typedefs Enumerated Types 
+ *  \ingroup apicaprv
+ */
+
+/*! \defgroup apicaprv_structs Structures 
+ *  \ingroup apicaprv
+ */
+
+/*! \defgroup apicaprv_functions Functions
+ *  \ingroup apicaprv
+ */

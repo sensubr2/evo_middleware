@@ -1,0 +1,15 @@
+# *  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../..
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jms_transport.$(OBJ_EXT) jms_device.$(OBJ_EXT) jms_devmgr.$(OBJ_EXT) \
+	 jms_disk.$(OBJ_EXT) jms_scsi.$(OBJ_EXT) umass.$(OBJ_EXT)
+	 
+ifdef CONFIG_JUMASS_ASYNC
+	C_OBJS += jms_async.$(OBJ_EXT)
+endif
+
+L_TARGET = jmass.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

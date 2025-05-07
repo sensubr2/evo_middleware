@@ -1,0 +1,11 @@
+#* Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../../..
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jeth_adapter_generic.$(OBJ_EXT) \
+	jeth_usb_generic.$(OBJ_EXT) \
+	jeth_hw_generic.$(OBJ_EXT)
+
+L_TARGET = jeth_generic.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak

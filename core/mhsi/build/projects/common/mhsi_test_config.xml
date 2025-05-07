@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+  <baseset name="BASESET">
+    <file name="mhsi_test.cfg">
+      <section name="MHSI_TEST_MEMORY_CONFIGURATION">
+        <key name="MHSI_TEST_POOL_NAME" type="STRING" value="MHSI_TEST_MEMORY_POOL"></key>
+        <key name="MHSI_TEST_POOL_SIZE" type="INTEGER" value="25600"></key>
+      </section>
+    </file>
+    <file name="mhsi_cunit.cfg">
+      <section name="SYSTEMUTIL_THREAD">
+        <key name="MHSI_CUNIT_TASK_PRIO" type="INTEGER" value="5"></key>
+        <key name="MHSI_CUNIT_TASK_STACKSIZE" type="INTEGER" value="20480"></key>
+      </section>
+      <section name="MHSI_CUNIT_MEMORY_CONFIGURATION">
+        <key name="MHSI_CUNIT_POOL_NAME" type="STRING" value="MHSI_CUNIT_MEMORY_POOL"></key>
+        <key name="MHSI_CUNIT_POOL_SIZE" type="INTEGER" value="524288"></key>
+      </section>
+    </file>
+    <file name="mhc_mock.cfg">
+      <section name="SYSTEMUTIL_THREAD">
+        <key name="MOCK_MHC_TASK_PRIO" type="INTEGER" value="5"></key>
+        <key name="MOCK_MHC_TASK_STACKSIZE" type="INTEGER" value="16384"></key>
+        <key name="MOCK_MHC_THREAD_NAME" type="STRING" value="MOCK_MHC_TASK"></key>
+      </section>
+      <section name="MOCK_MHC_MEMORY_CONFIGURATION">
+        <key name="MOCK_MHC_POOL_NAME" type="STRING" value="MOCK_MHC_MEMORY_POOL"></key>
+        <key name="MOCK_MHC_POOL_SIZE" type="INTEGER" value="2097152"></key>
+      </section>
+    </file>
+  </baseset>
+
+  <profiles>
+  <profile name="fusion2_mhsi">
+  </profile>
+  </profiles>
+</fusion_config_database>
+
+

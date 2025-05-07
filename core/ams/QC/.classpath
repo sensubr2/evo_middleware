@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry path="" kind="src"/>
+	<classpathentry path="org.eclipse.jdt.launching.JRE_CONTAINER" exported="true" kind="con"/>
+	<classpathentry sourcepath="X:/ATR/TDD/JavaFramework/BMockProxy/bmockConsole/src" path="ExternalJars/bmockConsole.jar" kind="lib"/>
+	<classpathentry path="ExternalJars/easymock.jar" kind="lib"/>
+	<classpathentry path="ExternalJars/easymockclassextension.jar" kind="lib"/>
+	<classpathentry path="ExternalJars/fitlibraryRunner.jar" kind="lib"/>
+	<classpathentry path="" kind="output"/>
+</classpath>

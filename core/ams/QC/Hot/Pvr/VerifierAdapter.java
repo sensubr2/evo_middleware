@@ -1,0 +1,7 @@
+package Hot.Pvr;
+
+import ams.AbstractVerifierAdapter;
+
+public class VerifierAdapter extends AbstractVerifierAdapter{
+	//	all from super
+}

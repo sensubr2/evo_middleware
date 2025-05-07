@@ -1,0 +1,37 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../..
+
+COMPILE_MODULE=1
+include $(TOPDIR)/envir.mak
+
+ifdef CONFIG_JHOST_APP
+    SUBDIRS = host
+endif
+
+ifdef CONFIG_JSLAVE_APP
+    SUBDIRS += device
+endif
+
+ifdef CONFIG_JOTG_APP
+    SUBDIRS += otg
+endif
+
+C_INCLUDES += -I$(TOPDIR)/port/$(CONFIG_PORT)/
+
+C_OBJS = uw_args.$(OBJ_EXT) app_init.$(OBJ_EXT)
+
+ifdef CONFIG_COMMON_VSNPRINTF
+    C_OBJS += vsnprintf.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_TEST_NET
+    C_OBJS += net_test.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_TEST_ACM
+    C_OBJS += acm_test.$(OBJ_EXT)
+endif
+
+L_TARGET = port_common.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak

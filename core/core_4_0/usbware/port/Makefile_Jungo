@@ -1,0 +1,8 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=..
+include $(TOPDIR)/envir.mak
+
+SUBDIRS=common $(CONFIG_PORT) 
+
+include $(TOPDIR)/rules.mak
+

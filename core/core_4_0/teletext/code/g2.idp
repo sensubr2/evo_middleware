@@ -1,0 +1,2217 @@
+/* Font : g2 */
+/* Caracters from 0x20 to 0x7F */
+
+unsigned short g2[]={
+
+/* Caracter 0x20 (32/' ') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x21 (33/'!') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x22 (34/'"') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x0662,/*.**..**...*.*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x03FE,/*..*********.*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x23 (35/'#') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x01FC,/*...*******..*/
+(unsigned short)0x01FC,/*...*******..*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x03E6,/*..*****..**.*/
+(unsigned short)0x03E6,/*..*****..**.*/
+(unsigned short)0x033C,/*..**..****..*/
+(unsigned short)0x033C,/*..**..****..*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x24 (36/'$') */
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0666,/*.**..**..**.*/
+(unsigned short)0x0666,/*.**..**..**.*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x0666,/*.**..**..**.*/
+(unsigned short)0x0666,/*.**..**..**.*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x25 (37/'%') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x26 (38/'&') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x27 (39/''') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x0600,/*.**.........*/
+(unsigned short)0x0600,/*.**.........*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0706,/*.***.....**.*/
+(unsigned short)0x0706,/*.***.....**.*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0006,/*.........**.*/
+(unsigned short)0x0006,/*.........**.*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x03F8,/*..*******...*/
+(unsigned short)0x03F8,/*..*******...*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x28 (40/'(') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x0606,/*.**......**.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x29 (41/')') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0006,/*.........**.*/
+(unsigned short)0x000C,/*........**..*/
+(unsigned short)0x000C,/*........**..*/
+(unsigned short)0x000E,/*........***.*/
+(unsigned short)0x000E,/*........***.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x2A (42/'*') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x00CC,/*....**..**..*/
+(unsigned short)0x00CC,/*....**..**..*/
+(unsigned short)0x00EE,/*....***.***.*/
+(unsigned short)0x00EE,/*....***.***.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x2B (43/'+') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x00CC,/*....**..**..*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0330,/*..**..**....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0330,/*..**..**....*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x00CC,/*....**..**..*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x2C (44/',') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x01C0,/*...***......*/
+(unsigned short)0x01C0,/*...***......*/
+(unsigned short)0x07FF,/*.************/
+(unsigned short)0x07FF,/*.************/
+(unsigned short)0x01C0,/*...***......*/
+(unsigned short)0x01C0,/*...***......*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x2D (45/'-') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x036C,/*..**.**.**..*/
+(unsigned short)0x036C,/*..**.**.**..*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+
+
+/* Caracter 0x2E (46/'.') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0038,/*......***...*/
+(unsigned short)0x0038,/*......***...*/
+(unsigned short)0x0FFE,/************.*/
+(unsigned short)0x0FFE,/************.*/
+(unsigned short)0x0038,/*......***...*/
+(unsigned short)0x0038,/*......***...*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x2F (47/'/') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x036C,/*..**.**.**..*/
+(unsigned short)0x036C,/*..**.**.**..*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x30 (48/'0') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x31 (49/'1') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x32 (50/'2') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x33 (51/'3') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x07C0,/*.*****......*/
+(unsigned short)0x07C0,/*.*****......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0780,/*.****.......*/
+(unsigned short)0x0780,/*.****.......*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x34 (52/'4') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x35 (53/'5') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0618,/*.**....**...*/
+(unsigned short)0x0618,/*.**....**...*/
+(unsigned short)0x0618,/*.**....**...*/
+(unsigned short)0x0618,/*.**....**...*/
+(unsigned short)0x07EC,/*.******.**..*/
+(unsigned short)0x07EC,/*.******.**..*/
+(unsigned short)0x0600,/*.**.........*/
+(unsigned short)0x0600,/*.**.........*/
+(unsigned short)0x0600,/*.**.........*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x36 (54/'6') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x01FF,/*...**********/
+(unsigned short)0x03FF,/*..***********/
+(unsigned short)0x066C,/*.**..**.**..*/
+(unsigned short)0x066C,/*.**..**.**..*/
+(unsigned short)0x066C,/*.**..**.**..*/
+(unsigned short)0x066C,/*.**..**.**..*/
+(unsigned short)0x03EC,/*..*****.**..*/
+(unsigned short)0x01EC,/*...****.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x006C,/*.....**.**..*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x37 (55/'7') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x38 (56/'8') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x39 (57/'9') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x3A (58/':') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x039C,/*..***..***..*/
+(unsigned short)0x039C,/*..***..***..*/
+(unsigned short)0x018C,/*...**...**..*/
+(unsigned short)0x018C,/*...**...**..*/
+(unsigned short)0x0318,/*..**...**...*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x3B (59/';') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0330,/*..**..**....*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x00CC,/*....**..**..*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x00CC,/*....**..**..*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0330,/*..**..**....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x3C (60/'<') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0700,/*.***........*/
+(unsigned short)0x0700,/*.***........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0318,/*..**...**...*/
+(unsigned short)0x0318,/*..**...**...*/
+(unsigned short)0x0030,/*......**....*/
+(unsigned short)0x0030,/*......**....*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x007E,/*.....******.*/
+(unsigned short)0x007E,/*.....******.*/
+(unsigned short)0x0006,/*.........**.*/
+(unsigned short)0x0006,/*.........**.*/
+
+
+/* Caracter 0x3D (61/'=') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0700,/*.***........*/
+(unsigned short)0x0700,/*.***........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x033C,/*..**..****..*/
+(unsigned short)0x033C,/*..**..****..*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x000C,/*........**..*/
+(unsigned short)0x000C,/*........**..*/
+(unsigned short)0x0030,/*......**....*/
+(unsigned short)0x0030,/*......**....*/
+(unsigned short)0x007E,/*.....******.*/
+(unsigned short)0x007E,/*.....******.*/
+
+
+/* Caracter 0x3E (62/'>') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x07C0,/*.*****......*/
+(unsigned short)0x07C0,/*.*****......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0798,/*.****..**...*/
+(unsigned short)0x0798,/*.****..**...*/
+(unsigned short)0x0030,/*......**....*/
+(unsigned short)0x0030,/*......**....*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x0066,/*.....**..**.*/
+(unsigned short)0x007E,/*.....******.*/
+(unsigned short)0x007E,/*.....******.*/
+(unsigned short)0x0006,/*.........**.*/
+(unsigned short)0x0006,/*.........**.*/
+
+
+/* Caracter 0x3F (63/'?') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x01C0,/*...***......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x030C,/*..**....**..*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x01F8,/*...******...*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x40 (64/'@') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x41 (65/'A') */
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x42 (66/'B') */
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x43 (67/'C') */
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x44 (68/'D') */
+(unsigned short)0x03C8,/*..****..*...*/
+(unsigned short)0x03C8,/*..****..*...*/
+(unsigned short)0x0278,/*..*..****...*/
+(unsigned short)0x0278,/*..*..****...*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x45 (69/'E') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x46 (70/'F') */
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x00F0,/*....****....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x47 (71/'G') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x48 (72/'H') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0318,/*..**...**...*/
+(unsigned short)0x0318,/*..**...**...*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x49 (73/'I') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+
+
+/* Caracter 0x4A (74/'J') */
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x4B (75/'K') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0020,/*......*.....*/
+(unsigned short)0x0020,/*......*.....*/
+(unsigned short)0x0020,/*......*.....*/
+(unsigned short)0x01E0,/*...****.....*/
+(unsigned short)0x01E0,/*...****.....*/
+
+
+/* Caracter 0x4C (76/'L') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x07FE,/*.**********.*/
+
+
+/* Caracter 0x4D (77/'M') */
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0330,/*..**..**....*/
+(unsigned short)0x0330,/*..**..**....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x4E (78/'N') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0040,/*.....*......*/
+(unsigned short)0x0040,/*.....*......*/
+(unsigned short)0x0040,/*.....*......*/
+(unsigned short)0x0078,/*.....****...*/
+(unsigned short)0x0078,/*.....****...*/
+
+
+/* Caracter 0x4F (79/'O') */
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0198,/*...**..**...*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x50 (80/'P') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0FFF,/**************/
+(unsigned short)0x0FFF,/**************/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x51 (81/'Q') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x0380,/*..***.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x52 (82/'R') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x01FC,/*...*******..*/
+(unsigned short)0x0202,/*..*.......*.*/
+(unsigned short)0x04F9,/*.*..*****..**/
+(unsigned short)0x05FD,/*.*.*******.**/
+(unsigned short)0x058D,/*.*.**...**.**/
+(unsigned short)0x05F9,/*.*.******..**/
+(unsigned short)0x05F9,/*.*.******..**/
+(unsigned short)0x0599,/*.*.**..**..**/
+(unsigned short)0x0599,/*.*.**..**..**/
+(unsigned short)0x059D,/*.*.**..***.**/
+(unsigned short)0x0401,/*.*.........**/
+(unsigned short)0x0202,/*..*.......*.*/
+(unsigned short)0x03FE,/*..*********.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x53 (83/'S') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x01FC,/*...*******..*/
+(unsigned short)0x0202,/*..*.......*.*/
+(unsigned short)0x0479,/*.*...****..**/
+(unsigned short)0x0485,/*.*..*....*.**/
+(unsigned short)0x0485,/*.*..*....*.**/
+(unsigned short)0x0501,/*.*.*.......**/
+(unsigned short)0x0501,/*.*.*.......**/
+(unsigned short)0x0501,/*.*.*.......**/
+(unsigned short)0x0485,/*.*..*....*.**/
+(unsigned short)0x0485,/*.*..*....*.**/
+(unsigned short)0x0479,/*.*...****..**/
+(unsigned short)0x0202,/*..*.......*.*/
+(unsigned short)0x03FE,/*..*********.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x54 (84/'T') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x07E2,/*.******...*.*/
+(unsigned short)0x07F6,/*.*******.**.*/
+(unsigned short)0x01BE,/*...**.*****.*/
+(unsigned short)0x01AA,/*...**.*.*.*.*/
+(unsigned short)0x01AA,/*...**.*.*.*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x01A2,/*...**.*...*.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x55 (85/'U') */
+(unsigned short)0x0020,/*......*.....*/
+(unsigned short)0x0020,/*......*.....*/
+(unsigned short)0x0038,/*......***...*/
+(unsigned short)0x0038,/*......***...*/
+(unsigned short)0x002C,/*......*.**..*/
+(unsigned short)0x002C,/*......*.**..*/
+(unsigned short)0x0024,/*......*..*..*/
+(unsigned short)0x0024,/*......*..*..*/
+(unsigned short)0x0020,/*......*.....*/
+(unsigned short)0x0020,/*......*.....*/
+(unsigned short)0x03E0,/*..*****.....*/
+(unsigned short)0x03E0,/*..*****.....*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x03C0,/*..****......*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x56 (86/'V') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x00D8,/*....**.**...*/
+(unsigned short)0x018C,/*...**...**..*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x018C,/*...**...**..*/
+(unsigned short)0x00D8,/*....**.**...*/
+(unsigned short)0x0060,/*.....**.....*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x57 (87/'W') */
+(unsigned short)0x0798,/*.****..**...*/
+(unsigned short)0x0798,/*.****..**...*/
+(unsigned short)0x04B0,/*.*..*.**....*/
+(unsigned short)0x04B0,/*.*..*.**....*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x00C0,/*....**......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x03EF,/*..*****.*****/
+(unsigned short)0x03EF,/*..*****.*****/
+(unsigned short)0x0729,/*.***..*.*..**/
+(unsigned short)0x0729,/*.***..*.*..**/
+(unsigned short)0x0DEF,/***.****.*****/
+(unsigned short)0x0DEF,/***.****.*****/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x58 (88/'X') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x01F6,/*...*****.**.*/
+(unsigned short)0x01F6,/*...*****.**.*/
+(unsigned short)0x031C,/*..**...***..*/
+(unsigned short)0x031C,/*..**...***..*/
+(unsigned short)0x0608,/*.**.....*...*/
+(unsigned short)0x0608,/*.**.....*...*/
+(unsigned short)0x031C,/*..**...***..*/
+(unsigned short)0x031C,/*..**...***..*/
+(unsigned short)0x01F6,/*...*****.**.*/
+(unsigned short)0x01F6,/*...*****.**.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+
+/* Caracter 0x59 (89/'Y') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x5A (90/'Z') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x5B (91/'[') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x5C (92/'\') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x5D (93/']') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x5E (94/'^') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x5F (95/'_') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x60 (96/'`') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x61 (97/'a') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x00FC,/*....******..*/
+(unsigned short)0x01FC,/*...*******..*/
+(unsigned short)0x0360,/*..**.**.....*/
+(unsigned short)0x0260,/*..*..**.....*/
+(unsigned short)0x0678,/*.**..****...*/
+(unsigned short)0x07F8,/*.********...*/
+(unsigned short)0x07E0,/*.******.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x067C,/*.**..*****..*/
+(unsigned short)0x067C,/*.**..*****..*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x62 (98/'b') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x63 (99/'c') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x64 (100/'d') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x65 (101/'e') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x66 (102/'f') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x67 (103/'g') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x68 (104/'h') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x69 (105/'i') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0001,/*...........**/
+(unsigned short)0x01FF,/*...**********/
+(unsigned short)0x01FE,/*...********.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x030E,/*..**....***.*/
+(unsigned short)0x030E,/*..**....***.*/
+(unsigned short)0x0316,/*..**...*.**.*/
+(unsigned short)0x0316,/*..**...*.**.*/
+(unsigned short)0x0326,/*..**..*..**.*/
+(unsigned short)0x0326,/*..**..*..**.*/
+(unsigned short)0x0346,/*..**.*...**.*/
+(unsigned short)0x0346,/*..**.*...**.*/
+(unsigned short)0x0386,/*..***....**.*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0400,/*.*..........*/
+(unsigned short)0x0400,/*.*..........*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x6A (106/'j') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x007F,/*.....********/
+(unsigned short)0x01FF,/*...**********/
+(unsigned short)0x0398,/*..***..**...*/
+(unsigned short)0x0718,/*.***...**...*/
+(unsigned short)0x061E,/*.**....****.*/
+(unsigned short)0x061E,/*.**....****.*/
+(unsigned short)0x0618,/*.**....**...*/
+(unsigned short)0x0618,/*.**....**...*/
+(unsigned short)0x0718,/*.***...**...*/
+(unsigned short)0x0398,/*..***..**...*/
+(unsigned short)0x01FF,/*...**********/
+(unsigned short)0x007F,/*.....********/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x6B (107/'k') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x6C (108/'l') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x6D (109/'m') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x6E (110/'n') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x6F (111/'o') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x037C,/*..**.*****..*/
+(unsigned short)0x037C,/*..**.*****..*/
+(unsigned short)0x0386,/*..***....**.*/
+(unsigned short)0x0386,/*..***....**.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0306,/*..**.....**.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x70 (112/'p') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x71 (113/'q') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x071E,/*.***...****.*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x00F3,/*....****..***/
+(unsigned short)0x00F3,/*....****..***/
+(unsigned short)0x03FE,/*..*********.*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x0C70,/***...***....*/
+(unsigned short)0x0C70,/***...***....*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x07FE,/*.**********.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x72 (114/'r') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x73 (115/'s') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x74 (116/'t') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x75 (117/'u') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x76 (118/'v') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x77 (119/'w') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x78 (120/'x') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x79 (121/'y') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0006,/*.........**.*/
+(unsigned short)0x000C,/*........**..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0636,/*.**...**.**.*/
+(unsigned short)0x0666,/*.**..**..**.*/
+(unsigned short)0x06C6,/*.**.**...**.*/
+(unsigned short)0x06C6,/*.**.**...**.*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0180,/*...**.......*/
+(unsigned short)0x0300,/*..**........*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x7A (122/'z') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x03FC,/*..********..*/
+(unsigned short)0x0666,/*.**..**..**.*/
+(unsigned short)0x0662,/*.**..**...*.*/
+(unsigned short)0x067E,/*.**..******.*/
+(unsigned short)0x067E,/*.**..******.*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x0660,/*.**..**.....*/
+(unsigned short)0x03FE,/*..*********.*/
+(unsigned short)0x03FE,/*..*********.*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x7B (123/'{') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x7C (124/'|') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x7D (125/'}') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x7E (126/'~') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+/* Caracter 0x7F (127/' ') */
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+(unsigned short)0x0000,/*............*/
+
+
+(unsigned short)0xFFFF  /* Font terminated : 96 Caracters */
+
+};

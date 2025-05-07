@@ -1,0 +1,357 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{62a7565b-cd03-40fb-8314-bc1f31fd16c8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser">
+      <UniqueIdentifier>{734bbaf9-8f84-470d-8223-f33bd4fc936a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\pcdb">
+      <UniqueIdentifier>{58ea22a0-5d60-47b3-8c39-7c5ddbab8a16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\pcdb\src">
+      <UniqueIdentifier>{d2d34a1e-ca40-431f-8a80-f997da3abf3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\pcdb\test">
+      <UniqueIdentifier>{b050c04b-b273-46b8-9ead-55c6e6d55a36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\pcdb\test\src">
+      <UniqueIdentifier>{85482ca0-552a-4693-8b21-66297df43de7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\pcdb\test\src\Cmcf">
+      <UniqueIdentifier>{cd202c59-789e-4ca4-bf49-98d04e5e0a2f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\pcdb\test\src\Stubs">
+      <UniqueIdentifier>{c6ce6f0b-a132-4581-bfc9-d83dead2e518}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\xutils">
+      <UniqueIdentifier>{bec05449-d388-4aff-978a-bf83cb9677a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\xutils\src">
+      <UniqueIdentifier>{abfd2bae-12f6-410a-8451-7169cfd151b0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools">
+      <UniqueIdentifier>{e891a946-7064-427f-a179-10da76fa9460}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtvser_test_utils">
+      <UniqueIdentifier>{257c18aa-5c7e-4ec5-974e-04e7f0a1bd66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtvser_test_utils\src">
+      <UniqueIdentifier>{34496ebd-1466-42bf-b56d-dee9fc3f09f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs">
+      <UniqueIdentifier>{bad23107-84a2-46de-9b91-8bbca9de236b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs\src">
+      <UniqueIdentifier>{cfca3f7a-9047-40b4-b346-de8d3c295544}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs\src\CI_Stubs">
+      <UniqueIdentifier>{d8ca6073-7498-416a-a0b4-ca69dd1a426d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs\src\CI_Stubs\src">
+      <UniqueIdentifier>{e1420c73-154f-465f-a104-99917be823e8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs\src\TR_Stubs">
+      <UniqueIdentifier>{9424d89c-e600-4f27-b619-5147d8542d2f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs\src\TR_Stubs\src">
+      <UniqueIdentifier>{df031278-e235-4254-bb10-8c81d0425c19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs\TR_iface">
+      <UniqueIdentifier>{20a6ca5b-145e-4bb4-bd11-857e03712bf4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xtv_stubs\TR_iface\src">
+      <UniqueIdentifier>{62d7c96a-ba8f-49b6-878b-2e57627ea2ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xstubs_middleware">
+      <UniqueIdentifier>{83b0b743-8493-4379-ae49-d28e87e57e65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\test_tools\xstubs_middleware\src">
+      <UniqueIdentifier>{12a7c8cb-1ec8-4b77-8086-b4a9d4c01675}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\xdebug">
+      <UniqueIdentifier>{8be91f0f-a516-4b2c-b3ec-48daeb3c7e6c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Xtvser\xosglue">
+      <UniqueIdentifier>{9df2f963-4651-4c2a-ab30-59e2a257f67d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Tools">
+      <UniqueIdentifier>{520d2a43-c134-438d-b226-8386c3f2ee13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Tools\Cunit">
+      <UniqueIdentifier>{c478e2bc-4e46-4f9b-ac43-88a26465a96a}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\pcdb.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_client.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_config.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_db.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_search.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_task.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\PCDB_updatenotify.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_utils.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdbif.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdbif_pvr.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdbif_rich_metadata.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pwrap_client.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pwrap_ctlg.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_agg_planner_testfns.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_collapsed_test_fns.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_ctlg_test_RMD.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_misc_testfns.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_test.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_test_db.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_test_Plugin.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_test_plugin_prv.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\PCDB_Test_UpdatePlugin.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_transcode_test_fns.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_unit_sort_testfns.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_unit_testfns.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\PcdbUnit.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\RMD_testfns.c">
+      <Filter>Source\Xtvser\pcdb\test\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\cmcf\cmcf_dbengine_api.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Cmcf</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\cmcf\cmcf_systemstring_Stubs.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Cmcf</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\cmcf\Systemutil_Dlist_Stub.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Cmcf</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\pcdb_catalog_test_db.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\stubs\pcdb_timer_stub.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\stubs\pclient_stubs.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\stubs\sqlite_pcatalog_sim.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\stubs\sqlite_xcatalog_sim.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\stubs\stubs.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\stubs\x37_client_stubs.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xutils\src\xmalloc.c">
+      <Filter>Source\Xtvser\xutils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtvser_test_utils\src\sqlite3.c">
+      <Filter>Source\Xtvser\test_tools\xtvser_test_utils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtvser_test_utils\src\TestResource.c">
+      <Filter>Source\Xtvser\test_tools\xtvser_test_utils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtvser_test_utils\src\windows_xtvfs.c">
+      <Filter>Source\Xtvser\test_tools\xtvser_test_utils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\appfunc_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\const_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\x37_utils_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\xclient_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\xi64api_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\xinit_int_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\xinit_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\xtv_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\xutils_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\CI_Stubs\src\xi64api_ci_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src\CI_Stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\CI_Stubs\src\xinit_int_ci_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src\CI_Stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\src\TR_Stubs\src\xutil_disk_tr_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\src\TR_Stubs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\TR_iface\src\ctlg_tr_iface.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\TR_iface\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\TR_iface\src\xsetup_tr_iface.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\TR_iface\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xtv_stubs\TR_iface\src\xutil_disk_tr_iface.c">
+      <Filter>Source\Xtvser\test_tools\xtv_stubs\TR_iface\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms_alarm.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms_conn.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms_misc.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms_program.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms_sems.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms_time.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\gms_time_utils.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\stubs_xtt367.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\test_tools\xstubs_middleware\src\temp_stubs.c">
+      <Filter>Source\Xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xdebug\src\diskprint.c">
+      <Filter>Source\Xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xdebug\src\mil_log.c">
+      <Filter>Source\Xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xdebug\src\runtime.c">
+      <Filter>Source\Xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xdebug\src\serialprint.c">
+      <Filter>Source\Xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xdebug\src\xdbg_fs_xtvfs.c">
+      <Filter>Source\Xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xdebug\src\xdebug.c">
+      <Filter>Source\Xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xdebug\src\xsnprintf.c">
+      <Filter>Source\Xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xosglue\windows\src\mem_man.c">
+      <Filter>Source\Xtvser\xosglue</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xosglue\windows\src\portwin.c">
+      <Filter>Source\Xtvser\xosglue</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\xosglue\general\src\xosglue_defs.c">
+      <Filter>Source\Xtvser\xosglue</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\tools\CUnit-2.1-0\CUnit\Sources\Automated\Automated.c">
+      <Filter>Source\Tools\Cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\CUError.c">
+      <Filter>Source\Tools\Cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\MyMem.c">
+      <Filter>Source\Tools\Cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\TestDB.c">
+      <Filter>Source\Tools\Cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\TestRun.c">
+      <Filter>Source\Tools\Cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\Util.c">
+      <Filter>Source\Tools\Cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_group.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\cmcf\cmcf_systemconfig.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Cmcf</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\cmcf\cmcf_systemconfig_private.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Cmcf</Filter>
+    </ClCompile>
+    <ClCompile Include="..\cunit\src\cmcf\cmcf_systemconfig_version.c">
+      <Filter>Source\Xtvser\pcdb\test\src\Cmcf</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdb_live.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pcdbif_live.c">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="pcdb.cfg">
+      <Filter>Source\Xtvser\pcdb\src</Filter>
+    </None>
+  </ItemGroup>
+</Project>

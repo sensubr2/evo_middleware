@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Diagnostic", "Diagnostic\Diagnostic.vcproj", "{85B255F6-7015-47A4-A5DE-C10642FAD45F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DiagnosticUnitTest", "GiagnosticUnitTest\GiagnosticUnitTest.vcproj", "{01968563-8F3F-4149-94E5-DE6E62CF7216}"
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 2
+		SccProjectName0 = Diagnostic_Engine
+		SccLocalPath0 = .
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = true
+		SccProjectUniqueName1 = Diagnostic\\Diagnostic.vcproj
+		SccLocalPath1 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection1 = Diagnostic\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{85B255F6-7015-47A4-A5DE-C10642FAD45F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{85B255F6-7015-47A4-A5DE-C10642FAD45F}.Debug|Win32.Build.0 = Debug|Win32
+		{85B255F6-7015-47A4-A5DE-C10642FAD45F}.Release|Win32.ActiveCfg = Release|Win32
+		{85B255F6-7015-47A4-A5DE-C10642FAD45F}.Release|Win32.Build.0 = Release|Win32
+		{01968563-8F3F-4149-94E5-DE6E62CF7216}.Debug|Win32.ActiveCfg = Debug|Win32
+		{01968563-8F3F-4149-94E5-DE6E62CF7216}.Debug|Win32.Build.0 = Debug|Win32
+		{01968563-8F3F-4149-94E5-DE6E62CF7216}.Release|Win32.ActiveCfg = Release|Win32
+		{01968563-8F3F-4149-94E5-DE6E62CF7216}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

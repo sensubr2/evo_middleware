@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Configurations xmlns:xsi= "http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="configuration_data.xsd">
+
+    <!-- ================================================================ -->
+    <Network name="DIRECTV">
+        <NetworkFlag name="DIRECTV_PLATFORM" />
+
+        <Configuration name="PVR">
+            <ConfigFlag name="DIRECTV_PVR"/>
+            <Chipset name="ARM12" toolset="arm12">
+				<ChipsetFlag name="DIRECTV_PVR_ARM12"/>
+			</Chipset>
+            <Chipset name="ST5528" toolset="st20_196">
+				<ChipsetFlag name="DIRECTV_PVR_ST5528"/>
+			</Chipset>
+        </Configuration>
+		<Configuration name="Dbox">
+            <ConfigFlag name="DIRECTV_Dbox"/>
+            <Chipset name="ARM12" toolset="arm12">
+				<ChipsetFlag name="DIRECTV_Dbox_ARM12"/>
+			</Chipset>
+            <Chipset name="ST5517" toolset="st20_196">
+				<ChipsetFlag name="DIRECTV_Dbox_ST5517"/>
+			</Chipset>
+			 <Chipset name="ST5528" toolset="st20_196">
+				<ChipsetFlag name="DIRECTV_Dbox_ST5528"/>
+			</Chipset>
+			<Chipset name="ST5301" toolset="st200">
+				<ChipsetFlag name="DIRECTV_Dbox_ST5301"/>
+			</Chipset>
+			<Chipset name="BCM503" toolset="sde_503">
+				<ChipsetFlag name="DIRECTV_Dbox_BCM503"/>
+			</Chipset>
+			<Chipset name="EMMA2" toolset="ghs_mips35">
+				<ChipsetFlag name="DIRECTV_Dbox_EMMA2"/>
+			</Chipset>
+        </Configuration>
+    </Network>
+
+    <Network name="DOGAN">
+        <NetworkFlag name="DOGAN_PLATFORM" />
+
+        <Configuration name="Digi">
+                <Chipset name="EMMA2" toolset="ghs_mips35">
+                        <ChipsetFlag name="DOGAN_Digi_EMMA2"/>
+                </Chipset>
+                <Chipset name="Brazos" toolset="arm12">
+                        <ChipsetFlag name="DOGAN_Digi_Brazos"/>
+                </Chipset>
+                <Chipset name="ST5517" toolset="st20_196">
+                        <ChipsetFlag name="DOGAN_Digi_ST5517"/>
+                </Chipset>
+                <Chipset name="ST5107" toolset="st20_221">
+                        <ChipsetFlag name="DOGAN_Digi_ST5107"/>
+                </Chipset>
+        </Configuration>
+    </Network>
+
+  <Network name="SKY_NZ">
+        <NetworkFlag name="SKY_NZ_PLATFORM" />
+
+        <Configuration name="Digi">
+                <Chipset name="TP3" toolset="st20_196">
+                        <ChipsetFlag name="SKY_NZ_Digi_TP3"/>
+                </Chipset>
+        </Configuration>
+    </Network>
+
+</Configurations>

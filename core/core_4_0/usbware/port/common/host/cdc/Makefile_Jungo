@@ -1,0 +1,23 @@
+# *  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com */
+TOPDIR=../../../..
+
+include $(TOPDIR)/envir.mak
+
+ifdef CONFIG_JHOST_CDC_ECM_APP
+    C_OBJS += ecm_app.$(OBJ_EXT) 
+endif
+
+ifdef CONFIG_JHOST_CDC_ACM_APP
+C_OBJS += acm_host_sample.$(OBJ_EXT) 
+endif
+
+ifdef CONFIG_JHOST_CDC_QMI_APP
+C_OBJS += qmi_app.$(OBJ_EXT) 
+endif
+
+ifdef C_OBJS
+L_TARGET = host_cdc_app.$(LIB_EXT)
+endif
+
+include $(TOPDIR)/rules.mak
+

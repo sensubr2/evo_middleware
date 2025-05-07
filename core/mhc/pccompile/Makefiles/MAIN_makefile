@@ -1,0 +1,314 @@
+##############################################################
+#
+# build option(s)
+#
+# NDS_BUILD_SYSTEM 		supported values (i.e., supported milddwares )
+#      						FUSION
+#      						EVOLUTION
+# NOTE: If nothing is mentioned, then EVOLUTION will be taken as default middleware to build
+#
+##############################################################
+CMCF_OBJECTS =
+CMCF_OBJECTS_TO_LINK =
+
+CMCF_OBJECTS = cmcf_diag.o cmcf_memman.o cmcf_storage_longlong.o cmcf_systemalarm.o cmcf_systemconfig.o cmcf_systemconfig_private.o cmcf_systemconfig_version.o cmcf_systemitc.o cmcf_systemtime.o cmcf_systemutil_ctx.o cmcf_systemutil_mutex.o cmcf_systemutil_thread.o
+CMCF_OBJECTS_TO_LINK = ./objects/cmcf_diag.o ./objects/cmcf_memman.o ./objects/cmcf_storage_longlong.o ./objects/cmcf_systemalarm.o ./objects/cmcf_systemconfig.o ./objects/cmcf_systemconfig_private.o ./objects/cmcf_systemconfig_version.o ./objects/cmcf_systemitc.o ./objects/cmcf_systemtime.o ./objects/cmcf_systemutil_ctx.o ./objects/cmcf_systemutil_mutex.o ./objects/cmcf_systemutil_thread.o
+ifeq (hdi,$(DRIVERS_API))
+CMCF_OBJECTS += cmcf_sem.o cmcf_unistd.o
+CMCF_OBJECTS_TO_LINK += ./objects/cmcf_sem.o ./objects/cmcf_unistd.o
+endif
+
+#ifeq (used, $(ENABLE_CMCF_TEST))
+#CMCF_OBJECTS += systemalarm_test_main.o systemalarm_tests.o systemconfig_test.o systemitc_test.o systemtime_test_main.o systemtime_tests.o
+#endif
+#mock_file.o
+
+CMCF_CC = gcc
+
+################## middleware specific build support ###########################
+### default case : evolution
+
+CMCF_CFLAGS = -Werror -Wall -DDIAG_DEBUG_LEVEL=3 -DCMCF_ITC_MIN_MSG_DATA_SIZE=128
+
+ifeq (EVOLUTION,$(NDS_BUILD_SYSTEM))
+CMCF_CFLAGS += -DCMCF_CONFIG_DESTINATION_PATH="\"./../$(MHC_FOLDER)/port/evolution/\""
+else
+ifeq (FUSION,$(NDS_BUILD_SYSTEM))
+CMCF_CFLAGS += -DCMCF_CONFIG_DESTINATION_PATH="\"./../$(MHC_FOLDER)/port/fusion/\""
+else
+CMCF_CFLAGS += -DCMCF_CONFIG_DESTINATION_PATH="\"./../$(MHC_FOLDER)/port/evolution/\""
+endif
+endif
+
+CMCF_INCPATH = -I./../cmcf/inc -I./other-incs/ -I../mhc/src
+
+ifeq (hdi, $(DRIVERS_API))
+CMCF_INCPATH += -I./../cmcf/inc/hdi/
+endif
+
+ifeq ($(CMCF_SYSINC), used)
+CMCF_INCPATH += -I./../cmcf/inc/sysinc/
+endif
+
+ifeq (hdi, $(DRIVERS_API))
+CMCF_CFLAGS += -DHDI
+ifeq (used, $(FEATURE_POSIX_ON_HDI_SUPPORT))
+CMCF_CFLAGS += -DSUPPORT_POSIX
+endif
+else
+CMCF_CFLAGS += -DCDI
+endif
+
+STORAGE_HELPER_OBJECTS =
+STROAGE_HELPER_OBJECTS_TO_LINK =
+
+STORAGE_HELPER_OBJECTS = storage_int_management.o
+STROAGE_HELPER_OBJECTS_TO_LINK = ./objects/storage_int_management.o
+
+STORAGE_HELPER_CC = gcc
+STORAGE_HELPER_CFLAGS = -Werror -Wall -D_HAVE_LONG_LONG -DIS_BIG_ENDIAN
+STORAGE_HELPER_INCPATH = -I./storage_helper/src/inc/ -I./../storage_helper/inc/  -I./other-incs/
+
+#MHC_FOLDER = mhc-1.0.31
+#MHC_FOLDER = mhc-1.0.37
+#MHC_FOLDER = mhc-1.0.41
+MHC_FOLDER = mhc
+
+MHC_OBJECTS =
+MHC_OBJECTS_TO_LINK =
+
+################## middleware specific build support ###########################
+ifeq (EVOLUTION,$(NDS_BUILD_SYSTEM))
+MHC_OBJECTS = mhc_sfm.o mhc_version.o mhc_client.o mhc_init.o mhc_mgr.o mhc_module.o mhc_module_ex.o mhc_session.o mhc_trigger.o mhc_utils.o mhc_porte.o
+MHC_OBJECTS_TO_LINK = ./objects/mhc_version.o ./objects/mhc_client.o ./objects/mhc_init.o ./objects/mhc_mgr.o ./objects/mhc_module.o ./objects/mhc_module_ex.o ./objects/mhc_session.o ./objects/mhc_trigger.o ./objects/mhc_utils.o ./objects/mhc_porte.o ./objects/mhc_sfm.o
+else
+ifeq (FUSION,$(NDS_BUILD_SYSTEM))
+MHC_OBJECTS = mhc_sfm.o mhc_version.o mhc_client.o mhc_init.o mhc_mgr.o mhc_module.o mhc_module_ex.o mhc_session.o mhc_trigger.o mhc_utils.o mhc_portf.o
+MHC_OBJECTS_TO_LINK = ./objects/mhc_version.o ./objects/mhc_client.o ./objects/mhc_init.o ./objects/mhc_mgr.o ./objects/mhc_module.o ./objects/mhc_module_ex.o ./objects/mhc_session.o ./objects/mhc_trigger.o ./objects/mhc_utils.o ./objects/mhc_portf.o ./objects/mhc_sfm.o
+else
+MHC_OBJECTS = mhc_sfm.o mhc_version.o mhc_client.o mhc_init.o mhc_mgr.o mhc_module.o mhc_module_ex.o mhc_session.o mhc_trigger.o mhc_utils.o mhc_porte.o
+MHC_OBJECTS_TO_LINK = ./objects/mhc_version.o ./objects/mhc_client.o ./objects/mhc_init.o ./objects/mhc_mgr.o ./objects/mhc_module.o ./objects/mhc_module_ex.o ./objects/mhc_session.o ./objects/mhc_trigger.o ./objects/mhc_utils.o ./objects/mhc_porte.o ./objects/mhc_sfm.o
+endif
+endif
+MHC_OBJECTS += mhc_free_list.o
+MHC_OBJECTS_TO_LINK += ./objects/mhc_free_list.o
+
+#mhc_portf.o
+
+########## MHC mock layer
+MHC_OBJECTS += mhc_mock_pmt.o mhc_mock_section.o mhc_mock_cmcf.o mhc_mock_main.o mhc_mock_container.o mhc_mock_bfs.o mhc_mock_dbg.o
+MHC_OBJECTS_TO_LINK += ./objects/mhc_mock_pmt.o ./objects/mhc_mock_section.o ./objects/mhc_mock_cmcf.o ./objects/mhc_mock_main.o ./objects/mhc_mock_container.o ./objects/mhc_mock_bfs.o ./objects/mhc_mock_dbg.o
+
+ifeq (EVOLUTION,$(NDS_BUILD_SYSTEM))
+MHC_OBJECTS += mhc_mock_mhcore.o  mhc_mock_sfm_thread.o mhc_mock_sfm.o
+MHC_OBJECTS_TO_LINK += ./objects/mhc_mock_mhcore.o ./objects/mhc_mock_sfm.o ./objects/mhc_mock_sfm_thread.o
+else
+ifeq (FUSION,$(NDS_BUILD_SYSTEM))
+MHC_OBJECTS += mhc_mock_fusion.o mhc_mock_sfm_thread.o mhc_mock_sfm.o
+MHC_OBJECTS_TO_LINK += ./objects/mhc_mock_sfm.o ./objects/mhc_mock_fusion.o ./objects/mhc_mock_sfm_thread.o
+else
+MHC_OBJECTS += mhc_mock_mhcore.o  mhc_mock_sfm_thread.o mhc_mock_sfm.o
+MHC_OBJECTS_TO_LINK += ./objects/mhc_mock_mhcore.o ./objects/mhc_mock_sfm.o ./objects/mhc_mock_sfm_thread.o
+endif
+endif
+
+########## CUNIT system layer
+MHC_OBJECTS += Basic.o CUError.o MyMem.o TestDB.o Util.o Automated.o TestRun.o
+MHC_OBJECTS_TO_LINK += ./objects/Basic.o ./objects/CUError.o ./objects/MyMem.o ./objects/TestDB.o ./objects/Util.o ./objects/Automated.o ./objects/TestRun.o
+
+########## MHC unit test layer
+MHC_OBJECTS += mhc_test_client.o mhc_test_session.o mhc_test_module.o mhc_test_module_ex.o mhc_test_scenario.o mhc_test_suite.o mhc_test_suite_init.o mhc_test_suite_def.o mhc_test_common_interface.o mhc_test_trigger.o
+MHC_OBJECTS_TO_LINK += ./objects/mhc_test_client.o ./objects/mhc_test_session.o ./objects/mhc_test_module.o ./objects/mhc_test_module_ex.o ./objects/mhc_test_scenario.o ./objects/mhc_test_suite.o ./objects/mhc_test_suite_init.o ./objects/mhc_test_suite_def.o ./objects/mhc_test_common_interface.o ./objects/mhc_test_trigger.o
+
+MHC_CC = gcc
+MHC_CFLAGS = -DMHC_ADD_CLOCK_TIME_SUPPORT1 -DDIAG_DEBUG_LEVEL=3 -DFEATURE_PVR_SUPPORT=unused -DMHC_MOCK_ENABLED -DMHC_FS_BFS_SUPPORTED
+MHC_INCPATH = -I./other-incs/ -I./../$(MHC_FOLDER)/inc/ -I./../$(MHC_FOLDER)/src/ -I./../$(MHC_FOLDER)/port -I./../$(MHC_FOLDER)/test/ -I./../$(MHC_FOLDER)/test/cunit/inc/ -I./../$(MHC_FOLDER)/mock/ -I./../$(MHC_FOLDER)/mock/sfm -I./../storage_helper/nds/inc
+
+MHC_OBJECTS += $(CMCF_OBJECTS)
+MHC_OBJECTS_TO_LINK += $(CMCF_OBJECTS_TO_LINK) -lpthread
+
+MHC_OBJECTS += $(STORAGE_HELPER_OBJECTS)
+MHC_OBJECTS_TO_LINK += $(STROAGE_HELPER_OBJECTS_TO_LINK)
+
+mhc : $(MHC_OBJECTS)
+	$(MHC_CC) $(MHC_OBJECTS_TO_LINK) -o mhc
+
+mhc_version.o : ./../$(MHC_FOLDER)/mhc_version.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mhc_version.c -o ./objects/mhc_version.o
+
+mhc_client.o : ./../$(MHC_FOLDER)/src/mhc_client.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_client.c -o ./objects/mhc_client.o
+
+mhc_init.o : ./../$(MHC_FOLDER)/src/mhc_init.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_init.c -o ./objects/mhc_init.o
+
+mhc_mgr.o : ./../$(MHC_FOLDER)/src/mhc_mgr.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_mgr.c -o ./objects/mhc_mgr.o
+
+mhc_module.o : ./../$(MHC_FOLDER)/src/mhc_module.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_module.c -o ./objects/mhc_module.o
+
+mhc_free_list.o : ./../$(MHC_FOLDER)/src/mhc_free_list.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_free_list.c -o ./objects/mhc_free_list.o
+
+mhc_sfm.o : ./../$(MHC_FOLDER)/src/mhc_sfm.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_sfm.c -o ./objects/mhc_sfm.o
+
+mhc_module_ex.o : ./../$(MHC_FOLDER)/src/mhc_module_ex.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_module_ex.c -o ./objects/mhc_module_ex.o
+
+mhc_session.o : ./../$(MHC_FOLDER)/src/mhc_session.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_session.c -o ./objects/mhc_session.o
+
+mhc_trigger.o : ./../$(MHC_FOLDER)/src/mhc_trigger.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_trigger.c -o ./objects/mhc_trigger.o
+
+mhc_utils.o : ./../$(MHC_FOLDER)/src/mhc_utils.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/src/mhc_utils.c -o ./objects/mhc_utils.o
+
+mhc_porte.o : ./../$(MHC_FOLDER)/port/evolution/mhc_port.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/port/evolution/mhc_port.c -o ./objects/mhc_porte.o
+
+mhc_portf.o : ./../$(MHC_FOLDER)/port/fusion/mhc_port.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/port/fusion/mhc_port.c -o ./objects/mhc_portf.o
+
+mhc_mock_section.o : ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_section.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_section.c -o ./objects/mhc_mock_section.o
+
+mhc_mock_cmcf.o : ./../$(MHC_FOLDER)/mock/mhc_mock_cmcf.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/mhc_mock_cmcf.c -o ./objects/mhc_mock_cmcf.o
+
+mhc_mock_pmt.o : ./../$(MHC_FOLDER)/mock/mhc_mock_pmt.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/mhc_mock_pmt.c -o ./objects/mhc_mock_pmt.o
+
+mhc_mock_mhcore.o : ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_mhcore.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_mhcore.c -o ./objects/mhc_mock_mhcore.o
+
+mhc_mock_main.o : ./../$(MHC_FOLDER)/mock/mhc_mock_main.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/mhc_mock_main.c -o ./objects/mhc_mock_main.o
+
+mhc_mock_container.o : ./../$(MHC_FOLDER)/mock/mhc_mock_container.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/mhc_mock_container.c -o ./objects/mhc_mock_container.o
+
+mhc_mock_bfs.o : ./../$(MHC_FOLDER)/mock/mhc_mock_bfs.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/mhc_mock_bfs.c -o ./objects/mhc_mock_bfs.o
+
+mhc_mock_sfm.o : ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_sfm.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_sfm.c -o ./objects/mhc_mock_sfm.o
+
+mhc_mock_sfm_thread.o : ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_sfm_thread.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/sfm/mhc_mock_sfm_thread.c -o ./objects/mhc_mock_sfm_thread.o
+
+mhc_mock_fusion.o : ./../$(MHC_FOLDER)/mock/mhc_mock_fusion.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/mhc_mock_fusion.c -o ./objects/mhc_mock_fusion.o
+
+mhc_mock_dbg.o : ./../$(MHC_FOLDER)/mock/mhc_mock_dbg.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/mock/mhc_mock_dbg.c -o ./objects/mhc_mock_dbg.o
+
+
+Basic.o : ./../$(MHC_FOLDER)/test/cunit/code/Basic.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/cunit/code/Basic.c -o ./objects/Basic.o
+
+CUError.o : ./../$(MHC_FOLDER)/test/cunit/code/CUError.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/cunit/code/CUError.c -o ./objects/CUError.o
+
+MyMem.o : ./../$(MHC_FOLDER)/test/cunit/code/MyMem.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/cunit/code/MyMem.c -o ./objects/MyMem.o
+
+TestDB.o : ./../$(MHC_FOLDER)/test/cunit/code/TestDB.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/cunit/code/TestDB.c -o ./objects/TestDB.o
+
+Util.o : ./../$(MHC_FOLDER)/test/cunit/code/Util.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/cunit/code/Util.c -o ./objects/Util.o
+
+Automated.o : ./../$(MHC_FOLDER)/test/cunit/code/Automated.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/cunit/code/Automated.c -o ./objects/Automated.o
+
+TestRun.o : ./../$(MHC_FOLDER)/test/cunit/code/TestRun.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/cunit/code/TestRun.c -o ./objects/TestRun.o
+
+mhc_test_client.o : ./../$(MHC_FOLDER)/test/mhc_test_client.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_client.c -o ./objects/mhc_test_client.o
+
+mhc_test_session.o : ./../$(MHC_FOLDER)/test/mhc_test_session.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_session.c -o ./objects/mhc_test_session.o
+
+mhc_test_module.o : ./../$(MHC_FOLDER)/test/mhc_test_module.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_module.c -o ./objects/mhc_test_module.o
+
+mhc_test_module_ex.o : ./../$(MHC_FOLDER)/test/mhc_test_module_ex.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_module_ex.c -o ./objects/mhc_test_module_ex.o
+
+mhc_test_scenario.o : ./../$(MHC_FOLDER)/test/mhc_test_scenario.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_scenario.c -o ./objects/mhc_test_scenario.o
+
+mhc_test_suite.o : ./../$(MHC_FOLDER)/test/mhc_test_suite.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_suite.c -o ./objects/mhc_test_suite.o
+
+mhc_test_suite_init.o : ./../$(MHC_FOLDER)/test/mhc_test_suite_init.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_suite_init.c -o ./objects/mhc_test_suite_init.o
+
+mhc_test_suite_def.o : ./../$(MHC_FOLDER)/test/mhc_test_suite_def.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_suite_def.c -o ./objects/mhc_test_suite_def.o
+
+mhc_test_common_interface.o : ./../$(MHC_FOLDER)/test/mhc_test_common_interface.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_common_interface.c -o ./objects/mhc_test_common_interface.o
+
+mhc_test_trigger.o : ./../$(MHC_FOLDER)/test/mhc_test_trigger.c
+	$(MHC_CC) $(MHC_CFLAGS) $(MHC_INCPATH) -c ./../$(MHC_FOLDER)/test/mhc_test_trigger.c -o ./objects/mhc_test_trigger.o
+
+####################
+#CMC F Objects rules
+####################
+
+cmcf_diag.o : ./../cmcf/src/cmcf_diag.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_diag.c -o ./objects/cmcf_diag.o
+
+cmcf_memman.o : ./../cmcf/src/cmcf_memman.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_memman.c -o ./objects/cmcf_memman.o
+
+cmcf_sem.o : ./../cmcf/src/cmcf_sem.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_sem.c -o ./objects/cmcf_sem.o
+
+cmcf_storage_longlong.o : ./../cmcf/src/cmcf_storage_longlong.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_storage_longlong.c -o ./objects/cmcf_storage_longlong.o
+
+cmcf_systemalarm.o : ./../cmcf/src/cmcf_systemalarm.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemalarm.c -o ./objects/cmcf_systemalarm.o
+
+cmcf_systemconfig.o : ./../cmcf/src/cmcf_systemconfig.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemconfig.c -o ./objects/cmcf_systemconfig.o
+
+cmcf_systemconfig_private.o : ./../cmcf/src/cmcf_systemconfig_private.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemconfig_private.c -o ./objects/cmcf_systemconfig_private.o
+
+cmcf_systemconfig_version.o : ./../cmcf/src/cmcf_systemconfig_version.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemconfig_version.c -o ./objects/cmcf_systemconfig_version.o
+
+cmcf_systemitc.o : ./../cmcf/src/cmcf_systemitc.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemitc.c -o ./objects/cmcf_systemitc.o
+
+cmcf_systemtime.o : ./../cmcf/src/cmcf_systemtime.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemtime.c -o ./objects/cmcf_systemtime.o
+
+cmcf_systemutil_ctx.o : ./../cmcf/src/cmcf_systemutil_ctx.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_ctx.c -o ./objects/cmcf_systemutil_ctx.o
+
+cmcf_systemutil_mutex.o : ./../cmcf/src/cmcf_systemutil_mutex.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_mutex.c -o ./objects/cmcf_systemutil_mutex.o
+
+cmcf_systemutil_thread.o : ./../cmcf/src/cmcf_systemutil_thread.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_thread.c -o ./objects/cmcf_systemutil_thread.o
+
+cmcf_unistd.o : ./../cmcf/src/cmcf_unistd.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_unistd.c -o ./objects/cmcf_unistd.o
+
+####################
+#STORAGE HELPER Objects rules
+####################
+
+
+storage_int_management.o : ./../storage_helper/src/storage_utilities/src/storage_int_management.c
+	$(STORAGE_HELPER_CC) $(STORAGE_HELPER_CFLAGS) $(STORAGE_HELPER_INCPATH) -c ./../storage_helper/src/storage_utilities/src/storage_int_management.c -o ./objects/storage_int_management.o
+
+

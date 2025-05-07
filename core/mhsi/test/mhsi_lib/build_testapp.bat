@@ -1,0 +1,14 @@
+set MHSI_DEBUG_LEVEL=0
+set DIAG_DEBUG_LEVEL=0
+set MHSI_QC_DEBUG_LEVEL=0
+set MHC_DEBUG_LEVEL=0
+set BINXML_DEBUG_LEVEL=0
+set CMCF_DEBUG_LEVEL=0
+set BUILD_TYPE=debug
+set NDS_HOST=win32
+set TARGET_MACHINE=win32
+set BUILD_TEST_APPLICATION=used
+set tools_path=C:\Cygwin\cygwin.bat
+set TOOLS_ROOT=/cygdrive/c/cygwin
+set PROJECT_ROOT=%CD%
+call %tools_path%
