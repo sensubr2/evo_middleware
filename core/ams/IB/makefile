@@ -45,6 +45,8 @@
 ##############################################################################
 COMPONENTS_DIR := ../../..
 
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
 include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ams)/ams_build_definitions.mk
 include ../generic_core/src.mk
 
