@@ -48,9 +48,6 @@ void PlayEP::ProcessEvent(const char *descriptor)
 	case SPEED_PDL:
 		SetCurrentState(state_->PlaySpeed(descriptor, GetDefualtCompactor()));
 		break;
-	case PLAY_OFF_PDL:
-		SetCurrentState(state_->PlayStop(descriptor, GetDefualtCompactor()));
-		break;
 	case PLAY_EOF_PDL:
 		SetCurrentState(state_->PlayEof(descriptor, GetDefualtCompactor()));
 		break;

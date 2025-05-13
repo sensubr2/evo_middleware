@@ -27,9 +27,6 @@ public:
 	virtual  void  STANDBY_STATUS_Event(EventFilter *context, char* payload);
     virtual  void  COMPONENT_DATA_Event(EventFilter *context, char* payload);
 	virtual  void  VOD_DOWNLOAD_Event(EventFilter *context, char* payload);
-	virtual  void  VOD_PURCHASE_Event(EventFilter *context, char* payload);
-	virtual  void  VOD_BOOKING_Event(EventFilter *context, char* payload);
-	virtual  void  BOOTUP_Event(EventFilter *context, char* payload);
 };
 
 /******************************************************
@@ -125,10 +122,7 @@ public:
 	void  BuildEventCompData(unsigned char const comp_id, unsigned char const data_type,unsigned short const data_size,  AMS_UCHAR *data);
 	void  BuildEventVodDownload(unsigned long const comp_id, unsigned long const data_type,
 		unsigned long const data_size,  unsigned long const data);
-	void  BuildEventVodBooking(unsigned long const prog_id, unsigned long const classification_id, unsigned long const offer_id);
-	void  BuildEventVodPurchase(unsigned long const offer_id, unsigned long const purchase_status);
-	void  BuildEventBootup(unsigned char const reboot_data);
-		void  PrintEvent();
+	void  PrintEvent();
 
 	friend class CoreInitState;
 	friend class  CoreEventState;

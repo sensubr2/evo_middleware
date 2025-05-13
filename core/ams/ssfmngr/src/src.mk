@@ -35,7 +35,7 @@
 COMPONENT_C_FILES := ssfAdapter.cpp VerifierAdapter.cpp
 COMPONENT_C_FILES += ./$(SSF_VERSION)ssfMngr.cpp ./$(SSF_VERSION)ssfMngrEP.cpp
 
-ifneq (,$(filter $(PROJ_NAME_4_AMS),foxtel yes dogan directv ViasatPVR DoganXTV DBS BhartiPVR Bharti NewCo videocon RomTel ComcorZapper Astro TataSky Wenzhou ODMZAPPER TrueVision EVOLUTION AJS IB) ) 
+ifneq (,$(filter $(PROJ_NAME_4_AMS),foxtel yes dogan directv ViasatPVR DoganXTV DBS BhartiPVR Bharti NewCo videocon RomTel ComcorZapper Astro TataSky Wenzhou ODMZAPPER TrueVision EVOLUTION) ) 
 	COMPONENT_C_FILES += ./generic/PersistData.cpp
 else
 	ifneq (,$(filter $(PROJ_NAME_4_AMS),sky_nz hot)) 

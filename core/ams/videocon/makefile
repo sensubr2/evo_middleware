@@ -45,7 +45,7 @@
 ##############################################################################
 COMPONENTS_DIR := ../../..
 
-include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ams)/ams_build_definitions.mk
+include $(COMPONENTS_DIR)/ams/ams_build_definitions.mk
 include ../generic_core/src.mk
 
 #************************************************************************
@@ -81,7 +81,7 @@ COMPONENT_INCLUDE_PATHS := ./inc
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
-include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ams)/ams_libraries.mk
+include $(COMPONENTS_DIR)/ams/ams_libraries.mk
 include $(NDS_ROOT)/library.mk
 
 ###################

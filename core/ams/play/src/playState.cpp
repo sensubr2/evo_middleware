@@ -28,15 +28,6 @@ PlayStateBase* PlayStateBase::PlaySpeed (const char* , Compactor*)
 	PrintName("PlaySpeed");
 	return this;
 }
-
-PlayStateBase* PlayStateBase::PlayStop (const char* , Compactor*)
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("PlayStateBase::PlayStop");
-
-	PrintName("PlayStop");
-	return this;
-}
-
 // Remove the foxtel fix below
 //PlayStateBase* PlayStateBase::PlayStart (const char* , Compactor*) {return this;}
 /****************************************************
@@ -285,31 +276,13 @@ PlayStateBase* SuspectedPlayState::SuspetecTimerTick(const char* desc , Compacto
 /****************************************************
 *
 ****************************************************/
-PlayStateBase* PlaybackState::PlayOffset(const char* desc, Compactor *comp)
+PlayStateBase* PlaybackState::PlayOffset(const char* , Compactor *comp)
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("PlaybackState::PlayOffset");
 
 	PrintName("PlayOffset");
 	comp->SetTimeStamp();
-	comp->Store(desc);
-	comp->Send(desc);
 	return OffsetState::GetInstance();
-}
-
-/****************************************************
-*
-****************************************************/
-PlayStateBase* PlaybackState::PlayStop(const char* desc, Compactor *comp)
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("PlaybackState::PlayStop");
-
-	PrintName("PlayStop");
-	Scheduler::GetInstance()->StopTimer(PLAY_TIMERTICK,0);
-	Scheduler::GetInstance()->StopTimer(PLAY_SUSPECTED_TIMERTICK,0);
-	comp->SetTimeStamp();
-	comp->Store(desc);
-	comp->Send(desc);
-	return InitPlayState::GetInstance();
 }
 
 /****************************************************
@@ -321,7 +294,7 @@ PlayStateBase* PlaybackState::PlaySpeed(const char* desc , Compactor *comp)
 
 	PrintName("PlaySpeed");
 	Scheduler::GetInstance()->StartTimer(mCfgInstance->GetSpeedMinDuration(), PLAY_TIMERTICK ,0);
-	comp->SetTimeStamp();
+	comp->SetTimeStamp();                                                             
 	comp->Store(desc);
 	return SpeedWaitingState::GetInstance();
 }
@@ -336,18 +309,6 @@ PlayStateBase* PlaybackState::SuspetecTimerTick(const char* desc, Compactor *com
 	PrintName("SuspetecTimerTick");
 	char descriptor[]= {PLAY_TIMERTICK};
 	comp->Send(descriptor);
-	return this;
-}
-
-/****************************************************
-*
-****************************************************/
-PlayStateBase* OffsetState::PlayStop(const char* desc , Compactor *comp)
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("OffsetState::PlayStop");
-
-	PrintName("PlayStop");
-	comp->Send(desc);
 	return this;
 }
 
@@ -431,23 +392,6 @@ PlayStateBase* SpeedWaitingState::TimerTick(const char* desc, Compactor *comp)
 	comp->Send(desc);
 	return PlaybackState::GetInstance();
 }
-
-/****************************************************
-*
-****************************************************/
-PlayStateBase* SpeedWaitingState::PlayStop(const char* desc, Compactor *comp)
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("SpeedWaitingState::PlayStop");
-
-	PrintName("PlayStop");
-	Scheduler::GetInstance()->StopTimer(PLAY_TIMERTICK,0);
-	Scheduler::GetInstance()->StopTimer(PLAY_SUSPECTED_TIMERTICK,0);
-	comp->SetTimeStamp();
-	comp->Store(desc);
-	comp->Send(desc);
-	return InitPlayState::GetInstance();
-}
-
 
 /****************************************************
 *

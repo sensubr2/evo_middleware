@@ -16,7 +16,7 @@
 ********************************************************************/
 
 /* AMS version definition */
-#define AMS_VERSION "18.0.23.44"
+#define AMS_VERSION "18.0.23.29"
 
 /*  System version definition, for DirecTV only */
 #define SYS_VERSION "3.4.2"

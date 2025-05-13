@@ -59,7 +59,6 @@ static EventIdMap eventMap_[] = {
 	{PLAY_START_PDL,EP_PLAY},
 	{OFFSET_PDL,EP_PLAY},
 	{SPEED_PDL,EP_PLAY},
-	{PLAY_OFF_PDL,EP_PLAY},
 	{PLAY_EOF_PDL,EP_PLAY},
 	{PLAY_TIMERTICK,EP_PLAY},
 #endif
@@ -70,9 +69,6 @@ static EventIdMap eventMap_[] = {
 	{CUT_AND_SAVE,EP_DVR},
 	{DELETE_PROG,EP_DVR},
 	{VOD_DOWNLOAD,EP_DVR},
-	{VOD_PURCHASE,EP_DVR},
-	{VOD_BOOKING,EP_DVR},
-	{STOP_DVR,EP_DVR},
 #endif
 #ifdef	AMS_WITH_APP
 	{APP_START,EP_APP},
@@ -92,7 +88,6 @@ static EventIdMap eventMap_[] = {
 	{INIT_SYSTEM,EP_SSFMNGR},
 	{RESTART_TIMER,EP_SSFMNGR},
 	{IMMEDIATE_CALLBACK, EP_SSFMNGR},
-	{RANDOMIZE_TIMER_CALLBACK, EP_SSFMNGR},
 	{INIT_CONFIGURATION,EP_CONFIG},
 	{NP_PARAM,EP_CONFIG},
 #ifdef	AMS_WITH_XADS
@@ -104,7 +99,6 @@ static EventIdMap eventMap_[] = {
 	{ATTRIBUTE_UPDATE,EP_XADS},
 	{ADD_SUBSTITUTION_REC,EP_XADS},
 #endif
-	{BOOTUP_DATA,EP_SSFMNGR},
 	{LAST_EVENT,EP_LAST}
 };
 
@@ -112,13 +106,6 @@ static EventProcessor *EpList_[EP_LAST];
 static int isXiniInitializationCalled = 0;
 static int isCoreInitializationCalled = 0;
 static int isPvrModeEnabled = 0;
-
-#ifdef AMS_REGISTER_FOR_XTV_ACTIVITY
-
-XULONG m_UserHandle;
-
-#endif
-
 
 /***********************************************************
 *
@@ -285,7 +272,6 @@ AMS_STATUS AMS_Initialise(AMS_UCHAR priority, OS_EVENT **task_queue)
 #else
 			isPvrModeEnabled = 1;
 #endif
-			
 			AMS_DEBUG_TRACE(("Success.\n"));
 			return AMS_SUCCEEDED;
 		}
@@ -310,12 +296,6 @@ AMS_STATUS AMS_EnterMode(XSYSTEM_MODE_BITMASK mode,
 	AMS_DEBUG_TRACE(("mode = %d, action = %d, cb_func = 0x%x, compTag = %d\n", 
 		mode, action, cb_func, compTag));
 	AMS_STATUS stat = AMS_SUCCEEDED;
-
-#ifdef AMS_REGISTER_FOR_XTV_ACTIVITY
-
-	XSTATUS rStatus = XSTATUS_ERROR;
-#endif
-	
 	if ((mode & (E_XMODE_PVR)) != 0) 
 	{
 		if(action == E_XMODE_ACTION_RUN)
@@ -324,15 +304,6 @@ AMS_STATUS AMS_EnterMode(XSYSTEM_MODE_BITMASK mode,
 				PscClient::GetInstance()->Init();
 				PscClient::GetInstance()->InitPvr();
 				isPvrModeEnabled = 1;
-
-#ifdef AMS_REGISTER_FOR_XTV_ACTIVITY
-						/*Register AMS as client in XTV for HDD safety remove*/
-	    			rStatus = XINIT_RegisterCommandFuncs((XCHAR *)AMS_CLIENT_NAME, 
-					{(NULL), (&AMS_StopXTVDeviceActivity)}, NULL, &m_UserHandle);
-					AMS_DEBUG_TRACE(("registered client = %u status = %d\n", m_UserHandle, rStatus));
-#endif
-
-
 			}
 			isXiniInitializationCalled = 1;
 		}
@@ -348,41 +319,12 @@ int AMS_IsPvrModeEnabled(){
 	return isPvrModeEnabled;
 }
 
-void AMS_SetPvrModeDisable(){
-	isPvrModeEnabled = 0;
-}
-
 AMS_STATUS AMS_Init()
 {
 	AMS_STATUS stat = AMS_SUCCEEDED;
 	return stat;
 }
 
-#ifdef AMS_REGISTER_FOR_XTV_ACTIVITY
-
-XSTATUS AMS_StopXTVDeviceActivity (XDEVMAN_PHYSICAL_DEVICE_HANDLE hPhyDevice,
-                                          XINIT_STOP_DEVICE_REASON reason,
-                                          XULONG userData)
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("AMS_StopXTVDeviceActivity");
-	
-	AmsEvent ev = STOP_DVR;
-	unsigned char payload[MAX_AMS_DESC_SIZE];
-	OutBufferBe b(payload);
-	
-	b << (unsigned char)ev
-      << hPhyDevice
-      << m_UserHandle;
-
-	AMS_DEBUG_TRACE(("reason = %d m_UserHandle %d hPhyDevice = %d event %s \n", reason,
-		m_UserHandle, hPhyDevice, getAmsEventName(ev)));
-	/*posting STOP_DVR event in AMS task.*/
-	AmsQueue::GetInstance()->PostPayload( payload, b.GetBufLength() );
-	
-    return (XSTATUS_ASYNCHRONOUS);
-}
-
-#endif
 }
 
 /***********************************************************

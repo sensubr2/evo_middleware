@@ -30,7 +30,6 @@ public:
 	void              Write(short recLen, char *recBuff, bool checkState);
 	void              Close(bool open_new = true, unsigned short mode = SSF_CLOSE, bool write_eof = true);
 	void              Forward();
-	void              RandomizeForward();
 	void    		  InitFiles();
 	void              WriteSize();
 	void              CallbackTimerArrived(const char *des);
@@ -54,8 +53,6 @@ public:
 	int 			  GetFileHandle()				{return fileHandle_;}
 	long              GetLastForwardTime();
 	void              SetLastForwardTime(long time);
-	char              GetPreviousRebootReason()					{return reboot_reason_;}
-	void              SetPreviousRebootReason(char reboot_reason)		{reboot_reason_ = reboot_reason;}
 		
 private:
 	SsfMngr();
@@ -78,7 +75,6 @@ private:
 	long			  InitTimeStamp_;
 	unsigned char     Initsys_;
 	int  	  		  SsfCallbackHandle_;
-	char              reboot_reason_;
 };
 
 

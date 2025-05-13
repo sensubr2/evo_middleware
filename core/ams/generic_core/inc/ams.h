@@ -61,9 +61,6 @@
 #define AMS_EV_VOD_PURCHASE                 (AMS_EV_OFFSET + 0x0000000AUL)
 #define AMS_EV_VOD_BOOKING                  (AMS_EV_OFFSET + 0x0000000BUL)
 #define AMS_EV_VOD_DOWNLOAD                 (AMS_EV_OFFSET + 0x0000000CUL)
-/* Event 0x0000000DUL is reserved for AMS_EV_AMSSECUREDATA event in Ams.h
-    in core include, defined new event 0x0000000EUL for EV_BOOTUP */
-#define AMS_EV_BOOTUP                       (AMS_EV_OFFSET + 0x0000000EUL)
 
 #define AMS_TASK_ID (0x31)
 #define AMS_MAX_PRIVATE_DATA_SIZE (16)
@@ -73,7 +70,7 @@
 
 
 /* This value cannot be increased unless maximum payload (fixed to 64bytes) restriction is removed */
-#define AMS_MAX_COMPONENT_PRIVATE_DATA_SIZE     55  /*!<  MAX size of component private data */
+#define AMS_MAX_COMPONENT_PRIVATE_DATA_SIZE     (USHORT)55  /*!<  MAX size of component private data */
 
 /******************************/
 /* event payload definitions. */
@@ -87,7 +84,7 @@ typedef unsigned short int  AMS_USHORT;     /* Unsigned 16 bit quantity  */
 typedef unsigned char       AMS_UCHAR;      /* Unsigned 8 bit quantity  */
 typedef unsigned long  int  AMS_ULONG;      /* Unsigned 32 bit quantity  */
 
-typedef AMS_ULONG AMS_ALARM_TAG;
+typedef ULONG AMS_ALARM_TAG;
 
 typedef void (*AMS_ALARM_CALLBACK)(AMS_ALARM_TAG alarm_tag);
 
@@ -388,22 +385,12 @@ typedef struct ams_pl_vod_download
 }AMS_PL_VOD_DOWNLOAD;
 
 
-/*****************************/
-/*  AMS_VOD_PURCHASE_STATUS  */
-/*****************************/
-typedef enum
-{
-    AMS_VOD_PURCHASE_SUCCESS,
-    AMS_VOD_PURCHASE_FAILED
-}AMS_VOD_PURCHASE_STATUS;
-
 /**********************************************/
 /*          AMS_PL_VOD_PURCHASE               */
 /**********************************************/
 typedef struct ams_pl_vod_purchase
 {
-    AMS_ULONG offer_id;                         /* Offer ID */
-    AMS_VOD_PURCHASE_STATUS purchase_status;    /* Purchase Status */
+    AMS_ULONG offer_id;                 /* Offer ID */
 }AMS_PL_VOD_PURCHASE;
 
 
@@ -414,25 +401,7 @@ typedef struct ams_pl_vod_booking
 {
     AMS_ULONG xtv_program_id;           /* Xcatalog program ID */
     AMS_ULONG vod_classification_id;    /* Classification ID for the asset */
-    AMS_ULONG offer_id;                 /* Offer ID for the asset */
 }AMS_PL_VOD_BOOKING;
-
-
-/*****************************/
-/*  AMS_REBOOT_REASON  */
-/*****************************/
-typedef enum
-{
-    AMS_REBOOT_REGULAR,         /* Regular reboot case*/
-    AMS_REBOOT_AUTOMATIC        /* Periodic reboot case*/
-}AMS_REBOOT_REASON;
-/**********************************************/
-/*           AMS_PL_BOOTUP               */
-/**********************************************/
-typedef struct ams_pl_bootup
-{
-    AMS_REBOOT_REASON reboot_reason;
-}AMS_PL_BOOTUP;
 
 
 /**********************************************/
@@ -456,7 +425,6 @@ typedef struct ams_diagnostic_payload
     AMS_ENABLED_STATUS   ams_enabled_status;
     AMS_ULONG            last_forward_time;
     AMS_STATUS           last_forward_status; /* Other than "0" (zero) value shall be considered as failure */
-    AMS_ULONG            forward_recurrence;
 } AMS_DIAGNOSTIC_PAYLOAD;
 
 

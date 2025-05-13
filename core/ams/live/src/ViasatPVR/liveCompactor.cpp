@@ -142,8 +142,7 @@ void LiveCompactor::Store(const char *des)
 ******************************************************/
 void LiveCompactor::ResetData()
 {
-    AMS_DEBUG_DEFINE_FUNC_INFO("LiveCompactor::ResetData");
-    currLive_.Reset();
+	currLive_.Reset();
 }
 
 

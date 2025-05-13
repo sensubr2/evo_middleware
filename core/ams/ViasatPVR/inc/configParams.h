@@ -21,38 +21,14 @@ typedef enum{
 
 const bool USE_AMS_FW_PARAMS = false;
 
-#define     USE_AMS_INTERVAL_METHOD  true
-const unsigned short TIMER_INTERVAL = 7200   /*Report every 2 hours*/;
+#define			 USE_AMS_INTERVAL_METHOD  true
+const unsigned short TIMER_INTERVAL = 60;
 const unsigned short SAFETY_VALUE = 15;
 
-#define DEFAULT_LIVE_DURATION        15		/*Live duration to be 15 instead of 30*/
+#define DEFAULT_LIVE_DURATION        30
 #define DEFAULT_PLAY_DURATION        30
 #define DEFAULT_SPEED_DURATION       2
-/*
-"CSCvb1446- AMS posts on live viewing" DEFAULT_EVENT_CLASS FFFF --> FEFF
-Ignore class 'DiskMngData' with class id 256
-
- Bit Class ClassValue     CppClassNames
- 0    1    Amsdata(1)     Livedata.h,StbHistorydata.h
- 1    2    Amsdata(2)     PlayData.h
- 2    3    Amsdata(4)     Not supported
- 3    4    Amsdata(8)     Not supported
- 4    5    Amsdata(16)    Not supported
- 5    6    Amsdata(32)    Not supported
- 6    7    Amsdata(64)    Dvrdata.h
- 7    8    Amsdata(128)   Sysinfodata.h(CompData),Signaldata.h.
- 8    9    Amsdata(256)   diskMngData.h
- 9   10    Amsdata(512)   appData.h
-10   11    Amsdata(1024)  appData.h
-11   12    Amsdata(2048)  Not supported
-12   13    Amsdata(4096)  PDLpalyback.
-13   14    NotSupported   NotSupported
-14   15    NotSupported   NotSupported
-15   16    NotSupported   NotSupported
-
-
-*/
-#define DEFAULT_EVENT_CLASS          0x1080  
+#define DEFAULT_EVENT_CLASS          0xFFFF
 #define DEFAULT_PANEL_ID             1
 #define DEFAULT_SIGNAL_LOSS_DURATION 5
 #define DEFAULT_RECORD_DURATION		15

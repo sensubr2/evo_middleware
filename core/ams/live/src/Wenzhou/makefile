@@ -45,7 +45,7 @@
 ##############################################################################
 COMPONENTS_DIR := ../../..
 
-include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ams)/ams_build_definitions.mk
+include $(COMPONENTS_DIR)/ams/ams_build_definitions.mk
 include src.mk
 
 #************************************************************************

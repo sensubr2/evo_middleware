@@ -35,7 +35,7 @@ ifneq ($(PROJ_NAME_4_AMS),skyit)
 	# not skyit
 	COMPONENT_C_FILES := playEP.cpp playState.cpp
 	COMPONENT_C_FILES += PlayAdapter.cpp
-	ifneq (,$(filter $(PROJ_NAME_4_AMS),DoganXTV DBS Astro EVOLUTION ViasatPVR NewCo videocon AJS IB)) 
+	ifneq (,$(filter $(PROJ_NAME_4_AMS),DoganXTV DBS Astro EVOLUTION ViasatPVR NewCo videocon)) 
 		COMPONENT_C_FILES += ./$(PROJ_NAME_4_AMS)/playCompactor.cpp
 	else
 		ifeq ($(PROJ_NAME),mor)

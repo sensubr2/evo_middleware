@@ -103,22 +103,6 @@ void  CoreEventState::COMPONENT_DATA_Event(EventFilter *context, char* payload)
 /******************************************************
 *
 ******************************************************/
-void  CoreEventState::BOOTUP_Event(EventFilter *context, char* payload)
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("CoreEventState::BOOTUP_Event");
-	AMS_UCHAR reboot_reason;
-
-	AMS_PL_BOOTUP *pl, ams_pl;
-	pl = &ams_pl;
-	AMS_Memcpy(pl, payload, sizeof(AMS_PL_BOOTUP));
-
-	reboot_reason = pl->reboot_reason;
-	context->BuildEventBootup(reboot_reason);
-}
-
-/******************************************************
-*
-******************************************************/
 void  CoreEventState::STANDBY_STATUS_Event(EventFilter *context, char* payload)
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("CoreEventState::STANDBY_STATUS_Event");
@@ -360,11 +344,6 @@ bool  EventFilter::SetEvent(ULONG eventId, char* payload, USHORT plSize)
             currentState_->COMPONENT_DATA_Event(this, payload);
 		}
 		break;
-	case AMS_EV_BOOTUP:
-		{
-			currentState_->BOOTUP_Event(this, payload);
-		}
-		break;
 	case AMS_EV_OFFSET:
 		{
 			AMS_Memcpy(sspEvent_,payload, MAX_AMS_DESC_SIZE);
@@ -497,19 +476,6 @@ void  EventFilter::BuildEventCompData(unsigned char const comp_id, unsigned char
 	sspEventLength_ = b.GetBufLength();
 
 	AMS_DEBUG_TRACE(("Get COMPONENT_DATA event size = %d\n", sspEventLength_));
-}
-
-/******************************************************
-*
-******************************************************/
-void  EventFilter::BuildEventBootup(AMS_UCHAR reboot_reason)
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventBootup");
-
-	memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
-	sspEvent_[0] = (char)BOOTUP_DATA;
-	sspEvent_[1] = (char)reboot_reason;
-	sspEventLength_ = 2;
 }
 
 /******************************************************

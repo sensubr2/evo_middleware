@@ -13,10 +13,9 @@ void deletStartEvent( StartEvent * pStartEvent );
 /******************************************************
 *
 ******************************************************/
-DVRCompactor::DVRCompactor(EventProcessor *e, DvrAdapter* dvr_ad): Compactor(e)
+DVRCompactor::DVRCompactor(EventProcessor *e): Compactor(e)
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("DVRCompactor::DVRCompactor");
-	dvr_ad = dvr_ad;
 
 	for (int i=0;i<MAX_START_EVENT_COUNTER;i++){
 		deletStartEvent(_startEvents+i);

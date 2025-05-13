@@ -52,7 +52,7 @@ public:
 	unsigned char IsRecordBDL();
 	unsigned char IsXadsEvent();
 	char GetCatAssetIdLen();
-	void GetCatAssetId(char* data, char* data_len);
+	void GetCatAssetId(char* data);
 	char GetCatGroupIdLen();
 	void GetGroupId(char* data);
 	char GetCatContentIdLen();
@@ -69,7 +69,6 @@ public:
 	XCONNECTION GetXconnection()   {return xconnection_;}
 	XULONG GetIpCatalogId();
 	XSTATUS SetIpLocatorEvent();
-	unsigned long GetCatLastViewedPosition();
 	
 protected:
 	XCATHANDLE  catHandle_;

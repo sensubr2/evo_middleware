@@ -13,11 +13,6 @@
 #define	SEC_PER_DAY  (60 * 60 * 24)
 #endif /* SEC_PER_DAY */
 
-#ifndef CUSTOM_AMS_RANDOMIZATION_INTERVAL
-#define AMS_RANDOMIZATION_INTERVAL 0
-#endif
-
-
 AMS_DEBUG_DEFINE_FILE_INFO("ssfMngr.cpp");
 /************************************************
 *
@@ -27,8 +22,7 @@ fileHandle_(0),
 fileName_(0),
 startConnWin_(0),
 InitTimeStamp_(0),
-Initsys_(0),
-reboot_reason_(0)
+Initsys_(0)
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("SsfMngr::SsfMngr");
 
@@ -220,11 +214,6 @@ void SsfMngr::ImmediateCallback( AmsEvent ev )
 	if( IMMEDIATE_CALLBACK == ev )
 	{
 		Forward();
-	}
-
-	else if(RANDOMIZE_TIMER_CALLBACK == ev)
-	{
-		RandomizeForward();
 	}
 	else /* HEADEND_REQUESTED_SESSION */
 	{
@@ -547,27 +536,10 @@ void SsfMngr::Forward()
 
 	int i = 1;
 	long name;
-
+	
 	setDoForward();
 	name = GetPreviousFileName(fileName_);
 	while ((adapter_->RequestImmediateForward(name, 0)!= SSFAPI_OK) && (i++ < (Config::GetInstance()->GetMaxFilesNum()))){
-		name = GetPreviousFileName(name);
-	}
-}
-
-/*************************************************
-*
-*************************************************/
-void SsfMngr::RandomizeForward()
-{
-	AMS_DEBUG_DEFINE_FUNC_INFO("SsfMngr::RandomizeForward");
-
-	int i = 1;
-	long name;
-
-	setDoForward();
-	name = GetPreviousFileName(fileName_);
-	while ((adapter_->RequestImmediateForward(name, AMS_RANDOMIZATION_INTERVAL)!= SSFAPI_OK) && (i++ < (Config::GetInstance()->GetMaxFilesNum()))){
 		name = GetPreviousFileName(name);
 	}
 }

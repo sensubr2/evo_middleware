@@ -20,7 +20,6 @@ DVRCompactor::DVRCompactor(EventProcessor *e, DvrAdapter* dvr_ad): Compactor(e)
 	for (int i=0;i<MAX_START_EVENT_COUNTER;i++){
 		deletStartEvent(_startEvents+i);
 	}
-	dvr_ad_ = dvr_ad;
 }
 /******************************************************
 *
@@ -97,40 +96,6 @@ void DVRCompactor::WriteData(OutBufferBe &b)
 			<< newDvr_.GetChannelObgect()
 			<< newDvr_.GetRecordedTime(); 
 		break;
-	case EV_VOD_DOWNLOAD:
-        AMS_DEBUG_TRACE(("DBS DVRCompactor: Write EV_VOD_DOWNLOAD\n"));
-		b.SetIdx(newDvr_.GetAssetIdLen());
-		b	<< newDvr_.GetAssetIdLen();
-		b	<< newDvr_.GetAssetId();
-		b	<< newDvr_.GetFinalDownloadSize();
-		b	<< newDvr_.GetDownloadSize();
-		b	<< newDvr_.GetCimpDuration();
-		b	<< newDvr_.GetDownloadStat();
-		b	<< newDvr_.GetCompletionStat();
-		b	<< newDvr_.GetStopReas();
-		break;
-	case EV_VOD_PURCHASE:
-		AMS_DEBUG_TRACE(("DBS DVRCompactor: Write EV_VOD_PURCHASE: Offer id[%d] Purchase Status[%d]\n",
-					newDvr_.GetOfferId(), newDvr_.GetPurchaseStatus()));
-		b	<< newDvr_.GetOfferId();
-		b	<< newDvr_.GetPurchaseStatus();
-		break;
-	case EV_VOD_BOOKING:
-		AMS_DEBUG_TRACE(("DBS DVRCompactor: Write EV_VOD_BOOKING: CatalogId[%d] ClassificationId[%d] Offer Id[%d] Asset Len[%d] Id[%.*s]\n",
-							newDvr_.GetCatalogId(),
-							newDvr_.GetClassificationId(),
-							newDvr_.GetOfferId(),
-							newDvr_.GetAssetIdLen(),
-							newDvr_.GetAssetIdLen(),
-							newDvr_.GetAssetId()));
-		b	<< newDvr_.GetCatalogId();
-		b	<< newDvr_.GetClassificationId();
-		b.SetIdx(newDvr_.GetAssetIdLen());
-		b	<< newDvr_.GetAssetIdLen();
-		b	<< newDvr_.GetAssetId();
-		b	<< newDvr_.GetOfferId();
-		break;
-
 	default:
 		break;
 	}
@@ -154,8 +119,6 @@ void DVRCompactor::Store(const char *des)
 	long endTime;
 	long networkId;
 	long streamId;
-    char assetIdLen;
-    char asset_id[XCATALOG_XTV_S_ASSET_ID_LEN];
 
 	int counter;
 	StartEvent *pStartEvent=0;
@@ -233,7 +196,9 @@ void DVRCompactor::Store(const char *des)
 			newDvr_.SetStartRecord(pStartEvent->startTime); 
 			deletStartEvent(pStartEvent);
 		}else{	
-			return;
+			if (0 == startTime)
+				return;
+			newDvr_.SetStartRecord(startTime); 			
 		}
 		newDvr_.SetChannelObject(channelObjectId);
 		newDvr_.SetEndRecord(endTime); 
@@ -294,69 +259,6 @@ void DVRCompactor::Store(const char *des)
 		recType_ = EV_DELETE_PROG;
 		evClass_ = newDvr_.GetDataClass();
 		break;
-	case VOD_DOWNLOAD:
-		if(dvr_ad_->FindCatProgHandle(SetLong(des + 1))!= X_OK){
-			AMS_DEBUG_ERROR(("couldn't get the prog handle with %08x prog id", SetLong(des + 1)));
-			break;
-		}
-
-		dvr_ad_->GetCatAssetId(asset_id, &assetIdLen);
-		if(assetIdLen == 0){
-			asset_id[0] = '0';
-			assetIdLen = 1;
-		}
-		newDvr_.SetAssetId(asset_id, assetIdLen);
-		newDvr_.SetDownloadStat((char)(SetLong(des + 5)));
-		newDvr_.SetCompletionStat((char)(SetLong(des + 9)));
-		newDvr_.SetStopReas((char)(SetLong(des + 13)));
-		newDvr_.SetDownloadSize(dvr_ad_->GetCatDownloadSizeInKb());
-		newDvr_.SetFinalDownloadSize(dvr_ad_->GetCatFinalDownloadSizeInKb());
-		newDvr_.SetCimpDuration(dvr_ad_->GetCatCimpDuration());
-
-		recType_ = EV_VOD_DOWNLOAD;
-		evClass_ = 0x2000;
-		break;
-
-	case VOD_PURCHASE:
-		newDvr_.SetOfferId((SetLong(des + 1)));
-		newDvr_.SetPurchaseStatus((char)(SetLong(des + 5)));
-
-		AMS_DEBUG_TRACE(("DVRCompactor::Store: VOD_PURCHASE: offer_id[%d] Purchase status[%d]\n",
-						(SetLong(des + 1)), (char)(SetLong(des + 5))));
-
-		recType_ = EV_VOD_PURCHASE;
-		evClass_ = 0x2000;
-		break;
-
-	case VOD_BOOKING:
-		if(dvr_ad_->FindCatProgHandle(SetLong(des + 1))!= X_OK){
-			AMS_DEBUG_ERROR(("couldn't get the prog handle with %08x prog id", SetLong(des + 1)));
-			break;
-		}
-		dvr_ad_->GetCatAssetId(asset_id, &assetIdLen);
-		if(assetIdLen == 0){
-			asset_id[0] = '0';
-			assetIdLen = 1;
-		}
-		newDvr_.SetAssetId(asset_id, assetIdLen);
-		if(dvr_ad_->SetIpLocatorEvent() == X_OK) {
-			newDvr_.SetCatalogId(dvr_ad_->GetIpCatalogId());
-		}
-		newDvr_.SetClassificationId((SetLong(des + 5)));
-		newDvr_.SetOfferId((SetLong(des + 9)));
-
-		AMS_DEBUG_TRACE(("DVRCompactor::Store: VOD_BOOKING: CatalogId[%d] ClassificationId[%d] Offer_Id[%d] Asset Len[%d] Id[%.*s]\n",
-							newDvr_.GetCatalogId(),
-							newDvr_.GetClassificationId(),
-							newDvr_.GetOfferId(),
-							newDvr_.GetAssetIdLen(),
-							newDvr_.GetAssetIdLen(),
-							newDvr_.GetAssetId()));
-
-		recType_ = EV_VOD_BOOKING;
-		evClass_ = 0x2000;
-		break;
-
 	default:
 		break;
 	}

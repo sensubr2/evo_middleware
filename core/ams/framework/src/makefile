@@ -67,7 +67,9 @@ COMPONENT_CC_DEFINES :=
 #*********************************************************
 # Include paths for this component
 #*********************************************************
-
+COMPONENT_INCLUDE_PATHS :=  $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/ams/framework/inc
+COMPONENT_INCLUDE_PATHS +=  $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/ams/amsportinglayer/inc
+COMPONENT_INCLUDE_PATHS +=  $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/ams/ssfmngr/inc
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

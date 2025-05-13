@@ -32,21 +32,12 @@
 #
 ##############################################################################
 
-COMPONENT_C_FILES := signalEP.cpp
-
-#variable PROJ_NAME_4_AMS will not be updated because, ams_libraries.mk is included after the src.mk in makefile.
-#so check with the CUSTOMER var so that for future boxes the same implementation will work.
-
-ifeq ($(CUSTOMER), ViasatPVR)
-    COMPONENT_C_FILES += ./$(CUSTOMER)/signalCompactor.cpp 
-else
-    COMPONENT_C_FILES += ./$(PROJ_NAME)/signalCompactor.cpp 
-endif
+COMPONENT_C_FILES := ./$(PROJ_NAME)/signalCompactor.cpp signalEP.cpp
 
 ifeq ($(PROJ_NAME_4_AMS),ViasatPVR)
-    COMPONENT_C_FILES += ./$(PROJ_NAME_4_AMS)/signalState.cpp
-else
-    COMPONENT_C_FILES += signalState.cpp
+	COMPONENT_C_FILES += ./$(PROJ_NAME_4_AMS)/signalState.cpp
+else	
+	COMPONENT_C_FILES += signalState.cpp
 endif
 
 
