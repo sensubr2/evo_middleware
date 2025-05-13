@@ -278,8 +278,7 @@ void DVRCompactor::Store(const char *des)
             AMS_DEBUG_ERROR(("couldn't get the prog handle with %08x prog id", SetLong(des + 1)));
             break;
         }
-		assetIdLen = dvr_ad_->GetCatAssetIdLen();
-        dvr_ad_->GetCatAssetId(asset_id);
+        dvr_ad_->GetCatAssetId(asset_id, &assetIdLen);
 		if(assetIdLen == 0){
 			asset_id[0] = '0';
 			assetIdLen = 1;

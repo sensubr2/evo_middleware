@@ -51,7 +51,12 @@ void HeaderCompactor::WriteData(OutBufferBe &b)
 		{
 			if (historyData_.GetDataClass() & Config::GetInstance()->GetEventClass())
 			{
-				b << (unsigned char)EV_POWER_UP << (unsigned short)0;
+				/* When reboot reason is 'AMS_REBOOT_AUTOMATIC' then the power up
+				event should not be logged to server as per project requirements */
+				if (SsfMngr::GetInstance()->GetPreviousRebootReason() != 1)
+				{
+					b << (unsigned char)EV_POWER_UP << (unsigned short)0;
+				}
 			}
 
 			sysState =  1;

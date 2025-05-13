@@ -47,16 +47,16 @@
 ifneq (,$(filter $(NDS_PROJECT),r15 d1x h2x lr15 l1x))
 export PROJ_NAME=directv
 export TOOLSET_NAME=$(NDS_PLATFORM)
-export AMS_COMP_PATH=$(LIBRARIES_MAKEDIR_ams)
-export AMS_ROOT=$(LIBRARIES_MAKEDIR_ams)
+export AMS_COMP_PATH=$(LIBRARIES_SRCDIR_ams)
+export AMS_ROOT=$(LIBRARIES_SRCDIR_ams)
 export NDS_BUILD_TYPE_ams=$(NDS_BUILD_TYPE)
 -include $(NDS_MAKE_ROOT)/components/libname/ams_libname.mk
 COMPONENT_LIBRARY_NAME:=$(LIB_NAME)
 COMPONENT_NAME:=$(basename $(LIB_NAME))
 COMPONENT_NAME:=$(LIB_NAME)
 else
-export AMS_COMP_PATH=$(COMPONENTS_DIR)/ams
-export AMS_ROOT=ams
+export AMS_COMP_PATH=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ams)
+export AMS_ROOT=$(LIBRARIES_SRCDIR_ams)
 COMPONENT_NAME:=ams
 endif
 

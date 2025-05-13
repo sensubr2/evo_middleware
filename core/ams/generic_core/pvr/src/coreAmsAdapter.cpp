@@ -126,6 +126,64 @@ void  CoreEventState::VOD_DOWNLOAD_Event(EventFilter *context, char* payload)
 /******************************************************
 *
 ******************************************************/
+void  CoreEventState::VOD_PURCHASE_Event(EventFilter *context, char* payload)
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("CoreEventState::VOD_PURCHASE_Event");
+
+	unsigned long offer_id;
+	unsigned long purchase_status;
+
+	AMS_PL_VOD_PURCHASE *pl, ams_pl;
+	pl = &ams_pl;
+	AMS_Memcpy(pl, payload, sizeof(AMS_PL_VOD_PURCHASE));
+
+	offer_id = pl->offer_id;
+	purchase_status = pl->purchase_status;
+
+	context->BuildEventVodPurchase(offer_id, purchase_status);
+}
+
+/******************************************************
+*
+******************************************************/
+void  CoreEventState::VOD_BOOKING_Event(EventFilter *context, char* payload)
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("CoreEventState::VOD_BOOKING_Event");
+
+	unsigned long prog_id;
+	unsigned long classification_id;
+	unsigned long offer_id;
+
+	AMS_PL_VOD_BOOKING *pl, ams_pl;
+	pl = &ams_pl;
+	AMS_Memcpy(pl, payload, sizeof(AMS_PL_VOD_BOOKING));
+
+	prog_id = pl->xtv_program_id;
+	classification_id = pl->vod_classification_id;
+	offer_id = pl->offer_id;
+
+	context->BuildEventVodBooking(prog_id, classification_id, offer_id);
+}
+
+/******************************************************
+*
+******************************************************/
+void  CoreEventState::BOOTUP_Event(EventFilter *context, char* payload)
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("CoreEventState::BOOTUP_Event");
+	AMS_UCHAR reboot_reason;
+
+	AMS_PL_BOOTUP *pl, ams_pl;
+	pl = &ams_pl;
+	AMS_Memcpy(pl, payload, sizeof(AMS_PL_BOOTUP));
+
+	reboot_reason = pl->reboot_reason;
+	context->BuildEventBootup(reboot_reason);
+}
+
+/******************************************************
+*
+******************************************************/
 void  CoreEventState::STANDBY_STATUS_Event(EventFilter *context, char* payload)
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("CoreEventState::STANDBY_STATUS_Event");
@@ -525,6 +583,24 @@ bool  EventFilter::SetEvent(ULONG eventId, char* payload, USHORT plSize)
 			AMS_DEBUG_TRACE(("AMS_EV_VOD_DOWNLOAD: payload %d \n", payload[0]));
 		}
 		break;
+	case AMS_EV_VOD_PURCHASE:
+	{
+		currentState_->VOD_PURCHASE_Event(this, payload);
+		AMS_DEBUG_TRACE(("AMS_EV_VOD_PURCHASE: payload %d \n", payload[0]));
+	}
+		break;
+	case AMS_EV_VOD_BOOKING:
+	{
+		currentState_->VOD_BOOKING_Event(this, payload);
+		AMS_DEBUG_TRACE(("AMS_EV_VOD_BOOKING: payload %d \n", payload[0]));
+	}
+		break;
+	case AMS_EV_BOOTUP:
+	{
+		currentState_->BOOTUP_Event(this, payload);
+		AMS_DEBUG_TRACE(("AMS_EV_BOOTUP: payload %d \n", payload[0]));
+	}
+		break;
 	default:
 			AMS_DEBUG_TRACE(("default: payload 0x%02X \n", payload[0]));
 			AMS_DEBUG_TRACE(("default: eventId : %d\n", eventId));
@@ -560,18 +636,44 @@ void  EventFilter::BuildEventProgram(char const eventType,unsigned short const n
 ******************************************************/
 void  EventFilter::BuildEventStreamOpen(char const streamTag, short const streamId)
 {
-	AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventStreamOpen");
+    AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventStreamOpen");
 
-	memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
-	sspEvent_[0] = (char)STREAM_OPEN;
-	if (streamTag == AMS_CT_VIDEO)
-		sspEvent_[1] = 'V';  
-	else if (streamTag == AMS_CT_AUDIO)
-		sspEvent_[1] = 'A';  
-	else if (streamTag == AMS_CT_DSMCC)
-		sspEvent_[1] = 'D';  
-	PutChar(streamId, (unsigned char*)(&sspEvent_[2]) );
-	sspEventLength_ = 4;
+    memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
+    sspEvent_[0] = (char)STREAM_OPEN;
+    switch(streamTag)
+    {
+        case AMS_CT_VIDEO:
+            {
+                sspEvent_[1] = 'V';  
+                PutChar(streamId, (unsigned char*)(&sspEvent_[2]) );
+            }
+            break;
+
+        case AMS_CT_AUDIO:
+            {
+                sspEvent_[1] = 'A';  
+                PutChar(streamId, (unsigned char*)(&sspEvent_[2]) );
+            }
+            break;
+
+        case AMS_CT_DSMCC:
+        case AMS_CT_SUBTITLES:
+        case AMS_CT_CLOSED_CAPTION:
+        case AMS_CT_DATA:
+        case AMS_CT_DUMMY:
+        case AMS_CT_PRIVATE_TRIGGER:
+        case AMS_CT_TELETEXT:
+            {
+                sspEvent_[1] = 'D';  
+                PutChar(streamId, (unsigned char*)(&sspEvent_[2]) );
+            }
+            break;
+
+        default:
+            AMS_DEBUG_TRACE(("default: Invalid StreamTag \n"));
+            break;
+    }
+    sspEventLength_ = 4;
 }
 
 /******************************************************
@@ -579,17 +681,41 @@ void  EventFilter::BuildEventStreamOpen(char const streamTag, short const stream
 ******************************************************/
 void  EventFilter::BuildEventStreamClose(char const streamTag)
 {
-	AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventStreamClose");
+    AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventStreamClose");
 
-	memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
-	sspEvent_[0] = (char)STREAM_CLOSE;
-	if (streamTag == AMS_CT_VIDEO)
-		sspEvent_[1] = 'V';  
-	else if (streamTag == AMS_CT_AUDIO)
-		sspEvent_[1] = 'A';  
-	else if (streamTag == AMS_CT_DSMCC)
-		sspEvent_[1] = 'D';  
-	sspEventLength_ = 2;
+    memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
+    sspEvent_[0] = (char)STREAM_CLOSE;
+    switch(streamTag)
+    {
+        case AMS_CT_VIDEO:
+            {
+                sspEvent_[1] = 'V';  
+            }
+            break;
+
+        case AMS_CT_AUDIO:
+            {
+                sspEvent_[1] = 'A';  
+            }
+            break;
+
+        case AMS_CT_DSMCC:
+        case AMS_CT_SUBTITLES:
+        case AMS_CT_CLOSED_CAPTION:
+        case AMS_CT_DATA:
+        case AMS_CT_DUMMY:
+        case AMS_CT_PRIVATE_TRIGGER:
+        case AMS_CT_TELETEXT:
+            {
+                sspEvent_[1] = 'D';  
+            }
+            break;
+
+        default:
+            AMS_DEBUG_TRACE(("default: Invalid StreamTag \n"));
+            break;
+    }
+    sspEventLength_ = 2;
 }
 
 /******************************************************
@@ -674,6 +800,61 @@ void  EventFilter::BuildEventVodDownload(unsigned long const prog_id, unsigned l
 
     AMS_DEBUG_TRACE(("Get VOD_DOWNLOAD event size = %d\n", sspEventLength_));
     AMS_DEBUG_TRACE(("prog_id = %d\n", prog_id));
+}
+
+
+/******************************************************
+*
+******************************************************/
+void  EventFilter::BuildEventVodPurchase(unsigned long const offer_id, unsigned long const purchase_status)
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventVodPurchase");
+
+	memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
+	OutBufferBe b((unsigned char *)sspEvent_);
+
+	b   << (char)VOD_PURCHASE
+		<< offer_id
+		<< purchase_status;
+
+	sspEventLength_ = b.GetBufLength();
+
+	AMS_DEBUG_TRACE(("Get VOD_PURCHASE event size = %d\n", sspEventLength_));
+	AMS_DEBUG_TRACE(("offer_id = %d purchase_status = %d\n", offer_id, purchase_status));
+}
+
+/******************************************************
+*
+******************************************************/
+void  EventFilter::BuildEventVodBooking(unsigned long const prog_id, unsigned long const classification_id, unsigned long const offer_id)
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventVodBooking");
+
+	memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
+	OutBufferBe b((unsigned char *)sspEvent_);
+
+	b   << (char)VOD_BOOKING
+		<< prog_id
+		<< classification_id
+		<< offer_id;
+
+	sspEventLength_ = b.GetBufLength();
+
+	AMS_DEBUG_TRACE(("Get VOD_BOOKING event size = %d\n", sspEventLength_));
+	AMS_DEBUG_TRACE(("prog_id = %d classification_id = %d offer_id = %d\n", prog_id, classification_id, offer_id));
+}
+
+/******************************************************
+*
+******************************************************/
+void  EventFilter::BuildEventBootup(AMS_UCHAR reboot_reason)
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("EventFilter::BuildEventBootup");
+
+	memset(sspEvent_, 0, MAX_AMS_DESC_SIZE);
+	sspEvent_[0] = (char)BOOTUP_DATA;
+	sspEvent_[1] = (char)reboot_reason;
+	sspEventLength_ = 2;
 }
 
 /******************************************************

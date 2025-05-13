@@ -49,7 +49,7 @@ endif
 	
 SSF_VERSION := ssf_kuku
 # old ssfmngr
-ifneq (,$(filter $(PROJ_NAME_4_AMS),DBS DoganXTV BhartiPVR Bharti NewCo directv dogan hot yes RomTel ComcorZapper Astro TataSky Wenzhou ODMZAPPER TrueVision EVOLUTION videocon))
+ifneq (,$(filter $(PROJ_NAME_4_AMS),DBS DoganXTV BhartiPVR Bharti NewCo directv dogan RomtelZapper hot yes ComcorZapper Astro TataSky Wenzhou ODMZAPPER TrueVision EVOLUTION videocon AJS IB))
 	SSF_VERSION :=
 endif
 # Ghost File like sssmngr

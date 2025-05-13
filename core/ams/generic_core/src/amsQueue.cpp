@@ -4,6 +4,9 @@
 #include "ams_version.h"
 #include "config.h"
 
+#include <stdio.h>
+#include <string.h>
+
 AMS_DEBUG_DEFINE_FILE_INFO("amsQueue.cpp");
 /*********************************************************
 
@@ -21,6 +24,7 @@ static const char AmsRcsId[] = "@(#)" COMP_NAME "@ObjectVer@" VERSION_PREFIX "_"
 extern "C"{
 
 	AMS_STATUS AMS_GetDebugVersionNumber(AMS_USHORT *ams_version);
+	AMS_STATUS AMS_GetCompVersionNumber(char *amsVersion, USHORT *strSize);
 }
 
 /*********************************************************
@@ -129,6 +133,23 @@ AMS_STATUS AMS_GetDebugVersionNumber(AMS_USHORT *ams_version)
 }
 
 /*********************************************************
+ This function returns component version to display in EPG
+ ********************************************************/
+AMS_STATUS AMS_GetCompVersionNumber(char *amsVersion, USHORT *strSize)
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("AMS_GetCompVersionNumber");
+
+	printf("Version = %s Length = %d\n", AMS_VERSION, strlen(AMS_VERSION));
+
+    /*if (*strSize < strlen(AMS_VERSION)+1) {
+        return AMS_ERROR_FAILURE;
+    }*/
+
+    strncpy(amsVersion, AMS_VERSION, strlen(AMS_VERSION));
+	return AMS_SUCCEEDED;
+}
+
+/*********************************************************
  This function returns  diagnostic parameters for the EPG,
  *********************************************************/  
 AMS_STATUS AMS_GetAMSDiagnosticsInfo(AMS_DIAGNOSTIC_PAYLOAD *diagnostics_info)
@@ -150,6 +171,7 @@ AMS_STATUS AMS_GetAMSDiagnosticsInfo(AMS_DIAGNOSTIC_PAYLOAD *diagnostics_info)
 
 	diagnostics_info->last_forward_time = forward_time;
 	diagnostics_info->last_forward_status = forward_status;
+	diagnostics_info->forward_recurrence = Config::GetInstance()->GetForwardRecurrence();
     
 	AMS_DEBUG_TRACE(("last_forward_time = %d,last_forward_status = %d \n", forward_time, forward_status));
     

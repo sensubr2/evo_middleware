@@ -7,7 +7,18 @@ endif
 ifeq ($(PROJ_NAME_4_AMS), hot)
 COMPONENT_CC_DEFINES+= 
 endif
-
+ifeq ($(PROJ_NAME_4_AMS), DBS)
+COMPONENT_CC_DEFINES+= USE_AMS_INTERVAL_METHOD 
+COMPONENT_CC_DEFINES+= CUSTOM_AMS_TIMER_INTERVAL=21600
+COMPONENT_CC_DEFINES+= CUSTOM_AMS_RANDOMIZATION_INTERVAL=7200
+#Start MRDVR Event Logging
+COMPONENT_CC_DEFINES+= AMS_REMOTE_PB_LOGGING
+COMPONENT_CC_DEFINES+= AMS_PLAYBACK_EXTENDED_EVENT
+ifneq (,$(filter $(TARGET), dszuc4 dspuc4))
+COMPONENT_CC_DEFINES+= AMS_WITH_SYSINFO
+endif
+#End MRDVR Event Logging
+endif
 ifeq ($(PROJ_NAME_4_AMS), yes)
 COMPONENT_CC_DEFINES+= CORE_USE_AMS_TIMER_API
 COMPONENT_CC_DEFINES+= DCU_TOOLSET APISTRINGS DTV_TEST_STREAMS=1 HDI=42 
@@ -17,7 +28,7 @@ COMPONENT_CC_DEFINES += YES_TEST
 endif
 endif
 
-ifeq ($(PROJ_NAME_4_AMS), RomTel NewCo videocon Bharti ComcorZapper Astro)
+ifeq ($(PROJ_NAME_4_AMS), RomtelZapper NewCo videocon Bharti ComcorZapper Astro AJS IB)
 COMPONENT_CC_DEFINES+= CORE_USE_AMS_TIMER_API
 endif
 
@@ -27,11 +38,11 @@ COMPONENT_CC_DEFINES+=DCU_TOOLSET APISTRINGS DTV_TEST_STREAMS=1 THV01MS HDI=42 A
 endif
 endif
 
-ifneq (,$(filter $(PROJ_NAME_4_AMS),DBS Bharti NewCo videocon RomTel skyit ComcorZapper Astro DoganXTV Wenzhou ODMZAPPER TrueVision EVOLUTION ViasatPVR))
+ifneq (,$(filter $(PROJ_NAME_4_AMS),DBS Bharti NewCo videocon RomtelZapper skyit ComcorZapper DoganXTV Wenzhou ODMZAPPER TrueVision EVOLUTION ViasatPVR AJS IB))
 COMPONENT_CC_DEFINES+=VERIFIER_WITHOUT_NATIVE_NOTIFICATION_API
 endif
 
-ifneq (,$(filter $(PROJ_NAME_4_AMS),DBS Astro EVOLUTION ViasatPVR DoganXTV foxtel NewCo videocon)))
+ifneq (,$(filter $(PROJ_NAME_4_AMS),DBS Astro EVOLUTION ViasatPVR DoganXTV foxtel NewCo videocon AJS IB))
 COMPONENT_CC_DEFINES+=DO_NOT_RESET_PDL_VALUES
 endif
 
@@ -42,7 +53,7 @@ COMPONENT_CC_DEFINES+=ONE_THRESHOLD_CALLBACK_PER_DAY
 endif
 
 export AMS_DEBUG_USE=NON_XDEBUG
-ifneq (,$(filter $(PROJ_NAME_4_AMS),skyit sky_nz foxtel ViasatPVR DoganXTV BhartiPVR Bharti NewCo videocon DBS RomTel directv ComcorZapper Astro TataSky Wenzhou ODMZAPPER TrueVision EVOLUTION)) 
+ifneq (,$(filter $(PROJ_NAME_4_AMS),skyit sky_nz foxtel ViasatPVR DoganXTV BhartiPVR Bharti NewCo videocon DBS RomtelZapper directv ComcorZapper Astro TataSky Wenzhou ODMZAPPER TrueVision EVOLUTION AJS IB)) 
 ifeq ($(BOXTYPE),pvr)
   COMPONENT_CC_DEFINES += AMS_DEBUG_WITH_XDEBUG
   export AMS_DEBUG_USE=XDEBUG
@@ -57,13 +68,18 @@ ifeq (used, $(strip $(FEATURE_EXT2_SUPPORT)))
 COMPONENT_CC_DEFINES+=FEATURE_USB_XTVLITE
 endif
 
+#FEATURE_EXTx_FILESYSTEM_SUPPORT is a feature which is used generic Linux file system EXT2/EXT3/EXT4
+ifeq (used, $(strip $(FEATURE_EXTx_FILESYSTEM_SUPPORT)))
+COMPONENT_CC_DEFINES+=FEATURE_USB_XTVLITE
+endif
+
 ifeq (used, $(strip $(FEATURE_HDD_EXTENDER_SUPPORT)))
 COMPONENT_CC_DEFINES+=FEATURE_USB_XTVLITE
 endif
 
 ifeq ($(PROJ_NAME), mor)
 
-ifneq (,$(filter $(PROJ_NAME_4_AMS), TataSky Wenzhou EVOLUTION Bharti NewCo videocon))
+ifneq (,$(filter $(PROJ_NAME_4_AMS), TataSky Wenzhou EVOLUTION Bharti NewCo videocon Astro AJS IB RomtelZapper))
   COMPONENT_CC_DEFINES += AMS_WITH_SYSINFO
 endif
 
@@ -85,6 +101,14 @@ ifneq ($(PROJ_NAME_4_AMS),ViasatPVR)
   COMPONENT_CC_DEFINES += AMS_WITH_DIAGNOSTIC
 endif
 endif
+endif
+ifeq ($(PROJ_NAME_4_AMS),ViasatPVR)
+  COMPONENT_CC_DEFINES += AMS_WITH_SYSINFO
+  COMPONENT_CC_DEFINES += AMS_WITH_LIVE
+  COMPONENT_CC_DEFINES += AMS_WITH_DVR
+  COMPONENT_CC_DEFINES += AMS_WITH_SIGNAL
+  COMPONENT_CC_DEFINES += AMS_WITH_PLAYBACK
+  COMPONENT_CC_DEFINES += PDL_PROPERTIES_EX
 endif
 
 ifneq (,$(filter $(NDS_PLATFORM),KABD01ZS))  #kaon
@@ -149,6 +173,12 @@ ifeq ($(TARGET), COV01MS)
 ifneq (,$(filter $(TARGET),COV01MS))
 export BOXTYPE=dbox
 export BOXTYPE_VERSION=dbox
+endif
+endif
+
+ifeq ($(PROJ_NAME_4_AMS), AJS)
+ifneq (,$(filter $(TARGET), asptb2 asptb3 asphb1))
+COMPONENT_CC_DEFINES += AMS_REGISTER_FOR_XTV_ACTIVITY
 endif
 endif
 

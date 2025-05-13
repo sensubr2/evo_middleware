@@ -14,6 +14,12 @@
 
 static char IsInConnectionWin = 0;
 
+#ifndef CUSTOM_AMS_RANDOMIZATION_INTERVAL
+#define AMS_RANDOMIZATION_INTERVAL 0
+#endif
+
+
+
 AMS_DEBUG_DEFINE_FILE_INFO("ssfMngr.cpp");
 /************************************************
 *
@@ -714,7 +720,7 @@ void SsfMngr::Forward()
 	int i = 1;
 	setDoForwad();
 	long name = GetPreviousFileName(fileName_);
-	while ((adapter_->RequestImmediateForward(name, 0)!= SSFAPI_OK) && (i++ < (Config::GetInstance()->GetMaxFilesNum()))){
+	while ((adapter_->RequestImmediateForward(name, AMS_RANDOMIZATION_INTERVAL)!= SSFAPI_OK) && (i++ < (Config::GetInstance()->GetMaxFilesNum()))){
 		name = GetPreviousFileName(name);
 	}
 }

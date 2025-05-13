@@ -15,6 +15,10 @@ public:
 private:
 	DiskMngData  diskData_;
 	unsigned char networkPartitionID_;
+	unsigned long forwardRecurrenceCheck_;
+	unsigned long networkQuotaFreeSize_;
+	unsigned long userQuotaFreeSize_;
+	bool isHDDDataReadyToSend();
 	static const unsigned char AMS_NETWORK_PARTITION_ID = 0;
 	static const unsigned char AMS_USER_PARTITION_ID = 1;
 	static const unsigned char AMS_XADS_PARTITION_ID = 2;

@@ -70,7 +70,6 @@ COMPONENT_INCLUDE_PATHS := ./inc
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
-include $(COMPONENTS_DIR)/$(XTV_PATH)/ams/ams_libraries.mk
 include $(NDS_ROOT)/library.mk
 
 ###################

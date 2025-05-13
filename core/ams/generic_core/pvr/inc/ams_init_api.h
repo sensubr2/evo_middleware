@@ -30,12 +30,24 @@
 
 #include "xtvser_common.h"
 
+#ifdef AMS_REGISTER_FOR_XTV_ACTIVITY
+#define AMS_CLIENT_NAME         "AMS"
+
+#endif
+
 extern AMS_STATUS AMS_EnterMode(XSYSTEM_MODE_BITMASK mode,
 						 XSYSTEM_MODE_ACTION 	action,
 						 XINIT_CHANGE_MODE_CALLBACK cb_func,
 						 XULONG	compTag);
 
 extern AMS_STATUS AMS_Init();
+
+#ifdef AMS_REGISTER_FOR_XTV_ACTIVITY
+/*call back function to register in XTV to get notification for safety HDD remove*/
+extern XSTATUS AMS_StopXTVDeviceActivity (XDEVMAN_PHYSICAL_DEVICE_HANDLE hPhyDevice,
+                                          XINIT_STOP_DEVICE_REASON reason,
+                                          XULONG userData);
+#endif
 
 #endif /*AMS_AMSAPI_H*/
 

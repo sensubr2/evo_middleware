@@ -5,6 +5,12 @@ extern "C" {
 #include "ssfapi.h"
 }
 
+
+#define   CB_PFVOID  NC_NOTIFY*
+#define   SSF_60_API
+
+
+
 #define AMS_FORWARD_SCHEMA		0x0100
 #define	AMS_TEST_NP			0x8103
 #define AMS_FORWARD_NP			0x8105
@@ -20,9 +26,12 @@ typedef enum{
 	FORWARD_SCHEMA_NP
 } NPParm;
 
+#define	USE_AMS_INTERVAL_METHOD  true
 #define USE_AMS_FW_PARAMS false
 #define TIMER_INTERVAL 1800
 #define SAFETY_VALUE 5
+
+#define DISK_REPORT_TIME_INTERVAL true
 
 #define DEFAULT_LIVE_DURATION        30
 #define DEFAULT_PLAY_DURATION        0
@@ -44,8 +53,8 @@ typedef enum{
 #define MAXFILESIZE        1024
 #define MAXFILENAME        10
 #define THRESHOLD_SIZE     500
-#define LARGEST_RECORD     35
-#define LOG_FORMAT_VERSION  2
+#define LARGEST_RECORD     100
+#define LOG_FORMAT_VERSION  3
 #define DATE_TIME_REC_SIZE  5
 
 #ifdef MW_MAX_TUNERS

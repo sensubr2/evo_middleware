@@ -44,8 +44,10 @@
 #
 ##############################################################################
 COMPONENTS_DIR := ../../..
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
-include $(COMPONENTS_DIR)/ams/ams_build_definitions.mk
+
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ams)/ams_build_definitions.mk
 include ../../../generic_core/pvr/src/src.mk
 
 #************************************************************************
@@ -71,7 +73,7 @@ COMPONENT_INCLUDE_PATHS :=
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
-include $(COMPONENTS_DIR)/ams/ams_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ams)/ams_libraries.mk
 include $(NDS_ROOT)/library.mk
 
 ###################

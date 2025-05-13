@@ -25,22 +25,22 @@ CCFLAGS = 	-D SSF_GHOST_FILE_SOLUTION=0 \
 		-D TOOLSET_NAME \
 		 $(INCLUDE) \
 		-I $(CDI_INC_DIR) \
-		-I $(HOME_DIR)/ams/tivoextinc/ \
-		-I $(HOME_DIR)/ams/ssfmngr/inc \
-		-I $(HOME_DIR)/ams/TiVo/pvr/inc \
-		-I $(HOME_DIR)/ams/TiVo/inc \
-		-I $(HOME_DIR)/ams/directv/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/tivoextinc/ \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/ssfmngr/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/TiVo/pvr/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/TiVo/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/directv/inc \
 		-I $(HOME_DIR)/ext_inc/include-xtv6 \
-		-I $(HOME_DIR)/ams/amsportinglayer/inc \
-		-I $(HOME_DIR)/ams/config/inc \
-		-I $(HOME_DIR)/ams/dvr/inc \
-		-I $(HOME_DIR)/ams/live/inc \
-		-I $(HOME_DIR)/ams/play/inc \
-		-I $(HOME_DIR)/ams/framework/inc \
-		-I $(HOME_DIR)/ams/iapp/inc \
-		-I $(HOME_DIR)/ams/signal/inc \
-		-I $(HOME_DIR)/ams/diagnostic/inc \
-		-I $(HOME_DIR)/ams/ \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/amsportinglayer/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/config/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/dvr/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/live/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/play/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/framework/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/iapp/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/signal/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/diagnostic/inc \
+		-I $(HOME_DIR)/$(LIBRARIES_SRCDIR_ams)/ \
 		-Wall $(DebugFlags) $(HR21_FLAGS) -Os -g \
 		-fno-strict-aliasing -gstabs+ -fno-exceptions \
 		-Wcast-qual -Wconversion -Wimplicit -Wundef -W \

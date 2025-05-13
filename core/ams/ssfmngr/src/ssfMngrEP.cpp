@@ -47,7 +47,8 @@ void SsfMngrEP::ProcessEvent(const char *des)
 			ssf_->ImmediateCallback( ev_ );
 			break;
 		case IMMEDIATE_CALLBACK:
-			AMS_DEBUG_TRACE(("IMMEDIATE_CALLBACK event arrived\n"));
+            AMS_DEBUG_TRACE(("IMMEDIATE_CALLBACK event arrived\n"));
+            EventProcessor::ProcessEvent(des);     /* for diagnostic event */
 			if(Config::GetInstance()->IsAmsIntervalMethod())
 			{
 				HandleIntervalMethodTimer();
@@ -55,6 +56,14 @@ void SsfMngrEP::ProcessEvent(const char *des)
 			else
 			{
 				ssf_->ImmediateCallback( ev_ );
+			}
+			break;
+		case RANDOMIZE_TIMER_CALLBACK:
+			AMS_DEBUG_TRACE(("RANDOMIZE_TIMER_CALLBACK event arrived\n"));
+			EventProcessor::ProcessEvent(des);	   /* for diagnostic event */
+			if(Config::GetInstance()->IsAmsIntervalMethod())
+			{
+				HandleIntervalMethodTimer();
 			}
 			break;
 		case INIT_SYSTEM:
@@ -68,6 +77,10 @@ void SsfMngrEP::ProcessEvent(const char *des)
 				startCallbackTimer(ssf_->UpdateForwardTime());
 
 			}
+			break;
+		case BOOTUP_DATA:
+			AMS_DEBUG_TRACE(("BOOTUP_DATA event arrived\n"));
+			ssf_->SetPreviousRebootReason(des[1]);
 			break;
 		default:
 			AMS_DEBUG_TRACE(("0x%02X event arrived\n", ev_));
@@ -119,7 +132,7 @@ void SsfMngrEP::ProcessNotification(unsigned short message)
 		AMS_DEBUG_TRACE(("got OPEN_FILE_WITHOUT_HEADER[0x%04X] notification\n", message));
 		des[0] = (unsigned char)OPEN_FILE_WITHOUT_HEADER;
 		EventProcessor::ProcessEvent(des);
-		break;			
+		break;
 	case CLOSE_FILE:
 		AMS_DEBUG_TRACE(("got CLOSE_FILE[0x%04X] notification\n", message));
 		des[0] = (unsigned char)CLOSE_FILE;
@@ -222,7 +235,7 @@ long SsfMngrEP::getTimeTillConnectionWin()
 	long interval = 0;
 
 	interval =  conWin - currTime;
-	AMS_DEBUG_TRACE(("current Time = %d, Connection windows = %d, interval= %d\n", currTime, conWin, interval)); 
+	AMS_DEBUG_TRACE(("current Time = %d, Connection windows = %d, interval= %d\n", currTime, conWin, interval));
 
 	return interval;
 }
@@ -234,11 +247,11 @@ void SsfMngrEP::HandleIntervalMethodTimer()
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("SsfMngrEP::HandleIntervalMethodTimer");
 
-	
+
 	long forwardInterval = Config::GetInstance()->GetForwardRecurrence();
 	long currTime = AmsTimer::GetCurrTime();
     long lastForwardTime = ssf_->GetLastForwardTime();
-	
+
 	if(forwardInterval < TIMER_INTERVAL)
 	{
 		forwardInterval = TIMER_INTERVAL;
@@ -253,21 +266,21 @@ void SsfMngrEP::HandleIntervalMethodTimer()
 
 	stopCallbackTimer();
 
-	
+
 	long timeFromLastForward = currTime - lastForwardTime;
 
-	AMS_DEBUG_TRACE(("lastForwardTime= %d, forwardInterval= %d, currTime= %d\n", lastForwardTime, forwardInterval, currTime));
+	AMS_DEBUG_TRACE(("lastForwardTime= %d, forwardInterval= %d, currTime= %d, ev_=%d\n", lastForwardTime, forwardInterval, currTime, ev_));
 
-	
-	if(( timeFromLastForward > forwardInterval) || ( ev_ == IMMEDIATE_CALLBACK))
+
+	if(( timeFromLastForward > forwardInterval) || ( ev_ == IMMEDIATE_CALLBACK) || ( ev_ == RANDOMIZE_TIMER_CALLBACK))
 	{
-		ssf_->ImmediateCallback(IMMEDIATE_CALLBACK);
+		ssf_->ImmediateCallback(ev_);
 		ssf_->SetLastForwardTime(currTime);
 		AMS_DEBUG_TRACE(("Timer interval expired - Request Immediate Callback\n"));
 	}
-		
-	Scheduler::GetInstance()->StartTimer(forwardInterval, IMMEDIATE_CALLBACK, 0);
-	AMS_DEBUG_TRACE(("Start IMMEDIATE_CALLBACK timer\n"));
+
+	Scheduler::GetInstance()->StartTimer(forwardInterval, RANDOMIZE_TIMER_CALLBACK, 0);
+	AMS_DEBUG_TRACE(("Start RANDOMIZE_TIMER_CALLBACK timer\n"));
 
 }
 

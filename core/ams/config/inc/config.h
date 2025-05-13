@@ -8,20 +8,29 @@
 
 class SsfMngr;
 
-#define CLIENT_ID        1
+#define CLIENT_ID		1
 #define FS_CLIENT_ID	3
-#define MAX_DISPLAY		 5	
-#define PROCESS_TIME     2
-#define INVALID_NP       0xFFFF
+#define MAX_DISPLAY		5	
+#define PROCESS_TIME	2
+#define INVALID_NP		0xFFFF
 
-#define NP_BUFF_LEN		 40
+#define NP_BUFF_LEN		40
+#define FS_CLIENT_ID	3
 
 #define AMS_NP_START_RANGE          0x8100
 #define AMS_NP_END_RANGE			0x8106
 
+#ifndef DISK_REPORT_TIME_INTERVAL
+#define DISK_REPORT_TIME_INTERVAL false
+#endif
+#define	SEC_PER_HR	(60*60)  
+#define	HDD_DIAG_REPORT_WINDOW_TIME  (24*SEC_PER_HR) //Reporting only once in a day
+#define GIGABYTES_IN_KB (1024*1024)
+
 class Config : public Notifier 
 {
 public:
+	
 	static Config* GetInstance();
 	short          Init();
 	void           UpdateCallbackWin(unsigned char* CallbackWinProp);
@@ -47,7 +56,9 @@ public:
 	unsigned short  GetTimerInterval()			{return timerInterval_;}
 	unsigned short  GetSafetyValue()			{return safetyValue_;}
 	unsigned long   GetForwardRecurrence()      {return forwardRecurrence_;}
-	unsigned long   GetForwardStartTime()       {return forwardStartTime_;}
+	unsigned long   GetForwardStartTime()       {return forwardStartTime_;}	
+	unsigned long   GetNetworkQuotaFreeSpace()      {return networkQuotaFreeSpace_;}
+	unsigned long   GetUserQuotaFreeSpace()      {return userQuotaFreeSpace_;}
 	bool			IsDtuneIncluded()			{return isDtune_;}
 	bool            OneThresholdCallback()		{return oneThresholdCallBack_;}
 
@@ -63,6 +74,8 @@ public:
 	void	SetOnceCallback(unsigned short	flag)		{onceCallback_ = flag;}
 	void	SetAmsForwardParams(bool b)					{amsForwardParams_ = b;}
 	void    SetForwardRecurrence(unsigned long rec)     {forwardRecurrence_ = rec;}
+	void    SetNetworkQuotaFreeSpace(unsigned long free_space)     {networkQuotaFreeSpace_ = free_space;}
+	void    SetUserQuotaFreeSpace(unsigned long free_space)     {userQuotaFreeSpace_ = free_space;}
 							
 private:
 	Config();
@@ -95,6 +108,8 @@ private:
 	unsigned short      safetyValue_;
 	unsigned short      timerInterval_;
 	unsigned long       forwardRecurrence_;
+	unsigned long 		networkQuotaFreeSpace_;
+	unsigned long 		userQuotaFreeSpace_;
 	unsigned long       forwardStartTime_;
 	bool				isDtune_;
 	unsigned char       NPlen_;

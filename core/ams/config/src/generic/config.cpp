@@ -10,6 +10,7 @@
 
 extern "C"{
 #include "ssfapi.h"
+#include "xtv1_037.h"
 }
 
 AMS_DEBUG_DEFINE_FILE_INFO("config.cpp");
@@ -109,6 +110,9 @@ short Config::Init()
 		ssf_->RegisterNativeClient((int)FS_CLIENT_ID, Config::npCallback, IVGSSF, AMS_FORWARD_SCHEMA, AMS_FORWARD_SCHEMA);
 	}
 
+	/* Remembering the quota space for first time once the STB is up and running */
+	XQUOTA_GetFreeSizeInKB(XQUOTA_ID_NETWORK, &networkQuotaFreeSpace_ );
+	XQUOTA_GetFreeSizeInKB(XQUOTA_ID_USER, &userQuotaFreeSpace_);
 
 #ifdef AMS_DEBUG 
 	printNP();

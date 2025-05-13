@@ -39,6 +39,17 @@ void PlayCompactor::WriteData(OutBufferBe &b)
 			<< newPlay_.GetSpeed();
 		copyData();
 		break;
+	case EV_STOP_PLAYBACK_PDL:
+		AMS_DEBUG_TRACE((" Astro PlayCompactor: Write EV_STOP_PLAYBACK_PDL\n"));
+		b.SetIdx(newPlay_.GetAssetIdLen());
+		b	<< newPlay_.GetAssetIdLen()
+			<< newPlay_.GetAssetId()
+			<< newPlay_.GetStartOffset()
+			<< newPlay_.GetEndOffset()
+			<< newPlay_.GetDuration();
+			
+		copyData();
+		break;
 	case EV_END_PLAYBACK_PDL:
 		AMS_DEBUG_TRACE((" Astro PlayCompactor: Write EV_END_PLAYBACK_PDL\n"));
 		b.SetIdx(newPlay_.GetAssetIdLen());
@@ -92,7 +103,6 @@ void PlayCompactor::Store(const char *des)
 			break;
 		case PLAY_START_PDL:
 		case SPEED_PDL:
-		case OFFSET_PDL:
 			assetIdLen = des[1];
 			newPlay_.SetAssetId(des + 2, assetIdLen);
 			des+= (2 + assetIdLen);
@@ -100,6 +110,20 @@ void PlayCompactor::Store(const char *des)
 			newPlay_.SetSpeed(SetLong(des + 4));
 			SetEventClass(4096); //the 13th bit
 			SetRecordType(EV_PLAYBACK_PDL);
+			break;			
+		case OFFSET_PDL:
+			assetIdLen = des[1];
+			newPlay_.SetAssetId(des + 2, assetIdLen);
+			des+= (2 + assetIdLen);
+			//skipping for offset value
+			des += sizeof(long);
+			//skipping for speed value
+			des += sizeof(long);
+			newPlay_.SetStartOffset(SetLong(des));
+			newPlay_.SetEndOffset(SetLong(des + 4));
+			newPlay_.SetDuration(SetLong(des + 8));
+			SetEventClass(4096); //the 13th bit
+			SetRecordType(EV_STOP_PLAYBACK_PDL);
 			break;			
 		case PLAY_EOF_PDL:
 			assetIdLen = des[1];

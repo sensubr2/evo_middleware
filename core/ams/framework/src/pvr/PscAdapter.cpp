@@ -54,12 +54,12 @@ long PscAdapter::GetBookingType()
 	AMS_DEBUG_DEFINE_FUNC_INFO("PscAdapter::GetBookingType");
 
 	long booking_type = (long)F_AMS_XBOOKING_TYPE_UNDEF;
+
+#ifdef REPORT_BOOKING_TYPE_FEATURE
 	XULONG	data = 0;
 	XSTATUS	stat = X_OK;
 
-#ifdef REPORT_BOOKING_TYPE_FEATURE
 	stat = XCATALOG_GetPropNumber( catHandle_, progHandle_, E_XCATALOG_PROP_BOOKING_TYPE, &data );
-
 
 	if( X_OK == stat )
 	{
@@ -392,10 +392,11 @@ unsigned char PscAdapter::IsXadsEvent()
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("PscAdapter::IsXadsEvent");
 
-	F_XBOOKING_TYPE booking_type = F_XBOOKING_TYPE_UNDEF;
-	unsigned char is_xads = 0;
+unsigned char is_xads = 0;
 
-#ifdef AMS_FEATURE_XADS 
+#ifdef AMS_FEATURE_XADS
+	F_XBOOKING_TYPE booking_type = F_XBOOKING_TYPE_UNDEF;
+
 	XCATALOG_GetPropNumber( catHandle_, progHandle_, E_XCATALOG_PROP_BOOKING_TYPE, (XULONG *)&booking_type );
 	if(booking_type & F_XBOOKING_TYPE_XADS)
 		is_xads = 1;
@@ -425,7 +426,6 @@ long PscAdapter::GetCatUCRID()
 	return UCRID;
 }
 
-
 /******************************************************
 *
 ******************************************************/
@@ -442,32 +442,29 @@ char PscAdapter::GetCatAssetIdLen()
 	return (char)AssetIdLen;
 }
 
-
 /******************************************************
 *
 ******************************************************/
-void PscAdapter::GetCatAssetId(char* data)
+void PscAdapter::GetCatAssetId(char* data, char* data_len)
 {
 	AMS_DEBUG_DEFINE_FUNC_INFO("PscAdapter::GetCatAssetId");
 
 	XULONG AssetIdLen = 0;
 
 	XDATA locator;
-	XBOOL b;
 
 	locator.data = (XUCHAR *)data;
 #ifdef DO_NOT_RESET_PDL_VALUES
 
 	XCATALOG_GetPropNumber(catHandle_ , progHandle_ , E_XCATALOG_PROP_XTV_S_ASSET_ID_LENGTH , &AssetIdLen);
 	locator.length = AssetIdLen;
-
+	*data_len = (char)AssetIdLen;
 
 	XCATALOG_GetPropData(catHandle_ , progHandle_ , E_XCATALOG_PROP_XTV_S_ASSET_ID, &locator);
 #endif
 
 	AMS_DEBUG_TRACE(("Asset Length %d Program AssetId = %s \n", AssetIdLen, data ));
 }
-
 
 /******************************************************
 *
@@ -495,7 +492,6 @@ void PscAdapter::GetGroupId(char* data)
 
 	XULONG GroupIdLen = 0;
 	XDATA locator;
-	XBOOL b;
 	locator.data = (XUCHAR *)data;
 #ifdef DO_NOT_RESET_PDL_VALUES
 	XCATALOG_GetPropNumber(catHandle_ , progHandle_ , E_XCATALOG_PROP_GROUP_ID_LENGTH , &GroupIdLen);
@@ -531,7 +527,6 @@ void PscAdapter::GetContentId(char* data)
 
 	XULONG ContentIdLen = 0;
 	XDATA locator;
-	XBOOL b;
 	locator.data = (XUCHAR *)data;
 #ifdef DO_NOT_RESET_PDL_VALUES
 	XCATALOG_GetPropNumber(catHandle_ , progHandle_ , E_XCATALOG_PROP_CONTENT_ID_LENGTH , &ContentIdLen);
@@ -546,5 +541,16 @@ long PscAdapter::GetCatOffset()
 {
 	long offset;
 	XPVR_GetPosition(xconnection_ , &offset );
-	return (offset/1000);
+	return offset; // offset value needs to be sent in milliseconds
 }
+
+unsigned long PscAdapter::GetCatLastViewedPosition()
+{
+	AMS_DEBUG_DEFINE_FUNC_INFO("PscAdapter::GetCatLastViewedPosition");
+
+	XULONG last_viewed_position = 0;
+	XCATALOG_GetPropNumber(catHandle_, progHandle_, E_XCATALOG_PROP_LAST_POSITION, &last_viewed_position);
+
+	return (unsigned long)last_viewed_position;
+}
+

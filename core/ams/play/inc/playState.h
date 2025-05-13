@@ -22,6 +22,7 @@ public:
 	virtual PlayStateBase*  PlaySpeed (const char* desc , Compactor *comp);
 	virtual PlayStateBase*  PlayEof   (const char* desc , Compactor *comp);
 	virtual PlayStateBase*  PlayOff   (const char* desc , Compactor *comp);
+	virtual PlayStateBase*  PlayStop (const char* desc , Compactor *comp);
 	virtual PlayStateBase*  PlayOpenMinDuration(const char* desc, Compactor *comp);
 	virtual PlayStateBase*  PlayOpenImmediate(const char* desc, Compactor *comp);
 	
@@ -51,6 +52,7 @@ class PlaybackState : public PlayStateBase
 public:
 	static PlaybackState* GetInstance();
 	virtual PlayStateBase* PlayOffset(const char* desc , Compactor *comp);
+	virtual PlayStateBase* PlayStop(const char* desc , Compactor *comp);
 	virtual PlayStateBase* PlaySpeed (const char* desc , Compactor *comp);
 	virtual PlayStateBase*  SuspetecTimerTick(const char* desc, Compactor *comp);
 // must be added for Foxtel
@@ -73,6 +75,7 @@ public:
 	virtual PlayStateBase* PlaySpeed (const char* desc , Compactor *comp);
 	virtual PlayStateBase* PlayOpenImmediate(const char* desc, Compactor *comp);
 	virtual PlayStateBase* PlayEof(const char* desc , Compactor *comp);
+	virtual PlayStateBase* PlayStop(const char* desc , Compactor *comp);
 
 private:
 	SpeedWaitingState() {name_ = (char*)"SpeedWaitingState" ;}
@@ -86,6 +89,7 @@ class OffsetState : public PlayStateBase
 public:
 	static OffsetState* GetInstance();
 	virtual PlayStateBase* PlaySpeed(const char* desc , Compactor *comp);
+	virtual PlayStateBase* PlayStop (const char* desc , Compactor *comp);
 	
 private:
 	OffsetState() {name_ = (char*)"OffsetState" ;}

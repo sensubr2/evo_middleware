@@ -6,6 +6,7 @@ typedef enum {
     NO_AMS_EVENT = 0,
 
 	/* Live events */
+	BOOTUP_DATA,
 	PROGRAM_OPEN, 
 	PROGRAM_OFF,
 	STREAM_OPEN,
@@ -53,6 +54,7 @@ typedef enum {
 	INIT_SYSTEM,
 	INIT_CONFIGURATION,
 	IMMEDIATE_CALLBACK,
+	RANDOMIZE_TIMER_CALLBACK,
 	HEADEND_REQUESTED_SESSION,
 
 	/*New Play events to replace play open/start to support Playing with and without wait for min duration*/
@@ -82,13 +84,16 @@ typedef enum {
 	LOG_ADN_DATA,
 	AMS_FILE_DELETE,
 	CLOSE_CALLBACK_SESSION,
-             COMPONENT_DATA,
+        COMPONENT_DATA,
 	PLAY_START_PDL,
 	OFFSET_PDL,
 	SPEED_PDL,
 	PLAY_EOF_PDL,
 	VOD_DOWNLOAD,
-	
+	PLAY_OFF_PDL,
+	VOD_PURCHASE,
+	VOD_BOOKING,
+	STOP_DVR,
 	LAST_EVENT
 
 } AmsEvent;
@@ -97,6 +102,7 @@ typedef enum {
 const char _AmsEventName[LAST_EVENT+1][32] = {
     "NO_AMS_EVENT",
 	/* Live events */
+	"BOOTUP_DATA", 
 	"PROGRAM_OPEN", 
 	"PROGRAM_OFF", 
 	"STREAM_OPEN", 
@@ -139,6 +145,7 @@ const char _AmsEventName[LAST_EVENT+1][32] = {
 	"INIT_SYSTEM", 
 	"INIT_CONFIGURATION", 
 	"IMMEDIATE_CALLBACK", 
+	"RANDOMIZE_TIMER_CALLBACK",
 	"HEADEND_REQUESTED_SESSION",
 	/*New Play events to replace play open/start to support Playing with and without wait for min duration*/
 	"PLAY_OPEN_MIN_DURATION", 
@@ -171,7 +178,10 @@ const char _AmsEventName[LAST_EVENT+1][32] = {
 	"SPEED_PDL",
 	"PLAY_EOF_PDL",	
 	"VOD_DOWNLOAD",
-	
+	"PLAY_OFF_PDL",
+	"VOD_PURCHASE",
+	"VOD_BOOKING",
+	"STOP_DVR",
 	"UNDEFINED_EVENT" };
 
 #endif /* AMS_DEBUG */
