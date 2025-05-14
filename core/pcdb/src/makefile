@@ -123,7 +123,7 @@ endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
-include $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/pcdb/pcdb_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_pcdb)/pcdb_libraries.mk
 include $(NDS_ROOT)/library.mk
 ###################
 # End of makefile #
