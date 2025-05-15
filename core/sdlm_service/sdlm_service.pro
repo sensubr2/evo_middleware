@@ -1,4 +1,4 @@
-include(../../config.pri)
+include(../../../cmaf_ib/config.pri)
 
 QT       += core dbus network
 TEMPLATE = lib
@@ -81,10 +81,10 @@ unix {
     QMAKE_POST_LINK += $$quote($${MKDIR_CMD} $$DESTDIR/packages)$$SEPARATOR
     QMAKE_POST_LINK += $$quote($${MKDIR_CMD} $$DESTDIR/packages/03SDLM_Service)$$SEPARATOR
     if (CONFIG(copy_manifest)){
-        QMAKE_POST_LINK += $$quote($${COPY_CMD} $$PROJ_ROOT/services/sdlm_service/manifest.json $$DESTDIR/packages/03SDLM_Service/manifest.json)$$SEPARATOR
+        QMAKE_POST_LINK += $$quote($${COPY_CMD} $$(SDLM_SERVICES_SRC_PATH)/manifest.json $$DESTDIR/packages/03SDLM_Service/manifest.json)$$SEPARATOR
     }
-    QMAKE_POST_LINK += $$quote($${COPY_CMD} $$PROJ_ROOT/services/sdlm_service/config.json $$DESTDIR/packages/03SDLM_Service/config.json)$$SEPARATOR
+    QMAKE_POST_LINK += $$quote($${COPY_CMD} $$(SDLM_SERVICES_SRC_PATH)/config.json $$DESTDIR/packages/03SDLM_Service/config.json)$$SEPARATOR
     if (CONFIG(activate_webdriver)) {
-        QMAKE_POST_LINK += $$quote($${COPY_CMD} $$PROJ_ROOT/services/sdlm_service/config_runtime_download.json $$DESTDIR/packages/03SDLM_Service/config_runtime_download.json)$$SEPARATOR
+        QMAKE_POST_LINK += $$quote($${COPY_CMD} $$(SDLM_SERVICES_SRC_PATH)/config_runtime_download.json $$DESTDIR/packages/03SDLM_Service/config_runtime_download.json)$$SEPARATOR
     }
 }
