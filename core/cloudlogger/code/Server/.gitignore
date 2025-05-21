@@ -7,4 +7,3 @@ compile_commands.json
 *.user
 aws_sdk_*
 nohup.out
-Makefile
