@@ -1,0 +1,18 @@
+[submodule "core/cloudlogger/code/Server/deps/third_party/zlib"]
+	path = core/cloudlogger/code/Server/deps/third_party/zlib
+	url = https://github.com/madler/zlib.git
+[submodule "core/cloudlogger/code/Server/deps/third_party/aws-sdk-cpp"]
+	path = core/cloudlogger/code/Server/deps/third_party/aws-sdk-cpp
+	url = https://github.com/aws/aws-sdk-cpp.git
+[submodule "core/cloudlogger/code/Server/deps/third_party/asio"]
+	path = core/cloudlogger/code/Server/deps/third_party/asio
+	url = https://github.com/chriskohlhoff/asio.git
+[submodule "core/cloudlogger/code/Server/deps/third_party/boost"]
+	path = core/cloudlogger/code/Server/deps/third_party/boost
+	url = https://github.com/boostorg/boost.git
+[submodule "core/cloudlogger/code/Server/deps/third_party/curl"]
+	path = core/cloudlogger/code/Server/deps/third_party/curl
+	url = https://github.com/curl/curl.git
+[submodule "core/cloudlogger/code/Server/deps/third_party/spdlog"]
+	path = core/cloudlogger/code/Server/deps/third_party/spdlog
+	url = https://github.com/gabime/spdlog.git
