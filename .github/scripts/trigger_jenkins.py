@@ -73,7 +73,7 @@ def main():
         user = server.get_whoami()
         print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)}")
 
-        update_github_commit_status("pending", "Jenkins build triggered.", jenkins_build_url)
+        #update_github_commit_status("pending", "Jenkins build triggered.", jenkins_build_url)
 
         print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
         build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
