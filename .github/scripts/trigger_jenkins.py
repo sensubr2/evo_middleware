@@ -26,6 +26,7 @@ def update_github_commit_status(state, description, target_url):
     Updates the commit status on GitHub.
     States can be: "error", "failure", "pending", "success".
     """
+    print(f"GITHUB_TOKEN content: {GITHUB_TOKEN}")
     if not GITHUB_TOKEN:
         print("Warning: GITHUB_TOKEN not set. Cannot update commit status.")
         return
