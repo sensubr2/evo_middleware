@@ -3,11 +3,11 @@ name: Trigger Jenkins Job
 on:
   push:
     branches:
-      - main # Or any other branches you want to trigger on
+      - master # Or any other branches you want to trigger on
 
 jobs:
   trigger-jenkins:
-    runs-on: ubuntu-latest
+    runs-on: EngIT
     steps:
       - name: Checkout code
         uses: actions/checkout@v4 # Optional, if your Jenkins job needs the code or you derive parameters from it
