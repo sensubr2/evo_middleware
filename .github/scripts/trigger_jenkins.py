@@ -26,7 +26,6 @@ def update_github_commit_status(state, description, target_url):
     Updates the commit status on GitHub.
     States can be: "error", "failure", "pending", "success".
     """
-    print(f"GITHUB_TOKEN content: {GITHUB_TOKEN}")
     if not GITHUB_TOKEN:
         print("Warning: GITHUB_TOKEN not set. Cannot update commit status.")
         return
@@ -72,15 +71,14 @@ def main():
         print(f"Attempting to connect to Jenkins at {JENKINS_URL} as {JENKINS_USERNAME}")
         server = jenkins.Jenkins(JENKINS_URL, username=JENKINS_USERNAME, password=JENKINS_API_TOKEN, timeout=30)
         user = server.get_whoami()
-        print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)} with {GITHUB_TOKEN} token.")
-
-        #update_github_commit_status("pending", "Jenkins build triggered.", jenkins_build_url)
+        
+        print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)}")
+        update_github_commit_status("pending", "Jenkins build triggered.", jenkins_build_url)
 
         print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
         build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
         
         queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
-        #queue_item_number = server.build_job(JENKINS_JOB_NAME)
         print(f"Job '{JENKINS_JOB_NAME}' added to Jenkins queue with item number: {queue_item_number}")
 
         build_number = None
