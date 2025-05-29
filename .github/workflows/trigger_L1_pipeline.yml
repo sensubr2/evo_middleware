@@ -1,40 +1,41 @@
-name: Trigger Jenkins Job
+name: Trigger Jenkins and Report Status
 
 on:
   push:
     branches:
-      - master # Or any other branches you want to trigger on
+      - master  # Adjust to your main branch or other branches as needed
+      # - develop
+      # - 'feature/**'
   workflow_dispatch: # Allows manual triggering
 
 jobs:
-  trigger-jenkins:
+  trigger-and-monitor-jenkins:
     runs-on: EngIT
+    permissions:
+      contents: read    # Required to checkout the repository
+      statuses: write  # Required to update commit statuses
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4 # Optional, if your Jenkins job needs the code or you derive parameters from it
-
-      - name: Trigger Jenkins Job
-        uses: appleboy/jenkins-action@master # Or a specific version like @v0.2.0
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/" # e.g., https://jenkins.example.com
-          job_name: "evo_mw" # e.g., My-Project/My-Job or just My-Job
-          user: "eejenusr.gen"
-          token: "11bb61f523182f214648e005b56235b2e1" # Store your Jenkins API token as a secret in GitHub
-          parameters: | # Parameters should be in 'key=value' format, one per line
-            GIT_COMMIT_SHA=${{ github.sha }}
-            BRANCH_NAME=${{ github.ref_name }}
-            # Add any other parameters your Jenkins job expects
-            # ANOTHER_PARAM=some_value
-          # Optional: Wait for the Jenkins build to complete
-          wait: true
-          # Optional: Timeout for waiting (in seconds)
-          timeout: 3600 # 1 hour
-          # Optional: Polling interval when waiting (in seconds)
-          # interval: 15
+          python-version: '3.9' # Or your preferred Python version
 
-      # You can add more steps here, for example, to handle the output
-      # if the action provides build status or URL as an output.
-      # Check the specific action's documentation for available outputs.
-      # - name: Check Jenkins Build Status (Example)
-      #   if: steps.trigger_jenkins_job.outputs.status == 'SUCCESS' # Hypothetical output
-      #   run: echo "Jenkins build was successful!"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install python-jenkins requests
+
+      - name: Trigger Jenkins Job and Monitor Status
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
+          JENKINS_USERNAME: "tsrinivasan"
+          JENKINS_API_TOKEN: "Thiru#$1234"
+          JENKINS_JOB_NAME: "EVO_PLATFORM_L1" # e.g., MyProject/folder/MyJob
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
+          COMMIT_SHA: ${{ github.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }} # Branch or tag name
+        run: python .github/scripts/trigger_jenkins.py
