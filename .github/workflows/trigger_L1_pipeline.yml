@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master # Or any other branches you want to trigger on
+  workflow_dispatch: # Allows manual triggering
 
 jobs:
   trigger-jenkins:
