@@ -70,7 +70,7 @@ def main():
 
     try:
         print(f"Attempting to connect to Jenkins at {JENKINS_URL} as {JENKINS_USERNAME}")
-        server = jenkins.Jenkins(JENKINS_URL, timeout=30)
+        server = jenkins.Jenkins(JENKINS_URL, username=JENKINS_USERNAME, password=JENKINS_API_TOKEN, timeout=30)
         user = server.get_whoami()
         print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)} with {GITHUB_TOKEN} token.")
 
