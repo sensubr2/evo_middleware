@@ -16,6 +16,16 @@ jobs:
       statuses: write  # Required to update commit statuses
 
     steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9' # Or your preferred Python version
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install python-jenkins requests
+
       - name: Trigger Jenkins Job and Monitor Status
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
