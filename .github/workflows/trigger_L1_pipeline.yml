@@ -31,8 +31,8 @@ jobs:
       - name: Trigger Jenkins Job and Monitor Status
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: "eejenusr.gen"
-          JENKINS_API_TOKEN: "11bb61f523182f214648e005b56235b2e1"
+          JENKINS_USERNAME: "tsrinivasan"
+          JENKINS_API_TOKEN: "Thiru#$1234"
           JENKINS_JOB_NAME: "evo_mw" # e.g., MyProject/folder/MyJob
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
           COMMIT_SHA: ${{ github.sha }}
