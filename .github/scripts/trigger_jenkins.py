@@ -77,9 +77,10 @@ def main():
         #update_github_commit_status("pending", "Jenkins build triggered.", jenkins_build_url)
 
         print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
-        build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
+        #build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
         
-        queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
+        #queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
+        queue_item_number = server.build_job(JENKINS_JOB_NAME)
         print(f"Job '{JENKINS_JOB_NAME}' added to Jenkins queue with item number: {queue_item_number}")
 
         build_number = None
