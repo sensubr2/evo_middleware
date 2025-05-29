@@ -33,7 +33,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: "eejenusr.gen"
           JENKINS_API_TOKEN: "11bb61f523182f214648e005b56235b2e1"
-          JENKINS_JOB_NAME: "evo_middleware" # e.g., MyProject/folder/MyJob
+          JENKINS_JOB_NAME: "evo_mw" # e.g., MyProject/folder/MyJob
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
           COMMIT_SHA: ${{ github.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
