@@ -71,8 +71,8 @@ def main():
         print(f"Attempting to connect to Jenkins at {JENKINS_URL} as {JENKINS_USERNAME}")
         server = jenkins.Jenkins(JENKINS_URL, username=JENKINS_USERNAME, password=JENKINS_API_TOKEN, timeout=30)
         user = server.get_whoami()
+        
         print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)}")
-
         update_github_commit_status("pending", "Jenkins build triggered.", jenkins_build_url)
 
         print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
