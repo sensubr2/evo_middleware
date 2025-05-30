@@ -1,4 +1,4 @@
-name: Trigger Jenkins and Report Status
+name: L4
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - master  # Adjust to your main branch or other branches as needed
       # - develop
       # - 'feature/**'
-  workflow_dispatch: # Allows manual triggering
+  #workflow_dispatch: # Allows manual triggering
 
 jobs:
   trigger-and-monitor-jenkins:
