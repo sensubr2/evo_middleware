@@ -30,12 +30,13 @@ jobs:
       
       - name: Debug GITHUB_TOKEN
         run: |
-          if [ -z "${{ secrets.GITHUB_TOKEN }}" ]; then
+          ACTUAL_GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+          if [ -z "$ACTUAL_GITHUB_TOKEN" ]; then
             echo "secrets.GITHUB_TOKEN is empty or not set in the workflow."
           else
             echo "secrets.GITHUB_TOKEN is set in the workflow."
-            echo "Length of secrets.GITHUB_TOKEN: ${#secrets.GITHUB_TOKEN}"
-            # echo "First 5 chars of secrets.GITHUB_TOKEN: $(echo ${{ secrets.GITHUB_TOKEN }} | cut -c 1-5)" # Optionally uncomment to see first few chars
+            echo "Length of secrets.GITHUB_TOKEN: ${#ACTUAL_GITHUB_TOKEN}"
+            # echo "First 5 chars of secrets.GITHUB_TOKEN: $(echo "$ACTUAL_GITHUB_TOKEN" | cut -c 1-5)" # Optionally uncomment to see first few chars
           fi
 
       - name: Trigger Jenkins Job and Monitor Status
