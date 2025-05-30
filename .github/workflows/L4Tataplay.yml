@@ -30,10 +30,10 @@ jobs:
 
       - name: Trigger Jenkins Job and Monitor Status
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/tsky/"
-          JENKINS_USERNAME: "tsrinivasan"
-          JENKINS_API_TOKEN: "Thiru#$1234"
-          JENKINS_JOB_NAME: "ODCI_EPG" # e.g., MyProject/folder/MyJob
+          JENKINS_URL: ${{ secrets.JENKINS_TSKY }}
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ secrets.L4_TSKYJOB }} # e.g., MyProject/folder/MyJob
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
           COMMIT_SHA: ${{ github.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
