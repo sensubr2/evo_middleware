@@ -1,7 +1,7 @@
 name: L3
 
 on:
-  push:
+  pull_request:
     branches:
       - master  # Adjust to your main branch or other branches as needed
       # - develop
