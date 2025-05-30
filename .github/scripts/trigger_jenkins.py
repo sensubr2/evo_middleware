@@ -78,8 +78,12 @@ def main():
         print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
         build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
         
-        queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
-        print(f"Job '{JENKINS_JOB_NAME}' added to Jenkins queue with item number: {queue_item_number}")
+        if JENKINS_JOB_NAME == "IVP_DTH_Client_SandBox":
+            print(f"Triggering job '{JENKINS_JOB_NAME}' without specific parameters.")
+            queue_item_number = server.build_job(JENKINS_JOB_NAME)
+        else:
+            print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters: {build_params}")
+            queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
 
         build_number = None
         print("Waiting for the build to start...")
