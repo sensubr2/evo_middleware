@@ -1,4 +1,4 @@
-name: L4
+name: L4_IVP_Astro_Bein
 
 on:
   pull_request:
