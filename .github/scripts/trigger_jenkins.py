@@ -282,7 +282,6 @@ def main():
 
     except jenkins.JenkinsException as e:
         err_msg = f"Jenkins API Error: {str(e)[:150]}"
-        print(err_msg)
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
         print(f"\n{summary_error}")
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
@@ -290,7 +289,6 @@ def main():
     except requests.exceptions.RequestException as e:
         # This might be a GitHub API error during check run update, or Jenkins connection error
         err_msg = f"Network/Request Error: {str(e)[:150]}"
-        print(err_msg)
         # Attempt to update check run if it's a Jenkins error, otherwise it might fail again.
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
         print(f"\n{summary_error}")
@@ -298,7 +296,6 @@ def main():
         sys.exit(1)
     except Exception as e:
         err_msg = f"An unexpected script error occurred: {str(e)[:150]}"
-        print(err_msg)
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
         print(f"\n{summary_error}")
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
