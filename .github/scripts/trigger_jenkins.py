@@ -170,10 +170,11 @@ def main():
                         output_title_override=f"{GITHUB_CHECK_NAME}: Build #{build_number} In Progress",
                         output_summary=summary_in_progress,
                         details_url=jenkins_build_url
-                    )                    break
+                    )
+                    break
                 elif queue_item_info.get('cancelled'):
                     print("Build was cancelled in the Jenkins queue.")
-                     summary_cancelled = format_github_check_output(
+                    summary_cancelled = format_github_check_output(
                         GITHUB_CHECK_NAME, jenkins_build_url, "cancelled", 
                         error_details="Build cancelled in Jenkins queue."
                     )
