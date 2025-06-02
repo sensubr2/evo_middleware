@@ -28,24 +28,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install python-jenkins requests
       
-      - name: Debug GITHUB_TOKEN
-        run: |
-          ACTUAL_GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}"
-          if [ -z "$ACTUAL_GITHUB_TOKEN" ]; then
-            echo "secrets.GITHUB_TOKEN is empty or not set in the workflow."
-          else
-            echo "secrets.GITHUB_TOKEN is set in the workflow."
-            echo "Length of secrets.GITHUB_TOKEN: ${#ACTUAL_GITHUB_TOKEN}"
-            # echo "First 5 chars of secrets.GITHUB_TOKEN: $(echo "$ACTUAL_GITHUB_TOKEN" | cut -c 1-5)" # Optionally uncomment to see first few chars
-          fi
-
       - name: Trigger Jenkins Job and Monitor Status
         env:
           JENKINS_URL: ${{ secrets.JENKINS_TSKY }}
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           JENKINS_JOB_NAME: ${{ secrets.L4_TSKYJOB }} # e.g., MyProject/folder/MyJob
-          GITHUB_TOKEN: ${{ secrets.JENKINS_PAT }} # Built-in token, usually sufficient
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
           COMMIT_SHA: ${{ github.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
           GITHUB_REF_NAME: ${{ github.ref_name }} # Branch or tag name
