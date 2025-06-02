@@ -2,6 +2,7 @@
 import os
 import sys
 import time
+import json
 import jenkins
 import requests
 
@@ -94,7 +95,7 @@ def create_or_update_github_check_run(status, conclusion=None, output_title_over
     if output_summary:
         payload["output"] = {"title": effective_title[:255], "summary": output_summary}
 
-    print(f"\nRequest payload: {payload}")
+    print(f"\nRequest payload (for GitHub Check Run '{GITHUB_CHECK_NAME}'):\n{json.dumps(payload, indent=2)}")
 
 # Below code is disabled due to internal 401 issue with GitHub API.
     # api_url_base = f"https://api.github.com/repos/{REPO_FULL_NAME}/check-runs"
