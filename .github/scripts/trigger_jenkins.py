@@ -94,21 +94,25 @@ def create_or_update_github_check_run(status, conclusion=None, output_title_over
     if output_summary:
         payload["output"] = {"title": effective_title[:255], "summary": output_summary}
 
-    api_url_base = f"https://api.github.com/repos/{REPO_FULL_NAME}/check-runs"
-    try:
-        if CHECK_RUN_ID:
-            response = requests.patch(f"{api_url_base}/{CHECK_RUN_ID}", json=payload, headers=headers)
-        else:
-            response = requests.post(api_url_base, json=payload, headers=headers)
-            if response.ok: CHECK_RUN_ID = response.json().get("id")
-        response.raise_for_status()
-        action = "updated" if CHECK_RUN_ID and response.request.method == 'PATCH' else "created"
-        print(f"Successfully {action} GitHub Check Run ID {CHECK_RUN_ID or '(new)'} to status '{status}', conclusion '{conclusion}'.")
-    except requests.exceptions.RequestException as e:
-        print(f"Error {'updating' if CHECK_RUN_ID else 'creating'} GitHub Check Run: {e}")
-        if hasattr(e, 'response') and e.response is not None:
-            print(f"Response content: {e.response.text}")
-            print(f"Request payload: {payload}")
+    print(f"\nRequest payload: {payload}")
+
+# Below code is disabled due to internal 401 issue with GitHub API.
+    # api_url_base = f"https://api.github.com/repos/{REPO_FULL_NAME}/check-runs"
+    # try:
+    #     if CHECK_RUN_ID:
+    #         response = requests.patch(f"{api_url_base}/{CHECK_RUN_ID}", json=payload, headers=headers)
+    #     else:
+    #         response = requests.post(api_url_base, json=payload, headers=headers)
+    #         if response.ok: CHECK_RUN_ID = response.json().get("id")
+    #     response.raise_for_status()
+    #     action = "updated" if CHECK_RUN_ID and response.request.method == 'PATCH' else "created"
+    #     print(f"Successfully {action} GitHub Check Run ID {CHECK_RUN_ID or '(new)'} to status '{status}', conclusion '{conclusion}'.")
+    # except requests.exceptions.RequestException as e:
+    #     print(f"Error {'updating' if CHECK_RUN_ID else 'creating'} GitHub Check Run: {e}")
+    #     if hasattr(e, 'response') and e.response is not None:
+    #         print(f"Response content: {e.response.text}")
+    #         print(f"Request payload: {payload}")
+
 
 # --- Main Jenkins Interaction Logic ---
 def main():
