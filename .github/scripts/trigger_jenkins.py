@@ -133,7 +133,7 @@ def main():
     
     # Initial Check Run status: queued
     initial_summary = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "pending")
-    print(f "\ninitial_summary")
+    print(f"\n{initial_summary}")
     create_or_update_github_check_run(
         status="queued", 
         output_summary=initial_summary,
@@ -169,7 +169,7 @@ def main():
                     summary_in_progress = format_github_check_output(
                         GITHUB_CHECK_NAME, jenkins_build_url, "in_progress"
                     )
-                    print(f "\nsummary_in_progress")
+                    print(f"\n{summary_in_progress}")
                     create_or_update_github_check_run(
                         status="in_progress",
                         output_title_override=f"{GITHUB_CHECK_NAME}: Build #{build_number} In Progress",
@@ -183,7 +183,7 @@ def main():
                         GITHUB_CHECK_NAME, jenkins_build_url, "cancelled", 
                         error_details="Build cancelled in Jenkins queue."
                     )
-                    print(f "\nsummary_cancelled")
+                    print(f"\n{summary_cancelled}")
                     create_or_update_github_check_run(
                         status="completed", conclusion="cancelled",
                         output_summary=summary_cancelled, details_url=jenkins_build_url
@@ -198,7 +198,7 @@ def main():
                 GITHUB_CHECK_NAME, jenkins_build_url, "timed_out",
                 error_details=f"Build did not start within {MAX_QUEUE_WAIT_SECONDS}s (queue timeout)."
             )
-            print(f "\nsummary_timeout")
+            print(f"\n{summary_timeout}")
             create_or_update_github_check_run(
                 status="completed", conclusion="timed_out",
                 output_summary=summary_timeout, details_url=jenkins_build_url)
@@ -209,7 +209,7 @@ def main():
             err_msg = "Could not retrieve build number after job was queued."
             print(f"Error: {err_msg}")
             summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
-            print(f "\nsummary_error")
+            print(f"\n{summary_error}")
             create_or_update_github_check_run(
                 status="completed", conclusion="failure", 
                 output_summary=summary_error, details_url=jenkins_build_url
@@ -232,7 +232,7 @@ def main():
                         summary = format_github_check_output(
                             GITHUB_CHECK_NAME, jenkins_build_url, "success"
                         )
-                        print(f "\nsummary")
+                        print(f"\n{summary}")
                         create_or_update_github_check_run(
                             status="completed", conclusion="success",
                             output_summary=summary, details_url=jenkins_build_url
@@ -248,7 +248,7 @@ def main():
                             error_details=error_message_detail, 
                             logs_snippet=None # Explicitly pass None, no log snippets
                         )
-                        print(f "\nsummary")
+                        print(f"\n{summary}")
                         create_or_update_github_check_run(
                             status="completed", conclusion=github_conclusion,
                             output_summary=summary, details_url=jenkins_build_url
@@ -258,7 +258,7 @@ def main():
                 err_msg = f"Build #{build_number} not found on Jenkins. It might have been deleted."
                 print(f"Error: {err_msg}")
                 summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
-                print(f "\nsummary_error")
+                print(f"\n{summary_error}")
                 create_or_update_github_check_run(
                     status="completed", conclusion="failure", # Or "neutral"
                     output_summary=summary_error, details_url=jenkins_build_url
@@ -273,7 +273,7 @@ def main():
                 GITHUB_CHECK_NAME, jenkins_build_url, "timed_out",
                 error_details=f"Build #{build_number} did not complete within {MAX_BUILD_WAIT_SECONDS}s."
             )
-            print(f "\nsummary_timeout")
+            print(f"\n{summary_timeout}")
             create_or_update_github_check_run(
                 status="completed", conclusion="timed_out",
                 output_summary=summary_timeout, details_url=jenkins_build_url
@@ -284,7 +284,7 @@ def main():
         err_msg = f"Jenkins API Error: {str(e)[:150]}"
         print(err_msg)
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
-        print(f "\nsummary_error")
+        print(f"\n{summary_error}")
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
         sys.exit(1)
     except requests.exceptions.RequestException as e:
@@ -293,14 +293,14 @@ def main():
         print(err_msg)
         # Attempt to update check run if it's a Jenkins error, otherwise it might fail again.
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
-        print(f "\nsummary_error")
+        print(f"\n{summary_error}")
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
         sys.exit(1)
     except Exception as e:
         err_msg = f"An unexpected script error occurred: {str(e)[:150]}"
         print(err_msg)
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
-        print(f "\nsummary_error")
+        print(f"\n{summary_error}")
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
         sys.exit(1)
 
