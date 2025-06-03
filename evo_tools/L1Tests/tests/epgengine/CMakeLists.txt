@@ -33,8 +33,8 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../..)
-   set(INC_FILE_OFFSET ../../../..)
+   set(SRC_FILE_OFFSET ../../../../../..)
+   set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 
@@ -79,7 +79,7 @@ cmake_minimum_required(VERSION 3.8)
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET}/epgengine/
         ${INC_FILE_OFFSET}/hdi4/INC/
-        ${INC_FILE_OFFSET}/api_4_0/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/interactiveheaders/
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/storage_util/include/

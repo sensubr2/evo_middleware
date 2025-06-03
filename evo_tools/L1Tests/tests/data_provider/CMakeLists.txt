@@ -33,8 +33,8 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../..)
-   set(INC_FILE_OFFSET ../../../..)
+   set(SRC_FILE_OFFSET ../../../../../..)
+   set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 
@@ -46,11 +46,12 @@ cmake_minimum_required(VERSION 3.8)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
-        ${INC_FILE_OFFSET}/core_4_0/include/
-        ${INC_FILE_OFFSET}/core_4_0/system/code
-        ${INC_FILE_OFFSET}/core_4_0/sqlite/3_8_11/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/system/code
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/data_provider/db/service/src/ons/inc
-        ${INC_FILE_OFFSET}/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/data_provider/inc
         ${INC_FILE_OFFSET}/data_provider/db/inc
         ${INC_FILE_OFFSET}/data_provider/db/service/inc/
@@ -62,7 +63,6 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/MH_VWS/src/platform/inc
         ${INC_FILE_OFFSET}/StatEngine/inc
         ${INC_FILE_OFFSET}/hdi4/INC/
-        ${INC_FILE_OFFSET}/api_4_0/inc/
         ${INC_FILE_OFFSET}/interactiveheaders/
         ${INC_FILE_OFFSET}/storage_util/include/
         ${INC_FILE_OFFSET}/psclite/inc/

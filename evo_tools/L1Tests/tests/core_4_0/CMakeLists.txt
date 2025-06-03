@@ -33,8 +33,8 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../..)
-   set(INC_FILE_OFFSET ../../../..)
+   set(SRC_FILE_OFFSET ../../../../../evo_middleware/core/)
+   set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 
@@ -67,19 +67,20 @@ cmake_minimum_required(VERSION 3.8)
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET}/core_4_0/
-        ${INC_FILE_OFFSET}/core_4_0/voicecontroller/inc/
-        ${INC_FILE_OFFSET}/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/core_4_0/servmon/code/
-        ${INC_FILE_OFFSET}/core_4_0/voicecontroller/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
-        ${INC_FILE_OFFSET}/core_4_0/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/voicecontroller/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/servmon/code/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/voicecontroller/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/mhcore/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/common_utils/http_client/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/mhcore/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/hdi4/INC/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/xtv/include/
-        ${INC_FILE_OFFSET}/api_4_0/inc/
         ${INC_FILE_OFFSET}/casm/inc/
-        ${INC_FILE_OFFSET}/core_4_0/httpc/dep/headerfiles/mhcore/include/
         ${INC_FILE_OFFSET}/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/inc/
         ${INC_FILE_OFFSET}/CDI/include/
@@ -90,14 +91,15 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/AppEngine/include/
         ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/common_utils/http_client/include/
+        ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
         ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/src/inc/
         ${INC_FILE_OFFSET}/MH_VWS/inc/
         ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/inc/
         ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/utils/inc/
-        ${INC_FILE_OFFSET}/FOS_INC/
         ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/inc/
         ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/mqtt/
         ${INC_FILE_OFFSET}/ciscosafec/include/
+        ${INC_FILE_OFFSET}/FOS_INC/
         ${INC_FILE_OFFSET}/FOS_INC/nds/
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/
