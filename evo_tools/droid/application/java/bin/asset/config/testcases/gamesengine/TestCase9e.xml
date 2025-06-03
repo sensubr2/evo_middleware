@@ -1,0 +1,13 @@
+<testcase name="TestCase9e" desc=" Invoke the setOffsetPosition API of the class rectangular collision">
+	
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+		<param name="point1" desc="Point to be set as offset" type="int" value="10" />
+		<param name="point2" desc="Point to be set as offset" type="int" value="10" />
+	</sequence>	
+	
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+        <param name="point1" desc="Point to be set as offset" type="int" value="-10" />
+        <param name="point2" desc="Point to be set as offset" type="int" value="-10" />
+    </sequence> 
+    
+</testcase>

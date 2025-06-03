@@ -1,0 +1,13 @@
+<project name="EPG Engine">
+
+    <suite name="URCM" desc="Test cases for URCM" enable="true">
+		
+		<testcase name="LTC.URCM_001_LTC_ConflictResolution" enable="true" desc="Resolve Live Tuner conflict"/>
+		<testcase name="LTC.URCM_002_LTC_ConflictResolutionBoth" enable="false" desc="Resolve Live Tuner conflict"/>
+		<testcase name="LTC.URCM_003_LTC_ConflictResolutionSecond" enable="true" desc="Resolve Live Tuner conflict"/>
+		<testcase name="LTC.URCM_004_LTC_ItemsPropertiesCheck" enable="true" desc="Resolve Live Tuner conflict"/>
+		<testcase name="LTC.URCM_005_LTC_ConflictResolutionInitiator" enable="false" desc="Resolve Live Tuner conflict"/>
+		<testcase name="LTC.URCM_007_LTC_CheckRecordingProgress" enable="true" desc="Resolve Live Tuner conflict"/>
+    </suite>
+
+</project>

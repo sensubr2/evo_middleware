@@ -1,0 +1,8 @@
+<testcase name="TestCase10" desc="display an valid character usinf LED display control type and Pass the Testcase if its not throwing any Exception">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+	
+  			<param name="character" desc="1" type="String" value="H" />		
+			
+	</sequence>
+  			
+</testcase>

@@ -1,0 +1,7 @@
+
+
+mount -t nfs -o nolock,udp,rsize=1024,wsize=1024,timeo=70 $build_root$/fs/NDS /NDS
+
+if [ $? -eq 0 ] ; then echo "Mounting succeeded with status" $? ; else echo "Mounting failed with status " $? ; fi
+
+

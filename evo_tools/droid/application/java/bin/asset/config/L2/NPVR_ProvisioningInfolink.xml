@@ -1,0 +1,6 @@
+<!-- NPVR_ProvisioningInfo Link File -->
+<project name="NPVR_ProvisioningInfo">
+
+        <link name="config/L2/NPVR_ProvisioningInfo.xml"  desc="List of test cases to be enabled on NPVR_ProvisioningInfo" enable="true"/>
+        
+</project>

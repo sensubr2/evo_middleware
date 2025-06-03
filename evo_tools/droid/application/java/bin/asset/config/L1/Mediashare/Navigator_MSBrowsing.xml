@@ -1,0 +1,75 @@
+<!-- Navigator catalogue browsing TestCases -->
+<project name="Core Droid testcases">
+
+	<suite name="Navigator_Browsing" desc="Device discovery Testcases" enable="true">
+			<testcase name="NAVMS_TESTCASE_501" nativeid="25201" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_502" nativeid="25202" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_503" nativeid="25203" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_504" nativeid="25204" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_505" nativeid="25205" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_506" nativeid="25206" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_507" nativeid="25207" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_508" nativeid="25208" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_509" nativeid="25209" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_510" nativeid="25210" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_511" nativeid="25211" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_512" nativeid="25212" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_513" nativeid="25213" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_514" nativeid="25214" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_515" nativeid="25215" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_516" nativeid="25216" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_517" nativeid="25217" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_518" nativeid="25218" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_519" nativeid="25219" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_520" nativeid="25220" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_521" nativeid="25221" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_522" nativeid="25222" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_523" nativeid="25223" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_524" nativeid="25224" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_525" nativeid="25225" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_526" nativeid="25226" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_527" nativeid="25227" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_528" nativeid="25228" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_529" nativeid="25229" enable="false" desc="MS Navigator browsing testcase - Testcase to perform browse by pass system UDN string"/>
+			<testcase name="NAVMS_TESTCASE_530" nativeid="25230" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_531" nativeid="25231" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_532" nativeid="25232" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_533" nativeid="25233" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_534" nativeid="25234" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_535" nativeid="25235" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_536" nativeid="25236" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_537" nativeid="25237" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_538" nativeid="25238" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_539" nativeid="25239" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_540" nativeid="25240" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_541" nativeid="25241" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_542" nativeid="25242" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_543" nativeid="25243" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_544" nativeid="25244" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_545" nativeid="25245" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_546" nativeid="25246" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_547" nativeid="25247" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_548" nativeid="25248" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_549" nativeid="25249" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_550" nativeid="25250" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_551" nativeid="25251" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_552" nativeid="25252" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_553" nativeid="25253" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_554" nativeid="25254" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_555" nativeid="25255" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_556" nativeid="25256" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_557" nativeid="25257" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_558" nativeid="25258" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_559" nativeid="25259" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_560" nativeid="25260" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_561" nativeid="25261" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_562" nativeid="25262" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_563" nativeid="25263" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_564" nativeid="25264" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_565" nativeid="25265" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_566" nativeid="25266" enable="true" desc="MS Navigator browsing testcase"/>
+			<testcase name="NAVMS_TESTCASE_567" nativeid="25267" enable="true" desc="MS Navigator browsing testcase"/>
+	</suite>
+
+</project>
+

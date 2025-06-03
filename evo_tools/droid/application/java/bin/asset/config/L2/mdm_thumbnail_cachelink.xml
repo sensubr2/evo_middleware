@@ -1,0 +1,6 @@
+<!-- thumbnail_cache Link File -->
+<project name="mdm_thumbnail_cache">
+
+        <link name="config/L2/mdm_thumbnail_cache.xml" desc="Configuration file having list of core thumbnail_cache test cases to be executed" enable="true"/>
+        
+</project>

@@ -1,0 +1,34 @@
+<testcase name="TestCase8t" desc="Create a motion animation object using motionAnimation(steps) constructor">
+
+	<sequence name="Sequence 1" enable="true" desc="Happy case" >
+		<param name="steps" desc="Sample Parameter" type="int" value="-1" />
+		<param name="testCaseType" desc="POSITIVE" type="int" value="1" />
+			
+	</sequence>	
+	
+	<sequence name="Sequence 2" enable="true" desc="Happy case" >
+			<param name="steps" desc="Sample Parameter" type="int" value="5" />
+			<param name="testCaseType" desc="POSITIVE" type="int" value="1" />
+				
+	</sequence>
+	
+	<sequence name="Sequence 3" enable="true" desc="Happy case" >
+				<param name="steps" desc="Sample Parameter" type="int" value="0" />
+				<param name="testCaseType" desc="POSITIVE" type="int" value="1" />
+					
+	</sequence>
+	
+	<sequence name="Sequence 4" enable="false" desc="Unhappy case" >
+		<param name="steps" desc="Sample Parameter" type="int" value="-2" />
+		<param name="testCaseType" desc="NEGATIVE" type="int" value="0" />
+			
+	</sequence>	
+	
+	<sequence name="Sequence 5" enable="true" desc="Unhappy case" >
+			<param name="steps" desc="Sample Parameter" type="int" value="-10" />
+			<param name="testCaseType" desc="NEGATIVE" type="int" value="0" />
+				
+	</sequence>	
+	
+	
+</testcase>

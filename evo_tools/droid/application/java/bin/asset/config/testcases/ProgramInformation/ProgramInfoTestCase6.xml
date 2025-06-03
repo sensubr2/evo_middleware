@@ -1,0 +1,45 @@
+<testcase name="ProgramInfoTestCase6" desc="Get event list of Filter type CATEGORY_MUSIC_BALLET_DANACE">
+
+	<sequence name="Sequence 1" enable="true" desc=" MUSIC_BALLET_DANCE_SUB_CATEGORY_ROCK_POP "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_MUSIC_BALLET_DANACE" type="int" value="6" />	
+  			<param name="Sub Category" desc="DVBEventCategory.MUSIC_BALLET_DANCE_SUB_CATEGORY_ROCK_POP" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="MUSIC_BALLET_DANCE_SUB_CATEGORY_SERIOUS_CLASSICAL_MUSIC"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_MUSIC_BALLET_DANACE" type="int" value="6" />			
+  			<param name="Sub Category" desc="DVBEventCategory.MUSIC_BALLET_DANCE_SUB_CATEGORY_SERIOUS_CLASSICAL_MUSIC" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc=" MUSIC_BALLET_DANCE_SUB_CATEGORY_FOLK_TRADITIONAL_MUSIC "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_MUSIC_BALLET_DANACE" type="int" value="6" />		
+  			<param name="Sub Category" desc="DVBEventCategory.MUSIC_BALLET_DANCE_SUB_CATEGORY_FOLK_TRADITIONAL_MUSIC" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc=" MUSIC_BALLET_DANCE_SUB_CATEGORY_JAZZ "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_MUSIC_BALLET_DANACE" type="int" value="6" />			
+  			<param name="Sub Category" desc="DVBEventCategory.MUSIC_BALLET_DANCE_SUB_CATEGORY_JAZZ" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc=" MUSIC_BALLET_DANCE_SUB_CATEGORY_MUSICAL_OPERA "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_MUSIC_BALLET_DANACE" type="int" value="6" />			
+  			<param name="Sub Category" desc="DVBEventCategory.MUSIC_BALLET_DANCE_SUB_CATEGORY_MUSICAL_OPERA" type="int" value="5" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc=" MUSIC_BALLET_DANCE_SUB_CATEGORY_BALLET "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_MUSIC_BALLET_DANACE" type="int" value="6" />			
+  			<param name="Sub Category" desc="DVBEventCategory.MUSIC_BALLET_DANCE_SUB_CATEGORY_BALLET" type="int" value="6" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc=" MUSIC_BALLET_DANCE_SUB_CATEGORY_USER_DEFINED "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_MUSIC_BALLET_DANACE" type="int" value="6" />			
+  			<param name="Sub Category" desc="DVBEventCategory.MUSIC_BALLET_DANCE_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

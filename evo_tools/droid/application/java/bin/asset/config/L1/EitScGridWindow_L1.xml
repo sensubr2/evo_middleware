@@ -1,0 +1,83 @@
+<!-- EITSC TestCases -->
+<project name="Core DROID">
+
+    <suite name="EitSc" desc="EITSC GridWindow DROID Testcases" enable="true">
+            <testcase name="EIT_TESTCASE_101" nativeid="21701" enable="true" desc="Testcase to get event from ACTUAL TS Service"/>
+            <testcase name="EIT_TESTCASE_102" nativeid="21702" enable="true" desc="Testcase to get event from OTHER TS service"/>
+            <testcase name="EIT_TESTCASE_103" nativeid="21703" enable="true" desc="Testcase to get event from RADIO service"/>
+            <testcase name="EIT_TESTCASE_104" nativeid="21704" enable="true" desc="Testcase to get event from PARENTAL service"/>
+            <testcase name="EIT_TESTCASE_105" nativeid="21705" enable="true" desc="Testcase to get event from IPPV service"/>
+            <testcase name="EIT_TESTCASE_106" nativeid="21706" enable="false" desc="Testcase to get the 24Hr events"/>
+            <testcase name="EIT_TESTCASE_109" nativeid="21709" enable="true" desc="Testcase to get event for GRID_FLAG_BAD_FLAG"/>
+            <testcase name="EIT_TESTCASE_110" nativeid="21710" enable="true" desc="Testcase to get event for long window duration"/>
+            <testcase name="EIT_TESTCASE_111" nativeid="21711" enable="true" desc="Testcase to get event for more than 7days window duration"/>
+            <testcase name="EIT_TESTCASE_112" nativeid="21712" enable="true" desc="Testcase to get multiple days of events for a service"/>
+            <testcase name="EIT_TESTCASE_113" nativeid="21713" enable="true" desc="Testcase to get the event for the services without giving service_ref"/>
+            <testcase name="EIT_TESTCASE_114" nativeid="21714" enable="true" desc="Testcase to get the event for max services"/>
+            <testcase name="EIT_TESTCASE_115" nativeid="21715" enable="true" desc="Testcase to get event from third party service"/>
+			<testcase name="EIT_TESTCASE_116" nativeid="21716" enable="true" desc="Testcase to get and compare the grid events for all services present in the BAT"/>
+            <testcase name="EIT_TESTCASE_117" nativeid="21717" enable="true" desc="Testcase to get and compare the grid events in STANDBY mode"/>
+            <testcase name="EIT_TESTCASE_118" nativeid="21718" enable="true" desc="Testcase to get the events by changing the SI language"/>
+            <testcase name="EIT_TESTCASE_119" nativeid="21719" enable="true" desc="Testcase to get events after disabling the EITSC data in the service"/>
+            <testcase name="EIT_TESTCASE_120" nativeid="21720" enable="true" desc="Testcase to check events for a single service by sending multiple service_ref"/>
+            <testcase name="EIT_TESTCASE_121" nativeid="21721" enable="true" desc="Testcase to get events title for the minimum length"/>
+            <testcase name="EIT_TESTCASE_122" nativeid="21722" enable="true" desc="Testcase to get and compare the present and future events"/>
+            <testcase name="EIT_TESTCASE_123" nativeid="21723" enable="true" desc="Testcase to get the events after 7 days"/>
+            <testcase name="EIT_TESTCASE_124" nativeid="21724" enable="true" desc="Testcase to get past day events"/>
+            <testcase name="EIT_TESTCASE_125" nativeid="21725" enable="false" desc="[Commented because DBMAN able to get the past data stored in CDB]Testcase to get past time events"/>
+            <testcase name="EIT_TESTCASE_126" nativeid="21726" enable="true" desc="Testcase to get the events from the previous to current day"/>
+            <testcase name="EIT_TESTCASE_127" nativeid="21727" enable="true" desc="Testcase to get the events from the previous to current time"/>
+            <testcase name="EIT_TESTCASE_128" nativeid="21728" enable="true" desc="Testcase to get the events more than what requested"/>
+            <testcase name="EIT_TESTCASE_129" nativeid="21729" enable="true" desc="Testcase to request the no_of_events more than what requested"/>
+            <testcase name="EIT_TESTCASE_130" nativeid="21730" enable="true" desc="Testcase to get the events for the empty service"/>
+            <testcase name="EIT_TESTCASE_131" nativeid="21731" enable="true" desc="Testcase to get the events without requesting the limit"/>
+            <testcase name="EIT_TESTCASE_132" nativeid="21732" enable="true" desc="Testcase to get the events for no window duration"/>
+            <testcase name="EIT_TESTCASE_133" nativeid="21733" enable="true" desc="Testcase to get the event for the window duration less than the event duration"/>
+            <testcase name="EIT_TESTCASE_134" nativeid="21734" enable="true" desc="Testcase to get events for the service which is not present"/>
+            <testcase name="EIT_TESTCASE_135" nativeid="21735" enable="true" desc="Testcase to get events for the invalid network and TS id"/>
+            <testcase name="EIT_TESTCASE_143" nativeid="21743" enable="true" desc="Testcase to get and Compare the extended event info with grid_resp"/>
+            <testcase name="EIT_TESTCASE_144" nativeid="21744" enable="true" desc="Testcase to get the event info by event-id and Compare with grid_resp"/>
+			<testcase name="EIT_TESTCASE_145" nativeid="21745" enable="true" desc="Testcase to get the event info by event-time and Compare with grid_resp"/>
+            <testcase name="EIT_TESTCASE_146" nativeid="21746" enable="true" desc="Testcase to get the extended event info in STANDBY mode"/>
+            <testcase name="EIT_TESTCASE_147" nativeid="21747" enable="true" desc="Testcase to get the event info by event-id in STANDBY mode"/>
+            <testcase name="EIT_TESTCASE_148" nativeid="21748" enable="true" desc="Testcase to get the event info by time in STANDBY mode"/>
+            <testcase name="EIT_TESTCASE_149" nativeid="21749" enable="true" desc="Testcase to get the extended event info by changing SI lang"/>
+            <testcase name="EIT_TESTCASE_150" nativeid="21750" enable="true" desc="Testcase to get the event info by event-id by changing SI lang"/>
+            <testcase name="EIT_TESTCASE_151" nativeid="21751" enable="true" desc="Testcase to get the event info by time by changing SI lang"/>
+            <testcase name="EIT_TESTCASE_152" nativeid="21752" enable="true" desc="Testcase to get the event info by event-id after disabling the eit service"/>
+            <testcase name="EIT_TESTCASE_153" nativeid="21753" enable="true" desc="Testcase to get the event info by time after disabling the eit service"/>
+            <testcase name="EIT_TESTCASE_154" nativeid="21754" enable="true" desc="Testcase try to get the events after 7 days"/>
+            <testcase name="EIT_TESTCASE_155" nativeid="21755" enable="false" desc="[Commented because it is retrieving past events]Testcase try to get the past day events"/>
+			<testcase name="EIT_TESTCASE_156" nativeid="21756" enable="true" desc="Testcase to get the event-name for the minimum length"/>
+            <testcase name="EIT_TESTCASE_157" nativeid="21757" enable="true" desc="Testcase to get the event-name by assigning event length as 0"/>
+
+            <testcase name="EIT_TESTCASE_107" nativeid="21707" enable="true" desc="Testcase to get the 10Secs event"/>
+            <testcase name="EIT_TESTCASE_108" nativeid="21708" enable="false" desc="Testcase to get the 5Secs event"/>
+            <testcase name="EIT_TESTCASE_136" nativeid="21736" enable="true" desc="Testcase to get events by passing grid_req as null"/>
+            <testcase name="EIT_TESTCASE_137" nativeid="21737" enable="true" desc="Testcase to get events by passing request_handle as null"/>
+            <testcase name="EIT_TESTCASE_138" nativeid="21738" enable="true" desc="Testcase to get events by passing grid_resp as null"/>
+            <testcase name="EIT_TESTCASE_139" nativeid="21739" enable="true" desc="Testcase to get events by passing grid_resp_serv as null"/>
+            <testcase name="EIT_TESTCASE_140" nativeid="21740" enable="true" desc="Testcase to get events by passing p_grid_event as null"/>
+            <testcase name="EIT_TESTCASE_141" nativeid="21741" enable="true" desc="Testcase to get events by passing event_title as null"/>
+            <testcase name="EIT_TESTCASE_142" nativeid="21742" enable="true" desc="Testcase to get events by passing event_crid_info as null"/>           
+            <testcase name="EIT_TESTCASE_158" nativeid="21758" enable="true" desc="Testcase to get the extended event info for invalid event-id"/>
+            <testcase name="EIT_TESTCASE_159" nativeid="21759" enable="true" desc="Testcase to get the extended event info for invalid service-id"/>
+            <testcase name="EIT_TESTCASE_160" nativeid="21760" enable="true" desc="Testcase to get the extended event info for invalid network and ts id"/>
+            <testcase name="EIT_TESTCASE_161" nativeid="21761" enable="true" desc="Testcase to get the extended event info by passing null service_ref"/>
+            <testcase name="EIT_TESTCASE_162" nativeid="21762" enable="true" desc="Testcase to get the extended event info by passing null event_info"/>
+            <testcase name="EIT_TESTCASE_163" nativeid="21763" enable="true" desc="Testcase to get the extended event info by passing null event_title"/>
+            <testcase name="EIT_TESTCASE_164" nativeid="21764" enable="true" desc="Testcase to get the event-info by event-id by passing invalid event-id"/>
+            <testcase name="EIT_TESTCASE_165" nativeid="21765" enable="true" desc="Testcase to get the event-info by event-id by passing invalid service-id"/>
+            <testcase name="EIT_TESTCASE_166" nativeid="21766" enable="true" desc="Testcase to get the event-info by event-id by passing invalid network and ts id"/>
+            <testcase name="EIT_TESTCASE_167" nativeid="21767" enable="true" desc="Testcase to get the event-info by event-id by passing null dvb_ref"/>
+            <testcase name="EIT_TESTCASE_168" nativeid="21768" enable="true" desc="Testcase to get the event-info by event-id by passing null event-info"/>
+            <testcase name="EIT_TESTCASE_169" nativeid="21769" enable="true" desc="Testcase to get the event-info by event-id by passing null event name"/>
+            <testcase name="EIT_TESTCASE_170" nativeid="21770" enable="true" desc="Testcase to get the event-info by time by passing invalid time"/>
+            <testcase name="EIT_TESTCASE_171" nativeid="21771" enable="true" desc="Testcase to get the event-info by time by passing invalid service-id"/>
+            <testcase name="EIT_TESTCASE_172" nativeid="21772" enable="true" desc="Testcase to get the event-info by time by passing invalid network and ts id"/>
+            <testcase name="EIT_TESTCASE_173" nativeid="21773" enable="true" desc="Testcase to get the event-info by time by passing null service_ref"/>
+            <testcase name="EIT_TESTCASE_174" nativeid="21774" enable="true" desc="Testcase to get the event-info by time by passing null grid_event"/>
+            <testcase name="EIT_TESTCASE_175" nativeid="21775" enable="true" desc="Testcase to get the event-info by time by passing null event name"/>
+    </suite>
+
+</project>

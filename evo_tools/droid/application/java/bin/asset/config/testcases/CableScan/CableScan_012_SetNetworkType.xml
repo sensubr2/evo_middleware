@@ -1,0 +1,5 @@
+<testcase name="CableScan_012_SetNetworkType" desc="to check working of networkSearchFilter.setNetworkType by setting valid searchType">
+	<sequence name="Sequence 1" enable="true" desc="Setting network type">
+			<param name="NetworkType" desc="Valid networkType NETWORK_INFO_TYPE_CABLE" type="int" value="1" />
+  	</sequence>
+</testcase>

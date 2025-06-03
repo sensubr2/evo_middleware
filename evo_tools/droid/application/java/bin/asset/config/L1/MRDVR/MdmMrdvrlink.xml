@@ -1,0 +1,6 @@
+<!-- MDM MRDVR Link File -->
+<project name="MDM MRDVR">
+
+        <link name="config/L1/MRDVR/MdmMrdvr.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

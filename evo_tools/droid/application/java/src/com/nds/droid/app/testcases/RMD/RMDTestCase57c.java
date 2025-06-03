@@ -1,0 +1,293 @@
+/* ***************************************************************************
+ *  Copyright (c) 2011  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ *****************************************************************************
+ *
+ *  Project Name            :   NDS Core EPG Engine
+ *  Task/Module Name        :   Rich Metadata
+ *  File Name               :   RMDTestCase57c.java
+ *  Author                  :   Vijayra
+ *
+ *****************************************************************************
+ */
+package com.nds.droid.app.testcases.RMD;
+
+import java.util.Hashtable;
+import com.nds.droid.app.helper.ParameterExtractor;
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.metadata.BaseContent;
+import com.nds.epg.metadata.MetadataDescriptor;
+import com.nds.epg.metadata.MetadataDescriptorList;
+import com.nds.epg.metadata.MetadataException;
+import com.nds.epg.metadata.MetadataFilterTypes;
+import com.nds.epg.metadata.MetadataManager;
+import com.nds.epg.metadata.MetadataPropertyType;
+import com.nds.epg.metadata.MetadataRequest;
+import com.nds.epg.metadata.MetadataRequestListener;
+import com.nds.epg.metadata.MetadataRequestStatus;
+import com.nds.epg.metadata.MetadataResponseEvent;
+import com.nds.epg.metadata.ParamBag;
+import com.nds.epg.metadata.RequestInfo;
+
+//Validating multiple responses for multiple requests with same paramBags and different filterTypes 
+//of CONTENT_DETAIL 
+
+public class RMDTestCase57c extends TestCase implements MetadataRequestListener {
+
+	private MetadataManager manager;
+
+	private RequestInfo requestInfo1;
+	private RequestInfo requestInfo2;
+	private RequestInfo requestInfo3;
+
+	private Hashtable hashtable1;
+	private Hashtable hashtable2;
+	private Hashtable hashtable3;
+
+	private MetadataRequest metadataRequest1;
+	private MetadataRequest metadataRequest2;
+	private MetadataRequest metadataRequest3;
+
+	private ParamBag paramBag;
+
+	private String contentIdValue1;
+	private String contentIdValue2;
+	private String contentIdValue3;
+
+	private String contentInstanceIdValue;
+
+	private String langValue;
+
+	private int[] paramArr;
+
+	private TestCaseParam tcp;
+
+	private int skipIndex;
+
+	private String typeProfileId;
+
+	private int count;
+
+	private String locator;
+
+	private String groupId;
+
+	private MetadataResponseEvent metadataResponse;
+
+	private MetadataDescriptor metadataDescriptor;
+
+	private BaseContent baseContent;
+
+	private int counter;
+
+	public boolean init(String sequenceId, TestCaseParam param) {
+
+		boolean status = false;
+		TestLog.debug("[RMDTestCase57c]Inside Init");
+		try {
+			tcp = param;
+			manager = MetadataManager.getInstance();
+
+			contentIdValue1 = ParameterExtractor.getStringParamValue(tcp,
+					"CONTENT_ID_VALUE");
+			contentIdValue2 = ParameterExtractor.getStringParamValue(tcp,
+					"CONTENT_ID_VALUE_TWO");
+			contentIdValue3 = ParameterExtractor.getStringParamValue(tcp,
+					"CONTENT_ID_VALUE_THREE");
+			contentInstanceIdValue = ParameterExtractor.getStringParamValue(
+					tcp, "CONTENT_INSTANCE_ID_VALUE");
+			langValue = ParameterExtractor.getStringParamValue(tcp,
+					"LANGUAGE_VALUE");
+			skipIndex = ParameterExtractor.getIntParamValue(tcp, "SKIP_INDEX");
+			typeProfileId = ParameterExtractor.getStringParamValue(tcp,
+					"TYPE_PROFILE_ID");
+			count = ParameterExtractor.getIntParamValue(tcp, "COUNT");
+			locator = ParameterExtractor.getStringParamValue(tcp, "LOCATOR");
+			groupId = ParameterExtractor.getStringParamValue(tcp, "GROUP_ID");
+
+			requestInfo1 = manager.createRequestInfo();
+			hashtable1 = new Hashtable();
+			hashtable1.put(
+					new Integer(MetadataFilterTypes.LOCATOR),
+					RMDSuite.eventLocator);
+			hashtable1.put(new Integer(MetadataFilterTypes.LANGUAGE),
+					new String(langValue));
+			
+			hashtable1.put(new Integer(MetadataFilterTypes.TYPE_CATALOGUE_ID),
+					RMDSuite.CATALOGUE_ID_DROID);
+			
+			hashtable1.put(new Integer(MetadataFilterTypes.REGION_ID),
+					RMDSuite.REGION_ID_DROID );
+
+			requestInfo2 = manager.createRequestInfo();
+			hashtable2 = new Hashtable();
+			hashtable2.put(
+					new Integer(MetadataFilterTypes.LOCATOR),
+					RMDSuite.eventLocator);
+			hashtable2.put(new Integer(MetadataFilterTypes.SKIP_INDEX),
+					new Integer(skipIndex));
+			hashtable2.put(new Integer(MetadataFilterTypes.TYPE_PROFILE_ID),
+					new String(typeProfileId));
+
+			hashtable2.put(new Integer(MetadataFilterTypes.TYPE_CATALOGUE_ID),
+					RMDSuite.CATALOGUE_ID_DROID);
+			
+			hashtable2.put(new Integer(MetadataFilterTypes.REGION_ID),
+					RMDSuite.REGION_ID_DROID );
+			requestInfo3 = manager.createRequestInfo();
+			hashtable3 = new Hashtable();
+			hashtable3.put(
+					new Integer(MetadataFilterTypes.LOCATOR),
+					RMDSuite.eventLocator);
+			hashtable3.put(new Integer(MetadataFilterTypes.COUNT), new Integer(
+					count));
+			
+			hashtable3.put(new Integer(MetadataFilterTypes.TYPE_CATALOGUE_ID),
+					RMDSuite.CATALOGUE_ID_DROID);
+			
+			hashtable3.put(new Integer(MetadataFilterTypes.REGION_ID),
+					RMDSuite.REGION_ID_DROID );
+
+			paramArr = new int[3];
+			paramArr[0] = MetadataPropertyType.PROPERTY_BASE_CONTENT;
+			paramArr[1] = MetadataPropertyType.PROPERTY_CREDIT_LIST;
+			paramArr[2] = MetadataPropertyType.PROPERTY_SYNOPSIS;
+			paramBag = manager.createParamBag(paramArr);
+
+			requestInfo1.setRequestData(RequestInfo.CONTENT_DETAIL, hashtable1);
+			requestInfo2.setRequestData(RequestInfo.CONTENT_DETAIL, hashtable2);
+			requestInfo3.setRequestData(RequestInfo.CONTENT_DETAIL, hashtable3);
+			metadataRequest1 = manager.createMetadataRequest(requestInfo1,
+					paramBag);
+			metadataRequest2 = manager.createMetadataRequest(requestInfo2,
+					paramBag);
+			metadataRequest3 = manager.createMetadataRequest(requestInfo3,
+					paramBag);
+			metadataRequest1.registerMetadataRequestListener(this);
+			metadataRequest2.registerMetadataRequestListener(this);
+			metadataRequest3.registerMetadataRequestListener(this);
+
+			TestLog.debug(" CONTENT_ID_VALUE " + contentIdValue1
+					+ " CONTENT_ID_VALUE_TWO " + contentIdValue2
+					+ " CONTENT_ID_VALUE_THREE " + contentIdValue3
+					+ " CONTENT_INSTANCE_ID_VALUE " + contentInstanceIdValue
+					+ "SKIP_INDEX" + skipIndex + "TYPE_PROFILE_ID"
+					+ typeProfileId + "COUNT" + count + "LOCATOR" + locator
+					+ "GROUP_ID" + groupId + " LANGUAGE_VALUE " + langValue);
+
+			metadataRequest1.send();
+			metadataRequest2.send();
+			metadataRequest3.send();
+			stall(RMDSuite.REQUEST_STALL_TIME);
+			status = true;
+		} catch (IllegalArgumentException e) {
+			TestLog.debug("IllegalArgumentException " + e.getMessage());
+		} catch (MetadataException e1) {
+			TestLog.debug("MetadataException " + e1.getMessage());
+		}
+		return status;
+	}
+
+	public void execute() {
+
+		TestLog.debug("[RMDTestCase57c]Inside Execute");
+		if (counter == 3) {
+			setResult(PASS);
+		} else {
+			setResult(FAIL);
+		}
+	}
+
+	public void notifyMetadataResponse(MetadataResponseEvent statusEvent) {
+		MetadataRequestStatus reqStatus = null;
+		MetadataDescriptorList mdList = null;
+
+		TestLog.debug("RMDTestCase57c: notifyMetadataResponse(): statusEvent: "
+				+ statusEvent);
+		metadataResponse = statusEvent;
+
+		if (statusEvent != null) {
+			reqStatus = statusEvent.getRequestStatus();
+		}
+
+		if (reqStatus != null) {
+			if (reqStatus.getStatus() == MetadataRequestStatus.SUCCESS) {
+				// Get the metadatadescriptor list.
+				mdList = statusEvent.getDescriptorList();
+
+				if (mdList != null) {
+					TestLog
+							.debug("RMDTestCase57c: notifyMetadataResponse(): Size: "
+									+ mdList.size());
+					if (mdList.size() > 0) {
+						metadataDescriptor = (MetadataDescriptor) mdList
+								.elementAt(0);
+
+						try {
+							baseContent = (BaseContent) metadataDescriptor
+									.getProperty(MetadataPropertyType.PROPERTY_BASE_CONTENT);
+							if (baseContent != null) {
+								RMDSuite.printBaseContent(baseContent);
+								setResult(PASS);
+							}
+						} catch (IllegalArgumentException e) {
+							TestLog
+									.debug("RMDTestCase57c: IllegalArgumentException "
+											+ e.getMessage());
+							setResult(FAIL);
+						} catch (MetadataException e) {
+							TestLog.debug("RMDTestCase57c: MetadataException "
+									+ e.getMessageId());
+						}
+					}
+				}
+				counter++;
+			} else {
+				TestLog
+						.debug("RMDTestCase57c: notifyMetadataResponse(): status: "
+								+ reqStatus.getStatus());
+				setResult(FAIL);
+			}
+		}
+	}
+
+	public void unInit() {
+
+		TestLog.debug("[RMDTestCase57c]Inside unInit");
+		try {
+			if (metadataRequest1 != null)
+				metadataRequest1.destroy();
+			if (metadataRequest2 != null)
+				metadataRequest2.destroy();
+			if (metadataRequest3 != null)
+				metadataRequest3.destroy();
+			if (metadataResponse != null)
+				metadataResponse.destroy();
+
+			manager = null;
+			requestInfo1 = null;
+			requestInfo2 = null;
+			requestInfo3 = null;
+			hashtable1 = null;
+			hashtable2 = null;
+			hashtable3 = null;
+			metadataRequest1 = null;
+			metadataRequest2 = null;
+			metadataRequest3 = null;
+			paramBag = null;
+			metadataResponse = null;
+
+			System.gc();
+		} catch (MetadataException e) {
+			TestLog.debug("RMDTestCase57c: uninit: MetadataException "
+					+ e.getMessageId());
+		}
+	}
+}

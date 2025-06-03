@@ -1,0 +1,6 @@
+<testcase name="RMDTestCaseOfferPrioritySortPriorityDescending" desc="Checking OfferPriority SortPriority Descending SortCriteria">
+	<sequence name="OfferPrioritySortPriorityDescending1" enable="true" desc="Checking OfferPriority SortPriority Descending SortCriteria" >
+		<param name="ContentId" desc="ContentId for offer asset" type="string" value="programid://53015" />
+		<param name="ContentInstanceId" desc="ContentInstanceId for offer asset" type="string" value="programid://53015" />
+	</sequence>
+</testcase>

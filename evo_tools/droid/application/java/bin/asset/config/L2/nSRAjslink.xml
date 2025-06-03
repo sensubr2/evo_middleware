@@ -1,0 +1,16 @@
+<!-- NetfrontApplication Link File -->
+<project name="nsrAjs">
+
+        <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+		  <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+		    <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+			  <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+			    <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+				  <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+				    <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+					  <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+					    <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+						  <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+						    <link name="config/L2/nSRAjs.xml"  desc="NSR test case for AJS" enable="true"/>
+
+</project>

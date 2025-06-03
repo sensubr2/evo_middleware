@@ -1,0 +1,12 @@
+<testcase name="ProgramInfoTestCase23" desc="Get Event UserNibble">
+	<sequence name="ProgramInfoTestCase23" enable="true" desc="Get Event UserNibble" >
+		<param name="TOTAL_NO_OF_EVENT" desc="total num of event" type="int" value="5" />
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />
+		<param name="EVENT_USER_NIBBLE_INDEX_0" desc="Event UserNibble" type="int" value="1" /> 
+  		<param name="EVENT_USER_NIBBLE_INDEX_1" desc="Event UserNibble" type="int" value="1" />
+  		<param name="EVENT_USER_NIBBLE_INDEX_2" desc="Event UserNibble" type="int" value="1" />
+  		<param name="EVENT_USER_NIBBLE_INDEX_3" desc="Event UserNibble" type="int" value="1" />
+  		<param name="EVENT_USER_NIBBLE_INDEX_4" desc="Event UserNibble" type="int" value="1" />
+  		
+	</sequence>		
+</testcase>

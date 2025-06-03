@@ -1,0 +1,31 @@
+<testcase name="SIData_027_GuideDashServicesForSevenDaysEvents" desc="This test case is used to verify the positive seven days events of one dash service in guide."> 
+  	
+	<sequence name="positive day 1" enable="true" desc="start and end day">
+			<param name="STARTDAY" desc="Start day" type="int" value="0" />
+			<param name="ENDDAY" desc="End day" type="int" value="86400" />			  			 		
+  	</sequence>
+        <sequence name="positive day 2" enable="true" desc="Service index">
+                        <param name="STARTDAY" desc="Start day" type="int" value="86400" />
+                        <param name="ENDDAY" desc="End day" type="int" value="172800" />
+        </sequence>
+        <sequence name="positive day 3" enable="true" desc="Service index">
+                        <param name="STARTDAY" desc="Start day" type="int" value="172800" />
+                        <param name="ENDDAY" desc="End day" type="int" value="259200" />
+        </sequence>
+        <sequence name="positive day 4" enable="true" desc="Service index">
+                        <param name="STARTDAY" desc="Start day" type="int" value="259200" />
+                        <param name="ENDDAY" desc="End day" type="int" value="345600" />
+        </sequence>
+        <sequence name="positive day 5" enable="true" desc="Service index">
+                        <param name="STARTDAY" desc="Start day" type="int" value="345600" />
+                        <param name="ENDDAY" desc="End day" type="int" value="432000" />
+        </sequence>
+        <sequence name="positive day 6" enable="true" desc="Service index">
+                        <param name="STARTDAY" desc="Start day" type="int" value="432000" />
+                        <param name="ENDDAY" desc="End day" type="int" value="518400" />
+        </sequence>
+        <sequence name="positive day 7" enable="true" desc="Service index">
+                        <param name="STARTDAY" desc="Start day" type="int" value="518400" />
+                        <param name="ENDDAY" desc="End day" type="int" value="604800" />
+        </sequence>
+</testcase>

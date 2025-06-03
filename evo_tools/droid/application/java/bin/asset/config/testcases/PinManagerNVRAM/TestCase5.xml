@@ -1,0 +1,10 @@
+<testcase name="TestCase5" desc="Check whether card is locked or not by passing valid pin type">
+	<sequence name="Sequence 1" enable="true" desc=" ">	      
+	      <param name="PINTYPE" desc="PinType NVRAM" type="int" value="1" />
+	      <param name="MAX_TRIES" desc="Maximum Number of tries allowed" type="int" value="3" />		     	
+			<param name="PIN1" desc="1" type="int" value="-1" />
+  			<param name="PIN2" desc="2" type="int" value="-1" />
+  			<param name="PIN3" desc="3" type="int" value="-1" />
+  			<param name="PIN4" desc="4" type="int" value="-1" /> 				
+  			</sequence>
+</testcase>

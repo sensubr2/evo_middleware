@@ -1,0 +1,12 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="PPM" desc="Test cases for PPM Recording" enable="true">
+              <testcase name="CDVR.REC_001_BookForRecording" enable="true" desc="Book an event on CDVR for record"/>
+			  <testcase name="CDVR.REC_002_CancelRecordBooking" enable="true" desc="Delete a booked record event on CDVR"/>
+			  <testcase name="CDVR.REC_003_CancelRecordBookingTwice" enable="true" desc="Delete a booked record event on CDVR again"/>
+			  <testcase name="CDVR.REC_004_LockBookedRecord" enable="true" desc="CDVR record booking & then locking"/>
+			  <testcase name="CDVR.REC_005_UnlockBookedRecord" enable="true" desc="CDVR record booking followed by locking & then unlocking"/>
+		</suite>
+
+</project>

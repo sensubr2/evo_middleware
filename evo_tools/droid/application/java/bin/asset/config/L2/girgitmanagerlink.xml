@@ -1,0 +1,6 @@
+<!-- StandBy Link File -->
+<project name="GirgitManager">
+
+        <link name="config/L2/girgitmanager.xml"  desc="Configuration file having list of test cases to be executed" enable="true"/>
+
+</project>

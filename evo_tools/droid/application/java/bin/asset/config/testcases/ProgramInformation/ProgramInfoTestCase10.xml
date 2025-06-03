@@ -1,0 +1,51 @@
+<testcase name="ProgramInfoTestCase10" desc="Get event list of Filter type CATEGORY_LEISURE">
+
+	<sequence name="Sequence 1" enable="true" desc=" LEISURE_SUB_CATEGORY_SUB_CATEGORY_TOURISM_TRAVEL "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />	
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_SUB_CATEGORY_TOURISM_TRAVEL" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc=" LEISURE_SUB_CATEGORY_HANDICRAFT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />			
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_HANDICRAFT" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc=" LEISURE_SUB_CATEGORY_MOTORING "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />		
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_MOTORING" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc=" LEISURE_SUB_CATEGORY_FITNESS_HEALTH "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />			
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_FITNESS_HEALTH" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc=" LEISURE_SUB_CATEGORY_COOKING "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />			
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_COOKING" type="int" value="5" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc=" LEISURE_SUB_CATEGORY_ADVERTISEMENT_SHOPPING "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />			
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_ADVERTISEMENT_SHOPPING" type="int" value="6" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc=" LEISURE_SUB_CATEGORY_GARDENING "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />		
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_GARDENING" type="int" value="7" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="true" desc=" LEISURE_SUB_CATEGORY_USER_DEFINED "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_LEISURE" type="int" value="10" />			
+  			<param name="Sub Category" desc="DVBEventCategory.LEISURE_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

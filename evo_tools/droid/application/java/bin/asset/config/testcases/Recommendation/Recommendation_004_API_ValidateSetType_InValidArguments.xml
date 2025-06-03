@@ -1,0 +1,11 @@
+<testcase name="Recommendation_004_API_ValidateSetType_InValidArguments" desc="Recommendation API  test case ">
+	<sequence name="Sequence 1" enable="true" desc="1"> 		
+  			<param name="recommendationType" desc="1" type="int" value="0" />    		
+  	</sequence>
+  	<sequence name="Sequence 2" enable="true" desc="1"> 		
+  			<param name="recommendationType" desc="1" type="int" value="6" />    
+  	</sequence>
+  	<sequence name="Sequence 3" enable="true" desc="1"> 		
+  			<param name="recommendationType" desc="1" type="int" value="-1" />    
+  	</sequence>
+</testcase>

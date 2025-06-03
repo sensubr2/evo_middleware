@@ -1,0 +1,5 @@
+<testcase name="TestCase69" desc="validate  setBroadcasterName  api of GlobalSearchFilter  by passing  valid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setBroadcasterName  " >
+  			<param name="broadcasterName" desc=" broadcasterName with valid value" type="string" value="abc" />
+     </sequence>
+</testcase>

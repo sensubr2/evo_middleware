@@ -1,0 +1,19 @@
+<testcase name="ProgramInfoTestCase20" desc="Get Event UserNibble">
+	<sequence name="ProgramInfoTestCase20" enable="true" desc="Get Event UserNibble" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />
+		<param name="TOTAL_NO_OF_EVENT" desc="total num of event" type="int" value="5" />
+		
+		<param name="EVENT_NAME_OF_INDEX_0" desc="Event Description" type="string" value="Behind the Scene" />
+		<param name="EVENT_NAME_OF_INDEX_1" desc="Event Description" type="string" value="Ten Sports News" />
+		<param name="EVENT_NAME_OF_INDEX_2" desc="Event Description" type="string" value="Blue Birdy" />
+		<param name="EVENT_NAME_OF_INDEX_3" desc="Event Description" type="string" value="American  Alabama" />
+		<param name="EVENT_NAME_OF_INDEX_4" desc="Event Description" type="string" value="James Bond J" />
+			
+		<param name="EVENT_USER_NIBBLE_INDEX_0" desc="Event UserNibble" type="int" value="28" /> 
+  		<param name="EVENT_USER_NIBBLE_INDEX_1" desc="Event UserNibble" type="int" value="11" />
+  		<param name="EVENT_USER_NIBBLE_INDEX_2" desc="Event UserNibble" type="int" value="26" />
+  		<param name="EVENT_USER_NIBBLE_INDEX_3" desc="Event UserNibble" type="int" value="25" />
+  		<param name="EVENT_USER_NIBBLE_INDEX_4" desc="Event UserNibble" type="int" value="31" />
+  		
+	</sequence>		
+</testcase>

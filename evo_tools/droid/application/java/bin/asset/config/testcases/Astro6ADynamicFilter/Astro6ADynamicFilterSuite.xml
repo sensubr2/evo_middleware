@@ -1,0 +1,5 @@
+<suite name="Astro6ADynamicFilter" desc="Astro6ADynamicFilter">
+   	 <param name="CATALOG_ID" desc="CATALOG_ID" type="string" value="" />
+   	 <param name="CLASSIFICATION_KEY" desc="CLASSIFICATION_KEY" type="string" value="65506" />
+   	 <param name="EXPAND_LEVEL" desc="EXPAND_LEVEL" type="string" value="3" />
+</suite>

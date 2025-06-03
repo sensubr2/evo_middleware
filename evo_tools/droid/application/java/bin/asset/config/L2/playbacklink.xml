@@ -1,0 +1,6 @@
+<!-- Playback Link File -->
+<project name="playback">
+
+        <link name="config/L2/playback.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

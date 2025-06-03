@@ -1,0 +1,10 @@
+<testcase name="TestCase6" desc="Service information test case">
+
+	<sequence name="SERVICE_INFO" enable="true" desc="Service information test case" >
+		<param name="CHANNEL_NO" desc="Service number " type="int" value="101" />
+		<param name="SERVICE_NAME" desc="Service name" type="String" value="Default" />
+		<param name="SERVICE_CATEGORY" desc="Service category " type="int" value="1" />
+		<param name="SERVICE_RATING" desc="Service rating " type="int" value="0" />
+	</sequence>	
+	
+</testcase>	

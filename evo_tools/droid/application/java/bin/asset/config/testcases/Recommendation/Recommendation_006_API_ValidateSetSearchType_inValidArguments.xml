@@ -1,0 +1,11 @@
+<testcase name="Recommendation_006_API_ValidateSetSearchType_inValidArguments" desc="Recommendation API  test case ">
+	<sequence name="Sequence 1" enable="true" desc="1"> 		
+  			<param name="searchType" desc="1" type="int" value="0" />    		
+  	</sequence>
+  	<sequence name="Sequence 2" enable="true" desc="1"> 		
+  			<param name="searchType" desc="1" type="int" value="3" />    
+  	</sequence>
+  	<sequence name="Sequence 2" enable="true" desc="1"> 		
+  			<param name="searchType" desc="1" type="int" value="-1" />    
+  	</sequence>
+</testcase>

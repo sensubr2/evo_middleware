@@ -1,0 +1,17 @@
+<!-- EMD_BookRecord TestCases -->
+
+<project name="EMD_PVR">
+	<suite name="EMD_BookRecord" desc="Test Cases for EMD Book Record"
+		enable="true">
+		<testcase name="REC_BookCurrEvtForRecNListRecordedNDelete" 
+		enable="true" desc="Book current event for recording N List recorded event N delete" />
+		<testcase name="REC_BookNListNDeleteMultipleRecords" 
+		enable="true" desc="Book multiple future event for record N List events N delete them" />
+		<testcase name="REC_BookNListNDeleteSingleRecord" 
+		enable="true" desc="Book future event for record N List event N confirm record notification N delete it" />
+		<testcase name="REC_ValidateMaxLimitBookingForRecord" 
+		enable="true" desc="Book events till max record limit is reached N verify booking failed N delete all" />
+		<testcase name="REC_LockNUnlockRecordedEventNDelete" 
+		enable="true" desc="Book current event for recording N List recorded event N Lock N Unlock and delete" />
+	</suite>
+</project>

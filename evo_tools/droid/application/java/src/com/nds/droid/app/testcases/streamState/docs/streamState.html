@@ -1,0 +1,752 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Cases for StreamState Test Suite &mdash; EVP_L3 StreamState Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js?v=359c27e9"></script>
+      <script src="_static/doctools.js?v=888ff710"></script>
+      <script src="_static/sphinx_highlight.js?v=4825356b"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 StreamState Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">Test Cases for StreamState Test Suite</a><ul>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase1-java">Test Cases for StreamStateTestCase1.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase2-java">Test Cases for StreamStateTestCase2.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase3-java">Test Cases for StreamStateTestCase3.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase4-java">Test Cases for StreamStateTestCase4.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase5-java">Test Cases for StreamStateTestCase5.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase6-java">Test Cases for StreamStateTestCase6.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase7-java">Test Cases for StreamStateTestCase7.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase8-java">Test Cases for StreamStateTestCase8.java</a></li>
+<li><a class="reference internal" href="#test-cases-for-streamstatetestcase42-java">Test Cases for StreamStateTestCase42.java</a></li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 StreamState Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Test Cases for StreamState Test Suite</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/streamState.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="test-cases-for-streamstate-test-suite">
+<h1>Test Cases for StreamState Test Suite<a class="headerlink" href="#test-cases-for-streamstate-test-suite" title="Permalink to this heading"></a></h1>
+<p>This document outlines the test cases derived from the following Java files: <cite>StreamStateTestCase1.java</cite>, <cite>StreamStateTestCase2.java</cite>, <cite>StreamStateTestCase3.java</cite>, <cite>StreamStateTestCase4.java</cite>, <cite>StreamStateTestCase5.java</cite>, <cite>StreamStateTestCase6.java</cite>, <cite>StreamStateTestCase7.java</cite>, <cite>StreamStateTestCase8.java</cite>, and <cite>StreamStateTestCase42.java</cite>. It draws inspiration from the structure and style of the <cite>liveView.rst</cite> document. This document provides a comprehensive overview of the test scenarios and their expected behavior.</p>
+<section id="test-cases-for-streamstatetestcase1-java">
+<h2>Test Cases for StreamStateTestCase1.java<a class="headerlink" href="#test-cases-for-streamstatetestcase1-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to playback and live tuning.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Playback Start</strong></p></td>
+<td><p>Start playback of the first recorded event.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Execute - Tune to Live</strong></p></td>
+<td><p>Tune to a live service after starting playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Started - Live</strong></p></td>
+<td><p>Verify that <cite>STREAM_STARTED</cite> is received for a live stream after tuning, and that the tuned channel number matches the expected channel number. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Stream Not Started - Live</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if the tuned channel number does not match the expected channel number.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with playback and live tuning.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>BookingException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>ServiceNotFoundException</cite>, <cite>InvalidLocatorException</cite>, <cite>FeatureNotSupportedException</cite>, <cite>InvalidServiceFilterException</cite> are caught.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><strong>Empty Recorded Event List</strong></p></td>
+<td><p>Verify that if the recorded event list is empty, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><strong>Empty Service List</strong></p></td>
+<td><p>Verify that if the service list is empty, the test logs a message and returns.</p></td>
+<td><p>Recorded events must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase2-java">
+<h2>Test Cases for StreamStateTestCase2.java<a class="headerlink" href="#test-cases-for-streamstatetestcase2-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to playback, stream stop and live tuning.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Playback Start</strong></p></td>
+<td><p>Start playback of the first recorded event.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Execute - Stop Stream</strong></p></td>
+<td><p>Stop the playback stream.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Execute - Tune to Live</strong></p></td>
+<td><p>Tune to a live service after stopping playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Stream Started - Live</strong></p></td>
+<td><p>Verify that <cite>STREAM_STARTED</cite> is received for a live stream after tuning, and that the tuned channel number matches the expected channel number. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Stream Not Started - Live</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if the tuned channel number does not match the expected channel number.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with playback, stream stop and live tuning.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>BookingException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>ServiceNotFoundException</cite>, <cite>InvalidLocatorException</cite>, <cite>FeatureNotSupportedException</cite>, <cite>InvalidServiceFilterException</cite> are caught.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><strong>Empty Recorded Event List</strong></p></td>
+<td><p>Verify that if the recorded event list is empty, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p><strong>Empty Service List</strong></p></td>
+<td><p>Verify that if the service list is empty, the test logs a message and returns.</p></td>
+<td><p>Recorded events must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase3-java">
+<h2>Test Cases for StreamStateTestCase3.java<a class="headerlink" href="#test-cases-for-streamstatetestcase3-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Playback Start A</strong></p></td>
+<td><p>Start playback of the first recorded event.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Execute - Playback Start B</strong></p></td>
+<td><p>Start playback of the second recorded event after starting playback A.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Started - Playback B</strong></p></td>
+<td><p>Verify that <cite>STREAM_STARTED</cite> is received for playback B, and that the current event ID matches the expected event ID. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Stream Not Started - Playback B</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if the current event ID does not match the expected event ID.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>BookingException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>FeatureNotSupportedException</cite> are caught.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><strong>Empty Recorded Event List</strong></p></td>
+<td><p>Verify that if the recorded event list has less than 2 events, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase4-java">
+<h2>Test Cases for StreamStateTestCase4.java<a class="headerlink" href="#test-cases-for-streamstatetestcase4-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to live tuning and playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Tune to Live</strong></p></td>
+<td><p>Tune to a live service.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Execute - Playback Start</strong></p></td>
+<td><p>Start playback of the first recorded event after tuning to live.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Started - Playback</strong></p></td>
+<td><p>Verify that <cite>STREAM_STARTED</cite> is received for playback, and that the current event ID matches the expected event ID. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Stream Not Started - Playback</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if the current event ID does not match the expected event ID.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with live tuning and playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>BookingException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>ServiceNotFoundException</cite>, <cite>InvalidLocatorException</cite>, <cite>FeatureNotSupportedException</cite>, <cite>InvalidServiceFilterException</cite> are caught.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><strong>Empty Recorded Event List</strong></p></td>
+<td><p>Verify that if the recorded event list is empty, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><strong>Empty Service List</strong></p></td>
+<td><p>Verify that if the service list is empty, the test logs a message and returns.</p></td>
+<td><p>Recorded events must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase5-java">
+<h2>Test Cases for StreamStateTestCase5.java<a class="headerlink" href="#test-cases-for-streamstatetestcase5-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to live tuning.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Tune to Live A</strong></p></td>
+<td><p>Tune to a live service (Live A).</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Execute - Tune to Live B</strong></p></td>
+<td><p>Tune to another live service (Live B) after tuning to Live A.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Started - Live B</strong></p></td>
+<td><p>Verify that <cite>STREAM_STARTED</cite> is received for Live B after tuning, and that the tuned channel number matches the expected channel number. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Stream Not Started - Live B</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if the tuned channel number does not match the expected channel number.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with live tuning.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>ServiceNotFoundException</cite>, <cite>InvalidLocatorException</cite>, <cite>FeatureNotSupportedException</cite>, <cite>InvalidServiceFilterException</cite> are caught.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><strong>Empty Service List</strong></p></td>
+<td><p>Verify that if the service list has less than 2 services, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase6-java">
+<h2>Test Cases for StreamStateTestCase6.java<a class="headerlink" href="#test-cases-for-streamstatetestcase6-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to live tuning.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Tune to Live</strong></p></td>
+<td><p>Tune to a live service.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Execute - Stop Stream</strong></p></td>
+<td><p>Stop the currently tuned stream.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Stopped</strong></p></td>
+<td><p>Verify that <cite>STREAM_STOPPED</cite> is received after stopping the stream. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Stream Not Stopped</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if <cite>STREAM_STOPPED</cite> is not received.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with live tuning.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>ServiceNotFoundException</cite>, <cite>InvalidLocatorException</cite>, <cite>FeatureNotSupportedException</cite>, <cite>InvalidServiceFilterException</cite> are caught.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><strong>Empty Service List</strong></p></td>
+<td><p>Verify that if the service list is empty, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase7-java">
+<h2>Test Cases for StreamStateTestCase7.java<a class="headerlink" href="#test-cases-for-streamstatetestcase7-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Playback Start</strong></p></td>
+<td><p>Start playback of the first recorded event.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Stream Started - Playback</strong></p></td>
+<td><p>Verify that <cite>STREAM_STARTED</cite> is received for a playback stream. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Not Started - Playback</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if <cite>STREAM_STARTED</cite> is not received for playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with playback.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>BookingException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>FeatureNotSupportedException</cite> are caught.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Empty Recorded Event List</strong></p></td>
+<td><p>Verify that if the recorded event list is empty, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase8-java">
+<h2>Test Cases for StreamStateTestCase8.java<a class="headerlink" href="#test-cases-for-streamstatetestcase8-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>. Confirm <cite>StreamStateListener</cite> registration. Check if all streams are stopped.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Stream Stopped</strong></p></td>
+<td><p>Verify that if all streams are stopped, the test proceeds to live tuning.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Tune to Live</strong></p></td>
+<td><p>Tune to a live service.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Stream Started - Live</strong></p></td>
+<td><p>Verify that <cite>STREAM_STARTED</cite> is received for a live stream after tuning. Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Not Started - Live</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if <cite>STREAM_STARTED</cite> is not received.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Execute - Stream Not Stopped</strong></p></td>
+<td><p>Verify that if streams are not stopped, the test logs a message and does not proceed with live tuning.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>ServiceNotFoundException</cite>, <cite>InvalidLocatorException</cite>, <cite>FeatureNotSupportedException</cite>, <cite>InvalidServiceFilterException</cite> are caught.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Empty Service List</strong></p></td>
+<td><p>Verify that if the service list is empty, the test logs a message and returns.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-cases-for-streamstatetestcase42-java">
+<h2>Test Cases for StreamStateTestCase42.java<a class="headerlink" href="#test-cases-for-streamstatetestcase42-java" title="Permalink to this heading"></a></h2>
+<table class="border-table docutils align-default">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test #</p></th>
+<th class="head"><p>Test Case</p></th>
+<th class="head"><p>Test Scope</p></th>
+<th class="head"><p>Test Data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><strong>Initialization (`init`)</strong></p></td>
+<td><p>Verify the correct initialization of <cite>streamManager</cite>, <cite>XTVManager</cite>. Confirm <cite>StreamStateListener</cite>, <cite>StreamSpeedListener</cite>, <cite>StreamPositionListener</cite> registration. Check if all streams are stopped or start playback if all stream are stopped.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><strong>Execute - Playback Start</strong></p></td>
+<td><p>Start playback of the first recorded event if stream is stopped.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><strong>Execute - Rewind</strong></p></td>
+<td><p>Set the stream speed to rewind (<cite>REWIND</cite>).</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><strong>Stream Speed Changed</strong></p></td>
+<td><p>Verify that <cite>streamSpeedChanged</cite> is called with the correct speed.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><strong>Stream Position Changed - BOF</strong></p></td>
+<td><p>Verify that <cite>streamPositionChanged</cite> is called when the stream reaches the beginning of the file (BOF). Verify <cite>setResult(PASS)</cite> is called.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><strong>Stream Position Not Changed - BOF</strong></p></td>
+<td><p>Verify that <cite>setResult(FAIL)</cite> is called if the stream does not reach the beginning of the file.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><strong>Uninitialization (`unInit`)</strong></p></td>
+<td><p>Verify <cite>StreamStateListener</cite>, <cite>StreamSpeedListener</cite>, <cite>StreamPositionListener</cite> deregistration, and components set to <cite>null</cite>.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><strong>Exceptions</strong></p></td>
+<td><p>Verify that <cite>InvalidParameterException</cite>, <cite>BookingException</cite>, <cite>StreamException</cite>, <cite>IllegalArgumentException</cite>, <cite>FeatureNotSupportedException</cite> are caught.</p></td>
+<td><p>All services must be available. Recorded events must be available.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><strong>Empty Recorded Event List</strong></p></td>
+<td><p>Verify that if the recorded event list has less than 2 events, the test returns false.</p></td>
+<td><p>All services must be available.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

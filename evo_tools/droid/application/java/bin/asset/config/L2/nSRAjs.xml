@@ -1,0 +1,43 @@
+<!--nSR test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="nSRAjs" desc="Test cases for 4 SR " enable="true">
+              <testcase name="NSR_001_RecordNEvents" enable="false" desc="1"/>
+			  <testcase name="NSR_002_OneLiveAndRecordNEventOnDiffServices" enable="false" desc="1"/>
+			  <testcase name="NSR_003_OneLiveOneBookForViewRecordNEventOnDiffServices" enable="false" desc="1"/>
+			  <testcase name="NSR_004_RecordNFuterEventOfsameStartTime" enable="false" desc="1"/>
+			  <testcase name="NSR_005_LiveTunerConflictCreation" enable="false" desc="1"/>
+			  <testcase name="NSR_005a_LTCCreationAndCheckEventNames" enable="true" desc="1"/>
+			  <testcase name="NSR_005b_LTCCreationResolveAndConfirm" enable="false" desc="1"/>
+			  <testcase name="NSR_005c_LTCCreationResolveAndConfirm" enable="false" desc="1"/>
+			  <testcase name="NSR_006_BookingConflictCreation" enable="false" desc="1"/>
+			  <testcase name="NSR_006a_BTCCreationCheckEventsName" enable="false" desc="1"/>
+			  <testcase name="NSR_006b_BTCCreationResolveAndConfirm" enable="false" desc="1"/>
+			  <testcase name="NSR_007_RecordConflictCreation" enable="false" desc="1"/>
+			  <testcase name="NSR_007a_RTCCreationCheckEventNames" enable="false" desc="1"/>
+			  <testcase name="NSR_007b_RTCCreationResolveAndConfirm" enable="false" desc="1"/>
+			  <testcase name="NSR_008_ViewingConflictCreation" enable="false" desc="1"/>
+			  <testcase name="NSR_009_BookForViewing2EventsThatStartAtExactlyTheSameTime" enable="false" desc="1"/>
+			  <testcase name="NSR_010_CreateRTCCancelFirstEventToResolve" enable="false" desc="1"/>
+			  <testcase name="NSR_011_CreateRTCCancelRecentBookedEventToResolve" enable="false" desc="1"/>
+			  <testcase name="NSR_012_CreateLTCCancelFirstBookedEventToResolve" enable="false" desc="1"/>
+			  <testcase name="NSR_013_CreateLTCCancelRecentBookedEventToResolve" enable="false" desc="1"/>
+			  <testcase name="NSR_014_CreateBTCCancelFirstBookedEventToResolve" enable="false" desc="1"/>
+			  <testcase name="NSR_015_CreateBTCCancelRecentBookedEventToResolve" enable="false" desc="1"/>
+			  <testcase name="NSR_016_BTCWithOverLapEvents" enable="false" desc="1"/>
+			  <testcase name="NSR_017_LTCWithRespectToViewBooking" enable="false" desc="1"/>
+			  <testcase name="NSR_018_RecordNCurrentEventsInStandBy" enable="false" desc="1"/>
+			  <testcase name="NSR_019_StandbyWhenMaximumRecordingInProgress" enable="false" desc="1"/>
+			  <testcase name="NSR_020_LiveTunerConflictCreationInStandBy" enable="false" desc="1"/>
+			  <testcase name="NSR_022_RebootWhenMaxRecInProgress" enable="false" desc="1"/>
+			  <testcase name="NSR_023_RebootWhenConflictOccur" enable="false" desc="1"/>
+			  <testcase name="NSR_024_ServiceTuningAfterRebootDuringMaxcRecInProgress" enable="false" desc="1"/>
+			  <testcase name="NSR_026_CreateMaxConflict" enable="false" desc="1"/>
+			  <testcase name="NSR_029_BookCurrentEventForRecordAndRemind" enable="false" desc="1"/>
+			  <testcase name="NSR_030_BookCurrentEventForRemind" enable="false" desc="1"/>
+			  <testcase name="NSR_031_RecordMultipleEventAndPlayBack" enable="false" desc="1"/>
+			  
+	    </suite>
+	    
+
+</project>

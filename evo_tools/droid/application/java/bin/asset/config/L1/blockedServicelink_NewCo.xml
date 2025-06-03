@@ -1,0 +1,6 @@
+<!-- blockedService Link File -->
+<project name="blockedService">
+
+        <link name="config/L1/blockedService_NewCo.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

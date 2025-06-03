@@ -1,0 +1,116 @@
+<project name="EPG Engine">
+
+    <suite name="RMD" desc="Rich Metadata testcases" enable="true">
+      <testcase name="RMDTestcase1" enable="false" desc="Send a request for RequestType CONTENT_DETAIL with Basic properties and validate on geting the response.(L1)"/>
+       <testcase name="RMDTestCase2" enable="false" desc="Testing the ParamBag creation with valid integer parameters.(L1)"/>
+       <testcase name="RMDTestCase3" enable="false" desc="Testing the ParamBag creation with invalid integer parameters.(L1)"/>
+       <testcase name="RMDTestCase4" enable="false" desc="Testing the ParamBag creation with valid String parameters.(L1)"/>
+       <testcase name="RMDTestCase5" enable="false" desc="Testing the ParamBag creation with invalid string parameters.(L1)"/>
+       <testcase name="RMDTestCase6" enable="false" desc="Testing the ParamBag creation with valid String parameters and invalid integer params.(L1)"/>
+       <testcase name="RMDTestCase7" enable="false" desc="Testing the ParamBag creation with invalid String parameters and valid integer params.(L1)"/>
+       <testcase name="RMDTestCase8" enable="false" desc="Testing the ParamBag creation with valid String parameters and valid integer params.(L1)"/>
+       <testcase name="RMDTestCase9" enable="false" desc="Validating the RequestInfo interface with valid hashtable and request type params.(L1)"/>
+       <testcase name="RMDTestCase10" enable="false" desc="Validating the RequestInfo interface with null hashtable.(L1)"/>
+       <testcase name="RMDTestCase11" enable="false" desc="Validating the RequestInfo interface with valid hashtable and invalid request type params.(L1)"/>
+       <testcase name="RMDTestCase12" enable="false" desc="Validating the RequestInfo interface with non-null hashtable but valid filter type and invalid filter data and valid request type params.(L1)"/>
+       <testcase name="RMDTestCase13" enable="false" desc="Validating the RequestInfo interface with non-null hashtable but no data.(L1)"/>
+       <testcase name="RMDTestCase14" enable="false" desc="Validating the MetadataManager.createMetadataRequest() with null parameters.(L1)"/>
+       <testcase name="RMDTestCase15" enable="false" desc="Validating the MetadataManager.createMetadataRequest() with non-null but invalid parameter objects.(L1)"/>
+       <testcase name="RMDTestCase16" enable="false" desc="Validating the MetadataManager.createMetadataRequest() with valid parameter objects.(L1)"/>
+       <testcase name="RMDTestCase17" enable="false" desc="Validating the MetadataRequest.send() with valid parameters and wait for the response.(L1)"/>
+       <testcase name="RMDTestCase18" enable="false" desc="Validating the MetadataRequest.cancel() immediately after MetadataRequest.send() with valid parameters and wait for some interval to see whether notifiation comes or not.(L1)"/>
+       <testcase name="RMDTestCase19" enable="false" desc="Validating the MetadataRequest.setRequestInfo() immediately after MetadataRequest.send() with valid parameters.(L1)"/>
+       <testcase name="RMDTestCase20" enable="false" desc="Validating the MetadataRequest.setRequestInfo() after getting the response for the previous MetadataRequest.send() with valid parameters.(L1)"/>
+       <testcase name="RMDTestCase21" enable="false" desc="Validating the MetadataRequest.setRequestInfo() after getting the response for the previous MetadataRequest.send() with invalid parameters.(L1)"/>
+       <testcase name="RMDTestCase22" enable="false" desc="Validating the MetadataRequest.cancel() without any request in progress.(L1)"/>
+       <testcase name="RMDTestCase23" enable="false" desc="Validating the MetadataRequest.destroy() without any request in progress.(L1)"/>
+       <testcase name="RMDTestCase24" enable="false" desc="Validating the sequence: MetadataRequest.send()== notification == MetadataRequest.setParamBag(invalid param bag)(L1)"/>
+       <testcase name="RMDTestCase25" enable="false" desc="Validating the sequence: MetadataRequest.send()== notification == MetadataRequest.setParamBag(valid param bag)==notification(L1)"/>
+       <testcase name="RMDTestCase26" enable="false" desc="Validating the sequence: MetadataRequest.send()==MetadataRequest.getParamBag()==compare with the previous requested one.(L1)"/>
+       <testcase name="RMDTestCase27" enable="false" desc="Validating the sequence: MetadataRequest.send()==MetadataRequest.getRequestInfo()==compare with the previous requested one.(L1)"/>
+       <testcase name="RMDTestcase30" enable="false" desc="Validate setter and getter in PageConfig.setSize(int).(L1)"/>
+       <testcase name="RMDTestcase30a" enable="false" desc="Validate setter and getter in PageConfig.setStartIndex(int).(L1)"/>
+       <testcase name="RMDTestcase30b" enable="false" desc="Pass invalid input in PageConfig.setSize(int) and should throw exception.(L1)"/>
+       <testcase name="RMDTestcase30c" enable="false" desc="Pass invalid input in PageConfig.setStartIndex(int) and should throw exception.(L1)"/>
+       <testcase name="RMDTestcase30e" enable="false" desc="Validate setter and getter in PageConfig.setSize(int) for ALL_RECORD.(L1)"/>
+       <testcase name="RMDTestcase50" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate BaseContent(L1)."/>
+       <testcase name="RMDTestcase50a" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate CreditList.(L1)"/>
+       <testcase name="RMDTestcase50b" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate DRMFlags(L1)."/>
+       <testcase name="RMDTestcase50c" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate MediaList.(L1)"/>
+       <testcase name="RMDTestcase50d" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate GenreList.(L1)"/>
+       <testcase name="RMDTestcase50e" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate WebKeyList(L1)."/>
+       <testcase name="RMDTestcase50f" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate ContentDeliveryList.(L1)"/>
+       <testcase name="RMDTestcase50g" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate ContentDeliveryList.(L1)"/>
+       <testcase name="RMDTestcase50h" enable="false" desc="Testcase to validate the metadata request and response for valid filters passed corrresponding to the request type RequestInfo.CONTENT_DETAIL and fetching CreditList property which was not requested as part of ParamBag.(L1)"/>
+       <testcase name="RMDTestcase50i" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate AudioLang (L1)"/>
+       <testcase name="RMDTestcase50j" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate AwardInfo (L1)"/>
+       <testcase name="RMDTestcase50k" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate CriticsReview (L1)"/>
+       <testcase name="RMDTestcase50l" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate Keyword (L1)"/>
+       <testcase name="RMDTestcase50m" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate RelatedMeterial (L1)"/>
+       <testcase name="RMDTestcase50n" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate SubtitleLang (L1)"/>
+       <testcase name="RMDTestcase50o" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate BroadCaster(L1) "/>
+       <testcase name="RMDTestcase50p" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate CollapsingLocator (L1)"/>
+       <testcase name="RMDTestcase50q" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate CopyProtection (L1)"/>
+       <testcase name="RMDTestcase50r" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate ContentIdExpiry (L1)"/>
+       <testcase name="RMDTestcase50s" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate ContentUsage (L1)"/>
+       <testcase name="RMDTestcase50t" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate HDCP (L1)"/>
+       <testcase name="RMDTestcase50u" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate Locator (L1)"/>
+       <testcase name="RMDTestcase50v" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate LongSynopsis (L1)"/>
+       <testcase name="RMDTestcase50w" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate MacroVision (L1)"/>
+       <testcase name="RMDTestcase50x" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate MarketingMsg (L1)"/>
+       <testcase name="RMDTestcase50y" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate MixedContentId (L1)"/>
+       <testcase name="RMDTestcase50z" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate MixSource( L1)"/>
+       <testcase name="RMDTestcase50z1" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate OrderNumber (L1)"/>
+       <testcase name="RMDTestcase50z2" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate Score (L1)"/>
+       <testcase name="RMDTestcase50z3" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate SeriesIdExpiry (L1)"/>
+       <testcase name="RMDTestcase50z4" enable="true" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate ShortSynopsis (L1)"/>
+       <testcase name="RMDTestcase50z5" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate SubtitleHOH (L1)"/>
+       <testcase name="RMDTestcase50z6" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate Synopsis (L1)"/>
+       <testcase name="RMDTestcase50z7" enable="false" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate AudioDescription (L1)"/>
+       <testcase name="RMDTestcase51" enable="true" desc="To display based on the filterTypes and requestType of CONTENT_DELIVERY ()"/>
+       <testcase name="RMDTestcase51a" enable="true" desc="To display based on the non applicable/applicable filterTypes and requestType of CONTENT_DELIVERY ()"/>
+       <testcase name="RMDTestcase51b" enable="true" desc="To display based on the applicable filterTypes and non applicable paramBag for requestType of CONTENT_DELIVERY (L1)"/>
+       <testcase name="RMDTestcase52" enable="true" desc="To display based on the filterTypes and requestType of CLASSIFICATION_DETAIL and validate Classification ()"/>
+       <testcase name="RMDTestcase53" enable="true" desc="To display based on the filterTypes and requestType of CLASSIFICATION_HIERARCHY and validate Classification (L1)"/>
+       <testcase name="RMDTestcase54" enable="true" desc="To display based on the filterTypes and requestType of CONTENT_OFFER_PROPERTY and validate BaseOffer ()"/>
+	   <testcase name="RMDTestcase54a" enable="true" desc="To display based on the filterTypes and requestType of CONTENT_OFFER_PROPERTY and validate FECM ()"/>
+       <testcase name="RMDTestcase55" enable="true" desc="To display based on the filterTypes and requestType of CONTENT_OFFER_LIST and validate BaseOffer ()"/>
+	   <testcase name="RMDTestcase55a" enable="true" desc="To display based on the filterTypes and requestType of CONTENT_OFFER_LIST and validate FECM ()"/>
+       <testcase name="RMDTestcase56" enable="false" desc="To display based on the valid filterTypes(TYPE_CATALOG_ID)and valid requestType of CONTENT_DETAIL (L1)"/>
+	  <testcase name="RMDTestcase56a" enable="false" desc="To display based on the valid filterTypes(COUNT)and valid requestType of CONTENT_DETAIL(L1)"/>
+	   <testcase name="RMDTestcase56b" enable="false" desc="To display based on the valid filterTypes(LOCATOR)and valid requestType of CONTENT_DETAIL and fetching BaseContent property.(L1)"/>
+	   <testcase name="RMDTestcase56c" enable="false" desc="To display based on the valid filterTypes(TYPE_PROFILE_ID)and valid requestType of CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56d" enable="false" desc="To display based on the valid filterTypes(GROUP_ID)and valid requestType of CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56e" enable="false" desc="Testcase to validate the metadata request and response for one filter passed corrresponding to the request type RequestInfo.CONTENT_DETAIL"/>
+	   <testcase name="RMDTestcase56f" enable="false" desc="Testcase to validate the metadata request and response for two filters passed corrresponding to the request type RequestInfo.CONTENT_DETAIL"/>
+	   <testcase name="RMDTestcase56g" enable="false" desc="Testcase to validate the metadata request and response for combiantion filters(GROUP_ID and SKIP_INDEX) passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56h" enable="false" desc="Testcase to validate the metadata request and response for combiantion filters(COUNT and LOCATOR) passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56i" enable="false" desc="Testcase to validate the metadata request and response for combiantion filters(GROUP_ID and TYPE_PROFILE_ID) passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56j" enable="false" desc="Testcase to validate the metadata request and response for combiantion filters(GROUP_ID,TYPE_PROFILE_ID,COUNT and LOCATOR) passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56k" enable="false" desc="Testcase to validate the metadata request and response for combiantion filters(SKIP_INDEX,TYPE_PROFILE_ID,COUNT and LOCATOR) passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56l" enable="false" desc="Testcase to validate the metadata request and response for all combiantions filters passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56m" enable="false" desc="Testcase to validate the metadata request and response for one filter passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56n" enable="false" desc="Testcase to validate the metadata request and response for all combination of filterTypes passed corrresponding to the request type RequestInfo.CONTENT_DETAIL (L1)"/>
+	   <testcase name="RMDTestcase56o" enable="true" desc="To display based on combinations(TYPE_CATALOG_ID and TYPE_PROFILE_ID) of filterTypes and valid requestType of CONTENT_DELIVERY"/>
+	   <testcase name="RMDTestcase56p" enable="true" desc="To display based on combinations(GROUP_ID,TYPE_CATALOG_ID and TYPE_PROFILE_ID) of filterTypes and valid requestType of CONTENT_DELIVERY"/>
+	   <testcase name="RMDTestcase56q" enable="true" desc="To display based on all combinations of filterTypes and valid requestType of CONTENT_DELIVERY"/>
+       <testcase name="RMDTestcase57" enable="true" desc="To display based on the invalid filterTypes and valid requestType of CONTENT_DELIVERY."/>
+       <testcase name="RMDTestcase58" enable="true" desc="To display based on the invalid filterTypes and valid requestType of CLASSIFICATION_DETAIL."/>
+       <testcase name="RMDTestcase59" enable="true" desc="To display based on the invalid filterTypes and valid requestType of CLASSIFICATION_HIERARCHY."/>
+       <testcase name="RMDTestcase60" enable="true" desc="To display based on the invalid filterTypes and valid requestType of CONTENT_OFFER_PROPERTY."/>
+       <testcase name="RMDTestcase61" enable="true" desc="To display based on the invalid filterTypes and valid requestType of CONTENT_OFFER_LIST."/>
+       <testcase name="RMDTestcase62" enable="false" desc="To display based on the valid filterTypes and invalid requestType of CONTENT_DETAIL . (L1)"/>
+       <testcase name="RMDTestcase63" enable="true" desc="To display based on the valid filterTypes and invalid requestType of CONTENT_DELIVERY."/>
+       <testcase name="RMDTestcase64" enable="true" desc="To display based on the valid filterTypes and invalid requestType of CLASSIFICATION_DETAIL."/>
+       <testcase name="RMDTestcase65" enable="true" desc="To display based on the valid filterTypes and invalid requestType of CLASSIFICATION_HIERARCHY."/>
+       <testcase name="RMDTestcase66" enable="true" desc="To display based on the valid filterTypes and invalid requestType of CONTENT_OFFER_PROPERTY."/>
+       <testcase name="RMDTestcase67" enable="true" desc="To display based on the valid filterTypes and invalid requestType of CONTENT_OFFER_LIST."/>
+       <testcase name="RMDTestcase68" enable="false" desc="Cancel the request for the request type CONTENT_DETAIL. (L1)"/>
+       <testcase name="RMDTestcase69" enable="true" desc="Cancel the request for the request type CONTENT_DELIVERY."/>
+       <testcase name="RMDTestcase70" enable="true" desc="Cancel the request for the request type CLASSIFICATION_DETAIL."/>
+       <testcase name="RMDTestcase71" enable="true" desc="Cancel the request for the request type CLASSIFICATION_HIERARCHY."/>
+       <testcase name="RMDTestcase72" enable="true" desc="Cancel the request for the request type CONTENT_OFFER_PROPERTY."/>
+       <testcase name="RMDTestcase73" enable="true" desc="Cancel the request for the request type CONTENT_OFFER_LIST."/>
+	</suite>	
+
+</project>

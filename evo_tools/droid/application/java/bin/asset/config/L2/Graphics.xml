@@ -1,0 +1,15 @@
+<!-- Graphics TestCases -->
+<project name="EPG Engine">
+       <suite name="Graphics" desc="Graphics Testcases" enable="true">
+            <testcase name="GFX_001_FillRectangle" enable="true" desc="Fill Rectangle" />
+       	    <testcase name="GFX_002_DrawTextWithAllignment" enable="false" desc="drawtext with allignment" />
+			<testcase name="GFX_003_StringWidth" enable="false" desc="string width" />
+			<testcase name="GFX_005_MoveEffect" enable="false" desc="Move Animation Effect" />
+			<testcase name="GFX_006_FadeEffect" enable="false" desc="Fade Animation Effect" />
+			<testcase name="GFX_011_AnimationLoopTest" enable="false" desc="Animation Loop Test" />
+			<testcase name="GFX_012_AnimationProgressionTest" enable="false" desc="Animation Progression Test" />
+			<testcase name="GFX_013_AnimationLifeCycleTest" enable="false" desc="Animation LifeCycle Test" />
+			<testcase name="GFX_014_RectangleEffect" enable="false" desc="Rectangle Effect" />
+			<testcase name="GFX_015_ClipEffect" enable="false" desc="Rectangle Effect" />
+       </suite>
+</project>

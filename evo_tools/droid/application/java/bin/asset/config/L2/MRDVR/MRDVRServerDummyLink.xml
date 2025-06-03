@@ -1,0 +1,6 @@
+<!-- MRDVRServerDummy Link File dummy -->
+<project name="MRDVRServerDummy">
+
+        <link name="config/L2/MRDVR/MRDVRServerDummy.xml"  desc="dummy link file for MRDVR server running droid image" enable="true"/>
+        
+</project>

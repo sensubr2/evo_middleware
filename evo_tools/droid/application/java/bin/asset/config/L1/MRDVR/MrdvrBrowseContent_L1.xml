@@ -1,0 +1,12 @@
+<!-- MRDVR  Browse TestCases -->
+<project name="EPGE Droid">
+
+    	  <suite name="MrdvrBrowseContent" desc="Test Cases for MrdvrBrowseContent feature" enable="true">
+	 		<testcase name="Mrdvr_013_BrowseRootContainer" enable="true" desc="L1"/>
+		    <testcase name="Mrdvr_014_BrowseGetPVRContainer" enable="true" desc="L1"/>
+		    <testcase name="Mrdvr_015_BrowseGetPVRContainerDescriptions" enable="true" desc="L1"/>
+		    <testcase name="Mrdvr_016_BrowseCompareHndObjectParentID" enable="true" desc="L1"/>
+		    <testcase name="Mrdvr_017_BrowseMultipleDevices" enable="false" desc="L1(2 MRDVR server required)"/>
+		 </suite>
+		
+</project>

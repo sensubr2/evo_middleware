@@ -1,0 +1,10 @@
+<project name="XTV Playback">
+
+ <suite name="XTVPlayback" desc="Test cases for Playback" enable="true">
+ 
+ 
+<testcase name="XTVPlaybackTestcase1"  enable="false" desc="Record an event, stop recording, tune to another channel and play recorded event" /> 
+<testcase name="XTVPlaybackTestcase2"  enable="true" desc="Recording and playback" />
+   
+  </suite>
+  </project>

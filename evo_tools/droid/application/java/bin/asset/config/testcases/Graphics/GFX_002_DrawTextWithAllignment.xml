@@ -1,0 +1,208 @@
+
+<testcase name="GFX_002_DrawTextWithAllignment" desc="draw text with allignment">            
+    <sequence name="Sequence 1" enable="true" desc="1 top left allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="1" /> 
+        <param name="hallign" desc="hallign" type="int" value="1" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="200" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Top left allignment" />        
+		
+    
+	</sequence>
+	 <sequence name="Sequence 2" enable="true" desc="2 Top Center allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="1" /> 
+        <param name="hallign" desc="hallign" type="int" value="3" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="60" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="200" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Top center allignment" />        
+		
+    
+	</sequence>
+	 <sequence name="Sequence 3" enable="true" desc="3 Top Right allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="1" /> 
+        <param name="hallign" desc="hallign" type="int" value="2" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="160" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="150" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Top Right allignment" />        
+		
+    
+	</sequence>
+	 <sequence name="Sequence 4" enable="true" desc="4 Center left allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="3" /> 
+        <param name="hallign" desc="hallign" type="int" value="1" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="220" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="60" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Center left allignment" />        
+		
+    
+	</sequence>
+	 <sequence name="Sequence 5" enable="true" desc="5 Center allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="3" /> 
+        <param name="hallign" desc="hallign" type="int" value="3" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="60" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="150" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Center allignment" />        
+		
+    
+	</sequence>
+	 <sequence name="Sequence 6" enable="true" desc="6 Center right allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="3" /> 
+        <param name="hallign" desc="hallign" type="int" value="2" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="220" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="100" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Center right allignment" />        
+		
+	</sequence>
+	 <sequence name="Sequence 7" enable="true" desc="7 bottom left allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="2" /> 
+        <param name="hallign" desc="hallign" type="int" value="1" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="220" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="100" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="100" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Bottom Left allignment" />        
+		
+	</sequence>
+	 <sequence name="Sequence 8" enable="true" desc="8 Bottom Center allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="2" /> 
+        <param name="hallign" desc="hallign" type="int" value="3" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="220" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="150" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Bottom Center allignment" />        
+		
+	</sequence>
+	 <sequence name="Sequence 9" enable="true" desc="9 Bottom right allignment">
+        
+        <param name="X" desc="bound X" type="int" value="100" />        
+        <param name="Y" desc="bound Y" type="int" value="100" />                    
+        <param name="W" desc="bound Width" type="int" value="400" /> 
+        <param name="H" desc="bound Height" type="int" value="200" />       
+		<param name="vallign" desc="vallign" type="int" value="2" /> 
+        <param name="hallign" desc="hallign" type="int" value="2" />       
+		<param name="pointsize" desc="pointsize" type="int" value="25" /> 
+        <param name="noOfFontfiles" desc="noOfFontfiles" type="int" value="1" />       
+		<param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="100" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="suffix" desc="suffix" type="string" value="..." />        
+		<param name="fontfileName0" desc="fontfileName0" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Bottom right allignment" />        
+		
+    
+	</sequence>
+</testcase>
+

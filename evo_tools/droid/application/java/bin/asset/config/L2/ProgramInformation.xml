@@ -1,0 +1,42 @@
+<!-- Program information TestCases -->
+<project name="EPG Engine">
+
+		<suite name="ProgramInfo" desc="Test case for event information" enable="true">
+                <testcase name="ProgramInfoTestCase1" enable ="true" desc="Get EventList from current service" />
+                <testcase name="ProgramInfoTestCase2" enable ="true" desc="Get Event name from EventList" />
+				<testcase name="ProgramInfoTestCase6" enable ="true" desc="Get Event Rating" />
+                <testcase name="ProgramInfoTestCase7" enable ="true" desc="Get Event Start Time" />
+                <testcase name="ProgramInfoTestCase16" enable ="true" desc="Get channel Number" />
+                <testcase name="ProgramInfoTestCase17" enable ="true" desc="Get Event Duration" />
+    	</suite>
+
+        <suite  name="ProgramInformation" desc="Test cases for Program Information " enable="true">
+                <testcase name="ProgramInfoTestCase1" enable="false" desc="Test case for testing Event filter of type[1(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase2" enable="false" desc="Test case for testing Event filter of type[2(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase3" enable="false" desc="Test case for testing Event filter of type[3(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase4" enable="false" desc="Test case for testing Event filter of type[4(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase5" enable="false" desc="Test case for testing Event filter of type[5(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase6" enable="false" desc="Test case for testing Event filter of type[6(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase7" enable="false" desc="Test case for testing Event filter of type[7(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase8" enable="false" desc="Test case for testing Event filter of type[8(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase9" enable="false" desc="Test case for testing Event filter of type[9(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase10" enable="false" desc="Test case for testing Event filter of type[10(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase11" enable="false" desc="Test case for testing Event filter of type[11(Main Category) & 1-15(Sub Category)]" />
+                <testcase name="ProgramInfoTestCase12" enable="false" desc="Test case for testing Event filter of type[Any Main Category & Any Sub Category]" />
+                <testcase name="ProgramInfoTestCase13" enable="false" desc="Test case for testing Event filter of type[all Main Category & General Sub Category]" />
+                <testcase name="ProgramInfoTestCase14" enable="true" desc="Test case for testing Event filter of Start time and Event duration type" />
+                <testcase name="ProgramInfoTestCase15" enable="true" desc="Test case for testing Event filter of Max Event type" />
+                <testcase name="ProgramInfoTestCase16" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase17" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase18" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase19" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase20" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase21" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase22" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase23" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase24" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase25" enable="false" desc="Test case for testing Event filter with configured values" />
+                <testcase name="ProgramInfoTestCase26" enable="false" desc="Test case for testing Event filter with configured values" />
+        </suite>
+
+</project>

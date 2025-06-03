@@ -1,0 +1,6 @@
+<!-- ChannelZapping Link File -->
+<project name="ChannelZapping">
+
+        <link name="config/L1/ChannelZapping.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

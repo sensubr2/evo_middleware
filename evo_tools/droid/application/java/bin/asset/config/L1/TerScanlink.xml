@@ -1,0 +1,6 @@
+<!-- Terrestial Scan Link File -->
+<project name="TerScan">
+
+        <link name="config/L1/TerScan.xml"  desc="Terrestial scan Check" enable="true"/>
+
+</project>

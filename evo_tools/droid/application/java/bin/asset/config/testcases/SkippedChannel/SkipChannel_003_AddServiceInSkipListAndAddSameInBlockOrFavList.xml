@@ -1,0 +1,9 @@
+<testcase name="SkipChannel_003_AddServiceInSkipListAndAddSameInBlockOrFavList" desc="add service to skip list and add same in block/favorite list">
+	<sequence name="Sequence 1" enable="true" desc="To add service in Block list">
+		<param name="BlockFavMaskValue" desc="BlockFavMaskValue" type="int" value="1" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="To add service in favorite list">
+		<param name="BlockFavMaskValue" desc="BlockFavMaskValue" type="int" value="2" />
+  	</sequence>
+</testcase>

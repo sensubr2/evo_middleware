@@ -1,0 +1,17 @@
+<!-- HTTP Player TestCases -->
+<project name="Core Droid testcases">
+
+    <suite name="HTTP_Player" desc="HTTP Player Testcases" enable="true">
+			<testcase name="Player_Testcase1" nativeid="20501" enable="true" desc="Test to check http playback"/>
+			<testcase name="Player_Testcase2" nativeid="20502" enable="true" desc="Test to create player with invalid parameters"/>
+			<testcase name="Player_Testcase3" nativeid="20503" enable="true" desc="Test to Destroy player with invalid parameters"/>
+			<testcase name="Player_Testcase4" nativeid="20504" enable="true" desc="Test to create player session with invalid parameters"/>
+			<testcase name="Player_Testcase5" nativeid="20505" enable="true" desc="Test to destroy player session which already destroyed"/>
+			<testcase name="Player_Testcase9" nativeid="20509" enable="false" desc="Test to check the start play with NULL parameter"/>
+			<testcase name="Player_Testcase11" nativeid="20511" enable="false" desc="Test to check Stop the play multiple times"/>
+			<testcase name="Player_Testcase12" nativeid="20512" enable="true" desc="Test to create the player multiple time"/>
+			<testcase name="Player_Testcase13" nativeid="20513" enable="true" desc="Test to create the player session multiple times"/>
+			<testcase name="Player_Testcase14" nativeid="20514" enable="false" desc="Test to create the Multiple play"/>
+	</suite>
+
+</project>

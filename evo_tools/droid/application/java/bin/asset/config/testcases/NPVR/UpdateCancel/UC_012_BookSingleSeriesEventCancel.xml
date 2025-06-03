@@ -1,0 +1,16 @@
+<testcase name="UC_012_BookSingleSeriesEventCancel" desc="UC_012_BookSingleSeriesEventCancel">
+		<sequence name="Sequence 1" enable="true" desc="for record" >
+			<param name="seriesChannelNumber" desc="seriesChannelNumber" type="int" value="200" />
+			<param name="recordRemindMask" desc="for record" type="int" value="1" />				
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="for remind" >
+			<param name="seriesChannelNumber" desc="seriesChannelNumber" type="int" value="200" />
+			<param name="recordRemindMask" desc="for remind" type="int" value="2" />				
+		</sequence>
+		
+		<sequence name="Sequence 3" enable="true" desc="for auto-tune" >
+			<param name="seriesChannelNumber" desc="seriesChannelNumber" type="int" value="200" />
+			<param name="recordRemindMask" desc="for auto-tune" type="int" value="3" />				
+		</sequence>
+</testcase>

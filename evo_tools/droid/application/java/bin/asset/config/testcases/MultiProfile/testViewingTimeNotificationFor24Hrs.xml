@@ -1,0 +1,6 @@
+<testcase name="testViewingTimeNotificationFor24Hrs" desc="Viewing time notification - allowed for 24 hrs"> 
+  	<sequence name="Sequence 1" enable="true" desc="if duration is equal to 24 hrs"> 
+  			<param name="INPUT_VIEWING_START_TIME" desc="Set -ve TIME" type="String" value="0" />
+  			<param name="INPUT_VIEWING_DURATION" desc="Set -ve DURATION" type="int" value="1440" />	
+  	</sequence>  	
+</testcase>

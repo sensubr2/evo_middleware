@@ -1,0 +1,11 @@
+<testcase name="Astro6A_002_IsCollapSrchWthSrchFieldAsAllStringFieldSortByTitleAndSortTitle" desc="Astro6A_002_IsCollapSrchWthSrchFieldAsAllStringFieldSortByTitleAndSortTitle">
+		<sequence name="Sequence 1" enable="true" desc="sorting based on title" >
+			<param name="searchString" desc="searchString" type="string" value="2012" />
+			<param name="sortMask" desc="sorting based on title" type="int" value="1" />
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="sorting based on sort_title" >
+			<param name="searchString" desc="searchString" type="string" value="2012" />
+			<param name="sortMask" desc="sorting based on sort_title" type="int" value="2" />
+		</sequence>	
+</testcase>

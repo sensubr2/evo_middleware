@@ -1,0 +1,15 @@
+<testcase name="TestCase7" desc="Tune to low parental event from a high parental event with-in parental time-out">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="FTA_Service" desc="Non parental service" type="int" value="101" />
+
+  			<param name="High_parental" desc="High parental service" type="int" value="112" />
+
+  			<param name="High_Parental2" desc="Service having parental rating less than High_parental " type="int" value="102" />
+			<param name="PASSWORD1" desc="1" type="int" value="8" />
+  			<param name="PASSWORD2" desc="1" type="int" value="8" />
+  			<param name="PASSWORD3" desc="1" type="int" value="8" />
+  			<param name="PASSWORD4" desc="1" type="int" value="8" />
+
+  	</sequence>
+</testcase>

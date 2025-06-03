@@ -1,0 +1,5 @@
+<testcase name="CableScan_023_SetSearchModeWithInvalidSearchMode" desc="TC to check working of networkSearchFilter.setSearchMode">
+	<sequence name="Sequence 1" enable="true" desc="trying to set invalid search mode "> 		
+  			<param name="SearchMode" desc="Invalid search mode" type="int" value="0" />
+	</sequence>
+</testcase>

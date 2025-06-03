@@ -1,0 +1,5 @@
+<suite name="bookingSuite" desc="Testcases for booking">
+
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />		
+		
+</suite>

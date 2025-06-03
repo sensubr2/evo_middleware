@@ -1,0 +1,14 @@
+<testcase name="GlobalSearch27e" desc="Start GS with filter setCriteriaFlags() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="SD" >
+						<param name="minPR" desc="1" type="int" value="1" />
+						<param name="maxPR" desc="1" type="int" value="5" />
+		</sequence>
+		<sequence name="Sequence 2" enable="false" desc="HD" >
+						<param name="minPR" desc="1" type="int" value="0" />
+						<param name="maxPR" desc="1" type="int" value="0" />
+		</sequence>
+		<sequence name="Sequence 3" enable="false" desc="3D" >
+						<param name="minPR" desc="1" type="int" value="5" />
+						<param name="maxPR" desc="1" type="int" value="5" />
+		</sequence>
+</testcase>

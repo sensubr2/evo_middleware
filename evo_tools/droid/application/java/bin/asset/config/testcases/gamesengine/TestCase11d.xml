@@ -1,0 +1,13 @@
+<testcase name="TestCase11d" desc="Validate the depth value of a tiled layer">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1 with POSITIVE depth" >
+		<param name="depth" desc="Depth to be set for tiled layer" type="int" value="20" />
+		<param name="testcasetype" desc="POSITIVE" type="int" value="1" />
+	</sequence>	
+
+	<sequence name="Sequence two" enable="false" desc="Sequence 2 NEGATIVE depth" >
+		<param name="depth" desc="Depth to be set for tiled layer" type="int" value="-20" />
+		<param name="testcasetype" desc="NEGATIVE WIDTH" type="int" value="0" />
+	</sequence>	
+
+</testcase>

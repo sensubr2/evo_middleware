@@ -1,0 +1,22 @@
+<testcase name="AutoCompleteSearch13" desc="The STB shall support on suggestion search string match in the following metadata in the following order specified:Title of the events,Credits of the events,Keyword tags associated with the events">
+	<sequence name="Sequence 1" enable="true" desc="auto search ..search field is .title " > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="1" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  	 </sequence>
+  	 <sequence name="Sequence 2" enable="true" desc="auto search  search field is . ORGANISATION_CREDIT." > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="64" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  	 </sequence>
+  	 <sequence name="Sequence 3" enable="true" desc="auto search .. CHARACTER_CREDIT" > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="32" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  	 </sequence>
+  	 <sequence name="Sequence 4" enable="true" desc="auto search .. KEYWORDS" > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="128" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  	 </sequence>
+</testcase>

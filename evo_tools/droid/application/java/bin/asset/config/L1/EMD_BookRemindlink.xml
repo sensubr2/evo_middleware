@@ -1,0 +1,4 @@
+<!-- EMD Book Reminder Link File -->
+<project name="EMD_PVR">
+        <link name="config/L1/EMD_BookRemind.xml"  desc="EMD Book reminder use cases" enable="true"/>
+</project>

@@ -1,0 +1,7 @@
+<!--EMD Review Buffer TestCases -->
+<project name="EMD_PVR">
+		<suite name="EMD_RB" desc="Test Cases for RB Events" enable="true">				
+				<testcase name="RB_BookPastSingleRBEventForRecord" enable="true" desc="book single past RB event for Record"/>
+				<testcase name="RB_BookPastSeriesRBEventForRecord" enable="true" desc="book past series RB event for Record"/>
+		</suite>
+</project>

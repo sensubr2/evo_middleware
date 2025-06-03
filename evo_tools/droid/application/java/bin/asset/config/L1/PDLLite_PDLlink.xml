@@ -1,0 +1,6 @@
+<!-- PDL Link File -->
+<project name="PDLLite_PDL">
+
+        <link name="config/L1/PDLLite_PDL.xml"  desc="List of PDL test cases for PDLLite box" enable="true"/>
+        
+</project>

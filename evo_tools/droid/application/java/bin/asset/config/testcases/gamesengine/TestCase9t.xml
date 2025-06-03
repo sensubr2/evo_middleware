@@ -1,0 +1,29 @@
+<testcase name="TestCase9t" desc="Validate the behaviour of set methods of rectangular collision area">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			<param name="xValue" desc="InputParam1 Parameter" type="int" value="2" />
+			<param name="yValue" desc="InputParam1 Parameter" type="int" value="4" />
+			<param name="width" desc="InputParam1 Parameter" type="int" value="5" />
+			<param name="height" desc="InputParam1 Parameter" type="int" value="6" />
+			<param name="testCaseType" desc="HAPPY CASE" type="int" value="1" />
+	</sequence>	
+	
+	<sequence name="Sequence two" enable="true" desc="Sequence 2 negative width" >
+				<param name="xValue" desc="InputParam1 Parameter" type="int" value="2" />
+				<param name="yValue" desc="InputParam1 Parameter" type="int" value="4" />
+				<param name="width" desc="InputParam1 Parameter" type="int" value="-5" />
+				<param name="height" desc="InputParam1 Parameter" type="int" value="6" />
+				<param name="testCaseType" desc="NEGATIVE WIDTH" type="int" value="0" />
+	</sequence>
+	
+	<sequence name="Sequence three" enable="true" desc="Sequence 3 negative height" >
+				<param name="xValue" desc="InputParam1 Parameter" type="int" value="2" />
+				<param name="yValue" desc="InputParam1 Parameter" type="int" value="4" />
+				<param name="width" desc="InputParam1 Parameter" type="int" value="5" />
+				<param name="height" desc="InputParam1 Parameter" type="int" value="-6" />
+				<param name="testCaseType" desc="NEGATIVE HEIGHT" type="int" value="0" />
+	</sequence>
+	
+		
+	
+</testcase>

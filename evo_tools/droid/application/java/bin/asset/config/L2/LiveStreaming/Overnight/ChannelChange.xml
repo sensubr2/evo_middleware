@@ -1,0 +1,6 @@
+<!-- ChannelChange Test Cases -->
+<project name="LiveStreamingClient">
+	<suite name="LiveStreamingClient" desc="To test Live streaming Test Cases" enable="true">
+		<testcase name="Overnight.ChannelChange.LS_001_PerformChannelUpDown" enable="true" desc="testing multiple channel change overnight" />	
+     </suite>
+</project>

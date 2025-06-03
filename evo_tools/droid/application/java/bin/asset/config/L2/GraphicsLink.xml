@@ -1,0 +1,6 @@
+<!-- booking Link File -->
+<project name="Graphics">
+
+        <link name="config/L2/Graphics.xml"  desc="Graphics Link" enable="true"/>
+        
+</project>

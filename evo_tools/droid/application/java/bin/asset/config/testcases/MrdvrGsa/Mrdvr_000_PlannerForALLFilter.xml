@@ -1,0 +1,49 @@
+<testcase name="Mrdvr_000_PlannerForALLFilter" desc="1"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="Set Parameter Values"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDED_MASK" type="int" value="128" />    		
+  				<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="Set Parameter Values"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />   		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_PUSH" type="int" value="4" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="Set Parameter Values"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_DOWNLOADED_MASK" type="int" value="8192" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_DOWNLOAD" type="int" value="5" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc="Set Parameter Values"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_DOWNLOAD_IN_PROGRESS_MASK" type="int" value="2048" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_DOWNLOAD" type="int" value="5" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc="Set Parameter Values"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STOPPING_DOWNLOAD_MASK" type="int" value="4096" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_DOWNLOAD" type="int" value="5" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc="Set Parameter Values"> 
+  	        <param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_DOWNLOAD_MASK" type="int" value="8192" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_DOWNLOAD" type="int" value="5" />	
+  	</sequence>
+  	
+  		<sequence name="Sequence 8" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 9" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="1" />	
+  	</sequence>
+  	
+  	
+</testcase>

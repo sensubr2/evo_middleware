@@ -1,0 +1,101 @@
+<testcase name="WindowAnimation" desc="window animation">
+			
+	<sequence name="Sequence 1" enable="true" desc="Animation type: box  "> 		
+	
+  			<param name="duration" 				desc="milli second" type="int" value="1000" />  
+  			<param name="startSrcwindow_x" 		desc="1" type="int" value="112" />    	
+  			<param name="startSrcwindow_y" 		desc="1" type="int" value="94" />    	
+  			<param name="startSrcwindow_width" 	desc="1" type="int" value="1" />    	
+  			<param name="startSrcwindow_height" desc="1" type="int" value="1" />			
+  			<param name="endSrcwindow_x" 		desc="1" type="int" value="0" />    	
+  			<param name="endSrcwindow_y" 		desc="1" type="int" value="0" />    	
+  			<param name="endSrcwindow_width" 	desc="1" type="int" value="224" />  
+  			<param name="endSrcwindow_height" 	desc="1" type="int" value="189" />  
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="300" />    	
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="300" />    	
+  			<param name="startDestwindow_width" desc="1" type="int" value="1" />    	
+  			<param name="startDestwindow_height"desc="1" type="int" value="1" />			
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="188" />    	
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="206" />    	
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="224" />  
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="189" />  
+			<param name="imageName"				desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 	desc="1" type="string" value="Animation type: box " />    				
+
+  	</sequence>
+	
+	
+	<sequence name="Sequence 2" enable="true" desc="Animation type: pan  "> 		
+	
+  			<param name="duration" 				desc="milli second" type="int" value="1000" />  
+  			<param name="startSrcwindow_x" 		desc="1" type="int" value="0" />
+  			<param name="startSrcwindow_y" 		desc="1" type="int" value="0" />
+  			<param name="startSrcwindow_width" 	desc="1" type="int" value="30" />
+  			<param name="startSrcwindow_height" desc="1" type="int" value="189" />
+  			<param name="endSrcwindow_x" 		desc="1" type="int" value="194" />
+  			<param name="endSrcwindow_y" 		desc="1" type="int" value="0" />
+  			<param name="endSrcwindow_width" 	desc="1" type="int" value="30" />
+  			<param name="endSrcwindow_height" 	desc="1" type="int" value="189" />
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="30" />
+  			<param name="startDestwindow_height"desc="1" type="int" value="189" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="200" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="200" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="30" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="189" />
+			<param name="imageName"				desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 	desc="1" type="string" value="Animation type: pan " />
+
+  	</sequence>
+
+	<sequence name="Sequence 3" enable="true" desc="Animation type: zoom "> 		
+	
+  			<param name="duration" 				desc="milli second" type="int" value="1000" /> 
+  			<param name="startSrcwindow_x" 		desc="1" type="int" value="0" />
+  			<param name="startSrcwindow_y" 		desc="1" type="int" value="0" />
+  			<param name="startSrcwindow_width" 	desc="1" type="int" value="224" />
+  			<param name="startSrcwindow_height"	desc="1" type="int" value="189" />
+  			<param name="endSrcwindow_x" 		desc="1" type="int" value="0" />
+  			<param name="endSrcwindow_y" 		desc="1" type="int" value="0" />
+  			<param name="endSrcwindow_width" 	desc="1" type="int" value="224" />
+  			<param name="endSrcwindow_height" 	desc="1" type="int" value="189" />
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="300" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="300" />
+  			<param name="startDestwindow_width" desc="1" type="int" value="1" />
+  			<param name="startDestwindow_height"desc="1" type="int" value="1" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="188" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="206" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="224" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="189" />
+			<param name="imageName"		 		desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 	desc="1" type="string" value="Animation type: zoom " />
+
+  	</sequence>
+
+	<sequence name="Sequence 5" enable="true" desc="Animation type: wipe "> 		
+	
+  			<param name="duration" 				desc="milli second" type="int" value="1000" /> 
+  			<param name="startSrcwindow_x" 		desc="1" type="int" value="0" />
+  			<param name="startSrcwindow_y" 		desc="1" type="int" value="0" />
+  			<param name="startSrcwindow_width" 	desc="1" type="int" value="1" />
+  			<param name="startSrcwindow_height" desc="1" type="int" value="189" />
+  			<param name="endSrcwindow_x" 		desc="1" type="int" value="0" />
+  			<param name="endSrcwindow_y" 		desc="1" type="int" value="0" />
+  			<param name="endSrcwindow_width" 	desc="1" type="int" value="224" />
+  			<param name="endSrcwindow_height" 	desc="1" type="int" value="189" />
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="10" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_width" desc="1" type="int" value="1" />
+  			<param name="startDestwindow_height"desc="1" type="int" value="189" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="10" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="224" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="189" />
+			<param name="imageName"		 		desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 	desc="1" type="string" value="Animation type: wipe " />
+
+  	</sequence>
+	
+	
+</testcase>

@@ -1,0 +1,23 @@
+	<testcase name="TestCase18o" desc=" Perform the sine of integer number and validate the number">
+	
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+		<param name="degree" desc="passingparameter" type="int" value="-10"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="-5690"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Sequence2">
+		<param name="degree" desc="passingparameter" type="int" value="10"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="5690"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Sequence3">
+		<param name="degree" desc="passingparameter" type="int" value="90"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="32768"/>
+	</sequence>
+	
+	<sequence name="Sequence4" enable="true" desc="Sequence4">
+		<param name="degree" desc="passingparameter" type="int" value="123456"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="-13327"/>
+	</sequence>
+	
+	</testcase>

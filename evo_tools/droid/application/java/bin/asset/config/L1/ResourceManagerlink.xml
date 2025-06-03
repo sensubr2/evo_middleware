@@ -1,0 +1,6 @@
+<!-- ResourceManager Link File -->
+<project name="ResourceManager">
+
+        <link name="config/L1/ResourceManager.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

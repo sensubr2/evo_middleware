@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_21_EveDelNonTuned" nativeid="26021" enable="true" desc="MHSI_21: Update Event Deletion for non tuned services  " />
+      </suite>
+	  
+</project>
+

@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_27_UpdNameSynopEachSeg" nativeid="26027" enable="true" desc="MHSI_27:  Update name and synopsis for each segment " />
+      </suite>
+	  
+</project>
+

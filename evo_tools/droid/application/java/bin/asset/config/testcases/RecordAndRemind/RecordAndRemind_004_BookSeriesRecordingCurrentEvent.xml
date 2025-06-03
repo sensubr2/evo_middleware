@@ -1,0 +1,7 @@
+<testcase name="RecordAndRemind_004_BookSeriesRecordingCurrentEvent" desc="book series current event for record">
+	<sequence name="Sequence 1" enable="true" desc="for booking record">
+	
+		<param name="serviceChannel" desc="serviceChannel" type="int" value="200" />
+			
+  	</sequence>
+</testcase>

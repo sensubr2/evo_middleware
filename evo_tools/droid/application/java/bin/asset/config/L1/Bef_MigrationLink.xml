@@ -1,0 +1,6 @@
+<!-- Before Migration Link File -->
+<project name="Bef_Migration">
+
+        <link name="config/L1/Bef_Migration.xml"  desc="Tests to run on EMD_OFF image ie before migration to EMD_ON " enable="true"/>
+		
+</project>

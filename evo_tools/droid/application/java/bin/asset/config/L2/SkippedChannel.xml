@@ -1,0 +1,25 @@
+<!-- SkippedChannel Test Cases -->
+<project name="SkippedChannel">
+
+        <suite name="SkippedChannel" desc="To test SkippedChannel Test Cases" enable="true">
+                <testcase name="SkipChannel_001_AddServiceInSkipList" enable="true" desc="add service to skip list" />	
+				<testcase name="SkipChannel_002_AddServiceInSkipListAndTuneSameService" enable="true" desc="add service to skip list and tune same" />	
+				<testcase name="SkipChannel_003_AddServiceInSkipListAndAddSameInBlockOrFavList" enable="true" desc="add service to skip list and add same in block/favorite list" />		
+				<testcase name="SkipChannel_004_AddServiceInSkipListAndBookEventForReminderOrAutoTune" enable="true" desc="add service to skip list and  book same service event for reminder/auto-tune" />
+				<testcase name="SkipChannel_005_TuneAnyOrDefaultServiceAddSameInSkipList" enable="true" desc="tune any/default service and add same to skip list" />
+				<testcase name="SkipChannel_006_AddServiceInBlockOrFavListAddSameInSkipList" enable="true" desc="add service to block/favorite list and add same in skip list" />
+				<testcase name="SkipChannel_007_BookEventForReminderOrAutoTuneAddSameInSkipList" enable="true" desc="book event for reminder/auto-tune and add same in skip list" />
+				<testcase name="SkipChannel_008_TuneServiceAddSameServiceInSkipListGoStandByComeBack" enable="true" desc="tune service add same to skip list then go to standby come back from standby" />
+				<testcase name="SkipChannel_009_TuneServiceAddOtherServiceInSkipListGoStandByComeBack" enable="true" desc="tune service add any other service to skip list then go to standby come back from standby" />
+				<testcase name="SkipChannel_010_AddMaxServicesInSkipList" enable="true" desc="add max services to skip list" />
+				<testcase name="SkipChannel_011_AddingSameServiceTwoTimesToSkipList" enable="true" desc="adding same service to skip list two times" />
+				<testcase name="SkipChannel_012_DeletingSameServiceTwoTimesFromSkipList" enable="true" desc="deleting same service two times from skip list" />
+				<testcase name="SkipChannel_013_DeleteAnyServiceAndTuneSame" enable="true" desc="deleting any service and tuning same service" />
+				<testcase name="SkipChannel_014_BookingReminderWthSkipServiceEventConflict" enable="true" desc="booing reminder with skipped service event conflict" />
+				<testcase name="SkipChannel_015_AddServiceInSkipListWithoutCommitOperation" enable="true" desc="add service to skip list without commit operation" />
+				<testcase name="SkipChannel_016_AddServicesInSkipListAndResetNvramWthSkipFilter" enable="false" desc="add service to skip list and reset NVRAM with skip filter set" />
+				<testcase name="SkipChannel_017_AddServicesInSkipListAndResetNvramWthAllFilterSet" enable="false" desc="add service to skip list and reset NVRAM with All filter set" />
+				<testcase name="SkipChannel_018_AddMaxServicesInSkipListReboot" enable="false" desc="add max services to skip list and reboot" />
+        </suite>
+	
+</project>

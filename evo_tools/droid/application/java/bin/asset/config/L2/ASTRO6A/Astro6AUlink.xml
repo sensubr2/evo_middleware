@@ -1,0 +1,19 @@
+<!-- Astro 6A TestCases -->
+<project name="EPG Engine">
+	
+   		 <suite name="Astro6A_Ulink" desc="Test cases for Astro6A Phase" enable="true">
+            <testcase name="Astro6A_001_ULINK_CreateLocatorWithValidArgument" enable ="true" desc="Create Locator With Valid Argument"/>
+            <testcase name="Astro6A_002_ULINK_CreateLocatorCompareTheTypeOfLocator" enable ="true" desc="1"/>
+            <testcase name="Astro6A_003_ULINK_API_ValidateSetContentIdMethod" enable ="true" desc="1"/>
+            <testcase name="Astro6A_004_ULINK_API_ValidateSetContentInstanceIdMethod" enable ="true" desc="1"/>
+            <testcase name="Astro6A_005_ULINK_API_ValidateSetLocTypeMethod" enable ="true" desc="1"/>
+            <testcase name="Astro6A_006_ULINK_API_ValidateSetOriginTypeMethod" enable ="true" desc="1"/>
+            <testcase name="Astro6A_007_ULINK_API_CreateLocatorWithoutContentId" enable ="true" desc="1"/>
+            <testcase name="Astro6A_008_ULINK_API_CreateLocatorWithoutContenInstananceId" enable ="true" desc="1"/>
+            <testcase name="Astro6A_009_ULINK_API_CreateLocatorWithoutLocatorType" enable ="true" desc="1"/>
+            <testcase name="Astro6A_010_ULINK_API_CreateMultipleLocatorAndCompareEachOther" enable ="true" desc="1"/>
+            <testcase name="Astro6A_011_ULINK_CreateLocatorAndQueryForMDM" enable ="true" desc="1"/>
+            <testcase name="Astro6A_012_ULINK_CreateLocatorAndQueryGSA" enable ="true" desc="1"/>
+            <testcase name="Astro6A_013_ULINK_API_ValidateGetLocatorMethodPassingNull" enable ="true" desc="1"/>
+         </suite>
+</project>

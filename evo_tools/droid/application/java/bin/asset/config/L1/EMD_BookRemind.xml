@@ -1,0 +1,9 @@
+<!--EMD Book Reminder TestCases -->
+<project name="EMD_PVR">
+		<suite name="EMD_BookRemind" desc="Test Cases for EMD Book Reminder" enable="true">				
+				<testcase name="REM_BookSingleFutuEvtToRemNListNDel" enable="true" desc="book single future event as reminder, list and delete them"/>		
+				<testcase name="REM_BookNListNDeleteMultipleReminders" enable="true" desc=" book reminder for multiple events and delete it"/>	
+				<testcase name="REM_ValidateMaxLimitBookingForReminders" enable="true" desc=" book reminder for maximum possible events and delete it"/>
+				<testcase name="REM_BookSingleFutuEvtToRemNNotifyNDel" enable="true" desc="Book Single future reminder event N wait for Notification N delete"/>
+		</suite>
+</project>

@@ -1,0 +1,8 @@
+<testcase name="testProfileXTVEventListCreation" desc="XTV Event list">
+  
+  	<sequence name="Sequence 1" enable="true" desc="Service index"> 
+			<param name="SERV1_INDEX" desc="Service index 2" type="int" value="2" />
+			<param name="SERV2_INDEX" desc="Service index 7" type="int" value="7" />			  			 		
+  	</sequence>
+  	
+</testcase>

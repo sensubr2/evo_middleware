@@ -1,0 +1,14 @@
+<testcase name="Recommendation_003_API_ValidateSetType_validArguments" desc="Recommendation API  test case ">
+
+	<sequence name="Sequence 1" enable="true" desc="1"> 		
+  			<param name="recommendationType" desc="CONTENT_PREFERENCE_BASED_RECOMMENDATION" type="int" value="1" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="1"> 		
+  			<param name="recommendationType" desc="CONTENT_CONTEXT_BASED_RECOMMENDATION" type="int" value="2" />    
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="1"> 		
+  			<param name="recommendationType" desc="RELATED_CONTENT_BASED_RECOMMENDATION" type="int" value="3" />    
+  	</sequence>
+</testcase>

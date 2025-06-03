@@ -1,0 +1,6 @@
+<!-- Metadatstorage Link File -->
+<project name="MetadataStorage">
+
+        <link name="config/L2/MetadataStorage.xml"  desc="Metadatstorage Testacses" enable="true"/>
+
+</project>

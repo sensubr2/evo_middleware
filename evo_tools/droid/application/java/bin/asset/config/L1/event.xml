@@ -1,0 +1,6 @@
+<project name="event">
+	<suite name="event" desc="Event related test cases" enable="true">	
+		<testcase name="EVENT_004_GetPfOfTunedSerAndUnTunedService" enable="true" desc="Get PF data for Tuned service and also of some non tuned service"/>			
+				
+	</suite>
+</project>

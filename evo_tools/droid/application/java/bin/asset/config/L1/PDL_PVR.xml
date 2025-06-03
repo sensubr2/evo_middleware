@@ -1,0 +1,11 @@
+<!--PDL_PVR PVR test cases list -->
+<project name="EPG Engine">
+
+       <suite  name="PDL_PVR" desc="PDL Test cases for PVR" enable="true">
+				<testcase name="PDL_PVR_DownloadGroupAsset_setSeriesID" enable="true" desc="List PDL Group, List asset of Group, set series id to group asset, downlaod group asset"/>			  
+				<testcase name="PDL_PVR_DownloadGroupAsset_RecordSeriesEvent_CheckforColapsing" enable="true" desc="List PDL Group and series event id same series ID, record series id, download gruop asset, check if it is collapsed in planner"/>
+				<testcase name="PDL_PVR_CollapsedAsset_Expansion" enable="true" desc="List mixed Collapsed group, expand the group, check contents are as expected."/>			  
+				<testcase name="PDL_PVR_CollapsedAsset_Deletion" enable="true" desc="List mixed Collapsed group, Delete the group."/>			  
+		</suite>
+
+</project>

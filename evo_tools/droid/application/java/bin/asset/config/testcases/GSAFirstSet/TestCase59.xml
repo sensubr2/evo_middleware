@@ -1,0 +1,7 @@
+<testcase name="TestCase59" desc="get search results  without staring global search">
+		<sequence name="Sequence 1" enable="true" desc="get results without starting " >
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+		</sequence>
+</testcase>

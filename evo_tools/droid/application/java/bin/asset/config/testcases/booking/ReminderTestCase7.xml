@@ -1,0 +1,9 @@
+<testcase name="ReminderTestCase7" desc="Reminder booking scenario with booking type REMIND for current event">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+ 		
+  			<param name="Service1" desc="1" type="int" value="20" />  	
+  			
+  			<param name="Max_Event" desc="Max+1 no. of events and it's based on project" type="int" value="51" />				
+  		
+  	</sequence>
+</testcase>

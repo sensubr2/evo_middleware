@@ -1,0 +1,24 @@
+<testcase name="TestCase7e" desc="validate the points using setter and getter methods of Line Sprite">
+
+	<sequence name="Sequence1" enable="true" desc="Squence 1">
+		<param name="x1" desc="passingparameter" type="int" value="0"/>
+		<param name="x2" desc="passingparameter" type="int" value="2"/>
+		<param name="y1" desc="passingparameter" type="int" value="0"/>
+		<param name="y2" desc="passingparameter" type="int" value="2"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Squence 2">
+		<param name="x1" desc="passingparameter" type="int" value="100"/>
+		<param name="x2" desc="passingparameter" type="int" value="200"/>
+		<param name="y1" desc="passingparameter" type="int" value="300"/>
+		<param name="y2" desc="passingparameter" type="int" value="400"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Squence 3">
+		<param name="x1" desc="passingparameter" type="int" value="-100"/>
+		<param name="x2" desc="passingparameter" type="int" value="-200"/>
+		<param name="y1" desc="passingparameter" type="int" value="-100"/>
+		<param name="y2" desc="passingparameter" type="int" value="-200"/>
+	</sequence>
+		
+</testcase>

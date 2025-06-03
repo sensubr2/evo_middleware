@@ -1,0 +1,6 @@
+<!-- LnbSetup Link File -->
+<project name="LnbSetup">
+
+        <link name="config/L2/LnbSetup.xml"  desc="List of test cases to be enabled for recorded stream" enable="true"/>
+        
+</project>

@@ -1,0 +1,6 @@
+<!-- liveView Link File -->
+<project name="liveView">
+
+        <link name="config/L1/liveView_NewCo.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

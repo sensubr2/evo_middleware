@@ -1,0 +1,13 @@
+<testcase name="TestCase12" desc="Tune to normal event from a high parental event after parental time-out">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="1stChannelNumber" desc="1" type="int" value="112" />
+
+  			<param name="2ndChannelNumber" desc="1" type="int" value="101" />
+			<param name="PASSWORD1" desc="1" type="int" value="8" />
+  			<param name="PASSWORD2" desc="1" type="int" value="8" />
+  			<param name="PASSWORD3" desc="1" type="int" value="8" />
+  			<param name="PASSWORD4" desc="1" type="int" value="8" />
+
+  	</sequence>
+</testcase>

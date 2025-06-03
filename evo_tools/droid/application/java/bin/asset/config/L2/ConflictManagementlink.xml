@@ -1,0 +1,6 @@
+<!-- ConflictManagement Link File -->
+<project name="ConflictManagement">
+
+        <link name="config/L2/ConflictManagement.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

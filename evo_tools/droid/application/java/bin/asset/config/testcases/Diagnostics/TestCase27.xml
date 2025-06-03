@@ -1,0 +1,11 @@
+<testcase name="TestCase27" desc="Pass all possible valid Table Types">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="tableType" desc="1" type="int" value="0" />
+	</sequence>	
+	
+	<sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="tableType" desc="1" type="int" value="1" />
+	</sequence>
+	
+</testcase>

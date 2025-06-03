@@ -1,0 +1,63 @@
+<project name="Droid" default="build" basedir=".">
+	<property name="build" location="${basedir}" />
+	<property environment="buildenvironment" />
+
+	<echo>$${JAVA_APP_BUILD_ROOT}=${buildenvironment.JAVA_APP_BUILD_ROOT}</echo>
+	<property name="classeszip" location="${buildenvironment.JAVA_APP_BUILD_ROOT}/classes.zip" />
+	<property name="deploy" location="${build}/lib" />
+
+	<property name="src" location="${build}/src" />
+	<property name="mainfile" value="${deploy}/Droid" />
+
+    <condition property="target_enzbb1_on">
+      <and>
+        <equals arg1="${buildenvironment.TARGET}"
+                arg2="enzbb1"
+                casesensitive="false"
+                trim="true" />
+      </and>
+    </condition>
+
+    <condition property="target_enzbb1_off">
+      <and>
+        <not>
+        <equals arg1="${buildenvironment.TARGET}"
+                arg2="enzbb1"
+                casesensitive="false"
+                trim="true" />
+        </not>
+      </and>
+    </condition>
+
+	<target name="clean">
+		<delete file="${mainfile}.jar" />
+		<delete dir="${build}/classes" />
+	</target>
+
+	<target name="init">
+		<mkdir dir="${build}/classes" />
+	</target>
+    <!-- Copy respective TestHarnessController.java file depending on target -->
+    <!-- If enzbb1 is defined then copy Android_TestHarnessController.java otherwise copy TestHarnessController.java -->
+    <!-- Previous TestHarnessController.java file from /src/com/nds/droid/framework/testapp is removed now -->
+    <target name="copyTestHarnessController">
+      <antcall target="copyAndroidTestHarnessController"/>
+      <antcall target="copyNormalTestHarnessController"/>
+    </target>
+
+    <target name="copyAndroidTestHarnessController" if="target_enzbb1_on">
+      <copy file="${build}/Android_TestHarnessController.java" tofile="${build}/src/com/nds/droid/framework/testapp/TestHarnessController.java"/>
+    </target>
+
+    <target name="copyNormalTestHarnessController" if="target_enzbb1_off">
+      <copy file="${build}/TestHarnessController.java" tofile="${build}/src/com/nds/droid/framework/testapp/TestHarnessController.java"/>
+    </target>
+
+	<target name="build" depends="clean, init, copyTestHarnessController">
+		<javac srcdir="${src}" destdir="${build}/classes" target="1.1" bootclasspath="${classeszip}" optimize="yes" />
+		<jar jarfile="${mainfile}.jar">
+			<fileset dir="${build}/classes" includes="**/*.class" />
+		</jar>
+	</target>
+
+</project>

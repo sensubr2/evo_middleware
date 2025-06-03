@@ -1,0 +1,9 @@
+<testcase name="DVRLitePVRTestCase2" desc="Reminder booking scenario with booking type REMIND for current event">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+ 		
+  			<param name="Service1" desc="1" type="int" value="21" />  
+  			 			
+  			<param name="Event1" desc="1" type="int" value="2" />   						
+  		
+  	</sequence>
+</testcase>

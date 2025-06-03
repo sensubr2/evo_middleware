@@ -1,0 +1,88 @@
+<!-- MasterConfig Link File -->
+<project name="MasterConfigLink">
+
+		<link name="config/L1/AspectRatio.xml"  		desc="AspectRatio L1 Droid Testcases"   	enable="false"/>
+		<link name="config/L1/Audio.xml"  				desc="Audio L1 Droid Testcases"   			enable="false"/>
+		<link name="config/L1/blockedService.xml"  		desc="blockedService L1 Droid Testcases" 	enable="false"/>
+		<link name="config/L1/booking.xml"  			desc="booking L1 Droid Testcases"  			enable="false"/>
+		<link name="config/L1/CableScanning_L1.xml" 	desc="CableScanning L1 Droid Testcases"  	enable="false"/>
+		<link name="config/L1/rf4ce.xml"         	desc="rf4ce L1 Droid Testcases"   	        enable="false"/>
+		<link name="config/L1/Diagnostics.xml"  	  	desc="Diagnostics L1 Droid Testcases" 		enable="false"/>
+		<link name="config/L1/EitScGridWindow_L1.xml" 	desc="EitScGridWindow L1 Droid Testcases"  	enable="false"/>
+		<link name="config/L1/FFS.xml"  				desc="Flash File System L1 Testcases"  		enable="false"/>
+		<link name="config/L1/GamesEngine.xml"  		desc="GamesEngine L1 Droid Testcases"   	enable="false"/>
+		<link name="config/L1/gsa_L1.xml"  				desc="GSA L1 Droid Testcases" 				enable="false"/>
+		<link name="config/L1/gsams.xml"  				desc="GSA-MS L1 Droid Testcases"  			enable="false"/>
+		<link name="config/L1/HTTP_Player.xml"  		desc="HTTP_Player L1 Droid Testcases"  		enable="false"/>
+		<link name="config/L1/liveView.xml"  			desc="liveView L1 Droid Testcases"   		enable="false"/>
+		<link name="config/L1/LnbSetup.xml"  			desc="LnbSetup L1 Droid Testcases" 			enable="false"/>
+		<link name="config/L1/masterList.xml"  			desc="masterList L1 Droid Testcases"  		enable="false"/>
+		<link name="config/L1/Ofs_L1.xml"  				desc="Ofs L1 Droid Testcases"  				enable="false"/>
+		<link name="config/L1/Parambag.xml"  			desc="Parambag L1 Droid Testcases"  	 	enable="false"/>
+		<link name="config/L1/ParentalLock.xml" 		desc="ParentalLock L1 Droid Testcases" 		enable="false"/>
+		<link name="config/L1/ProgramInfo.xml"  		desc="ProgramInfo L1 Droid Testcases"  		enable="false"/>
+		<link name="config/L1/ResidentTheme.xml"   		desc="ResidentTheme L1 Droid Testcases"  	enable="false"/>
+		<link name="config/L1/ResourceManager.xml" 		desc="ResourceManager L1 Droid Testcases"  	enable="false"/>
+		<link name="config/L1/RichUI_L1.xml"  			desc="RichUI L1 Droid Testcases" 			enable="false"/>
+		<link name="config/L1/ServiceInfo.xml"  		desc="ServiceInfo L1 Droid Testcases"  		enable="false"/>
+		<link name="config/L1/SignalLock.xml"  			desc="SignalLock L1 Droid Testcases"  		enable="false"/>
+		<link name="config/L1/StandBy.xml"  			desc="StandBy L1 Droid Testcases"   		enable="false"/>
+		<link name="config/L1/Subtitle.xml"  			desc="Subtitle L1 Droid Testcases" 			enable="false"/>
+		<link name="config/L1/Teletext.xml"  			desc="Teletext L1 Droid Testcases"  		enable="false"/>
+		<link name="config/L1/WifiControlPoint.xml"  	desc="WifiControlPoint L1 Testcases"  		enable="false"/>
+		
+		<link name="config/L1/bookReminderZapper.xml" 	desc="Book reminder zapper L1 Testcases"  	enable="true"/>
+
+		<link name="config/L2/ApplicationCoExistence.xml" desc="ApplicationCoExistence L2 Testcases"  	 enable="false"/>
+		<link name="config/L2/MrdvrAggregateListingLink.xml" desc="MrdvrAggregateListing  Testcases"  	 enable="false"/>
+		<link name="config/L2/AspectRatio.xml"  		  desc="AspectRatio L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/AsyncImageDecoder.xml"  	  desc="AsyncImageDecoder L2 Droid Testcases"    enable="false"/>
+		<link name="config/L2/blockedService.xml"  		  desc="blockedService L2 Droid Testcases" 	 	 enable="false"/>
+		<link name="config/L2/booking.xml"  			  desc="booking L2 Droid Testcases"  			 enable="false"/>
+		<link name="config/L2/BookRecording.xml"  		  desc="BookRecording L2 Droid Testcases"  	 	 enable="false"/>
+		<link name="config/L2/CableScanning_L2.xml"  	  desc="CableScanning L2 Droid Testcases"  	 	 enable="false"/>
+		<link name="config/L2/CacheManager.xml"  		  desc="CacheManager L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/ConflictManagement.xml"  	  desc="ConflictManagement L2 Droid Testcases"   enable="false"/>
+		<link name="config/L2/Diagnostics.xml"  		  desc="Diagnostics L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/EitPfAcquisition_L2.xml"    desc="EitPfAcquisition L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/EitScAcquisition_L2.xml"    desc="EitScAcquisition L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/EitScGridWindow_L2.xml"  	  desc="EitScGridWindow L2 Droid Testcases" 	 enable="false"/>
+		<link name="config/L2/favouriteService.xml"  	  desc="favouriteService L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/girgitmanager.xml"  		  desc="girgitmanager L2 Droid Testcases"  	     enable="false"/>
+		<link name="config/L2/gsa_L2.xml"  				  desc="GSA L2 Droid Testcases"  				 enable="false"/>
+		<link name="config/L2/gsamrdvr_L2.xml"  		  desc="GSA-Mrdvr L2 Droid Testcases"  		     enable="false"/>
+		<link name="config/L2/gsams.xml"  				  desc="GSA-MS L2 Droid Testcases"  			 enable="false"/>
+		<link name="config/L2/LnbSetup.xml"  			  desc="LnbSetup L2 Droid Testcases"  			 enable="false"/>
+		<link name="config/L2/masterList.xml"  			  desc="masterList L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/mdm_thumbnail_cache.xml"    desc="mdm_thumbnail_cache L2 Droid Testcases"  enable="false"/>
+		<link name="config/L2/MdmMrdvr_L2.xml"  		  desc="MdmMrdvr L2 Droid Testcases"  			 enable="false"/>
+		<link name="config/L2/MediaShare.xml"  			  desc="MediaShare L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/MediaSharePlayBack.xml"  	  desc="MediaSharePlayBack L2 Droid Testcases"   enable="false"/>
+		<link name="config/L2/Navigator_Browsing.xml"  	  desc="Navigator_Browsing L2 Droid Testcases"   enable="false"/>
+		<link name="config/L2/Navigator_Discovery.xml"    desc="Navigator_Discovery L2 Droid Testcases"  enable="false"/>
+		<link name="config/L2/NAVMRDVR_Discovery_L2.xml"  desc="NAVMRDVR_Discovery L2 Droid Testcases"   enable="false"/>
+		<link name="config/L2/NAVMRDVR_Browsing_L2.xml"   desc="NAVMRDVR_Browsing L2 Droid Testcases"    enable="false"/>
+		<link name="config/L2/NAVMRDVR_Search_L2.xml"  	  desc="NAVMRDVR_Search L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/NAVMS_Discovery_L2.xml"  	  desc="NAVMS_Discovery L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/NetfrontApplication.xml"    desc="NetfrontApplication L2 Droid Testcases"  enable="false"/>
+		<link name="config/L2/Ofs_L2.xml"  				  desc="Ofs L2 Droid Testcases"  				 enable="false"/>
+		<link name="config/L2/ott.xml"  				  desc="ott L2 Droid Testcases"  				 enable="false"/>
+		<link name="config/L2/ParentalLock.xml"  		  desc="ParentalLock L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/PDL.xml"  				  desc="PDL L2 Droid Testcases" 	 			 enable="false"/>
+		<link name="config/L2/PinManagerCARD.xml"  		  desc="PinManagerCARD L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/playback.xml"  			  desc="playback L2 Droid Testcases"  			 enable="false"/>
+		<link name="config/L2/PlaybackEx.xml"  			  desc="PlaybackEx L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/ProgramInfo.xml"  		  desc="ProgramInfo L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/ProgramInformation.xml"  	  desc="ProgramInformation L2 Droid Testcases"   enable="false"/>
+		<link name="config/L2/reviewBuffer.xml"  		  desc="reviewBuffer L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/RichUI_L2.xml"  			  desc="RichUI L2 Droid Testcases"  			 enable="false"/>
+		<link name="config/L2/SecondaryPinControl.xml" 	  desc="SecondaryPinControl L2 Droid Testcases"  enable="false"/>
+		<link name="config/L2/ServiceInfo.xml"  		  desc="ServiceInfo L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/softwaredownload.xml"  	  desc="softwaredownload L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/StreamState.xml"  		  desc="StreamState L2 Droid Testcases"  		 enable="false"/>
+		<link name="config/L2/Subtitle.xml"  			  desc="Subtitle L2 Droid Testcases"  			 enable="false"/>
+		<link name="config/L2/vod.xml"  				  desc="vod L2 Droid Testcases"  				 enable="false"/>
+		<link name="config/L2/WifiControlPoint.xml"  	  desc="WifiControlPoint L2 Droid Testcases"  	 enable="false"/>
+		<link name="config/L2/Abrvodcontrol.xml"  		  desc="ABR VOD Test Cases"   					 enable="false"/>
+
+</project>

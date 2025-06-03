@@ -1,0 +1,22 @@
+<testcase name="TestCase16" desc="Language Change">
+
+  <sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+    	 <param name="Language"      desc="new language"  type="string"   value="rus" />
+
+  </sequence>
+
+  <sequence name="Sequence 2" enable="true" desc=" TODO ">
+
+    	 <param name="Language"      desc="new language"  type="string"   value="arb" />
+
+  </sequence>
+
+  <sequence name="Sequence 3" enable="true" desc=" TODO ">
+
+    	 <param name="Language"      desc="new language"  type="string"   value="kan" />
+
+  </sequence>
+
+  </testcase>
+

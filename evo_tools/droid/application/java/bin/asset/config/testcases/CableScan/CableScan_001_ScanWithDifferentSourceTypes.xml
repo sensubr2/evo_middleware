@@ -1,0 +1,22 @@
+<testcase name="CableScan_001_ScanWithDifferentSourceTypes" desc="scan with different sourceTypes">
+	<sequence name="Sequence 1" enable="true" desc="with sourceType TS_SOURCE_HOME_TS ">
+			<param name="tsSource" desc="Type of the source used for scanning" type="int" value="0" />
+  			<param name="symRate[0]" desc="Symbol rate used in the scanning" type="int" value="0x069000" />
+  			<param name="modulation[0]" desc="QAModulation used for scanning" type="int" value="0x05" />
+  	</sequence>
+  	<sequence name="Sequence 2" enable="true" desc="with sourceType TS_SOURCE_STORED_SERVICE ">
+			<param name="tsSource" desc="Type of the source used for scanning" type="int" value="2" />
+  			<param name="symRate[0]" desc="Symbol rate used in the scanning" type="int" value="0x069000" />
+  			<param name="modulation[0]" desc="QAModulation used for scanning" type="int" value="0x05" />
+  	</sequence>
+  	<sequence name="Sequence 3" enable="true" desc="with sourceType TS_SOURCE_PRE_DEFINED ">
+			<param name="tsSource" desc="Type of the source used for scanning" type="int" value="3" />
+  			<param name="symRate[0]" desc="Symbol rate used in the scanning" type="int" value="0x069000" />
+  			<param name="modulation[0]" desc="QAModulation used for scanning" type="int" value="0x05" />
+  	</sequence>
+  	<sequence name="Sequence 4" enable="false" desc="with sourceType TS_SOURCE_DEFAULT_ENTRY ">
+			<param name="tsSource" desc="Type of the source used for scanning" type="int" value="1" />
+  			<param name="symRate[0]" desc="Symbol rate used in the scanning" type="int" value="0x069000" />
+  			<param name="modulation[0]" desc="QAModulation used for scanning" type="int" value="0x05" />
+  	</sequence>
+</testcase>

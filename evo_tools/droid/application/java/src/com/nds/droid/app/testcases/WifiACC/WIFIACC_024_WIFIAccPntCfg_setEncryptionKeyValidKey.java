@@ -1,0 +1,154 @@
+/* ****************************************************************************
+ *  Copyright (c) 2012  : NDS Ltd.[ToDo not Clear in setEncryptionKey]
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ ******************************************************************************
+ *
+ *  Project Name        :  WiFi 
+ *  Task/Module Name    :  Proj.com.nds.droid.app.testcases.Wifi
+ *  File Name           :  WIFIACC_014_WIFIAccPntCfg_setSecurityKeyValidKey.java
+ *  Author              :  Chandrababu K
+ *  Originated          :
+ *  Description         :  This testcase to Setting invalid Encryption Type.
+ *
+ *
+ ******************************************************************************/
+package com.nds.droid.app.testcases.WifiACC;
+
+import com.nds.core.pluggable.device.WifiDevice;
+import com.nds.core.wifi.WifiAccessPointConfigurationImpl;
+import com.nds.core.wifi.WifiEncryptionImpl;
+import com.nds.core.wifi.WifiException;
+import com.nds.core.wifi.WifiManager;
+import com.nds.droid.app.helper.ParameterExtractor;
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+
+/* **********************************************************************************************************
+ *  																										*
+ * 1.Check The Device is supporting Master Mode or not.														*
+ * 																											*
+ * 2.if it support configure Device in Master Mode following steps											*
+ *   a.power off the device.																				*
+ *   b.configure the device in Master Mode with valid Wifi Device and domain.								*
+ *   c.power on the device.																					*
+ *   																										*
+ * 3.get WifiAccessPointConfiguration with Wifi Manager.													*
+ * 																											*
+ * 4.get Device WifiEncryption with WifiAccessPointConfiguration Wifi Manager 								*
+ *   a.encryptionType is getting from xml																	*
+ *   b.devicePassString is getting from xml																	*
+ * 																											*
+ * 5.set encryptionType using setSupportedEncryption with WifiEncryption.									*
+ * 																											*
+ * 6.set device Password using setEncryptionKey with wifiAccessPointConfiguration							*
+ * 																											*
+ * 7.if no Exception, then TestCase is is PASS.Else TestCase is FAIL										*
+ *  																										*
+ ************************************************************************************************************/
+
+public class WIFIACC_024_WIFIAccPntCfg_setEncryptionKeyValidKey extends TestCase {
+	
+	private WifiManager wifiManager = WifiACCSuite.wifiManager;
+	
+	TestCaseParam tcp;
+	WifiAccessPointConfigurationImpl wifiAccessPointConfiguration = null;
+	WifiEncryptionImpl wifiEncryption = null;
+	
+	boolean isMasterMode = false;
+	boolean isPowerModeOn = true;
+	boolean isEncrypted = false;
+	
+	byte[] devicePass = null;
+	
+	int encryptionType;
+	int powerMode = 0;
+	
+	String devicePassString = null;
+	
+	public boolean init(String sequenceId, TestCaseParam param) {
+		
+		tcp = param;
+		
+		
+		encryptionType = ParameterExtractor.getIntParamValue(tcp, "EncryptionType");
+		
+		devicePassString = ParameterExtractor.getStringParamValue(tcp, "DevicePassword");
+		
+		//configuring WifiDevice to MasterMode
+		return WifiACCSuite.configureWifiDevicetoMasterMode(WifiACCSuite.isMasterMode);
+	}
+	
+	public void execute() {
+		
+		//getting WifiAccessPointConfiguration from WifiManager
+		try {
+			wifiAccessPointConfiguration = (WifiAccessPointConfigurationImpl) wifiManager.getAccessPointConfiguration();
+		} catch (WifiException e) {
+			if(e.getExceptionID() == WifiException.WIFI_GET_AP_COFIGURATION_FAILED){
+				setResult(FAIL);
+				System.out.println("[WIFI:WIFIACC_014_WIFIAccPntCfg_setSecurityKeyValidKey][execute()] Getting Wifi Access Point Configuration Failed"+wifiAccessPointConfiguration);
+			}
+		}
+		
+		if(wifiAccessPointConfiguration != null){
+			//getting WifiEncryption from WifiAccessPointConfiguration
+			wifiEncryption = (WifiEncryptionImpl) wifiAccessPointConfiguration.getSupportedEncryptionInfo();
+			
+			if (wifiEncryption != null) {
+				//setting new Encryption Type
+				try {
+					wifiEncryption.setSupportedEncryption(encryptionType);
+					isEncrypted = true;
+				} catch (IllegalArgumentException e) {
+					isEncrypted = false;
+					System.out.println("[WIFI:WIFIACC_014_WIFIAccPntCfg_setSecurityKeyValidKey][execute()] Setting Device WifiAccessPointConfiguration is failed "+ encryptionType);
+				}
+				
+			} else {
+				isEncrypted = false;
+				System.out.println("[WIFI:WIFIACC_014_WIFIAccPntCfg_setSecurityKeyValidKey][execute()] Getting WifiEncryption from WifiAccessPointConfiguration");
+			}
+		}
+		
+		if (isEncrypted) {
+			devicePass = WifiACCSuite.hex2Byte(devicePassString);
+			try {
+				wifiAccessPointConfiguration.setEncryptionKey(devicePass);
+				setResult(PASS);
+			} catch (NullPointerException e) {
+				setResult(FAIL);
+				System.out.println("[WIFI:WIFIACC_014_WIFIAccPntCfg_setSecurityKeyValidKey][execute()] device password is null");
+			}
+			
+		} else {
+			setResult(FAIL);
+			System.out.println("[WIFI:WIFIACC_014_WIFIAccPntCfg_setSecurityKeyInvalidKey][execute()] Encryption Faild");
+		}
+		
+		
+	}
+
+	
+	public void unInit() {
+		
+		tcp = null;
+		wifiManager = null;
+		wifiDevice = null;
+		wifiAccessPointConfiguration = null;
+		wifiEncryption = null;
+		devicePass = null;
+		
+		isMasterMode = false;
+		isEncrypted = false;
+		isPowerModeOn = true;
+				
+		devicePassString = null;
+
+	}
+
+}

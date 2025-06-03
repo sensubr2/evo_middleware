@@ -1,0 +1,6 @@
+<!-- ChannelChange Test Cases -->
+<project name="LiveStreamingClient">
+	<suite name="LiveStreamingClient" desc="To test ChannelChange Test Cases" enable="true">
+		<testcase name="ChannelChange.LS_001_PerformChannelUpDown" enable="true" desc="testing multiple channel cahnge" />	
+     </suite>
+</project>

@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_TESTCASE_044" nativeid="26044" enable="true" desc="MHSI_044: search minimum character" />
+      </suite>
+	  
+</project>
+

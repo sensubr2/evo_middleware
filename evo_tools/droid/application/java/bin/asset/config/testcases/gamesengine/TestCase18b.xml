@@ -1,0 +1,28 @@
+	<testcase name="MathcosineTC" desc="Generate service list for different service type">
+	
+	<sequence name="Sequence1" enable="true" desc="Droit test is running">
+		<param name="degree" desc="passingparameter" type="int" value="-10"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Droit test is running">
+		<param name="degree" desc="passingparameter" type="int" value="0"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Droit test is running">
+		<param name="degree" desc="passingparameter" type="int" value="90"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Droit test is running">
+		<param name="degree" desc="passingparameter" type="int" value="390"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+	</sequence>
+	
+	<sequence name="Sequence4" enable="true" desc="Droit test is running">
+	<param name="degree" desc="passingparameter" type="int" value="123456"/>
+	<param name="testcaseType" desc="passingparameter" type="int" value="0"/>
+	</sequence>
+	
+	</testcase>

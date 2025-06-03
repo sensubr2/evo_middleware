@@ -1,0 +1,5 @@
+<testcase name="TestCase9l" desc="  Invoke the getoffsetY API of the class rectangular collision area ">
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+			<param name="offsetY" desc="Value to be set as offset" type="int" value="10" />
+	</sequence>	
+</testcase>

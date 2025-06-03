@@ -1,0 +1,7 @@
+<testcase name="TestCase39" desc="set valid Count and then verify">
+	
+	<sequence name="Default" enable="true" desc=" TODO ">
+  			<param name="count" desc="1" type="int" value="1" />
+  	</sequence>
+	
+</testcase>

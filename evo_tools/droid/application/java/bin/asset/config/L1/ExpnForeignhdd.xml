@@ -1,0 +1,18 @@
+<!-- ExpansionDisk TestCases -->
+<project name="XTV Droid testcases">
+
+      <suite name="ExpnForeignDisk" desc="Test cases for ExpansiondISK" enable="true">
+			<testcase name="ExpansionDisk_TestCase_50" nativeid="50050" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_50" nativeid="50050" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_4" nativeid="50004" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_5" nativeid="50005" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_6" nativeid="50006" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_7" nativeid="50007" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_10" nativeid="50010" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_1" nativeid="50001" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_11" nativeid="50011" enable="true" desc=" Expansion disk testcase"/>
+
+						
+	  </suite>
+
+</project>

@@ -1,0 +1,9 @@
+<!--PPM Recording and Playback test cases -->
+<project name="EPG Engine">
+
+	<suite  name="PPM" desc="Test cases for PPM Recording and Playback" enable="true">
+		<testcase name="Recording.BookRecordCurrentEventFromTunedServiceAndPlayback" enable="true" desc="Book a current event of tuned service for record and Playback"/>
+		<testcase name="Recording.BookRecordFutureEventFromTunedServiceAndPlayback" enable="true" desc="Book a future event of tuned service for record and Playback"/>
+	</suite>
+
+</project>

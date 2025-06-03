@@ -1,0 +1,4 @@
+<!-- ACM Link File -->
+<project name="MHC_ACM">
+        <link name="config/L2/ACM.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>    
+</project>

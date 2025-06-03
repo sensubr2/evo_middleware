@@ -1,0 +1,5 @@
+<testcase name="TestCase22" desc="validate  setEndTime  api of GlobalSearchFilter  by passing  valid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setEndTime  " > 		
+  			<param name="setEndTime" desc=" setEndTime with valid value" type="int" value="100" />
+     </sequence>
+</testcase>

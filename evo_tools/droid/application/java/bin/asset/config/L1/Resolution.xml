@@ -1,0 +1,58 @@
+<project name="Core Droid">
+	
+    <suite name="Resolution" desc="Test cases for resolution feature" enable="true">
+			<testcase name="ResolutionTestCase1" enable="true" desc="Set Resolution as 576i for HD Port"/>
+			<testcase name="ResolutionTestCase2" enable="true" desc="Set Resolution as 576p for HD Port"/>
+			<testcase name="ResolutionTestCase3" enable="true" desc="Set Resolution as 720p for HD Port"/>
+			<testcase name="ResolutionTestCase4" enable="true" desc="Set Resolution as 1080i for HD Port"/>
+			<testcase name="ResolutionTestCase5" enable="true" desc="Set Resolution as 576i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase6" enable="true" desc="Set Resolution as 576p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase7" enable="true" desc="Set Resolution as 720p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase8" enable="true" desc="Set Resolution as 1080i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase9" enable="true" desc="Change Resolution from 576i to 576p for HD Port"/>
+			<testcase name="ResolutionTestCase10" enable="true" desc="Change Resolution from 576i to 720p for HD Port"/>
+			<testcase name="ResolutionTestCase11" enable="true" desc="Change Resolution from 576i to 1080i for HD Port"/>
+			<testcase name="ResolutionTestCase12" enable="true" desc="Change Resolution from 576p to 576i for HD Port"/>
+			<testcase name="ResolutionTestCase13" enable="true" desc="Change Resolution from 576p to 720p for HD Port"/>
+			<testcase name="ResolutionTestCase14" enable="true" desc="Change Resolution from 576p to 1080i for HD Port"/>
+			<testcase name="ResolutionTestCase15" enable="true" desc="Change Resolution from 720p to 576i for HD Port"/>
+			<testcase name="ResolutionTestCase20" enable="true" desc="Change Resolution from 1080i to 720p for HD Port"/>
+			<testcase name="ResolutionTestCase19" enable="true" desc="Change Resolution from 1080i to 576p for HD Port"/>
+			<testcase name="ResolutionTestCase16" enable="true" desc="Change Resolution from 720p to 576p for HD Port"/>
+			<testcase name="ResolutionTestCase18" enable="true" desc="Change Resolution from 1080i to 576i for HD Port"/>
+			<testcase name="ResolutionTestCase17" enable="true" desc="Change Resolution from 720p to 1080i for HD Port"/>
+			<testcase name="ResolutionTestCase21" enable="true" desc="Change Resolution from 576i to 576p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase22" enable="true" desc="Change Resolution from 576i to 720p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase23" enable="true" desc="Change Resolution from 576i to 1080i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase24" enable="true" desc="Change Resolution from 576p to 576i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase25" enable="true" desc="Change Resolution from 576p to 720p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase26" enable="true" desc="Change Resolution from 576p to 1080i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase27" enable="true" desc="Change Resolution from 720p to 576i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase29" enable="true" desc="Change Resolution from 720p to 1080i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase28" enable="true" desc="Change Resolution from 720p to 576p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase30" enable="true" desc="Change Resolution from 1080i to 576i for YPrPb Port"/>
+			<testcase name="ResolutionTestCase31" enable="true" desc="Change Resolution from 1080i to 576p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase32" enable="true" desc="Change Resolution from 1080i to 720p for YPrPb Port"/>
+			<testcase name="ResolutionTestCase33" enable="true" desc="Set Resolution as 576i for HD Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase34" enable="true" desc="Set Resolution as 576p for HD Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase35" enable="true" desc="Set Resolution as 720p for HD Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase36" enable="true" desc="Set Resolution as 1080i for HD Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase37" enable="true" desc="Set Resolution as 576i for YPrPb Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase38" enable="true" desc="Set Resolution as 576p for YPrPb Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase39" enable="true" desc="Set Resolution as 720p for YPrPb Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase40" enable="true" desc="Set Resolution as 1080i for YPrPb Port, got to Standby and come to normal mode"/>
+			<testcase name="ResolutionTestCase41" enable="true" desc="Set Resolution as 576i for HD Port twice"/>
+			<testcase name="ResolutionTestCase42" enable="true" desc="Set Resolution as 576p for HD Port twice"/>
+			<testcase name="ResolutionTestCase43" enable="true" desc="Set Resolution as 720p for HD Port twice"/>
+			<testcase name="ResolutionTestCase44" enable="true" desc="Set Resolution as 1080i for HD Port twice"/>
+			<testcase name="ResolutionTestCase45" enable="true" desc="Set Resolution as 576i for YPrPb Port twice"/>
+			<testcase name="ResolutionTestCase46" enable="true" desc="Set Resolution as 576p for YPrPb Port twice"/>
+			<testcase name="ResolutionTestCase47" enable="true" desc="Set Resolution as 720p for YPrPb Port twice"/>
+			<testcase name="ResolutionTestCase48" enable="true" desc="Set Resolution as 1080i for YPrPb Port twice"/>
+			<testcase name="ResolutionTestCase49" nativeid="20949" enable="false" desc="Set Resolution as 4Kp for HDMI Port once"/>
+			<testcase name="ResolutionTestCase50" nativeid="20950" enable="false" desc="Set EEDID preference to OFF "/>
+			<testcase name="ResolutionTestCase51" nativeid="20951" enable="false" desc="Set EEDID preference to ON"/>
+
+	</suite>
+
+</project>

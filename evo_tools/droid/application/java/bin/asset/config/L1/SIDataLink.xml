@@ -1,0 +1,3 @@
+<project name="SIData">        
+		<link name="config/L1/SIData.xml"  desc="SI data Related Testcases" enable="true"/>
+</project>

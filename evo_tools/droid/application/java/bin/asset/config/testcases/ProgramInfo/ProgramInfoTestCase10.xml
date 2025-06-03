@@ -1,0 +1,19 @@
+<testcase name="ProgramInfoTestCase10" desc="Get getLanguageType from DVBSting">
+	<sequence name="ProgramInfoTestCase10" enable="true" desc="Get getLanguageType from DVBSting" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />
+		<param name="TOTAL_NO_OF_EVENT" desc="total num of event" type="int" value="5" />
+		
+		<param name="EVENT_NAME_OF_INDEX_0" desc="Event Description" type="string" value="Behind the Scene" />
+		<param name="EVENT_NAME_OF_INDEX_1" desc="Event Description" type="string" value="Ten Sports News" />
+		<param name="EVENT_NAME_OF_INDEX_2" desc="Event Description" type="string" value="Blue Birdy" />
+		<param name="EVENT_NAME_OF_INDEX_3" desc="Event Description" type="string" value="American  Alabama" />
+		<param name="EVENT_NAME_OF_INDEX_4" desc="Event Description" type="string" value="James Bond J" />
+		
+		<param name="EVENT_LANGUAGE_TYPE_DVBSTRING_OF_INDEX_0" desc="LanguageType from DVBSting" type="int" value="0" /> 
+  		<param name="EVENT_LANGUAGE_TYPE_DVBSTRING_OF_INDEX_1" desc="LanguageType from DVBSting" type="int" value="0" /> 
+  		<param name="EVENT_LANGUAGE_TYPE_DVBSTRING_OF_INDEX_2" desc="LanguageType from DVBSting" type="int" value="0" /> 
+  		<param name="EVENT_LANGUAGE_TYPE_DVBSTRING_OF_INDEX_3" desc="LanguageType from DVBSting" type="int" value="0" />  	
+  		<param name="EVENT_LANGUAGE_TYPE_DVBSTRING_OF_INDEX_4" desc="LanguageType from DVBSting" type="int" value="0" /> 
+  		
+	</sequence>		
+</testcase>

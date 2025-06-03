@@ -1,0 +1,15 @@
+<testcase name="TestCase18q" desc="Perform the tangent operation using Math library">
+	
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+		<param name="number" desc="passingparameter" type="int" value="9"/>
+		<param name="root" desc="passingparameter" type="int" value="2"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="3"/>
+	</sequence>
+	
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+        <param name="number" desc="passingparameter" type="int" value="16"/>
+        <param name="root" desc="passingparameter" type="int" value="2"/>
+        <param name="expectedResult" desc="passingparameter" type="int" value="4"/>
+    </sequence>
+	
+</testcase>

@@ -1,0 +1,12 @@
+<testcase name="PlayBackTestCase45" desc="Record an event, stop recording and call setEventUserNibble with invalid parameters">
+
+	<sequence name="Sequence 1" enable="true" desc=" call setEventUserNibble with invalid parameters "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+			<param name="nibble" desc="1" type="int" value="0" />
+  	</sequence>
+
+	<sequence name="Sequence 2" enable="true" desc=" call setEventUserNibble with invalid parameters "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+			<param name="nibble" desc="1" type="int" value="4" />
+  	</sequence>
+  </testcase>

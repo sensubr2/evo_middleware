@@ -1,0 +1,19 @@
+<!--Parental lock TestCases  -->
+<project name="EPG Engine">
+
+      <suite  name="ParentalLock" desc="Test cases to test Parental Lock " enable="true">
+				<testcase name="TestCase2"  enable="true" desc="Set parental rating to lowest" />
+                <testcase name="TestCase3"  enable="true" desc="Change Parental Lock PIN and save" />
+                <testcase name="TestCase4"  enable="true" desc="Enter a wrong PIN" />
+                <testcase name="TestCase7"  enable="true" desc="Tune to low parental event from a high parental event with-in parental time-out" />
+                <testcase name="TestCase8"  enable="true" desc="Tune to low parental event from a high parental event after parental time-out" />
+                <testcase name="TestCase11" enable="true" desc="Tune to normal event from a high parental event with-in parental time-out" />
+                <testcase name="TestCase12" enable="true" desc="Tune to normal event from a high parental event after parental time-out" />
+                <testcase name="TestCase13" enable="true" desc="From a high parental event go to stand-by mode and come out with-in parental time-out" />
+                <testcase name="TestCase14" enable="true" desc="From a high parental event go to stand-by mode and come out after parental time-out" />
+                <testcase name="TestCase15" enable="true" desc="Tune to a service that is both high parental and blocked" />
+                <testcase name="TestCase20" enable="true" desc="High parental event - No parental event - High parental event" />
+                <testcase name="TestCase1"  enable="true" desc="Set parental rating to highest" />
+        </suite>
+
+</project>

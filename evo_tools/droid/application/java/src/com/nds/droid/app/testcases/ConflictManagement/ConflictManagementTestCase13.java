@@ -1,0 +1,525 @@
+/* ***************************************************************************
+ *  Created on Feb 9, 2009
+ *  Copyright (c) 2009  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ ******************************************************************************
+ *
+ *  Project Name        :  NDS Core EPG Engine
+ *  Task/Module Name    :  conflict management
+ *  File Name           :  ConflictManagementTestCase13.java
+ *  Author              :  prithvir
+ *
+ *****************************************************************************
+ */
+
+package com.nds.droid.app.testcases.ConflictManagement;
+
+import java.util.NoSuchElementException;
+
+import com.nds.droid.app.helper.EventListHelper;
+import com.nds.droid.app.helper.RecordHelper;
+import com.nds.droid.app.helper.ServiceSelector;
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.appbase.EPGTime;
+import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.appbase.InvalidParameterException;
+import com.nds.epg.si.event.DVBEventFilter;
+import com.nds.epg.si.event.DVBEventList;
+import com.nds.epg.si.event.Event;
+import com.nds.epg.si.event.EventLocator;
+import com.nds.epg.si.event.InvalidEventFilterException;
+import com.nds.epg.si.service.InvalidServiceException;
+import com.nds.epg.si.service.Service;
+import com.nds.epg.si.service.ServiceList;
+import com.nds.epg.si.service.ServiceNotFoundException;
+import com.nds.epg.stream.StreamException;
+import com.nds.epg.xtvsi.BookingCommitOptions;
+import com.nds.epg.xtvsi.BookingException;
+import com.nds.epg.xtvsi.BookingOptions;
+import com.nds.epg.xtvsi.BookingType;
+import com.nds.epg.xtvsi.RecordListener;
+import com.nds.epg.xtvsi.XTVEvent;
+import com.nds.epg.xtvsi.XTVEventList;
+import com.nds.epg.xtvsi.XTVEventListener;
+import com.nds.epg.xtvsi.XTVEventLocator;
+import com.nds.epg.xtvsi.XTVManager;
+import com.nds.epg.xtvsi.rcm.ConflictException;
+import com.nds.epg.xtvsi.rcm.ConflictListener;
+import com.nds.epg.xtvsi.rcm.ConflictType;
+import com.nds.epg.xtvsi.rcm.QueryType;
+import com.nds.epg.xtvsi.rcm.ResourceConflictManager;
+
+/* TestCase Description - Booking Time Conflict, check event names */
+
+public class ConflictManagementTestCase13 extends TestCase implements
+		RecordListener, XTVEventListener, ConflictListener {
+
+	TestCaseParam tcp = null;
+	ServiceList serList = null;
+	private Service service1 = null;
+	private Service service2 = null;
+	private Service service3 = null;
+	int indexOfService = 0;
+	int indexOfService1 = 0;
+	int indexOfService2 = 0;
+	int indexOfService3 = 0;
+	RecordHelper recordHelper = null;
+	boolean isConflictAllEventNamesChecked = false;
+	ServiceSelector serviceSelector = null;
+	DVBEventList eventList1 = null, eventList2 = null, eventList3 = null;
+	static int maxEvent = 20;
+	Event event1 = null, event2 = null, event3 = null;
+
+	public boolean init(String id, TestCaseParam param) {
+
+		TestLog.debug(" Inside init ConflictManagementTestCase12... ");
+
+		try {
+			recordHelper = new RecordHelper();
+			recordHelper.registerRecordListener(this, this);
+			recordHelper.deleteAllRecords();
+			serviceSelector = new ServiceSelector();
+			serList = serviceSelector.getServiceList();
+			if ((serList != null) && (serList.size() > 0)) {
+				/* Get the first service */
+				while (indexOfService < serList.size()) {
+					service1 = (Service) serList.elementAt(indexOfService);
+					if (service1 != null) {
+						/* copy the index of service1 */
+						indexOfService1 = indexOfService;
+						TestLog.debug(" [ConflictManagementTestCase5][init()] "
+								+ "Service1 name = "
+								+ service1.getServiceName()
+								+ "indexOfService1 = " + indexOfService1);
+						indexOfService++;
+						break;
+					} else {
+						indexOfService++;
+					}
+
+				}
+
+				/* Get the second service */
+				while (indexOfService < serList.size()) {
+					service2 = (Service) serList.elementAt(indexOfService);
+					if (service2 != null) {
+						/* copy the index of service2 */
+						indexOfService2 = indexOfService;
+						TestLog.debug(" [ConflictManagementTestCase5][init()] "
+								+ "Service2 name = "
+								+ service2.getServiceName()
+								+ "indexOfService2 = " + indexOfService2);
+						indexOfService++;
+						break;
+					} else {
+						indexOfService++;
+					}
+				}
+
+				/* Get the third service */
+				while (indexOfService < serList.size()) {
+					service3 = (Service) serList.elementAt(indexOfService);
+					if (service3 != null) {
+						/* copy the index of service3 */
+						indexOfService3 = indexOfService;
+						TestLog.debug(" [ConflictManagementTestCase5][init()] "
+								+ "Service LTC name = "
+								+ service3.getServiceName()
+								+ "indexOfService3 = " + indexOfService3);
+						break;
+					} else {
+						indexOfService++;
+					}
+				}
+			}
+
+			/* Tune to a service1 */
+			serviceSelector.tuneToChannelByIndex(indexOfService1);
+			stall(EventListHelper.WAIT_FOR_TUNE);
+
+			/* Create event list for the 3 services */
+			DVBEventFilter eventFilter = (DVBEventFilter) DVBEventFilter
+					.getDVBEventFilter();
+			eventFilter.setEventFilterMaxEvent(maxEvent);
+
+			eventList1 = (DVBEventList) service1
+					.getServiceEventList(eventFilter);
+			TestLog
+					.debug(" [ConflictManagementTestCase13][init()] Size of Event List 1 is = "
+							+ eventList1.size());
+			eventList2 = (DVBEventList) service2
+					.getServiceEventList(eventFilter);
+			TestLog
+					.debug(" [ConflictManagementTestCase13][init()] Size of Event List 2 is = "
+							+ eventList2.size());
+			eventList3 = (DVBEventList) service3
+					.getServiceEventList(eventFilter);
+			TestLog
+					.debug(" [ConflictManagementTestCase13][init()] Size of Event List 3 is = "
+							+ eventList3.size());
+			/*
+			 * Find the 3 events which overlaps and will cause booking time
+			 * conflict
+			 */
+			if (false == findOverlappingEvents()) {
+				TestLog
+						.debug(" [ConflictManagementTestCase13][init()] Did not find overlapping events,"
+								+ " test cannot continue ");
+			}
+
+		} catch (InvalidLocatorException e) {
+			TestLog
+					.debug("[init()] InvalidLocatorException"
+							+ e.getMessageId());
+		} catch (StreamException e) {
+			TestLog.debug("[init()] StreamException" + e.getMessageId());
+		} catch (IllegalArgumentException e) {
+			TestLog.debug("[init()] IllegalArgumentException" + e.getMessage());
+		} catch (ServiceNotFoundException e) {
+			TestLog.debug("[init()] ServiceNotFoundException "
+					+ e.getMessageId());
+		} catch (InvalidServiceException e) {
+			TestLog.debug("[init()] InvalidServiceException "
+					+ e.getMessageId());
+		} catch (InvalidParameterException e) {
+			TestLog.debug("[init()] InvalidParameterException "
+					+ e.getMessageId());
+		} catch (BookingException e) {
+			TestLog.debug("[init()] BookingException " + e.getMessageId());
+		} catch (InvalidEventFilterException e) {
+			TestLog.debug("[init()] InvalidEventFilterException "
+					+ e.getMessageId());
+		}
+		return true;
+	}
+
+	public void execute() {
+		BookingOptions options = null;
+		XTVEventLocator eventLocator = null;
+
+		try {
+
+			TestLog.debug(" [ConflictManagementTestCase13][execute()] called ");
+
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event name = "
+							+ event1.getEventName()
+							+ "start time "
+							+ event1.getEventStartTime()
+							+ " Dur seconds "
+							+ event1.getEventDuration() / 1000);
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event name2 = "
+							+ event2.getEventName()
+							+ "start time "
+							+ event2.getEventStartTime()
+							+ " Dur seconds "
+							+ event2.getEventDuration() / 1000);
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event name3 = "
+							+ event3.getEventName()
+							+ "start time "
+							+ event3.getEventStartTime()
+							+ " Dur seconds "
+							+ event3.getEventDuration() / 1000);
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event1 name = "
+							+ event1.getEventName());
+
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event1 Current time = "
+							+ EPGTime.getUTCCurrentTime());
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event1 start time = "
+							+ event1.getEventStartTime());
+
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event2 name= "
+							+ event2.getEventName());
+
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event2 Current time = "
+							+ EPGTime.getUTCCurrentTime());
+
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Event2 start time = "
+							+ event2.getEventStartTime());
+
+			/* Book for recording 2 future events */
+			recordHelper.addXTVBooking(event1, BookingType.SCHEDULER_RECORD);
+			recordHelper.addXTVBooking(event2, BookingType.SCHEDULER_RECORD);
+			stall(EventListHelper.WAIT_FOR_RECORDINGS);
+			/* Book the 3rd event which should cause conflict */
+			options = BookingOptions
+					.getBookingOptions(BookingType.SCHEDULER_RECORD);
+			eventLocator = (XTVEventLocator) XTVManager.getInstance()
+					.addEventBooking(event3, options);
+			XTVManager.getInstance().commitEventBooking(eventLocator,
+					BookingCommitOptions.IGNORE_ALL_CONFLICT);
+
+			/* Check if tuner predicted conflict */
+			if (0 != ResourceConflictManager.getInstance().checkConflict(
+					eventLocator, ResourceConflictManager.TUNER_PREDICTED_MASK)) {
+				TestLog
+						.debug(" [ConflictManagementTestCase13][execute()] Booking time conflict occured ");
+				TestLog
+						.debug(" [ConflictManagementTestCase13][execute()] Booking time conflict occured ");
+				if (true == checkConflictEventNames(eventLocator, event1,
+						event2, event3)) {
+					TestLog
+							.debug(" [ConflictManagementTestCase13][execute()] Booking time conflict event names match ");
+					isConflictAllEventNamesChecked = true;
+				} else {
+					TestLog
+							.debug(" [ConflictManagementTestCase13][execute()] Booking time conflict event names dont match ");
+				}
+			} else {
+				TestLog
+						.debug(" [ConflictManagementTestCase13][execute()] Booking time conflict did not occur, FAIL ");
+			}
+			/* Max wait time for notification 10 seconds */
+			// stall(EventListHelper.WAIT_FOR_NOTIFICATION);
+		} catch (InvalidParameterException e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Exception Caught:InvalidParameterException "
+							+ e.getMessageId());
+		} catch (NoSuchElementException e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Exception Caught:NoSuchElementException "
+							+ e.getMessage());
+		} catch (BookingException e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Exception Caught: BookingException"
+							+ e.getMessageId());
+		} catch (Exception e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][execute()] Exception Caught"
+							+ e.getMessage());
+			if (e.getMessage() == "Tuner is not available") {
+				/* wait for notification */
+				stall(EventListHelper.WAIT_FOR_TASKS_TO_COMPLETE);
+			}
+		}
+	}
+
+	public void unInit() {
+		TestLog.debug(" Inside uninit ConflictManagementTestCase13... ");
+
+		try {
+			TestLog.debug("checkConflictEventNames.............10");
+			if (isConflictAllEventNamesChecked == true) {
+				TestLog
+						.debug(" [ConflictManagementTestCase13][unInit()] All conlict event names are checked. Testcase PASS");
+				setResult(PASS);
+			} else {
+				TestLog
+						.debug(" [ConflictManagementTestCase13][unInit()] Conflict event names are not correct"
+								+ "Testcase FAIL"
+								+ "isConflictAllEventNamesChecked"
+								+ isConflictAllEventNamesChecked);
+				setResult(FAIL);
+			}
+
+			recordHelper.deRegisterRecordListener(this, this);
+			recordHelper.deleteAllRecords();
+		} catch (InvalidParameterException e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][unInit()] Exception Caught:InvalidParameterException "
+							+ e.getMessageId());
+			setResult(FAIL);
+		} catch (BookingException e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][unInit()] Exception Caught:BookingException "
+							+ e.getMessageId());
+			setResult(FAIL);
+		}
+		return;
+	}
+
+	public boolean conflictNotification(int xtvConflictType,
+			int conflictIdentifier, int conflictReason) {
+
+		/* This notifies any immediate conflicts */
+		TestLog
+				.debug(" [ConflictManagementTestCase13][conflictNotification] Received notification conflict type "
+						+ xtvConflictType + " Reason " + conflictReason);
+
+		return false;
+	}
+
+	public void xtvEventNotification(EventLocator eventLocator, int type,
+			int eventPropertyType) {
+
+		/*
+		 * This notification happens when an event is booked for recording other
+		 * than tuned channel
+		 */
+
+		TestLog
+				.debug(" [ConflictManagementTestCase13][xtvEventNotification] Received notification type "
+						+ type);
+
+		/* Need not consider this callback in this testcase scenario */
+	}
+
+	public void recordNotification(EventLocator eventLocator, int type,
+			int reason) {
+
+		/*
+		 * This notification happens when an watching (tuned service) event is
+		 * booked for recording
+		 */
+		TestLog
+				.debug(" [ConflictManagementTestCase13][recordNotification] Received notification type "
+						+ type);
+	}
+
+	/*
+	 * This function finds the events which overlap with each other required to
+	 * test the conflcit
+	 */
+	private boolean findOverlappingEvents() {
+		int i = 0, j = 0, k = 0;
+		boolean eventsOverlap = false;
+
+		for (i = 1; i < maxEvent; i++) {
+			/*
+			 * Take the non current event of service 1 and check if it overlaps
+			 * with service 2 event
+			 */
+			event1 = (Event) eventList1.elementAt(i);
+			for (j = 1; j < maxEvent; j++) {
+				event2 = (Event) eventList2.elementAt(j);
+				if ((event1.getEventStartTime() <= event2.getEventStartTime()) ? (((event1
+						.getEventStartTime() + (event1.getEventDuration() / 1000)) > event2
+						.getEventStartTime()))
+						: (((event2.getEventStartTime() + (event2
+								.getEventDuration() / 1000)) > event1
+								.getEventStartTime()))) {
+					/* Both events overlapping, check with 3 rd event */
+					for (k = 1; k < maxEvent; k++) {
+						event3 = (Event) eventList3.elementAt(k);
+						if ((event2.getEventStartTime() <= event3
+								.getEventStartTime()) ? (((event2
+								.getEventStartTime() + (event2
+								.getEventDuration() / 1000)) > event3
+								.getEventStartTime())) : (((event3
+								.getEventStartTime() + (event3
+								.getEventDuration() / 1000)) > event2
+								.getEventStartTime()))) {
+							/* All events overlapping */
+							eventsOverlap = true;
+							return eventsOverlap;
+						}
+					}
+					break;
+				}
+			}
+		}
+		return eventsOverlap;
+	}
+
+	private boolean checkConflictEventNames(XTVEventLocator eventLocator,
+			Event ev1, Event ev2, Event ev3) {
+		int conflictSession = 0;
+		XTVEventLocator xtvEventLoc = null;
+		Event eventAffected = null;
+		XTVEventList conflictEventList = null;
+		boolean foundEvent1 = false, foundEvent2 = false;
+		int i = 0;
+		int conflictIdentifier = 0;
+		boolean foundAll = false;
+
+		try {
+			conflictIdentifier = ResourceConflictManager.getInstance()
+					.getConflictIdentifier(eventLocator,
+							ConflictType.TUNER_PREDICTED);/* NMJ Test */
+			/* Check the conflict affected event names are matching */
+			conflictSession = ResourceConflictManager.getInstance()
+					.openConflictSession(conflictIdentifier);
+			/* Get the conflicting event list */
+			conflictEventList = (XTVEventList) ResourceConflictManager
+					.getInstance().getConflictEventList(conflictIdentifier,
+							conflictSession,
+							QueryType.BOOKING_CONFLICTING_RECORDINGS);
+			TestLog
+					.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] Got conflcit xtv Event List size "
+							+ conflictEventList.size());
+
+			for (i = 0; i < conflictEventList.size(); i++) {
+				xtvEventLoc = (XTVEventLocator) conflictEventList
+						.getEventLocatorAt(i);
+				if (xtvEventLoc != null) {
+					/* Check if Live locator */
+					if (xtvEventLoc.getXTVEventId() != ResourceConflictManager.LIVE_LOCATOR_ID) {
+						/* Affecting Event, check with event name */
+						eventAffected = (XTVEvent) XTVManager.getInstance()
+								.getXTVEvent(xtvEventLoc);
+						TestLog
+								.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] Event Name "
+										+ eventAffected.getEventName());
+						if (0 == ev1.getEventName().compareTo(
+								eventAffected.getEventName())) {
+							TestLog
+									.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] Found Event1 ");
+							foundEvent1 = true;
+						} else if (0 == ev2.getEventName().compareTo(
+								eventAffected.getEventName())) {
+							TestLog
+									.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] Found Event2 ");
+							foundEvent2 = true;
+						} else {
+							/* Nothing To do */
+						}
+					}
+				}
+			}
+			/* Close Open Session */
+			ResourceConflictManager.getInstance().closeConflictSession(
+					conflictIdentifier, conflictSession);
+
+			/* Release ConflictIdentifier */
+			ResourceConflictManager.getInstance().releaseConflictIdentifier(
+					conflictIdentifier);
+
+			/* Check if all events are found */
+			if (foundEvent1 && foundEvent2) {
+				TestLog
+						.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] All names found, PASS");
+				foundAll = true;
+			} else {
+				TestLog
+						.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] All names not found, foundEvent1 "
+								+ foundEvent1 + "foundEvent2 " + foundEvent2);
+				foundAll = false;
+			}
+		} catch (ConflictException e) {
+			TestLog
+					.debug("[ConflictManagementTestCase13][checkConflictEventNames()] ConflictException"
+							+ e.getMessageId());
+		} catch (InvalidLocatorException e) {
+			TestLog
+					.debug("[ConflictManagementTestCase13][checkConflictEventNames()]InvalidLocatorException"
+							+ e.getMessageId());
+		} catch (InvalidParameterException e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] Exception Caught:InvalidParameterException "
+							+ e.getMessageId());
+		} catch (BookingException e) {
+			TestLog
+					.debug(" [ConflictManagementTestCase13][checkConflictEventNames()] Exception Caught:BookingException "
+							+ e.getMessageId());
+		}
+		TestLog.debug("checkConflictEventNames.............9");
+		return foundAll;
+
+	}
+
+}

@@ -1,0 +1,24 @@
+<!-- Program info TestCases -->
+<project name="EPG Engine">
+	
+    <suite name="ProgramInfo" desc="Test case for event information" enable="true">
+                <testcase name="ProgramInfoTestCase3" enable ="true" desc="Get Event description " />
+                <testcase name="ProgramInfoTestCase4" enable ="true" desc="Get Event Long Description" />
+                <testcase name="ProgramInfoTestCase5" enable ="true" desc="Get Event content" />
+                <testcase name="ProgramInfoTestCase8" enable ="false" desc="Get Event Type" />
+                <testcase name="ProgramInfoTestCase9" enable ="true" desc="Get Event description as DVBString" />
+                <testcase name="ProgramInfoTestCase10" enable ="false" desc="Get Language type from DVBSting" />
+                <testcase name="ProgramInfoTestCase11" enable ="true" desc="Get DVBCharacter Set from DVBSting" />
+                <testcase name="ProgramInfoTestCase12" enable ="false" desc="Is Event blocked or not" />
+                <testcase name="ProgramInfoTestCase13" enable ="false" desc="Is Event supports multiLang" />
+                <testcase name="ProgramInfoTestCase14" enable ="false" desc="Is FECM  available" />
+                <testcase name="ProgramInfoTestCase15" enable ="false" desc="Is PPVEvent" />
+                <testcase name="ProgramInfoTestCase18" enable ="false" desc="Is event series or not" />
+                <testcase name="ProgramInfoTestCase19" enable ="false" desc="Event AZEvent Type" />
+                <testcase name="ProgramInfoTestCase20" enable ="false" desc="Gets the collapsed event list" />
+                <testcase name="ProgramInfoTestCase21" enable ="false" desc="Gets the event list from the NVOD reference" />
+                <testcase name="ProgramInfoTestCase22" enable ="false" desc="Gets the list of re-telecast information for the  current event" />
+                <testcase name="ProgramInfoTestCase23" enable ="false" desc="Get EPG info byte" />
+        </suite>
+
+</project>

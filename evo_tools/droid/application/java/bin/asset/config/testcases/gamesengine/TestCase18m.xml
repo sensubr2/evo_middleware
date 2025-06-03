@@ -1,0 +1,23 @@
+<testcase name="TestCase18m" desc="Perform the itangent operation using Math library">
+	
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+		<param name="tanValue" desc="passingparameter" type="int" value="256"/>
+		<param name="expectedValue" desc="passingparameter" type="int" value="45"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Sequence2">
+		<param name="tanValue" desc="passingparameter" type="int" value="0"/>
+		<param name="expectedValue" desc="passingparameter" type="int" value="0"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Sequence3">
+		<param name="tanValue" desc="passingparameter" type="int" value="2560"/>
+		<param name="expectedValue" desc="passingparameter" type="int" value="83"/>
+	</sequence>
+	
+	<sequence name="Sequence4" enable="true" desc="Sequence4">
+		<param name="tanValue" desc="passingparameter" type="int" value="31604376"/>
+		<param name="expectedValue" desc="passingparameter" type="int" value="89"/>
+	</sequence>
+	
+</testcase>

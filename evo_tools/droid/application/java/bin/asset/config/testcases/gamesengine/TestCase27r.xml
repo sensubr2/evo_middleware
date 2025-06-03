@@ -1,0 +1,23 @@
+<testcase name="TestCase27r" desc="The width of the sprite should not be 0">
+    
+    <sequence name="Sequence 1" enable="true" desc="Arc Sprite" >
+        <param name="spriteType" desc="Arc Sprite" type="int" value="1" />
+    </sequence>
+    
+    <sequence name="Sequence 2" enable="true" desc="Text Sprite" >
+        <param name="spriteType" desc="Text Sprite" type="int" value="2" />
+    </sequence>
+    
+      <sequence name="Sequence 3" enable="true" desc="Line Sprite" >
+        <param name="spriteType" desc="Line Sprite" type="int" value="3" />
+    </sequence>
+  
+    <sequence name="Sequence 4" enable="true" desc="RectangleSprite" >
+        <param name="spriteType" desc="RectangleSprite" type="int" value="4" />
+    </sequence>
+
+    <sequence name="Sequence 5" enable="true" desc="PolySprite" >
+        <param name="spriteType" desc="PolySprite" type="int" value="5" />
+    </sequence>
+    
+</testcase>

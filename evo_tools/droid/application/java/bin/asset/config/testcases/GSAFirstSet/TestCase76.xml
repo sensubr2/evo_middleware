@@ -1,0 +1,5 @@
+<testcase name="TestCase76" desc="validate  setCountryOfProduction  api of GlobalSearchFilter  by passing  invalid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setCountryOfProduction" >
+  			<param name="countryOfProduction" desc="countryOfProduction with valid value" type="string" value="null" />
+     </sequence>
+</testcase>

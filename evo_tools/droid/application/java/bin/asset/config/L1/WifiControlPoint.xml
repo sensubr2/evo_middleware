@@ -1,0 +1,46 @@
+<!--WifiControlPoint TestCases -->
+
+<project name="WifiControlPoint">
+		<suite name="WifiControlPoint" desc="Test Cases for WifiControlPoint feature" enable="true">
+		       <testcase name="WifiControlPoint_001_StartScanAndGetNotiftn"                         enable="true" desc="searching access point from wifi network using startScane()API and get Scan notification"/>
+			   <testcase name="WifiControlPoint_002_GetConnectionWithNonSecure"                     enable="true" desc="get connection notification for non-secure as Encryption Type WIFI_ENCRYPTION_NONE"/>
+			   <testcase name="WifiControlPoint_003_GetConnectionWithEncrptionType64bits"           enable="true" desc="get connection notification for security type as Encryption Type WIFI_ENCRYPTION_WEP64"/>
+			   <testcase name="WifiControlPoint_005_GetConnectionWithEncrptionTypeWPA"              enable="false" desc="get connection notification for security type as Encryption Type WIFI_ENCRYPTION_WPA"/>
+			   <testcase name="WifiControlPoint_006_GetConnectionWithEncrptionTypeWPA2"             enable="true" desc="get connection notification for security type as Encryption Type WIFI_ENCRYPTION_WPA2"/>
+			   <testcase name="WifiControlPoint_009_addWifiStatusListenerWithValidListener"         enable="true" desc="validation of addWifiStatusListener() with valid parameter"/>
+			   <testcase name="WifiControlPoint_010_removeWifiStatusListenerWithValidListener"      enable="true" desc="validation of removeWifiStatusListener() with valid parameter"/>
+			   <testcase name="WifiControlPoint_011_getWifiConnectionInfoWithValidWifiAccessPoint"  enable="true" desc="validation of getWifiConnectionInfo() with valid parameter"/>
+			   <testcase name="WifiControlPoint_012_getWifiAccessPointInfo"                         enable="true" desc="validation of getWifiAccessPointInfo()"/>
+			   <testcase name="WifiControlPoint_013_getSupportedEncryption"                         enable="true" desc="validation of getSupportedEncryption()"/>
+			   <testcase name="WifiControlPoint_014_setEncryptionTypeWithValidEncryptionType"       enable="true" desc="validation of setEncryptionType()"/>
+			   <testcase name="WifiControlPoint_015_getWifiTimeOutValuesWithValidTimeOutType"       enable="true" desc="validation of getWifiTimeOutValues()"/>
+			   <testcase name="WifiControlPoint_016_setEncryptionKeyWithValidKey"                   enable="true" desc="validation of setEncryptionKey()"/>
+			   <testcase name="WifiControlPoint_017_setEncryptionAlgWithValidAlgorithm"             enable="true" desc="validation of setEncryptionAlg()"/>
+			   <testcase name="WifiControlPoint_018_setDeviceUUIDWithValidUUID"                     enable="true" desc="validation of setDeviceUUID()"/>
+			   <testcase name="WifiControlPoint_019_setConfigMethodWithValidConfigMethod"           enable="true" desc="validation of setConfigMethod()"/>
+			   <testcase name="WifiControlPoint_020_setDevicePasswordTypeWithValidPasswrdType"      enable="true" desc="validation of setDevicePasswordType()"/>
+			   <testcase name="WifiControlPoint_021_getScanResults"                                 enable="true" desc="validation of getScanResults()"/>
+			   <testcase name="WifiControlPoint_022_removeWifiStatusListenerWithInvalidListener"    enable="true" desc="validation of removeWifiStatusListener() by passing null value"/>
+			   <testcase name="WifiControlPoint_023_setPowerModeWithInvalidPowerMode"               enable="true" desc="validation of setPowerMode() by passing Invalid parameter"/>
+			   <testcase name="WifiControlPoint_024_startScanWithInvalidTimeOut"                    enable="true" desc="validation of startScane() by passing Invalid parameter"/>
+			   <testcase name="WifiControlPoint_025_addWifiStatusListenerWithInvalidListener"       enable="true" desc="validation of addWifiStatusListener() by passing null value"/>
+			   <testcase name="WifiControlPoint_026_getWifiConnectionInfoWithInvalidWifiAccessPoint"enable="true" desc="validation of getWifiConnectionInfo() by passing null value"/>
+			   <testcase name="WifiControlPoint_027_getWifiTimeOutValuesWithInvalidTimeOutType"     enable="true" desc="validation of getWifiTimeOutValues()by passing invalid value"/>
+			   <testcase name="WifiControlPoint_028_connectWithInvalidConnection_Time_Out"          enable="true" desc="validation of connect()for encryption type WIFI_ENCRYPTION_NONE by passing Invalid timeout"/>
+			   <testcase name="WifiControlPoint_029_connectWithInvalidNetworkType"                  enable="true" desc="validation of connect()for encryption type WIFI_ENCRYPTION_NONE by passing Invalid network_Type"/>
+			   <testcase name="WifiControlPoint_030_connectWithInvalidWifiConnectInfoInstance"      enable="true" desc="validation of connect()for encryption type WIFI_ENCRYPTION_NONE by passing Invalid wifiConnectInfo instance as null"/>
+			   <testcase name="WifiControlPoint_031_setEncryptionKeyWithInvalidKey"                 enable="true" desc="validation of setEncryptionKey() by passing Invalid key"/>
+			   <testcase name="WifiControlPoint_032_setEncryptionAlgWithInvalidAlg"                 enable="true" desc="validation of setEncryptionAlg() by passing Invalid Algorithm"/>
+			   <testcase name="WifiControlPoint_033_connectWithInvalidConnection_Time_Out"          enable="true" desc="validation of connect()for encryption type WIFI_ENCRYPTION_WEP64 by passing Invalid timeout"/>
+			   <testcase name="WifiControlPoint_034_connectWithInvalidNetworkType"                  enable="true" desc="validation of connect()for encryption type WIFI_ENCRYPTION_WEP64 by passing Invalid network_Type"/>
+			   <testcase name="WifiControlPoint_035_setDeviceUUIDWithInvalidUUID"                   enable="true" desc="validation of setDeviceUUID() by passing Invalid deviceUUID as null"/>
+			   <testcase name="WifiControlPoint_036_setConfigMethodWithInvalidConfigMethod"         enable="true" desc="validation of setConfigMethod() by passing Invalid configMethod"/>
+			   <testcase name="WifiControlPoint_037_setDevicePasswordTypeWithInvalidPasswrdType"    enable="true" desc="validation of setDevicePasswordType() by passing Invalid device password type"/>
+			   <testcase name="WifiControlPoint_038_initiateWpsRegistrationWithInvalidWPSRegistTime"enable="true" desc="validation of initiateWpsRegistration() by passing Invalid registration_Timeout"/>
+			   <testcase name="WifiControlPoint_039_initiateWpsRegistrationWithInvalidWifiWpsRegisterInfoInstance" enable="true" desc="validation of initiateWpsRegistration()by passing Invalid wifiWpsRegisterInfo instance as null"/>
+			   <testcase name="WifiControlPoint_041_abortScan"                                      enable="true" desc="abort the progress scan using abortScan()API"/>
+		       <testcase name="WifiControlPoint_042_startScanWithPowerModeOFF"                      enable="true" desc="validation of startScan() with power mode OFF"/>
+			   <testcase name="WifiControlPoint_043_settingPowerModeOnAfterSettingPowerModeOff"     enable="true" desc="setting PowerMode ON using setPowerMode()API"/> 
+
+		</suite>	
+</project>

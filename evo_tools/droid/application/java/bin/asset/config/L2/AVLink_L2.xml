@@ -1,0 +1,6 @@
+<!-- AV Link File -->
+<project name="AV">
+
+        <link name="config/L2/AV_L2.xml"  desc="AV Testcases" enable="true"/>
+
+</project>

@@ -1,0 +1,5 @@
+<project name="ServiceFilterAndSort">
+	<suite name="ServiceFilterAndSort" desc="service filter related test cases" enable="true">						
+		<testcase name="SerFilSort_001_ServFilterAndSortByNetworkID" enable="true" desc="Test case to filter and sort service list based on network-id"/>
+	</suite>
+</project>

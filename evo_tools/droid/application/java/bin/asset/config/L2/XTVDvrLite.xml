@@ -1,0 +1,11 @@
+<!-- BHarathi TestCases -->
+<project name="XTV PCDB testcases">
+<suite name="PCDB" desc="Test cases for PCDB" enable="true">
+
+
+	<testcase name="Dvrlite_Testcase_1"  nativeid="51101" enable="true" desc=" Dvrlite_Testcase_1"/>
+	 
+		
+	  </suite>
+
+</project>

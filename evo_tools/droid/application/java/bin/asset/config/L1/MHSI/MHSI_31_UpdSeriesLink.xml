@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_31_UpdSeriesLink" nativeid="26031" enable="true" desc="MHSI_31:  Series link update " />
+      </suite>
+	  
+</project>
+

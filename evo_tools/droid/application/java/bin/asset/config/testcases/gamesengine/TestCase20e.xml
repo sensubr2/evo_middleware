@@ -1,0 +1,19 @@
+<testcase name="TestCase20c" desc="Validate the line gap of text sprite">
+
+    <sequence name="Sequence1" enable="true" desc="TEXT_ALIGN_LEFT">
+        <param name="allignmentToBeSet" desc="Line gap to be set" type="int" value="0"/>
+    </sequence>
+    
+    <sequence name="Sequence2" enable="true" desc="TEXT_ALIGN_RIGHT ">
+        <param name="allignmentToBeSet" desc="Line gap to be set" type="int" value="1"/>
+    </sequence>
+    
+    <sequence name="Sequence3" enable="true" desc="TEXT_ALIGN_CENTER ">
+        <param name="allignmentToBeSet" desc="Line gap to be set" type="int" value="2"/>
+    </sequence>
+    
+    <sequence name="Sequence4" enable="true" desc="TEXT_ALIGN_JUSTIFY">
+        <param name="allignmentToBeSet" desc="Line gap to be set" type="int" value="3"/>
+    </sequence>
+    
+</testcase>

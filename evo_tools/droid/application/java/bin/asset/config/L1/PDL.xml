@@ -1,0 +1,15 @@
+<!--PDLLite PDL test cases list -->
+<project name="EPG Engine">
+       <suite  name="PDL" desc="PDL Test cases for PDLLite" enable="true">              
+			  <testcase name="PDL_ListGroupAndItsEpisodes" enable="true" desc="List PDL Group, its episodes and episode Title, start time and duration"/>			  
+              <testcase name="PDL_AssetToDownLdFetchMetadataNDelete" enable="true" desc="PDL asset download, fetch metadata from planner DB and delete"/>			  
+			  <testcase name="PDL_AssetToTestContentError" enable="true" desc="Book PDL asset which throughs CONTENT ERROR or content not found error"/>
+			  <testcase name="PDL_AssetToTestContentGone" enable="true" desc="Book PDL asset which throughs CONTENT GONE error"/>
+			  <testcase name="PDL_AssetToTestImportBadFile" enable="true" desc="Book PDL asset which throughs IMPORT BAD FILE error"/>
+			  <testcase name="PDL_AssetToTestInvalidUrl" enable="true" desc="Book PDL asset which throughs INVALID URL error"/>
+			  
+			  <testcase name="PDL_AssetToDownLdFetchMetadataNLockUnlockNDelete" enable="false" desc="PDL asset download, fetch metadata from planner DB and Lock unlock and delete"/>
+			  <testcase name="PDL_DownloadGroupAssets" enable="false" desc="List PDL Group, its episodes and download group episodes"/>
+			  <testcase name="PDL_DownloadGroupAssets_Playback" enable="false" desc="List PDL Group, its episodes and download group episodes. Playback episode and compare group name with original group name."/>			  
+		</suite>
+</project>

@@ -1,0 +1,19 @@
+<testcase name="RMDTestcase57" desc="To validate based on the one filterType and requestType of CLASSIFICATION_DETAIL and validate Classification">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="32456" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="34" />
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+		<param name="CLASSIFICATION_ID_VALUE" desc="MetadataFilterTypes" type="String" value="1" />
+		<param name="GROUP_ID" desc="MetadataFilterTypes" type="String" value="smplgroup" />
+		<param name="SKIP_INDEX" desc="MetadataFilterTypes" type="int" value="4" />
+		<param name="COUNT" desc="MetadataFilterTypes" type="int" value="30" />
+		<param name="LOCATOR" desc="MetadataFilterTypes" type="String" value="smplloc" />
+		<param name="TYPE_ADULT_FLAG_VALUE" desc="MetadataFilterTypes" type="int" value="0" />
+		<param name="TYPE_PARENTAL_RATING_VALUE" desc="MetadataFilterTypes" type="int" value="18"/>
+		<param name="TYPE_CATALOGUE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="1"/>
+		<param name="TYPE_EXPAND_LEVELS_VALUE" desc="MetadataFilterTypes" type="int" value="3"/>
+		<param name="TYPE_PROFILE_ID" desc="MetadataFilterTypes" type="String" value="smplprofile" />
+	</sequence>	
+	
+</testcase>

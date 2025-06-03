@@ -1,0 +1,6 @@
+<!-- ResidentTheme Link File -->
+<project name="ResidentTheme">
+
+		<link name="config/L1/ResidentTheme.xml"  desc="List of test cases to be enabled for recorded stream" enable="true"/>
+		
+</project>

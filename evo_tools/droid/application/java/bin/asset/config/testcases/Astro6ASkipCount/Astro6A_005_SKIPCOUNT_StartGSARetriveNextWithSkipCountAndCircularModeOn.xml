@@ -1,0 +1,19 @@
+<testcase name="Astro6A_005_SKIPCOUNT_StartGSARetriveNextWithSkipCountAndCircularModeOn" desc="ASTRO 6A SKIP COUNT TEST CASE ">
+	<sequence name="Circular Mode ON and single plug in VOD" enable="true" desc=" circularMode ON "> 		
+  			<param name="circularMode" desc="circularMode" type="int" value="1" />
+  			<param name="sourceType" desc="sourceType vod" type="int" value="4" />
+   	</sequence>
+   	<sequence name="Circular Mode ON and multi plug in " enable="true" desc=" circularMode ON "> 		
+  			<param name="circularMode" desc="circularMode" type="int" value="1" />
+  			<param name="sourceType" desc="sourceType vod" type="int" value="6" />
+   	</sequence>
+   	<sequence name="Circular Mode OFF and single plug in VOD" enable="true" desc=" circularMode ON "> 		
+  			<param name="circularMode" desc="circularMode" type="int" value="2" />
+  			<param name="sourceType" desc="sourceType vod" type="int" value="4" />
+   	</sequence>
+   	<sequence name="Circular Mode OFF and multi plug in " enable="true" desc=" circularMode ON "> 		
+  			<param name="circularMode" desc="circularMode" type="int" value="2" />
+  			<param name="sourceType" desc="sourceType vod" type="int" value="6" />
+   	</sequence>
+	
+</testcase>

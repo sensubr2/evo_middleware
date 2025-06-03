@@ -1,0 +1,110 @@
+/* ***************************************************************************
+ *  Created on Aug 24, 2010
+ *  Copyright (c) 2010  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ ******************************************************************************
+ *
+ *  Project Name        :  NDS Core EPG Engine
+ *  Task/Module Name    :  ResourceManager
+ *  File Name           :  ResourceManagerTestCase1.java
+ *  Author              :  kalaivanimp
+ *
+ *****************************************************************************
+ */
+package com.nds.droid.app.testcases.ResourceManager;
+
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.ResPool.ResourceManager;
+import com.nds.epg.ResPool.ResourcePoolConstants;
+import com.nds.epg.ResPool.ResourcePoolException;
+import com.nds.epg.appbase.InvalidParameterException;
+
+/**
+ * Load the image resource and check whether the loaded resource type is image.
+ */
+public class ResourceManagerTestCase1 extends TestCase 
+{
+	private ResourceManager resourceManager = null ;
+	
+	public boolean init(String sequenceId, TestCaseParam param)
+	{
+		TestLog.debug("Entering [ResourceManagerTestCase1] [init()]");
+		
+		try
+		{
+			resourceManager = ResourceManager.getInstance();
+
+			TestLog.debug(" [ResourceManagerTestCase1] [init()] Setting the Link type to SD ");
+			resourceManager.setLinkType(ResourceManagerSuite.LINK_TYPE_SD);
+
+			TestLog.debug(" [ResourceManagerTestCase1] [init()] Freeing the Resource Pool for Images ");
+			resourceManager.free(ResourcePoolConstants.RESOURCE_TYPE_DYNAMIC_UPDATES,
+					ResourcePoolConstants.RESOURCE_POOL_LOCATION_FLASH,
+					ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES, ResourceManagerSuite.LINK_TYPE_BASE);
+
+			TestLog.debug(" [ResourceManagerTestCase1] [init()] Loading the images to the ResourcePool ");
+			resourceManager.loadFlashResource(ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES, ResourceManagerSuite.BASE_IMAGE_FILE, ResourceManagerSuite.LINK_TYPE_BASE);
+		}
+		catch (ResourcePoolException e) 
+		{
+			TestLog.debug(" [ResourceManagerTestCase1][init()] Exception Caught: ResourcePoolException, " + e.getMessage());
+			return false;
+		}
+		return true;
+	}
+	
+	public void execute()
+	{
+		TestLog.debug("Entering [ResourceManagerTestCase1] [execute()]");
+		
+		try
+		{
+			TestLog.debug(" [ResourceManagerTestCase1] [execute()] Getting the type of resource loaded ");
+			
+			int isResourceLoaded = resourceManager.IsResourceLoaded(ResourcePoolConstants.RESOURCE_TYPE_DYNAMIC_UPDATES, 
+					ResourcePoolConstants.RESOURCE_POOL_LOCATION_FLASH, ResourceManagerSuite.LINK_TYPE_BASE);
+			
+			TestLog.debug(" [ResourceManagerTestCase1] [execute()] Loaded ResourceType is " + isResourceLoaded);
+			
+			if ((isResourceLoaded & ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES) == ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES)
+				setResult(PASS);
+			else 
+			{
+				setResult(FAIL);
+				TestLog.debug(" [ResourceManagerTestCase1] [execute()] Loaded Resource doesn't contain Image");
+					
+			}
+		}
+		catch (InvalidParameterException e) 
+		{
+			TestLog.debug(" [ResourceManagerTestCase1][execute()] Exception Caught: InvalidParameterException, " + e.getMessage());
+			setResult(FAIL);
+		}
+	}
+
+	public void unInit()
+	{
+		TestLog.debug("Entering [ResourceManagerTestCase1] [unInit()]");
+		
+		TestLog.debug(" [ResourceManagerTestCase1] [unInit()] Freeing the Resource Pool for Images ");
+		try
+		{
+			resourceManager.free(ResourcePoolConstants.RESOURCE_TYPE_DYNAMIC_UPDATES,
+					ResourcePoolConstants.RESOURCE_POOL_LOCATION_FLASH,
+					ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES, ResourceManagerSuite.LINK_TYPE_BASE);
+		}
+		catch (ResourcePoolException e) 
+		{
+			TestLog.debug(" [ResourceManagerTestCase1][unInit()] Exception Caught: ResourcePoolException, " + e.getMessage());
+			setResult(FAIL);
+		}
+		resourceManager = null ;
+	}
+}

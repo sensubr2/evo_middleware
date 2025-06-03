@@ -1,0 +1,7 @@
+<!-- MDM RMD Link File -->
+<project name="MDM RMD">
+
+        <link name="config/L1/mdm_rmd_L1.xml"  desc="Configuration file having list of core RMD test cases to be executed" enable="true"/>
+        <link name="config/L1/RMD.xml"  desc="Engine RichUI test cases" enable="true"/>
+        
+</project>

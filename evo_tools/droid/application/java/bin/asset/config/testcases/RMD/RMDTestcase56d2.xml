@@ -1,0 +1,11 @@
+<testcase name="RMDTestcase56d2" desc="To display based on the valid filterTypes(CONTENT_ID)and valid requestType of CONTENT_OFFER_LIST">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://34024" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://34024"/>
+		<param name="REGION_ID" desc="MetadataFilterTypes" type="String" value="24802"/>
+		<param name="CATALOG_ID" desc="MetadataFilterTypes" type="String" value="24802"/>
+		<param name="CA_SYSTEM_ID" desc="MetadataFilterTypes" type="int" value="2476" />
+	</sequence>	
+	
+</testcase>

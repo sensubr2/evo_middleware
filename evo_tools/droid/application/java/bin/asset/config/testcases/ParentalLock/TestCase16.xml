@@ -1,0 +1,7 @@
+<testcase name="TestCase16" desc="Tune to a service that is both high parental and PPV">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelNumber" desc="High parental service" type="int" value="110" />
+
+  	</sequence>
+</testcase>

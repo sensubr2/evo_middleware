@@ -1,0 +1,12 @@
+<testcase name="TestCase8u" desc="Validate the acceleration using getter and setter method">
+
+	<sequence name="Sequence 2" enable="true" desc="Sequence 2" >
+		<param name="acceleration" desc="Sample Parameter" type="int" value="80" />
+	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="Sequence 2" >
+     <param name="acceleration" desc="Sample Parameter" type="int" value="80" />
+    </sequence> 
+    	
+	
+</testcase>

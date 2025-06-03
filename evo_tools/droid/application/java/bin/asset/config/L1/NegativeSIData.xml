@@ -1,0 +1,14 @@
+<!--Negative SIData sanity test cases  -->
+<project name="NegativeSIData">
+
+       <suite  name="NegativeSIData" desc="List of Negative data sanity test cases for Guide" enable="true">
+              <testcase name="FirstTwoHourNegativeSIData" enable="true" desc="Get service list, verify the first two hours of SI Data in negative guide"/>             
+              <testcase name="FirstTwoHourIPNegativeSIData" enable="true" desc="Get IP service list, verify the first two hours of SI Data in negative guide"/>
+              <testcase name="FirstTwoHourSATNegativeSIData" enable="true" desc="Get Satellite service list, verify the first two hours of SI Data in negative guide"/>
+              <testcase name="FirstTwoHourHybridNegativeSIData" enable="true" desc="Get Hybrid service list, verify the first two hours of SI Data in negative guide"/>      
+              <testcase name="NegativeGridCatchupEventsOnOTTService" enable="true" desc="Get service list, verify catch up events availability in negative grid "/> 
+              <testcase name="SevenDaysNegativeSIData" enable="true" desc="Get the service list, verify the 7 days of data in negative guide"/>
+              <testcase name="NegativeGridCatchupEventsPosters" enable="true" desc="Get service list, verify catch up events posters availability in negative grid "/> 
+	  </suite>
+
+</project>

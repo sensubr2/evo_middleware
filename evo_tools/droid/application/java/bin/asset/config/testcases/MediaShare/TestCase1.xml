@@ -1,0 +1,15 @@
+<testcase name="TestCase1" desc="get DLNADeviceHandler with all Possible discoverDeviceType ">
+	
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			<param name="discoverDeviceType" desc="1" type="int" value="1" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc=" TODO ">
+  			<param name="discoverDeviceType" desc="1" type="int" value="2" />
+  	</sequence>
+	
+	<sequence name="Sequence 3" enable="true" desc=" TODO ">
+  			<param name="discoverDeviceType" desc="1" type="int" value="3" />
+  	</sequence>
+	
+</testcase>

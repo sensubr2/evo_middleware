@@ -1,0 +1,4 @@
+<!-- ChannelLogo Link File -->
+<project name="ChannelLogo">
+        <link name="config/L1/ChannelLogo.xml"  desc="List of test cases to be enabled for Channel Logo" enable="true"/>      
+</project>

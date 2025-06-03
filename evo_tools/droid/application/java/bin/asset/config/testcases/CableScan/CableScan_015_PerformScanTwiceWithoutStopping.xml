@@ -1,0 +1,11 @@
+<testcase name="CableScan_015_PerformScanTwiceWithoutStopping" desc="to perform startNetworkScan operation twice without stoping">
+	<sequence name="Sequence 1" enable="true" desc="Provide valid range parameters for scanning">
+  			<param name="symrate" desc="Symbol rate used in the scanning" type="int" value="431952" />
+  			<param name="modulation" desc="QAModulation used for scanning" type="int" value="5" />
+  			<param name="startfreq" desc="valid start freuency" type="int" value="71303268" />
+  			<param name="endfreq" desc="valid end frequency" type="int" value="71303300" />
+  			<param name="stepfreq" desc="valid step frequecny" type="int" value="8" />
+  			<param name="FECOuterRate" desc="FEC outer rate value " type="int" value="2" />
+  			<param name="FECInnerRate" desc="FEC inner rate value" type="int" value="15" />
+  	</sequence>
+</testcase>

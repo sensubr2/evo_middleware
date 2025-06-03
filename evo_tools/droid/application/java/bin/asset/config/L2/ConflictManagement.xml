@@ -1,0 +1,23 @@
+<!-- Confict management TestCases -->
+<project name="EPG Engine">
+
+      <suite name="ConflictManagement" desc="To test the scenario releated to Resource Conflict Management" enable="true">
+                <testcase name="ConflictManagementTestCase1" enable="true" desc="Live Tuner Conflict creation" />
+                <testcase name="ConflictManagementTestCase2" enable="true" desc="Live Tuner Conflict, check event names" />
+                <testcase name="ConflictManagementTestCase3" enable="true" desc="Live Tuner Conflict, Cancel First Event and Resolve" />
+                <testcase name="ConflictManagementTestCase4" enable="true" desc="Live Tuner Conflict, Cancel Second Event and Resolve" />
+                <testcase name="ConflictManagementTestCase5" enable="true" desc="Live Tuner Conflict, Cancel Resolve and Confirm Resolve" />
+                <testcase name="ConflictManagementTestCase6" enable="false" desc="Live Tuner Conflict, Resolve and Confirm Resolve" />
+                <testcase name="ConflictManagementTestCase7" enable="true" desc="Recording Time Conflict creation" />
+                <testcase name="ConflictManagementTestCase8" enable="true" desc="Recording Time Conflict,check event names" />
+                <testcase name="ConflictManagementTestCase9" enable="true" desc="Recording Time Conflict, Cancel First Event and Resolve" />
+                <testcase name="ConflictManagementTestCase10" enable="true" desc="Recording Time Conflict, Cancel Second Event and Resolve" />
+                <testcase name="ConflictManagementTestCase11" enable="false" desc="Record Time Conflict, Cancel Resolve and Confirm Resolve" />
+                <testcase name="ConflictManagementTestCase12" enable="true" desc="Booking Time Conflict creation" />
+                <testcase name="ConflictManagementTestCase13" enable="true" desc="Booking Time Conflict, check event names" />
+                <testcase name="ConflictManagementTestCase14" enable="true" desc="Booking Time Conflict, Cancel First Event and Resolve" />
+                <testcase name="ConflictManagementTestCase15" enable="true" desc="Booking Time Conflict, Cancel Second Event and Resolve" />
+                <testcase name="ConflictManagementTestCase16" enable="true" desc="Booking Time Conflict, Cancel Resolve and Confirm Resolve" />
+        </suite>
+
+</project>

@@ -1,0 +1,36 @@
+<testcase name="TestCase3" desc="validating setSearchField  api with valid arguments">
+	
+	<sequence name="Sequence 1" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="1" />
+    </sequence>
+    <sequence name="Sequence 2" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="2" />
+    </sequence>
+	<sequence name="Sequence 3" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="4" />
+    </sequence>
+	<sequence name="Sequence 4" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="8" />
+    </sequence>
+	<sequence name="Sequence 5" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="16" />
+    </sequence>
+	<sequence name="Sequence 6" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="32" />
+    </sequence>
+    <sequence name="Sequence 7" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="64" />
+    </sequence>
+    <sequence name="Sequence 8" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="128" />
+    </sequence>
+    <sequence name="Sequence 9" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="256" />
+    </sequence>
+    <sequence name="Sequence 10" enable="true" desc="validating setSearchField  api    " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="512" />
+    </sequence>
+    <sequence name="Sequence 10" enable="true" desc="validating setSearchField  api   " > 		
+  			<param name="searchField" desc=" searchField with valid value" type="int" value="268435455" />
+    </sequence>
+</testcase>

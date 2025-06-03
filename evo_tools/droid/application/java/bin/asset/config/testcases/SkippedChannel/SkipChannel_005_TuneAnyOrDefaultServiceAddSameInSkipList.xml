@@ -1,0 +1,9 @@
+<testcase name="SkipChannel_005_TuneAnyOrDefaultServiceAddSameInSkipList" desc="tune any/default service and add same to skip list">
+	<sequence name="Sequence 1" enable="true" desc="Any service">	
+		<param name="serviceChannel" desc="serviceChannel" type="int" value="108" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="Default service">
+		<param name="serviceChannel" desc="serviceChannel" type="int" value="101" />
+  	</sequence>
+</testcase>

@@ -1,0 +1,9 @@
+<testcase name="ReminderTestCase16" desc="Reminder notifation scenario for booking type AUTO TUNE REMIND and Auto tune enabled - User cancel the notification.">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+ 		
+  			<param name="Service1" desc="1" type="int" value="21" />  
+  			 			
+  			<param name="Event1" desc="1" type="int" value="1" />   						
+  		
+  	</sequence>
+</testcase>

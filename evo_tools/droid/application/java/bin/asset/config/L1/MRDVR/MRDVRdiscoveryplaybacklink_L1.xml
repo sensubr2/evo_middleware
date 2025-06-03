@@ -1,0 +1,6 @@
+<!-- Mrdvr discovery & playback Link File -->
+<project name="MRDVR">
+
+        <link name="config/L1/MRDVR/MRDVRdiscoveryplayback_L1.xml"  desc="List of test cases to be enabled for MRDVR discovery & palyback" enable="true"/>
+
+</project>

@@ -1,0 +1,5 @@
+<testcase name="TestCase17" desc="validate  setClassificationId  api of GlobalSearchFilter  by passing  invalid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setClassificationId  " > 		
+  			<param name="setInvalidClassificationId" desc=" catalogID with invalid value" type="int" value="-1" />
+     </sequence>
+</testcase>

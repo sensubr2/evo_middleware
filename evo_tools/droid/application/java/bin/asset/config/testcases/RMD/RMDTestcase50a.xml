@@ -1,0 +1,9 @@
+<testcase name="RMDTestCase50a" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate CreditList">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://33010" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://33010"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

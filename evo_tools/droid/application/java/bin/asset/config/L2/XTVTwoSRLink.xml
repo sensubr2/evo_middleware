@@ -1,0 +1,3 @@
+<project name="XTV TwoSR">
+  <link name="config/L2/XTVTwoSR.xml" desc="Two SR" enable="true" /> 
+  </project>

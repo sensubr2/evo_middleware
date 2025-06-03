@@ -1,0 +1,6 @@
+<!-- Mhsi Link File -->
+<project name="mhsi">
+
+        <link name="config/L2/MHSI/mhsi_31.xml" desc="Configuration file having list of core mhsi test case to be executed" enable="true"/>
+        
+</project>

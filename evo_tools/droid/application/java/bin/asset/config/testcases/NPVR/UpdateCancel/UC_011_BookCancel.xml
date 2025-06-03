@@ -1,0 +1,16 @@
+<testcase name="UC_011_BookCancel" desc="UC_011_BookCancel">
+		<sequence name="Sequence 1" enable="true" desc="for record" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />
+			<param name="recordRemindMask" desc="for record" type="int" value="1" />				
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="for remind" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />
+			<param name="recordRemindMask" desc="for remind" type="int" value="2" />				
+		</sequence>
+		
+		<sequence name="Sequence 3" enable="true" desc="for auto-tune" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />
+			<param name="recordRemindMask" desc="for auto-tune" type="int" value="3" />				
+		</sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<testcase name="CableScan_020_GetDeliveryDescriptorWithNwIdandTsId" desc="TestCase to check working of getDeliveryDescriptor(nwId, tsId)">
+	<sequence name="Sequence 1" enable="true" desc=" Get delivery descriptor with valid nwId and tsID "> 
+  			<param name="nwID" desc="This is a valid nwID" type="int" value="40984" />
+  			<param name="tsID" desc="1" type="this is one of the tsID" value="1" />
+  	</sequence>
+</testcase>

@@ -1,0 +1,26 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="PPM" desc="Test cases for PPM Booking conflict Management" enable="true">
+              <testcase name="SeriesBooking.SB_001_BookSeriesEvent" enable="true" desc="Book series event for record"/>
+			  <testcase name="SeriesBooking.SB_002_DeleteSeriesEvent" enable="true" desc="Delete series event for record"/>
+			  <testcase name="SeriesBooking.SB_003_MergeWithSeriesEvent" enable="true" desc="Merge single event with a series"/>
+			  <testcase name="SeriesBooking.SB_004_UnMergeFromSeriesEvent" enable="true" desc="UnMerge single event from a series"/>
+			  <testcase name="SeriesBooking.SB_005_BookSeriesEventTwice" enable="true" desc="Book for reminder and change to series"/>
+			  <testcase name="SeriesBooking.SB_006_LockSeriesEvent" enable="true" desc="Book for reminder and change to series"/>
+			  <testcase name="SeriesBooking.SB_007_UnlockSeriesEvent" enable="true" desc="Book an event for record and lock and update to series"/>
+			  <testcase name="SeriesBooking.SB_008_BookCurrentSeriesEvent" enable="true" desc="Book current event for series"/>
+			  <testcase name="SeriesBooking.SB_009_RetainAllRecording" enable="true" desc="Book current event for series and delete record. Check for retained record"/>
+			  <testcase name="SeriesBooking.SB_010_BookSeriesAndList" enable="true" desc="Book current event for series and delete record. Check for retained record"/>
+			  <testcase name="SeriesBooking.SB_011_UpdateLockedEventToSeries" enable="false" desc="Update _locked recorded event to series. Check the series lock property "/>
+			  <testcase name="SeriesBooking.SB_012_UpdateRecordedLockedToSeries" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+	  		  <testcase name="SeriesBooking.SB_013_CheckLockForUnmergedRecorded" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="SeriesBooking.SB_014_BookReminderRecordSeries" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+  			  <testcase name="SeriesBooking.SB_015_DeleteLocedkSeriesEvent" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="SeriesBooking.SB_016_BookFutureSingleOfSeries" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="SeriesBooking.SB_018_MovedToPast" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="SeriesBooking.SB_019_RemoveSmartCard" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+
+	  </suite>
+
+</project>

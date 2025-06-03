@@ -1,0 +1,24 @@
+<project name="ServiceInformation">
+	<suite name="ServiceInformation" desc="service related test cases" enable="true">						
+		<testcase name="SerInfo_001_RetrieveBootupService" enable="true" desc=" Test to retrieve service on box bootup"/>
+		<testcase name="SerInfo_002_RetrieveBootupSerwithInvalidParam" enable="true" desc=" Test to retrieve bootup services with invalid parameter"/>		
+		<testcase name="SerInfo_003_RetrieveGuideService" enable="true" desc=" Test to retrieve the guide service"/>	
+		<testcase name="SerInfo_006_RetrieveEmptyBlockedList" enable="true" desc=" Test to retrieved empty block service list"/>
+		<testcase name="SerInfo_009_RetrieveEmptyFavGuideService" enable="true" desc=" Test to retrieve empty favourite service guide"/>
+		<testcase name="SerInfo_010_Add3BlockRemove1ServiceAndCommit" enable="false" desc=" Test to add 3 blocked services, remove 1and commit"/>
+		<testcase name="SerInfo_011_AddBlockAndCommit" enable="true" desc=" Test to add 1 block service and commit"/>
+		<testcase name="SerInfo_012_AddBlockAndRollBack" enable="true" desc=" Test to add 1 block service and rollback"/>
+		<testcase name="SerInfo_013_AddFavAndCommit" enable="true" desc=" Test to add the favourite service and commit"/>
+		<testcase name="SerInfo_014_AddFavAndRollBack" enable="true" desc=" Test to add the favourite service and rollback"/>
+		<testcase name="SerInfo_015_RetrieveSubCatService" enable="true" desc=" Test to retrieve the sub category services"/>
+		<testcase name="SerInfo_017_AddAndRemoveBlockedService" enable="false" desc=" Test to add and remove the blocked service"/>		
+		<testcase name="SerInfo_018_AddAndDeleteFavServices" enable="true" desc=" Test to add and remove favourite service "/>
+		<testcase name="SerInfo_019_Add3FavRemove1ServiceAndCommit" enable="true" desc=" Test to add 3 favourite services, remove 1and commit"/>		
+		<testcase name="SerInfo_020_AddMaxFav" enable="true" desc=" Test to add max favourite service "/>
+		<testcase name="SerInfo_021_AddMaxBlocked" enable="true" desc=" Test to add max blocked service "/>
+		<testcase name="SerInfo_022_Add3FAVAndRemove1ServiceAndRollBack" enable="true" desc=" Test to add 3 favourite services, remove 1 and rollback "/>
+		<testcase name="SerInfo_023_Add3BlockAndRemove1ServiceAndRollBack" enable="true" desc=" Test to add 3 blocked services, remove 1 and rollback "/>
+		<testcase name="SerInfo_024_AddMultipleFavServicesRemoveAndRollBack" enable="true" desc=" Test to add multiple favourite service, delete few and rollback"/>
+		<testcase name="SerInfo_025_AddMultipleBlockedAndRemoveRollBack" enable="false" desc=" Test to multiple blocked service, delete few and rollback"/>
+	</suite>
+</project>

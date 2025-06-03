@@ -1,0 +1,6 @@
+<!--PPM Recording and Playback test cases -->
+<project name="PPM">
+
+        <link name="config/L2/LiveStreaming/PPM_MGW_Sanity.xml"  desc="List of test cases to be enabled on PPM Recording and Playback" enable="true"/>
+        
+</project>

@@ -1,0 +1,9 @@
+<project name="EPG Engine">
+
+   	
+   	<suite name="GlobalSearchHistroy" desc="Test cases for GlobalSearchHistroy" enable="true">
+	       	<testcase name="GlobalSearchHistroy1" enable="true" desc="TestCase to save search histroy after serach sucessfull and  get Search History (L1)"/>
+	      	<testcase name="GlobalSearchHistroy2" enable="true" desc="TestCase to  clear all histroy.  (L1)"/>
+	</suite>
+
+</project>

@@ -1,0 +1,139 @@
+<testcase name="GFX_015_ClipEffect" desc="Clip Effect">
+			
+	<sequence name="Sequence 1" enable="true" desc="Clip effect and animate"> 		
+			<param name="duration" 			desc="1" type="int" value="3000" />  	
+  	        <param name="startClipwindow_x" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_y" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_width" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_height"	desc="1" type="int" value="30" />			
+  			<param name="endClipwindow_x" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_y" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_width" 	desc="1" type="int" value="130" />  
+  			<param name="endClipwindow_height" 	desc="1" type="int" value="130" /> 
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />  			
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 			desc="1" type="string" value="Clip effect and animate" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="Show the initial frame"> 		
+			<param name="duration" 			desc="1" type="int" value="3000" />  	
+  	        <param name="startClipwindow_x" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_y" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_width" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_height"	desc="1" type="int" value="30" />			
+  			<param name="endClipwindow_x" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_y" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_width" 	desc="1" type="int" value="130" />  
+  			<param name="endClipwindow_height" 	desc="1" type="int" value="130" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />  			
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 			desc="1" type="string" value="Show the initial frame" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />	
+  	</sequence>
+	
+	<sequence name="Sequence 3" enable="true" desc="Stop with Retain frame as true"> 		
+			<param name="duration" 			desc="1" type="int" value="3000" />  	
+  	        <param name="startClipwindow_x" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_y" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_width" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_height"	desc="1" type="int" value="30" />			
+  			<param name="endClipwindow_x" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_y" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_width" 	desc="1" type="int" value="130" />  
+  			<param name="endClipwindow_height" 	desc="1" type="int" value="130" /> 
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />  			
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 			desc="1" type="string" value="Stop with Retain frame as true" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="4" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+			<param name="AnimationExecutionStep4" desc="STOP_ANIMATOR" type="int" value="6" />
+  	</sequence>
+	
+	<sequence name="Sequence 4" enable="true" desc="Still image configuration"> 		
+			<param name="duration" 			desc="1" type="int" value="3000" />  	
+  	        <param name="startClipwindow_x" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_y" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_width" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_height"	desc="1" type="int" value="100" />			
+  			<param name="endClipwindow_x" 		desc="1" type="int" value="100" />    	
+  			<param name="endClipwindow_y" 		desc="1" type="int" value="100" />    	
+  			<param name="endClipwindow_width" 	desc="1" type="int" value="100" />  
+  			<param name="endClipwindow_height" 	desc="1" type="int" value="100" />
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />  			
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 			desc="1" type="string" value="Still image configuration" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+  	</sequence>
+	
+	<sequence name="Sequence 5" enable="true" desc="Show the initial frame"> 		
+			<param name="duration" 			desc="1" type="int" value="3000" />  	
+  	        <param name="startClipwindow_x" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_y" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_width" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_height"	desc="1" type="int" value="100" />			
+  			<param name="endClipwindow_x" 		desc="1" type="int" value="100" />    	
+  			<param name="endClipwindow_y" 		desc="1" type="int" value="100" />    	
+  			<param name="endClipwindow_width" 	desc="1" type="int" value="100" />  
+  			<param name="endClipwindow_height" 	desc="1" type="int" value="100" />
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />  			
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 			desc="1" type="string" value="Show the initial frame" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />	
+  	</sequence>
+	
+	<sequence name="Sequence 6" enable="true" desc="Stop with Retain frame as true"> 		
+			<param name="duration" 			desc="1" type="int" value="3000" />  	
+  	        <param name="startClipwindow_x" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_y" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_width" 	desc="1" type="int" value="100" />    	
+  			<param name="startClipwindow_height"	desc="1" type="int" value="100" />			
+  			<param name="endClipwindow_x" 		desc="1" type="int" value="100" />    	
+  			<param name="endClipwindow_y" 		desc="1" type="int" value="100" />    	
+  			<param name="endClipwindow_width" 	desc="1" type="int" value="100" />  
+  			<param name="endClipwindow_height" 	desc="1" type="int" value="100" />
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />  			
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 			desc="1" type="string" value="Stop with Retain frame as true" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="4" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+			<param name="AnimationExecutionStep4" desc="STOP_ANIMATOR" type="int" value="6" />
+  	</sequence>
+	
+	<sequence name="Sequence 7" enable="true" desc="Set clip for Basic Animation"> 		
+			<param name="duration" 			desc="1" type="int" value="3000" />  	
+  	        <param name="startClipwindow_x" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_y" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_width" 	desc="1" type="int" value="30" />    	
+  			<param name="startClipwindow_height"	desc="1" type="int" value="30" />			
+  			<param name="endClipwindow_x" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_y" 		desc="1" type="int" value="30" />    	
+  			<param name="endClipwindow_width" 	desc="1" type="int" value="130" />  
+  			<param name="endClipwindow_height" 	desc="1" type="int" value="130" /> 
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />  			
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" 			desc="1" type="string" value="Set clip for Basic Animation" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="4" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="Set_clipArea" type="int" value="13" />
+			<param name="AnimationExecutionStep4" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+</testcase>

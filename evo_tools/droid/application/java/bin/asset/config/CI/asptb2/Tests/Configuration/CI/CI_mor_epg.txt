@@ -1,0 +1,5 @@
+cd $exec_dir$
+
+/NDS/bin/mor_epg_AJS&
+
+

@@ -1,0 +1,54 @@
+<!--Media Share test cases--> 
+
+<project name="EPG Engine">
+
+       <suite name="MediaShare" desc="Test cases for MediaShare" enable="true">  
+                <testcase name="TestCase1" enable="true" desc="get DLNADeviceHandler with all Possible discoverDeviceType "/>  
+                <testcase name="TestCase2" enable="true" desc="get DLNADeviceHandler object with invalid  discoverDeviceType "/>  
+                <testcase name="TestCase3" enable="true" desc="Start and stop deviceDiscovery once we get DEVICE_DISCOVERY_STATUS_DISCOVERY_COMPLETED notification"/>  
+                <testcase name="TestCase4" enable="true" desc="getDeviceList once we get DEVICE_DISCOVERY_STATUS_DISCOVERY_COMPLETED  notification"/>  
+                <testcase name="TestCase5" enable="true" desc="get DLNA deviceList and try to destroy(unsupported method) the List"/>  
+                <testcase name="TestCase6" enable="true" desc="DLNA deviceList and try to add(unsupported method) DLNADevice into list"/>  
+                <testcase name="TestCase7" enable="true" desc="get DLNA deviceList and try to add(unsupported method) DLNADevice into particular index in the list"/>  
+                <testcase name="TestCase8" enable="true" desc="get DLNA deviceList and try to set(unsupported method) DLNADevice into particular index in the list"/>  
+                <testcase name="TestCase9" enable="true" desc="get DLNA deviceList and try to remove(unsupported method) DLNADevice from particular index in the list"/>  
+                <testcase name="TestCase10" enable="true" desc="get DLNA deviceList and try to remove(unsupported method) DLNADevice from list"/>  
+                <testcase name="TestCase11" enable="true" desc="get DLNA deviceList and try to remove(unsupported method) All DLNADevices from list"/>  
+                <testcase name="TestCase12" enable="true" desc="get deviceDiscoveryStatusReceived notification without starting DeviceDiscovery"/>  
+                <testcase name="TestCase13" enable="true" desc="get DLNADeviceUpdateListener notification once the device is added/removed"/>  
+                <testcase name="TestCase14" enable="true" desc="DLNADeviceUpdateListener notification as device is added and check for that Device in the List"/>  
+                <testcase name="TestCase15" enable="true" desc="get DLNAdevice from deviceList with invalid index"/>  
+                <testcase name="TestCase16" enable="true" desc="get DLKNAdevice from deviceList with valid  index"/>  
+                <testcase name="TestCase17" enable="true" desc="get deviceID from DLNAdevice"/>  
+                <testcase name="TestCase18" enable="true" desc="get device type  from DLNAdevice"/>  
+                <testcase name="TestCase19" enable="true" desc="getControlURL from DLNAdevice"/>  
+                <testcase name="TestCase20" enable="true" desc="getFriendlyName from DLNAdevice"/>
+                <testcase name="TestCase26" enable="true" desc="get DLNABrowserHandler from DLNAManager"/>
+                <testcase name="TestCase27" enable="true" desc="set valid SortType in SortCriteria and verify"/>
+                <testcase name="TestCase28" enable="true" desc="set invalid SortType in SortCriteria"/>	
+				<testcase name="TestCase29" enable="true" desc="set valid SortOrder in SortCriteria and verify"/>
+				<testcase name="TestCase30" enable="true" desc="set invalid sortOrder in SortCriteria"/>
+				<testcase name="TestCase31" enable="true" desc="get DLNADeviceBrowser with null browserSettings"/>
+				<testcase name="TestCase32" enable="true" desc="get DLNADeviceBrowser with valid browserSettings"/>
+				<testcase name="TestCase33" enable="true" desc="getRootHNDObjectLocator from DLNADeviceBrowser"/>
+				<testcase name="TestCase34" enable="true" desc="compare RootHNDObjectLocator with null locator"/>
+				<testcase name="TestCase35" enable="true" desc="browseRequest with null BrowseRequestParams"/>
+				<testcase name="TestCase36" enable="true" desc="setHNDObjectLoc with null object locator in BrowseRequestParams"/>
+				<testcase name="TestCase37" enable="true" desc="setHNDObjectLoc and verify by using get method in browseRequestParams"/>
+				<testcase name="TestCase38" enable="true" desc="set invalid count in BrowseRequestParams"/>
+				<testcase name="TestCase39" enable="true" desc="set valid Count and verify by using get method in BrowseRequestParams"/>
+				<testcase name="TestCase40" enable="true" desc="set invalid startindex in BrowseRequestParams"/>
+				<testcase name="TestCase41" enable="true" desc="set valid startindex and verify by using get method in BrowseRequestParams"/>
+			    <testcase name="TestCase42" enable="true" desc="get browseResponseReceived notification with valid BrowseRequestParams"/>
+				<testcase name="TestCase43" enable="true" desc="get browseResponseReceived notification as BROWSE_REQUEST_SUCCEEDED"/>
+				<testcase name="TestCase44" enable="true" desc="get browseResponseReceived notification and getResultCount and compare with requested count"/>
+				<testcase name="TestCase45" enable="true" desc="get objectlist Size and compare with resultcount should be equal"/>
+				<testcase name="TestCase46" enable="true" desc="get hndobject from objectList with invalid index"/>
+				<testcase name="TestCase47" enable="true" desc="get hndobject from objectList with valid index"/>
+				<testcase name="TestCase48" enable="true" desc="getLocator from HNDObject and object type should be same as requested(HNDobject)"/>
+				<testcase name="TestCase49" enable="true" desc="getParentobject Locator from HNDObject from and verify"/>
+				<testcase name="TestCase50" enable="true" desc="Create multiple dlnaDeviceBrowser with different dlnadevice"/>
+				<testcase name="TestCase51" enable="true" desc="Create multiple dlnaDeviceBrowser with same dlnadevice"/>				
+     </suite>
+
+</project>

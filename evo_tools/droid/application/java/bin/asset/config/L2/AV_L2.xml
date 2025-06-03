@@ -1,0 +1,10 @@
+<!-- AV TestCases -->
+<project name="Core DROID">
+
+    <suite name="AV" desc="AV DROID Testcases" enable="true">
+            <testcase name="AV_TESTCASE_001" nativeid="30101" enable="true" desc="Testcase for SD stream"/>
+            <testcase name="AV_TESTCASE_002" nativeid="30102" enable="true" desc="Testcase for HD stream"/>
+            <testcase name="AV_TESTCASE_003" nativeid="30103" enable="true" desc="With invalid stream type"/>			
+    </suite>
+
+</project>

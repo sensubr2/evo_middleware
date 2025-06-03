@@ -1,0 +1,13 @@
+<testcase name="GlobalSearch18" desc="Immediately starting a new Auto complete search with a new search string">
+	<sequence name="Sequence 1" enable="true" desc="auto search .." > 		
+  			<param name="languageCode" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="268435455" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  			<param name="pageSize" desc="1" type="int" value="6" />
+  			<param name="order" desc="1" type="int" value="1" />
+  			<param name="sortType" desc="1" type="int" value="1" />
+		    <param name="pageSize" desc="1" type="int" value="6" />
+  	</sequence>
+</testcase>
+
+

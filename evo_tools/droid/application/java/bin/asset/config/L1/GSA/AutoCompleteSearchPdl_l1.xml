@@ -1,0 +1,9 @@
+<!-- AUtoComppleteLink Link File -->
+<project name="EPG Engine">
+
+ <suite name="AutoCompleteSearch_PDL" desc="AutoCompleteSearch" enable="true"> 
+       	<testcase name="AutoCompleteSearch_001_valid_str_search" enable="true" desc="start auto complete search with  valid search string " /> 
+		<testcase name="AutoCompleteSearch_002_junk" enable="true" desc="start auto complete search with  valid invalid search string" /> 
+		<testcase name="AutoCompleteSearch_003_start_stop_start_search" enable="true" desc="start auto complete search with  valid search string, stop and start immediately" /> 
+ </suite>
+ </project>

@@ -1,0 +1,18 @@
+<!--EMD PVR TestCases -->
+<project name="EMD_PVR">
+		<suite name="EMD_Series" desc="Test Cases for EMD PVR Series Recoding and deleting" enable="true">
+				<testcase name="MergeEpisodeToSeriesAndRetainExpicitRecDiffSeries" enable="true" desc="Book two episode from different series and convert first to series and retain second as explicit"/>		
+				<testcase name="MergeEpisodeToSeriesAndRetainExpicitRecSameSeries" enable="true" desc="Book two episode from same series and convert first to series and retain second as explicit"/>				
+				<testcase name="BookFutureSeriesAndDelete" enable="true" desc=" Book future series for record and delete all episode"/>
+				<testcase name="BookCurrentSeriesForRecord" enable="true" desc="book current series for record and delete all episode"/>				
+				<testcase name="DeleteAllRecording" enable="false" desc=" Test to delete all the content if any"/>
+				<testcase name="MergeEpisodeToSeries" enable="false" desc="Book four episode from series and merge first episode to series"/>
+				<testcase name="RecordFutureSerImmediateWithRBOFF" enable="false" desc=" book for record and delete future series events from service(having series events) while RB is OFF"/>
+				<testcase name="RecordCurrentEpisodeFromSeriesWithRBON" enable="false" desc=" book,record and delete current episode from series service while RB is ON"/>				
+				<testcase name="RecordFutureEpisodeFromSeriesWithRBON" enable="false" desc=" bookfor record and delete future episode from series service while RB is ON"/>
+				<testcase name="RecordFutureSerImmediateWithRBON" enable="false" desc=" book,record and delete future series events from series service while RB is ON"/>
+				<testcase name="RecordCurrentEpisodeFromSeriesWithRBOFF" enable="false" desc=" book and record current episode from series service while RB is OFF"/>
+				<testcase name="RecordFutureEpisodeFromSeriesWithRBOFF" enable="false" desc=" book for record and delete future episode from series service while RB is OFF"/>
+				
+		</suite>
+</project>

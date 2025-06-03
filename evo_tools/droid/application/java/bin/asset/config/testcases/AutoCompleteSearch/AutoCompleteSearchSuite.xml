@@ -1,0 +1,4 @@
+<suite name="GlobalSearchSuite" desc="Default values">
+   	 <param name="searchStringFirst" desc="string to be searched" type="string" value="mov" />
+   	 <param name="searchStringTwo" desc="string to be searched" type="string" value="songs" />
+</suite>

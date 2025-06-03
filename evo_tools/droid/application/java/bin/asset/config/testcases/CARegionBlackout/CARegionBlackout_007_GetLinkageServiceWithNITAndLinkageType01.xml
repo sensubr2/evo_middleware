@@ -1,0 +1,31 @@
+<testcase name="CARegionBlackout_007_GetLinkageServiceWithNITAndLinkageType01" desc="LinkageType">
+
+	<sequence name="Sequence 1" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x01" />		 						
+  	</sequence>
+	<sequence name="Sequence 2" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x02" />		 						
+  	</sequence>
+	<sequence name="Sequence 3" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x04" />		 						
+  	</sequence>
+	<sequence name="Sequence 4" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x05" />		 						
+  	</sequence>
+	<sequence name="Sequence 5" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x06" />		 						
+  	</sequence>
+	<sequence name="Sequence 6" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x07" />		 						
+  	</sequence>
+	<sequence name="Sequence 7" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x08" />		 						
+  	</sequence>
+	<sequence name="Sequence 8" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0x09" />		 						
+  	</sequence>
+	<sequence name="Sequence 9" enable="false" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0xFE" />		 						
+  	</sequence>
+	
+</testcase>

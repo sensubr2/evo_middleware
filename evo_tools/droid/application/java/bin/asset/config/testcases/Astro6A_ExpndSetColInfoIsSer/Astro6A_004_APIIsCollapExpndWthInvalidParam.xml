@@ -1,0 +1,13 @@
+<testcase name="Astro6A_004_APIIsCollapExpndWthInvalidParam" desc="Astro6A_004_APIIsCollapExpndWthInvalidParam">
+		<sequence name="Sequence 1" enable="true" desc="expand with wrong source type" >
+				<param name="colIdVod" desc="For passing wrong source type" type="int" value="1" />
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="expand with invalid id" >
+				<param name="colIdVod" desc="For passing invalid id" type="int" value="2" />
+		</sequence>
+		
+		<sequence name="Sequence 3" enable="true" desc="expand with null" >
+				<param name="colIdVod" desc="For passing null" type="int" value="3" />
+		</sequence>
+</testcase>

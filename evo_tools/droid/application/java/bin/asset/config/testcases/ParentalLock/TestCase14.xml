@@ -1,0 +1,11 @@
+<testcase name="TestCase14" desc="From a high parental event go to stand-by mode and come out after parental time-out">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelNumber" desc="1" type="int" value="112"/>
+			<param name="PASSWORD1" desc="1" type="int" value="8"/>
+  			<param name="PASSWORD2" desc="1" type="int" value="8"/>
+  			<param name="PASSWORD3" desc="1" type="int" value="8"/>
+  			<param name="PASSWORD4" desc="1" type="int" value="8"/>
+
+  	</sequence>
+</testcase>

@@ -1,0 +1,8 @@
+<testcase name="TestCase18a" desc="Perform unlock to view port operation on tiled layer">
+
+	<sequence name="Sequence1" enable="true" desc="Positive Sequence">
+        <param name="angle1" desc="passingparameter" type="int" value="30"/>
+        <param name="expectedAngle1" desc="passingparameter" type="int" value="28377"/>
+    </sequence>
+ 	
+</testcase>

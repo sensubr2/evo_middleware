@@ -1,0 +1,8 @@
+<testcase name="TestCase7" desc="Checking for setEnable() by passing valid pin type,set boolean state as true and verify it with isEnable">
+	<sequence name="Sequence 1" enable="true" desc=" " >	      
+	       <param name="PINTYPE" desc="PinType AUTO_GENERATED" type="int" value="2" />						
+	</sequence>	
+	<sequence name="Sequence 2" enable="true" desc=" " >	      
+	      <param name="PINTYPE" desc="PinType STB_2" type="int" value="4" />					
+	</sequence>	
+</testcase>

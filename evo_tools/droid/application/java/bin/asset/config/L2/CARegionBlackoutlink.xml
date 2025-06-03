@@ -1,0 +1,6 @@
+<!-- Embratel CA region blackout Link File -->
+<project name="CA Region Blackout Droid testcases">
+
+		<link name="config/L2/CARegionBlackout.xml"  desc="Ca Region Blackout testcases" enable="true"/>
+
+</project>

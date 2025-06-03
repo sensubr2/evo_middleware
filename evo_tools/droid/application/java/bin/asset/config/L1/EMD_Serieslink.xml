@@ -1,0 +1,4 @@
+<!-- EMD PVR Link File -->
+<project name="EMD_PVR">
+        <link name="config/L1/EMD_Series.xml"  desc="EMD PVR Series Recoding and deleting" enable="true"/>
+</project>

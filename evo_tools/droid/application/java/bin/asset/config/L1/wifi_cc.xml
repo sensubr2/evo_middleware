@@ -1,0 +1,11 @@
+<!-- OFS L1 TestCases -->
+<project name="Wifi_Country_Code">
+
+      <suite  name="WifiCC" desc="Test cases for Wifi Country Code" enable="true">
+                <testcase name="Wifi_Get_Device_Number" nativeid="29301" enable ="true" desc="To get the Wifi Device number" />
+                <testcase name="WifiCC_001_setCountryCodeUAE" nativeid="29302" enable ="true" desc="Initialization of the Wifi Dongle and test for UAE country code" />
+                <testcase name="WifiCC_002_setCountryCodeJOR" nativeid="29303" enable ="true" desc="Initialization of the Wifi Dongle and test for JOR country code" />
+				<testcase name="WifiCC_003_setCountryCodeEGY" nativeid="29304" enable ="true" desc="Initialization of the Wifi Dongle and test for EGY country code" />
+		</suite>
+        
+</project>

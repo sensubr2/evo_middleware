@@ -1,0 +1,7 @@
+<testcase name="TestCase20c" desc="Validate the line gap of text sprite">
+
+    <sequence name="Sequence1" enable="true" desc="Positive Sequence">
+        <param name="linegap" desc="Line gap to be set" type="int" value="28377"/>
+    </sequence>
+    
+</testcase>

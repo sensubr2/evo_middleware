@@ -1,0 +1,6 @@
+<!-- MDMThumbnailCaching Test case list file path -->
+<project name="MDM Thumbnail Caching">
+
+        <link name="config/L1/MDMThumbnailCaching_PVR.xml"  desc="MDM Thumbnail Caching feature" enable="true"/>
+        
+</project>

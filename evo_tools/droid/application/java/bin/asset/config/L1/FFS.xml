@@ -1,0 +1,34 @@
+<!-- FFS TestCases -->
+<project name="EPG Engine">
+
+      <suite  name="FFS" desc="Test cases for Flash File System" enable="true">
+                <testcase name="TestCase1" enable ="true" desc="File Creation - O_RDWR mode" />
+                <testcase name="TestCase2" enable ="true" desc="File Creation - O_WRONLY mode" />
+                <testcase name="TestCase3" enable ="true" desc="File Creation - O_RDONLY mode" />
+                <testcase name="TestCase4" enable ="true" desc="File Read and Write - O_RDWR mode" />
+                <testcase name="TestCase5" enable ="true" desc="File Read and Write - O_WRONLY mode" />
+                <testcase name="TestCase6" enable ="true" desc="File Read - O_RDONLY mode" />
+                <testcase name="TestCase7" enable ="true" desc="File open - Non existent file" />
+                <testcase name="TestCase8" enable ="true" desc="File Creation - File size is 256MB" />
+                <testcase name="TestCase9" enable ="true" desc="File Creation - Which already exists" />
+                <testcase name="TestCase10" enable ="true" desc="File Creation - creating 21 files" />
+                <testcase name="TestCase11" enable ="true" desc="File Open - opening file which already opened" />
+                <testcase name="TestCase12" enable ="true" desc="File Creation - File name as NULL" />
+                <testcase name="TestCase13" enable ="true" desc="Read before writing" />
+                <testcase name="TestCase14" enable ="true" desc="File Write - O_RDONLY mode" />
+                <testcase name="TestCase15" enable ="true" desc="File Write - offset value greater than length" />
+                <testcase name="TestCase16" enable ="true" desc="File Write - nonexistent file" />
+                <testcase name="TestCase17" enable ="true" desc="File Write - offset value within the length" />
+                <testcase name="TestCase18" enable ="true" desc="File Read - non existent file." />
+                <testcase name="TestCase19" enable ="true" desc="File Delete - non existent file" />
+                <testcase name="TestCase20" enable ="true" desc="File Delete - File name as NULL" />
+                <testcase name="TestCase21" enable ="true" desc="File Delete - Deleting closed file" />
+                <testcase name="TestCase22" enable ="true" desc="File Information - nonexistent file" />
+                <testcase name="TestCase23" enable ="true" desc="File Information - File name as NULL" />
+                <testcase name="TestCase24" enable ="true" desc="File Size" />
+                <testcase name="TestCase25" enable ="true" desc="File Size - nonexistent file" />
+                <testcase name="TestCase26" enable ="true" desc="Close the file which doesn't exists" />
+                <testcase name="TestCase27" enable ="true" desc="File name exceeds 255 chrecters" />
+        </suite>
+        
+</project>

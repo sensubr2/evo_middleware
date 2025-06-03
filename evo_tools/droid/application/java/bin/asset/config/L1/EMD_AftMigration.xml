@@ -1,0 +1,18 @@
+<!-- EMD_AftMigration TestCases -->
+<project name="EPG Engine">
+
+    <suite name="EMD_AftMigration" desc="Tests to run on EMD_ON image ie after migration to EMD_ON" enable="true">
+			
+			<testcase name="REM_ListSingleRemNValiAgnstFlashData" enable ="true" desc="REM_ListSingleRemNValiAgnstFlashData"/>	
+			<testcase name="REC_ListSingleRecNValiAgnstFlashData" enable ="true" desc="REC_ListSingleRecNValiAgnstFlashData"/>
+			<testcase name="PDL_ListPdlDwnLedNValiAgnstFlashData" enable ="true" desc="PDL_ListPdlDwnLedNValiAgnstFlashData"/>
+			<testcase name="TBR_ListOnceEvtNValiAgnstFlashData" enable ="false" desc="TBR_ListOnceEvtNValiAgnstFlashData"/>
+			<testcase name="TBR_ListDailyEvtNValiAgnstFlashData" enable ="true" desc="TBR_ListDailyEvtNValiAgnstFlashData"/>
+			<testcase name="Series_ListFutSeriesNValiAgnstFlashData" enable ="true" desc="Series_ListFutSeriesNValiAgnstFlashData"/>
+
+            <testcase name="DownLoadPDLAssetNWriteMDToFile" enable ="false" desc=" Download pdl asset and write metadata to a file "/>
+            <testcase name="REM_BookMultiRemOfSatSerNListThemNWriteToFlash" enable ="false" desc="Book multiple reminders of SAT service N Liste them N write to this list ot flash"/>
+
+	</suite>
+
+</project>

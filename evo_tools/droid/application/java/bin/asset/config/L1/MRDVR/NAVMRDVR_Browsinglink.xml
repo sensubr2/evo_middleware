@@ -1,0 +1,6 @@
+<!-- Navigator browsing Link File -->
+<project name="Core Droid testcases">
+
+		<link name="config/L1/MRDVR/NAVMRDVR_Browsing.xml"  desc="Navigator catalogue browsing testcases" enable="true"/>
+
+</project>

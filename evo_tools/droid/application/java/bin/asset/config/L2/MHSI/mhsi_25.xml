@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_TESTCASE_025" nativeid="26025" enable="true" desc="MHSI_025: Update Event Duration for tuned services  " />
+      </suite>
+	  
+</project>
+

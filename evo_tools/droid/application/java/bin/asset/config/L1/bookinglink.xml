@@ -1,0 +1,6 @@
+<!-- booking Link File -->
+<project name="booking">
+
+        <link name="config/L1/booking.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
+        
+</project>

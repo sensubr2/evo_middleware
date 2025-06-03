@@ -1,0 +1,126 @@
+<!-- AUDIO TestCases -->
+<project name="Core DROID">
+
+    <suite name="Audio" desc="Test cases for Audio" enable="flase">
+            <testcase name="AUDIO_TESTCASE_001" nativeid="21001" enable="false" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_002" nativeid="21002" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_003" nativeid="21003" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_004" nativeid="21004" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_005" nativeid="21005" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_006" nativeid="21006" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_007" nativeid="21007" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_008" nativeid="21008" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_009" nativeid="21009" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+            <testcase name="AUDIO_TESTCASE_010" nativeid="21010" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_011" nativeid="21011" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_012" nativeid="21012" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_013" nativeid="21013" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_014" nativeid="21014" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_015" nativeid="21015" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_016" nativeid="21016" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_017" nativeid="21017" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_018" nativeid="21018" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 Lang"/>
+            <testcase name="AUDIO_TESTCASE_019" nativeid="21019" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+			<testcase name="AUDIO_TESTCASE_020" nativeid="21020" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_021" nativeid="21021" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_022" nativeid="21022" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_023" nativeid="21023" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_024" nativeid="21024" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_025" nativeid="21025" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_026" nativeid="21026" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_027" nativeid="21027" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_028" nativeid="21028" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+            <testcase name="AUDIO_TESTCASE_029" nativeid="21029" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_030" nativeid="21030" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_031" nativeid="21031" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_032" nativeid="21032" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_033" nativeid="21033" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_034" nativeid="21034" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_035" nativeid="21035" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_036" nativeid="21036" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_037" nativeid="21037" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 Lang"/>
+            <testcase name="AUDIO_TESTCASE_038" nativeid="21038" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NOT_PREFERRED, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+            <testcase name="AUDIO_TESTCASE_039" nativeid="21039" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_040" nativeid="21040" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_041" nativeid="21041" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_042" nativeid="21042" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_043" nativeid="21043" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_044" nativeid="21044" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_045" nativeid="21045" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_046" nativeid="21046" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_047" nativeid="21047" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+            <testcase name="AUDIO_TESTCASE_048" nativeid="21048" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_049" nativeid="21049" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_050" nativeid="21050" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_051" nativeid="21051" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_052" nativeid="21052" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_053" nativeid="21053" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_054" nativeid="21054" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_055" nativeid="21055" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_056" nativeid="21056" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 Lang"/>
+            <testcase name="AUDIO_TESTCASE_057" nativeid="21057" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_NEVER, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+ 			<testcase name="AUDIO_TESTCASE_058" nativeid="21058" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_059" nativeid="21059" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_060" nativeid="21060" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_061" nativeid="21061" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_062" nativeid="21062" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_063" nativeid="21063" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_064" nativeid="21064" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_065" nativeid="21065" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_066" nativeid="21066" enable="flase" desc="AUDIO_LANGUAGE_PREFERRED_OVER_TYPE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+            <testcase name="AUDIO_TESTCASE_067" nativeid="21067" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, Pref1-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_068" nativeid="21068" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, Pref1-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_069" nativeid="21069" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, Pref1-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_070" nativeid="21070" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_071" nativeid="21071" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-MPEG2 lang"/>
+            <testcase name="AUDIO_TESTCASE_072" nativeid="21072" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_073" nativeid="21073" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_074" nativeid="21074" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEGandAC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_075" nativeid="21075" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-MPEG2 Lang"/>
+            <testcase name="AUDIO_TESTCASE_076" nativeid="21076" enable="flase" desc="AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, PREF1-UnsupportiveLang, PREF2-UnsupportiveLang, PREF3-UnsupportiveLang"/>
+
+            <testcase name="AUDIO_TESTCASE_101" nativeid="21101" enable="flase" desc="Get the number of audio langs present in the current service"/>
+            <testcase name="AUDIO_TESTCASE_102" nativeid="21102" enable="false" desc="Get the number of audio langs present in the service by passing NULL params"/>
+            <testcase name="AUDIO_TESTCASE_103" nativeid="21103" enable="flase" desc="Set and Enquire the PREF1, PREF2, PREF3 audio languages"/>
+            <testcase name="AUDIO_TESTCASE_104" nativeid="21104" enable="false" desc="Set and Enquire the audio prefernce langs for invalid parameters"/>
+            <testcase name="AUDIO_TESTCASE_105" nativeid="21105" enable="flase" desc="Testcase to enquire the current audio type"/>
+            <testcase name="AUDIO_TESTCASE_106" nativeid="21106" enable="flase" desc="Enquire the current audio type by passing NULL parameter"/>
+            <testcase name="AUDIO_TESTCASE_107" nativeid="21107" enable="flase" desc="Enquire the current audio language by passing by passing NULL parameter"/>
+            <testcase name="AUDIO_TESTCASE_108" nativeid="21108" enable="true" desc="Testcase to set and Enquire DD status"/>
+            <testcase name="AUDIO_TESTCASE_109" nativeid="21109" enable="true" desc="Set and Enquire the DD status for invalid params"/>
+            <testcase name="AUDIO_TESTCASE_110" nativeid="21110" enable="flase" desc="Testcase to enquire current audio index for all langs which present in the PMT"/>
+            <testcase name="AUDIO_TESTCASE_111" nativeid="21111" enable="flase" desc="Testcase to get lang description by passing NULL params"/>
+            <testcase name="AUDIO_TESTCASE_112" nativeid="21112" enable="flase" desc="Testcase to get lang description by invalid params"/>
+            <testcase name="AUDIO_TESTCASE_113" nativeid="21113" enable="false" desc="Testcase to override the language for invalid and NULL params"/>
+
+            <testcase name="AUDIO_TESTCASE_151" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_152" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-AC3andMPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_153" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-MPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_154" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_155" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-AC3andMPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_156" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-MPEG lang"/>
+			<testcase name="AUDIO_TESTCASE_157" enable="flase" desc="DD_ONLY, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_158" enable="flase" desc="DD_ONLY, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-AC3andMPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_159" enable="flase" desc="DD_ONLY, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-MPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_160" enable="flase" desc="DD_ONLY, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_161" enable="flase" desc="DD_ONLY, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-AC3andMPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_162" enable="flase" desc="DD_ONLY, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-MPEG lang"/>
+			<testcase name="AUDIO_TESTCASE_163" enable="flase" desc="DD_NEVER, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_164" enable="flase" desc="DD_NEVER, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-AC3andMPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_165" enable="flase" desc="DD_NEVER, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-MPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_166" enable="flase" desc="DD_NEVER, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-AC3 lang"/>
+            <testcase name="AUDIO_TESTCASE_167" enable="flase" desc="DD_NEVER, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-AC3andMPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_168" enable="flase" desc="DD_NEVER, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-MPEG_TWO_AUDIO, OverrideLang-MPEG lang"/>
+            <testcase name="AUDIO_TESTCASE_169" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AudioCompType-AC3_AUDIO, OverrideLang-Unsupportive Lang"/>
+			<testcase name="AUDIO_TESTCASE_170" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-PMT 1st index, OverrideLang-No Lang"/>
+            <testcase name="AUDIO_TESTCASE_171" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-PMT 2nd index, OverrideLang-No Lang"/>
+            <testcase name="AUDIO_TESTCASE_172" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-PMT 3rd index, OverrideLang-No Lang"/>
+            <testcase name="AUDIO_TESTCASE_173" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-PMT 4th index, OverrideLang-No Lang"/>
+            <testcase name="AUDIO_TESTCASE_174" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-invalid_index, OverrideLang-No Lang"/>
+            <testcase name="AUDIO_TESTCASE_175" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-0, OverrideLang-Only AC3 or MPEG supportive Lang"/>
+            <testcase name="AUDIO_TESTCASE_176" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-0, OverrideLang-Both AC3andMPEG supportive Lang"/>
+            <testcase name="AUDIO_TESTCASE_177" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-1, OverrideLang-Both AC3andMPEG supportive Lang"/>
+            <testcase name="AUDIO_TESTCASE_178" enable="flase" desc="DD_PREFERRED, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, index-invalid_index, OverrideLang-Both AC3andMPEG supportive Lang"/>
+    </suite>
+
+</project>

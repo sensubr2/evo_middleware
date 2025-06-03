@@ -1,0 +1,27 @@
+<testcase name="TestCase18d" desc="Perform the fixed division on two numbers using math library">
+	
+	<sequence name="Sequence1" enable="true" desc="Droit test is running">
+		<param name="num1" desc="passingparameter" type="int" value="2"/>
+		<param name="num2" desc="passingparameter" type="int" value="-2"/>
+		<param name="ExpectedResult" desc="passingparameter" type="int" value="-256"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Droit test is running">
+		<param name="num1" desc="passingparameter" type="int" value="2"/>
+		<param name="num2" desc="passingparameter" type="int" value="2"/>
+		<param name="ExpectedResult" desc="passingparameter" type="int" value="256"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Droit test is running">
+		<param name="num1" desc="passingparameter" type="int" value="-2"/>
+		<param name="num2" desc="passingparameter" type="int" value="2"/>
+		<param name="ExpectedResult" desc="passingparameter" type="int" value="-256"/>
+	</sequence>	
+	
+	<sequence name="Sequence4" enable="true" desc="Droit test is running">
+	<param name="num1" desc="passingparameter" type="int" value="-123"/>
+	<param name="num2" desc="passingparameter" type="int" value="-100"/>
+	<param name="ExpectedResult" desc="passingparameter" type="int" value="314"/>
+	</sequence>
+	
+</testcase>

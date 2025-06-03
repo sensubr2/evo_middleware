@@ -1,0 +1,35 @@
+<testcase name="ProgramInfoTestCase24" desc="Test Case for test the program category">
+  	
+  	<sequence name="Sequence 1" enable="true" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_NATURE_ANIMALS_ENVIRONMENT"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="18" />	
+  			<param name="Minutes" desc="1" type="int" value="0" />	
+  			<param name="Main Category" desc="CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />
+  			<param name="Sub Category" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_NATURE_ANIMALS_ENVIRONMENT" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_TECHNOLOGY_NATURAL_SCIENCES"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="18" />	
+  			<param name="Minutes" desc="1" type="int" value="15" />	
+  			<param name="Main Category" desc="CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />
+  			<param name="Sub Category" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_TECHNOLOGY_NATURAL_SCIENCES" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_MEDICINE_PHYSIOLOGY_PSYCHOLOGY"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="18" />	
+  			<param name="Minutes" desc="1" type="int" value="30" />	
+  			<param name="Main Category" desc="CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />
+  			<param name="Sub Category" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_MEDICINE_PHYSIOLOGY_PSYCHOLOGY" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FOREIGN_COUNTRIES_EXPEDITIONS"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="18" />	
+  			<param name="Minutes" desc="1" type="int" value="45" />	
+  			<param name="Main Category" desc="CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />
+  			<param name="Sub Category" desc="EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FOREIGN_COUNTRIES_EXPEDITIONS" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+</testcase>

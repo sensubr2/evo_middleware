@@ -1,0 +1,23 @@
+	<testcase name="TestCase18h" desc="perform fix to integer conversion using math library">
+	
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+		<param name="intnum" desc="passingparameter" type="int" value="2560"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="10"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Sequence2">
+		<param name="intnum" desc="passingparameter" type="int" value="-4352"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="-17"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Sequence3">
+		<param name="intnum" desc="passingparameter" type="int" value="3200"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="12"/>
+	</sequence>
+	
+	<sequence name="Sequence4" enable="true" desc="Sequence4">
+	<param name="intnum" desc="passingparameter" type="int" value="123"/>
+	<param name="expectedResult" desc="passingparameter" type="int" value="0"/>
+	</sequence>
+	
+	</testcase>

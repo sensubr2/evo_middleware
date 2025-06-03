@@ -1,0 +1,54 @@
+<testcase name="TestCase11c" desc="Create a tiled layer using TiledLayer(rows,columns,tileWidth,tileHeight,tileType,tileset,tilemap, cacheEnabled)">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="2" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="testcasetype" desc="POSITIVE" type="int" value="1" />
+	</sequence>	
+	
+	<sequence name="Sequence two" enable="false" desc="Sequence 2 NEGATIVE width" >
+		
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="-32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="2" />
+		<param name="testcasetype" desc="NEGATIVE WIDTH" type="int" value="0" />
+	</sequence>	
+	
+	<sequence name="Sequence three" enable="false" desc="Sequence 3 NEGATIVE height" >
+			
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="-32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="2" />
+		<param name="testcasetype" desc="NEGATIVE" type="int" value="0" />
+	</sequence>	
+	
+	<sequence name="Sequence four" enable="false" desc="Sequence  4 NEGATIVE row" >
+			
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="-1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="2" />
+		<param name="testcasetype" desc="NEGATIVE" type="int" value="0" />
+	</sequence>	
+	
+	<sequence name="Sequence 5" enable="false" desc="Sequence 5 NEGATIVE column" >
+				
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="-2" />
+		<param name="testcasetype" desc="NEGATIVE" type="int" value="0" />
+	</sequence>	
+	
+	
+</testcase>

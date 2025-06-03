@@ -1,0 +1,27 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="PPM_DVRLite" desc="Test cases for PPM DVRLite Reminder" enable="true">
+              <testcase name="DVRLite_Reminder.REM_001_BookACurrentEventOfTunedService" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_002_BookAnEventForReminderAndCancel" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_003_BookFutureEventOfTunedServiceForReminder" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_005_BookAnCurrentEventOfTunedServiceForAutoTuneReminder" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_006_BookAnFutureEventOfTunedServiceForAutoTuneReminder" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_007_DeleteSingleReminder" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_008_DeleteAllReminders" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_009_UpdateBookedReminder" enable="false" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_010_UpdateFromReminderToRecord" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_012_AutoTuneEnabled_BookReminderWithUserAccept" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_013_AutoTuneEnabled_BookReminderWithUserCancel" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_014_AutoTuneEnabled_BookAutoTuneReminderWithUserAccept" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_015_AutoTuneEnabled_BookAutoTuneReminderWithUserCancel" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_016_AutoTuneDisable_BookReminderWithUserAccept" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_017_AutoTuneDisable_BookReminderWithUserCancel" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_018_AutoTuneDisable_BookAutoTuneReminderWithUserAccept" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_019_AutoTuneDisable_BookAutoTuneReminderWithUserCancel" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_020_BookSameEventTwice" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Reminder.REM_021_SendPlannerRequestOneAfterOther" enable="true" desc="Book an future event of tuned service for record"/>
+			  
+		</suite>
+
+</project>

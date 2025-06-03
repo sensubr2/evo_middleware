@@ -1,0 +1,1 @@
+<!-- MRDVR Playback  stream state Link File --><project name="MRDVR">     <link name="config/L2/MRDVR/MrdvrPlayBackStreamState_L2.xml"  desc="MrdvrPlayBackStreamState_L2" enable="true"/>        </project>

@@ -1,0 +1,6 @@
+<!-- reviewBuffer Link File -->
+<project name="reviewBuffer">
+
+        <link name="config/L2/reviewBuffer.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

@@ -1,0 +1,6 @@
+<!-- CacheManagerLink File -->
+<project name="CacheManager">
+
+        <link name="config/L2/CacheManager.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
+        
+</project>

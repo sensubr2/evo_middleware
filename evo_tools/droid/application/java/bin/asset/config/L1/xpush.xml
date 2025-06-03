@@ -1,0 +1,21 @@
+<!-- Xpush TestCases -->
+<project name="Xpush Droid testcases">
+
+		<suite  name="xpush" desc="Test cases XPUSH " enable="true">
+				<testcase name="XpushTestCase1" enable="true"  desc="Retrieve Xpush Group list" />
+				<testcase name="XpushTestCase2" enable="true"  desc="Xpush Signup information" />
+				<testcase name="XpushTestCase3" enable="true"  desc="find Network Disk information" />
+				<testcase name="XpushTestCase4" enable="true"  desc="Verfiy the Xpush content is stored in the network quota" />
+				<testcase name="XpushTestCase5" enable="true"  desc="Retrieve Xpush events list with filter XPUSH_ALL" />
+				<testcase name="XpushTestCase6" enable="true"  desc="Retrieve event list with filter type XPUSH_VIEWED" />
+				<testcase name="XpushTestCase7" enable="true"  desc="Retrieve Xpush event list with filter XPUSH_NOT_VIEWED" />
+				<testcase name="XpushTestCase8" enable="true"  desc="Retrieve Xpush event information" />
+				<testcase name="XpushTestCase9" enable="false"  desc="Events recorded should not be more than Max recorded events" />
+				<testcase name="XpushTestCase10" enable="true"  desc="PPV event should have expiration data" />
+				<testcase name="XpushTestCase11" enable="true"  desc="Test case to Validate Maximum Xpush singups" />
+                <testcase name="XpushTestCase15" enable="true"  desc="Playback of Xpush event" />
+
+		</suite>
+
+
+</project>

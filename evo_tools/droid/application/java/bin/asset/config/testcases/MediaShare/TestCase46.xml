@@ -1,0 +1,13 @@
+<testcase name="TestCase46" desc="get hndObject from hndObjList() with invalid index">
+	
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			<param name="count" desc="1" type="int" value="8" />
+			<param name="startindex" desc="1" type="int" value="0" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc=" TODO ">
+  			<param name="count" desc="1" type="int" value="8" />
+			<param name="startindex" desc="1" type="int" value="0" />
+  	</sequence>
+	
+</testcase>

@@ -1,0 +1,11 @@
+<suite name="GlobalSearchSuite" desc="Default values">
+   	 <param name="searchStringFirst" desc="string to be searched" type="string" value="mov" />
+   	 <param name="searchStringTwo" desc="string to be searched" type="string" value="songs" />
+   	 <param name="description" desc="string to be searched" type="string" value="synopsis" />
+   	 <param name="searchLanguage" desc="string to be searched" type="string" value="nor" />
+  	 <param name="searchField" desc=" searchField" type="int" value="268435455" />
+  	 <param name="classificationId" desc="default classification id which needs to be searched" type="int" value="1139" />
+  	 <param name="catalogueId" desc="default catalogue id which needs to be searched" type="int" value="7" />
+  	 <param name="regionId" desc="default region id" type="string" value="25281" />
+  	 <param name="searchStringForBroadCast" desc="default region id" type="string" value="simpons" />
+</suite>

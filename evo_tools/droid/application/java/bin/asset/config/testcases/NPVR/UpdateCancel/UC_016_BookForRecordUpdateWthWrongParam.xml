@@ -1,0 +1,16 @@
+<testcase name="UC_016_BookForRecordUpdateWthWrongParam" desc="UC_016_BookForRecordUpdateWthWrongParam">
+		<sequence name="Sequence 1" enable="true" desc="for KEEP_OPTION" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />
+			<param name="updatePropertyMask" desc="for KEEP_OPTION" type="int" value="1" />						
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="for LOCK_OPTION" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />
+			<param name="updatePropertyMask" desc="for LOCK_OPTION" type="int" value="2" />						
+		</sequence>
+		
+		<sequence name="Sequence 3" enable="true" desc="for LAST_VIEWED_POSITION" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />
+			<param name="updatePropertyMask" desc="for LAST_VIEWED_POSITION" type="int" value="3" />						
+		</sequence>
+</testcase>

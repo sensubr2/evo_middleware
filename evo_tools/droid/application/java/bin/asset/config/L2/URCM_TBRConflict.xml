@@ -1,0 +1,18 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="URCM_TBRConflict" desc="Test cases for TBR conflict" enable="true">
+              <testcase name="URCM_001_TBRSingle" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_002_TBRRecurrence" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_003_BothResolution" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_004_SecondResolution" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_005_1TBR2SR" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_006_2TBR1SR" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_007_2TBR1UpdatetoRecord" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_008_TBRSingleOverLap" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_009_CurrentTBR" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			  <testcase name="URCM_010_CurrentTBRStandby" enable="true" desc="Create a booking conflict by booking 3 TBR's"/>
+			
+	    </suite>
+
+</project>

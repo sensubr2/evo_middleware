@@ -1,0 +1,17 @@
+<!-- Book recording TestCases -->
+<project name="EPG Engine">
+
+        <suite name="LiveStreamingServer" desc="To test the scenario releated to Booking(Recordings)" enable="true">
+                <testcase name="DRMOnDisk.BookRecordingTestCase1" enable="true" desc="Book for record current event of tuned service" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase2" enable="true" desc="Book for record current event of non tuned service" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase3" enable="true" desc="Book for record future event of non tuned service" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase4" enable="true" desc="Book for record future event of tuned service" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase5" enable="true" desc="Book for record current event of non tuned service and later tune to booked event service" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase6" enable="true" desc="Book for record current event of tuned service and stop recording" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase7" enable="false" desc="Check if recording duration is progressing" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase8" enable="true" desc="Event name matches with Booked Event Name" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase9" enable="true" desc="Event start time matches with Booked Event start time" />
+                <testcase name="DRMOnDisk.BookRecordingTestCase10" enable="true" desc="Book the current event of two services and check if recording 2SR" />    
+      </suite>
+	
+</project>

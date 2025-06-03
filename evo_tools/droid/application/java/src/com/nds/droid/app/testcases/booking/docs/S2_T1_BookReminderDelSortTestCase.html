@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2_T1_BookReminderDelSortTestCase Test Case Details &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="EVP L3 Test Plan Documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">S2_T1_BookReminderDelSortTestCase Test Case Details</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#test-case-s2-t1-bookreminderdelsorttestcase">Test Case: S2_T1_BookReminderDelSortTestCase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#detailed-descriptions-of-methods">Detailed Descriptions of Methods</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S2_T1_BookReminderDelSortTestCase Test Case Details</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/S2_T1_BookReminderDelSortTestCase.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="s2-t1-bookreminderdelsorttestcase-test-case-details">
+<span id="s2-t1-bookreminderdelsorttestcase-test-details"></span><h1>S2_T1_BookReminderDelSortTestCase Test Case Details<a class="headerlink" href="#s2-t1-bookreminderdelsorttestcase-test-case-details" title="Permalink to this heading"></a></h1>
+<p>This document provides a comprehensive overview of the <code class="docutils literal notranslate"><span class="pre">S2_T1_BookReminderDelSortTestCase</span></code> test case, including its scope, test steps, and detailed descriptions.</p>
+<section id="test-case-s2-t1-bookreminderdelsorttestcase">
+<h2>Test Case: S2_T1_BookReminderDelSortTestCase<a class="headerlink" href="#test-case-s2-t1-bookreminderdelsorttestcase" title="Permalink to this heading"></a></h2>
+</section>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Test Objectives</p></td>
+<td><ul class="simple">
+<li><p>Verify the functionality of reminder booking for future events with different booking types (REMIND, AUTO_TUNE_REMIND).</p></li>
+<li><p>Verify the deletion of booked reminders.</p></li>
+<li><p>Verify the sorting of booked reminder lists based on different criteria (Event Start Time, Reverse Event Start Time, Event Name).</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Booking Types Covered</p></td>
+<td><ul class="simple">
+<li><p>REMIND (<code class="docutils literal notranslate"><span class="pre">BookingType.REMIND</span></code>)</p></li>
+<li><p>AUTO_TUNE_REMIND (<code class="docutils literal notranslate"><span class="pre">BookingType.AUTO_TUNE_REMIND</span></code>)</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Sort Types Covered</p></td>
+<td><ul class="simple">
+<li><p>Event Start Time (<code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME</span></code>)</p></li>
+<li><p>Reverse Event Start Time (<code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME_REVERSE</span></code>)</p></li>
+<li><p>Event Name (<code class="docutils literal notranslate"><span class="pre">SortType.EVENT_NAME</span></code>)</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Dependencies</p></td>
+<td><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">XTVManager</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ReminderOperartion</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestCaseParam</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EventLocator</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Event</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">XTVEventFilter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">XTVEventList</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">XTVEvent</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BookingType</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SortType</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">XTVSortType</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">XTVFilterType</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CancelOption</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DVBEventFilter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DVBEventList</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EventList</span></code></p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Assumptions</p></td>
+<td><ul class="simple">
+<li><p>The system has access to XTVManager and related functionalities.</p></li>
+<li><p>Reminder operations (booking, deletion) are functional.</p></li>
+<li><p>Sorting of reminder lists is implemented correctly.</p></li>
+<li><p>There are at least 5 future events available for booking and sorting tests.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Pass/Fail Criteria</p></td>
+<td><ul class="simple">
+<li><p><strong>Pass:</strong> All test steps are executed successfully without exceptions, and the expected outcomes are achieved (e.g., successful booking, deletion, correct sorting).</p></li>
+<li><p><strong>Fail:</strong> Any test step encounters an exception, fails to achieve the expected outcome, or if there are not enough future events available.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-steps-and-descriptions">
+<h2>Test Steps and Descriptions<a class="headerlink" href="#test-steps-and-descriptions" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test Step</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Initialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Initialize the <code class="docutils literal notranslate"><span class="pre">XTVManager</span></code> instance.</p></li>
+<li><p>Delete any existing reminders using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.deleteAllReminders()</span></code>.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Future Event Reminder Booking and Deletion (REMIND)</p></td>
+<td><ol class="arabic simple">
+<li><p>Execute <code class="docutils literal notranslate"><span class="pre">RemindBookingWithCommitAndDeletion</span></code> with <code class="docutils literal notranslate"><span class="pre">BookingType.REMIND</span></code>.</p></li>
+<li><p>Verify that a reminder is successfully booked for a future event.</p></li>
+<li><p>Verify that the booked reminder is successfully deleted.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Future Event Reminder Booking and Deletion (AUTO_TUNE_REMIND)</p></td>
+<td><ol class="arabic simple">
+<li><p>Execute <code class="docutils literal notranslate"><span class="pre">RemindBookingWithCommitAndDeletion</span></code> with <code class="docutils literal notranslate"><span class="pre">BookingType.AUTO_TUNE_REMIND</span></code>.</p></li>
+<li><p>Verify that a reminder is successfully booked for a future event.</p></li>
+<li><p>Verify that the booked reminder is successfully deleted.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Get Booked Reminder List (Event Start Time)</p></td>
+<td><ol class="arabic simple">
+<li><p>Execute <code class="docutils literal notranslate"><span class="pre">GetBookedReminderListBasedOnSortType</span></code> with <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME</span></code>.</p></li>
+<li><p>Verify that the booked reminder list is sorted in ascending order of event start time.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Get Booked Reminder List (Reverse Event Start Time)</p></td>
+<td><ol class="arabic simple">
+<li><p>Execute <code class="docutils literal notranslate"><span class="pre">GetBookedReminderListBasedOnSortType</span></code> with <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME_REVERSE</span></code>.</p></li>
+<li><p>Verify that the booked reminder list is sorted in descending order of event start time.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Get Booked Reminder List (Event Name)</p></td>
+<td><ol class="arabic simple">
+<li><p>Execute <code class="docutils literal notranslate"><span class="pre">GetBookedReminderListBasedOnSortType</span></code> with <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_NAME</span></code>.</p></li>
+<li><p>Verify that the booked reminder list is sorted alphabetically by event name.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Uninitialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Delete all reminders using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.deleteAllReminders()</span></code>.</p></li>
+</ol>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="detailed-descriptions-of-methods">
+<h2>Detailed Descriptions of Methods<a class="headerlink" href="#detailed-descriptions-of-methods" title="Permalink to this heading"></a></h2>
+<ul>
+<li><p><strong>init(String id, TestCaseParam param)</strong></p>
+<p>This method initializes the test case environment.</p>
+<ol class="arabic simple">
+<li><p>Initializes the <code class="docutils literal notranslate"><span class="pre">XTVManager</span></code> instance.</p></li>
+<li><p>Deletes any existing reminders using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.deleteAllReminders()</span></code>.</p></li>
+<li><p>Returns <code class="docutils literal notranslate"><span class="pre">true</span></code> if initialization is successful, otherwise returns <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+</ol>
+</li>
+<li><p><strong>execute()</strong></p>
+<p>This method orchestrates the execution of the test steps.</p>
+<ol class="arabic simple">
+<li><p>Calls <code class="docutils literal notranslate"><span class="pre">RemindBookingWithCommitAndDeletion</span></code> with <code class="docutils literal notranslate"><span class="pre">BookingType.REMIND</span></code>.</p></li>
+<li><p>Calls <code class="docutils literal notranslate"><span class="pre">RemindBookingWithCommitAndDeletion</span></code> with <code class="docutils literal notranslate"><span class="pre">BookingType.AUTO_TUNE_REMIND</span></code>.</p></li>
+<li><p>Calls <code class="docutils literal notranslate"><span class="pre">GetBookedReminderListBasedOnSortType</span></code> with <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME</span></code>.</p></li>
+<li><p>Calls <code class="docutils literal notranslate"><span class="pre">GetBookedReminderListBasedOnSortType</span></code> with <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME_REVERSE</span></code>.</p></li>
+<li><p>Calls <code class="docutils literal notranslate"><span class="pre">GetBookedReminderListBasedOnSortType</span></code> with <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_NAME</span></code>.</p></li>
+<li><p>Sets the overall test result to <code class="docutils literal notranslate"><span class="pre">PASS</span></code> if all sub-tests pass.</p></li>
+<li><p>Catches any exceptions during execution and logs an error message.</p></li>
+</ol>
+</li>
+<li><p><strong>RemindBookingWithCommitAndDeletion(int bookingType)</strong></p>
+<p>This method books a reminder for a future event with the specified booking type, commits the booking, and then deletes it.</p>
+<ol class="arabic simple">
+<li><p>Retrieves a future event using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.getFutureEventForBooking()</span></code>.</p></li>
+<li><p>Adds a reminder booking for the event using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.addXTVBooking()</span></code>.</p></li>
+<li><p>Commits the booking using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.commit()</span></code>.</p></li>
+<li><p>Verifies that the event is booked by checking the booking status using <code class="docutils literal notranslate"><span class="pre">xtvMgr.isEventBooked()</span></code>.</p></li>
+<li><p>If the event is not booked with the correct type, the test result is set to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></li>
+<li><p>Deletes all reminders using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.deleteAllReminders()</span></code>.</p></li>
+<li><p>Retrieves the booked reminder list before and after deletion to verify the deletion.</p></li>
+<li><p>If the reminder is not deleted successfully, the test result is set to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></li>
+</ol>
+</li>
+<li><p><strong>GetBookedReminderListBasedOnSortType(int sortType)</strong></p>
+<p>This method retrieves the list of booked reminders and verifies that it is sorted according to the specified sort type.</p>
+<ol class="arabic simple">
+<li><p>Deletes any existing reminders to ensure a clean state.</p></li>
+<li><p>Retrieves a list of future events and books reminders for the first 5 available events.</p></li>
+<li><p>Retrieves the booked reminder list using <code class="docutils literal notranslate"><span class="pre">xtvMgr.getXTVEventList()</span></code> with the specified sort type.</p></li>
+<li><p>Iterates through the list and compares adjacent elements to ensure they are in the correct order based on the sort type.
+*   For <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_NAME</span></code>, it compares event names alphabetically.
+*   For <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME</span></code> and <code class="docutils literal notranslate"><span class="pre">SortType.EVENT_START_TIME_REVERSE</span></code>, it compares event start times in ascending or descending order, respectively.</p></li>
+<li><p>If any elements are out of order, the test result is set to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></li>
+<li><p>If fewer than 5 future events are available, the test result is set to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></li>
+</ol>
+</li>
+<li><p><strong>unInit()</strong></p>
+<p>This method performs cleanup operations after the test execution.</p>
+<ol class="arabic simple">
+<li><p>Deletes all reminders using <code class="docutils literal notranslate"><span class="pre">ReminderOperartion.deleteAllReminders()</span></code>.</p></li>
+</ol>
+</li>
+</ul>
+<p>This documentation provides a detailed description of the test case, its objectives, steps, and the methods used. It should help in understanding the functionality being tested and the expected behavior.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="EVP L3 Test Plan Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+<!--Media Share Link File -->
+<project name="MediaShare">
+
+        <link name="config/L1/Mediashare/MediaShare.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
+        
+</project>

@@ -1,0 +1,6 @@
+<!-- GlobalSearchHistroy Link File -->
+<project name="GSA">
+
+     <link name="config/L1/GSA/GlobalSearchHistroy_L1.xml"  desc="GlobalSearchHistroy" enable="true"/>
+        
+</project>

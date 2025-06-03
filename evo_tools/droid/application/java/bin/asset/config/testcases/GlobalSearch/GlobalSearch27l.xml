@@ -1,0 +1,8 @@
+<testcase name="GlobalSearch27l" desc="Start GS with filter setMaxResults() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="tune to a service" >
+						<param name="countryOfProd" desc="1" type="String" value="Hollywood" />
+		</sequence>
+		<sequence name="Sequence 2" enable="true" desc="tune to a service" >
+						<param name="countryOfProd" desc="1" type="String" value="Bollywood" />
+		</sequence>
+</testcase>

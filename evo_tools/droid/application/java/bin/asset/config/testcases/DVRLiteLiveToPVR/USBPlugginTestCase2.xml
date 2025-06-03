@@ -1,0 +1,5 @@
+<testcase name="USBPlugginTestCase2" desc="User connects a Mass Storage device (USB)">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="INDEX" desc="Device index no" type="int" value="0" />  		
+  	</sequence>
+</testcase>

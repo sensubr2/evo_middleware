@@ -1,0 +1,5 @@
+<testcase name="CableScan_025_AutoScanWithInvalidIndex" desc="TC to perform cable scan operation to search for CAS services only">
+	<sequence name="Sequence 1" enable="true" desc="auto scan with invalid index"> 		
+  			<param name="index" desc="this is not a valid index value for auto scan" type="int" value="-1" />
+	</sequence>
+</testcase>

@@ -1,0 +1,18 @@
+<testcase name="AutoCompleteSearch0002" desc="Auto complete search with different booking type DVR filters">
+  	
+  	<sequence name="Sequence 1" enable="true" desc="Search series recorded content" > 		
+  			<param name="filterType" desc="SERIES_LINK_RECORDED_ALL" type="int" value="18" />
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SERIES" type="int" value="9" />
+  	</sequence>
+
+  	<sequence name="Sequence 2" enable="false" desc="Search for TBR content" > 		
+  			<param name="filterType" desc="MANUAL_RECORD_ONCE" type="int" value="27" />
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="false" desc="Search for recurring TBR content" > 		
+  			<param name="filterType" desc="MANUAL_RECORD_ALL" type="int" value="28" />
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />
+  	</sequence>
+    	
+</testcase>

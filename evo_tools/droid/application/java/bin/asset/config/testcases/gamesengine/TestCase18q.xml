@@ -1,0 +1,18 @@
+	<testcase name="TestCase18q" desc="Perform the tangent operation using Math library">
+	
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+		<param name="radian" desc="passingparameter" type="int" value="-45"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="-1"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Sequence2">
+		<param name="radian" desc="passingparameter" type="int" value="30"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="0"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="false" desc="Sequence3">
+		<param name="radian" desc="passingparameter" type="int" value="90"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="2"/>
+	</sequence>
+	
+	</testcase>

@@ -1,0 +1,24 @@
+<!-- ApplicationCoExistence TestCases -->
+<project name="EPG Engine">
+    <suite  name="ApplicationCoExistence" desc="Application co-existance" enable="true">
+            <testcase name="TestCase1" enable ="true" desc="Launch a overlay application" />
+            <testcase name="TestCase2" enable ="true" desc="Terminate the Overlay application, Validate the boolean value and focus should be returned to EPG after termination" />
+            <testcase name="TestCase3" enable ="true" desc="Start the overlay application in unfocus state and set the focus to overlayapp and validate callbacks" />
+            <testcase name="TestCase4" enable ="true" desc="Validate the execution modes of a default application and overlay application" />
+            <testcase name="TestCase5" enable ="true" desc="Case to check the full screen mode of default application" />
+            <testcase name="TestCase6" enable ="true" desc="Launch of a overlay application(Different URL) without terminating the existing overlay application should thrown 'Application already running' exception" />
+            <testcase name="TestCase7" enable ="true" desc="Get the list of running applications" />
+            <testcase name="TestCase8" enable ="true" desc="Running application count should be properly reflected before and after launch of an overlay application" />
+            <testcase name="TestCase9" enable ="true" desc="Retrieve mandatory application information from the running application " />
+            <testcase name="TestCase10" enable ="true" desc="The no of running application should be always less than maximum application count" />
+            <testcase name="TestCase11" enable ="true" desc="Start the overlay application in default focuss mode" />
+            <testcase name="TestCase12" enable ="true" desc="Start the overlay application in un-focuss mode" />
+            <testcase name="TestCase13" enable ="true" desc="Hide the overlay application" />
+            <testcase name="TestCase14" enable ="true" desc="Show the hidden overlay application" />
+            <testcase name="TestCase15" enable ="true" desc="Send message to default application" />
+            <testcase name="TestCase16" enable ="true" desc="validate the information of the received message" />
+            <testcase name="TestCase17" enable ="true" desc="Validate the message received is same as the message sent" />
+            <testcase name="TestCase18" enable ="true" desc="Destroy of message after retrieval should not thrown any exception" />
+            <testcase name="TestCase19" enable ="true" desc="Validate the call backs and boolean values of the application operations" />
+        </suite>
+</project>

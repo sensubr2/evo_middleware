@@ -1,0 +1,4 @@
+<!-- NPVR_UpdateCancel Link File -->
+<project name="NPVR_UpdateCancel">
+        <link name="config/L2/NPVR_UpdateCancel.xml"  desc="List of test cases to be enabled for NPVR_UpdateCancel" enable="true"/>
+</project>

@@ -1,0 +1,4 @@
+<!-- Dynamic Lite NGBH Link File -->
+<project name="Core Droid">
+        <link name="config/L2/DynamicLiteNgbh.xml"  desc="dynamic lite ngbh" enable="true"/>   
+</project>

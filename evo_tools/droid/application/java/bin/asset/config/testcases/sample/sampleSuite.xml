@@ -1,0 +1,9 @@
+<suite name="sampleSuite" desc="Sample Values">
+
+	<param name="Sample1" desc="Parameter 1" type="String" value="Dummy.txt" />
+	<param name="Sample2" desc="Parameter 2" type="int" value="50" />
+	<param name="Sample3" desc="Parameter 3" type="int" value="60" />
+	<param name="Sample4" desc="Parameter 4" type="int" value="70" />
+	<param name="Sample5" desc="Parameter 5" type="int" value="80" />
+
+</suite>

@@ -1,0 +1,9 @@
+<testcase name="RMDTestCase50h" desc="Testcase to validate the metadata request and response for valid filters passed corrresponding to the request type RequestInfo.CONTENT_DETAIL and fetching CreditList property which was not requested as part of ParamBag.">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://33010" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://33010"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

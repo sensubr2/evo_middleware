@@ -1,0 +1,48 @@
+<!-- Diagnostics TestCases -->
+<project name="EPG Engine">
+
+       <suite name="Diagnostics" desc="Test cases for Diagnostics" enable="true">
+           <testcase name="TestCase1" enable="true" desc="TestCase to get AMS version"/>
+           <testcase name="TestCase2" enable="true" desc="TestCase to get the driver Diagnostics"/>
+           <testcase name="TestCase3" enable="true" desc="TestCase to get the DUDiagnostics"/>
+           <testcase name="TestCase4" enable="true" desc="TestCase to get the EDI Diagnostics"/>
+           <testcase name="TestCase5" enable="true" desc="TestCase to get the STB property with valid property from Hardware Diagnostics"/>
+           <testcase name="TestCase7" enable="true" desc="TestCase to get the channel frequency with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase9" enable="true" desc="TestCase to get the modulation profile with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase11" enable="true" desc="TestCase to get the PacketSyncStatus with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase13" enable="true" desc="TestCase to get the QAMmode with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase15" enable="true" desc="TestCase to get the signallock status with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase17" enable="true" desc="TestCase to get the SNR with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase19" enable="true" desc="TestCase to get the Symbolrate with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase21" enable="true" desc="TestCase to get the Transmission Power with valid diagType from modem Diagnostics"/>
+           <testcase name="TestCase23" enable="true" desc="TestCase to get the UCID with valid diagType from modem aDiagnostics"/>
+           <testcase name="TestCase25" enable="true" desc="TestCase to get the orginalRelease number"/>
+           <testcase name="TestCase26" enable="true" desc="TestCase to get the Persistentstroe Diagnostics"/>
+           <testcase name="TestCase27" enable="true" desc="TestCase to get the number of TS in Table with valid TableType from SI Diagnostics"/>
+           <testcase name="TestCase29" enable="true" desc="TestCase to get the Tableversion with valid TableType from SI Diagnostics"/>
+           <testcase name="TestCase31" enable="false" desc="TestCase to get the software Diagnostics with valid component ID"/>
+           <testcase name="TestCase33" enable="true" desc="TestCase to get the software Download Diagnostics"/>
+           <testcase name="TestCase34" enable="true" desc="TestCase to get the callback info with valid callbackinfoType from Status Diagnostics"/>
+           <testcase name="TestCase36" enable="true" desc="TestCase to get the tunning status with valid tunerId fron status Diagnostics"/>
+           <testcase name="TestCase38" enable="true" desc="TestCase to get the tunning status with valid frontEndtype fron status Diagnostics"/>
+           <testcase name="TestCase40" enable="true" desc="TestCase to get the videogauard Diagnostics"/>
+
+           <testcase name="TestCase6" enable="true" desc="TestCase to get the STB property with invalid property from Hardware Diagnostics"/>
+           <testcase name="TestCase8" enable="true" desc="TestCase to get the channel frequency with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase10" enable="true" desc="TestCase to get the modulation frofile with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase12" enable="true" desc="TestCase to get the PacketSyncStatus with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase14" enable="true" desc="TestCase to get the QAMmode with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase16" enable="true" desc="TestCase to get the signallock status with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase18" enable="true" desc="TestCase to get the SNR with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase20" enable="true" desc="TestCase to get the Symbolrate with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase22" enable="true" desc="TestCase to get the Transmission Power with invalid diagType from modem Diagnostics"/>
+           <testcase name="TestCase24" enable="true" desc="TestCase to get the UCID with invalid diagType from modem  Diagnostics"/>
+           <testcase name="TestCase28" enable="true" desc="TestCase to get the number of TS in Table with invalid TableType from SI Diagnostics"/>
+           <testcase name="TestCase30" enable="true" desc="TestCase to get the Tableversion  with invalid TableType from SI Diagnostics"/>
+           <testcase name="TestCase32" enable="true" desc="TestCase to get the software Diagnostics with invalid component ID"/>
+           <testcase name="TestCase35" enable="true" desc="TestCase to get the callback info with invalid callbackinfoType from Status Diagnostics"/>
+           <testcase name="TestCase37" enable="true" desc="TestCase to get the tunning status with invalid tunerId fron status Diagnostics"/>
+           <testcase name="TestCase39" enable="true" desc="TestCase to get the tunning status with invalid frontEndType fron status Diagnostics"/>
+        </suite>
+
+</project>

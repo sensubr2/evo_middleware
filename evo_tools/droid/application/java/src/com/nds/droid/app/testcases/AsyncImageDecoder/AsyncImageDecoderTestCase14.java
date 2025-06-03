@@ -1,0 +1,127 @@
+/* ***************************************************************************
+ *  Copyright (c) 2011  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ *****************************************************************************
+ *
+ *  Project Name            :   NDS Core EPG Engine
+ *  Task/Module Name        :   AsyncImageDecoder
+ *  File Name               :   AsyncImageDecoderTestCase14.java
+ *  Author                  :   Vijayra
+ *
+ *****************************************************************************
+ */
+package com.nds.droid.app.testcases.AsyncImageDecoder;
+
+import java.awt.Rectangle;
+import java.awt.Toolkit;
+import com.nds.core.daVinci.Canvas;
+import com.nds.core.daVinci.imagedecoder.ImageDecodeRequest;
+import com.nds.core.daVinci.imagedecoder.ImageDecoder;
+import com.nds.core.daVinci.imagedecoder.ImageDecoderListener;
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.ResPool.ResourceManager;
+import com.nds.epg.ResPool.ResourcePoolConstants;
+import com.nds.epg.ResPool.ResourcePoolException;
+
+/*Cancel any one of the requests and check for the notification for the request in resourcePool*/
+
+public class AsyncImageDecoderTestCase14 extends TestCase implements
+		ImageDecoderListener, AsyncImageDecoderConstants {
+
+	private ResourceManager resourceManager;
+	private Canvas dCanvas;
+	private Rectangle rectangle;
+	private ImageDecoder imageDecoder;
+	private boolean cancelRequestFailed;
+	private ImageDecodeRequest imageDecodeRequest;
+
+	public boolean init(String sequenceId, TestCaseParam param) {
+		TestLog.debug("Inside [AsyncImageDecoderTestCase14] Init");
+
+		imageDecoder = ImageDecoder.getInstance();
+		rectangle = new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
+		dCanvas = new Canvas("VISIBLE_SCREEN", rectangle.x, rectangle.y,
+				rectangle.width, rectangle.height);
+		resourceManager = ResourceManager.getInstance();
+
+		try {
+
+			TestLog.debug("Setting the Link type to SD ");
+			resourceManager.setLinkType(LINK_TYPE_SD);
+
+			TestLog.debug("Freeing the ResourcePool");
+			resourceManager.free(
+					ResourcePoolConstants.RESOURCE_TYPE_DYNAMIC_UPDATES,
+					ResourcePoolConstants.RESOURCE_POOL_LOCATION_FLASH,
+					ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES,
+					LINK_TYPE_BASE);
+
+			TestLog.debug("Loading the images into ResourcePool");
+			resourceManager.loadFlashResource(
+					ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES,
+					ASYNCIMAGEDECODER_IMAGE_FILE, LINK_TYPE_BASE);
+		} catch (ResourcePoolException e) {
+			TestLog.debug("ResourcePoolException: " + e.getMessage());
+			setResult(FAIL);
+		}
+		return true;
+	}
+
+	public void execute() {
+		TestLog.debug("Inside [AsyncImageDecoderTestCase14] Execute");
+
+		try {
+			TestLog.debug("Decoding the image from the resourcePool");
+			for (int i = 0; i < ASYNCIMAGEDECODER_TWO_RESOURCE_IDS.length; i++) {
+				imageDecodeRequest = imageDecoder.decode(
+						ResourcePoolConstants.RESOURCE_POOL_ID_GIRGIT_1_0, 2,
+						ASYNCIMAGEDECODER_TWO_RESOURCE_IDS[i], this);
+				TestLog.debug("Cancelling the request");
+				if (imageDecodeRequest != null) {
+					imageDecodeRequest.cancel();
+				}
+				stall(WAIT_TIME);
+			}
+		} catch (IllegalArgumentException e) {
+			TestLog.debug("IllegalArgumentException: " + e.getMessage());
+		}
+	}
+
+	public void decodeStatus(int status, Canvas canvas, int requestID) {
+		TestLog.debug("Inside ImageDecoderListener Invalid callBack: Error");
+		cancelRequestFailed = true;
+		setResult(FAIL);
+	}
+
+	public void unInit() {
+		TestLog.debug("Inside [AsyncImageDecoderTestCase14] Uninit");
+
+		if (!cancelRequestFailed) {
+			TestLog.debug("Cancelling the images");
+			setResult(PASS);
+		}
+		try {
+			TestLog.debug("Freeing the ResourcePool");
+			resourceManager.free(
+					ResourcePoolConstants.RESOURCE_TYPE_DYNAMIC_UPDATES,
+					ResourcePoolConstants.RESOURCE_POOL_LOCATION_FLASH,
+					ResourcePoolConstants.RESOURCE_POOL_ID_IMAGES,
+					LINK_TYPE_BASE);
+		} catch (ResourcePoolException e) {
+			TestLog.debug("ResourcePoolException: " + e.getMessage());
+		}
+
+		if (dCanvas != null) {
+			TestLog.debug("Disposing the Canvas");
+			dCanvas.dispose();
+			dCanvas = null;
+		}
+	}
+}

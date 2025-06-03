@@ -1,0 +1,8 @@
+<testcase name="TestCase6" desc="Add a service as favourite when the favourite list is full">
+
+	<sequence name="favourite service" enable="true" desc="Add a service as favourite when the favourite list is full" >
+				<param name="EPGE_NV_MAX_FAV_SERVICES" desc="Maximum number of favourite services" type="int" value="20" />
+				<param name="TOTAL_HEADEND_SERVICES" desc="Number os services available on HeadEnd" type="int" value="236" />
+	</sequence>	
+	
+</testcase>

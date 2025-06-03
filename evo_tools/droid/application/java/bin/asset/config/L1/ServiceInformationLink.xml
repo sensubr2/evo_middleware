@@ -1,0 +1,3 @@
+<project name="ServiceInformation">        
+		<link name="config/L1/ServiceInformation.xml"  desc="Service Related Testcases" enable="true"/>
+</project>

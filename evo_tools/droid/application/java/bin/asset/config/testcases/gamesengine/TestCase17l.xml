@@ -1,0 +1,9 @@
+<testcase name="TestCase17l" desc="Add tiled layers validate the results using contains">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="20" />
+			<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+	</sequence>	
+	
+</testcase>

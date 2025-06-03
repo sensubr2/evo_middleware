@@ -1,0 +1,12 @@
+<testcase name="testParentalRatingSetting" desc="Userprofile -Parental rating TestCase Parameters"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="Set user profile property Values"> 
+  			<param name="INPUT_PARENTAL_RATING" desc="Set -ve PR" type="int" value="-1" />
+	</sequence>  
+  	<sequence name="Sequence 2" enable="true" desc="Set user profile property Values"> 
+  			<param name="INPUT_PARENTAL_RATING" desc="Set valid PR" type="int" value="10" />
+	</sequence>	
+	<sequence name="Sequence 3" enable="true" desc="Set user profile property Values"> 
+  			<param name="INPUT_PARENTAL_RATING" desc="Set greater than maxPR" type="int" value="100" />
+	</sequence>
+</testcase>

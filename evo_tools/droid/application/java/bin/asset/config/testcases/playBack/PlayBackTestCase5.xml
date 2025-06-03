@@ -1,0 +1,6 @@
+<testcase name="PlayBackTestCase5" desc="Fast forward, check for end">
+	<sequence name="Sequence 1" enable="true" desc="Fast forward, check for end "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  			<param name="speed" desc="1" type="int" value="30000" />
+  	</sequence>
+</testcase>

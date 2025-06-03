@@ -1,0 +1,7 @@
+<testcase name="TestCase30" desc="CA-OSD-INSERT_CARD">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelIndex" desc="1" type="int" value="0" />
+
+  	</sequence>
+</testcase>

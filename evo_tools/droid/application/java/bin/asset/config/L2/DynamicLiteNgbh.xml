@@ -1,0 +1,17 @@
+<!-- Dynamic Lite NGBH L2 TestCases -->
+<project name="Core Droid">
+
+      <suite  name="dynamic_lite_ngbh" desc="Droid Test." enable="true"> 
+                <testcase name="TestCase1" nativeid="28001" enable ="true" desc="test RPN conversion: input single context node with zone_id,time" />
+                <testcase name="TestCase2" nativeid="28002" enable ="true" desc="test RPN conversion: input single context node with zone_id, time, service" />
+                <testcase name="TestCase3" nativeid="28003" enable ="true" desc="test RPN conversion: input single context node with zone_id, time, event" />
+                <testcase name="TestCase4" nativeid="28004" enable ="true" desc="test RPN conversion: input single context node with zone_id, time, genre" />
+                <testcase name="TestCase5" nativeid="28005" enable ="true" desc="test RPN conversion: input single context node with zone_id, time, service, event, genre" />
+                <testcase name="TestCase6" nativeid="28006" enable ="true" desc="test RPN conversion: input context node list" />
+                <testcase name="TestCase7" nativeid="28007" enable ="true" desc="test RPN conversion: input error data" />
+                <testcase name="TestCase8" nativeid="28008" enable ="true" desc="test RPN conversion: input NULL" />
+                <testcase name="TestCase9" nativeid="28009" enable ="true" desc="test Json conversion" />
+                <testcase name="TestCase10" nativeid="28010" enable ="true" desc="test Splash screen" />           
+      </suite>
+        
+</project>

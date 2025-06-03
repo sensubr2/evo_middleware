@@ -1,0 +1,6 @@
+<!-- SkippedChannel Link File -->
+<project name="SkippedChannel">
+
+        <link name="config/L2/SkippedChannel.xml"  desc="List of test cases to be enabled on SkippedChannel" enable="true"/>
+        
+</project>

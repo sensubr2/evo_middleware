@@ -1,0 +1,9 @@
+<testcase name="TestCase7" desc="set to an valid lower and upper frequency and select transportstream to check the signallock in Lnb configuration">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+	
+  			<param name="lowerOsFrequency" desc="1" type="int" value="9750" />
+			<param name="upperOsFrequency" desc="1" type="int" value="10600" />
+			
+	</sequence>
+  			
+</testcase>

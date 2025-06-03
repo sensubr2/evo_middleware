@@ -1,0 +1,33 @@
+<testcase name="TestCase27h" desc="Validate the blit mode and values set using setBlitMode for a sprite">
+    
+    <sequence name="Sequence 1" enable="true" desc="Arc Sprite" >
+        <param name="spriteType" desc="Arc Sprite" type="int" value="1" />
+        <param name="blitParam" desc="Arc Sprite" type="int" value="10" />
+        <param name="blitMode" desc="Arc Sprite" type="int" value="1" />
+    </sequence>
+    
+    <sequence name="Sequence 2" enable="true" desc="Text Sprite" >
+        <param name="spriteType" desc="Text Sprite" type="int" value="2" />
+        <param name="blitParam" desc="Arc Sprite" type="int" value="10" />
+        <param name="blitMode" desc="Arc Sprite" type="int" value="1" />
+    </sequence>
+    
+      <sequence name="Sequence 3" enable="true" desc="Line Sprite" >
+        <param name="spriteType" desc="Line Sprite" type="int" value="3" />
+        <param name="blitParam" desc="Arc Sprite" type="int" value="10" />
+        <param name="blitMode" desc="Arc Sprite" type="int" value="1" />
+    </sequence>
+  
+    <sequence name="Sequence 4" enable="true" desc="RectangleSprite" >
+        <param name="spriteType" desc="RectangleSprite" type="int" value="4" />
+        <param name="blitParam" desc="Arc Sprite" type="int" value="10" />
+        <param name="blitMode" desc="Arc Sprite" type="int" value="1" />
+    </sequence>
+
+    <sequence name="Sequence 5" enable="true" desc="PolySprite" >
+        <param name="spriteType" desc="PolySprite" type="int" value="5" />
+        <param name="blitParam" desc="Arc Sprite" type="int" value="10" />
+        <param name="blitMode" desc="Arc Sprite" type="int" value="1" />
+    </sequence>
+    
+</testcase>

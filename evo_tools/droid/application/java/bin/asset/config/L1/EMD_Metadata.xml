@@ -1,0 +1,14 @@
+<!--EMD PDL TestCases -->
+
+<project name="EMD_Metadata">
+		<suite name="EMD_Metadata" desc="Test Cases for EMD Event Metadata Check" enable="true">
+		       <testcase name="CheckPlannerEventMetadata" enable="true" desc="Check Metadata(Dolb) of current event(tuned service)"/>
+			    <testcase name="CurrentEventMetadata" enable="true" desc="Check Metadata of Event after booked for Reminder "/>
+			    <testcase name="CheckRecordAcrossReboot" enable="false" desc="Check Metadata of Event after booked for Reminder "/>
+			    <testcase name="CurrEvtMetadataToFile" enable="false" desc="its a sample test write metadata of an event to a file"/>
+			    <testcase name="EMD_BookNListRemNWriteMDToFile" enable="false" desc="Write Reminder event metadata to file"/>
+			    <testcase name="EMD_ListRemNCompMDWthMDFrmFile" enable="false" desc="Read Reminder event metadata from file"/>			    
+			    
+		</suite>
+</project>
+			   

@@ -1,0 +1,14 @@
+<suite name="PDLSuite" desc="Default values">
+     <param name="initial_wait" desc="Wait before starting execution of testcases" type="int" value="10000" />
+     <param name="default_server_index" desc="Index to be used to select the sever from the available OIG servers"  type="int" value="0" />
+     <param name="default_wait" desc="Wait after sending each asyncronous request" type="int" value="3000" />
+     <param name="default_classification_index" desc="Index of the classification element to be retrieved from the classification list" type="int" value="0" />
+     <param name="default_asset_index" desc="Index of the asset element to be retrieved from the asset list" type="int" value="0"  />
+     <param name="default_language_code" desc="Language code that should be used while sending requests" type="String" value="eng" />
+     <param name="default_parental_rating" desc="Parental rating that will be set while make requests" type="int" value="18" />
+     <param name="default_list_count" desc="sets the no of elements to be present in lists retrieved from the OIG server" type="int" value="50" />
+     <param name="default_asset_with_offer_index" desc="index of the asset having offer" type="int" value="3" />
+     <param name="is_evolution" desc="index of the asset having offer" type="String" value="false" />
+     <param name="default_classification_type" desc="sub classification type that will be set to filter" type="int" value="1" />
+     <param name="default_asset_type_set_to_filter" desc="asset type that will be set to filter" type="int" value="0" />  
+</suite>

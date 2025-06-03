@@ -1,0 +1,72 @@
+<!-- Navigator device discovery TestCases -->
+<project name="Core Droid testcases">
+
+	<suite name="Navigator_Discovery" desc="Device discovery Testcases" enable="true">
+			<testcase name="NAVMS_TESTCASE_501" nativeid="25101" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_502" nativeid="25102" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_503" nativeid="25103" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_504" nativeid="25104" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_505" nativeid="25105" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_506" nativeid="25106" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_507" nativeid="25107" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_508" nativeid="25108" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_509" nativeid="25109" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_510" nativeid="25110" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_511" nativeid="25111" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_512" nativeid="25112" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_513" nativeid="25113" enable="false" desc="All sessions not opening"/>
+			<testcase name="NAVMS_TESTCASE_514" nativeid="25114" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_515" nativeid="25115" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_516" nativeid="25116" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_517" nativeid="25117" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_518" nativeid="25118" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_519" nativeid="25119" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_520" nativeid="25120" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_521" nativeid="25121" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_522" nativeid="25122" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_523" nativeid="25123" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_524" nativeid="25124" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_525" nativeid="25125" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_526" nativeid="25126" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_527" nativeid="25127" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_528" nativeid="25128" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_529" nativeid="25129" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_530" nativeid="25130" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_531" nativeid="25131" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_532" nativeid="25132" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_533" nativeid="25133" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_534" nativeid="25134" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_535" nativeid="25135" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_536" nativeid="25136" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_537" nativeid="25137" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_538" nativeid="25138" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_539" nativeid="25139" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_540" nativeid="25140" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_541" nativeid="25141" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_542" nativeid="25142" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_543" nativeid="25143" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_544" nativeid="25144" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_545" nativeid="25145" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_546" nativeid="25146" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_547" nativeid="25147" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_548" nativeid="25148" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_549" nativeid="25149" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_550" nativeid="25150" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_551" nativeid="25151" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_552" nativeid="25152" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_553" nativeid="25153" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_554" nativeid="25154" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_555" nativeid="25155" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_556" nativeid="25156" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_557" nativeid="25157" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_558" nativeid="25158" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_559" nativeid="25159" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_560" nativeid="25160" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_561" nativeid="25161" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_562" nativeid="25162" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_563" nativeid="25163" enable="true" desc="MS Navigator Discovery testcase"/>
+			<testcase name="NAVMS_TESTCASE_564" nativeid="25164" enable="true" desc="MS Navigator Discovery testcase"/>
+	</suite>
+
+</project>
+

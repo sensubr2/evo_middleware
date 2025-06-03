@@ -1,0 +1,6 @@
+<!-- xpush Link File -->
+<project name="xpush">
+
+        <link name="config/L1/xpush.xml"  desc="xpush Testacses" enable="true"/>
+
+</project>

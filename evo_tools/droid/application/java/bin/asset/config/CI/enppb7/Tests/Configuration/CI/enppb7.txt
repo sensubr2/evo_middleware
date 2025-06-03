@@ -1,0 +1,22 @@
+
+
+
+touch x
+
+
+
+if [ $? -eq 0 ] ; then echo "Mounting succeeded with status" $? ; else echo "Mounting failed with status " $? ; fi
+ 
+
+
+cd /NDS/config
+chmod -R 777 *
+
+killall -9 dhcpcd
+
+cd /NDS/bin
+klogd -c 1
+
+
+
+ulimit -c unlimited

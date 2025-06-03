@@ -1,0 +1,48 @@
+<testcase name="NegativeSevenDaysCatchupEvents_IP" desc="This test case is used to verify the negative seven days catchup events on VCL-MB For IP Services"> 
+  	
+	<sequence name="neagative day 1" enable="true" desc="start and end day">
+			<param name="CHANNELNUM" desc="Channel number is represent the pure IP channel." type="int" value="86" />
+			<param name="CHANNELTYPE" desc="Channel type is represents the delivery type is IP" type="int" value="2" />
+			<param name="STARTDAY" desc="Start day" type="int" value="0" />	 
+			<param name="STARTDAY" desc="Start day" type="int" value="0" />
+			<param name="ENDDAY" desc="End day" type="int" value="86400" />			  			 		
+  	</sequence>
+  	<sequence name="neagative day 2" enable="true" desc="Service index"> 
+			<param name="CHANNELNUM" desc="Channel number is represent the pure IP channel." type="int" value="86" />
+			<param name="CHANNELTYPE" desc="Channel type is represents the delivery type is IP" type="int" value="2" />
+			<param name="STARTDAY" desc="Start day" type="int" value="86400" />
+			<param name="ENDDAY" desc="End day" type="int" value="172800" />			  			 		
+  	</sequence>
+  	<sequence name="neagative day 3" enable="true" desc="Service index"> 
+			<param name="CHANNELNUM" desc="Channel number is represent the pure IP channel." type="int" value="86" />
+			<param name="CHANNELTYPE" desc="Channel type is represents the delivery type is IP" type="int" value="2" />
+			<param name="STARTDAY" desc="Start day" type="int" value="172800" />
+			<param name="ENDDAY" desc="End day" type="int" value="259200" />			  			 		
+  	</sequence>
+  	<sequence name="neagative day 4" enable="true" desc="Service index"> 
+			<param name="CHANNELNUM" desc="Channel number is represent the pure IP channel." type="int" value="86" />
+			<param name="CHANNELTYPE" desc="Channel type is represents the delivery type is IP" type="int" value="2" />
+			<param name="STARTDAY" desc="Start day" type="int" value="259200" />
+			<param name="ENDDAY" desc="End day" type="int" value="345600" />			  			 		
+  	</sequence>
+  	<sequence name="neagative day 5" enable="true" desc="Service index"> 
+			<param name="CHANNELNUM" desc="Channel number is represent the pure IP channel." type="int" value="86" />
+			<param name="CHANNELTYPE" desc="Channel type is represents the delivery type is IP" type="int" value="2" />
+			<param name="STARTDAY" desc="Start day" type="int" value="345600" />
+			<param name="ENDDAY" desc="End day" type="int" value="432000" />			  			 		
+  	</sequence>
+  	<sequence name="neagative day 6" enable="true" desc="Service index"> 
+			<param name="CHANNELNUM" desc="Channel number is represent the pure IP channel." type="int" value="86" />
+			<param name="CHANNELTYPE" desc="Channel type is represents the delivery type is IP" type="int" value="2" />
+			<param name="STARTDAY" desc="Start day" type="int" value="432000" />
+			<param name="ENDDAY" desc="End day" type="int" value="518400" />			  			 		
+  	</sequence>
+  	<sequence name="neagative day 7" enable="true" desc="Service index"> 
+			<param name="CHANNELNUM" desc="Channel number is represent the pure IP channel." type="int" value="86" />
+			<param name="CHANNELTYPE" desc="Channel type is represents the delivery type is IP" type="int" value="2" />
+			<param name="STARTDAY" desc="Start day" type="int" value="518400" />
+			<param name="ENDDAY" desc="End day" type="int" value="604800" />			  			 		
+  	</sequence>
+
+	
+</testcase>

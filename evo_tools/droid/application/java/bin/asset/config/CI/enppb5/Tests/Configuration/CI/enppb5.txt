@@ -1,0 +1,17 @@
+
+
+ 
+
+cd /NDS/bin
+
+ln -sf /dev/sda /dev/hda
+
+klogd -c 1
+
+chmod 777 *
+
+ulimit -c unlimited
+
+mkdir -p /tmp/ram
+mount -t tmpfs -o size=10m tmpfs /tmp/ram
+

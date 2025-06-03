@@ -1,0 +1,6 @@
+<testcase name="TestCase7" desc="Set the Front End Type as HYB,Check for Signal Lock Status and tune to only IP service with valid Channel Number">
+	<sequence name="Sequence 1 " enable="true" desc=" Sequence 1" >						
+			<param name="BOUQUETID" desc=" BOUQUET ID is " type="int" value="0x62C1" />
+			<param name="MAXIMUM_FRONT_END" desc=" MAXIMUM_FRONT_END is " type="int" value="2" />
+	</sequence>		
+</testcase>

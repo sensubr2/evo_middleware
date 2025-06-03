@@ -1,0 +1,6 @@
+<!-- Last Viewed Position Link File -->
+<project name="Engine Droid">
+
+        <link name="config/L2/MRDVR/MrdvrAggregateListing.xml"  desc="List of test cases to be enabled on Mrdvr Aggregated list" enable="true"/>
+        
+</project>

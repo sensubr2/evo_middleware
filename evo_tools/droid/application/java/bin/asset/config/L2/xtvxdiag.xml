@@ -1,0 +1,13 @@
+<!-- XDIAG TestCases -->
+<project name="XTV Droid testcases">
+<suite name="XDIAG" desc="Test cases for XDIAG" enable="true">
+	<testcase name="Dummy_TestCase"    nativeid="51041" enable="true" desc=" Dummy testcase "/>
+	<testcase name="Dummy_TestCase"    nativeid="51041" enable="true" desc=" Dummy testcase "/>
+	<testcase name="Dummy_TestCase"    nativeid="51041" enable="true" desc=" Dummy testcase "/>
+	<testcase name="Xdiag_TestCase_1"  nativeid="50941" enable="true" desc=" XDIAG testcase_1"/>
+	
+	 
+		
+	  </suite>
+
+</project>

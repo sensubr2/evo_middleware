@@ -1,0 +1,6 @@
+<!-- Exapansion Disk Testscripts Link File -->
+<project name="XTV Droid testcases">
+
+		<link name="config/L2/xtvpcdb.xml"  desc="Parameter bag testcases" enable="true"/>
+
+</project>

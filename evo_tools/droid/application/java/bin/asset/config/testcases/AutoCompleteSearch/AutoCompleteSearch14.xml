@@ -1,0 +1,8 @@
+<testcase name="AutoCompleteSearch14" desc="Immediately starting a new Auto complete search with a new search string">
+	<sequence name="Sequence 1" enable="true" desc="Immediately starting a new Auto complete search with a new search string" > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="268435455" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+			
+  	</sequence>
+</testcase>

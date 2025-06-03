@@ -1,0 +1,254 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiveView Test Case Details &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js?v=359c27e9"></script>
+      <script src="_static/doctools.js?v=888ff710"></script>
+      <script src="_static/sphinx_highlight.js?v=4825356b"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="EVP_L3 Test Plan Documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">LiveView Test Case Details</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#test-case-liveview">Test Case: LiveView</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">LiveView Test Case Details</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/liveView.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="liveview-test-case-details">
+<span id="liveview-test-details"></span><h1>LiveView Test Case Details<a class="headerlink" href="#liveview-test-case-details" title="Permalink to this heading"></a></h1>
+<p>This document provides a comprehensive overview of the <code class="docutils literal notranslate"><span class="pre">LiveView</span></code> test case, including its scope, test steps, and detailed descriptions.</p>
+<section id="test-case-liveview">
+<h2>Test Case: LiveView<a class="headerlink" href="#test-case-liveview" title="Permalink to this heading"></a></h2>
+</section>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Test Objectives</p></td>
+<td><ul class="simple">
+<li><p>Verify successful tuning to an SD (Standard Definition) Digital TV service.</p></li>
+<li><p>Verify successful tuning to a Digital Radio service.</p></li>
+<li><p>Verify successful tuning to an FM Radio service.</p></li>
+<li><p>Verify successful tuning to multiple Digital TV services.</p></li>
+<li><p>Verify successful tuning to multiple HD Digital TV services.</p></li>
+<li><p>Verify successful tuning to a service using the “All Mask” filter.</p></li>
+<li><p>Verify that the stream starts correctly after each tuning operation.</p></li>
+<li><p>Verify that the test case can handle exceptions during tuning.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Service Types Covered</p></td>
+<td><ul class="simple">
+<li><p>SD Digital TV (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_AVC_SD_DIGITAL_TV</span></code>)</p></li>
+<li><p>HD Digital TV (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV</span></code>)</p></li>
+<li><p>Digital Radio (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_DIGITAL_RADIO</span></code>)</p></li>
+<li><p>FM Radio (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_FM_RADIO</span></code>)</p></li>
+<li><p>All Mask (<code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_ALL_MASK</span></code>)</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Dependencies</p></td>
+<td><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">StreamManager</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StreamStateListener</span></code> (<code class="docutils literal notranslate"><span class="pre">Listener</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ServiceSelector</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DVBService</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DVBServiceFilter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Stream</span></code></p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Assumptions</p></td>
+<td><ul class="simple">
+<li><p>System access to specified service types.</p></li>
+<li><p>System capability to tune to different service types.</p></li>
+<li><p>System capability to start a stream.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Pass/Fail Criteria</p></td>
+<td><ul class="simple">
+<li><p><strong>Pass:</strong> All tuning operations are successful, and the stream starts correctly after each tuning operation. The test result is set to pass when the <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code> is equal to <code class="docutils literal notranslate"><span class="pre">finaltuneCount</span></code> (8).</p></li>
+<li><p><strong>Fail:</strong> Any tuning operation fails, or the stream does not start correctly after any tuning operation.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-steps-and-descriptions">
+<h2>Test Steps and Descriptions<a class="headerlink" href="#test-steps-and-descriptions" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 23.1%" />
+<col style="width: 76.9%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test Step</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Initialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Initialize the <code class="docutils literal notranslate"><span class="pre">StreamManager</span></code> instance.</p></li>
+<li><p>Create a <code class="docutils literal notranslate"><span class="pre">Listener</span></code> instance to monitor stream state changes.</p></li>
+<li><p>Create a <code class="docutils literal notranslate"><span class="pre">ServiceSelector</span></code> instance to manage service selection.</p></li>
+<li><p>Register the <code class="docutils literal notranslate"><span class="pre">Listener</span></code> with the <code class="docutils literal notranslate"><span class="pre">StreamManager</span></code> to receive stream state change events.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Tune to SD Digital TV</p></td>
+<td><p>Tune to an SD (Standard Definition) Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_SD_DIGITAL_TV_MASK</span></code> filter.</p></td>
+</tr>
+<tr class="row-even"><td><p>Stream State Change Handling</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">Listener</span></code>’s <code class="docutils literal notranslate"><span class="pre">streamStateChanged</span></code> method is invoked when the stream state changes.
+*   If the new state is <code class="docutils literal notranslate"><span class="pre">STREAM_STARTED</span></code> and the stream type is <code class="docutils literal notranslate"><span class="pre">LIVE</span></code>, increment the <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code>.
+*   Retrieve the current <code class="docutils literal notranslate"><span class="pre">Stream</span></code> and <code class="docutils literal notranslate"><span class="pre">DVBService</span></code> information.
+*   Check the current service type and proceed with the next tuning step based on the service type.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tune to Digital Radio</p></td>
+<td><p>If the current service type is SD Digital TV, tune to a Digital Radio service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_RADIO_MASK</span></code> filter.</p></td>
+</tr>
+<tr class="row-even"><td><p>Tune to FM Radio</p></td>
+<td><p>If the current service type is Digital Radio, tune to an FM Radio service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_FM_RADIO_MASK</span></code> filter.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tune to First Digital TV</p></td>
+<td><p>If the current service type is FM Radio and <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code> is 0, tune to the first Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Tune to Second Digital TV</p></td>
+<td><p>If the current service type is Digital TV and <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code> is 1, tune to the second Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tune to First HD Digital TV</p></td>
+<td><p>If the current service type is Digital TV and <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code> is 0, tune to the first HD Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Tune to Second HD Digital TV</p></td>
+<td><p>If the current service type is HD Digital TV and <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code> is 1, tune to the second HD Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tune to All Mask Service</p></td>
+<td><p>If the current service type is HD Digital TV, tune to a service using the “All Mask” filter using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_ALL_MASK</span></code> filter.</p></td>
+</tr>
+<tr class="row-even"><td><p>Check Final Tune Count</p></td>
+<td><p>If <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code> equals <code class="docutils literal notranslate"><span class="pre">finaltuneCount</span></code> (8), set the test result to <code class="docutils literal notranslate"><span class="pre">PASS</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Handle Stream Exceptions</p></td>
+<td><p>If a <code class="docutils literal notranslate"><span class="pre">StreamException</span></code> occurs during any tuning operation, log the exception and set the test result to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Handle Tuning Failures</p></td>
+<td><p>If any tuning operation fails (<code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> returns false), set the test result to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Uninitialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Deregister the <code class="docutils literal notranslate"><span class="pre">Listener</span></code> from the <code class="docutils literal notranslate"><span class="pre">StreamManager</span></code>.</p></li>
+<li><p>Stop the stream if it is not null.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">serviceSelector</span></code>, <code class="docutils literal notranslate"><span class="pre">listener</span></code>, and <code class="docutils literal notranslate"><span class="pre">streamManager</span></code> to null.</p></li>
+</ol>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="EVP_L3 Test Plan Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+/* ***************************************************************************
+ *  Created on Feb 9, 2009
+ *  Copyright (c) 2009  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ ******************************************************************************
+ *
+ *  Project Name        :  NDS Core EPG Engine
+ *  Task/Module Name    :  Booking
+ *  File Name           :  ReminderTestCase16.java
+ *  Author              :  anoops
+ *
+ *****************************************************************************
+ */
+
+package com.nds.droid.app.testcases.booking;
+
+import com.nds.droid.app.helper.ReminderOperartion;
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.appbase.InvalidParameterException;
+import com.nds.epg.si.event.Event;
+import com.nds.epg.si.event.EventLocator;
+import com.nds.epg.si.event.InvalidEventFilterException;
+import com.nds.epg.si.service.InvalidServiceException;
+import com.nds.epg.si.service.ServiceList;
+import com.nds.epg.system.DisplayControl;
+import com.nds.epg.system.SystemManager;
+import com.nds.epg.system.VideoControl;
+import com.nds.epg.system.persistentstore.PersistentStoreException;
+import com.nds.epg.xtvsi.BookingException;
+import com.nds.epg.xtvsi.BookingType;
+import com.nds.epg.xtvsi.ReminderListener;
+import com.nds.epg.xtvsi.ReminderNotificationType;
+import com.nds.epg.xtvsi.XTVEvent;
+import com.nds.epg.xtvsi.XTVManager;
+import com.nds.epg.xtvsi.rcm.ConflictException;
+
+/*TestCase Description - Reminder notification scenario for booking type AUTO TUNE REMIND and Auto tune enabled - User cancel the notification*/
+
+public class ReminderTestCase16 extends TestCase {
+
+    XTVManager xtvMgr = XTVManager.getInstance();
+
+    SystemManager sysMgr = SystemManager.getInstance();
+
+    TestCaseParam tcp = null;
+
+    ServiceList serList = null;
+
+    private ReminderListenerImpl reminderListener = new ReminderListenerImpl();
+
+    private boolean testCasePassed = false;
+
+    private XTVEvent xtvNotifiedEvent;
+
+    public boolean init(String id, TestCaseParam param) {
+
+        tcp = param;
+        int auto_tune = 1;
+        int reminderNotificationDuration = 300;
+        TestLog.debug(" Inside init ReminderTestCase16... ");
+        boolean status = false;
+        status = !ReminderOperartion.isServiceListEmpty();
+
+        if (status) {
+            try {
+
+                /* Register reminder Listener */
+                ReminderOperartion.registerReminderListener(reminderListener);
+                /* Setting reminder notification time in seconds */
+                DisplayControl displayControl = sysMgr.getDisplayControl();
+                displayControl
+                        .setEventReminderNotificationTime(reminderNotificationDuration);
+                sysMgr.setDisplayControl(displayControl);
+
+                /* Setting auto tune value. */
+                VideoControl videoControl = sysMgr.getVideoControl();
+                videoControl.setAutoTuneOption(auto_tune);
+                sysMgr.setVideoControl(videoControl);
+                TestLog.debug(" [ReminderTestCase16][init()] called ");
+
+                TestLog.debug(" [ReminderTestCase16][execute()] called ");
+                Event event = ReminderOperartion.getFutureEventForBooking();
+                TestLog.debug(" [ReminderTestCase16][execute()] Event name = "
+                        + event.getEventName());
+                ReminderOperartion.addXTVBooking(event,
+                        BookingType.AUTO_TUNE_REMIND);
+                ReminderOperartion.commit();
+                stall((ReminderOperartion.getWaitTime(event) + 1) * 1000);
+
+            } catch (InvalidParameterException e) {
+                TestLog
+                        .debug(" [ReminderTestCase16][init()] Exception Caught:InvalidParameterException ");
+            } catch (PersistentStoreException e) {
+                TestLog
+                        .debug(" [ReminderTestCase16][init()] Exception Caught:PersistentStoreException ");
+            } catch (InvalidServiceException e) {
+                TestLog.debug("Err: InvalidServiceException" + e.getMessage()
+                        + e.getMessageId());
+                setResult(FAIL);
+
+            } catch (InvalidEventFilterException e) {
+                TestLog.debug("Err: InvalidEventFilterException"
+                        + e.getMessage() + e.getMessageId());
+                setResult(FAIL);
+
+            } catch (BookingException e) {
+                TestLog.debug("Err: BookingException" + e.getMessage()
+                        + e.getMessageId());
+                setResult(FAIL);
+
+            } catch (ConflictException e) {
+                TestLog.debug("Err: ConflictException" + e.getMessage()
+                        + e.getMessageId());
+                setResult(FAIL);
+            }
+        }
+        return status;
+    }
+
+    public void execute() {
+        if (xtvNotifiedEvent != null) {
+            try {
+                ReminderOperartion.deleteReminder(xtvNotifiedEvent);
+            } catch (InvalidParameterException e) {
+                TestLog.debug("Err: InvalidParameterException" + e.getMessage()
+                        + e.getMessageId());
+                setResult(FAIL);
+            } catch (BookingException e) {
+                TestLog.debug("Err: BookingException" + e.getMessage()
+                        + e.getMessageId());
+                setResult(FAIL);
+            }
+        } else {
+            TestLog.debug("Failed to recieve reminder notification");
+            setResult(FAIL);
+        }
+
+    }
+
+    private class ReminderListenerImpl implements ReminderListener {
+
+        public void reminderNotification(EventLocator eventLocator,
+                int notificationType) {
+
+            TestLog
+                    .debug(" [ReminderTestCase16][reminderNotification()] called ");
+            try {
+                xtvNotifiedEvent = (XTVEvent) xtvMgr.getXTVEvent(eventLocator);
+            } catch (InvalidLocatorException e1) {
+                TestLog
+                        .debug(" [ReminderTestCase16][reminderNotification()] Exception Caught:InvalidLocatorException ");
+                setResult(FAIL);
+            } catch (BookingException e1) {
+                TestLog
+                        .debug(" [ReminderTestCase16][reminderNotification()] Exception Caught:BookingException ");
+                setResult(FAIL);
+            }
+            switch (notificationType) {
+            case ReminderNotificationType.REMINDER:
+                testCasePassed = true;
+                stall(ReminderOperartion.waitForActionCompletion);
+                break;
+            case ReminderNotificationType.TUNE:
+                TestLog
+                        .debug(" [ReminderTestCase16][reminderNotification()] Notification for TUNE ");
+                testCasePassed = false;
+                break;
+            }
+        }
+    }
+
+    public void unInit() {
+        TestLog.debug(" Inside uninit ReminderTestCase16... ");
+
+        if (testCasePassed == true) {
+            TestLog.debug(" [ReminderTestCase16][unInit()] Testcase passed");
+            setResult(PASS);
+        } else {
+            TestLog.debug(" [ReminderTestCase16][unInit()] Testcase failed");
+            setResult(FAIL);
+        }
+
+        try {
+            ReminderOperartion.deRegisterReminderListener(reminderListener);
+            ReminderOperartion.deleteAllReminders();
+        } catch (InvalidParameterException e) {
+            TestLog
+                    .debug(" [ReminderTestCase16][unInit()] InvalidParameterException");
+        } catch (BookingException e) {
+            TestLog.debug(" [ReminderTestCase16][unInit()] BookingException");
+        }
+    }
+
+}

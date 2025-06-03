@@ -1,0 +1,75 @@
+<testcase name="ProgramInfoTestCase7" desc="Get event list of Filter type CATEGORY_ARTS_CULTURE">
+
+	<sequence name="Sequence 1" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_PERFORMING_ARTS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />	
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_PERFORMING_ARTS" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_FINE_ARTS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_FINE_ARTS" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_RELIGION "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />		
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_RELIGION" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_POPULAR_CULTURE_TRADITIONAL_ARTS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_POPULAR_CULTURE_TRADITIONAL_ARTS" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_LITERATURE "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_LITERATURE" type="int" value="5" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_FILM_CINEMA "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_FILM_CINEMA" type="int" value="6" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_EXPERIMENTAL_FILM_VIDEO "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />		
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_EXPERIMENTAL_FILM_VIDEO" type="int" value="7" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_BRAODCASTING_PRESS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_BRAODCASTING_PRESS" type="int" value="8" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 9" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_NEW_MEDIA "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_NEW_MEDIA" type="int" value="9" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 10" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_ARTS_CULTURE_MAGAZINES "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_ARTS_CULTURE_MAGAZINES" type="int" value="10" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 11" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_FASHION "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_FASHION" type="int" value="11" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 12" enable="true" desc=" ARTS_CULTURE_SUB_CATEGORY_USER_DEFINED "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_ARTS_CULTURE" type="int" value="7" />			
+  			<param name="Sub Category" desc="DVBEventCategory.ARTS_CULTURE_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

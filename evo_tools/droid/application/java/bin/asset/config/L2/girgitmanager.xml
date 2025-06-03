@@ -1,0 +1,26 @@
+<!-- StandBy TestCases -->
+<project name="EPG Engine">
+
+      <suite name="GirgitManager" desc="Test cases for GirgitManager" enable="true">
+			<testcase name="TestCase1" enable="true" desc="STB BootUp -- GiM Init" />
+			<testcase name="TestCase2" enable="true" desc="EMM - Forced DU load and Remove" />
+			<testcase name="TestCase3" enable="true" desc="EMM - Forced Load/Remove/Load/Remove DU" />
+			<testcase name="TestCase4" enable="true" desc="EMM - DU1 Pending/DU2 Forced/DU2 Remove" />
+			<testcase name="TestCase5" enable="true" desc="EMM - DU1 Pending/DU2 Forced/DU1 Remove" />
+			<testcase name="TestCase6" enable="true" desc="EMM - DU1 Apply/DU2 Pending/DU1 Remove" />
+			<testcase name="TestCase7" enable="true"  desc="EMM - DU1 Apply/DU2 Pending/DU2 Remove" />
+			<testcase name="TestCase8" enable="false"  desc="EMM - DU Pending/Load Pending update" />
+			<testcase name="TestCase9" enable="true"  desc="EMM - GID Check : Wrong GID" />
+			<testcase name="TestCase10" enable="true"  desc="EMM - Expiry: Future DU" />
+			<testcase name="TestCase11" enable="true"  desc="EMM - Expiry: Expired DU" />
+			<testcase name="TestCase12" enable="false"  desc="EMM - Resolution check: Current Resolution" />
+			<testcase name="TestCase13" enable="true"  desc="EMM - Resolution check: supported Resolution but not current Resolution" />
+			<testcase name="TestCase14" enable="true"  desc="EMM - Resolution check: Not supported resolution" />
+			<testcase name="TestCase15" enable="true"  desc="Resolution change" />
+			<testcase name="TestCase16" enable="false"  desc="Language Change" />
+			<testcase name="TestCase18" enable="true"  desc="service with no DU data" />
+			<testcase name="TestCase19" enable="false"  desc="ThemeCatalog - Load-I" />
+			<testcase name="TestCase20" enable="false"  desc="ThemeCatalog - Load-II" />
+		</suite>
+
+</project>

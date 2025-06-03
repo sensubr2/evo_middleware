@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_28_UpdInStandBy" nativeid="26028" enable="true" desc="MHSI_28:  Update while on standby " />
+      </suite>
+	  
+</project>
+

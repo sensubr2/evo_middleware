@@ -1,0 +1,5 @@
+<testcase name="TestCase8l" desc="  Validate the friction values using getters and setters">
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+		<param name="friction" desc="friction to be set" type="int" value="10" />
+	</sequence>	
+</testcase>

@@ -1,0 +1,20 @@
+
+
+
+
+
+dhcpcd -Hd -t 10 -h 'cat $WHOAMI' eth0
+
+
+
+
+
+ifconfig | grep 'inet' | grep -v '127.0.0.1' | awk '{print $2}' | sed 's/addr://' | egrep '\b(10)\.(201)\.([0-9]+)\.([0-9]+)\b'
+
+
+
+
+
+
+
+

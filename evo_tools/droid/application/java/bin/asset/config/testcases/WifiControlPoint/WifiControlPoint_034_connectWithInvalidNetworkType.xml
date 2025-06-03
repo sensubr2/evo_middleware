@@ -1,0 +1,7 @@
+<testcase name="WifiControlPoint_034_connectWithInvalidNetworkType" desc="WifiControlPoint test case">
+
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+			<param name="NETWORK_TYPE" desc="Wifi Time out parameter1" type="int" value="-1" />
+	</sequence>	
+		
+</testcase>

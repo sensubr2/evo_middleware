@@ -1,0 +1,6 @@
+<testcase name="RMDTestCaseClassificationMediaList" desc="OfferEnhancement ClassificationMediaList">
+	<sequence name="OfferEnhancement ClassificationMediaList1" enable="true" desc="ClassificationMediaList for Offer" >
+		<param name="ContentId" desc="ContentId for offer asset" type="string" value="programid://487383" />
+		<param name="ContentInstanceId" desc="ContentInstanceId for offer asset" type="string" value="programid://487383" />
+	</sequence>
+</testcase>

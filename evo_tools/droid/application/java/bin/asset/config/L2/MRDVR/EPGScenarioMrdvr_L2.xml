@@ -1,0 +1,9 @@
+<!-- MRDVR  EPG Scenario  TestCases -->
+<project name="EPGE Droid">
+
+   <suite name="EPGScenarioMrdvr" desc="Test Cases for EPGScenarioMrdvr " enable="true">
+		   <testcase name="EPGScenarioTestCase" enable="true" desc="L2"/>
+		   <testcase name="EPGScenarioForMultipleMDM" enable="true" desc="L2"/>
+		</suite> 
+		
+</project>

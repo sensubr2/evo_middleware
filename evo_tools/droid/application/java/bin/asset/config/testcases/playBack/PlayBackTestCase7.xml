@@ -1,0 +1,13 @@
+<testcase name="PlayBackTestCase7" desc="Trick mode fast forward">
+
+	<sequence name="Sequence 1" enable="true" desc="Trick mode fast forward "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  			<param name="speed" desc="1" type="int" value="10000" />
+  	</sequence>
+
+  	<sequence name="Sequence 2" enable="true" desc=" Trick mode fast forward "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  			<param name="speed" desc="1" type="int" value="16000" />
+  	</sequence>
+  	
+</testcase>

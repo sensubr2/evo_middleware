@@ -1,0 +1,51 @@
+<testcase name="ProgramInfoTestCase9" desc="Get event list of Filter type CATEGORY_EDUCATION_SCIENCE_FACTUAL">
+
+	<sequence name="Sequence 1" enable="true" desc=" EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_NATURE_ANIMALS_ENVIRONMENT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />	
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_NATURE_ANIMALS_ENVIRONMENT" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc=" EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_TECHNOLOGY_NATURAL_SCIENCES "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />			
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_TECHNOLOGY_NATURAL_SCIENCES" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc=" EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_MEDICINE_PHYSIOLOGY_PSYCHOLOGY "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />		
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_MEDICINE_PHYSIOLOGY_PSYCHOLOGY" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc=" EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FOREIGN_COUNTRIES_EXPEDITIONS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />			
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FOREIGN_COUNTRIES_EXPEDITIONS" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc=" EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FOREIGN_COUNTRIES_EXPEDITIONS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />			
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FOREIGN_COUNTRIES_EXPEDITIONS" type="int" value="5" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc=" EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FURTHER_EDUCATION "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />			
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_FURTHER_EDUCATION" type="int" value="6" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc=" EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_LANGUAGES "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />		
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_LANGUAGES" type="int" value="7" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="true" desc=" TODO "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_EDUCATION_SCIENCE_FACTUAL" type="int" value="9" />			
+  			<param name="Sub Category" desc="DVBEventCategory.EDUCATION_SCIENCE_FACTUAL_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

@@ -1,0 +1,6 @@
+<!-- VCM/Mini Banner sanity Link File -->
+<project name="VCLMiniBannerSIData">
+
+        <link name="config/L1/VCLMiniBannerSIData.xml"  desc="List of VCL/MB SI data sanity test cases" enable="true"/>
+        
+</project>

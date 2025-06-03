@@ -1,0 +1,9 @@
+<!-- Aft_Migration TestCases -->
+<project name="EPG Engine">
+
+    <suite name="Aft_Migration" desc="Tests to run on EMD_ON image ie after migration to EMD_ON" enable="true">
+		<testcase name="ListDLedAssetNVerifyMDFrmFile" enable ="true" desc="Verify metadata for PDL downoaded asset"/>
+		<testcase name="REM_ListRemOfSatSerNCompThemWthFlashRemList" enable ="true" desc="List Reminders of Sat Service N compare them with reminders read from flash"/>
+	</suite>
+
+</project>

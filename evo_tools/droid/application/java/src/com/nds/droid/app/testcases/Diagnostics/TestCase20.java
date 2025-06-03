@@ -1,0 +1,98 @@
+/* ***************************************************************************
+ *  Copyright (c) 2009  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ ******************************************************************************
+ *
+ *  Project Name        :  NDS Core EPG Engine
+ *  Task/Module Name    :  Diagnostics
+ *  File Name           :  TestCase20.java
+ *  Author              :  Sindhu Raj .G
+ *
+ *****************************************************************************
+ */
+
+package com.nds.droid.app.testcases.Diagnostics;
+
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.appbase.InvalidParameterException;
+import com.nds.epg.diagnostics.DiagnosticsException;
+import com.nds.epg.diagnostics.DiagnosticsManager;
+import com.nds.epg.diagnostics.ModemDiagnostics;
+
+/* TestCase to get the Symbolrate with invalid diagType from modem Diagnostics and pass the testcase when its throws an invalidparameter Exception */
+
+public class TestCase20 extends TestCase {
+
+	DiagnosticsManager diagnosticsManager = null;
+
+	ModemDiagnostics modemDiagnostics = null;
+
+	long symbolRate = -1;
+
+	byte diagType = -1;
+
+	public boolean init(String sequenceId, TestCaseParam param) {
+
+		TestLog.debug("Inside init");
+
+		return true;
+	}
+
+	public void execute() {
+
+		TestLog.debug("Inside Execute");
+		diagnosticsManager = DiagnosticsManager.getInstance();
+
+		try {
+
+			TestLog.debug("Trying to get modem  Diagnostics");
+			modemDiagnostics = diagnosticsManager.getModemDiagnostics();
+
+			if (modemDiagnostics != null) {
+
+				symbolRate = modemDiagnostics.getSymbolRate(diagType);
+
+				TestLog.debug("did not throw Exception so Testcase Failed ");
+				setResult(FAIL);
+			} else {
+				TestLog.debug("returns null object so testcase Failed");
+				setResult(FAIL);
+			}
+
+		} catch (DiagnosticsException e) {
+			TestLog.info("got DiagnosticsException so Testcase Failed");
+			e.printStackTrace();
+			setResult(FAIL);
+
+		} catch (InvalidParameterException e) {
+			TestLog.debug("got InvalidParameterException so Testcase Passed");
+			e.printStackTrace();
+			setResult(PASS);
+
+		} catch (Exception e) {
+			TestLog.debug("General Exception");
+			e.printStackTrace();
+			setResult(FAIL);
+
+		}
+
+	}
+
+	public void unInit() {
+
+		TestLog.debug("Inside Uninit");
+
+		diagnosticsManager = null;
+
+		modemDiagnostics = null;
+
+	}
+
+}

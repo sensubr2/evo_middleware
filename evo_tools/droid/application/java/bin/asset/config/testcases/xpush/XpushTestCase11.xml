@@ -1,0 +1,5 @@
+<testcase name="XpushTestCase11" desc="Test case to Validate Maximum Xpush singups">
+            <sequence name="Sequence 1" enable="true" desc="validate ">
+            <param name="max_epg_signup" desc="maximum no signup set by the epg" type="int" value="50" />
+            </sequence>
+</testcase>

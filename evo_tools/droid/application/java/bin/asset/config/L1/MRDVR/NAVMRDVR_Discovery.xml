@@ -1,0 +1,69 @@
+<!-- Navigator device discovery TestCases -->
+<project name="Core Droid testcases">
+
+	<suite name="Navigator_Discovery" desc="Device discovery Testcases" enable="true">
+			<testcase name="NAVMRDVR_TESTCASE_401" nativeid="22401" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_402" nativeid="22402" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_403" nativeid="22403" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_404" nativeid="22404" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_405" nativeid="22405" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_406" nativeid="22406" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_407" nativeid="22407" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_408" nativeid="22408" enable="false" desc="MRDVR Navigator Discovery testcase - DiscGetPartialAndCompleteListProp"/>
+			<testcase name="NAVMRDVR_TESTCASE_409" nativeid="22409" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_410" nativeid="22410" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_411" nativeid="22411" enable="false" desc="MRDVR Navigator Discovery testcase - DiscGetAllRequestProp"/>
+			<testcase name="NAVMRDVR_TESTCASE_412" nativeid="22412" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_413" nativeid="22413" enable="false" desc="MRDVR Navigator Discovery testcase - DiscInMultipleSessions"/>
+			<testcase name="NAVMRDVR_TESTCASE_414" nativeid="22414" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_415" nativeid="22415" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_416" nativeid="22416" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_417" nativeid="22417" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_418" nativeid="22418" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_419" nativeid="22419" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_420" nativeid="22420" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_421" nativeid="22421" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_422" nativeid="22422" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_423" nativeid="22423" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_424" nativeid="22424" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_425" nativeid="22425" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_426" nativeid="22426" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_427" nativeid="22427" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_428" nativeid="22428" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_429" nativeid="22429" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_430" nativeid="22430" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_431" nativeid="22431" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_432" nativeid="22432" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_433" nativeid="22433" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_434" nativeid="22434" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_435" nativeid="22435" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_436" nativeid="22436" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_437" nativeid="22437" enable="false" desc="MRDVR Navigator Discovery testcase  - DiscStopInOneSession"/>
+			<testcase name="NAVMRDVR_TESTCASE_438" nativeid="22438" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_439" nativeid="22439" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_440" nativeid="22440" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_441" nativeid="22441" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_442" nativeid="22442" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_443" nativeid="22443" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_444" nativeid="22444" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_445" nativeid="22445" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_446" nativeid="22446" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_447" nativeid="22447" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_448" nativeid="22448" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_449" nativeid="22449" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_450" nativeid="22450" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_451" nativeid="22451" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_452" nativeid="22452" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_453" nativeid="22453" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_454" nativeid="22454" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_455" nativeid="22455" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_456" nativeid="22456" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_457" nativeid="22457" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_458" nativeid="22458" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_459" nativeid="22459" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_460" nativeid="22460" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_461" nativeid="22461" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_462" nativeid="22462" enable="true" desc="MRDVR Navigator Discovery testcase"/>
+	</suite>
+
+</project>

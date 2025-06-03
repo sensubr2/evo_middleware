@@ -1,0 +1,7 @@
+<testcase name="RecordAndRemind_036_BookRecordAndRemindForPPVEventCancelBoth" desc="book record and remind for IPPV event and cancel both">
+	<sequence name="Sequence 1" enable="true" desc="book record and remind for IPPV event and cancel both">
+	
+		<param name="serviceChannelForPPV" desc="serviceChannelForPPV" type="int" value="2601" />
+			
+  	</sequence>
+</testcase>

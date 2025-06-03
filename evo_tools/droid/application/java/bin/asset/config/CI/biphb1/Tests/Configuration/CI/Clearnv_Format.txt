@@ -1,0 +1,26 @@
+rm -rf /NDS/bin/nvram.dat
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+./format
+

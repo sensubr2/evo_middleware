@@ -1,0 +1,35 @@
+<testcase name="ProgramInfoTestCase23" desc="Test Case for test the program category">
+  	
+  	<sequence name="Sequence 1" enable="true" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_MAGAZINES_REPORTS_DOCUMENTARY"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="17" />	
+  			<param name="Minutes" desc="1" type="int" value="0" />	
+  			<param name="Main Category" desc="CATEGORY_SOCIAL_POLITICAL_ECONOMICS" type="int" value="8" />
+  			<param name="Sub Category" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_MAGAZINES_REPORTS_DOCUMENTARY" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_ECONOMICS_SOCIAL_ADVISORY"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="17" />	
+  			<param name="Minutes" desc="1" type="int" value="15" />	
+  			<param name="Main Category" desc="CATEGORY_SOCIAL_POLITICAL_ECONOMICS" type="int" value="8" />
+  			<param name="Sub Category" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_ECONOMICS_SOCIAL_ADVISORY" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_REMARKABLE_PEOPLE"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="17" />	
+  			<param name="Minutes" desc="1" type="int" value="30" />	
+  			<param name="Main Category" desc="CATEGORY_SOCIAL_POLITICAL_ECONOMICS" type="int" value="8" />
+  			<param name="Sub Category" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_REMARKABLE_PEOPLE" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_USER_DEFINED"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="17" />	
+  			<param name="Minutes" desc="1" type="int" value="45" />	
+  			<param name="Main Category" desc="CATEGORY_SOCIAL_POLITICAL_ECONOMICS" type="int" value="8" />
+  			<param name="Sub Category" desc="SOCIAL_POLITICAL_ECONOMICS_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

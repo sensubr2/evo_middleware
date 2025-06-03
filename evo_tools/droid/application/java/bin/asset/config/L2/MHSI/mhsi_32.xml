@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_TESTCASE_032" nativeid="26032" enable="true" desc="MHSI_032: Segment modification : 1 day SI in each segment  " />
+      </suite>
+	  
+</project>
+

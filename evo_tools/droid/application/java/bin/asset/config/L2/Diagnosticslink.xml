@@ -1,0 +1,6 @@
+<!-- Diagnostics Link File -->
+<project name="Diagnostics">
+
+        <link name="config/L2/Diagnostics.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

@@ -1,0 +1,11 @@
+<testcase name="TestCase15" desc="get DLNAdevice from deviceList() with invalid index">
+	
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc=" TODO ">
+  			
+  	</sequence>
+	
+</testcase>

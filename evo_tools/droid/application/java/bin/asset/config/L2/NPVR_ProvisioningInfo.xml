@@ -1,0 +1,24 @@
+<!--NPVR_ProvisioningInfo TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="NPVR" desc="Test cases for NPVR_ProvisioningInfo" enable="true">
+           
+			   <testcase name="ProvisioningInfo.PI_001_GetSubscriptionStatus" enable="true" desc="Get subscription status"/>	   
+			   <testcase name="ProvisioningInfo.PI_002_GetHouseHoldId" enable="true" desc="Get house hold id"/>	   
+			   <testcase name="ProvisioningInfo.PI_003_GetHouseHoldIdAndSubscriptionStatus" enable="true" desc="Get house hold id and subscription status"/>
+			   <testcase name="ProvisioningInfo.PI_004_GetResponseWithInvalidRequestInput" enable="true" desc="Get response with invalid request input"/>
+			   <testcase name="ProvisioningInfo.PI_005_CreateUserProfilePropWithInvalidType" enable="true" desc=" Try to create user profile property with invalid type"/>
+			   <testcase name="ProvisioningInfo.PI_006_CreateProfileRequestWithInvalidRequestType" enable="true" desc=" Create user profile request with invalid request type"/>
+			   <testcase name="ProvisioningInfo.PI_007_CreateRequestWithNullProperty" enable="true" desc="Create user profile request with null property"/>			   
+			   <testcase name="ProvisioningInfo.PI_008_SendMultipleRequestInLoop" enable="true" desc="Send multiple request in loop without destroying old requests."/>
+			   <testcase name="ProvisioningInfo.PI_009_SendSameRequestMultipleTimesInLoop" enable="true" desc=" Send multiple request in loop without destroying old requests."/>
+			   <testcase name="ProvisioningInfo.PI_010_AddRemoveMultipleListener" enable="true" desc="Add/Remove listeners for monitor use cases."/>
+			   
+			   <testcase name="ProvisioningInfo.PI_011_MonitorSubscriptionStatus" enable="false" desc="Register a listener to monitor subscription status."/>
+			   <testcase name="ProvisioningInfo.PI_012_MonitorHouseHoldId" enable="false" desc="Register a listener to monitor house hold id change."/>
+			   <testcase name="ProvisioningInfo.PI_013_MonitorServerInfo" enable="false" desc="Register a listener to monitor server info changes."/>
+			   <testcase name="ProvisioningInfo.PI_014_MonitorServerAndHouseHoldIdInfo" enable="false" desc="Register a listener to monitor server info and house hold id."/>
+			   
+        </suite>
+
+</project>

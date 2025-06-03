@@ -1,0 +1,5 @@
+<testcase name="BookRecordingTestCase22" desc="Check if specified series event is having a series flag">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="109" /> 		
+  	</sequence>
+</testcase>

@@ -1,0 +1,10 @@
+<testcase name="TestCase5" desc="Block a channel, tune to that channel, override the pin, go to stand-by, come back from stand-by and check for last tuned service's blocked status">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="password[0]" desc="1" type="int" value="8" />
+  			<param name="password[1]" desc="1" type="int" value="8" />
+  			<param name="password[2]" desc="1" type="int" value="8" />
+  			<param name="password[3]" desc="1" type="int" value="8" />
+
+  	</sequence>
+</testcase>

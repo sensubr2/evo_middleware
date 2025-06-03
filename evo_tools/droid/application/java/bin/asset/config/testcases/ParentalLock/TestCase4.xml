@@ -1,0 +1,11 @@
+<testcase name="TestCase4" desc="Enter a wrong PIN">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			
+			<param name="PASSWORD1" desc="1" type="int" value="1" />
+  			<param name="PASSWORD2" desc="1" type="int" value="1" />
+  			<param name="PASSWORD3" desc="1" type="int" value="1" />
+  			<param name="PASSWORD4" desc="1" type="int" value="1" />
+
+  	</sequence>
+</testcase>

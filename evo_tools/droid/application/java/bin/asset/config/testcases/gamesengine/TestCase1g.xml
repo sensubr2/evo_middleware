@@ -1,0 +1,23 @@
+<testcase name="TestCase1g" desc="Validate the height values of Arc sprite constructor">
+
+	<sequence name="Sequence1" enable="true" desc="Positive height" >
+		<param name="width" desc="passingparameter" type="int" value="45" />
+		<param name="startAngle" desc="passingparameter" type="int" value="30" />
+		<param name="arcAngle" desc="passingparameter" type="int" value="20" />
+		<param name="x" desc="passingparameter" type="int" value="20" />
+		<param name="y" desc="passingparameter" type="int" value="20" />
+		<param name="FillRequired" desc="passingparameter" type="string" value="true" />
+		<param name="height" desc="passingparameter" type="int" value="10" />
+	</sequence>
+
+	<sequence name="Sequence2" enable="true" desc="Negative height" >
+		<param name="width" desc="passingparameter" type="int" value="45" />
+		<param name="startAngle" desc="passingparameter" type="int" value="30" />
+		<param name="arcAngle" desc="passingparameter" type="int" value="20" />
+		<param name="x" desc="passingparameter" type="int" value="20" />
+		<param name="y" desc="passingparameter" type="int" value="20" />
+		<param name="FillRequired" desc="passingparameter" type="string" value="true" />
+		<param name="height" desc="passingparameter" type="int" value="-30" />
+	</sequence>
+    
+</testcase>

@@ -1,0 +1,14 @@
+<!-- WifiControlPoint TestCases -->
+<project name="WifiControlPoint">
+
+      <suite name="WifiControlPoint" desc="Test cases for WifiControlPoint"                         enable="true">
+	           <testcase name="WifiControlPoint_004_GetConnectionWithEncrptionType128bits"          enable="false" desc="get connection notification for security type as Encryption Type WIFI_ENCRYPTION_WEP128"/>
+			   <testcase name="WifiControlPoint_007_GetConnectionWithWPSPushButton"                 enable="false" desc="get connection notification for WPS(WIFI_CONNECTION_TYPE_WPS_PUSH_BUTTON)"/>
+			   <testcase name="WifiControlPoint_008_GetConnectionWithWPSPin"                        enable="false" desc="get connection notification for WPS(WIFI_CONNECTION_TYPE_WPS_PIN_BASED)"/>
+	           <testcase name="WifiControlPoint_040_initiateWpsRegistrationWithValidParameter"      enable="false" desc="validation of initiateWpsRegistration() with valid parameter to get registration notification"/>
+		       <testcase name="WifiControlPoint_041_abortScan"                                      enable="true" desc="abort the progress scan using abortScan()API"/>
+		       <testcase name="WifiControlPoint_042_startScanWithPowerModeOFF"                      enable="true" desc="validation of startScan() with power mode OFF"/>
+			   <testcase name="WifiControlPoint_043_settingPowerModeOnAfterSettingPowerModeOff"     enable="true" desc="setting PowerMode ON using setPowerMode()API"/> 
+	  </suite>
+
+</project>

@@ -1,0 +1,13 @@
+<testcase name="TestCase11e" desc="Validate the id of tiled layer created using constructor">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="2" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="testcasetype" desc="POSITIVE" type="int" value="1" />
+	</sequence>	
+	
+</testcase>

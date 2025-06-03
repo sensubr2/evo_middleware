@@ -1,0 +1,43 @@
+<!-- XDIAG TestCases -->
+<project name="XTV Droid testcases">
+<suite name="SAM" desc="Test cases for SAM" enable="true">
+	
+
+	<testcase name="sam_1" nativeid="50401" enable="true" desc=" sam_1"/>
+	<testcase name="sam_2" nativeid="50402" enable="true" desc=" sam_2"/>
+	<testcase name="sam_3" nativeid="50403" enable="true" desc=" sam_3"/>
+	<testcase name="sam_4" nativeid="50404" enable="true" desc=" sam_4"/>
+	<testcase name="sam_5" nativeid="50405" enable="true" desc=" sam_5"/>
+	<testcase name="sam_6" nativeid="50406" enable="true" desc=" sam_6"/>
+	<testcase name="sam_7" nativeid="50407" enable="true" desc=" sam_7"/>
+	<testcase name="sam_8" nativeid="50408" enable="true" desc=" sam_8"/>
+	<testcase name="sam_9" nativeid="50409" enable="true" desc=" sam_9"/>
+	<testcase name="sam_10" nativeid="50410" enable="true" desc=" sam_10"/>
+	<testcase name="sam_11" nativeid="50411" enable="true" desc=" sam_11"/>
+	<testcase name="sam_12" nativeid="50412" enable="true" desc=" sam_12"/>	
+	<testcase name="sam_13" nativeid="50413" enable="true" desc=" sam_13"/>
+	<testcase name="sam_14" nativeid="50414" enable="true" desc=" sam_14"/>
+	<testcase name="sam_15" nativeid="50415" enable="true" desc=" sam_15"/>
+	<testcase name="sam_16" nativeid="50416" enable="true" desc=" sam_16"/>
+	<testcase name="sam_17" nativeid="50417" enable="true" desc=" sam_17"/>
+	<testcase name="sam_18" nativeid="50418" enable="true" desc=" sam_18"/>
+	<testcase name="sam_19" nativeid="50419" enable="true" desc=" sam_19"/>
+	<testcase name="sam_20" nativeid="50420" enable="true" desc=" sam_20"/>
+	<testcase name="sam_21" nativeid="50421" enable="true" desc=" sam_21"/>
+	<testcase name="sam_22" nativeid="50422" enable="true" desc=" sam_22"/>
+	<testcase name="sam_23" nativeid="50423" enable="true" desc=" sam_23"/>
+	<testcase name="sam_24" nativeid="50424" enable="true" desc=" sam_24"/>
+	<testcase name="sam_25" nativeid="50425" enable="true" desc=" sam_25"/>
+	<testcase name="sam_26" nativeid="50426" enable="true" desc=" sam_26"/>
+	<testcase name="sam_27" nativeid="50427" enable="true" desc=" sam_27"/>
+	<testcase name="sam_28" nativeid="50428" enable="true" desc=" sam_28"/>
+	<testcase name="sam_29" nativeid="50429" enable="true" desc=" sam_29"/>
+	<testcase name="sam_30" nativeid="50430" enable="true" desc=" sam_30"/>
+	<testcase name="sam_31" nativeid="50431" enable="true" desc=" sam_31"/>
+	<testcase name="sam_32" nativeid="50432" enable="true" desc=" sam_32"/>	
+	<testcase name="sam_34" nativeid="50434" enable="true" desc=" sam_34"/>	
+		
+
+	  </suite>
+
+</project>

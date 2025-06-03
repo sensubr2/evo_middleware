@@ -1,0 +1,7 @@
+<testcase name="NSR_015_setMaxSRWithValidNumOfSR" desc="Reading the default value of MAX_SR">
+
+  	<sequence name="Sequence 1" enable="true" desc="default value of user 0">
+  			<param name="MAX_SR" desc=" Maximum SR" type="int" value="2" />
+    </sequence>
+	
+</testcase>

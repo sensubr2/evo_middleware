@@ -1,0 +1,13 @@
+<!-- PDL TestCases -->
+<project name="PVR_PDL">
+
+     <suite name="PVR_PDL" desc="PDL test cases for PDLLite box" enable="true">
+			<testcase name="PDLLite_001_PerformSearchToListPdlAssets" enable="true" desc="Perform basic search from VOD, get the search results"/>
+			<testcase name="PDLLite_002_ReqBaseOfferInfo" enable="true" desc="Perform metadata request for offerID for one PDL asset"/>
+			<testcase name="PDLLite_003_ReqDeliveryUrlForAnOffer" enable="true" desc="Perform metadata request for delivery URI for an asset with offerID"/>
+			<testcase name="PDLLite_004_BookAPdlEvtToDownloadComp" enable="true" desc="Book one PDL asset to download it complete"/>
+
+			<testcase name="PDLLite_Booked_Status_check" enable="true" desc="PDLLite_Booked_Status_check"/>
+	 </suite>
+
+</project>

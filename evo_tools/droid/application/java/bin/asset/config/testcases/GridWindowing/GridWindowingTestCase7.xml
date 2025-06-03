@@ -1,0 +1,9 @@
+<testcase name="GridWindowingTestCase7" desc="different genre">
+	<sequence name="Sequence 1" enable="true" desc="tune to a service" >
+	
+				<param name="SPORTSCHANNEL" desc="1" type="int" value="118" />
+				<param name="SPORTSPAYLOAD" desc="payload in GuideFilterViewPlugin.java" type="int" value="4" />
+				<param name="SERVICE1" desc="1" type="int" value="101" />
+				
+	</sequence>
+</testcase>

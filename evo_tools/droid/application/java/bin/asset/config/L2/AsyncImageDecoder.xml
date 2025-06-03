@@ -1,0 +1,83 @@
+<!--AsyncImageDecoder TestCases  -->
+<project name="EPG Engine">
+
+	<suite name="AsyncImageDecoder" desc="AsyncImageDecoder TestCases suite" enable="true">	
+		<testcase name="AsyncImageDecoderTestCase1" enable="true" desc="Check for the notification by decoding the image from the data"/>
+		<testcase name="AsyncImageDecoderTestCase2" enable="true" desc="Check for the notification by decoding the image from the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase3" enable="true" desc="Check for the notification by decoding the image from the resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase4a" enable="true" desc="Check for the notification by decoding a image of invalid width from the image data"/>
+		<testcase name="AsyncImageDecoderTestCase4b" enable="true" desc="Check for the notification by decoding a image of invalid height from the image data"/>
+		<testcase name="AsyncImageDecoderTestCase5a" enable="true" desc="Check for the notification by decoding a image of invalid width from the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase5b" enable="true" desc="Check for the notification by decoding a image of invalid height from the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase6" enable="true" desc="Cancel the request and check for the notification for the request in image data"/>
+		<testcase name="AsyncImageDecoderTestCase7" enable="true" desc="Cancel the request and check for the notification for the request in coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase8" enable="true" desc="Cancel the request and check for the notification for the request in resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase9" enable="true" desc="Check for the notification by decoding more than one images from the image data"/>
+		<testcase name="AsyncImageDecoderTestCase10" enable="true" desc="Check for the notification by decoding more than one images from the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase11" enable="true" desc="Check for the notification by decoding more than one images from the resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase12" enable="true" desc="Cancel any one of the requests and check for the notification for the request in image data"/>
+		<testcase name="AsyncImageDecoderTestCase13" enable="true" desc="Cancel any one of the requests and check for the notification for the request in coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase14" enable="true" desc="Cancel any one of the requests and check for the notification for the request in resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase15" enable="true" desc="Cancel the request twice and check for notification in image data"/>
+		<testcase name="AsyncImageDecoderTestCase16" enable="true" desc="Cancel the request twice and check for notification in coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase17" enable="true" desc="Cancel the request twice and check for notification in resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase18" enable="true" desc="Cancelling the request after getting the notification in image data"/>
+		<testcase name="AsyncImageDecoderTestCase19" enable="true" desc="Cancelling the request after getting the notification in coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase20" enable="true" desc="Cancelling the request after getting the notification in resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase21" enable="true" desc="Check for the notification by Decoding a corefile bytearray with invalid data"/>
+		<testcase name="AsyncImageDecoderTestCase22" enable="true" desc="Check for resourceId not found in resourcePool "/>	
+		<testcase name="AsyncImageDecoderTestCase23" enable="true" desc="Pass the listner NULL and takes log of CMM memory before and after decode in image data"/>
+		<testcase name="AsyncImageDecoderTestCase24" enable="true" desc="Pass the listner NULL and takes log of CMM memory before and after decode in coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase25" enable="true" desc="Pass the listner NULL and takes log of CMM memory before and after decode in resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase26" enable="true" desc="Call the functions with big image canvas and destroy the same when notification comes in image data. See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase27" enable="true" desc="Call the functions with big image canvas and destroy the same when notification comes in coreFile. See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase28" enable="true" desc="Call the function with big image canvas and cancle the same with cancel request in image data. See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase29" enable="true" desc="Call the function with big image canvas and cancle the same with cancel request in coreFile. See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase30" enable="true" desc="Check the status by decoding more than 5 images from the image data"/>
+		<testcase name="AsyncImageDecoderTestCase31" enable="true" desc="Check the status by decoding more than 5 images from the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase32" enable="true" desc="Check the status by decoding more than 10 images from the resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase33" enable="true" desc="Decode a MPEG through the stillplane request and give a request through the image data"/>
+		<testcase name="AsyncImageDecoderTestCase34" enable="true" desc="Decode a MPEG through the stillplane request and give a request through the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase35" enable="true" desc="Decode a MPEG through the stillplane request and give a request through the resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase36" enable="true" desc="Decode a MPEG through the sequential canvas API and through the still plane request and give a request to image data"/>
+		<testcase name="AsyncImageDecoderTestCase37" enable="true" desc="Decode a MPEG through the sequential canvas API and through the still plane request and give a request to coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase38" enable="true" desc="Decode a MPEG through the sequential canvas API and through the still plane request and give a request to resourcePool"/>		
+		<testcase name="AsyncImageDecoderTestCase39" enable="true" desc="Decode a PNG through the sequential canvas API and through the image data"/>
+		<testcase name="AsyncImageDecoderTestCase40" enable="true" desc="Decode a PNG through the sequential canvas API and through the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase41" enable="true" desc="Decode a PNG through the sequential canvas API and through the resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase42" enable="true" desc="Check the status by when cancelling more than 5 images from the image data"/>
+		<testcase name="AsyncImageDecoderTestCase43" enable="true" desc="Check the status by when cancelling more than 5 images from the coreFile"/>
+		<testcase name="AsyncImageDecoderTestCase44" enable="true" desc="Check the status by when cancelling more than 10 images from the resourcePool"/>
+		<testcase name="AsyncImageDecoderTestCase45" enable="true" desc="Pass NULL in data in decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase46" enable="true" desc="Pass NULL in listener in decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase47" enable="true" desc="Check for the notification by decoding the image from the decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase48" enable="true" desc="Cancel the request and check for the notification for the request in decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase49" enable="true" desc="Check for the notification by decoding more than one images from the decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase50" enable="true" desc="Cancel any one of the requests and check for the notification for the request in decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase51" enable="true" desc="Cancel the request twice and check for notification in decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase52" enable="true" desc="Cancelling the request after getting the notification in decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase53" enable="true" desc="Call the functions with big image canvas and destroy the same when notification comes in decode(byte[] data, ImageDecoderListener listener). See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase54" enable="true" desc="Call the function with big image canvas and cancle the same with cancel request in decode(byte[] data, ImageDecoderListener listener). See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase55" enable="true" desc="Check the status by decoding more than 5 images from the decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase56" enable="true" desc="Decode a MPEG through the stillplane request and give a request through the decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase57" enable="true" desc="Decode a MPEG through the sequential canvas API and through the still plane request and give a request to decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase58" enable="true" desc="Decode a PNG through the sequential canvas API and through the decode(byte[] data,ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase59" enable="true" desc="Pass NULL in coreFile in decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase60" enable="true" desc="Pass NULL in listener in decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase61" enable="true" desc="Check for the notification by decoding the image from the (coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase62" enable="true" desc="Cancel the request and check for the notification for the request in (coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase63" enable="true" desc="Check for the notification by decoding more than one images from the (coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase64" enable="true" desc="Cancel any one of the requests and check for the notification for the request in decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase65" enable="true" desc="Cancel the request twice and check for notification in decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase66" enable="true" desc="Cancelling the request after getting the notification in decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase67" enable="true" desc="Call the functions with big image canvas and destroy the same when notification comes in decode(coreFile cf, ImageDecoderListener listener). See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase68" enable="true" desc="Call the function with big image canvas and cancle the same with cancel request in decode(coreFile cf, ImageDecoderListener listener). See the Heap memory and Canvas memory usage"/>
+		<testcase name="AsyncImageDecoderTestCase69" enable="true" desc="Check the status by decoding more than 5 images from the decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase70" enable="true" desc="Decode a MPEG through the stillplane request and give a request through the decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase71" enable="true" desc="Decode a MPEG through the sequential canvas API and through the still plane request and give a request to decode(coreFile cf, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase72" enable="true" desc="Decode a PNG through the sequential canvas API and through the decode(coreFile cf,ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase73" enable="true" desc="Check the status when cancelling more than 5 images from the decode(byte[] data, ImageDecoderListener listener)"/>
+		<testcase name="AsyncImageDecoderTestCase74" enable="true" desc="Check the status when cancelling more than 5 images from the decode(coreFile cf, ImageDecoderListener listener)"/>
+	</suite>
+	
+</project>

@@ -1,0 +1,18 @@
+<!--CacheManager test cases TestCases  -->
+<project name="EPG Engine">
+
+       	<suite name="CacheManager" desc="Test cases for CacheManager" enable="true">
+			<testcase name="CacheManagerTestCase1" enable="true" desc="Retrieval of an item from Cache" />
+			<testcase name="CacheManagerTestCase2" enable="true" desc="Mark the canvas as disposable and verify the item cached or not" />
+			<testcase name="CacheManagerTestCase3" enable="true" desc="Clear complete cache" />
+			<testcase name="CacheManagerTestCase4" enable="true" desc="Load cache with invalid data" />
+			<testcase name="CacheManagerTestCase5" enable="true" desc="Fill the cache completely.Fetch deleted and cached item" />
+			<testcase name="CacheManagerTestCase6" enable="true" desc="Retrieve the same cache item again and again" />
+			<testcase name="CacheManagerTestCase7" enable="true" desc="Fill cache completely and delete the complete cache" />
+			<testcase name="CacheManagerTestCase9" enable="true" desc="Toggle between the LinkTypes SD and HD, and verify the cached item" />
+			<testcase name="CacheManagerTestCase10" enable="true" desc="Retrieval of all resources from Cache" />
+			<testcase name="CacheManagerTestCase11" enable="true" desc="Disposed canvas should be removed when cache is full" />
+			<testcase name="CacheManagerTestCase12" enable="true" desc="Go on adding item in cache, when canvas references are no longer used" />
+		</suite>
+
+</project>

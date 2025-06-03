@@ -1,0 +1,7 @@
+<testcase name="TestCase9c" desc=" Invoke the setHeight API of the class rectangular collision">
+	
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+		<param name="Height" desc="Height to be set" type="int" value="10" />
+	</sequence>	
+	
+</testcase>

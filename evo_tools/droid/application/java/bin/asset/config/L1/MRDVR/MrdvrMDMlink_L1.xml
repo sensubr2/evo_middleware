@@ -1,0 +1,6 @@
+<!-- MRDVR MDM Link File -->
+<project name="MRDVR">
+
+     <link name="config/L1/MRDVR/MrdvrMDM_L1.xml"  desc="MrdvrMDM_L1" enable="true"/>
+        
+</project>

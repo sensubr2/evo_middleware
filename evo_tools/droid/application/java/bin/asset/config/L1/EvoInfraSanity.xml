@@ -1,0 +1,12 @@
+<!--Evoinfra sanity test cases  -->
+<project name="EPG Engine">
+
+       <suite  name="EvoInfraSanity" desc="Evoinfra sanity test cases" enable="true">
+              <testcase name="SER_002_CheckDvbAndIpSerFrmSerList" enable="true" desc="Get service list, verify both DVB and IP service present"/>
+              <testcase name="EVT_004_Check24HrsSiDataOfDvbAndIpService" enable="false" desc="Check 24 hrs event data for one DVB and one IP service"/>
+              <testcase name="EVT_005_Check24HrsSiDataOfDvbAndIpService" enable="true" desc="Check 24 hrs event data for one DVB and one IP service - GSA flow"/>
+              <testcase name="PDL_001_ListPdlAssets" enable="true" desc="List PDL assets"/>
+			  
+		</suite>
+
+</project>

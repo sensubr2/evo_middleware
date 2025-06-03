@@ -1,0 +1,13 @@
+<testcase name="TestCase4a" desc="Changing a pin by passing invalid pin & invalid pin type">
+	<sequence name="Sequence 1" enable="true" desc=" " >	      
+	      <param name="PINTYPE" desc="PinType AUTO_GENERATED" type="int" value="-1" />			
+			<param name="PIN1" desc="old pin1" type="int" value="8" />
+  			<param name="PIN2" desc="old pin2" type="int" value="8" />
+  			<param name="PIN3" desc="old pin3" type="int" value="8" />
+  			<param name="PIN4" desc="old pin4" type="int" value="8" />   			
+  			<param name="NEW_PIN1" desc="1" type="int" value="-7" />
+  			<param name="NEW_PIN2" desc="2" type="int" value="-7" />
+  			<param name="NEW_PIN3" desc="3" type="int" value="-7" />
+  			<param name="NEW_PIN4" desc="4" type="int" value="-7" />   			
+	</sequence>
+</testcase>

@@ -1,0 +1,12 @@
+<testcase name="testViewingDurationSetting" desc="Userprofile - Viewing duration TestCase Parameters"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="Set user profile property Values"> 
+			<param name="INPUT_VIEWING_DURATION" desc="Set -ve DURATION" type="int" value="-3" />			  			 		
+  	</sequence>  
+  	<sequence name="Sequence 2" enable="true" desc="Set user profile property Values"> 
+			<param name="INPUT_VIEWING_DURATION" desc="Set valid DURATION" type="int" value="10" />			  			 		
+  	</sequence>	
+  	<sequence name="Sequence 3" enable="true" desc="Set user profile property Values"> 
+			<param name="INPUT_VIEWING_DURATION" desc="Set max DURATION" type="int" value="1441" />			  			 		
+  	</sequence>
+</testcase>

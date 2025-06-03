@@ -1,0 +1,11 @@
+<testcase name="TestCase19s" desc="Validate the bounds of the rectangular collision area">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			<param name="xValue" desc="InputParam1 Parameter" type="int" value="2" />
+			<param name="yValue" desc="InputParam1 Parameter" type="int" value="4" />
+			<param name="width" desc="InputParam1 Parameter" type="int" value="5" />
+			<param name="height" desc="InputParam1 Parameter" type="int" value="6" />
+			<param name="testCaseType" desc="HAPPY CASE" type="int" value="1" />
+	</sequence>
+		
+</testcase>

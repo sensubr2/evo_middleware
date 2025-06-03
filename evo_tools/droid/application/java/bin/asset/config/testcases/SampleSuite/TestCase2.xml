@@ -1,0 +1,11 @@
+<testcase name="TestCase2" desc="set and get audio output level">
+
+	<sequence name="Audio Control Sequence 1" enable="true" desc="set and get audio output level" >
+			<param name="LEVEL" desc="level of the audio output to set" type="int" value="40" />
+	</sequence>	
+	
+	<sequence name="Audio Control Sequence 2" enable="true" desc="set and get audio output level" >
+			<param name="LEVEL" desc="level of the audio output to set" type="int" value="80" />
+	</sequence>	
+	
+</testcase>

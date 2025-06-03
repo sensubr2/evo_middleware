@@ -1,0 +1,7 @@
+<testcase name="TestCase27" desc="CA-OSD-CHANNEL_BLOCKED">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelIndex" desc="1" type="int" value="6" />
+
+  	</sequence>
+</testcase>

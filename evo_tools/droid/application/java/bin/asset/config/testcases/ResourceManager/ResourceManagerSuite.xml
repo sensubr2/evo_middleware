@@ -1,0 +1,14 @@
+<suite name="ResourceManagerSuite" desc="Values used for the testcases">
+
+	<param name="TOTAL_IMAGES" desc="Total Number of Cached Base Binary Images" type="int" value="242" />
+	<param name="TOTAL_CACHED_BASE_IMAGES" desc="Total Number of Cached Base Binary Images" type="int" value="35" />
+	<param name="TOTAL_CACHED_DU_IMAGES" desc="Total Number of Cached DU Binary Images" type="int" value="35" />
+	<param name="RESOURCE_ID" desc="ResourceID" type="int" value="2233" />
+	<param name="INVALID_RESOURCE_ID" desc="Invalid ResourceID" type="int" value="1000" />
+	<param name="IMAGEFILE_VERSION" desc="File Version" type="int" value="10" />
+	<param name="IMAGEFILE_SERIAL_VERSION" desc="Serial File Version" type="int" value="4" />
+	
+	<param name="BASE_IMAGE_FILE" desc="Base Binary Location" type="String" value="Base_Binaries/images.bin" />
+	<param name="DU_IMAGE_FILE" desc="DU Binary Location" type="String" value="DU_Binaries/images.bin" />
+	
+</suite>

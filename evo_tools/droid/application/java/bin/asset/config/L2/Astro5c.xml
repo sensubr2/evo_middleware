@@ -1,0 +1,45 @@
+<!--Astro 5c file -->
+
+<project name="Astro5c">
+	<suite name="Astro5C" desc="Test cases for Astro5C OfferEnhancement" enable="true">
+		<testcase name="RMDTestCaseOfferListTitle" enable="true" desc="RMDTestCaseOfferListTitle"/>
+		<testcase name="RMDTestCaseOfferListPriority" enable="true" desc="RMDTestCaseOfferListPriority"/>
+		<testcase name="RMDTestCaseOfferPrioritySortPriorityAscending" enable="true" desc="RMDTestCaseOfferPrioritySortPriorityAscending"/>
+		<testcase name="RMDTestCaseOfferPrioritySortPriorityDescending" enable="true" desc="RMDTestCaseOfferPrioritySortPriorityDescending"/>
+		<testcase name="RMDTestCaseSortCriteriaExpireDateAscending" enable="true" desc="RMDTestCaseSortCriteriaExpireDateAscending"/>
+		<testcase name="RMDTestCaseSortCriteriaExpireDateDescending" enable="true" desc="RMDTestCaseSortCriteriaExpireDateDescending"/>
+		<testcase name="RMDTestCaseOfferPriorityInvalidSortCriteria" enable="true" desc="RMDTestCaseOfferPriorityInvalidSortCriteria"/>
+		<testcase name="RMDTestCaseBaseOfferMediaList" enable="true" desc="RMDTestCaseBaseOfferMediaList"/>
+		<testcase name="RMDTestCaseClassificationMediaList" enable="true" desc="RMDTestCaseClassificationMediaList"/>
+		<testcase name="RMDTestCaseContentMediaList" enable="true" desc="RMDTestCaseContentMediaList"/>
+		<testcase name="RMDTestCaseCreditMediaList" enable="true" desc="RMDTestCaseCreditMediaList"/>
+	</suite>
+	
+	<suite name="Astro5C" desc="Test cases for Astro5C LogicalOR" enable="true">
+		<testcase name="GSALogicalORLanguage" enable="true" desc="GSALogicalORLanguage"/>
+		<testcase name="GSALogicalORLanguageValidlanguage" enable="true" desc="GSALogicalORLanguageValidlanguage"/>
+		<testcase name="GSALogicalORLanguageInvalidlanguage" enable="true" desc="GSALogicalORLanguageInvalidlanguage"/>
+	</suite>
+		
+	<suite name="Astro5C" desc="Test cases for Astro5C MySubscription" enable="true">
+		<testcase name="GSAMySubScription" enable="true" desc="GSAMySubScription"/>
+	</suite>
+	
+	<suite name="Astro5C" desc="Test cases for Astro5C MyEntitlement" enable="false">
+		<testcase name="GSAMyEntitlementenable" enable="true " desc="GSAMyEntitlementenable"/>
+	</suite>
+	
+	<suite name="Astro5C" desc="Test cases for Astro5C ContentIncremental" enable="true">
+		<testcase name="ContentIncremental_Normal" enable="true" desc="ContentIncremental_Normal"/>
+		<testcase name="ContentIncremental_AutoComplete" enable="true" desc="ContentIncremental_AutoComplete"/>
+		<testcase name="ContentIncrementalInvalid" enable="true" desc="ContentIncrementalInvalid"/>
+		<testcase name="SearchRecemendation" enable="true" desc="SearchRecemendation"/>
+	</suite>
+	
+	<suite name="Astro5C" desc="Test cases for Astro5C SequncialSorting" enable="true">
+		<testcase name="GSASequncialSorting" enable="true" desc="GSASequncialSorting"/>
+	</suite>
+	
+	
+			
+</project>

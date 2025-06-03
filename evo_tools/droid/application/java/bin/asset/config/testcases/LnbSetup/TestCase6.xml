@@ -1,0 +1,9 @@
+<testcase name="TestCase5" desc="set to an invalid lower and upper frequency in Lnb configuration">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+	
+  			<param name="lowerOsFrequency" desc="1" type="int" value="-1" />
+			<param name="upperOsFrequency" desc="1" type="int" value="-1" />
+			
+	</sequence>
+  			
+</testcase>

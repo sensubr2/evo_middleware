@@ -1,0 +1,15 @@
+<testcase name="GlobalSearch4a" desc="start global search to search from source SourceType.RECORDED : and string fields Title   ">
+		<sequence name="Sequence 1" enable="true" desc="se1" >
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="searchString" desc="1" type="string" value="101" />
+						<param name="source" desc="1" type="int" value="2" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="searchField" desc="1" type="int" value="1" />
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="maxEventNumber" desc="1" type="int" value="101" />
+						<param name="criteriaFlags" desc="1" type="int" value="1" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+						
+		</sequence>
+</testcase>

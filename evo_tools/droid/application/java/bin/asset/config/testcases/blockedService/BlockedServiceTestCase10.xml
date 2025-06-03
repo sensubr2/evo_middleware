@@ -1,0 +1,11 @@
+<testcase name="TestCase9" desc="Tune to a service that is both Blocked and High Parental">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelNumber" desc="1" type="int" value="112" />
+  			<param name="password[0]" desc="1" type="int" value="8" />
+  			<param name="password[1]" desc="1" type="int" value="8" />
+  			<param name="password[2]" desc="1" type="int" value="8" />
+  			<param name="password[3]" desc="1" type="int" value="8" />  			
+
+  	</sequence>
+</testcase>

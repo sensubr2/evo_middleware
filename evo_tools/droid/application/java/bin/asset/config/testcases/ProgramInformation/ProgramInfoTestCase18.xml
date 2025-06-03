@@ -1,0 +1,35 @@
+<testcase name="ProgramInfoTestCase18" desc="Test Case for test the program category">
+  	
+  	<sequence name="Sequence 1" enable="true" desc="SHOW_GAME_SUB_CATEGORY_SHOW_GAME_QUIZ"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="12" />	
+  			<param name="Minutes" desc="1" type="int" value="0" />	
+  			<param name="Main Category" desc="CATEGORY_SHOW_GAME" type="int" value="3" />
+  			<param name="Sub Category" desc="SHOW_GAME_SUB_CATEGORY_SHOW_GAME_QUIZ" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="SHOW_GAME_SUB_CATEGORY_VARIETY_SHOW "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="12" />	
+  			<param name="Minutes" desc="1" type="int" value="15" />	
+  			<param name="Main Category" desc="CATEGORY_SHOW_GAME" type="int" value="3" />
+  			<param name="Sub Category" desc="SHOW_GAME_SUB_CATEGORY_VARIETY_SHOW" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="SHOW_GAME_SUB_CATEGORY_TALK_SHOW"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="12" />	
+  			<param name="Minutes" desc="1" type="int" value="30" />	
+  			<param name="Main Category" desc="CATEGORY_SHOW_GAME" type="int" value="3" />
+  			<param name="Sub Category" desc="SHOW_GAME_SUB_CATEGORY_TALK_SHOW" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="SHOW_GAME_SUB_CATEGORY_USER_DEFINED"> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Hours" desc="1" type="int" value="12" />	
+  			<param name="Minutes" desc="1" type="int" value="45" />	
+  			<param name="Main Category" desc="CATEGORY_SHOW_GAME" type="int" value="3" />
+  			<param name="Sub Category" desc="SHOW_GAME_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

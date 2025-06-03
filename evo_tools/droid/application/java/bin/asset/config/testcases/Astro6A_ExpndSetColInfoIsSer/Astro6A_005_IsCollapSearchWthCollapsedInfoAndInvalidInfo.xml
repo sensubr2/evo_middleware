@@ -1,0 +1,9 @@
+<testcase name="Astro6A_005_IsCollapSearchWthCollapsedInfoAndInvalidInfo" desc="Astro6A_005_IsCollapSearchWthCollapsedInfoAndInvalidInfo">
+		<sequence name="Sequence 1" enable="true" desc="get collapse instance, and again start search with valid colInfo" >
+			<param name="colInfo" desc="valid col info" type="int" value="1" />	
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="get collapse instance, and again start search with null" >
+			<param name="colInfo" desc="null col info" type="int" value="2" />	
+		</sequence>
+</testcase>

@@ -1,0 +1,8 @@
+<!--  Live view TestCases  -->
+<project name="EPG Engine">
+	
+        <suite  name="liveView" desc="livetuning testcases" enable="true">
+                <testcase name="S1_T1_LiveView" enable="true" desc="Tune to All filter Services" />
+        </suite>
+
+</project>

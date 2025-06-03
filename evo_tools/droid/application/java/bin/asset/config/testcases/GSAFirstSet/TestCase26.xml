@@ -1,0 +1,5 @@
+<testcase name="TestCase26" desc="validate setMaxEvent    api of GlobalSearchFilter  by passing  valid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setMaxEvent  " > 		
+  			<param name="setMaxEventNumber" desc=" setMaxEvent with valid value" type="int" value="10" />
+     </sequence>
+</testcase>

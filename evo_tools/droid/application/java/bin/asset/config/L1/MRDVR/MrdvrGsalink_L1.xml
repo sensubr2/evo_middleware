@@ -1,0 +1,6 @@
+<!-- MRDVR GSA Link File -->
+<project name="MRDVR">
+
+     <link name="config/L1/MRDVR/MrdvrGsa_L1.xml"  desc="MrdvrGsa_L1" enable="true"/>
+        
+</project>

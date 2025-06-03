@@ -1,0 +1,5 @@
+<testcase name="UC_004_BookForRecordLock" desc="UC_004_BookForRecordLock">
+		<sequence name="Sequence 1" enable="true" desc="se1" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />	
+		</sequence>
+</testcase>

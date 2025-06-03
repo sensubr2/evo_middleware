@@ -1,0 +1,17 @@
+<testcase name="RMDTestCase57g" desc="To validate based on the filterType(TYPE_PARENTAL_RATING) and requestType of CLASSIFICATION_DETAIL and validate Classification">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CLASSIFICATION_ID_VALUE" desc="MetadataFilterTypes" type="String" value="1234" />
+		<param name="GROUP_ID" desc="MetadataFilterTypes" type="String" value="Bang" />
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+		<param name="SKIP_INDEX" desc="MetadataFilterTypes" type="int" value="4" />
+		<param name="COUNT" desc="MetadataFilterTypes" type="int" value="3" />
+		<param name="LOCATOR" desc="MetadataFilterTypes" type="String" value="Bangalore" />
+		<param name="TYPE_ADULT_FLAG_VALUE" desc="MetadataFilterTypes" type="String" value="false" />
+		<param name="TYPE_PARENTAL_RATING_VALUE" desc="MetadataFilterTypes" type="int" value="18"/>
+		<param name="TYPE_CATALOGUE_ID_VALUE" desc="MetadataFilterTypes" type="int" value="5"/>
+		<param name="TYPE_EXPAND_LEVELS_VALUE" desc="MetadataFilterTypes" type="int" value="7"/>
+		<param name="TYPE_PROFILE_ID" desc="MetadataFilterTypes" type="String" value="profile" />
+	</sequence>	
+	
+</testcase>

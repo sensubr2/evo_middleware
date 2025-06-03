@@ -1,0 +1,6 @@
+<!-- LiveStreamingServerDummy Test Cases -->
+<project name="LiveStreamingServerDummy">
+    <suite name="LiveStreamingServerDummy" desc="To test LiveStreamingServerDummy Test Cases" enable="true">
+		<testcase name="LS_001_SACStatus" enable="true" desc="LS_001_SACStatus" />
+    </suite>
+</project>

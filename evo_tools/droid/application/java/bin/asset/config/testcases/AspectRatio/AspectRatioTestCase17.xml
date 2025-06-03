@@ -1,0 +1,44 @@
+<testcase name="TestCase1" desc="Test cases for SD TV">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="101" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20203" />
+	</sequence>
+
+	<sequence name="Sequence 2" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="101" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20204" />
+	</sequence>
+
+	<sequence name="Sequence 3" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="101" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20205" />
+	</sequence>
+
+	<sequence name="Sequence 4" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="101" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20206" />
+	</sequence>
+
+	<sequence name="Sequence 5" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="202" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20203" />
+	</sequence>
+
+	<sequence name="Sequence 6" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="202" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20204" />
+	</sequence>
+
+	<sequence name="Sequence 7" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="202" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20205" />
+	</sequence>
+
+	<sequence name="Sequence 8" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="202" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20206" />
+	</sequence>
+
+</testcase>
+

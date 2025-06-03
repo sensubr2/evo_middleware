@@ -1,0 +1,18 @@
+<testcase name="DRMVOD_013_jumpoutofbounds" desc="DRM VOD stream jump parameters"> 
+  
+  	<sequence name="Sequence1" enable="true" desc="DRM VOD stream jump parameters"> 
+  			<param name="POSITION_ORIGIN" desc="StreamPositionOrigin.BEGINING" type="int" value="0" />    		
+  			<param name="POSITION_OFFSET" desc="duration + JUMP_1MIN" type="int" value="60000" />	 	 		
+  	</sequence>
+
+  	<sequence name="Sequence2" enable="true" desc="DRM VOD stream jump parameters"> 
+  			<param name="POSITION_ORIGIN" desc="StreamPositionOrigin.END" type="int" value="1" />    		
+  			<param name="POSITION_OFFSET" desc="Only duration" type="int" value="0" />	 	 		
+  	</sequence>
+
+  	<sequence name="Sequence3" enable="true" desc="DRM VOD stream jump parameters"> 
+  			<param name="POSITION_ORIGIN" desc="StreamPositionOrigin.CURRENT" type="int" value="2" />    		
+  			<param name="POSITION_OFFSET" desc="duration + JUMP_1MIN" type="int" value="60000" />	 	 		
+  	</sequence>
+  	
+</testcase>

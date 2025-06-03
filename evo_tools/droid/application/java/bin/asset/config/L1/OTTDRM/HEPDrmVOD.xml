@@ -1,0 +1,23 @@
+<project name="EPG Engine">
+
+       <suite  name="OTTDrmVod" desc="OTT DRMVOD Headend purchase droid testcases" enable="true">
+       
+				<testcase name="HEPDrmVod_001_PurchseAndStartPlay"  			enable="true"  desc="Purchase HEP drm vod content, if purchase succeed then start play" />
+				<testcase name="HEPDrmVod_002_PurchaseNPlay2Contents"  			enable="true"  desc="HEP purchase for 2 VOD contents on the same call and start play" />
+				<testcase name="HEPDrmVod_003_TryPurchseFreeContent"  			enable="true"  desc="Try to HEP purchase for free DRM VOD content" />
+				<testcase name="HEPDrmVod_004_PurchaseContentAlreadyPurchased"  enable="true"  desc="purchase VOD content again that already purchased" />
+				<testcase name="HEPDrmVod_005_PurchaseAnotherContent"  			enable="true"  desc="purchase one more VOD content and play" />
+				<testcase name="HEPDrmVod_006_PlayUnPurchasedConent"  			enable="true"  desc="Play unpurchased DRM HEP VOD content" />
+				<testcase name="HEPDrmVod_008_ZapHepContentToDiffServices"  	enable="true"  desc="Zap between purchased VOD contents to DRM, IP, FTA, CA services" />
+				<testcase name="HEPDrmVod_007_ZapHepNFreeContents"  			enable="true"  desc="Zap between HEP-DrmVod, Free-DrmVod, Non-DrmVod contents" />
+
+				<testcase name="HEPDrmVod_011_PurchaseForWrongStbId"  			enable="true"  desc="Try to purchase a content by passing invalid STB id" />
+				<testcase name="HEPDrmVod_012_RequestAuthoForInvalidOfferID"  	enable="true"  desc="Try to purchase a content by passing invalid content offer id" />
+				<testcase name="HEPDrmVod_013_RequestAuthoInvalidParams" 		enable="true"  desc="Pass invalid params for requestAuthorization" />
+				<testcase name="HEPDrmVod_014_RequestAuthoNullParams"  			enable="true"  desc="Pass NULL params for requestAuthorization" />
+				<testcase name="HEPDrmVod_015_PurchseForInvalidParams" 		 	enable="true"  desc="Pass invalid params for Purchase API" />
+				<testcase name="HEPDrmVod_016_PurchaseNullParams"  			 	enable="true"  desc="Pass NULL params for Purchase API" />
+				<testcase name="HEPDrmVod_017_PurchseWithoutSmartcard"			enable="true"  desc="Try to purchase without smartcard" />
+        </suite>
+
+</project>

@@ -1,0 +1,5 @@
+<testcase name="USBPlugginTestCase3" desc="User initiates the storage device validation">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="INDEX" desc="Device index no" type="int" value="0" />  		
+  	</sequence>
+</testcase>

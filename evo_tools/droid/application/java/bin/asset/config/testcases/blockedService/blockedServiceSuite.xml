@@ -1,0 +1,4 @@
+<suite name ="blockedServiceSuite" desc="Get the parental pins">
+ 		
+			<param name="DEFAULT_PASSWORD" desc="default password byte" type="int" value="8" />
+</suite>

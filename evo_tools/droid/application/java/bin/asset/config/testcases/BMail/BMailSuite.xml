@@ -1,0 +1,17 @@
+<suite name="BMailSuite" desc="BMail Values used for all the testcases">
+
+	<param name="Total_BMails" desc="Total Number of BMails received" type="int" value="8" />
+	<param name="Total_Urgent_BMails" desc="Total Number of Urgent BMails received" type="int" value="2" />
+	<param name="Service1" desc="Channel Number" type="int" value="101" />
+	<param name="Service2" desc="Channel Number" type="int" value="102" />
+	
+	<param name="BMail0" desc="BMail0 with title Mail0.Regular, Non-Deletable BMail." type="String" value="Mail0" />
+	<param name="BMail1" desc="BMail1 with title Mail1.Regular, Deletable BMail." type="String" value="Mail1" />
+	<param name="BMail2" desc="BMail2 with empty title.Regular, Deletable BMail.Since empty String is not allowed,EMPTY is used." type="String" value="EMPTY" />
+	<param name="BMail3" desc="BMail3 with title Mail3.Regular, Deletable BMail." type="String" value="Mail3" />
+	<param name="BMail4" desc="BMail4 with title Mail4.Urgent, Deletable BMail." type="String" value="Mail4" />
+	<param name="BMail5" desc="BMail5 with title Mail5.Regular, Deletable BMail with empty BMail body." type="String" value="Mail5" />
+	<param name="BMail6" desc="BMail6 with title Mail6.Urgent, Deletable BMail." type="String" value="Mail6" />
+	<param name="BMail7" desc="BMail7 with title Mail7.Regular, Deletable BMail." type="String" value="Mail7" />
+	
+</suite>

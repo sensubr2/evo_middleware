@@ -1,0 +1,10 @@
+<testcase name="RMDTestCase60" desc="To validate MetadataRequest.send() after calling MetadataRequest.cancel() and check for any notification in requestInfo CONTENT_DETAIL">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="32456" />
+		<param name="CURRENCY_VALUE" desc="MetadataFilterTypes" type="Int" value="10$"/>
+		<param name="CA_SYSTEM_ID_VALUE" desc="MetadataFilterTypes" type="Int" value="34"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

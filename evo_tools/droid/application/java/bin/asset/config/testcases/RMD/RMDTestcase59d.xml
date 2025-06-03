@@ -1,0 +1,16 @@
+<testcase name="RMDTestCase59d" desc="Validating multiple responses for multiple requests with different paramBags and different filterTypes of CONTENT_DETAIL ">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="1234" />
+		<param name="CONTENT_ID_VALUE_TWO" desc="MetadataFilterTypes" type="String" value="2314" />
+		<param name="CONTENT_ID_VALUE_THREE" desc="MetadataFilterTypes" type="String" value="4321" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="dvb://FF01.FF00.12.1234"/>
+		<param name="SKIP_INDEX" desc="MetadataFilterTypes" type="int" value="1" />
+		<param name="GROUP_ID" desc="MetadataFilterTypes" type="String" value="Bang" />
+		<param name="TYPE_PROFILE_ID" desc="MetadataFilterTypes" type="String" value="profile" />
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+		<param name="COUNT" desc="MetadataFilterTypes" type="int" value="3" />
+		<param name="LOCATOR" desc="MetadataFilterTypes" type="String" value="Bang" />
+	</sequence>	
+	
+</testcase>

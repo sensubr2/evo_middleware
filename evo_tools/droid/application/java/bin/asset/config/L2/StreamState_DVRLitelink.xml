@@ -1,0 +1,6 @@
+<!-- StreamState Link File -->
+<project name="StreamState">
+
+        <link name="config/L2/StreamState_DVRLite.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
+        
+</project>

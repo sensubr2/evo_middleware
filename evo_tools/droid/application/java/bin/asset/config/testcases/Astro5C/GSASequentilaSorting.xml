@@ -1,0 +1,9 @@
+<testcase name="GSASequentilaSorting" desc="GSASequentilaSorting">
+	<sequence name="GSASequentilaSorting" enable="true" desc="GSASequentilaSorting" >
+		<param name="SearchString" desc="Search String" type="string" value="J" />
+		<param name="Language" desc="English" type="string" value="eng" />
+		<param name="LanguageType" desc="AudioorSubtitle" type="int" value="4" />				
+		<param name="SearchField" desc="Title" type="int" value="1" />
+		<param name="SortOrder" desc="Ascending Order" type="int" value="1" />
+	</sequence>
+</testcase>

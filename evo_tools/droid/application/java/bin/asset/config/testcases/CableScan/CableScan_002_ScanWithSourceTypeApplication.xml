@@ -1,0 +1,12 @@
+<testcase name="CableScan_002_ScanWithSourceTypeApplication" desc="Cable scanning with sourceType as TS_SOURCE_APPLICATION">
+	<sequence name="Sequence 1" enable="true" desc="Cable scan with valid network information parameters">
+	        <param name="startfreq" desc="valid start frequecny" type="int" value="4000000" />
+	        <param name="endfreq" desc="valid end frequecny" type="int" value="4800000" />
+	        <param name="stepfreq" desc="valid step frequecny" type="int" value="80000" />
+	        <param name="symrate" desc="valid symbol rate frequecny" type="int" value="68750" />
+  			<param name="modulation" desc="modulation" type="int" value="3" />
+  			<param name="FECOuterRate" desc="FEC outer rate value " type="int" value="2" />
+  			<param name="FECInnerRate" desc="FEC inner rate value" type="int" value="15" />
+  			<param name="stepForEndFreq" desc="Step value to form end Frequency" type="int" value="258" />		
+  	</sequence>
+</testcase>

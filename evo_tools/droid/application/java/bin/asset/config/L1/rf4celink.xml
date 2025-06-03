@@ -1,0 +1,6 @@
+<!-- rf4ce Link File -->
+<project name="rf4ce">
+
+        <link name="config/L1/rf4ce.xml"  desc="List of test cases to be enabled for rf4ce" enable="true"/>
+        
+</project>

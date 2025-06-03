@@ -1,0 +1,47 @@
+<testcase name="TestCase5" desc="Pass all possible valid STBproperty">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="1" />
+	</sequence>	
+	
+	<sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="2" />
+	</sequence>	
+	
+	<sequence name="sequence3" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="3" />
+	</sequence>	
+	
+	<sequence name="sequence4" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="4" />
+	</sequence>	
+	
+	<sequence name="sequence5" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="5" />
+	</sequence>	
+	
+	<sequence name="sequence6" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="6" />
+	</sequence>	
+	
+	<sequence name="sequence7" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="7" />
+	</sequence>	
+	
+	<sequence name="sequence8" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="8" />
+	</sequence>	
+	
+	<sequence name="sequence9" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="9" />
+	</sequence>	
+	
+	<sequence name="sequence10" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="10" />
+	</sequence>	
+	
+	<sequence name="sequence11" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="11" />
+	</sequence>	
+	
+</testcase>	

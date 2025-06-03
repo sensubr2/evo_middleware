@@ -1,0 +1,159 @@
+<testcase name="FadeEffect" desc="Fade animation">
+			
+  	<sequence name="Sequence 1" enable="true" desc="Effect with 0 - 255 and animate"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="0" />    	
+  			<param name="endAlpha" desc="1" type="int" value="255" />       	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Effect with 0 - 255 and animate" />  
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />    	
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />				
+  	</sequence>
+
+  	<sequence name="Sequence 2" enable="true" desc="Show the initial frame"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="0" />    	
+  			<param name="endAlpha" desc="1" type="int" value="255" />	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Show the initial frame" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />	
+  	</sequence>
+
+  	<sequence name="Sequence 3" enable="true" desc="Stop with Retain frame as true"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="0" />    	
+  			<param name="endAlpha" desc="1" type="int" value="255" />	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Stop with Retain frame as true" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="4" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+			<param name="AnimationExecutionStep4" desc="STOP_ANIMATOR" type="int" value="6" />
+  	</sequence>
+
+	<sequence name="Sequence 4" enable="true" desc="Effect with 255 - 0 and animate"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="255" />    	
+  			<param name="endAlpha" desc="1" type="int" value="0" /> 	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Effect with 255 - 0 and animate" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+  	</sequence>
+	
+  	<sequence name="Sequence 5" enable="true" desc="Show the initial frame"> 		
+  			<param name="duration" desc="milli second" type="int" value="2500" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="255" />    	
+  			<param name="endAlpha" desc="1" type="int" value="0" />   	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Show the initial frame" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />	
+  	</sequence>
+
+  	<sequence name="Sequence 6" enable="true" desc="Stop with Retain frame as true"> 		
+  			<param name="duration" desc="milli second" type="int" value="2500" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="255" />    	
+  			<param name="endAlpha" desc="1" type="int" value="0" />    	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Stop with Retain frame as true" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="4" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+			<param name="AnimationExecutionStep4" desc="STOP_ANIMATOR" type="int" value="6" />
+  	</sequence>
+	
+		<sequence name="Sequence 7" enable="true" desc="Still configuration 80 - 80"> 		
+  			<param name="duration" desc="milli second" type="int" value="2500" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="80" />    	
+  			<param name="endAlpha" desc="1" type="int" value="80" />    	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Still configuration 80 - 80" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+  	</sequence>
+	
+  	<sequence name="Sequence 8" enable="true" desc="Show the initial frame"> 		
+  			<param name="duration" desc="milli second" type="int" value="2500" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="80" />    	
+  			<param name="endAlpha" desc="1" type="int" value="80" />    	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Show the initial frame" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />	
+  	</sequence>
+
+  	<sequence name="Sequence 9" enable="true" desc="Stop with Retain frame as true"> 		
+  			<param name="duration" desc="milli second" type="int" value="2500" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    	
+  			<param name="width" desc="1" type="int" value="200" />  
+			<param name="height" desc="1" type="int" value="400" />  
+  			<param name="startAlpha" desc="1" type="int" value="80" />    	
+  			<param name="endAlpha" desc="1" type="int" value="80" />   	
+  			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Stop with Retain frame as true" />    				
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="4" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+			<param name="AnimationExecutionStep4" desc="STOP_ANIMATOR" type="int" value="6" />	
+  	</sequence>
+	
+</testcase>

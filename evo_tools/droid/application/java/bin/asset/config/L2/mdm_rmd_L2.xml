@@ -1,0 +1,92 @@
+<!-- RMD TestCases -->
+<project name="Core Droid">
+
+      <suite  name="mdm_rmd" desc="Test cases for MDM RMD" enable="true">
+                <testcase name="TestCase76" nativeid="21876" enable ="true" desc="L1 Testcase 76 - synopsis: dummy testcase" />
+                <testcase name="TestCase77" nativeid="21877" enable ="true" desc="L1 Testcase 77 - synopsis: dummy testcase" />
+                <testcase name="TestCase78" nativeid="21878" enable ="true" desc="L1 Testcase 78 - synopsis: dummy testcase" />
+
+                <testcase name="TestCase1" nativeid="21801" enable ="false" desc="L2 Testcase 1 - Base content properties" />
+                <testcase name="TestCase2" nativeid="21802" enable ="false" desc="L1 Testcase 2 - synopsis" />
+                <testcase name="TestCase3" nativeid="21803" enable ="false" desc="L1 Testcase 3 - short synopsis" />
+                <testcase name="TestCase4" nativeid="21804" enable ="false" desc="L1 Testcase 4 - long synopsis" />
+                <testcase name="TestCase5" nativeid="21805" enable ="false" desc="L1 Testcase 5 - marketing message" />
+                <testcase name="TestCase6" nativeid="21806" enable ="true" desc="L2 Testcase 6 - broadcaster" />
+                <testcase name="TestCase7" nativeid="21807" enable ="false" desc="L1 Testcase 7 - locator" />
+                <testcase name="TestCase8" nativeid="21808" enable ="true" desc="L2 Testcase 8 - collapsing locator" />
+                
+                <testcase name="TestCase9" nativeid="21809" enable ="true" desc="L2 Testcase 9 - HDCP" />
+                <testcase name="TestCase10" nativeid="21810" enable ="false" desc="L2 Testcase 10 - macrovision" />
+                <testcase name="TestCase11" nativeid="21811" enable ="false" desc="L2 Testcase 11 - audio descriptor" />
+                <testcase name="TestCase12" nativeid="21812" enable ="true" desc="L2 Testcase 12 - mixsource" />
+                <testcase name="TestCase13" nativeid="21813" enable ="true" desc="L2 Testcase 13 - mixcontentID" />
+                <testcase name="TestCase14" nativeid="21814" enable ="false" desc="L2 Testcase 14 - hoh subtitle" />
+                <testcase name="TestCase15" nativeid="21815" enable ="true" desc="L2 Testcase 15 - has fecm" />
+
+                <testcase name="TestCase16" nativeid="21816" enable ="true" desc="L2 Testcase 16 - copy protection" />
+                <testcase name="TestCase17" nativeid="21817" enable ="true" desc="L2 Testcase 17 - score" />
+                <testcase name="TestCase18" nativeid="21818" enable ="true" desc="L2 Testcase 18 - order number" />
+
+                <testcase name="TestCase19" nativeid="21819" enable ="false" desc="L1 Testcase 19 - content ID expiry" />
+                <testcase name="TestCase20" nativeid="21820" enable ="true" desc="L2 Testcase 20 - series ID expiry" />
+
+                <testcase name="TestCase21" nativeid="21821" enable ="false" desc="L1 Testcase 21 - subtitle lang list" />
+                <testcase name="TestCase22" nativeid="21822" enable ="false" desc="L1 Testcase 22 - keywords list" />
+                <testcase name="TestCase23" nativeid="21823" enable ="false" desc="L1 Testcase 23 - awards list" />
+                <testcase name="TestCase24" nativeid="21824" enable ="false" desc="L1 Testcase 24 - criticts review list" />
+                <testcase name="TestCase25" nativeid="21825" enable ="false" desc="L1 Testcase 25 - audio lang list" />
+
+                <testcase name="TestCase26" nativeid="21826" enable ="false" desc="L1 Testcase 26 - content drm flags" />
+                <testcase name="TestCase27" nativeid="21827" enable ="true" desc="L2 Testcase 27 - credits list" />
+                <testcase name="TestCase28" nativeid="21828" enable ="true" desc="L2 Testcase 28 - webkey info list" />
+                <testcase name="TestCase29" nativeid="21829" enable ="false" desc="L1 Testcase 29 - media info list" />
+                <testcase name="TestCase30" nativeid="21830" enable ="true" desc="L2 Testcase 30 - related material list" />
+                <testcase name="TestCase31" nativeid="21831" enable ="true" desc="L2 Testcase 31 - content instance delivery" />
+
+                <testcase name="TestCase32" nativeid="21832" enable ="true" desc="L2 Testcase 32 - base offer, offer fecm amd offer drm flags" />
+                <testcase name="TestCase33" nativeid="21833" enable ="false" desc="L1 Testcase 33 - genre name, genre and sub genre" />
+                <testcase name="TestCase34" nativeid="21834" enable="false" desc="Testcase 34 - content offer"/> 
+                <testcase name="TestCase35" nativeid="21835" enable="true" desc="L2 Testcase 35 - content uri"/>   
+                
+                <testcase name="TestCase36" nativeid="21836" enable="true" desc="L2 Testcase 36 - classification hierarchy"/>   
+                <testcase name="TestCase37" nativeid="21837" enable="false" desc="L1 Testcase 37 - classification id"/>   
+                <testcase name="TestCase38" nativeid="21838" enable="false" desc="L1 Testcase 38 - classification num of contents"/>   
+                <testcase name="TestCase39" nativeid="21839" enable="false" desc="L1 Testcase 39 - classification leaf info"/>   
+                <testcase name="TestCase40" nativeid="21840" enable="true" desc="L2 Testcase 40 - classification detail"/>   
+
+                <testcase name="TestCase41" nativeid="21841" enable="true" desc="L2 Testcase 41 - Perform Request After Cancel Request"/>                
+                <testcase name="TestCase42" nativeid="21842" enable="false" desc="L2 Testcase 42 - Perform Request After Cancel Request With CallBk"/>
+                <testcase name="TestCase43" nativeid="21843" enable="true" desc="L2 Testcase 43 - Cancel Request Called Twice"/>
+                <testcase name="TestCase44" nativeid="21844" enable="false" desc="Testcase 44 - Cancel Request Before Response"/>
+                <testcase name="TestCase45" nativeid="21845" enable="false" desc="Testcase 45 - Cancel Request After Response"/>
+                <testcase name="TestCase46" nativeid="21846" enable="false" desc="Testcase 46 - Destroy Request Without Cancel"/>
+                <testcase name="TestCase47" nativeid="21847" enable="false" desc="L1 Testcase 47 - Destroy Request Before Performing Request"/>
+                <testcase name="TestCase48" nativeid="21848" enable="false" desc="L1 Testcase 48 - Destroy Request Before Cfg Request"/>
+                <testcase name="TestCase49" nativeid="21849" enable="false" desc="Testcase 49 - Destroy Request And Reuse Request Handle"/>
+                <testcase name="TestCase50" nativeid="21850" enable="false" desc="L2 Testcase 50 - Perform Request Twice"/>
+                <testcase name="TestCase51" nativeid="21851" enable="false" desc="Testcase 51 - Perform Request Twice With Single Pend"/>
+                <testcase name="TestCase52" nativeid="21852" enable="true" desc="L2 Testcase 52 - Retrieve Data Wth StartIndx Grt Thn Zero"/>
+                <testcase name="TestCase53" nativeid="21853" enable="false" desc="L1 Testcase 53 - Create Metadata With Num Of Items As Zero"/>
+                <testcase name="TestCase54" nativeid="21854" enable="false" desc="L1 Testcase 54 - Create Metadata With Metadata PropList As Null"/>
+                <testcase name="TestCase55" nativeid="21855" enable="false" desc="L1 Testcase 55 - Create Metadata With Num Of String As One"/>
+                <testcase name="TestCase56" nativeid="21856" enable="false" desc="L1 Testcase 56 - Configure Request With Config Param As Null"/>
+                <testcase name="TestCase57" nativeid="21857" enable="false" desc="L1 Testcase 57 - Configure Request With Respone Callback As Null"/>
+                <testcase name="TestCase58" nativeid="21858" enable="false" desc="L1 Testcase 58 - Configure Request With ConfigType Invalid"/>
+                <testcase name="TestCase59" nativeid="21859" enable="false" desc="L1 Testcase 59 - Configure Request With RetrievalType Invalid"/>
+                <testcase name="TestCase60" nativeid="21860" enable="false" desc="Testcase 60 - Configure Request With RetrievalSrc Invalid"/>
+                <testcase name="TestCase61" nativeid="21861" enable="false" desc="L1 Testcase 61 - Configure Request With Invalid User Tag"/>
+                <testcase name="TestCase62" nativeid="21862" enable="false" desc="L1 Testcase 62 - Configure FilterParam With NumOfFilters As Zero"/>
+                <testcase name="TestCase63" nativeid="21863" enable="false" desc="L2 Testcase 63 - Configure FilterParam With FilterParam As Null"/>
+                <testcase name="TestCase64" nativeid="21864" enable="false" desc="L2 Testcase 64 - Destroy And Reuse Metadata Handle"/>
+                <testcase name="TestCase65" nativeid="21865" enable="true" desc="L2 Testcase 65 - Extended Description"/>
+                <testcase name="TestCase66" nativeid="21866" enable="true" desc="L2 Testcase 66 - Classification Root Type"/>
+                <testcase name="TestCase67" nativeid="21867" enable="false" desc="Testcase 67 - Catalogue Id"/>
+                <testcase name="TestCase68" nativeid="21868" enable="true" desc="L2 Testcase 68 - Classification material"/>
+                <testcase name="TestCase69" nativeid="21869" enable="true" desc="L2 Testcase 69 - Classification media"/>
+                <testcase name="TestCase70" nativeid="21870" enable="false" desc="L2 Testcase 70 - Offer Media"/>
+                <testcase name="TestCase71" nativeid="21871" enable="true" desc="L2 Testcase 71 - Offer Name"/>
+                <testcase name="TestCase72" nativeid="21872" enable="true" desc="L2 Testcase 72 - Offer Priority"/>
+                <testcase name="TestCase73" nativeid="21873" enable="true" desc="L2 Testcase 73 - Sort Base offer with expiry date"/>
+        </suite>
+        
+</project>

@@ -1,0 +1,36 @@
+<!-- CableScanning TestCases -->
+<project name="CableScanning">
+
+      <suite name="CableScan" desc="Test cases for cable Scan" enable="true">
+		       <testcase name="CableScan_001_ScanWithDifferentSourceTypes" enable ="true" desc="Cable scan with NetworkSearchFilter.TS_SOURCE_HOME_TS" />
+		       <testcase name="CableScan_002_ScanWithSourceTypeApplication" enable ="true" desc="Cable scan with NetworkSearchFilter.TS_SOURCE_APPLICATION" />
+		       <testcase name="CableScan_003_AutoScanAndTuneToHomeTS" enable ="true" desc="To perform AutoScan operation, once we get HOME_TS tune to it and check for signal Lock" />
+		       <testcase name="CableScan_004_ScanToCreateServiceListTuneToService" enable ="true" desc="To perform startNetworkScan operation, once search completes create service list and tune to service" />
+		       <testcase name="CableScan_005_ScanOnlyForFTAnCASServices" enable ="true" desc="cable scan operation to search only FTA and CAS services." />
+		       <testcase name="CableScan_006_ScanWithAllSourceTypesAndForAllServices" enable ="true" desc="simple cable scan operation with all sourceTypes and for all services" />
+		       <testcase name="CableScan_007_GetTunerStatus" enable ="true" desc="TestCase to check working of getTunerStatus" />
+		       <testcase name="CableScan_008_IsNetworkScanInProgress" enable ="true" desc="TestCase to check isNetworkScanInProgress without starting NetworkScan" />
+		       <testcase name="CableScan_009_RegisterToReceiveOnlySearchCompleteScanNotification" enable ="true" desc="Cable scan operation by registering only for SEARCH_COMPLETE notification" />
+		       <testcase name="CableScan_010_SetSearchType" enable ="true" desc="to check working of networkSearchFilter.setSearchType by setting valid searchType" />
+		       <testcase name="CableScan_011_SetSearchMode" enable ="true" desc="to check working of NetworkSearchFilter.setSearchMode by setting valid SearchMode" />
+		       <testcase name="CableScan_012_SetNetworkType" enable ="true" desc="to set valid NetworkType in networkSearchFilter" />
+		       <testcase name="CableScan_013_SetDefaultTransportStream" enable ="true" desc="TestCase to setdefaultTransportStream and verify" />
+		       <testcase name="CableScan_014_AutoScanAndCheckIfScanInProgress" enable ="true" desc="to perform startAutoScanOperation and and check isNetworkScanInProgress" />
+		       <testcase name="CableScan_015_PerformScanTwiceWithoutStopping" enable ="false" desc="to perform startNetworkScan twice without stopping" />
+		       <testcase name="CableScan_016_GetNetworkName" enable ="true" desc="to perform getNetworkConfig.getNetworkName" />
+		       <testcase name="CableScan_017_GetOtherNWServices" enable ="true" desc="Scan with sourceType HOME_TS, get other network services found the scanning" />
+		       <testcase name="CableScan_018_GetActiveDeliveryDescriptor" enable ="true" desc="to check working of getActiveDeliveryDescriptor()" />
+		       <testcase name="CableScan_019_GetActiveTransportStreamInformation" enable ="true" desc="to check working of getActiveTransportStreamInfo()" />
+		       <testcase name="CableScan_020_GetDeliveryDescriptorWithNwIdandTsId" enable ="true" desc="to check working of getDeliveryDescriptor(nwId, tsId)" />
+                       <testcase name="CableScan_021_GetDeliveryDescriptorWithInvalidNwIdandTsId" enable ="true" desc="to check working of getDeliveryDescriptor(nwId, tsId), with invalid arguments." />
+		       <testcase name="CableScan_022_SetSearchTypeWithInvalidSearchType" enable ="true" desc="to check working of networkSearchFilter.setSearchType by setting invalid searchType" />
+		       <testcase name="CableScan_023_SetSearchModeWithInvalidSearchMode" enable ="true" desc="to set invalid SearchMode in NetworkSearchFilter" />
+		       <testcase name="CableScan_024_SetNetworkTypeWithInvalidNetworkType" enable ="true" desc=" to set invalid NetworkType in NetworkSearchFilter" />
+		       <testcase name="CableScan_025_AutoScanWithInvalidIndex" enable ="true" desc="to perform startHomeNetworkAutoSearch operation with invalid index" />
+		       <testcase name="CableScan_026_ScanWithNullSearchFilter" enable ="true" desc="to perform startNetworkScan operation with null NetworkSearchFilter object" />
+		       <testcase name="CableScan_027_ScanWithNullNetworkInformation" enable ="true" desc="to perform startNetworkScan operation with null networkInfo object" />
+		       <testcase name="CableScan_028_ScanWithSourceTypeApplicationWithInvalidFreqs" enable ="true" desc="Cable scan operation with sourceType APPLICATION and invalid frequencies" />
+		       <testcase name="CableScan_029_ScanWithNetworkInfoTypeAsSatellite" enable ="true" desc="to perform Cable scan operation with NetworkInformation.NETWORK_INFO_TYPE_SATELLITE in NetworkSearchFilter" />
+	</suite>
+
+</project>

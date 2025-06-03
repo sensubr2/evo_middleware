@@ -1,0 +1,7 @@
+<testcase name="PlayBackTestCase47" desc="Record an event of service with high parental, play without overriding user restrictions">
+
+	<sequence name="Sequence 1" enable="true" desc="Record an event without overriding user restriction"> 		
+  			<param name="chanelNumber" desc="1" type="int" value="112" />
+  	</sequence>
+
+  </testcase>

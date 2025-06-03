@@ -1,0 +1,39 @@
+<testcase name="ProgramInfoTestCase5" desc="Get event list of Filter type CATEGORY_CHILDREN_YOUTH_PROGRAMS">
+
+	<sequence name="Sequence 1" enable="true" desc=" CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_PRE_SCHOOL_CHILDREN_PROGRAMMES "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_CHILDREN_YOUTH_PROGRAMS" type="int" value="5" />	
+  			<param name="Sub Category" desc="DVBEventCategory.CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_PRE_SCHOOL_CHILDREN_PROGRAMMES" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc=" CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_ENTERTAINMENT_PROGRAMMES_FOR_6_14 "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_CHILDREN_YOUTH_PROGRAMS" type="int" value="5" />			
+  			<param name="Sub Category" desc="DVBEventCategory.CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_ENTERTAINMENT_PROGRAMMES_FOR_6_14" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc=" CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_ENTERTAINMENT_PROGRAMMES_FOR_10_16 "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_CHILDREN_YOUTH_PROGRAMS" type="int" value="5" />		
+  			<param name="Sub Category" desc="DVBEventCategory.CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_ENTERTAINMENT_PROGRAMMES_FOR_10_16" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc=" CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_INFORMATIONAL_EDUCATIONAL_SCHOOL_PROGRAMS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_CHILDREN_YOUTH_PROGRAMS" type="int" value="5" />			
+  			<param name="Sub Category" desc="DVBEventCategory.CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_INFORMATIONAL_EDUCATIONAL_SCHOOL_PROGRAMS" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc=" CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_CARTOONS_PUPPETS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_CHILDREN_YOUTH_PROGRAMS" type="int" value="5" />			
+  			<param name="Sub Category" desc="DVBEventCategory.CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_CARTOONS_PUPPETS" type="int" value="5" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc=" CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_USER_DEFINED "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_CHILDREN_YOUTH_PROGRAMS" type="int" value="5" />			
+  			<param name="Sub Category" desc="DVBEventCategory.CHILDREN_YOUTH_PROGRAMS_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

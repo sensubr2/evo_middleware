@@ -1,0 +1,6 @@
+<!-- PinManagerCARD Link File -->
+<project name="PinManagerCARD">
+
+	<link name="config/L2/PinManagerCARD.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

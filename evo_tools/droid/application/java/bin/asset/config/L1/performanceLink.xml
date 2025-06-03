@@ -1,0 +1,3 @@
+<project name="performance">        
+		<link name="config/L1/performance.xml" desc="performance Related Testcases" enable="true"/>
+</project>

@@ -1,0 +1,81 @@
+<testcase name="Mrdvr_034_PlannerForDiffrentEventStatus" desc="1"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="EVENT_STATUS_BOOKED_FOR_RECORDING_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_RECORDING_MASK" type="int" value="1" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="EVENT_STATUS_STARTING_RECORDING_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STARTING_RECORDING_MASK" type="int" value="2" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="EVENT_STATUS_RECORDING_IN_PROGRESS_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDING_IN_PROGRESS_MASK" type="int" value="4" />    		
+  
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="EVENT_STATUS_STOPPING_RECORDING_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STOPPING_RECORDING_MASK" type="int" value="8" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc="EVENT_STATUS_RECORDED_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK" type="int" value="32" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK" type="int" value="64" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="true" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK" type="int" value="128" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 9" enable="true" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK" type="int" value="256" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 10" enable="true" desc="EVENT_STATUS_BOOKED_FOR_DOWNLOAD_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_DOWNLOAD_MASK" type="int" value="512" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 11" enable="true" desc="EVENT_STATUS_STARTING_DOWNLOAD_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STARTING_DOWNLOAD_MASK" type="int" value="1024" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 12" enable="true" desc="EVENT_STATUS_DOWNLOAD_IN_PROGRESS_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_DOWNLOAD_IN_PROGRESS_MASK" type="int" value="2048" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 13" enable="true" desc="EVENT_STATUS_STOPPING_DOWNLOAD_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STOPPING_DOWNLOAD_MASK" type="int" value="4096" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 14" enable="true" desc="EVENT_STATUS_DOWNLOADED_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_DOWNLOADED_MASK" type="int" value="8192" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 15" enable="true" desc="EVENT_STATUS_SUSPENDED_DOWNLOAD_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_DOWNLOAD_MASK" type="int" value="16284" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 16" enable="true" desc="EVENT_STATUS_SUSPENDED_DOWNLOAD_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_DOWNLOAD_MASK" type="int" value="32768" />  		
+  	</sequence>
+  	
+  	<sequence name="Sequence 17" enable="true" desc="EVENT_STATUS_BOOKED_FOR_REMINDER_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_REMINDER_MASK" type="int" value="65536" />   		
+  	</sequence>
+  	
+  	<sequence name="Sequence 18" enable="true" desc="EVENT_STATUS_REMINDED_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_REMINDED_MASK" type="int" value="131072" />   		
+  	</sequence>
+  	
+
+  	<sequence name="Sequence 19" enable="true" desc="EVENT_STATUS_FAILED_REMINDER_MASK"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_FAILED_REMINDER_MASK" type="int" value="262144" />    		
+  	</sequence>
+  	
+</testcase>

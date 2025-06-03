@@ -1,0 +1,13 @@
+<project name="XTV Live pause">
+
+ <suite name="XTVLivePause" desc="Test cases for Live pause" enable="true">
+ 
+ 
+  <testcase name="XTVLivePauseTestcase1" enable="true" desc="Live Pause and catch up to live" />
+  <testcase name="XTVLivePauseTestcase2" enable="true" desc="Live Pause and SFRB" />
+  <testcase name="XTVLivePauseTestcase3" enable="true" desc="Pause. Trick modes on live pause" />
+  <testcase name="XTVLivePauseTestcase4" enable="false" desc="SFRB, save alternate events" />
+  <testcase name="XTVLivePauseTestcase5" enable="true" desc="Pause. Trick modes on live pause" />
+              
+  </suite>
+  </project>

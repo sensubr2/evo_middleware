@@ -1,0 +1,15 @@
+<testcase name="TestCase5e" desc="The setFps() methods of Game class should not thrown any exception">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			    <param name="fps_count" desc="InputParam1 Parameter" type="int" value="0" />
+	</sequence>	
+	
+	<sequence name="Sequence two" enable="true" desc="Sequence 2" >
+				<param name="fps_count" desc="InputParam1 Parameter" type="int" value="10" />
+	</sequence>
+	
+	<sequence name="Sequence three" enable="true" desc="Sequence 3" >
+				<param name="fps_count" desc="InputParam1 Parameter" type="int" value="-1" />
+	</sequence>
+	
+</testcase>

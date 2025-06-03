@@ -1,0 +1,236 @@
+<testcase name="RectangleAnimation" desc="Rectangle animation">
+			
+	<sequence name="Sequence 1" enable="true" desc="EDGE Case - Move from left to right at top  "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  		
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="255" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="0" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="0" />    	
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="0" />    	
+  			<param name="startDestwindow_width" 	desc="1" type="int" value="100" />    	
+  			<param name="startDestwindow_height"	desc="1" type="int" value="100" />			
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="620" />    	
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="0" />    	
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="100" />  
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="100" />  
+			<param name="testCasedescription" 			desc="1" type="string" value=" EDGE Case - Move from left to right at top " />    				
+
+  	</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc=" Move[Direction: Left to Right] and Zoom "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  		
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="255" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="0" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	  	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="10" />    	
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="10" />    	
+  			<param name="startDestwindow_width" 	desc="1" type="int" value="1" />    	
+  			<param name="startDestwindow_height"	desc="1" type="int" value="1" />			
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="400" />    	
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="10" />    	
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="100" />  
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="100" />  
+			<param name="testCasedescription" 			desc="1" type="string" value=" Move[Direction: Left to Right] and Zoom " />    				
+
+  		</sequence>
+	
+
+	<sequence name="Sequence 3" enable="true" desc=" ZOOM IN[start and end colors are different] "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="255" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="0" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="30" />
+  			<param name="startDestwindow_height"	desc="1" type="int" value="30" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="230" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="230" />
+			<param name="testCasedescription" 			desc="1" type="string" value=" ZOOM IN[start and end colors are different] "  />
+	
+  	</sequence>
+	
+
+	<sequence name="Sequence 4" enable="true" desc=" ZOOM OUT[start and end colors are different]  "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="255" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="0" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="230" />
+  			<param name="startDestwindow_height"	desc="1" type="int" value="230" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="200" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="200" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="30" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="30" />
+			<param name="testCasedescription" 			desc="1" type="string" value=" ZOOM OUT[start and end colors are different]"  />
+			</sequence>
+	
+
+	<sequence name="Sequence 5" enable="true" desc=" Color Transition  "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="255" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="0" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_height"	desc="1" type="int" value="200" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="200" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="200" />
+			<param name="testCasedescription" 			desc="1" type="string" value="color Transition"  />
+			</sequence>
+	
+
+	<sequence name="Sequence 6" enable="true" desc=" FADE IN  "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="0" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="255" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="0" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_height"	desc="1" type="int" value="200" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="200" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="200" />
+			<param name="testCasedescription" 			desc="1" type="string" value="FADE IN  "  />
+			</sequence>
+	
+
+	<sequence name="Sequence 7" enable="true" desc=" FADE OUT  "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="255" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="0" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="0" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_height"	desc="1" type="int" value="200" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="200" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="200" />
+			<param name="testCasedescription" 			desc="1" type="string" value="FADE OUT"  />
+			</sequence>
+	<sequence name="Sequence 8" enable="true" desc=" Move Left to Right[Single color] "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  		
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="10" />    	
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="10" />    	
+  			<param name="startDestwindow_width" 	desc="1" type="int" value="100" />    	
+  			<param name="startDestwindow_height"	desc="1" type="int" value="100" />			
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="400" />    	
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="10" />    	
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="100" />  
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="100" />  
+			<param name="testCasedescription" 			desc="1" type="string" value=" Move Left to Right[Single color] " />    				
+
+  	
+</sequence>
+	
+
+	<sequence name="Sequence 9" enable="true" desc=" ZOOM IN[single color]  "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="200" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="30" />
+  			<param name="startDestwindow_height"	desc="1" type="int" value="30" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="100" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="230" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="230" />
+			<param name="testCasedescription" 			desc="1" type="string" value=" ZOOM IN[single color]"  />
+	
+  	</sequence>
+	
+
+	<sequence name="Sequence 10" enable="true" desc=" ZOOM OUT[single color]  "> 		
+	
+  			<param name="duration" 			desc="1" type="int" value="1000" />  
+  			<param name="startColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="startColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="startColor_A" 	desc="1" type="int" value="255" />			
+  			<param name="endColor_R" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_G" 		desc="1" type="int" value="0" />    	
+  			<param name="endColor_B" 	desc="1" type="int" value="255" />    	
+  			<param name="endColor_A" 	desc="1" type="int" value="255" />	
+  			<param name="startDestwindow_x" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_y" 	desc="1" type="int" value="100" />
+  			<param name="startDestwindow_width"	desc="1" type="int" value="230" />
+  			<param name="startDestwindow_height"	desc="1" type="int" value="230" />
+  			<param name="endDestwindow_x" 		desc="1" type="int" value="200" />
+  			<param name="endDestwindow_y" 		desc="1" type="int" value="200" />
+  			<param name="endDestwindow_width" 	desc="1" type="int" value="30" />
+  			<param name="endDestwindow_height" 	desc="1" type="int" value="30" />
+			<param name="testCasedescription" 			desc="1" type="string" value=" ZOOM OUT[single color]"  />
+	
+  	</sequence>	
+</testcase>
+

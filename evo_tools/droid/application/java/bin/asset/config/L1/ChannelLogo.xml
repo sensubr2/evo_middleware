@@ -1,0 +1,7 @@
+<!-- channel LOGO -->
+<project name="ChannelLogo">
+       <suite name="ChannelLogo" desc="To test the channel logo " enable="true"> 
+	   <testcase name="ChLogo_001_DownloadStatus" enable="true" desc="Test to check the download status of channel logo" />	  
+	   <testcase name="ChlLogo_002_ValidateLogoForIPAndSatService" enable="true" desc="Test to check the url of the channel logo for ip and sat services" />  				
+	   </suite>
+</project>

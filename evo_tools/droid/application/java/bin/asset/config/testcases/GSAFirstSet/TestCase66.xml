@@ -1,0 +1,6 @@
+<testcase name="TestCase66" desc="Without  starting  global search : call  expand result : with invalid collapseId and source">
+		<sequence name="Sequence 1" enable="true" desc="Without  starting  global search : call  expand result with invalid  " >
+						<param name="collapseId" desc="1" type="int" value="-1" />
+						<param name="source" desc="1" type="string" value="-1" />
+		</sequence>
+</testcase>

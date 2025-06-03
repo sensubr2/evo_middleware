@@ -1,0 +1,20 @@
+<testcase name="Astro6A_006_ULINK_API_ValidateSetOriginTypeMethod" desc="ASTRO 6A ULINK Validate Set Origin Type Method">
+	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="orginType" desc="orginType" type="int" value="0" />  			
+  	</sequence>
+  	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="orginType" desc="orginType" type="int" value="1" />  			
+  	</sequence>
+  	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="orginType" desc="orginType" type="int" value="2" />  			
+  	</sequence>
+  	<sequence name="INVALID" enable="true" desc=" invalid input "> 		
+  			<param name="orginType" desc="orginType" type="int" value="-1" />  			
+  	</sequence>
+  	<sequence name="INVALID" enable="true" desc=" invalid input "> 		
+  			<param name="orginType" desc="orginType" type="int" value="100" />  			
+  	</sequence>
+  	<sequence name="INVALID" enable="true" desc=" invalid input "> 		
+  			<param name="orginType" desc="orginType" type="int" value="3" />  			
+  	</sequence>
+</testcase>

@@ -1,0 +1,8 @@
+<testcase name="TestCase9x" desc="Create a rectangular collision area using the constructor that uses deimension as its argument">
+
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+			<param name="point1" desc="InputParam1 Parameter" type="int" value="2" />
+			<param name="point2" desc="InputParam1 Parameter" type="int" value="4" />
+	</sequence>
+	
+</testcase>

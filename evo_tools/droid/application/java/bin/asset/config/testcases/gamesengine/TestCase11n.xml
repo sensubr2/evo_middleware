@@ -1,0 +1,11 @@
+<testcase name="TestCase11n" desc="Perform unlock to view port operation on tiled layer">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="2" />
+	</sequence>	
+	
+</testcase>

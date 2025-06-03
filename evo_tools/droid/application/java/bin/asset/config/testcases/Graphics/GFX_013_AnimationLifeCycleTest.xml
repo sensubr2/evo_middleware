@@ -1,0 +1,237 @@
+<testcase name="Basic Animation" desc="BasicAnimation_LifeCycle">
+			
+  	<sequence name="Sequence 1" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />			
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 3" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="5" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="DESTROY_ANIMATOR" type="int" value="11" />
+  	</sequence>
+	
+	<sequence name="Sequence 4" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="7" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />			
+			<param name="AnimationExecutionStep5" desc="STOP_ANIMATOR" type="int" value="6" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="DESTROY_ANIMATOR" type="int" value="11" />
+  	</sequence>
+	
+	<sequence name="Sequence 5" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="7" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 6" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="7" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 7" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="9" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="SHOW_ANIMATOR" type="int" value="8" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 8" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="11" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="PAUSE_ANIMATOR" type="int" value="9" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="SHOW_ANIMATOR" type="int" value="8" />
+			<param name="AnimationExecutionStep10" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep11" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 9" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="13" />    		
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />			
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="PAUSE_ANIMATOR" type="int" value="9" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="SHOW_ANIMATOR" type="int" value="8" />
+			<param name="AnimationExecutionStep10" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep11" desc="RESUME_ANIMATOR" type="int" value="10" />
+			<param name="AnimationExecutionStep12" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep13" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 10" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="13" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="PAUSE_ANIMATOR" type="int" value="9" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="RESUME_ANIMATOR" type="int" value="10" />
+			<param name="AnimationExecutionStep10" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep11" desc="SHOW_ANIMATOR" type="int" value="8" />
+			<param name="AnimationExecutionStep12" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep13" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 11" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="13" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="PAUSE_ANIMATOR" type="int" value="9" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="STOP_ANIMATOR" type="int" value="6" />
+			<param name="AnimationExecutionStep10" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep11" desc="SHOW_ANIMATOR" type="int" value="8" />
+			<param name="AnimationExecutionStep12" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep13" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 12" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="15" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="PAUSE_ANIMATOR" type="int" value="9" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="RESUME_ANIMATOR" type="int" value="10" />
+			<param name="AnimationExecutionStep10" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep11" desc="SHOW_ANIMATOR" type="int" value="8" />
+			<param name="AnimationExecutionStep12" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep13" desc="STOP_ANIMATOR" type="int" value="6" />
+			<param name="AnimationExecutionStep14" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep15" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 13" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="5" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 14" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="1" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="9" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="START_ANIMATOR" type="int" value="4" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="STOP_ANIMATOR" type="int" value="6" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+	
+	<sequence name="Sequence 15" enable="true" desc="AnimationLifeCycleTest"> 		
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="AnimationLifeCycleTest" />  
+			<param name="retainLastFrame" desc="retainLastFrame" type="int" value="0" />
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="9" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="DISPLAY_INITIAL_FRAME_ANIMAOR" type="int" value="3" />
+			<param name="AnimationExecutionStep4" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep5" desc="HIDE_ANIMATOR" type="int" value="7" />
+			<param name="AnimationExecutionStep6" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep7" desc="SHOW_ANIMATOR" type="int" value="8" />
+			<param name="AnimationExecutionStep8" desc="GAP_BETWEEN_EXECUTIONS" type="int" value="12" />
+			<param name="AnimationExecutionStep9" desc="DESTROY_ANIMATOR" type="int" value="11" />	
+	</sequence>
+
+</testcase>

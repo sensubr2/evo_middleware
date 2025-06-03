@@ -1,0 +1,11 @@
+<suite name ="ParentalLocksuite" desc="Get the pseudo channel number of the services and parental pins">
+ 		
+  			<param name="high_parental" desc=" High parental service" type="int" value="112" />
+  			<param name="low_parental" desc=" low parental service" type="int" value="102" />
+  			<param name="FTA_service" desc=" FTA/non parental service or " type="int" value="101" />
+  			<param name="block_Service" desc="service to blocked" type="int" value="101" />
+  			
+			<param name="DEFAULT_PASSWORD" desc="default password byte" type="int" value="8" />
+
+  			<param name="NEW_PASSWORD" desc="new password byte" type="int" value="1" />
+</suite>

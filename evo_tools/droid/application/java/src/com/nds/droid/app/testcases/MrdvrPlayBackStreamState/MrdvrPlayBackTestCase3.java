@@ -1,0 +1,178 @@
+package com.nds.droid.app.testcases.MrdvrPlayBackStreamState;
+/*****************************************************************************
+
+ *  Copyright (c) 2009  : NDS Ltd.
+
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ *****************************************************************************
+ *
+ *  Project Name            : MHC_DROID        
+ *  Task/Module Name   		: com.nds.droid.app.testcases.MrdvrPlayBack   	  
+ * 	File Name  				: Mrdvr_007_PlayBackMrdvrUntilReachBOF.java             
+ * 	Author  				: SunilH                 
+ *   
+ *****************************************************************************
+ */
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.appbase.InvalidParameterException;
+import com.nds.epg.stream.StreamException;
+import com.nds.epg.stream.StreamListener;
+import com.nds.epg.stream.StreamManager;
+import com.nds.epg.stream.StreamPositionListener;
+import com.nds.epg.stream.StreamPositionOrigin;
+import com.nds.epg.stream.StreamStateListener;
+import com.nds.epg.stream.StreamType;
+
+/* waiting for BOF notification */
+public class MrdvrPlayBackTestCase3 extends TestCase
+		implements StreamStateListener , StreamPositionListener {
+
+	private StreamManager streamManager;
+	private boolean streamStarted;
+	private boolean status;
+	private boolean isStreamBeginingNotificationRecieved;
+
+
+	public boolean init(String sequenceId, TestCaseParam param) {
+
+		TestLog
+				.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :init() started");
+		streamManager = StreamManager.getInstance();
+
+		if (MrdvrPlayBackStreamStateSuite.xtvSecondEventLocator != null) {
+			try {
+				streamManager.registerListener(
+						StreamListener.STREAM_STATE_LISTENER, this);
+				TestLog.info("Listenr regitered");
+				streamManager.playback(MrdvrPlayBackStreamStateSuite.xtvSecondEventLocator,
+						0);
+
+				stall(15 * 1000);
+				status = true;
+			} catch (InvalidParameterException e) {
+				TestLog
+						.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF InvalidParameterException while play back ");
+				e.printStackTrace();
+			} catch (StreamException e) {
+				TestLog
+						.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF StreamException while play back "
+								+ e.getMessageId());
+				e.printStackTrace();
+			}
+		} else {
+			TestLog
+					.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :init() no result from GSA");
+
+		}
+		TestLog
+				.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :init() end");
+		return status;
+	}
+
+	public void execute() {
+		TestLog
+				.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :Execute() start");
+
+		TestLog
+				.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :Execute() streamStarted "
+						+ streamStarted
+						+ " isStreamEndNotificationRecieved "
+						+ isStreamBeginingNotificationRecieved);
+
+		if (isStreamBeginingNotificationRecieved) {
+			TestLog
+					.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :Execute() Test case pass");
+			setResult(PASS);
+		} else {
+			TestLog
+					.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :Execute() Test case fail");
+			setResult(FAIL);
+		}
+
+		TestLog
+				.info("Mrdvr_007_PlayBackMrdvrUntilReachBOF : block :Excute() end");
+	}
+
+	public void unInit() {
+
+		try {
+			streamManager.getStream().stop();
+			stall(5*1000);
+			streamManager.deRegisterListener(
+					StreamListener.STREAM_STATE_LISTENER, this);
+			TestLog.info("stram state listner de registred");
+
+			StreamManager.getInstance().deRegisterListener(
+					StreamListener.STREAM_POSITION_LISTENER, this);
+
+			TestLog.info("stram position listner de registred");
+		} catch (InvalidParameterException e) {
+			TestLog
+					.info("InvalidParameterException while de-registering listner");
+		} catch (StreamException e) {
+				TestLog.info("StreamException : while stopping playback STREAM_STARTED callBack : ");
+		} 
+
+		streamManager = null;
+
+	}
+
+	public void streamStateChanged(int streamType, int newState) {
+
+		TestLog.info("Callback for streamstateChanged");
+		TestLog.info("StreamType : " + streamType + "and NewState : "
+				+ newState);
+
+		if ((newState == StreamStateListener.STREAM_STARTED) && !streamStarted
+				&& StreamType.PLAYBACK == streamType) {
+
+			streamStarted = true;
+			try {
+				StreamManager.getInstance().registerListener(
+						StreamListener.STREAM_POSITION_LISTENER, this);
+				streamManager.getStream().setSpeed(-3000);
+				TestLog.info("STREAM_STARTED callBack : Delay 40sec ");
+				stall(40 * 1000);
+				TestLog.info("STREAM_STARTED callBack ");
+
+			} catch (InvalidParameterException e) {
+				TestLog.info("InvalidParameterException while set speed  ");
+				e.printStackTrace();
+			} catch (StreamException e) {
+				TestLog.info("StreamException  : while set speed  "
+						+ e.getMessageId());
+				e.printStackTrace();
+			}
+
+		}else {
+			TestLog.info("No STREAM_STARTED callBack : TestCase Fail");
+			
+		}
+
+	}
+
+	
+	public void streamPositionChanged(int positionOrigin, int positionOffset) {
+		TestLog.info("Inside Stream position changed");
+		TestLog.info("position origin : " + positionOrigin
+				+ " and position offset : " + positionOffset);
+
+		if (positionOrigin == StreamPositionOrigin.BEGINING) {
+			isStreamBeginingNotificationRecieved = true;
+			TestLog.info("Stream positon BEGINING : Testcase passed");
+			
+		} else {
+			TestLog.info("Stream position is : " + positionOrigin);
+			
+		}
+
+	}
+
+}

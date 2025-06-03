@@ -1,0 +1,6 @@
+<testcase name="RMDTestCaseOfferListPriority" desc="Getting OfferListPriority">
+	<sequence name="OfferListPriority1" enable="true" desc="OfferListPriority for Offer" >
+		<param name="ContentId" desc="ContentId for offer asset" type="string" value="programid://487383" />
+		<param name="ContentInstanceId" desc="ContentInstanceId for offer asset" type="string" value="programid://487383" />
+	</sequence>
+</testcase>

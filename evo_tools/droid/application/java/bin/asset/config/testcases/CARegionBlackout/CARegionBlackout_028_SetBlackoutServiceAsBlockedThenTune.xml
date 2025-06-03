@@ -1,0 +1,7 @@
+<testcase name="CARegionBlackout_028_SetBlackoutServiceAsBlockedThenTune" desc="Service Index">
+
+	<sequence name="Sequence 1" enable="true" desc=" Service Index "> 		
+  			<param name="SERVICE" desc="SERVICE" type="int" value="21" />		 						
+  	</sequence>
+	
+</testcase>

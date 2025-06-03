@@ -1,0 +1,23 @@
+<!-- PDL TestCases -->
+<project name="EPG Engine">
+
+     <suite name="PDL" desc="Test cases for Progressive Download(PDL) module" enable="true">
+			<testcase name="PDLTestCase1" enable="true" desc="This test case is to get server info list" />
+			<testcase name="PDLTestCase2" enable="true" desc="This test case is to Set the OIGServer" />
+			<testcase name="PDLTestCase3" enable="false" desc="This test case Retrives OIG server information for eg: Server name, Protocal etc" />
+			<testcase name="PDLTestCase4" enable="true" desc="This test case Request for Catalogue Identifier from default Server" />
+			<testcase name="PDLTestCase5" enable="true" desc="This test case Request Classification list from the default server with Catalog ID set" />
+			<testcase name="PDLTestCase6" enable="true" desc="This test case Retrieve the classification list details from the default Catalog and default server" />
+			<testcase name="PDLTestCase7" enable="true" desc="This test case Send a request to the server based using the classificationInfoRequest" />
+			<testcase name="PDLTestCase8" enable="true" desc="This test case Retrieve the Sub classification information from the default Catalog and default Classification" />
+			<testcase name="PDLTestCase9" enable="false" desc="This test case Retrieve the Sub classification information from the filter set" />
+			<testcase name="PDLTestCase10" enable="true" desc="This test case Retrieve Assets from catalog" />
+			<testcase name="PDLTestCase11" enable="true" desc="This test case Retrieve Asset List with classification ID(default) (will list all assets from the classification ID set)" />
+			<testcase name="PDLTestCase12" enable="true" desc="This test case Display the extended asset information(for default classification and for default asset)" />
+			<testcase name="PDLTestCase13" enable="true" desc="This test case Send Media(for posters and trailer information) request for the selected asset" />
+			<testcase name="PDLTestCase14" enable="true" desc="This test case Retrieve Asset List from all classification ID" />
+			<testcase name="PDLTestCase15" enable="true" desc="This test case Retrieve Assets based on the filter set" />
+			<testcase name="PDLTestCase16" enable="true" desc="This test case Retrieve Asset offers from the selected asset" />
+		</suite>
+
+</project>

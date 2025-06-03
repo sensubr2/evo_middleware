@@ -1,0 +1,5 @@
+<project name="EPG Engine">
+
+	<link name="config/L2/PiP.xml" desc="Configuration file having list of EPGE Pip test cases to be executed" enable="true"/>
+	
+</project>

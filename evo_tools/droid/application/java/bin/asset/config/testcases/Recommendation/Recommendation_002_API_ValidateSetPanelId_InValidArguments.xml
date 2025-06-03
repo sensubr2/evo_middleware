@@ -1,0 +1,10 @@
+<testcase name="Recommendation_002_API_ValidateSetPanelId_InValidArguments" desc="Recommendation API  test case ">
+
+	<sequence name="Sequence 1" enable="true" desc="1"> 		
+  			<param name="panelId" desc="1" type="int" value="-1" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="1"> 		
+  			<param name="panelId" desc="1" type="int" value="-1111" />    
+  	</sequence>
+</testcase>

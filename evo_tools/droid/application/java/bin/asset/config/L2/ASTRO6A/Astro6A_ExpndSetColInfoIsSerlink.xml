@@ -1,0 +1,4 @@
+<!-- Astro6A_ExpndSetColInfoIsSer Link File -->
+<project name="Astro6A_ExpndSetColInfoIsSer">
+        <link name="config/L2/ASTRO6A/Astro6A_ExpndSetColInfoIsSer.xml"  desc="List of test cases to be enabled for Astro6A_ExpndSetColInfoIsSer" enable="true"/>
+</project>

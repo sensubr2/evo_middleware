@@ -1,0 +1,18 @@
+
+killall -9 dhcpcd
+
+touch x
+
+mkdir -p /mnt/ram
+chmod -R 777 /mnt/ram 
+
+mount -t tmpfs -o size=10m tmpfs /mnt/ram
+
+mkdir /mnt/hd
+
+cd /NDS/bin/
+chmod -R 777 /NDS
+
+ulimit -c unlimited
+
+klogd -c 1

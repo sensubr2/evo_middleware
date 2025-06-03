@@ -1,0 +1,8 @@
+<!-- Wifi Country Code Display L1 TestCases -->
+<project name="Wifi_Country_Code_Display">
+
+      <suite  name="WifiCCDisplay" desc="Test cases for Wifi Country Code Display in Diagnostics" enable="true">
+                <testcase name="WifiCC_005_getCountryCode" nativeid="29305" enable ="true" desc="get the wifi country code" />
+		</suite>
+        
+</project>

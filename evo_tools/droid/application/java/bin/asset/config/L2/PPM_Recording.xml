@@ -1,0 +1,26 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="PPM" desc="Test cases for PPM Recording" enable="true">
+              <testcase name="Recording.REC_001_BookCurrentEventFromTunedService" enable="true" desc="Book an current event of tuned service for record"/>
+			  <testcase name="Recording.REC_002_BookCurrentEventFromNonTunedService" enable="true" desc="Book current event of non-tuned service for record"/>
+			  <testcase name="Recording.REC_003_BookFutureEventFromTunedService" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="Recording.REC_004_BookAFutureEventOfNonTunedService" enable="true" desc="Book an future event of non-tuned service for record"/>
+			   <testcase name="Recording.REC_005_BookNoTEntitledToViewEvent" enable="true" desc="Book a same event for record and also reminder"/>
+			  <testcase name="Recording.REC_006_BookCurrEvtOfNonTndServAndTuneToIt" enable="true" desc="Book a current event of non-tuned service for record and tune to the service"/>
+			  <testcase name="Recording.REC_007_BookCurrentEventForRecordAndStopRecord" enable="true" desc="Book a current event for record and stop the record by tuning to it"/>
+			  <testcase name="Recording.REC_008_UpdateFromRecordToReminder" enable="true" desc="Book an future event of tuned service for record and update it to reminder"/>
+			  <testcase name="Recording.REC_009_DeleteABookedEvent" enable="true" desc="Book an future event of tuned service for record and delete it"/>
+			  <testcase name="Recording.REC_010_DeleteTwice" enable="true" desc="Book maximum number of events at the same time"/>
+			  <testcase name="Recording.REC_012_BookSameEventForRecordAndRemind" enable="true" desc="Book a same event for record and also reminder"/>
+			  <testcase name="Recording.REC_013_BookSameEventTwoTimes" enable="true" desc="Book a same event twice"/>
+			  <testcase name="Recording.REC_014_SendPlannerRequestTwice" enable="true" desc="Send planner request twice for record booking"/>
+			  <testcase name="Recording.REC_015_LockorKeepRecordedEvent" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="Recording.REC_018_StopAlreadyStoppedEvent" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="Recording.REC_019_BookCurEvntGotoStandby" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="Recording.REC_022_FivetimesRecordStopCurEvntTneSrv" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="Recording.REC_023_EventPropertiesCheck" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="Recording.REC_024_ExceedMaxNoOfSimultaneousbooking" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+		</suite>
+
+</project>

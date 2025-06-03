@@ -1,0 +1,79 @@
+killall -9 dhcpcd
+
+
+
+touch x
+
+
+
+cd /NDS/drivers/Modules
+
+
+insmod callisto_97335_debug.ko
+
+
+
+insmod callisto_periph_debug.ko
+
+
+
+
+
+
+
+insmod callisto_tuner_debug.ko
+
+
+
+
+
+
+
+
+
+
+cd /NDS/drivers/Scripts
+
+
+cp supershell /NDS/bin/
+
+
+
+
+./jhmknods.sh 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+./bumpup.sh
+
+
+
+
+
+
+
+
+cd /NDS/bin
+
+
+
+
+
+ulimit -c unlimited
+
+
+klogd -c 1
+
+ 

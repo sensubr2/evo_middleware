@@ -1,0 +1,6 @@
+<!-- Gsa Link File -->
+<project name="gsams">
+
+        <link name="config/L2/gsams.xml" desc="Configuration file having list of core L2 gsa media share test cases to be executed" enable="true"/>
+        
+</project>

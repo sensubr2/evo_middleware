@@ -1,0 +1,11 @@
+<testcase name="TestCase30" desc="set invalid sortOrder in SortCriteria">
+	
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			<param name="sortOrder" desc="1" type="int" value="-1" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc=" TODO ">
+  			<param name="sortOrder" desc="1" type="int" value="3" />
+  	</sequence>
+	
+</testcase>

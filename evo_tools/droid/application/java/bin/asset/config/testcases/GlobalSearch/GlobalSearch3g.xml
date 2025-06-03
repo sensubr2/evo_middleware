@@ -1,0 +1,149 @@
+<testcase name="GlobalSearch3g" desc="start global search to search from source SourceType.BROADCAST with  different SearchCriteriaFlags  ">
+		<sequence name="Sequence 1" enable="true" desc="FLAG_SD_EVENT">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="1" />
+		</sequence>
+		<sequence name="Sequence 2" enable="true" desc="FLAG_IPPV">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="8" />
+		</sequence>
+		<sequence name="Sequence 3" enable="true" desc="FLAG_OPPV">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="16" />
+		</sequence>
+		<sequence name="Sequence 4" enable="true" desc="FLAG_CLEAR">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="32" />
+		</sequence>
+		<sequence name="Sequence 5" enable="true" desc="FLAG_SCRAMBLED">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="64" />
+		</sequence>
+		<sequence name="Sequence 6" enable="true" desc="FLAG_SUBSCRIPTION">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="128" />
+		</sequence>
+			<sequence name="Sequence 7" enable="true" desc="FLAG_PUSH">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="256" />
+		</sequence>
+			<sequence name="Sequence 8" enable="true" desc="FLAG_PDL">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="512" />
+		</sequence>
+		
+		<sequence name="Sequence 9" enable="true" desc="FLAG_RECORDED">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="1024" />
+		</sequence>
+			<sequence name="Sequence 10" enable="true" desc="FLAG_SERIES_EVENT">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="2048" />
+		</sequence>
+			<sequence name="Sequence 11" enable="true" desc="FLAG_SUBTITLED_EVENT">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="4096" />
+		</sequence>
+			<sequence name="Sequence 12" enable="true" desc="FLAG_CLOSE_CAPTIONED_EVENT">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="8142" />
+		</sequence>
+			<sequence name="Sequence 13" enable="true" desc="FLAG_METADATA_ASSETS_ONLY">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="16384" />
+		</sequence>
+			<sequence name="Sequence 14" enable="true" desc="FLAG_ADULT_CONTENT">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="65536" />
+		</sequence>
+	
+		<sequence name="Sequence 15" enable="true" desc="FLAG_AUDIO_FORMAT_STEREO">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="267144" />
+		</sequence>
+		<sequence name="Sequence 16" enable="true" desc="FLAG_AUDIO_FORMAT_MULTI_CHANNEL">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="524288" />
+		</sequence>
+		<sequence name="Sequence 17" enable="true" desc="FLAG_PAID_CONTENT">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="1048576" />
+		</sequence>
+		<sequence name="Sequence 18" enable="true" desc="FLAG_CATCHUP_TV_CONTENT">
+			<param name="source" desc="1" type="int" value="1" />
+			<param name="languageCode" desc="1" type="string" value="eng" />
+			<param name="searchField" desc="1" type="int" value="1" />
+			<param name="sortType" desc="1" type="int" value="2" />
+			<param name="order" desc="1" type="int" value="1" />
+			<param name="criteriaFlags" desc="1" type="int" value="2097152" />
+		</sequence>
+		
+</testcase>

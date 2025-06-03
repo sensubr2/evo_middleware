@@ -1,0 +1,6 @@
+<!-- OTT ABRVOD Link File -->
+<project name="OTTDRM">
+
+        <link name="config/L1/OTTDRM/Abrvodcontrol.xml"  desc="OTT ABR VOD droid testcases" enable="true"/>
+        
+</project>

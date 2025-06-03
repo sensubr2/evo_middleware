@@ -1,0 +1,7 @@
+<testcase name="TestCase28" desc="CA-OSD-SPENDING_LIMIT_EXCEEDED">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelIndex" desc="1" type="int" value="1" />
+
+  	</sequence>
+</testcase>

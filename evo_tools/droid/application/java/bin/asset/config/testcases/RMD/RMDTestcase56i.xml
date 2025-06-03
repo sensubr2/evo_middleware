@@ -1,0 +1,11 @@
+<testcase name="RMDTestcase56i" desc="To display based on the valid filterTypes(GROUP_ID and TYPE_PROFILE_ID) and valid requestType of CONTENT_DETAIL">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="32456" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="34"/>
+		<param name="GROUP_ID" desc="MetadataFilterTypes" type="String" value="samplegroup" />
+		<param name="TYPE_PROFILE_ID" desc="MetadataFilterTypes" type="String" value="smplprofile" />
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

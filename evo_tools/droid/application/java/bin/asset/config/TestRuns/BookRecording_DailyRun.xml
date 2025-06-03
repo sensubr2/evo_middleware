@@ -1,0 +1,12 @@
+<!-- Book recording TestCases -->
+<project name="EPG Engine">
+
+        <suite name="BookRecording" desc="To test the scenario releated to Booking(Recordings)" enable="true">
+                <testcase name="S4_T31_CurrentEventBookRecordForFtaTunedService" enable="true" desc="Book for record, delete and validate current event of FTA tuned service" />
+                <testcase name="S4_T1_CurrentEventBookRecordAndStop" enable="true" desc="Book for record, delete and validate current event of tuned service" />
+                <testcase name="S4_T2_CurrentEventBookRecordForNonTunedService" enable="true" desc="Book for record current event of non tuned service" />
+                <testcase name="S4_T4_BookedEventListFilterTypes" enable="true" desc="XTV Event List filter check future record" />
+                <testcase name="S4_T6_Seriesbooking" enable="true" desc="Check if specified non series event is not having a series flag" />
+        </suite>
+
+</project>

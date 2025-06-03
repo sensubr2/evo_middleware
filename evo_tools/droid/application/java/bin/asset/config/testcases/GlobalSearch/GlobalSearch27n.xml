@@ -1,0 +1,7 @@
+<testcase name="GlobalSearch27n" desc="Start GS with filter setCriteriaFlags() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="SD" >
+						<param name="onid" desc="1" type="int" value="27499" />
+						<param name="tid" desc="1" type="int" value="27499" />
+						<param name="sid" desc="1" type="int" value="100" />
+		</sequence>
+</testcase>

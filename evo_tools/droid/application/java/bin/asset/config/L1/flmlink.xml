@@ -1,0 +1,6 @@
+<!-- FLM Link File -->
+<project name="Core Droid testcases">
+
+		<link name="config/L1/flm.xml"  desc="File Loader and manager testcases" enable="true"/>
+
+</project>

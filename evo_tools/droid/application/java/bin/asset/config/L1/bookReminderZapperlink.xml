@@ -1,0 +1,6 @@
+<!-- book reminder zapper Link File -->
+<project name="booking">
+
+        <link name="config/L1/bookReminderZapper.xml"  desc="Book reminder zapper test suite" enable="true"/>
+        
+</project>

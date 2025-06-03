@@ -1,0 +1,9 @@
+<testcase name="testViewingStartTimeSetting" desc="Userprofile - Viewing start time TestCase Parameters"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="Set user profile property Values"> 
+  			<param name="INPUT_VIEWING_START_TIME" desc="Set -ve TIME" type="String" value="null" />	
+  	</sequence>  
+  	<sequence name="Sequence 2" enable="true" desc="Set user profile property Values"> 
+			<param name="INPUT_VIEWING_START_TIME" desc="Set valid TIME" type="String" value="1530" />
+  	</sequence>	
+</testcase>

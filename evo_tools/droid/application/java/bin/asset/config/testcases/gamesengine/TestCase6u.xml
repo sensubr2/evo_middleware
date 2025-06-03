@@ -1,0 +1,11 @@
+<testcase name="TestCase6u" desc="Addition of image sprite to the layer manager should not thrown any exception">
+    
+    <sequence name="Sequence1" enable="true" desc="Validate positive values" >
+                <param name="Wrapx" desc="Value of Wrapx" type="int" value="40" />
+                <param name="Wrapy" desc="Value of Yoffset" type="int" value="30" />
+                <param name="scalex" desc="Value of Wrapx" type="int" value="40" />
+                <param name="scaley" desc="Value of Yoffset" type="int" value="30" />
+                <param name="rotationAngle" desc="Value of rotationAngle" type="int" value="10" />
+    </sequence>
+      
+</testcase>

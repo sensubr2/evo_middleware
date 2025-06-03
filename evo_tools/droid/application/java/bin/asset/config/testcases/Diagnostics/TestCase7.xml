@@ -1,0 +1,11 @@
+<testcase name="TestCase7" desc="Pass all possible valid diagType">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="diagType" desc="1" type="int" value="36" />
+	</sequence>	
+	
+	<sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="diagType" desc="1" type="int" value="42" />
+	</sequence>
+	
+</testcase>

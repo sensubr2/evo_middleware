@@ -1,0 +1,5 @@
+<testcase name="SkipChannel_011_AddingSameServiceTwoTimesToSkipList" desc="adding same service to skip list two times">
+	<sequence name="Sequence 1" enable="true" desc="For adding PPV channel to skip list">
+		<param name="PPVChannel" desc="PPVChannel" type="int" value="109" />
+  	</sequence>
+</testcase>

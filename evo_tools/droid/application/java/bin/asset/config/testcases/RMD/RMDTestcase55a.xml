@@ -1,0 +1,10 @@
+<testcase name="RMDTestCase55a" desc="To display based on the filterTypes and requestType of CONTENT_OFFER_LIST and validate FECM">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="OFFER_ID_VALUE" desc="MetadataFilterTypes" type="int" value="123" />
+		<param name="CURRENCY_VALUE" desc="MetadataFilterTypes" type="int" value="10"/>
+		<param name="CA_SYSTEM_ID_VALUE" desc="MetadataFilterTypes" type="int" value="2"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

@@ -1,0 +1,26 @@
+<!-- AspectRatio TestCases -->
+<project name="EPG Engine">
+	
+    <suite name="AspectRatio" desc="Test cases for AspectRatio in {SDTV[1-8][17]}  and  {HDTV[9-16][18] and (1-8)also applicable}" enable="true">
+            <testcase name="AspectRatioTestCase1" enable ="true" desc="Set preferred AspectRatio and DisplayFormat,tune to channel and verify the same"/>
+            <testcase name="AspectRatioTestCase4" enable ="false" desc="Set preferred AspectRatio and DisplayFormat,tune to different video channel and verify current parameters"/>
+            <testcase name="AspectRatioTestCase5" enable ="false" desc="Set preferred AspectRatio and DisplayFormat,tune to same video channel and verify current parameters"/>
+            <testcase name="AspectRatioTestCase17" enable ="false" desc="Tuning to the 4:3/16:9 service for SDTV and calling all test sequences for SDTV"/>
+            <testcase name="AspectRatioTestCase18" enable ="false" desc="Tuning to the 4:3/16:9 service for HDTV and calling all test sequences for HDTV"/>
+
+            <testcase name="AspectRatioTestCase2" enable ="false" desc="Negative Scenario:Set the UnSupported DispalyFormat for the AspectRatio"/>
+            <testcase name="AspectRatioTestCase3" enable ="false" desc="Negative Scenario:Set the Invalid AspectRatio and DispalyFormat"/>
+            <testcase name="AspectRatioTestCase6" enable ="false" desc="Set transient AspectRatio and DisplayFormat for a channel,tune to some other channel and verify the current parameters"/>
+            <testcase name="AspectRatioTestCase7" enable ="false" desc="Set preferred AspectRatio and DisplayFormat,tune to channel and go in StandBy mode and exit then verify the current parameters"/>
+            <testcase name="AspectRatioTestCase8" enable ="true" desc="Get the ports connected to SD VideoOutputGroup and verify the same"/>
+            <testcase name="AspectRatioTestCase9" enable ="false" desc="Set preferred AspectRatio and DisplayFormat,tune to channel and verify the same"/>
+            <testcase name="AspectRatioTestCase10" enable ="false" desc="Negative Scenario:Set the UnSupported DispalyFormat for the AspectRatio"/>
+            <testcase name="AspectRatioTestCase11" enable ="false" desc="Negative Scenario:Set the Invalid AspectRatio and DispalyFormat"/>
+            <testcase name="AspectRatioTestCase12" enable ="false" desc="Set preferred AspectRatio and DisplayFormat,tune to different video channel and verify current parameters"/>
+            <testcase name="AspectRatioTestCase13" enable ="false" desc="Set preferred AspectRatio and DisplayFormat,tune to same video channel and verify current parameters"/>
+            <testcase name="AspectRatioTestCase14" enable ="false" desc="Set transient AspectRatio and DisplayFormat for a channel,tune to some other channel and verify the current parameters"/>
+            <testcase name="AspectRatioTestCase15" enable ="false" desc="Set preferred AspectRatio and DisplayFormat,tune to channel and go in StandBy mode and exit then verify the current parameters"/>
+            <testcase name="AspectRatioTestCase16" enable ="false" desc="Get the ports connected to HD VideoOutputGroup and verify the same"/>
+        </suite>
+
+</project>

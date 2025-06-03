@@ -1,0 +1,14 @@
+<testcase name="TestCase9" desc="Purchase an event, view the event and check  PPV history">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="2ndChannel" desc="1" type="int" value="211" />
+
+  			<param name="password[0]" desc="1" type="int" value="8" />
+  			<param name="password[1]" desc="1" type="int" value="8" />
+  			<param name="password[2]" desc="1" type="int" value="8" />
+  			<param name="password[3]" desc="1" type="int" value="8" />  
+
+  			<param name="freepreview" desc="1" type="int" value="330000"/>
+
+  	</sequence>
+</testcase>

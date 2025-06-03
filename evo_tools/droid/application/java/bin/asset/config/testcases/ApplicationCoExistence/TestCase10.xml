@@ -1,0 +1,5 @@
+<testcase name="TestCase10" desc="The no of running application should be always less than mximum application count">
+	<sequence name="Sequence 1" enable="true" desc="Sequence1">
+    <param name="max_application_count" desc="Maximum number of running application count" type="int" value="2"/>
+  	</sequence>
+</testcase>

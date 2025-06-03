@@ -1,0 +1,10 @@
+<testcase name="RecordAndRemind_044_BookRecordAndAutoTuneRemindFrmHghParentalTuneFrmLowParental" desc="book record and auto-tune-remind from high parental, but tune from low parental">
+
+	<sequence name="Sequence 1" enable="true" desc="book record and auto-tune-remind from high parental, but tune from low parental">
+		
+		<param name="serviceChanneForHighParental" desc="serviceChanneForHighParental" type="int" value="1" />
+		<param name="DEFAULT_PASSWORD" desc="DEFAULT_PASSWORD" type="int" value="0" />
+			
+  	</sequence>
+	
+</testcase>

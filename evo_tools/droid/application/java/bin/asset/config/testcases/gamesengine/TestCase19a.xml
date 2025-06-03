@@ -1,0 +1,47 @@
+<testcase name="PolySpritegetnumpointsTC" desc="Generate service list for different service type">
+	<sequence name="Sequence1" enable="true" desc="Droit test is running">
+		<param name="x1" desc="passingparameter" type="int" value="110"/>
+		<param name="x2" desc="passingparameter" type="int" value="120"/>
+		<param name="x3" desc="passingparameter" type="int" value="130"/>
+		<param name="x4" desc="passingparameter" type="int" value="140"/>
+		<param name="x5" desc="passingparameter" type="int" value="120"/>
+		<param name="x6" desc="passingparameter" type="int" value="110"/>
+		<param name="y1" desc="passingparameter" type="int" value="200"/>
+		<param name="y2" desc="passingparameter" type="int" value="170"/>
+		<param name="y3" desc="passingparameter" type="int" value="150"/>
+		<param name="y4" desc="passingparameter" type="int" value="200"/>
+		<param name="y5" desc="passingparameter" type="int" value="250"/>
+		<param name="y6" desc="passingparameter" type="int" value="200"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+	</sequence>
+	<sequence name="Sequence2" enable="true" desc="Droit test is running">
+		<param name="x1" desc="passingparameter" type="int" value="200"/>
+		<param name="x2" desc="passingparameter" type="int" value="250"/>
+		<param name="x3" desc="passingparameter" type="int" value="300"/>
+		<param name="x4" desc="passingparameter" type="int" value="400"/>
+		<param name="x5" desc="passingparameter" type="int" value="350"/>
+		<param name="x6" desc="passingparameter" type="int" value="200"/>
+		<param name="y1" desc="passingparameter" type="int" value="150"/>
+		<param name="y2" desc="passingparameter" type="int" value="100"/>
+		<param name="y3" desc="passingparameter" type="int" value="-100"/>
+		<param name="y4" desc="passingparameter" type="int" value="300"/>
+		<param name="y5" desc="passingparameter" type="int" value="250"/>
+		<param name="y6" desc="passingparameter" type="int" value="150"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+	</sequence>
+	<sequence name="Sequence3" enable="true" desc="Droit test is running">
+		<param name="x1" desc="passingparameter" type="int" value="100"/>
+		<param name="x2" desc="passingparameter" type="int" value="200"/>
+		<param name="x3" desc="passingparameter" type="int" value="300"/>
+		<param name="x4" desc="passingparameter" type="int" value="200"/>
+		<param name="x5" desc="passingparameter" type="int" value="150"/>
+		<param name="x6" desc="passingparameter" type="int" value="100"/>
+		<param name="y1" desc="passingparameter" type="int" value="300"/>
+		<param name="y2" desc="passingparameter" type="int" value="150"/>
+		<param name="y3" desc="passingparameter" type="int" value="100"/>
+		<param name="y4" desc="passingparameter" type="int" value="200"/>
+		<param name="y5" desc="passingparameter" type="int" value="350"/>
+		<param name="y6" desc="passingparameter" type="int" value="300"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="-1"/>
+	</sequence>
+</testcase>

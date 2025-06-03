@@ -1,0 +1,7 @@
+<testcase name="TestCase23" desc="CA-OSD-SERVICE_EXPIRED">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelIndex" desc="1" type="int" value="21" />
+
+  	</sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<!-- BookRecording Link File -->
+<project name="DRMOnDisk">
+
+        <link name="config/L2/LiveStreaming/DRMOnDisk.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

@@ -1,0 +1,93 @@
+<!-- Navigator search TestCases -->
+<project name="Core Droid testcases">
+
+     <suite name="Navigator SEARCH Testcases" desc="MS Navigator SEARCH Testcases" enable="true">
+			<testcase name="Testcase01" nativeid="25301" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase02" nativeid="25302" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase03" nativeid="25303" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase04" nativeid="25304" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase05" nativeid="25305" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase06" nativeid="25306" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase07" nativeid="25307" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase08" nativeid="25308" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase09" nativeid="25309" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase10" nativeid="25310" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase11" nativeid="25311" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase12" nativeid="25312" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase13" nativeid="25313" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase14" nativeid="25314" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase15" nativeid="25315" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase16" nativeid="25316" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase17" nativeid="25317" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase18" nativeid="25318" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase19" nativeid="25319" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase20" nativeid="25320" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase21" nativeid="25321" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase22" nativeid="25322" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase23" nativeid="25323" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase24" nativeid="25324" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase25" nativeid="25325" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase26" nativeid="25326" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase27" nativeid="25327" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase28" nativeid="25328" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase29" nativeid="25329" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase30" nativeid="25330" enable="false" desc="MS search Testcases - Navigator search for different search criteria"/>
+			<testcase name="Testcase31" nativeid="25331" enable="false" desc="MS search Testcases - Navigator search for different search criteria"/>
+			<testcase name="Testcase32" nativeid="25332" enable="false" desc="MS search Testcases - Navigator search for different search criteria"/>
+			<testcase name="Testcase33" nativeid="25333" enable="false" desc="MS search Testcases - Navigator search for different search criteria"/>
+			<testcase name="Testcase34" nativeid="25334" enable="false" desc="MS search Testcases - Navigator search for different search criteria"/>
+			<testcase name="Testcase35" nativeid="25335" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase36" nativeid="25336" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase37" nativeid="25337" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase38" nativeid="25338" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase39" nativeid="25339" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase40" nativeid="25340" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase41" nativeid="25341" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase42" nativeid="25342" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase43" nativeid="25343" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase44" nativeid="25344" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase45" nativeid="25345" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase46" nativeid="25346" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase47" nativeid="25347" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase48" nativeid="25348" enable="false" desc="MS search Testcases - Navigator Search for different asset types"/>
+			<testcase name="Testcase49" nativeid="25349" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase50" nativeid="25350" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase51" nativeid="25351" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase52" nativeid="25352" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase53" nativeid="25353" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase54" nativeid="25354" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase55" nativeid="25355" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase56" nativeid="25356" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase57" nativeid="25357" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase58" nativeid="25358" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase59" nativeid="25359" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase60" nativeid="25360" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase61" nativeid="25361" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase62" nativeid="25362" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase63" nativeid="25363" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase64" nativeid="25364" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase65" nativeid="25365" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase66" nativeid="25366" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase67" nativeid="25367" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase68" nativeid="25368" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase69" nativeid="25369" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase70" nativeid="25370" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase71" nativeid="25371" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase72" nativeid="25372" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase73" nativeid="25373" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase74" nativeid="25374" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase75" nativeid="25375" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase76" nativeid="25376" enable="true" desc="MS search Testcases"/>	
+			<testcase name="Testcase77" nativeid="25377" enable="false" desc="Commented - timing issue"/>
+			<testcase name="Testcase78" nativeid="25378" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase79" nativeid="25379" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase80" nativeid="25380" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase81" nativeid="25381" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase82" nativeid="25382" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase83" nativeid="25383" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase84" nativeid="25384" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase85" nativeid="25385" enable="true" desc="MS search Testcases"/>
+			<testcase name="Testcase86" nativeid="25386" enable="true" desc="MS search Testcases"/>			
+	</suite>
+
+</project>

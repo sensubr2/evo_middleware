@@ -1,0 +1,42 @@
+<testcase name="Recommendation_025_FUN_RecommendationSearchWithDifferentSortType" desc="Recommendation API  test case ">
+
+	<sequence name="Sequence 1" enable="true" desc="1"> 		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="1" /> 
+  			<param name="sortType" desc="sortType" type="int" value="1" />    		
+  	</sequence>
+  	
+	<sequence name="Sequence 2" enable="false" desc="1"> 		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="1" /> 
+  			<param name="sortType" desc="sortType" type="int" value="2" />    		
+  	</sequence>  	
+  	
+  	<sequence name="Sequence 3" enable="false" desc="1"> 		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="1" /> 
+  			<param name="sortType" desc="sortType" type="int" value="6" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="false" desc="1"> 		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="1" /> 
+  			<param name="sortType" desc="sortType" type="int" value="13" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="false" desc="1"> 		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="1" /> 
+  			<param name="sortType" desc="sortType" type="int" value="15" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="false" desc="1"> 		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="1" /> 
+  			<param name="sortType" desc="sortType" type="int" value="17" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="false" desc="1"> 		
+  			<param name="sortType" desc="sortType" type="int" value="1" />    		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="2" /> 
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="false" desc="1"> 		
+  			<param name="sortOrder" desc="sortOrder" type="int" value="2" /> 
+  			<param name="sortType" desc="sortType" type="int" value="13" />    		
+  	</sequence>
+</testcase>

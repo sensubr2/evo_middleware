@@ -1,0 +1,6 @@
+<!-- DVRLite Link File -->
+<project name="DVRLite Droid testcases">
+
+		<link name="config/L1/DVRLiteLiveToPVR.xml"  desc="File Loader and manager testcases" enable="true"/>
+
+</project>

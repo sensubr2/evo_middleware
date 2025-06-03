@@ -1,0 +1,7 @@
+<testcase name="PlayBackTestCase43" desc="Record an event, stop recording, check for content status - PARTIAL">
+
+	<sequence name="Sequence 1" enable="true" desc=" check for content status "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  	</sequence>
+
+  </testcase>

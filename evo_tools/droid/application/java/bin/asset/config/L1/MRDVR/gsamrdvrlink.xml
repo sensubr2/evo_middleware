@@ -1,0 +1,6 @@
+<!-- Gsa Mrdvr Link File -->
+<project name="gsamrdvr">
+
+        <link name="config/L1/MRDVR/gsamrdvr.xml" desc="Configuration file having list of core gsa mrdvr test cases to be executed" enable="true"/>
+        
+</project>

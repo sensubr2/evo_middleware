@@ -1,0 +1,5 @@
+<testcase name="ProgramInfoTestCase18" desc="check whether this event is series or not ">
+	<sequence name="ProgramInfoTestCase18" enable="true" desc="check whether this event is series or not" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="109" />
+	</sequence>		
+</testcase>

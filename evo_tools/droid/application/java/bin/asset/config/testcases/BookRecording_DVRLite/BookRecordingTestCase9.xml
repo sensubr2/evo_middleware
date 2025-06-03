@@ -1,0 +1,5 @@
+<testcase name="BookRecordingTestCase9" desc="Book for record and change to remind">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="101" />
+  	</sequence>
+</testcase>

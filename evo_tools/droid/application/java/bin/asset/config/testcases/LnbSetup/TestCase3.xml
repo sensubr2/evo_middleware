@@ -1,0 +1,9 @@
+<testcase name="TestCase3" desc="set to an valid Diseqc mode  and select transportstream to check the signallock in Diseqc configuration">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+	
+			<param name="DiseqcMode1" desc="1" type="int" value="1" />
+			
+			
+	</sequence>
+  			
+</testcase>

@@ -1,0 +1,12 @@
+<!--Service info test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="ServiceInfo" desc="Test cases for Service Information" enable="true">
+                <testcase name="TestCase1" enable="true"  desc="Generate service list for all service type" />
+                <testcase name="TestCase2" enable="true"  desc="Generate service list for Home and Other network type " />
+                <testcase name="TestCase3" enable="true"  desc="Generate service list between user defined start and end channel number" />
+                <testcase name="TestCase4" enable="true"  desc="Generate service list for all service categories" />
+                <testcase name="TestCase5" enable="true"  desc="Get first service from service list for different service type" />
+        </suite>
+
+</project>

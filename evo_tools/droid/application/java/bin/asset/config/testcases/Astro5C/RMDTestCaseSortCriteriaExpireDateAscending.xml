@@ -1,0 +1,6 @@
+<testcase name="RMDTestCaseSortCriteriaExpireDateAscending" desc="Checking Offer ExpireDate SortCriteria">
+	<sequence name="OfferSortCriteriaExpireDateAscending1" enable="true" desc="Checking Offer ExpireDate SortCriteria" >
+		<param name="ContentId" desc="ContentId for offer asset" type="string" value="programid://487383" />
+		<param name="ContentInstanceId" desc="ContentInstanceId for offer asset" type="string" value="programid://487383" />
+	</sequence>
+</testcase>

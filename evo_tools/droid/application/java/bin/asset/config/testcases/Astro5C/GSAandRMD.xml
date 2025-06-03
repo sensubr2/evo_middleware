@@ -1,0 +1,11 @@
+<testcase name="GSAandRMD" desc="GSAandRMD">
+	<sequence name="GSALogicalORLanguageValidlanguage" enable="true" desc="GSAandRMD" >
+		<param name="SearchString" desc="Search String" type="string" value="the" />
+		<param name="Source" desc="VOD" type="int" value="4" />
+		<param name="Language" desc="English" type="string" value="eng" />
+		<param name="LanguageType" desc="AudioorSubtitle" type="int" value="4" />				
+		<param name="SearchField" desc="Title" type="int" value="1" />
+		<param name="SortType" desc="Title" type="int" value="1" />
+		<param name="SortOrder" desc="Ascending Order" type="int" value="1" />
+	</sequence>
+</testcase>

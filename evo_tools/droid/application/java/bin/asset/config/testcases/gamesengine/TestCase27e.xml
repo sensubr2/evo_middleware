@@ -1,0 +1,53 @@
+<testcase name="TestCase27e" desc="Validate the alignment set for ARC sprite">
+	
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+		<param name="spriteType" desc="Arc Sprite" type="int" value="1" />
+		<param name="alignment" desc="Alignment to be set" type="int" value="5" />
+	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="Sequence 1" >
+	    <param name="spriteType" desc="Arc Sprite" type="int" value="1" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="-10" />
+    </sequence>
+    
+    <sequence name="Sequence 3" enable="true" desc="Sequence 3" >
+        <param name="spriteType" desc="Text Sprite" type="int" value="2" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="5" />
+    </sequence>
+    
+    <sequence name="Sequence 4" enable="true" desc="Sequence 4" >
+        <param name="spriteType" desc="Text Sprite" type="int" value="2" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="-10" />
+    </sequence>
+    
+    <sequence name="Sequence 5" enable="true" desc="Sequence 1" >
+        <param name="spriteType" desc="Line Sprite" type="int" value="3" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="5" />
+    </sequence>
+    
+    <sequence name="Sequence 6" enable="true" desc="Sequence 1" >
+        <param name="spriteType" desc="Line Sprite" type="int" value="3" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="-10" />
+    </sequence>
+    
+    <sequence name="Sequence 7" enable="true" desc="Sequence 1" >
+        <param name="spriteType" desc="RectangleSprite" type="int" value="4" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="5" />
+    </sequence>
+    
+    <sequence name="Sequence 8" enable="true" desc="Sequence 1" >
+        <param name="spriteType" desc="RectangleSprite" type="int" value="4" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="-10" />
+    </sequence>
+    
+    <sequence name="Sequence 9" enable="true" desc="Sequence 1" >
+        <param name="spriteType" desc="PolySprite" type="int" value="5" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="5" />
+    </sequence>
+    
+    <sequence name="Sequence 10" enable="true" desc="Sequence 1" >
+        <param name="spriteType" desc="PolySprite" type="int" value="5" />
+        <param name="alignment" desc="Alignment to be set" type="int" value="-10" />
+    </sequence>
+    
+</testcase>

@@ -1,0 +1,21 @@
+<!-- TBR _00s -->
+<project name="TBR">
+
+       <suite name="TBR" desc="To test the scenario releated to Time Based Recording" enable="true">
+               
+                <testcase name="TBR_001_BookCurrentEventTunedService" enable="true" desc="Schedule a recording for currently tuned service with current starting time" />
+               
+			         
+				<testcase name="TBR_003_BookCurrentEventNonTunedService" enable="true" desc="Schedule a recording for non tuned service with current starting time" />
+                      
+				<testcase name="TBR_004_BookEventNonTunedServieWithStartTimeInFuture" enable="true" desc="Schedule a recording for non tuned service with Start time in Future" />
+                     
+				<testcase name="TBR_006_BookEventWithZeroTimeDuration" enable="false" desc="Schedule a recording for currently tuned service with current starting time and 0 time duration" />
+                      
+				<testcase name="TBR_007_BookEventWithInvalideStartTime" enable="false" desc="Schedule a recording for currently tuned service with Invalid starting time(Start time in Past)" />
+                      
+				<testcase name="TBR_008_BookTwoEventsForRecordOnTwoService" enable="true" desc="Schedule  recording of two events on two services" />
+				
+				<testcase name="TBR_002_BookEventTunedServieWithStartTimeInFuture" enable="true" desc="Schedule a recording for currently tuned service with starting time in future" />
+	   </suite>
+</project>

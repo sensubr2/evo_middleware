@@ -1,0 +1,12 @@
+
+
+dhcpcd 
+if [ $? -eq 0 ] ; then echo "DHCP initialized with status" $? ; else echo "DHCP failed with status " $? ; fi
+
+
+touch x
+
+cd /NDS/bin
+klogd -c 1
+
+ulimit -c unlimited

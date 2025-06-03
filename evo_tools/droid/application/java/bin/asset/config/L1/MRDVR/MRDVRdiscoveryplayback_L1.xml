@@ -1,0 +1,15 @@
+!-- MRDVR  Discovery & PlayBack  TestCases -->
+<project name="EPGE Droid">
+
+    	<suite name="MrdvrPlayBack" desc="Test Cases for MrdvrPlayBack feature" enable="true">
+		   <testcase name="Mrdvr_001_PlayBackContentFromMrdvrServer" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_004_PlayBackLiveToMrdvrPlayBackToLive" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_005_PlayBackMrdvrToMrdvr" enable="true" desc="L1"/>
+		   	</suite> 
+			<suite name="MRDVRDeviceDiscovery" desc="Test Cases for MRDVRDeviceDiscovery feature" enable="true">
+		    <testcase name="Mrdvr_001_DeviceDiscoveryForMrdvrDevices" enable="true" desc="L1"/>
+		    <testcase name="Mrdvr_004_DeviceDiscoveryDescrption" enable="true" desc="L1"/>
+		    <testcase name="Mrdvr_005_DeviceDiscoveryGetUpdateOnAddingOrRemovingDevice" enable="true" desc="L1"/>
+		    <testcase name="Mrdvr_006_DeviceDiscoveryGetDeviceOnUpdatingDevice" enable="true" desc="L1"/>
+		    </suite>		
+</project>

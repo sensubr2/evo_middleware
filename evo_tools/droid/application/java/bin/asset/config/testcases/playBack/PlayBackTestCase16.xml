@@ -1,0 +1,6 @@
+<testcase name="PlayBackTestCase16" desc="Record and stop recording, rewind, check for start">
+	<sequence name="Sequence 1" enable="true" desc=" Record and stop recording, rewind, check for start "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  			<param name="speed" desc="1" type="int" value="-30000" />
+  	</sequence>
+</testcase>

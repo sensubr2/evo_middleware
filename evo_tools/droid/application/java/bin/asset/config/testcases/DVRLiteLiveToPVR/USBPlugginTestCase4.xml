@@ -1,0 +1,5 @@
+<testcase name="USBPlugginTestCase4" desc="User doesn't set the storage device mode as XTV">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="INDEX" desc="Device index no" type="int" value="0" />  		
+  	</sequence>
+</testcase>

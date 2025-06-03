@@ -1,0 +1,6 @@
+<!-- booking Link File -->
+<project name="Astro6SkipCount">
+
+        <link name="config/L2/ASTRO6A/Astro6A_SkipCount.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
+        
+</project>

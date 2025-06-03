@@ -1,0 +1,17 @@
+<!--VCL & MiniBanner SIData sanity test cases  -->
+<project name="VCLMiniBannerSIData">
+
+    <suite  name="VCLMiniBannerSIData" desc="List of VCL/MB SI data sanity test cases" enable="true">
+              <testcase name="CurrentEventSIData" enable="true" desc="Get service list, verify the current event SI Data in VCL/MB for SAT service"/>
+              <testcase name="CurrentEventSIData_IP" enable="true" desc="Get service list, verify the current event SI Data in VCL/MB for IP service"/>
+               <testcase name="TwentyFourHoursEventSIData" enable="true" desc="Get service list, verify the 24 hours SI Data in VCL/MB for SAT service"/>
+              <testcase name="TwentyFourHoursEventSIData_IP" enable="true" desc="Get service list, verify the 24 hours SI Data in VCL/MB for IP service"/>
+              <testcase name ="Negative24HoursCatchupEvents_IP" enable="true" desc="Get service list, verify the past 7 days catch up event in VCL/MB for IP service"/>
+	      <testcase name="NegativeSevenDaysCatchupEvents_IP" enable="true" desc="Navigation of negative seven days catchupable events on VCL-MB using content list query."/>
+	      <testcase name="NegativeSevenDaysCatchupEvents" enable="true" desc="Navigation of negative seven days catchupable events on VCL-MB using content list query."/>
+	      <testcase name="SevenDaysEventsInVCLMBData" enable="true" desc="Navigation of positive seven days of events on VCL-MB using GSA query."/>
+   	      <testcase name="DashTwentyFourHoursEventsInVCLMBData" enable="true" desc="Navigation of 24 hours  events for DASH service."/>
+	      <testcase name="DashSevenDaysEventsInVCLMBData" enable="true" desc="Navigation of positive seven days events for DASH service."/>
+	</suite>
+
+</project>

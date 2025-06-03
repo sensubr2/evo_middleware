@@ -1,0 +1,6 @@
+<!-- Astro5c Link File -->
+<project name="EPGFileFunctions">
+
+        <link name="config/L2/EPGFileFunctions.xml"  desc="List of test cases to be enabled on Astro 5C features" enable="true"/>
+        
+</project>

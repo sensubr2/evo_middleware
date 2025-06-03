@@ -1,0 +1,13 @@
+<testcase name="RecordAndRemind_028_BookRemindChangeOrUpdateOtherEventFromRecordToRemindWthConflict" desc="book remind chnage or update other event from record to remind">
+	<sequence name="Sequence 1" enable="true" desc="for changing to remind">
+	
+		<param name="strategyChangeOrUpdateMask" desc="strategyChangeOrUpdateMask" type="int" value="1" />
+			
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="for updating to remind">
+	
+		<param name="strategyChangeOrUpdateMask" desc="strategyChangeOrUpdateMask" type="int" value="2" />
+			
+  	</sequence>
+</testcase>

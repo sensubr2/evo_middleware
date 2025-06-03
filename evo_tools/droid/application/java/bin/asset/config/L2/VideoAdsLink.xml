@@ -1,0 +1,6 @@
+<!-- VideoAds Link File -->
+<project name="EPG Engine">
+
+        <link name="config/L2/VideoAds.xml"  desc="Videoads" enable="true"/>
+        
+</project>

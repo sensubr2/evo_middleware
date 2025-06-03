@@ -1,0 +1,4 @@
+<!-- PDL_PVR PVR Link File -->
+<project name="EPG Engine">
+        <link name="config/L1/PDL_PVR.xml"  desc="List of PDL&PVR test cases for PVR " enable="true"/>        
+</project>

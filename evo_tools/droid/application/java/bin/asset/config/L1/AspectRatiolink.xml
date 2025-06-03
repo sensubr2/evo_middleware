@@ -1,0 +1,6 @@
+<!-- AspectRatio Link File -->
+<project name="AspectRatio">
+
+        <link name="config/L1/AspectRatio.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

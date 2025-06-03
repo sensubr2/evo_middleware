@@ -1,0 +1,19 @@
+<!-- TeleText TestCases -->
+<project name="EPG Engine">
+
+      <suite name="Teletext" desc="Test cases for Teletext" enable="true">
+                <testcase name="TestCase1" enable="true" desc="Teletext enable" />
+                <testcase name="TestCase2" enable="true" desc="Teletext disable" />
+                <testcase name="TestCase3" enable="true" desc="Teletext behavior during standby" />
+                <testcase name="TestCase4" enable="true" desc="Checking for teletext transparency:Opaque" />
+                <testcase name="TestCase5" enable="true" desc="Checking for teletext transparency:Fully transparent" />
+                <testcase name="TestCase6" enable="true" desc="Checking for teletext transparency: 50 percentage transparency" />
+                <testcase name="TestCase7" enable="true" desc="Teletext key send check" />
+                <testcase name="TestCase8" enable="true" desc="Teletext key send check" />
+                <testcase name="TestCase9" enable="true" desc="Teletext key send check" />
+                <testcase name="TestCase10" enable="true" desc="Teletext key send check" />
+                <testcase name="TestCase11" enable="true" desc="Teletext key send check" />
+                <testcase name="TestCase12" enable="true" desc="Teletext key send check" />
+      </suite>
+
+</project>

@@ -1,0 +1,11 @@
+<testcase name="Astro6A_006_isSeriesLinkedBookSeriesRecordingAndCancelLastSearch" desc="Astro6A_006_isSeriesLinkedBookSeriesRecordingAndCancelLastSearch">
+		<sequence name="Sequence 1" enable="true" desc="se1" >
+			<param name="serviceForSeries" desc="serviceForSeries" type="int" value="405" />	
+			<param name="recordCancelMask" desc="mask for series record booking" type="int" value="1" />	
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="se2" >
+			<param name="serviceForSeries" desc="serviceForSeries" type="int" value="405" />	
+			<param name="recordCancelMask" desc="mask for series booking and cancel last event of series" type="int" value="2" />	
+		</sequence>
+</testcase>

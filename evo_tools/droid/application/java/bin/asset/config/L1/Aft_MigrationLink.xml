@@ -1,0 +1,6 @@
+<!-- After Migration Link File -->
+<project name="Aft_Migration">
+
+        <link name="config/L1/Aft_Migration.xml"  desc="Tests to run on EMD_ON image ie after migration to EMD_ON " enable="true"/>
+        
+</project>

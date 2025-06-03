@@ -1,0 +1,105 @@
+<!-- Gsa Mrdvr TestCases -->
+<project name="Core Droid">
+
+      <suite name="gsamrdvr" desc="Test cases for GSA MRDVR" enable="true">
+      			<testcase name="GSAMRDVR_TESTCASE_001" nativeid="24301" enable="true" desc="GSAMRDVR_001:all contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_002" nativeid="24302" enable="true" desc="GSAMRDVR_002:recorded downloaded completed " />
+      			<testcase name="GSAMRDVR_TESTCASE_003" nativeid="24303" enable="true" desc="GSAMRDVR_003:recording in progress " />
+      			<testcase name="GSAMRDVR_TESTCASE_004" nativeid="24304" enable="true" desc="GSAMRDVR_004:failed booking" />
+      			<testcase name="GSAMRDVR_TESTCASE_005" nativeid="24305" enable="true" desc="GSAMRDVR_005:record inprogress,booked and completed" />
+      			<testcase name="GSAMRDVR_TESTCASE_006" nativeid="24306" enable="true" desc="GSAMRDVR_006:booked for recording, download and remiders" />
+      			<testcase name="GSAMRDVR_TESTCASE_007" nativeid="24307" enable="true" desc="GSAMRDVR_007:booked for reminders" />
+      			<testcase name="GSAMRDVR_TESTCASE_008" nativeid="24308" enable="true" desc="GSAMRDVR_008:classificatiob type regular contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_009" nativeid="24309" enable="true" desc="GSAMRDVR_009:all viewed contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_010" nativeid="24310" enable="false" desc="false, not required. GSAMRDVR_010:series link group full and partial recorded contents viewed" />
+      			<testcase name="GSAMRDVR_TESTCASE_011" nativeid="24311" enable="false" desc="false, not required. GSAMRDVR_011:series link group full and partial recorded contents non-viewed" />
+      			<testcase name="GSAMRDVR_TESTCASE_012" nativeid="24312" enable="false" desc="false, not required. GSAMRDVR_012:series link group full and partial recorded contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_013" nativeid="24313" enable="false" desc="false, not required. GSAMRDVR_013:series link group booked for recordings" />
+      			<testcase name="GSAMRDVR_TESTCASE_014" nativeid="24314" enable="true" desc="GSAMRDVR_014:all keep flag contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_015" nativeid="24315" enable="true" desc="GSAMRDVR_015:all non viewed contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_016" nativeid="24316" enable="true" desc="GSAMRDVR_016:booked for recordings" />
+      			<testcase name="GSAMRDVR_TESTCASE_017" nativeid="24317" enable="true" desc="GSAMRDVR_017:record full and partial " />
+      			<testcase name="GSAMRDVR_TESTCASE_018" nativeid="24318" enable="true" desc="GSAMRDVR_018:current future recordings. In progress and booked recordings" />
+      			<testcase name="GSAMRDVR_TESTCASE_019" nativeid="24319" enable="false" desc="false, not required. GSAMRDVR_019:XPUSH group full and partial recordings" />
+      			<testcase name="GSAMRDVR_TESTCASE_020" nativeid="24320" enable="false" desc="false, not required. GSAMRDVR_020:All XPUSH recordings " />
+      			<testcase name="GSAMRDVR_TESTCASE_021" nativeid="24321" enable="true" desc="GSAMRDVR_021:All EPG recordings " />
+      			<testcase name="GSAMRDVR_TESTCASE_022" nativeid="24322" enable="true" desc="GSAMRDVR_022:All EPG and XPUSH recordings " />
+      			<testcase name="GSAMRDVR_TESTCASE_023" nativeid="24323" enable="true" desc="GSAMRDVR_023:content download in progress and completed" />
+      			<testcase name="GSAMRDVR_TESTCASE_024" nativeid="24324" enable="true" desc="GSAMRDVR_024:All content downloads " />
+      			<testcase name="GSAMRDVR_TESTCASE_025" nativeid="24325" enable="true" desc="GSAMRDVR_025:content download non-viewed " />
+      			<testcase name="GSAMRDVR_TESTCASE_026" nativeid="24326" enable="true" desc="GSAMRDVR_026:booked for download" />
+      			<testcase name="GSAMRDVR_TESTCASE_027" nativeid="24327" enable="false" desc="false, not required. GSAMRDVR_027:viewed XPUSH contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_028" nativeid="24328" enable="false" desc="false, not required. GSAMRDVR_028:non-viewed XPUSH contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_029" nativeid="24329" enable="false" desc="false, not required. GSAMRDVR_029:content download and classification type regular contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_030" nativeid="24330" enable="true" desc="GSAMRDVR_030:recorded and downloaded contents with status complete" />
+      			<testcase name="GSAMRDVR_TESTCASE_031" nativeid="24331" enable="true" desc="GSAMRDVR_031:content fully downloaded and failed downloads" />
+      			<testcase name="GSAMRDVR_TESTCASE_032" nativeid="24332" enable="true" desc="GSAMRDVR_032:recorded and downloaded viewed contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_033" nativeid="24333" enable="false" desc="false, not required. GSAMRDVR_033:content fully downloaded and failed regular events" />
+      			<testcase name="GSAMRDVR_TESTCASE_034" nativeid="24334" enable="true" desc="GSAMRDVR_034:recorded, downloaded and downloading non failed contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_035" nativeid="24335" enable="true" desc="GSAMRDVR_035:recorded, downloaded and downloading non failed viewed contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_036" nativeid="24336" enable="true" desc="GSAMRDVR_036:record full partial viewed" />
+      			<testcase name="GSAMRDVR_TESTCASE_037" nativeid="24337" enable="true" desc="GSAMRDVR_037:record full partial non-viewed" />
+      			<testcase name="GSAMRDVR_TESTCASE_038" nativeid="24338" enable="true" desc="GSAMRDVR_038:content download full and partial" />
+      			<testcase name="GSAMRDVR_TESTCASE_039" nativeid="24339" enable="true" desc="GSAMRDVR_039:record full partial series child events " />
+      			<testcase name="GSAMRDVR_TESTCASE_040" nativeid="24340" enable="true" desc="GSAMRDVR_040:content download full partial viewed" />
+      			<testcase name="GSAMRDVR_TESTCASE_041" nativeid="24341" enable="true" desc="GSAMRDVR_041:content dowmload full partiial non viewed " />
+      			<testcase name="GSAMRDVR_TESTCASE_042" nativeid="24342" enable="true" desc="GSAMRDVR_042:all recorded contens " />
+      			<testcase name="GSAMRDVR_TESTCASE_043" nativeid="24343" enable="true" desc="GSAMRDVR_043:all recordings event baseed contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_044" nativeid="24344" enable="true" desc="GSAMRDVR_044:all recorded event based full contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_045" nativeid="24345" enable="true" desc="GSAMRDVR_045:all recorded event based partial contents: " />
+      			<testcase name="GSAMRDVR_TESTCASE_046" nativeid="24346" enable="true" desc="GSAMRDVR_046:all recordings time based contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_047" nativeid="24347" enable="true" desc="GSAMRDVR_047:all recorded time based full contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_048" nativeid="24348" enable="true" desc="GSAMRDVR_008:all recorded time based partial contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_049" nativeid="24349" enable="true" desc="GSAMRDVR_049:all recordings event and time based contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_050" nativeid="24350" enable="true" desc="GSAMRDVR_050:all recordings event and time based full contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_051" nativeid="24351" enable="true" desc="GSAMRDVR_051:all recordings event and time based partial contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_052" nativeid="24352" enable="true" desc="GSAMRDVR_052:all epg recordings and no content" />
+      			<testcase name="GSAMRDVR_TESTCASE_053" nativeid="24353" enable="true" desc="GSAMRDVR_053:all epg recordings and corrupted contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_054" nativeid="24354" enable="true" desc="GSAMRDVR_054:all epg recordings and pending contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_055" nativeid="24355" enable="true" desc="GSAMRDVR_055:all epg recordings and suspended contents " />
+      			<testcase name="GSAMRDVR_TESTCASE_056" nativeid="24356" enable="true" desc="GSAMRDVR_056:all epg recordings and status starting recording" />
+      			<testcase name="GSAMRDVR_TESTCASE_057" nativeid="24357" enable="true" desc="GSAMRDVR_057:all epg recordings and status stopping recording" />
+      			<testcase name="GSAMRDVR_TESTCASE_058" nativeid="24358" enable="true" desc="GSAMRDVR_058:all epg recordings and status suspended recording" />
+      			<testcase name="GSAMRDVR_TESTCASE_059" nativeid="24359" enable="true" desc="GSAMRDVR_059:all epg recordings and status failed recording" />
+      			<testcase name="GSAMRDVR_TESTCASE_060" nativeid="24360" enable="true" desc="GSAMRDVR_060:all downloadings" />
+      			<testcase name="GSAMRDVR_TESTCASE_061" nativeid="24361" enable="true" desc="GSAMRDVR_061:all downloadings and status complete" />
+      			<testcase name="GSAMRDVR_TESTCASE_062" nativeid="24362" enable="true" desc="GSAMRDVR_062:partially downloaded contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_063" nativeid="24363" enable="true" desc="GSAMRDVR_063:fully downloaded contents" />
+      			<testcase name="GSAMRDVR_TESTCASE_064" nativeid="24364" enable="true" desc="GSAMRDVR_064:content download and status starting" />
+      			<testcase name="GSAMRDVR_TESTCASE_065" nativeid="24365" enable="true" desc="GSAMRDVR_065:content download and status in progress" />
+      			<testcase name="GSAMRDVR_TESTCASE_066" nativeid="24366" enable="true" desc="GSAMRDVR_066:content download and status stopping" />
+      			<testcase name="GSAMRDVR_TESTCASE_067" nativeid="24367" enable="true" desc="GSAMRDVR_067:content download and status suspended" />
+      			<testcase name="GSAMRDVR_TESTCASE_068" nativeid="24368" enable="true" desc="GSAMRDVR_068:content download and status failed" />
+      			<testcase name="GSAMRDVR_TESTCASE_069" nativeid="24369" enable="true" desc="GSAMRDVR_069:recorded full partial with same udn" />
+      			<testcase name="GSAMRDVR_TESTCASE_070" nativeid="24370" enable="true" desc="GSAMRDVR_070:recording in progress with same udn " />
+      			<testcase name="GSAMRDVR_TESTCASE_071" nativeid="24371" enable="true" desc="GSAMRDVR_071:recorded full partial series child events with same udn" />
+      			<testcase name="GSAMRDVR_TESTCASE_072" nativeid="24372" enable="true" desc="GSAMRDVR_072:recorded full partial viewed contents  with same udn" />
+      			<testcase name="GSAMRDVR_TESTCASE_073" nativeid="24373" enable="true" desc="GSAMRDVR_073:recorded full partial non-viewed contents with same udn" />
+      			<testcase name="GSAMRDVR_TESTCASE_074" nativeid="24374" enable="true" desc="GSAMRDVR_074:current future recordings and reminders with same udn" />
+      			<testcase name="GSAMRDVR_TESTCASE_075" nativeid="24375" enable="true" desc="GSAMRDVR_075:content download full and partial with same udn " />
+      			<testcase name="GSAMRDVR_TESTCASE_076" nativeid="24376" enable="true" desc="GSAMRDVR_076:content download full and partial viewed with same udn " />
+      			<testcase name="GSAMRDVR_TESTCASE_077" nativeid="24377" enable="true" desc="GSAMRDVR_077:content download full and partial non-viewed with same udn " />
+      			<testcase name="GSAMRDVR_TESTCASE_078" nativeid="24378" enable="true" desc="GSAMRDVR_078:content download in progress with same udn " />
+      			<testcase name="GSAMRDVR_TESTCASE_079" nativeid="24379" enable="false" desc="false, not required. GSAMRDVR_079:recorded full partial with 2 servers " />
+      			<testcase name="GSAMRDVR_TESTCASE_080" nativeid="24380" enable="false" desc="false, not required. GSAMRDVR_080:recording in progress with 2 servers  " />
+      			<testcase name="GSAMRDVR_TESTCASE_081" nativeid="24381" enable="false" desc="false, not required. GSAMRDVR_081:recorded full partial series child events with 2 servers " />
+      			<testcase name="GSAMRDVR_TESTCASE_082" nativeid="24382" enable="false" desc="false, not required. GSAMRDVR_082:recorded full partial viewed contents  with 2 servers " />
+      			<testcase name="GSAMRDVR_TESTCASE_083" nativeid="24383" enable="false" desc="false, not required. GSAMRDVR_083:recorded full partial non-viewed contents with 2 servers " />
+      			<testcase name="GSAMRDVR_TESTCASE_084" nativeid="24384" enable="false" desc="false, not required. GSAMRDVR_084:current future recordings and reminders with 2 servers " />
+      			<testcase name="GSAMRDVR_TESTCASE_085" nativeid="24385" enable="false" desc="false, not required. GSAMRDVR_085:content download full and partial with 2 servers  " />
+      			<testcase name="GSAMRDVR_TESTCASE_086" nativeid="24386" enable="false" desc="false, not required. GSAMRDVR_086:content download full and partial viewed with 2 servers  " />
+      			<testcase name="GSAMRDVR_TESTCASE_087" nativeid="24387" enable="false" desc="false, not required. GSAMRDVR_087:content download full and partial non-viewed with 2 servers  " />
+      			<testcase name="GSAMRDVR_TESTCASE_088" nativeid="24388" enable="false" desc="false, not required. GSAMRDVR_088:content download in progress with 2 servers  " />
+      			<testcase name="GSAMRDVR_TESTCASE_089" nativeid="24389" enable="true" desc="GSAMRDVR_089:recorded full partial with max result 20 and partial threshold 5 " />
+      			<testcase name="GSAMRDVR_TESTCASE_090" nativeid="24390" enable="true" desc="GSAMRDVR_090:recorded full partial with max result 20 and partial threshold 10 " />
+      			<testcase name="GSAMRDVR_TESTCASE_091" nativeid="24391" enable="true" desc="GSAMRDVR_091:recorded full partial with max result 20 and partial threshold 15 " />
+      			<testcase name="GSAMRDVR_TESTCASE_092" nativeid="24392" enable="true" desc="GSAMRDVR_092:recorded full partial with retrieval next page being on last page " />
+      			<testcase name="GSAMRDVR_TESTCASE_093" nativeid="24393" enable="true" desc="GSAMRDVR_093:recorded full partial with retrieval prev page being on first page " />
+      			<testcase name="GSAMRDVR_TESTCASE_094" nativeid="24394" enable="true" desc="GSAMRDVR_094:recorded full partial with retrieval till last page and coming back to first page " />
+      			<testcase name="GSAMRDVR_TESTCASE_095" nativeid="24395" enable="true" desc="GSAMRDVR_095:recorded full partial with retrieval count 5 " />
+      			<testcase name="GSAMRDVR_TESTCASE_096" nativeid="24396" enable="true" desc="GSAMRDVR_096:recorded full partial with retrieval count 10 " />
+      			<testcase name="GSAMRDVR_TESTCASE_097" nativeid="24397" enable="true" desc="GSAMRDVR_097:recorded full partial with retrieval count 15 " />
+      			<testcase name="GSAMRDVR_TESTCASE_098" nativeid="24398" enable="false" desc="false, not required. GSAMRDVR_098:recorded full partial in multiple loops " />     			
+	
+      </suite>	  
+</project>

@@ -1,0 +1,34 @@
+<!-- PCDB TestCases -->
+<project name="XTV Droid testcases">
+
+      <suite name="xtv pcdb" desc="Testcases for XTV pcdb RMD property set and retrieval" enable="true">
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Pcdb_TestCase_36" nativeid="50676" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_17" nativeid="50657" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_22" nativeid="50662" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_18" nativeid="50658" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_19" nativeid="50659" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_20" nativeid="50660" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_21" nativeid="50661" enable="true" desc=" pcdb disk testcase"/>			
+			<testcase name="Pcdb_TestCase_23" nativeid="50663" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_24" nativeid="50664" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_25" nativeid="50665" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_26" nativeid="50666" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_27" nativeid="50667" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_28" nativeid="50668" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_29" nativeid="50669" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_30" nativeid="50670" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_31" nativeid="50671" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_32" nativeid="50672" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_33" nativeid="50673" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_34" nativeid="50674" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_50" nativeid="50690" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_51" nativeid="50691" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_52" nativeid="50692" enable="true" desc=" pcdb disk testcase"/>
+			<testcase name="Pcdb_TestCase_47" nativeid="50687" enable="true" desc=" pcdb disk testcase"/>
+						
+	  </suite>
+
+</project>

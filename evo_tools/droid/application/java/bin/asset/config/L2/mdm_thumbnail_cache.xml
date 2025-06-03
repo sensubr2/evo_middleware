@@ -1,0 +1,31 @@
+<!-- thumbnail_cache TestCases -->
+<project name="Core Droid">
+
+      <suite name="mdm_thumbnail_cache" desc="Test cases for Thumbnail Cache" enable="true">
+       			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_001" nativeid="21901" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_001" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_002" nativeid="21902" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_002" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_003" nativeid="21903" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_003" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_004" nativeid="21904" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_004" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_005" nativeid="21905" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_005" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_006" nativeid="21906" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_006" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_007" nativeid="21907" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_007" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_008" nativeid="21908" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_008" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_009" nativeid="21909" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_009" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_010" nativeid="21910" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_010" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_011" nativeid="21911" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_011" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_012" nativeid="21912" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_012" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_013" nativeid="21913" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_013" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_014" nativeid="21914" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_014" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_015" nativeid="21915" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_015" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_016" nativeid="21916" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_016" />
+				<testcase name="MDMTHUMBNAILCACHE_TESTCASE_017" nativeid="21917" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_017" />
+        		<testcase name="MDMTHUMBNAILCACHE_TESTCASE_018" nativeid="21918" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_018" />
+       			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_019" nativeid="21919" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_019" />
+       			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_020" nativeid="21920" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_020" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_021" nativeid="21921" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_021" />
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_022" nativeid="21922" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_022" />          
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_023" nativeid="21923" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_023" />          
+      			<testcase name="MDMTHUMBNAILCACHE_TESTCASE_024" nativeid="21924" enable="true" desc="MDMTHUMBNAILCACHE_TESTCASE_024" />          
+      </suite>
+	  
+</project>

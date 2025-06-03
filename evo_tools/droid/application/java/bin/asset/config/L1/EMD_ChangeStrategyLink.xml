@@ -1,0 +1,6 @@
+<!-- EMD ChangeStrategy Link File -->
+<project name="EMD_ChangeStrategy">
+
+        <link name="config/L1/EMD_ChangeStrategy.xml"  desc="EMD Change Strategy test cases" enable="true"/>
+
+</project>

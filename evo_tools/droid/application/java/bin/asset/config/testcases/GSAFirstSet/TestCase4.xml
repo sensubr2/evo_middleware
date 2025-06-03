@@ -1,0 +1,6 @@
+<testcase name="TestCase4" desc="validating setSearchField  api with invalid aruments">
+	<sequence name="Sequence 1" enable="true" desc="validating setSearchField  " > 		
+  			<param name="searchField" desc=" searchField with invalid value" type="int" value="-1" />
+  			<param name="waitingTime" desc=" waitingTime" type="int" value="1000" />
+   </sequence>
+</testcase>

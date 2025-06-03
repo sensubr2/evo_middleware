@@ -1,0 +1,13 @@
+<testcase name="PlayBackTestCase23" desc="Record an event and view the recorded event and set invalid speed" >
+
+	<sequence name="Sequence 1" enable="true" desc=" view the recorded event and set invalid speed "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+			<param name="speed" desc="1" type="int" value="-120001" />
+  	</sequence>
+
+	<sequence name="Sequence 2" enable="true" desc=" view the recorded event and set invalid speed "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+			<param name="speed" desc="1" type="int" value="120001" />
+  	</sequence>
+
+  </testcase>

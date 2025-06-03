@@ -1,0 +1,8 @@
+<!-- RF4CE  TestCases -->
+<project name="EPG Engine">
+
+        <suite name="rf4ce" desc="Test cases for rf4ce" enable="true">
+            <testcase name="UnPairDevice" enable ="true" desc="To unpair the paired RF4CE device"/>
+        </suite>
+
+</project>

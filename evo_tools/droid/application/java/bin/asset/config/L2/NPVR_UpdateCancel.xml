@@ -1,0 +1,19 @@
+<!-- UpdateCancel Test Cases -->
+<project name="Engine Droid">
+	<suite name="NPVR" desc="To test UpdateCancel Test Cases" enable="true">	
+	
+		<testcase name="UpdateCancel.UC_001_BookForRecordSetKeepFlagTRUE" enable="true" desc="Book for record and then update keep flag true" />
+		<testcase name="UpdateCancel.UC_002_BookForRecordSetKeepFlagTRUEThenFALSE" enable="true" desc="Book for record update keep flag true then to false" />
+		<testcase name="UpdateCancel.UC_004_BookForRecordLock" enable="true" desc="Book for record and then update to lock" />
+		<testcase name="UpdateCancel.UC_006_BookForRecordLockThenUnlock" enable="true" desc="Book for record upadate to lock then to unlock" />
+		<testcase name="UpdateCancel.UC_008_BookForRecordSingleSeriesEventLockThenUnlock" enable="true" desc="Book single series event for record and lock it and then unlock it" />		
+		<testcase name="UpdateCancel.UC_009_BookForRecordSetLastViewedPosition" enable="true" desc="Book for record update last viewed position" />
+			
+		<testcase name="UpdateCancel.UC_011_BookCancel" enable="true" desc="Book for record/remind/auto-tune and then cancel booking" />
+		<testcase name="UpdateCancel.UC_012_BookSingleSeriesEventCancel" enable="true" desc="Book single series event for record/remind/auto-tune and then cancel booking" />
+		<testcase name="UpdateCancel.UC_013_BookCurrentEventForRecordCancel" enable="true" desc="Book current event for record and then cancel" />		
+		<testcase name="UpdateCancel.UC_016_BookForRecordUpdateWthWrongParam" enable="true" desc="Book for record and then update with wrong params" />
+		<testcase name="UpdateCancel.UC_017_BookForRecordCancelWthWrongParam" enable="true" desc="Book for record and then cancel booking with wrong param" />
+		
+	</suite>
+</project>

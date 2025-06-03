@@ -1,0 +1,6 @@
+<!-- PrimeTime Link File -->
+<project name="DBS">
+
+        <link name="config/L1/PrimeTime.xml"  desc="Test Cases for Prime Time feature" enable="true"/>
+        
+</project>

@@ -1,0 +1,11 @@
+<testcase name="TestCase38" desc="setCount with invalid count in BrowseRequestParams">
+	
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			<param name="count" desc="1" type="int" value="0" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc=" TODO ">
+  			<param name="count" desc="1" type="int" value="-1" />
+  	</sequence>
+	
+</testcase>

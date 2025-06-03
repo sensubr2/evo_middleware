@@ -1,0 +1,7 @@
+<!-- EMD_BookRecord file -->
+
+<project name="EMD_BookRecord">
+
+        <link name="config/L1/EMD_BookRecord.xml"  desc="EMD Book Record" enable="true"/>
+
+</project>

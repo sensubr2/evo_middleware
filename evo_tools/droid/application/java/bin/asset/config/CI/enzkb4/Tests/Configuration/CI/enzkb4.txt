@@ -1,0 +1,41 @@
+
+
+
+cd /NDS/bin
+
+
+
+
+
+chmod -R 777 /NDS
+
+
+
+
+
+chmod -R 777 *
+
+
+
+
+
+
+ls -lR /NDS
+
+
+
+
+
+ 
+ulimit -c unlimited 
+
+
+
+
+
+
+
+
+killall -9 dhcpcd
+
+ 

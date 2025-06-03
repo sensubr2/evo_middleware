@@ -1,0 +1,6 @@
+<!-- MRDVR browse Link File -->
+<project name="MRDVR">
+
+     <link name="config/L1/MRDVR/MrdvrBrowseContent_L1.xml"  desc="MrdvrBrowseContent" enable="true"/>
+        
+</project>

@@ -1,0 +1,6 @@
+<!-- NetfrontApplication Link File -->
+<project name="NetfrontApplication">
+
+        <link name="config/L2/NetfrontApplication.xml"  desc="Netfront Automation testcase" enable="true"/>
+
+</project>

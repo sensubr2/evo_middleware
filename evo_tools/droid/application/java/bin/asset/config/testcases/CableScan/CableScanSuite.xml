@@ -1,0 +1,4 @@
+<suite name="CableScanSuite" desc="Default values">
+     <param name="initial_wait" desc="Wait before starting execution of testcases" type="int" value="1000" />
+     <param name="cable_scan_wait" desc="Wait for scanning operation to get complete"  type="int" value="60000" />
+</suite>

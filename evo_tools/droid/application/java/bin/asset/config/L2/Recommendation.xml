@@ -1,0 +1,27 @@
+<!-- Recomenadation TestCases -->
+<project name="EPG Engine">
+		<suite name="Recommendation" desc="Test Cases for Recommendation feature" enable="true">
+		      <testcase name="Recommendation_001_API_ValidateSetPanelId_ValidArguments" enable="true" desc="1"/>
+		      <testcase name="Recommendation_002_API_ValidateSetPanelId_InValidArguments" enable="true" desc="1"/>
+		      <testcase name="Recommendation_003_API_ValidateSetType_validArguments" enable="true" desc="1"/>
+		      <testcase name="Recommendation_004_API_ValidateSetType_InValidArguments" enable="true" desc="1"/>
+		      <testcase name="Recommendation_005_API_ValidateSetSearchType_validArguments" enable="true" desc="1"/>
+		      <testcase name="Recommendation_006_API_ValidateSetSearchType_inValidArguments" enable="true" desc="1"/>
+		      <testcase name="Recommendation_009_FUN_RecommendationSearchWithNullExtendFilter" enable="true" desc="1"/>
+		      <testcase name="Recommendation_011_FUN_RecommendationSearchWithOneRecommendationFilterParamContextStandard" enable="true" desc="1"/>
+		      <testcase name="Recommendation_013_FUN_RecommendationSearchWithOneRecommendationFilterParamAndAnotherNull" enable="true" desc="1"/>
+		      <testcase name="Recommendation_014_FUN_RecommendationSearchWithoutPaneId" enable="true" desc="1"/>
+		      <testcase name="Recommendation_015_FUN_RecommendationSearchWithoutRecommendationType" enable="true" desc="1"/>
+		      <testcase name="Recommendation_016_FUN_RecommendationSearchWithDifferentRecommendationType" enable="true" desc="1"/>
+		      <testcase name="Recommendation_020_FUN_RecommendationSearchWithSourceTypeALL" enable="false" desc="1"/>
+		      <testcase name="Recommendation_021_FUN_RecommendationSearchWithoutRecommendationFilterParam" enable="true" desc="1"/>
+		      <testcase name="Recommendation_022_FUN_NormalSearchWithRecommendationFilterParam" enable="true" desc="1"/>
+		      <testcase name="Recommendation_023_FUN_RecommendationSearchWithDifferentGenres" enable="true" desc="1"/>
+		      <testcase name="Recommendation_024_FUN_RecommendationSearchForMultiplePage" enable="true" desc="1"/>
+		      <testcase name="Recommendation_025_FUN_RecommendationSearchForMultiplePageInBothDirection" enable="true" desc="1"/>
+		      <testcase name="Recommendation_026_FUN_RecommendationSearchWithTypePreference" enable="true" desc="1"/>
+		      <testcase name="Recommendation_027_FUN_RecommendationSearchWithTypeContextKeyed" enable="true" desc="1"/>
+		      <testcase name="Recommendation_028_FUN_RecommendationSearchWithTypePreferenceKeyed" enable="true" desc="1"/>
+		      <testcase name="Recommendation_029_FUN_RecommendationSearchWithTypeReleatedKeyed" enable="false" desc="1"/>
+		 </suite>	
+</project>

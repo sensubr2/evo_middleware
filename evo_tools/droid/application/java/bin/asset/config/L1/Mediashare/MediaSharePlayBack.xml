@@ -1,0 +1,38 @@
+<!--Media Share Playback test cases--> 
+
+<project name="EPG Engine">
+      <suite name="MediaSharePlayBack" desc="TestCase for MediaSharePlayBack" enable="true">
+				<testcase name="TestCase1"      enable="true"  desc="Create a session with  HTTP as parameter in setURLString"/>				
+				<testcase name="TestCase2"      enable="false" desc="Create a session with RTSP as parameter in setURLString"/>				
+				<testcase name="TestCase3"   	enable="false" desc="Create a session by passing NULL and UNKNOWN parameters in setURLString"/>				
+				<testcase name="TestCase4"      enable="false" desc="Create a session by passing valid and invalid parameter in setURLString"/>
+				<testcase name="TestCase5"      enable="true"  desc="Stop a session without creating it"/>				
+				<testcase name="TestCase6"      enable="false" desc="Create a Session, Play the stream and stop a session"/>	
+				<testcase name="TestCase7"      enable="false" desc="Create a session, play the stream, stop the stream and then stop a session"/>
+				<testcase name="TestCase8"      enable="false" desc="Create a session, play,pause,and resume the play on stream, stop the stream and then stop a session"/>				
+				<testcase name="TestCase9"      enable="true"  desc="Create a session, play,pause and stop the stream and then stop a session"/>				
+				<testcase name="TestCase10"     enable="true"  desc="Create a session, play,FORWARD with the help of setSpeed, stop the stream and then stop a session"/>				
+				<testcase name="TestCase11"     enable="true"  desc="Create a session, play,REWIND with the help of setSpeed, stop the stream and then stop a session"/>				
+				<testcase name="TestCase12"     enable="false" desc="Validate jump by passing positive values"/>				
+				<testcase name="TestCase13"     enable="false" desc="Validate jump by passing negative values"/>				
+				<testcase name="TestCase14"     enable="false" desc="Validate jump by passing STREAM_POSITION_END in it"/>
+				<testcase name="TestCase15"     enable="true"  desc="Create a session,play,pause a stream by passing STREAM_POSITION_CURRENT in it, stop the stream and then stop the session"/>				
+				<testcase name="TestCase16"     enable="true"  desc="Create a session,play the stream,pausing a stream by passing STREAM_POSITION_END in it, stop the stream and then stop the session"/>	
+				<testcase name="TestCase17"     enable="false" desc="Create a session,play,pause,REWIND with the help of setSpeed(),stop the stream and stopping a session"/>				
+				<testcase name="TestCase18"     enable="false" desc="Create a session,play,pause,FORWARD with the help of setSpeed(),stop the stream and stopping a session"/>
+				<testcase name="TestCase19"     enable="false" desc="Validate play by passing speedNumerator and speedDenominator with value 0 and it should throw MediaException"/>
+				<testcase name="TestCase20"     enable="false" desc="Validate play by passing valid numerator and invalid denominator values in it"/>				
+				<testcase name="TestCase21"     enable="true"  desc="Validate resume by passing 0 in speedNumerator and -1 in speedDenominator"/>				
+				<testcase name="TestCase22"     enable="false" desc="Create session, play, pause, call play with the help of setSpeed by passing  1 in numerator and 1 in denominator, stop the stream and end the session"/>				
+				<testcase name="TestCase23"     enable="false" desc="Create session, play, pausing a stream with the help of resume by passing 0 in numerator and 1 in denominator, stop the stream and end the session"/>		
+				<testcase name="TestCase24"     enable="true"  desc="Call a create session twice"/>	
+				<testcase name="TestCase25"     enable="false"  desc="Create session and Stop a stream without playing it"/>			
+				<testcase name="TestCase26"     enable="false" desc="Validate pause by passing invalid parameters"/>	
+				<testcase name="TestCase27"     enable="true"  desc="Validate setSpeed with invalid parameter"/>				
+				<testcase name="TestCase28"     enable="true"  desc="Create a session,Play the stream with the help of tune(), stop the stream and then stop a session"/>	
+				<testcase name="TestCase29"     enable="true"  desc="Create a session, play the stream twice,stop the stream and then stop a session"/>	
+				<testcase name="TestCase30"     enable="true"  desc="Validate jump with invalid parameter"/>
+				<testcase name="TestCase31"     enable="true"  desc="Create session, play, pause with the help of setSpeed() stop the stream and then stop a session"/>					
+	</suite>	
+
+</project>

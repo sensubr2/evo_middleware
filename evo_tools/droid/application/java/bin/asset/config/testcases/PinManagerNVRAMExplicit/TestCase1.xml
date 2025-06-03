@@ -1,0 +1,9 @@
+<testcase name="TestCase1" desc="Verify with valid Pin & valid pin type">
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1">	      
+	      <param name="PINTYPE" desc="PinType NVRAM STB_1" type="int" value="3" />		      		
+			<param name="PIN1" desc="1" type="int" value="0" />
+  			<param name="PIN2" desc="2" type="int" value="0" />
+  			<param name="PIN3" desc="3" type="int" value="0" />
+  			<param name="PIN4" desc="4" type="int" value="0" />   			
+	</sequence>	
+</testcase>

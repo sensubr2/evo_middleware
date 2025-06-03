@@ -1,0 +1,6 @@
+<!-- favouriteService Link File -->
+<project name="favouriteService">
+
+        <link name="config/L1/favouriteService.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

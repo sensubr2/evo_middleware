@@ -1,0 +1,47 @@
+<!--MRDVR Phase2 Iteration2 MDM TestCases -->
+
+<project name="MRDVRPh2ITR2MDM">
+	
+	<suite name="MRDVRPh2ITR2MDM" desc="Test cases for Mrdvr MDM Ph2 Iteration2" enable="true">
+		
+		<testcase name="Mrdvr_001_MdmForPropertyObjectId" enable="true" desc="Get Property ObjectId"/>
+		<testcase name="Mrdvr_002_MdmForPropertyProgramId" enable="true" desc="Get Property ProgramId"/>
+		<testcase name="Mrdvr_003_MdmForPropertyChannelNumber" enable="true" desc="Get Property ChannelNumber"/>
+		<testcase name="Mrdvr_004_MdmForPropertyChannelName" enable="true" desc="Get Property ChannelName"/>
+		<testcase name="Mrdvr_005_MdmForPropertyRecordedStartDateTime" enable="true" desc="Get Property RecordedStartDateTime"/>
+		<testcase name="Mrdvr_006_MdmForPropertyContentStatus" enable="true" desc="Get Property ContentStatus"/>
+		<testcase name="Mrdvr_007_MdmForPropertyBookingType" enable="true" desc="Get Property BookingType"/>
+		<testcase name="Mrdvr_008_MdmForPropertyRecordStatus" enable="true" desc="Get Property RecordStatus"/>
+		<testcase name="Mrdvr_009_MdmForPropertyBookingTime" enable="true" desc="Get Property BookingTime"/>
+		<testcase name="Mrdvr_010_MdmForPropertyRecordedSize" enable="true" desc="Get Property RecordedSize"/>
+		<testcase name="Mrdvr_011_MdmForPropertyLastPlaybackPosition" enable="true" desc="Get Property LastPlaybackPosition"/>
+		<testcase name="Mrdvr_012_MdmForPropertyRecordedDuration" enable="true" desc="Get Property RecordedDuration"/>
+		<testcase name="Mrdvr_013_MdmForPropertyRecordErrorCode" enable="true" desc="Get Property RecordErrorCode"/>
+		<testcase name="Mrdvr_014_MdmForPropertyRemindStatus" enable="true" desc="Get Property RemindStatus"/>
+		<testcase name="Mrdvr_015_MdmForPropertyDiskQuotaName" enable="true" desc="Get Property DiskQuotaName"/>
+		<testcase name="Mrdvr_016_MdmForPropertyRestrictedFlag" enable="true" desc="Get Property RestrictedFlag"/>
+		<testcase name="Mrdvr_017_MdmForPropertyPlayingFlag" enable="true" desc="Get Property PlayingFlag"/>
+		<testcase name="Mrdvr_018_MdmForPropertyKeepFlag" enable="true" desc="Get Property KeepFlag"/>
+		<testcase name="Mrdvr_019_MdmForPropertyLockedFlag" enable="true" desc="Get Property LockedFlag"/>
+		<testcase name="Mrdvr_020_MdmForPropertyViewedFlag" enable="true" desc="Get Property ViewedFlag"/>
+		<testcase name="Mrdvr_021_MdmForPropertyDownloadStatus" enable="false" desc="Get Property DownloadStatus"/>
+		<testcase name="Mrdvr_022_MdmForPropertyPlaybackAvailableStatus" enable="false" desc="Get Property PlaybackAvailableStatus"/>
+		<testcase name="Mrdvr_023_MdmForPropertyDownloadErrorCode" enable="false" desc="Get Property DownloadErrorCode"/>
+		<testcase name="Mrdvr_024_MdmForPropertyPurchasePackets" enable="true" desc="Get Property PurchasePackets"/>
+		<testcase name="Mrdvr_025_MdmForPropertyEstimatedDiskSize" enable="true" desc="Get Property EstimatedDiskSize"/>
+		<testcase name="Mrdvr_026_MdmForPropertyIsFullyViewed" enable="true" desc="Get Property IsFullyViewed"/>
+		<testcase name="Mrdvr_027_MdmForPropertyManualRecordFrequency" enable="true" desc="Get Property ManualRecordFrequency"/>
+		<testcase name="Mrdvr_028_MdmForPropertyServiceType" enable="false" desc="Get Property ServiceType"/>
+		<testcase name="Mrdvr_029_MdmForPropertyContentType" enable="false" desc="Get Property ContentType"/>
+		<testcase name="Mrdvr_030_MdmForPropertyGenreList" enable="true" desc="Get Property GenreList"/>
+		<testcase name="Mrdvr_031_MdmForPropertyContentDelivery" enable="true" desc="Get Property ContentDelivery"/>
+		<testcase name="Mrdvr_032_MdmForPropertySynopsis" enable="true" desc="Get Property Synopsis"/>
+		<testcase name="Mrdvr_033_MdmForPropertyShortSynopsis" enable="false" desc="Get Property ShortSynopsis"/>
+		<testcase name="Mrdvr_034_MdmForPropertyLongSynopsis" enable="false" desc="Get Property LongSynopsis"/>
+		<testcase name="Mrdvr_035_MdmForPropertyDRMDetails" enable="true" desc="Get Property DRMDetails"/>
+		<testcase name="Mrdvr_036_MdmForPropertyContentUri" enable="false" desc="Get Property ContentUri"/>
+		
+	</suite>
+	
+			
+</project>

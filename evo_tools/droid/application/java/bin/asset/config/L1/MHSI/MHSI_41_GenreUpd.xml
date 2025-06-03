@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_41_GenreUpd" nativeid="26041" enable="true" desc="MHSI_41: Genre Update " />
+      </suite>
+	  
+</project>
+

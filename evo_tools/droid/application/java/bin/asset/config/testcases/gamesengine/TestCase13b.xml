@@ -1,0 +1,19 @@
+<testcase name="TestCase13a" desc="Create a Rectangle Sprite object using paramterized constructor">
+    
+    <sequence name="Sequence1" enable="true" desc="Positive" >
+                <param name="offsetX" desc="Value of xoffset" type="int" value="130" />
+                <param name="offsetY" desc="Value of Yoffset" type="int" value="130" />
+                <param name="height" desc="Value of height" type="int" value="10" />
+                <param name="width" desc="Value of width" type="int" value="10" />
+                <param name="fill" desc="Value of fill" type="int" value="10" />
+    </sequence>
+    
+    <sequence name="Sequence2" enable="true" desc="Positive" >
+                <param name="offsetX" desc="Value of xoffset" type="int" value="130" />
+                <param name="offsetY" desc="Value of Yoffset" type="int" value="130" />
+                <param name="height" desc="Value of height" type="int" value="-10" />
+                <param name="width" desc="Value of width" type="int" value="-10" />
+                <param name="fill" desc="Value of fill" type="int" value="10" />
+    </sequence>
+  
+</testcase>

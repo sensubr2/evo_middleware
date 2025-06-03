@@ -1,0 +1,13 @@
+<testcase name="PlayBackTestCase18" desc="Record and stop recording, trick mode rewind">
+
+	<sequence name="Sequence 1" enable="true" desc=" Record and stop recording, trick mode rewind "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  			<param name="speed" desc="1" type="int" value="-10000" />
+  	</sequence>
+
+  	<sequence name="Sequence 2" enable="true" desc=" Record and stop recording, trick mode rewind "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  			<param name="speed" desc="1" type="int" value="-2000" />
+  	</sequence>
+  	
+</testcase>

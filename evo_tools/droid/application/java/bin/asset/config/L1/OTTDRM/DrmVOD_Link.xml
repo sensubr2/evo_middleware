@@ -1,0 +1,6 @@
+<!-- DrmVOD Link File -->
+<project name="DrmVOD">
+
+		<link name="config/L1/OTTDRM/DrmVOD.xml"  desc="DRM VOD droid testcases"   enable="true"/>
+
+</project>

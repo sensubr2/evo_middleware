@@ -1,0 +1,15 @@
+<testcase name="RecordAndRemind_022_BookRecordOrRemindAgainBookWthSameStrategySetUpdateTrue" desc="book record or remind">
+	<sequence name="Sequence 1" enable="true" desc="for booking record">
+	
+		<param name="serviceChannelForRecordOrRemind" desc="serviceChannelForRecordOrRemind" type="int" value="1" />
+		<param name="recordRemindMask" desc="recordRemindMask" type="int" value="1" />
+			
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="for booking remind">
+	
+		<param name="serviceChannelForRecordOrRemind" desc="serviceChannelForRecordOrRemind" type="int" value="1" />
+		<param name="recordRemindMask" desc="recordRemindMask" type="int" value="2" />
+			
+  	</sequence>
+</testcase>

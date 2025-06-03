@@ -1,0 +1,10 @@
+<testcase name="GlobalSearch27i" desc="Start GS with filter setMaxResults() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="tune to a service" >
+						<param name="startYearOfRelease" desc="1" type="int" value="2008" />
+						<param name="endYearOfRelease" desc="1" type="int" value="2010" />
+		</sequence>
+		<sequence name="Sequence 2" enable="true" desc="tune to a service" >
+						<param name="startYearOfRelease" desc="1" type="int" value="2000" />
+						<param name="endYearOfRelease" desc="1" type="int" value="2010" />
+		</sequence>
+</testcase>

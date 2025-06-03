@@ -1,0 +1,15 @@
+<!-- Video Ads TestCases -->
+<project name="EPG Engine">
+
+        <suite name="VideoAds" desc="Test cases for VideoAds" enable="true">
+        	<testcase name="TestCase1" enable ="true" desc="VideoAds receive and play ts"/>
+					<testcase name="TestCase2" enable ="true" desc="VideoAds receive and play ts standby and wake up when receive finished."/>
+					<testcase name="TestCase3" enable ="true" desc="VideoAds receive and play ts standby and wake up when complete received"/>
+					<testcase name="TestCase4" enable ="true" desc="VideoAds receive and play ts standby and wake up."/>
+					<testcase name="TestCase5" enable ="true" desc="Play local assets"/>
+					<testcase name="TestCase6" enable ="true" desc="Standby/wake up,then play local assets"/>
+					<testcase name="TestCase7" enable ="true" desc="Reboot then play local assets"/>
+        </suite>
+
+
+</project>

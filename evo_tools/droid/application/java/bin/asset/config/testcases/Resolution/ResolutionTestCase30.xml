@@ -1,0 +1,8 @@
+<testcase name="ResolutionTestCase30" desc="tune to a channel/service">
+
+	<sequence name="Sequence 1" enable="true" desc="tune to a service" >
+				<param name="TESTCASE_ID" desc="test case id" type="int" value="20930" />
+
+	</sequence>	
+	
+</testcase>

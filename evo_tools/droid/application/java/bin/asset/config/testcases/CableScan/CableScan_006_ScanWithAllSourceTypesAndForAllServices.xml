@@ -1,0 +1,14 @@
+<testcase name="CableScan_006_ScanWithAllSourceTypesAndForAllServices" desc="simple cable scan operation with all sourceTypes and for all services">
+	<sequence name="Sequence 1" enable="true" desc="perform Scan with all sourceTypes and search for all services ">
+  			<param name="stepfreq" desc="valid step frequecny" type="int" value="8" />
+  			<param name="FECOuterRate" desc="FEC outer rate value " type="int" value="2" />
+  			<param name="FECInnerRate" desc="FEC inner rate value" type="int" value="15" />
+  			<param name="stepForEndFreq" desc="Step frequency to form end frequency" type="int" value="258" />
+  			<param name="tsSource[0]" desc="source type here is TS_SOURCE_HOME_TS" type="int" value="0" />
+  			<param name="tsSource[1]" desc="source type here is TS_SOURCE_DEFAULT_ENTRY" type="int" value="1" />
+  			<param name="tsSource[2]" desc="source type here is TS_SOURCE_STORED_SERVICE" type="int" value="2" />
+  			<param name="tsSource[3]" desc="source type here is TS_SOURCE_PRE_DEFINED" type="int" value="3" />
+  			<param name="tsSource[4]" desc="source type here is TS_SOURCE_APPLICATION" type="int" value="4" />
+  			<param name="tsSource[5]" desc="source type here is TS_SOURCE_NIT" type="int" value="5" />
+  	</sequence>
+</testcase>

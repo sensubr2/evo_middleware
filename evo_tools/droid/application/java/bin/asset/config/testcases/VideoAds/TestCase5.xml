@@ -1,0 +1,12 @@
+<testcase name="TestCase5" desc="play local assets">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="localurl" desc="local url" type="string" value="http://127.0.0.1/H.264_AC3_4.42M_15Sec.ts" /> 
+	</sequence> 
+	<sequence name="Sequence 2" enable="true" desc=" TODO "> 		
+  			<param name="localurl" desc="local url" type="string" value="http://127.0.0.1/H.264_AC3_4.42M_15Sec.ts" /> 
+	</sequence> 
+	<sequence name="Sequence 3" enable="true" desc=" TODO "> 		
+  			<param name="localurl" desc="local url" type="string" value="http://127.0.0.1/H.264_AC3_4.42M_15Sec.ts" /> 
+	</sequence> 
+
+</testcase>

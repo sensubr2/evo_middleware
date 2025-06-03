@@ -1,0 +1,6 @@
+<testcase name="UC_009_BookForRecordSetLastViewedPosition" desc="UC_009_BookForRecordSetLastViewedPosition">
+		<sequence name="Sequence 1" enable="true" desc="se1" >
+			<param name="channelNumber" desc="channelNumber" type="int" value="2" />
+			<param name="currentFutureMask" desc="for current event" type="int" value="1" />				
+		</sequence>
+</testcase>

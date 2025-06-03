@@ -1,0 +1,22 @@
+<!--Last Viewed Position TestCases  -->
+<project name="Engine Droid">
+
+    <suite name="MrdvrAggregateListing" desc="To test the scenario releated to Aggregated list for MRDVR servers" enable="true">
+			
+		
+			<testcase name="Mrdvr_AGG_LIST_001_GSA"                    					enable="true" desc="Get aggregated list from servers using GSA" />
+			<testcase name="Mrdvr_AGG_LIST_002_GSAandMDM"  			   					enable="true" desc="Get aggregated list from servers using GSA and MDM" />
+			<testcase name="Mrdvr_AGG_LIST_003_GSAMDMandPlayback"      					enable="true" desc="Get aggregated list from servers using GSA, MDM and Playback" />
+			<testcase name="Mrdvr_AGG_LIST_005_Recorded"               					enable="true" desc="Get aggregated list from servers using GSA for recorded" />
+			<testcase name="Mrdvr_AGG_LIST_007_Series"                 					enable="true" desc="Get aggregated list from servers using GSA for Series from recorded" />
+			<testcase name="Mrdvr_AGG_LIST_008_Viewed"                 					enable="true" desc="Get aggregated list from servers using GSA for viewed" />
+			<testcase name="Mrdvr_AGG_LIST_009_UnViewed"               					enable="true" desc="Get aggregated list from servers using GSAfor unviewed" />
+			<testcase name="Mrdvr_AGG_LIST_010_FawardandBackward"             			enable="true" desc="Moving forward and Backward 20 times" />
+			<testcase name="Mrdvr_AGG_LIST_011_FawardandBackwardWithoutFilters"         enable="true"  desc="Moving forward and Backward with out filters 2 times" />
+	  </suite>
+
+</project>
+
+
+
+

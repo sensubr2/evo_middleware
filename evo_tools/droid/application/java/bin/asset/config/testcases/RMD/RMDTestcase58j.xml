@@ -1,0 +1,11 @@
+<testcase name="RMDTestCase58j" desc="To display based on all filterTypes and requestType of CONTENT_OFFER_PROPERTY and validate BaseOffer">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="OFFER_ID_VALUE" desc="MetadataFilterTypes" type="int" value="123" />
+		<param name="CURRENCY_VALUE" desc="MetadataFilterTypes" type="int" value="20"/>
+		<param name="CA_SYSTEM_ID_VALUE" desc="MetadataFilterTypes" type="int" value="2"/>
+		<param name="TYPE_CATALOGUE_ID_VALUE" desc="MetadataFilterTypes" type="int" value="5"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

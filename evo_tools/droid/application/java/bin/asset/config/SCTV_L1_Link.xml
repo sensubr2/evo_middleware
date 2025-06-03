@@ -1,0 +1,10 @@
+<!-- SCTV L1 Link File -->
+<project name="EPG Engine/Core">
+	
+        <link name="config/L1/AspectRatio.xml"  desc="1" enable="true"/>
+        <link name="config/L1/ChannelZapping.xml"  desc="1" enable="true"/>
+        <link name="config/L1/favouriteService.xml"  desc="1" enable="true"/>
+        <link name="config/L1/FFS.xml"  desc="1" enable="true"/>
+        <link name="config/L1/Resolution.xml"  desc="1" enable="true"/>
+
+</project>

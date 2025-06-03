@@ -1,0 +1,8 @@
+<testcase name="PlayBackTestCase9" desc="Record an event, fast forward and pause">
+
+	<sequence name="Sequence 1" enable="true" desc=" Record an event, fast forward and pause "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  			<param name="speed" desc="1" type="int" value="30000" />
+  	</sequence>
+
+  </testcase>
