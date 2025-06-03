@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OWRParser Unit Test Cases Documentation &mdash; EVP_L3 StreamState Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 StreamState Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">OWRParser Unit Test Cases Documentation</a><ul>
+<li><a class="reference internal" href="#component-under-test">Component Under Test</a></li>
+<li><a class="reference internal" href="#test-suite-overview">Test Suite Overview</a></li>
+<li><a class="reference internal" href="#test-case-details">Test Case Details</a></li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 StreamState Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">OWRParser Unit Test Cases Documentation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/owrparser_test_summary.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="owrparser-unit-test-cases-documentation">
+<h1>OWRParser Unit Test Cases Documentation<a class="headerlink" href="#owrparser-unit-test-cases-documentation" title="Permalink to this heading"></a></h1>
+<p>This document provides detailed documentation for the unit test cases implemented in <cite>owrparserTest.cpp</cite>. It includes descriptions of the test scenarios, use cases, and the expected results for each test case.</p>
+<section id="component-under-test">
+<h2>Component Under Test<a class="headerlink" href="#component-under-test" title="Permalink to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Component:</strong> One-Way Recommendations Parser (OWRParser)</p></li>
+<li><p><strong>Source File:</strong> <cite>owrparser.c</cite></p></li>
+<li><p><strong>Test File:</strong> <cite>owrparserTest.cpp</cite></p></li>
+</ul>
+</section>
+<section id="test-suite-overview">
+<h2>Test Suite Overview<a class="headerlink" href="#test-suite-overview" title="Permalink to this heading"></a></h2>
+<p>The test suite for <cite>owrparser</cite> primarily targets the <cite>OWRPARSER_GetMostViewedGenre</cite> function. This function is responsible for retrieving a list of most viewed genres based on specified criteria, interacting with the Search and Query Engine (SE) and managing memory for the results. The tests aim to ensure the robustness and correctness of this process by covering:</p>
+<ul class="simple">
+<li><p><strong>Memory Allocation Handling:</strong>
+*   Behavior when memory allocation (<cite>APIMalloc</cite>) for the genre list fails.</p></li>
+<li><p><strong>SE Query API Interaction:</strong>
+*   Handling of errors from <cite>SEQUERYAPI_GetList</cite>.
+*   Correct processing when <cite>SEQUERYAPI_GetList</cite> returns successfully but with zero items.
+*   Correct processing when <cite>SEQUERYAPI_GetList</cite> returns a list of genre records.</p></li>
+<li><p><strong>Filtering Logic:</strong>
+*   Correctly filtering and collecting sub-genres when <cite>include_filter_genre_value</cite> is <cite>TRUE</cite> and the main genre matches.
+*   Correctly filtering and collecting unique main genres when <cite>include_filter_genre_value</cite> is <cite>FALSE</cite> and the main genre does not match the filter.</p></li>
+<li><p><strong>Output Count Management:</strong>
+*   Ensuring the output <cite>genre_count</cite> is correctly updated based on the number of items found.
+*   Respecting the input <cite>genre_count</cite> as a limit for the number of items to return.
+*   Handling cases where the number of items returned by <cite>SEQUERYAPI_GetList</cite> is less than the requested <cite>genre_count</cite>.</p></li>
+<li><p><strong>Resource Management:</strong>
+*   Properly freeing allocated memory (<cite>APIFree</cite>) in both success and failure scenarios.</p></li>
+</ul>
+</section>
+<section id="test-case-details">
+<h2>Test Case Details<a class="headerlink" href="#test-case-details" title="Permalink to this heading"></a></h2>
+<p>The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 3%" />
+<col style="width: 33%" />
+<col style="width: 37%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Sr.No.</p></th>
+<th class="head"><p>Test Case/Test Suite Name</p></th>
+<th class="head"><p>Scenarios covered</p></th>
+<th class="head"><p>Expected Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_APIMallocFailsTestNegative</span></code></p></td>
+<td><p><cite>APIMalloc</cite> (mocked) returns <cite>NULL</cite> when attempting to allocate memory for <cite>se_genre_list</cite>.</p></td>
+<td><p>Function returns <cite>ERROR</cite>. <cite>APPBASE_MemSet</cite>, <cite>SEQUERYAPI_GetList</cite>, and <cite>APIFree</cite> are not called.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_SEQUERYAPIGetListFailsTestNegative</span></code></p></td>
+<td><p><cite>APIMalloc</cite> succeeds. <cite>SEQUERYAPI_GetList</cite> (mocked) returns an error status (e.g., <cite>ERROR</cite>).</p></td>
+<td><p>Function returns the error status from <cite>SEQUERYAPI_GetList</cite>. <cite>APIFree</cite> is called to release the allocated buffer. Output <cite>genre_count</cite> is set to 0.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_SEQUERYAPIGetListReturnsZeroItemsTestPositive</span></code></p></td>
+<td><p><cite>APIMalloc</cite> succeeds. <cite>SEQUERYAPI_GetList</cite> (mocked) returns <cite>OK</cite> but sets the number of items found to 0.</p></td>
+<td><p>Function returns <cite>OK</cite>. <cite>APIFree</cite> is called. Output <cite>genre_count</cite> is set to 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_IncludeFilterTrue_MatchingSubGenresTestPositive</span></code></p></td>
+<td><p><cite>include_filter_genre_value</cite> is <cite>TRUE</cite>. <cite>SEQUERYAPI_GetList</cite> returns items, some of whose main genre matches the input <cite>genre_value_filter</cite>.</p></td>
+<td><p>Function returns <cite>OK</cite>. <cite>mvg_list_buffer</cite> is populated with the sub-genres (<cite>srv_genres[1]</cite>) of the matching items. Output <cite>genre_count</cite> reflects the number of matching sub-genres found. <cite>APIFree</cite> is called.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_IncludeFilterFalse_UniqueNonMatchingMainGenresTestPositive</span></code></p></td>
+<td><p><cite>include_filter_genre_value</cite> is <cite>FALSE</cite>. <cite>SEQUERYAPI_GetList</cite> returns items.</p></td>
+<td><p>Function returns <cite>OK</cite>. <cite>mvg_list_buffer</cite> is populated with unique main genres (<cite>srv_genres[0]</cite>) that do not match the input <cite>genre_value_filter</cite>. Output <cite>genre_count</cite> reflects the number of unique non-matching main genres found. <cite>APIFree</cite> is called.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_InputGenreCountLimitsOutputTestPositive</span></code></p></td>
+<td><p><cite>SEQUERYAPI_GetList</cite> returns more matching items than the input <cite>genre_count_in_out</cite> allows.</p></td>
+<td><p>Function returns <cite>OK</cite>. The number of genres written to <cite>mvg_list_buffer</cite> is limited by the initial <cite>genre_count_in_out</cite>. Output <cite>genre_count</cite> is updated to this limit. <cite>APIFree</cite> is called.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_SeListNumItemsLimitsOutputTestPositive</span></code></p></td>
+<td><p>Input <cite>genre_count_in_out</cite> is larger than the number of matching items returned by <cite>SEQUERYAPI_GetList</cite>.</p></td>
+<td><p>Function returns <cite>OK</cite>. The number of genres written to <cite>mvg_list_buffer</cite> is limited by the actual number of matching items found by <cite>SEQUERYAPI_GetList</cite>. Output <cite>genre_count</cite> reflects this actual count. <cite>APIFree</cite> is called.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OWRPARSER_GetMostViewedGenre_IncludeFilterTrue_NoMatchingMainGenresTestPositive</span></code></p></td>
+<td><p><cite>include_filter_genre_value</cite> is <cite>TRUE</cite>. <cite>SEQUERYAPI_GetList</cite> returns items, but none of their main genres match the input <cite>genre_value_filter</cite>.</p></td>
+<td><p>Function returns <cite>OK</cite>. <cite>mvg_list_buffer</cite> is not populated. Output <cite>genre_count</cite> is 0. <cite>APIFree</cite> is called.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

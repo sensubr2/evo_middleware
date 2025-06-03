@@ -1,0 +1,135 @@
+/*
+ * Copyright (c) Synamedia Limited 2025
+ *
+ * P R O P R I E T A R Y & C O N F I D E N T I A L
+ *
+ * The copyright of this code and related documentation together with
+ * any other associated intellectual property rights are vested in
+ * Synamedia Limited and may not be used except in accordance with the terms
+ * of the licence that you have entered into with Synamedia Limited.
+ * Use of this material without an express license from Synamedia Limited
+ * shall be an infringement of copyright and any other intellectual
+ * property rights that may be incorporated with this material.
+ */
+
+/**
+ * ============================
+ * csprofileMock.h
+ * ============================
+ *
+ * @Author - Basavantakumar
+ * @Created date - 26-07-2024
+ *
+ * @brief This file contains the Mock class header file GTest L1 Test cases
+    for csprofile.c file. it uses Unique class object to handle C to CPP call transition.
+ */
+
+#ifndef CSPROFILE_MOCK_HEADER
+#define CSPROFILE_MOCK_HEADER
+
+#include <gtest/gtest.h>
+#include <gmock/gmock.h>
+#include <iostream>
+#include "EvoMockBase.h"
+
+/* To add the Header included in the original csprofile.c file
+    which are C headers
+*/
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include <time.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include "stdbool.h"
+
+#include "type.h"
+#include "device.h"
+
+/* XTV includes */
+#include "xtv1_037.h"
+
+/* Middleware specific headers */
+#include "apitype.h"
+#include "apisvm.h"
+#include "apisienq.h"
+#include "apicagen.h"
+#include "apicaprv.h"
+#include "apigui.h"
+#include "apiofs.h"
+#include "apiinit.h"
+#include "apirtc.h"
+#include "apidld.h"
+#include "appmgr.h"
+#include "apicontext.h"
+#include "apiprov.h"
+#include "api_ffs.h"
+#include "locator.h"
+
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
+#include "context.h"
+#include "client_cfg.h"
+
+/* Appengine specific headers */
+#include "appbase.h"
+#include "parental.h"
+#include "videoguard.h"
+#include "channelsegmentation.h"
+#include "csacquisition.h"
+#include "csprofile.h"
+#include "memcfg.h"
+#include "appbase.h"
+#include "dvbsim.h"
+#include "caservicemapping.h"
+#include "csacquisition.h"
+#include "csutil.h"
+#include "appenglog.h"
+#include "states.h"
+
+#ifdef __cplusplus
+}
+#endif
+
+#define TEST_PROFILEVERSION_1 0x01
+#define TEST_PROFILEVERSION_2 0x02
+#define TEST_PROFILEVERSION_3 0x03
+#define TEST_PROFILEVERSION_4 0x04
+#define TEST_PROFILEVERSION_5 0x05
+#define TEST_PROFILEVERSION_6 0x06
+
+using namespace ::testing;
+
+class AppEngine_csprofileMock : public EvoModuleMock
+{
+public:
+    virtual ~AppEngine_csprofileMock(){}
+
+    /* Mock APIs */
+    MOCK_METHOD(STATUS, CSUTIL_GetProfileFileData, (UBYTE **profile_binary_data, ULONG *ffs_data_size), ());
+    MOCK_METHOD(STATUS, APPBASE_Malloc, (ULONG size, void **ptr), ());
+    MOCK_METHOD(STATUS, APPBASE_Free, (void **ptr), ());
+    MOCK_METHOD(STATUS, STORAGE_API_GetChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());
+    MOCK_METHOD(STATUS, ENGAPIVideoguardGetCardStatus, (UBYTE *card_status), ());
+    MOCK_METHOD(STATUS, ENGAPIVideoguardGetBouquetID, (USHORT *bouquet_id), ());
+    MOCK_METHOD(STATUS, ENGAPIVideoguardGetZipCode, (UBYTE *zip_code), ());
+    MOCK_METHOD(STATUS, STORAGE_API_PutChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());
+    MOCK_METHOD(void, APPBASE_GetShortFromByteArray, (UBYTE *array, USHORT *value), ());
+    MOCK_METHOD(BOOLEAN, CASERVICEMAPPING_IsCAServiceIdAutorized, (USHORT ca_service_id), ());
+    MOCK_METHOD(STATUS, ENGAPIVideoguardGetOPPVTable, (USHORT slot, UBYTE *output_data, ULONG *output_data_size), ());
+    MOCK_METHOD(STATUS, APPBASE_Itoa, (ULONG value, UBYTE *str, UBYTE base), ());
+    MOCK_METHOD(STATUS, VIDEOGUARD_GetLowBalanceType, (LOWBALNCE_THRESHOLD_TYPE *threshold_type), ());
+    MOCK_METHOD(STATUS, VIDEOGUARD_GetCardAuthorisationStatus, (UBYTE *card_authorised), ());
+    MOCK_METHOD(STATUS, ENGAPIContextGetPrimaryContextID, (CONTEXT_ID *context_id), ());
+    MOCK_METHOD(STATUS, ENGAPIVideoguardGetCAStatus, (CONTEXT_ID context_id, VIDEOGUARD_CA_STATUS *ca_status), ());
+    MOCK_METHOD(STATUS, VIDEOGUARD_GetCARegionData, (UBYTE region_block_index, UBYTE **region_data_block), ());
+    MOCK_METHOD(BOOLEAN, TIMEUTIL_IsTimerRunning, (TIMEUTIL_TIMER *timer), ());
+    MOCK_METHOD(STATUS, APIEnquireSTBIdentityEx, (STB_IDENTITY_EX *identity_ex), ());
+
+    /* Add other necessary mock methods here */
+};
+
+#endif /* CSPROFILE_MOCK_HEADER */

@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Processes mainTest.cpp Test Cases Documentation &#8212; EVO Platform L1 test cases Documentation  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/sphinx_highlight.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="processes-maintest-cpp-test-cases-documentation">
+<h1>Processes mainTest.cpp Test Cases Documentation<a class="headerlink" href="#processes-maintest-cpp-test-cases-documentation" title="Permalink to this heading">¶</a></h1>
+<p>This document provides detailed documentation for the test cases implemented in <cite>mainTest.cpp</cite>. It includes descriptions of the test scenarios, use cases, and the expected results for each test case.</p>
+<section id="component-under-test">
+<h2>Component Under Test<a class="headerlink" href="#component-under-test" title="Permalink to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Component:</strong> Processes/nsclient_process</p></li>
+<li><p><strong>Source File:</strong> <cite>main.cpp</cite></p></li>
+<li><p><strong>Test File:</strong> <cite>mainTest.cpp</cite></p></li>
+</ul>
+</section>
+<section id="test-suite-overview">
+<h2>Test Suite Overview<a class="headerlink" href="#test-suite-overview" title="Permalink to this heading">¶</a></h2>
+<p>The test suite for <cite>mainTest.cpp</cite> focuses on verifying the correct operation of the <cite>NSEventsListener_CB</cite> function.</p>
+<p>This includes:
+*   <strong>Positive Scenarios:</strong> Testing the function’s ability to handle valid inputs and trigger the correct notifications.
+*   <strong>Negative Scenarios:</strong> Validating the function’s behavior when invalid inputs are provided or unexpected conditions occur.</p>
+</section>
+<section id="test-case-details">
+<h2>Test Case Details<a class="headerlink" href="#test-case-details" title="Permalink to this heading">¶</a></h2>
+<p>The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 25%" />
+<col style="width: 45%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Sr.No.</p></th>
+<th class="head"><p>Test Case/Test Suite Name</p></th>
+<th class="head"><p>Scenarios Covered</p></th>
+<th class="head"><p>Expected Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SignalLostTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Presentation_Status</cite> with “SIGNAL_LOST” for <cite>TMS_MSG_TARGET_ID_PRESENTATION_STATUS_SIGNAL_LOST</cite>.</p></td>
+<td><p><cite>Notify_Presentation_Status</cite> is called with “SIGNAL_LOST”</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SignalLockTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Presentation_Status</cite> with “SIGNAL_LOCKED” for <cite>TMS_MSG_TARGET_ID_PRESENTATION_STATUS_SIGNAL_LOCK</cite>.</p></td>
+<td><p><cite>Notify_Presentation_Status</cite> is called with “SIGNAL_LOCKED”</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ServiceListUpdateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_BroadcastData_Status</cite> with “LTV_SERVICE” for <cite>TMS_MSG_TARGET_ID_SCHEDULE_UPDATE_SERVICE_LIST</cite>.</p></td>
+<td><p><cite>Notify_BroadcastData_Status</cite> is called with “LTV_SERVICE”</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ServiceListUpdateInvalidBufferTestNegative</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_BroadcastData_Status</cite> with “LTV_SERVICE” and “TIME_OUT” when the buffer size is invalid for <cite>TMS_MSG_TARGET_ID_SCHEDULE_UPDATE_SERVICE_LIST</cite>.</p></td>
+<td><p><cite>Notify_BroadcastData_Status</cite> is called with “LTV_SERVICE” and “TIME_OUT”</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ServiceLogoUpdateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_BroadcastData_Status</cite> with “LTV_SERVICE_LOGO” for <cite>TMS_MSG_TARGET_ID_SCHEDULE_UPDATE_SERVICE_LOGO</cite>.</p></td>
+<td><p><cite>Notify_BroadcastData_Status</cite> is called with “LTV_SERVICE_LOGO”</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_TdtUpdateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_TdtUpdate_Status</cite> with “TDT_UPDATED” for <cite>TMS_MSG_TARGET_ID_TDT_UPDATE</cite>.</p></td>
+<td><p><cite>Notify_TdtUpdate_Status</cite> is called with “TDT_UPDATED”</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_TotUpdateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_TotUpdate_Status</cite> with the correct integer value from the buffer for <cite>TMS_MSG_TARGET_ID_TOT_UPDATE</cite>.</p></td>
+<td><p><cite>Notify_TotUpdate_Status</cite> is called with the integer value from the buffer</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_RecordStoppedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Record_Status</cite> with “RECORD_STOPPED”, “NOT_SPECIFIED”, and the buffer content for <cite>TMS_MSG_TARGET_ID_RECORD_STOPPED</cite>.</p></td>
+<td><p><cite>Notify_Record_Status</cite> is called with “RECORD_STOPPED”, “NOT_SPECIFIED”, and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_CAStatusOSDMessageTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_CA_Status</cite> with “CA_CODE” and the buffer content for <cite>TMS_MSG_TARGET_ID_CA_STATUS_OSD_MESSAGE</cite>.</p></td>
+<td><p><cite>Notify_CA_Status</cite> is called with “CA_CODE” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_CASystemXTVSubscriptionBitModifiedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_CA_System_Status</cite> with “CA_SYSTEM”, “PVR_AUTHORIZATION_MODIFIED”, and the buffer content for <cite>TMS_MSG_TARGET_ID_CA_SYSTEM_XTV_SUBSCRIPTION_BIT_MODIFIED</cite>.</p></td>
+<td><p><cite>Notify_CA_System_Status</cite> is called with “CA_SYSTEM”, “PVR_AUTHORIZATION_MODIFIED”, and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_DeviceHDCPStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_DeviceInfo_Status</cite> with “HDCP_CODE” and the buffer content for <cite>TMS_MSG_TARGET_ID_DEVICE_HDCP_STATUS</cite>.</p></td>
+<td><p><cite>Notify_DeviceInfo_Status</cite> is called with “HDCP_CODE” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_DevicePingStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Ping_Status</cite> with “PING_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_DEVICE_PING_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Ping_Status</cite> is called with “PING_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ConflictImminentDiskTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Conflict_Status</cite> with “CONFLICT_IMMINENT_DISK” and the buffer content for <cite>TMS_MSG_TARGET_ID_CONFLICT_IMMINENT_DISK</cite>.</p></td>
+<td><p><cite>Notify_Conflict_Status</cite> is called with “CONFLICT_IMMINENT_DISK” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ConflictImminentTunerTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Conflict_Status</cite> with “CONFLICT_IMMINENT_TUNER” and the buffer content for <cite>TMS_MSG_TARGET_ID_CONFLICT_IMMINENT_TUNER</cite>.</p></td>
+<td><p><cite>Notify_Conflict_Status</cite> is called with “CONFLICT_IMMINENT_TUNER” and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_InteractiveAppAvailableTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Interactive_Status</cite> with “APP_AVAILABLE” and the buffer content for <cite>TMS_MSG_TARGET_ID_INTERACTIVE_APP_AVAILABLE</cite>.</p></td>
+<td><p><cite>Notify_Interactive_Status</cite> is called with “APP_AVAILABLE” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_MGWClientDRMStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_MediaGateway_Status</cite> with “MGW_CLIENT_DRM_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_MGW_CLIENT_DRM_STATUS</cite>.</p></td>
+<td><p><cite>Notify_MediaGateway_Status</cite> is called with “MGW_CLIENT_DRM_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_MGWClientProximityStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_MediaGateway_Status</cite> with “MGW_CLIENT_PROXIMITY_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_MGW_CLIENT_PROXIMITY_STATUS</cite>.</p></td>
+<td><p><cite>Notify_MediaGateway_Status</cite> is called with “MGW_CLIENT_PROXIMITY_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_MGWStatusConnectedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_MediaGateway_Status</cite> with “MGW_CONNECTED” and the buffer content for <cite>TMS_MSG_TARGET_ID_MGW_STATUS_CONNECTED</cite>.</p></td>
+<td><p><cite>Notify_MediaGateway_Status</cite> is called with “MGW_CONNECTED” and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_MGWStatusDisconnectedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_MediaGateway_Status</cite> with “MGW_DISCONNECTED” and the buffer content for <cite>TMS_MSG_TARGET_ID_MGW_STATUS_DISCONNECTED</cite>.</p></td>
+<td><p><cite>Notify_MediaGateway_Status</cite> is called with “MGW_DISCONNECTED” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_WifiStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Wifi_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_WIFI_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Wifi_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_NWMStateUpdateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_nwm_state_Update</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_NWM_STATE_UPDATE</cite>.</p></td>
+<td><p><cite>Notify_nwm_state_Update</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_NetworkStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Network_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_NETWORK_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Network_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>23</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_AutoStandbyEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_AutoStandby_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_AUTO_STANDBY_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_AutoStandby_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>24</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_DownloadSnoozeStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Snooze_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_DOWNLOAD_SNOOZE_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Snooze_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>25</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BluetoothPairingStatusEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bluetooth_Status</cite> with “PAIRING_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_BLUETOOTH_PAIRING_STATUS_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Bluetooth_Status</cite> is called with “PAIRING_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>26</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BluetoothDeviceDiscoveryUpdateEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bluetooth_Status</cite> with “DEVICE_DETAILS” and the buffer content for <cite>TMS_MSG_TARGET_ID_BLUETOOTH_DEVICE_DISCOVERY_UPDATE_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Bluetooth_Status</cite> is called with “DEVICE_DETAILS” and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>27</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BluetoothScanningStatusEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bluetooth_Status</cite> with “SCANNING_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_BLUETOOTH_SCANNING_STATUS_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Bluetooth_Status</cite> is called with “SCANNING_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>28</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BluetoothConnectionStatusEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bluetooth_Status</cite> with “CONNECTION_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_BLUETOOTH_CONNECTION_STATUS_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Bluetooth_Status</cite> is called with “CONNECTION_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>29</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BluetoothDisconnectionStatusEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bluetooth_Status</cite> with “DISCONNECTION_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_BLUETOOTH_DISCONNECTION_STATUS_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Bluetooth_Status</cite> is called with “DISCONNECTION_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BluetoothRemoveStatusEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bluetooth_Status</cite> with “REMOVE_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_BLUETOOTH_REMOVE_STATUS_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Bluetooth_Status</cite> is called with “REMOVE_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>31</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BluetoothAutoConnectRequestEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bluetooth_Status</cite> with “AUTO_CONNECTION_REQUEST” and the buffer content for <cite>TMS_MSG_TARGET_ID_BLUETOOTH_AUTO_CONNECT_REQUEST_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Bluetooth_Status</cite> is called with “AUTO_CONNECTION_REQUEST” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_RcuOtaStatusEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Rcu_Ota_Info_Changed</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_RCU_OTA_STATUS_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Rcu_Ota_Info_Changed</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>33</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SignalQualityStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_SignalQuality_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_SIGNAL_QUALITY_STATUS</cite>.</p></td>
+<td><p><cite>Notify_SignalQuality_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>34</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SignalStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Signal_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_SIGNAL_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Signal_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>35</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_MGWStatusNvramResetTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_MediaGateway_SystemState</cite> with “MGW_NVRAM_RESET_INPROGRESS” for <cite>TMS_MSG_TARGET_ID_MGW_STATUS_NVRAM_RESET</cite>.</p></td>
+<td><p><cite>Notify_MediaGateway_SystemState</cite> is called with “MGW_NVRAM_RESET_INPROGRESS”</p></td>
+</tr>
+<tr class="row-odd"><td><p>36</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_MGWStatusHddFormatTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_MediaGateway_SystemState</cite> with “MGW_HDD_FORMAT_INPROGRESS” for <cite>TMS_MSG_TARGET_ID_MGW_STATUS_HDD_FORMAT</cite>.</p></td>
+<td><p><cite>Notify_MediaGateway_SystemState</cite> is called with “MGW_HDD_FORMAT_INPROGRESS”</p></td>
+</tr>
+<tr class="row-even"><td><p>37</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ThermalStateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Device_Thermal_State</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_THERMAL_STATE</cite>.</p></td>
+<td><p><cite>Notify_Device_Thermal_State</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>38</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SystemStateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_System_State</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_SYSTEM_STATE</cite>.</p></td>
+<td><p><cite>Notify_System_State</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>39</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_DeviceConnectionStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Device_Connection_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_DEVICE_CONNECTION_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Device_Connection_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>40</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_DiskStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Storage_Device_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_DISK_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Storage_Device_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>41</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SEStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_SE_Status</cite> with “SE_STATUS” and the buffer content for <cite>TMS_MSG_TARGET_ID_SE_STATUS</cite>.</p></td>
+<td><p><cite>Notify_SE_Status</cite> is called with “SE_STATUS” and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>42</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SettingsChangedEventTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Settings_Change_status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_SETTINGS_CHANGED_EVENT</cite>.</p></td>
+<td><p><cite>Notify_Settings_Change_status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>43</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_SettingsInitializedNotifyEventTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Settings_Initialized_Notify</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_SETTINGS_INITIALIZED_NOTIFY_EVENT</cite>.</p></td>
+<td><p><cite>Notify_Settings_Initialized_Notify</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>44</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ReminderTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Reminder_Event</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_REMINDER</cite>.</p></td>
+<td><p><cite>Notify_Reminder_Event</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>45</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BmailStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Bmail_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_BMAIL_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Bmail_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>46</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_DcssReprogramStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Dcss_Reprogram_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_DCSS_REPROGRAM_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Dcss_Reprogram_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>47</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_NetworkScanStateTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Network_Scan_State</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_NETWORK_SCAN_STATE</cite>.</p></td>
+<td><p><cite>Notify_Network_Scan_State</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>48</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_CaCardConfigExTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_CA_System_Status</cite> with “CA_SYSTEM”, “CA_CARD_CONFIG_MODIFIED”, and the buffer content for <cite>TMS_MSG_TARGET_ID_CA_SYSTEM_NOTIFICATION_CA_CARD_CONFIG_EX</cite>.</p></td>
+<td><p><cite>Notify_CA_System_Status</cite> is called with “CA_SYSTEM”, “CA_CARD_CONFIG_MODIFIED”, and the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>49</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_CaPersonalBitModifiedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_CA_System_Status</cite> with “CA_SYSTEM”, “CA_CARD_PERSONAL_BIT_MODIFIED”, and the buffer content for <cite>TMS_MSG_TARGET_ID_CA_SYSTEM_NOTIFICATION_PERSONAL_BIT_MODIFIED</cite>.</p></td>
+<td><p><cite>Notify_CA_System_Status</cite> is called with “CA_SYSTEM”, “CA_CARD_PERSONAL_BIT_MODIFIED”, and the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>50</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_NewProgramStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_New_Program_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_PRESENTATION_STATUS_NEW_PROGRAM</cite>.</p></td>
+<td><p><cite>Notify_New_Program_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>51</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ProvisionStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Provision_Status</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_PROVISION_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Provision_Status</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>52</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_CustomerInfoChangedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Customer_Info_Changed</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_CUSTOMER_INFO_CHANGED</cite>.</p></td>
+<td><p><cite>Notify_Customer_Info_Changed</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>53</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_BatteryStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Battery_Status_Changed</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_BATTERY_STATUS</cite>.</p></td>
+<td><p><cite>Notify_Battery_Status_Changed</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>54</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_TuneToBroadcasterNetworkTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Tune_To_Brodcaster_Network</cite> with “TUNE_TO_BAT” for <cite>TMS_MSG_TARGET_ID_TUNE_TO_BRODCASTER_NETWORK</cite>.</p></td>
+<td><p><cite>Notify_Tune_To_Brodcaster_Network</cite> is called with “TUNE_TO_BAT”</p></td>
+</tr>
+<tr class="row-even"><td><p>55</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_QRCodeResponseStatusTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_QR_Code_Response</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_QR_CODE_RESPONSE_STATUS</cite>.</p></td>
+<td><p><cite>Notify_QR_Code_Response</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>56</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_WatermarkEventsTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Watermark_Event</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_WATERMARK_EVENTS</cite>.</p></td>
+<td><p><cite>Notify_Watermark_Event</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>57</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_VWSEventChangedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_VWS_Event_Changed</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_VWS_EVENT_CHANGED</cite>.</p></td>
+<td><p><cite>Notify_VWS_Event_Changed</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-odd"><td><p>58</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_CommercialIconInfoChangedTestPositive</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> calls <cite>Notify_Commercial_Icon_Info_Changed</cite> with the buffer content for <cite>TMS_MSG_TARGET_ID_COMMERCIAL_ICON_INFO_CHANGED</cite>.</p></td>
+<td><p><cite>Notify_Commercial_Icon_Info_Changed</cite> is called with the buffer content</p></td>
+</tr>
+<tr class="row-even"><td><p>59</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_ServiceLogoUpdateInvalidBufferTestNegative</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> does not call <cite>Notify_BroadcastData_Status</cite> when <cite>buffer_size</cite> is greater than the actual buffer size for <cite>TMS_MSG_TARGET_ID_SCHEDULE_UPDATE_SERVICE_LOGO</cite>.</p></td>
+<td><p><cite>Notify_BroadcastData_Status</cite> is not called</p></td>
+</tr>
+<tr class="row-odd"><td><p>60</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_DefaultEventDataTestNegative</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> does not call any notification function for Default event.</p></td>
+<td><p>No notification function is called</p></td>
+</tr>
+<tr class="row-even"><td><p>61</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NSEventsListener_CB_UnknownFunctionIdTestNegative</span></code></p></td>
+<td><p>Verify that <cite>NSEventsListener_CB</cite> does not call any notification function for an unknown <cite>function_id</cite>.</p></td>
+<td><p>No notification function is called</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">EVO Platform L1 test cases Documentation</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2025, Synamedia.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 5.3.0</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.13</a>
+      
+      |
+      <a href="_sources/nsclient_main_testcases_summary.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
