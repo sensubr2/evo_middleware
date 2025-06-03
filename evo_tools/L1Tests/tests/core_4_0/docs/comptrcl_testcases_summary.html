@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Component Control (compctrl) Test Cases Documentation &#8212; EVO Platform L1 test cases Documentation  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/sphinx_highlight.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="component-control-compctrl-test-cases-documentation">
+<h1>Component Control (compctrl) Test Cases Documentation<a class="headerlink" href="#component-control-compctrl-test-cases-documentation" title="Permalink to this heading">¶</a></h1>
+<p>This document provides detailed documentation for the test cases implemented in <cite>compctrlTest.cpp</cite>. It includes descriptions of the test scenarios, use cases, and the expected results for each test case. This documentation is based on the existing test cases and the provided context.</p>
+<section id="component-under-test">
+<h2>Component Under Test<a class="headerlink" href="#component-under-test" title="Permalink to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Component:</strong> Component Control (compctrl)</p></li>
+<li><p><strong>Source File:</strong> <cite>compctrl.c</cite></p></li>
+<li><p><strong>Test File:</strong> <cite>compctrlTest.cpp</cite></p></li>
+</ul>
+</section>
+<section id="test-suite-overview">
+<h2>Test Suite Overview<a class="headerlink" href="#test-suite-overview" title="Permalink to this heading">¶</a></h2>
+<p>The test suite for <cite>compctrl</cite> focuses on verifying the correct operation of the component control logic within the core_4_0/servmon module. This includes:</p>
+<ul class="simple">
+<li><p><strong>Component Selection:</strong> Testing the <cite>ActionSelectComponent</cite> function’s ability to correctly select and configure audio, video, and subtitle components.</p></li>
+<li><p><strong>Component Enablement:</strong> Validating the <cite>EnableComponent</cite> function’s ability to enable components and manage their states.</p></li>
+<li><p><strong>CA System Management:</strong> Testing the <cite>UpdateCaSystem</cite> and <cite>DisableCaSystem</cite> functions for managing the Conditional Access (CA) system.</p></li>
+<li><p><strong>Language Handling:</strong> Verifying the <cite>EnquireCurrentLanguage</cite> function’s ability to retrieve and handle language preferences for audio and subtitle components.</p></li>
+<li><p><strong>Audio Type Handling:</strong> Testing the <cite>EnquireCurrentAudioType</cite> function’s ability to determine the current audio type.</p></li>
+<li><p><strong>Timeout Handling:</strong> Validating the <cite>ActionControlTimeout</cite> function’s ability to handle component control timeouts.</p></li>
+<li><p><strong>Audio Resource Management:</strong> Testing the <cite>ActionAudioResourceRelease</cite> and <cite>ActionAudioResourceReacquire</cite> functions for releasing and reacquiring audio resources.</p></li>
+<li><p><strong>Core Connection</strong>: Checking the correct interaction with core connection.</p></li>
+<li><p><strong>Decoder Consumer</strong>: Checking the correct interaction with decoder consumer.</p></li>
+<li><p><strong>Module Enable</strong>: Checking the correct interaction with module enable.</p></li>
+<li><p><strong>Callback</strong>: Checking the correct callback function call.</p></li>
+<li><p><strong>Audio Output</strong>: Checking the correct audio output.</p></li>
+</ul>
+</section>
+<section id="test-case-details">
+<h2>Test Case Details<a class="headerlink" href="#test-case-details" title="Permalink to this heading">¶</a></h2>
+<p>The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Sr.No.</p></th>
+<th class="head"><p>Test Case/Test Suite Name</p></th>
+<th class="head"><p>Scenarios covered</p></th>
+<th class="head"><p>Expected Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionSelectComponent_XCGetCoreConnection_Test_Negative</span></code></p></td>
+<td><p>Verify handling of <cite>XCGetCoreConnection</cite> failure.
+<cite>XCGetCoreConnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionSelectComponent_XCGetCoreConnection_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>ActionSelectComponent</cite> with <cite>XC_PENDING</cite> state.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_PENDING</cite>, <cite>XCGetDecoderConsumer</cite> is called.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionSelectComponent_ExtractComponentType_Test_Negative</span></code></p></td>
+<td><p>Verify handling of <cite>ExtractComponentType</cite> failure.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_CONFIGURED</cite>, <cite>ExtractComponentType</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionSelectComponent_GetContextByXconnection_Test_Negative</span></code></p></td>
+<td><p>Verify handling of <cite>CONTEXT_GetContextByXconnection</cite> failure.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_CONFIGURED</cite>, <cite>ExtractComponentType</cite> returns <cite>OK</cite>, <cite>CONTEXT_GetContextByXconnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionSelectComponent_IsModuleEnabled_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>ActionSelectComponent</cite> with module disabled.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_CONFIGURED</cite>, <cite>CONTEXT_GetContextByXconnection</cite> returns <cite>OK</cite>, <cite>IsModuleEnabled</cite> returns <cite>FALSE</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionSelectComponent_IsModuleEnabled_callback_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>ActionSelectComponent</cite> with module enabled and callback.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_CONFIGURED</cite>, <cite>CONTEXT_GetContextByXconnection</cite> returns <cite>OK</cite>, <cite>IsModuleEnabled</cite> returns <cite>TRUE</cite>, <cite>UpdatePid</cite> callback is called.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnableComponent_XCGetCoreConnection_Test_Negative</span></code></p></td>
+<td><p>Verify handling of <cite>XCGetCoreConnection</cite> failure in <cite>EnableComponent</cite>.
+<cite>XCGetCoreConnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnableComponent_XCGetCoreConnection_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>EnableComponent</cite> with <cite>XC_ESTABLISHED</cite> state.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_ESTABLISHED</cite>.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnableComponent_For_Loop_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>EnableComponent</cite> with <cite>XC_RUNNING</cite> state and loop.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_RUNNING</cite>, <cite>GetCurrentServiceId</cite> and <cite>XCGetDecoderConsumer</cite> are called.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnableComponent_For_Loop_CallBack_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>EnableComponent</cite> with <cite>CT_VIDEO</cite> and callback.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_RUNNING</cite>, <cite>GetCurrentServiceId</cite> is called, <cite>XCGetDecoderConsumer</cite> is called, <cite>UpdatePid</cite> callback is called.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnableComponent_For_Loop_CT_END_Positive</span></code></p></td>
+<td><p>Verify <cite>EnableComponent</cite> with <cite>CT_END</cite> and loop.
+<cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>pcc-&gt;state</cite> is <cite>XC_RUNNING</cite>, <cite>GetCurrentServiceId</cite> is called, <cite>XCGetDecoderConsumer</cite> is called.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">UpdateCaSystem_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>UpdateCaSystem</cite> with successful CA service enablement.
+<cite>ActionEnableCaService</cite> returns <cite>OK</cite>.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">UpdateCaSystem_Test_Negative</span></code></p></td>
+<td><p>Verify <cite>UpdateCaSystem</cite> with failed CA service enablement.
+<cite>ActionEnableCaService</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DisableCaSystem_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>DisableCaSystem</cite> with successful CA service disablement.
+<cite>OSQEasyPost</cite> returns <cite>OK</cite>.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DisableCaSystem_Test_Negative</span></code></p></td>
+<td><p>Verify <cite>DisableCaSystem</cite> with failed CA service disablement.
+<cite>OSQEasyPost</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p>No specific return value (void function).</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_AudioComponent_NoLanguageData</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for audio with no language data.
+Audio component, no language data.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_SubtitleComponent_NoLanguageData</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for subtitles with no language data.
+Subtitle component, no language data.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_AudioComponent_DefaultLanguage</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for audio with default language.
+Audio component, default language data.</p></td>
+<td><p><cite>OK</cite>, <cite>preference</cite> and <cite>language</cite> are set correctly.</p></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_SubtitleComponent_DefaultLanguage</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for subtitles with default language.
+Subtitle component, default language data.</p></td>
+<td><p><cite>OK</cite>, <cite>preference</cite> and <cite>language</cite> are set correctly.</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_AudioComponent_EmptyLanguage</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for audio with empty language.
+Audio component, empty language data.</p></td>
+<td><p><cite>OK</cite>, <cite>preference</cite> and <cite>language</cite> are set correctly.</p></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_SubtitleComponent_EmptyLanguage</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for subtitles with empty language.
+Subtitle component, empty language data.</p></td>
+<td><p><cite>OK</cite>, <cite>preference</cite> and <cite>language</cite> are set correctly.</p></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_AudioComponent_SpecificLanguage</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for audio with specific language.
+Audio component, specific language data.</p></td>
+<td><p><cite>OK</cite>, <cite>preference</cite> and <cite>language</cite> are set correctly.</p></td>
+</tr>
+<tr class="row-even"><td><p>23</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentLanguage_SubtitleComponent_SpecificLanguage</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentLanguage</cite> for subtitles with specific language.
+Subtitle component, specific language data.</p></td>
+<td><p><cite>OK</cite>, <cite>preference</cite> and <cite>language</cite> are set correctly.</p></td>
+</tr>
+<tr class="row-odd"><td><p>24</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentAudioType_SearchPmtForCurrentAudioInfo_Test_Negative</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentAudioType</cite> with <cite>SearchPmtForCurrentAudioInfo</cite> failure.
+<cite>SearchPmtForCurrentAudioInfo</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>25</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentAudioType_SearchPmtForCurrentAudioInfo_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentAudioType</cite> with successful audio type retrieval.
+<cite>SearchPmtForCurrentAudioInfo</cite> returns <cite>OK</cite>.</p></td>
+<td><p><cite>OK</cite>, <cite>audio_type</cite> is set correctly.</p></td>
+</tr>
+<tr class="row-odd"><td><p>26</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentAudioType_SelfNotRunning_Test_Negative</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentAudioType</cite> with component not running.
+<cite>self.running_status</cite> is <cite>CS_NOT_RUNNING</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>27</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EnquireCurrentAudioType_SelfRunning_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>EnquireCurrentAudioType</cite> with component running.
+<cite>self.running_status</cite> is <cite>CS_RUNNING</cite>, <cite>SearchPmtForCurrentAudioInfo</cite> returns <cite>OK</cite>.</p></td>
+<td><p><cite>OK</cite>, <cite>audio_type</cite> is set correctly.</p></td>
+</tr>
+<tr class="row-odd"><td><p>28</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionControlTimeout_TimerIdNotFound_Test_Negative</span></code></p></td>
+<td><p>Verify <cite>ActionControlTimeout</cite> with invalid timer ID.
+Timer ID not found.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>29</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionControlTimeout_TimerIdFound_Test_Negative</span></code></p></td>
+<td><p>Verify <cite>ActionControlTimeout</cite> with valid timer ID and core connection failure.
+Timer ID found, <cite>XCGetCoreConnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionControlTimeout_CoreConnectionNotOK_Test_Negative</span></code></p></td>
+<td><p>Verify <cite>ActionControlTimeout</cite> with core connection failure.
+<cite>XCGetCoreConnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>31</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionControlTimeout_ComponentStateWaitingRunning_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>ActionControlTimeout</cite> with component in <cite>CS_WAITING_RUNNING</cite>.
+Component state is <cite>CS_WAITING_RUNNING</cite>, <cite>XCGetCoreConnection</cite> returns <cite>OK</cite>.</p></td>
+<td><p><cite>OK</cite>, component state changes to <cite>CS_RUNNING_TIMEOUT</cite>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionControlTimeout_ComponentStateNotWaitingRunning_Test_Positive</span></code></p></td>
+<td><p>Verify <cite>ActionControlTimeout</cite> with component not in <cite>CS_WAITING_RUNNING</cite>.
+Component state is not <cite>CS_WAITING_RUNNING</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>33</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReleaseAndReacquire_DisableAndEnableComponentTestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> and <cite>ActionAudioResourceReacquire</cite> with component disable and enable.
+<cite>IsAllMediaDevicesClosed</cite> returns <cite>FALSE</cite>, <cite>XCGetAudioDecoderXconnection</cite> returns valid connection, <cite>CONTEXT_GetContextByXconnection</cite> returns <cite>OK</cite>, <cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>XCGetDecoderConsumer</cite> returns valid consumer, <cite>DisablePid</cite> is called, <cite>HDIReaquireAudioResources</cite> returns <cite>OK</cite>, <cite>XCGetXconnType</cite> returns <cite>OK</cite>, <cite>GetCurrentServiceId</cite> is called, <cite>UpdatePid</cite> is called, <cite>ActionEnableCaService</cite> returns <cite>OK</cite>.</p></td>
+<td><p><cite>OK</cite> for both <cite>ActionAudioResourceRelease</cite> and <cite>ActionAudioResourceReacquire</cite>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>34</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReleaseAndReacquire_TestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> and <cite>ActionAudioResourceReacquire</cite> with successful audio resource management.
+<cite>IsAllMediaDevicesClosed</cite> returns <cite>FALSE</cite>, <cite>XCGetAudioDecoderXconnection</cite> returns valid connection, <cite>CONTEXT_GetContextByXconnection</cite> returns <cite>OK</cite>, <cite>XCGetCoreConnection</cite> returns <cite>OK</cite>, <cite>HDIReleaseAudioResources</cite> returns <cite>OK</cite>, <cite>HDIReaquireAudioResources</cite> returns <cite>OK</cite>, <cite>XCGetXconnType</cite> returns <cite>OK</cite>, <cite>GetCurrentServiceId</cite> is called, <cite>XCGetDecoderConsumer</cite> is called, <cite>HDISetDigitalAudioSourceXt</cite> is called.</p></td>
+<td><p><cite>OK</cite> for both <cite>ActionAudioResourceRelease</cite> and <cite>ActionAudioResourceReacquire</cite>.</p></td>
+</tr>
+<tr class="row-even"><td><p>35</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReleaseAndReacquire_ReacquireFailedTestNegative</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceReacquire</cite> with resource reacquisition failure.
+<cite>IsAllMediaDevicesClosed</cite> returns <cite>FALSE</cite>, <cite>XCGetAudioDecoderXconnection</cite> returns valid connection, <cite>CONTEXT_GetContextByXconnection</cite> returns <cite>OK</cite>, <cite>HDIReaquireAudioResources</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>OK</cite> for <cite>ActionAudioResourceRelease</cite>, <cite>NOT_OK</cite> for <cite>ActionAudioResourceReacquire</cite>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>36</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReleaseAndReacquire_AudioOutputChangeTestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> and <cite>ActionAudioResourceReacquire</cite> with audio output change.
+<cite>IsAllMediaDevicesClosed</cite> returns <cite>FALSE</cite>, <cite>XCGetAudioDecoderXconnection</cite> returns valid connection, <cite>CONTEXT_GetContextByXconnection</cite> returns <cite>OK</cite>, <cite>HDIReleaseAudioResources</cite> returns <cite>OK</cite>, <cite>HDIReaquireAudioResources</cite> returns <cite>OK</cite>, <cite>HDISetDigitalAudioSourceXt</cite> is called.</p></td>
+<td><p><cite>OK</cite> for both <cite>ActionAudioResourceRelease</cite> and <cite>ActionAudioResourceReacquire</cite>.</p></td>
+</tr>
+<tr class="row-even"><td><p>37</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceRelease_ContextRetrievalTestNegative</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> with context retrieval failure.
+<cite>CONTEXT_GetContextByXconnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>38</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceRelease_TestNegative</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> with resource release failure.
+<cite>HDIReleaseAudioResources</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>39</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReacquire_ContextRetrievalTestNegative</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceReacquire</cite> with context retrieval failure.
+<cite>CONTEXT_GetContextByXconnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>40</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceRelease_CoreConnectionTestNegative</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> with core connection failure.
+<cite>XCGetCoreConnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>NOT_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>41</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReacquire_AudioDecoderConnectionTestNegative</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceReacquire</cite> with invalid audio decoder connection.
+<cite>XCGetAudioDecoderXconnection</cite> returns <cite>XCONNECTION_INVALID</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>42</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReleaseAndReacquire_CoreConnectionFailTestNegative</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceReacquire</cite> with core connection failure.
+<cite>XCGetCoreConnection</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>43</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceRelease_AllMediaDevicesClosedTestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> when all media devices are closed.
+<cite>IsAllMediaDevicesClosed</cite> returns <cite>TRUE</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>44</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReacquire_AllMediaDevicesClosedTestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceReacquire</cite> when all media devices are closed.
+<cite>IsAllMediaDevicesClosed</cite> returns <cite>TRUE</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>45</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReacquire_XCGetXconnTypeFailureTestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceReacquire</cite> with <cite>XCGetXconnType</cite> failure.
+<cite>XCGetXconnType</cite> returns <cite>NOT_OK</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>46</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceReacquire_XconnTypeNetworkFilePlaybackTestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceReacquire</cite> with <cite>XCONNTYPE_NETWORK_FILE_PLAYBACK</cite>.
+<cite>XCGetXconnType</cite> returns <cite>OK</cite> and <cite>XCONNTYPE_NETWORK_FILE_PLAYBACK</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>47</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ActionAudioResourceRelease_XCGetAudioDecoderXconnInvalidTestPositive</span></code></p></td>
+<td><p>Verify <cite>ActionAudioResourceRelease</cite> with invalid audio decoder connection.
+<cite>XCGetAudioDecoderXconnection</cite> returns <cite>XCONNECTION_INVALID</cite>.</p></td>
+<td><p><cite>OK</cite></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">EVO Platform L1 test cases Documentation</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2025, Synamedia.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 5.3.0</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.13</a>
+      
+      |
+      <a href="_sources/compctrcl_testcases_summary.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

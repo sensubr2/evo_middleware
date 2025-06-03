@@ -1,0 +1,139 @@
+#############################################################################
+#Copyright (c) Synamedia Limited 2025
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+##############################################################################
+#
+#  File Name    :  CMakeList.txt
+#  Version      :
+#  Type of file :  CMakefile
+#  Description  :  Script to compile L1Test component CPP sources
+#                  and libraries into an executable.
+#
+##############################################################################
+#
+#  Modification History
+#  --------------------
+#
+# Preliminary version.
+#
+##############################################################################
+cmake_minimum_required(VERSION 3.8)
+
+   set(This Evo_core_4_0_Test)
+
+   project(${This} C CXX)
+
+   set(CMAKE_C_STANDARD 99)
+   set(CMAKE_CXX_STANDARD 14)
+   set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
+   set(TEST_FILE_OFFSET ./)
+   set(SRC_FILE_OFFSET ../../../..)
+   set(INC_FILE_OFFSET ../../../..)
+   set(MOCK_FILE_OFFSET ../../../mocks)
+   set(EMPTY_HEADERS_INC_OFFSET ../../headers)
+
+   set(EMPTY_HEADERS
+        ${BASEDIR}/core_4_0/low_spd.h
+        ${BASEDIR}/core_4_0/dfiltbuf.h
+        ${BASEDIR}/core_4_0/pmt_rcpb.h)
+
+   if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
+        message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} do not exist")
+   else()
+   if (EMPTY_HEADERS)
+        file(TOUCH ${EMPTY_HEADERS})
+   endif ()
+   endif()
+
+   add_definitions(
+        -DLINT_ERRORS_ONLY=;
+        -DLINT_RESTORE=;
+        -DCDI_IOCTL_DEFINITIONS=\"ioctl_magic.h\"
+        -DENABLE_MQTT_CLIENT_SUPPORT
+        -DFEATURE_EPGE_NVRAM_TLV_FORMAT
+        -DENABLE_SAFEC_LIB_SUPPORT=1
+        -DEOK=0
+        -DEPGE_NVRAM_UPDATE_VERSION=1
+        -DCDI=1
+        -DENABLE_AUDIO_RESOURCES_RELEASE=1
+        -DENABLE_VSK_EVENT_TO_KEY_MAP=1)
+
+   include_directories(
+        ${EMPTY_HEADERS_INC_OFFSET}/projects/
+        ${EMPTY_HEADERS_INC_OFFSET}/core_4_0/
+        ${INC_FILE_OFFSET}/core_4_0/voicecontroller/inc/
+        ${INC_FILE_OFFSET}/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/core_4_0/servmon/code/
+        ${INC_FILE_OFFSET}/core_4_0/voicecontroller/inc/
+        ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
+        ${INC_FILE_OFFSET}/core_4_0/include/
+        ${INC_FILE_OFFSET}/hdi4/INC/
+        ${INC_FILE_OFFSET}/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/xtv/xtvser/inc/
+        ${INC_FILE_OFFSET}/xtv/include/
+        ${INC_FILE_OFFSET}/api_4_0/inc/
+        ${INC_FILE_OFFSET}/casm/inc/
+        ${INC_FILE_OFFSET}/core_4_0/httpc/dep/headerfiles/mhcore/include/
+        ${INC_FILE_OFFSET}/ucos_wrap/inc/
+        ${INC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/inc/
+        ${INC_FILE_OFFSET}/CDI/include/
+        ${INC_FILE_OFFSET}/data_provider/pccompile/includes/xtv/
+        ${INC_FILE_OFFSET}/nds_include/mor/
+        ${INC_FILE_OFFSET}/psclite/inc/
+        ${INC_FILE_OFFSET}/storage_util/include/
+        ${INC_FILE_OFFSET}/AppEngine/include/
+        ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
+        ${INC_FILE_OFFSET}/common_utils/http_client/include/
+        ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/src/inc/
+        ${INC_FILE_OFFSET}/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/inc/
+        ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/utils/inc/
+        ${INC_FILE_OFFSET}/FOS_INC/
+        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/inc/
+        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/mqtt/
+        ${INC_FILE_OFFSET}/ciscosafec/include/
+        ${INC_FILE_OFFSET}/FOS_INC/nds/
+        ${MOCK_FILE_OFFSET}/core_4_0/servmon/
+        ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/
+        ${MOCK_FILE_OFFSET})
+
+    set(TEST_FILES
+        servmon/compctrlTest.cpp
+        voicecontroller/vc_vskTest.cpp
+        servmon/apisvmTest.cpp)
+
+    set(SOURCE_FILES
+        ${SRC_FILE_OFFSET}/core_4_0/servmon/code/compctrl.c
+        ${SRC_FILE_OFFSET}/core_4_0/voicecontroller/code/vc_vsk.c
+        ${SRC_FILE_OFFSET}/core_4_0/servmon/code/apisvm.c)
+
+    set(MOCK_FILES
+        ${MOCK_FILE_OFFSET}/core_4_0/servmon/compctrl.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/vc_vsk.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/servmon/apisvm.cpp)
+
+    include(FetchContent)
+
+    FetchContent_Declare(googletest
+        URL https://github.com/google/googletest/archive/609281088cfefc76f9d0ce82e1ff6c30cc3591e5.zip)
+
+    FetchContent_MakeAvailable(googletest)
+
+    add_executable(${This}
+        ${TEST_FILES}
+        ${SOURCE_FILES}
+        ${MOCK_FILES})
+
+    target_link_libraries(${This} PUBLIC
+        gtest_main
+        pthread
+        gmock_main
+        gmock)
+
+enable_testing()
