@@ -33,8 +33,8 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../..)
-   set(INC_FILE_OFFSET ../../../..)
+   set(SRC_FILE_OFFSET ../../../../..)
+   set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 
@@ -90,7 +90,7 @@ cmake_minimum_required(VERSION 3.8)
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/HDI_CDI_SHIM_2_0/
         ${INC_FILE_OFFSET}/hdi4/INC/
-        ${INC_FILE_OFFSET}/api_4_0/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/CDI/include/
         ${INC_FILE_OFFSET}/nds_include/mor/
