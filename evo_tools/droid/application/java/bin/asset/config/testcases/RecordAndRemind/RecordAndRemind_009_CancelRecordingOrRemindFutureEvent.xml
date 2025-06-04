@@ -1,0 +1,11 @@
+<testcase name="RecordAndRemind_009_CancelRecordingOrRemindFutureEvent" desc="book record or remind for future event and then cancel">
+	<sequence name="Sequence 1" enable="true" desc="for booking record">
+		<param name="recordRemindMask" desc="for record booking" type="int" value="1" />
+		<param name="serviceChannelForRecordRemind" desc="serviceChannelForRecordRemind" type="int" value="1" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="for booking remind">
+		<param name="recordRemindMask" desc="for remind booking" type="int" value="2" />
+		<param name="serviceChannelForRecordRemind" desc="serviceChannelForRecordRemind" type="int" value="1" />
+  	</sequence>
+</testcase>

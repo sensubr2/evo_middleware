@@ -1,0 +1,17 @@
+<testcase name="RecordAndRemind_017_BookMoreThanMaxReminds" desc="book more than max reminds">
+	<sequence name="Sequence 1" enable="true" desc="for booking record">
+	
+		<param name="remindRecordMask" desc="for record booking" type="int" value="1" />
+		<param name="serviceChannelForMoreThanMaxRecordOrRemind" desc="serviceChannelForMoreThanMaxRecordOrRemind" type="int" value="1" />
+		<param name="maxEventsPlusThree" desc="maxEventsPlusThree" type="int" value="103" />
+			
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="for booking remind">
+	
+		<param name="remindRecordMask" desc="for remind booking" type="int" value="2" />
+		<param name="serviceChannelForMoreThanMaxRecordOrRemind" desc="serviceChannelForMoreThanMaxRecordOrRemind" type="int" value="1" />
+		<param name="maxEventsPlusThree" desc="maxEventsPlusThree" type="int" value="103" />
+			
+  	</sequence>
+</testcase>

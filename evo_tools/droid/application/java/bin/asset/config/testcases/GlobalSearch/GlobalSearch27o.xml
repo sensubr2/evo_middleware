@@ -1,0 +1,5 @@
+<testcase name="GlobalSearch27o" desc="Start GS with filter setCriteriaFlags() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="SD" >
+						<param name="profileId" desc="1" type="String" value="Profile 1" />
+		</sequence>
+</testcase>

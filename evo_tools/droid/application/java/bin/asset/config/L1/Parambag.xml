@@ -1,0 +1,31 @@
+<!-- Parambag TestCases -->
+<project name="Core Droid testcases">
+
+      <suite name="Parambag" desc="Test cases for Parameter Bag" enable="true">
+			<testcase name="PARAMBAG_TestCase_1" nativeid="20301" enable="true" desc="Create the parambag with valid parameters"/>
+			<testcase name="PARAMBAG_TestCase_2" nativeid="20302" enable="true" desc="Create the parambag with NULL parameter"/>
+			<testcase name="PARAMBAG_TestCase_3" nativeid="20303" enable="true" desc="Test to check the parambag set parameter for integer data type"/>
+			<testcase name="PARAMBAG_TestCase_4" nativeid="20304" enable="true" desc="Test to check the parambag set parameter for string data type"/>
+			<testcase name="PARAMBAG_TestCase_5" nativeid="20305" enable="true" desc="Test to check the parambag set parameter for aggrigate data"/>
+			<testcase name="PARAMBAG_TestCase_6" nativeid="20306" enable="true" desc="Test to check the NULL handle in parambag set parameter"/>
+			<testcase name="PARAMBAG_TestCase_7" nativeid="20307" enable="true" desc="Test to check the NULL handle in string and aggrigate data"/>
+			<testcase name="PARAMBAG_TestCase_8" nativeid="20308" enable="true" desc="Test to check the invalid parameter for parambag set parameter"/>
+			<testcase name="PARAMBAG_TestCase_9" nativeid="20309" enable="true" desc="Test to check the NULL handle in parambag get parameter"/>
+			<testcase name="PARAMBAG_TestCase_10" nativeid="20310" enable="true" desc="Test to check the invalid parameter for parambag get parameter"/>
+			<testcase name="PARAMBAG_TestCase_11" nativeid="20311" enable="true" desc="Test to check the parameter count with valid parameter"/>
+			<testcase name="PARAMBAG_TestCase_12" nativeid="20312" enable="true" desc="Test to check the NULL handle in parambag parameter count"/>
+			<testcase name="PARAMBAG_TestCase_13" nativeid="20313" enable="true" desc="Test to check the invalid parameter for parambag count"/>
+			<testcase name="PARAMBAG_TestCase_14" nativeid="20314" enable="true" desc="Test to check the parambag copy with valid parameters"/>
+			<testcase name="PARAMBAG_TestCase_15" nativeid="20315" enable="true" desc="Test to check the NULL handle in parambag copy"/>
+			<testcase name="PARAMBAG_TestCase_16" nativeid="20316" enable="true" desc="Test to check the parambag copy with invalid parameter"/>
+			<testcase name="PARAMBAG_TestCase_17" nativeid="20317" enable="true" desc="Test to check the parameters in destination parambag after destroy the source parambag"/>
+			<testcase name="PARAMBAG_TestCase_18" nativeid="20318" enable="true" desc="Test to check the destination parambag with added parameter"/>
+			<testcase name="PARAMBAG_TestCase_19" nativeid="20319" enable="true" desc="Test to check the NULL handle in parmbag destroy"/>
+			<testcase name="PARAMBAG_TestCase_20" nativeid="20320" enable="true" desc="Test to check Destroy the non-existant ParameterBag"/>
+			<testcase name="PARAMBAG_TestCase_21" nativeid="20321" enable="true" desc="Test to check the set parameter with invalid datatype"/>
+			<testcase name="PARAMBAG_TestCase_22" nativeid="20322" enable="true" desc="Test to create the parameter bag more than 32 times"/>
+			<testcase name="PARAMBAG_TestCase_23" nativeid="20323" enable="true" desc="Test to check parameter bag with all datatypes"/>
+			<testcase name="PARAMBAG_TestCase_24" nativeid="20324" enable="false" desc="Test to copy the parameter bag more than Max limit"/>
+	  </suite>
+
+</project>

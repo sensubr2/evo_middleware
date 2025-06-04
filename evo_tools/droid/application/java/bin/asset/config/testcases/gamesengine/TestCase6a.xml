@@ -1,0 +1,18 @@
+<testcase name="TestCase6a" desc="Validate the current position of the frame using getFrame and setFrame.">
+    
+    <sequence name="Sequence1" enable="true" desc="Sequence1" >
+                <param name="setFrame" desc="setFrame" type="int" value="1" />
+                <param name="expectedResult" desc="setFrame" type="int" value="1" />
+  </sequence>
+
+    <sequence name="Sequence2" enable="true" desc="Sequence2" >
+                <param name="setFrame" desc="setFrame" type="int" value="4" />
+                <param name="expectedResult" desc="setFrame" type="int" value="0" />
+  </sequence>
+
+    <sequence name="Sequence3" enable="true" desc="Sequence3" >
+                <param name="setFrame" desc="setFrame" type="int" value="-3" />
+                <param name="expectedResult" desc="setFrame" type="int" value="1" />
+  </sequence>
+
+</testcase>

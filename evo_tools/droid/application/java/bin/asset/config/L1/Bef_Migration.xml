@@ -1,0 +1,9 @@
+<!-- Bef_Migration TestCases -->
+<project name="EPG Engine">
+
+    <suite name="Bef_Migration" desc="Tests to run on EMD_OFF image ie before migration to EMD_ON" enable="true">
+            <testcase name="DownLoadPDLAssetNWriteMDToFile" enable ="true" desc=" Download pdl asset and write metadata to a file "/>
+            <testcase name="REM_BookMultiRemOfSatSerNListThemNWriteToFlash" enable ="true" desc="Book multiple reminders of SAT service N Liste them N write to this list ot flash"/>
+	</suite>
+
+</project>

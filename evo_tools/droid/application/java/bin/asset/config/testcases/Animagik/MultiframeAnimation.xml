@@ -1,0 +1,20 @@
+<testcase name="MultiFrameAnimation" desc="MULTIFRAME animation">
+
+	<sequence name="Sequence 1" enable="true" desc=" MULTIFRAME animation with 4 frames"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="100" />    	
+  			<param name="startY" desc="1" type="int" value="100" />    	
+  			<param name="retainLastFrame" desc="1" type="int" value="1" />    	
+  			<param name="loopPlay" desc="1" type="int" value="0" />						
+  			<param name="width" desc="1" type="int" value="100" />  
+			<param name="noOfImages" desc="1" type="int" value="4" />  			
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="MULTIFRAME animation with 4 frames" />   
+
+		
+			</sequence>
+
+	
+	
+	
+</testcase>

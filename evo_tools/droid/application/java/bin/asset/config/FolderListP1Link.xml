@@ -1,0 +1,6 @@
+<!-- Embratel Folder List Link File -->
+<project name="Folder List P1 Droid testcases">
+
+		<link name="config/FolderListP1.xml"  desc="Folder list related testcases" enable="true"/>
+
+</project>

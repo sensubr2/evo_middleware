@@ -1,0 +1,7 @@
+<testcase name="TestCase51" desc="Create multiple dlnaDeviceBrowser with same dlnadevice">
+	
+	<sequence name="default" enable="true" desc=" TODO ">
+			<param name="DeviceListSize" desc="1" type="int" value="3" />
+  	</sequence>
+	
+</testcase>

@@ -1,0 +1,11 @@
+<!-- Sub title TestCases -->
+<project name="EPG Engine">
+
+      <suite  name="Mosaic" desc="Test cases for Mosaic" enable="true">
+			<testcase name="TestCase1" enable="true"  desc="Mosaic test.get Mosaic service from all service list and play." />
+			<testcase name="TestCase2" enable="true"  desc="Mosaic test.check mosaic info." />
+			<testcase name="TestCase3" enable="true"  desc="Mosaic test.move Mosaic cells and call onFocus." />
+			<testcase name="TestCase4" enable="true"  desc="Mosaic test.move Mosaic cells and call onFocus.Performance test for move many times" />
+      </suite>
+
+</project>

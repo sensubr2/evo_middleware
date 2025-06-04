@@ -1,0 +1,124 @@
+<testcase name="MixedAnimation" desc="MIXED animation">
+
+	
+	
+	<sequence name="Sequence 1" enable="true" desc="Fade + Move[left to right]" > 		
+  			<param name="duration" desc="1" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+			<param name="noOfAnimations" desc="1" type="int" value="2" />  			
+  			<param name="animation1" desc="1" type="string" value="MOVE" /> 		
+			<param name="animation2" desc="1" type="string" value="FADE" /> 			
+			<param name="endX" desc="1" type="int" value="610" />    	
+  			<param name="endY" desc="1" type="int" value="10" />
+			<param name="startAlpha" desc="1" type="int" value="0" />    	
+  			<param name="endAlpha" desc="1" type="int" value="255" /> 			
+  			<param name="width" desc="1" type="int" value="120" />    	
+  			<param name="height" desc="1" type="int" value="90" />  
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Fade + Move[left to right]" />    				
+	</sequence>
+	<sequence name="Sequence 2" enable="true" desc="Fade + Zoom" > 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+			<param name="noOfAnimations" desc="1" type="int" value="2" />  			
+  			<param name="animation1" desc="1" type="string" value="ZOOM" /> 		
+			<param name="animation2" desc="1" type="string" value="FADE" /> 			
+			<param name="anchorPoint" desc="1" type="int" value="5" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />
+			<param name="startAlpha" desc="1" type="int" value="255" />    	
+  			<param name="endAlpha" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="120" />    	
+  			<param name="height" desc="1" type="int" value="90" />  
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Fade + Zoom" />    				
+	</sequence>
+	<sequence name="Sequence 3" enable="true" desc="Fade + MultiFrame" > 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+			<param name="noOfAnimations" desc="1" type="int" value="2" />  			
+  			<param name="animation1" desc="1" type="string" value="FADE" /> 		
+			<param name="animation2" desc="1" type="string" value="MULTIFRAME" /> 			
+			<param name="noOfImages" desc="1" type="int" value="3" /> 
+			<param name="startAlpha" desc="1" type="int" value="255" />    	
+  			<param name="endAlpha" desc="1" type="int" value="0" /> 			
+  			<param name="width" desc="1" type="int" value="120" />    	
+  			<param name="height" desc="1" type="int" value="90" />  
+			<param name="testCasedescription" desc="1" type="string" value="Fade + MultiFrame" />    	
+</sequence>
+	<sequence name="Sequence 4" enable="true" desc="Move[left to right] + Zoom" > 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+			<param name="noOfAnimations" desc="1" type="int" value="2" />  			
+  			<param name="animation1" desc="1" type="string" value="MOVE" /> 		
+			<param name="animation2" desc="1" type="string" value="ZOOM" /> 
+			<param name="anchorPoint" desc="1" type="int" value="1" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />			
+			<param name="endX" desc="1" type="int" value="510" />    	
+  			<param name="endY" desc="1" type="int" value="10" />			
+  			<param name="width" desc="1" type="int" value="120" />    	
+  			<param name="height" desc="1" type="int" value="90" />  
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+			<param name="testCasedescription" desc="1" type="string" value="Move[left to right] + Zoom" /> 
+			</sequence>
+	<sequence name="Sequence 5" enable="true" desc="Zoom + MultiFrame" > 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+			<param name="noOfAnimations" desc="1" type="int" value="2" />  	
+			<param name="noOfImages" desc="1" type="int" value="2" /> 			
+  			<param name="animation1" desc="1" type="string" value="ZOOM" /> 		
+			<param name="animation2" desc="1" type="string" value="MULTIFRAME" /> 
+			<param name="anchorPoint" desc="1" type="int" value="1" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />					
+  			<param name="width" desc="1" type="int" value="120" />    	
+  			<param name="height" desc="1" type="int" value="90" />  
+			<param name="testCasedescription" desc="1" type="string" value="Zoom + MultiFrame" /> 
+
+</sequence>
+<sequence name="Sequence 6" enable="true" desc="Fade+Move[left to right]+Zoom + MultiFrame" > 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+			<param name="noOfAnimations" desc="1" type="int" value="4" />  	
+			<param name="noOfImages" desc="1" type="int" value="3" /> 			
+  			<param name="animation1" desc="1" type="string" value="FADE" /> 		
+			<param name="animation2" desc="1" type="string" value="ZOOM" /> 
+			<param name="animation3" desc="1" type="string" value="MOVE" /> 
+			<param name="animation4" desc="1" type="string" value="MULTIFRAME" /> 
+			<param name="anchorPoint" desc="1" type="int" value="1" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />
+			<param name="startAlpha" desc="1" type="int" value="255" />    	
+  			<param name="endAlpha" desc="1" type="int" value="0" /> 	
+			<param name="endX" desc="1" type="int" value="510" />    	
+  			<param name="endY" desc="1" type="int" value="10" />				
+  			<param name="width" desc="1" type="int" value="120" />    	
+  			<param name="height" desc="1" type="int" value="90" /> 
+			<param name="testCasedescription" desc="1" type="string" value="Fade+Move[left to right]+Zoom + MultiFrame" /> 
+		
+		<sequence name="Sequence 7" enable="true" desc="Move[left top to right bottom] + MultiFrame" > 		
+  			<param name="duration" desc="1" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="0" />    	
+  			<param name="startY" desc="1" type="int" value="0" />    	
+			<param name="noOfAnimations" desc="1" type="int" value="2" /> 
+			<param name="noOfImages" desc="1" type="int" value="3" />   			
+  			<param name="animation1" desc="1" type="string" value="MOVE" /> 		
+			<param name="animation2" desc="1" type="string" value="MULTIFRAME" /> 			
+			<param name="endX" desc="1" type="int" value="620" />    	
+  			<param name="endY" desc="1" type="int" value="476" />    					
+  			<param name="width" desc="1" type="int" value="100" />    	
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="Move[left top to right bottom] + MultiFrame" />    				
+				
+	
+	</sequence>
+</sequence>
+	
+</testcase>

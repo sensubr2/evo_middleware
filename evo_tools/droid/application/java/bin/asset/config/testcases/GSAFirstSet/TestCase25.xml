@@ -1,0 +1,5 @@
+<testcase name="TestCase25" desc="validate  setEndYearOfRelease  api of GlobalSearchFilter  by passing  invalid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setEndYearOfRelease  " > 		
+  			<param name="setEndYearOfRelease" desc=" setEndYearOfRelease with invalid value" type="int" value="-1" />
+     </sequence>
+</testcase>

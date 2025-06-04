@@ -1,0 +1,7 @@
+<testcase name="TestCase24" desc="CA-OSD-END_OF_PURCHASE_WINDOW">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelIndex" desc="1" type="int" value="3" />
+
+  	</sequence>
+</testcase>

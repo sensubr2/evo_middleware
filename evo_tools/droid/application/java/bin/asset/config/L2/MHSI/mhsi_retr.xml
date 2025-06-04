@@ -1,0 +1,28 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi for retrieve test cases" enable="true">
+      			<testcase name="MHSI_TESTCASE_001" nativeid="26001" enable="true" desc="MHSI_001: Retrieve event info by start time for single event" />
+      			<testcase name="MHSI_TESTCASE_002" nativeid="26002" enable="true" desc="MHSI_002: Retrieve event info by start time for multiple events" />
+      			<testcase name="MHSI_TESTCASE_003" nativeid="26003" enable="true" desc="MHSI_003: Retrieve event info by event id" />
+      			<testcase name="MHSI_TESTCASE_004" nativeid="26004" enable="true" desc="MHSI_004: Retrieve event info by event id, start time and end time" />
+      			<testcase name="MHSI_TESTCASE_005" nativeid="26005" enable="false" desc="MHSI_005: Retrieve epg info bits" />
+      			<testcase name="MHSI_TESTCASE_006" nativeid="26006" enable="false" desc="MHSI_006: Retrieve purchase info" />
+      			<testcase name="MHSI_TESTCASE_007" nativeid="26007" enable="false" desc="MHSI_007: Retrieve events with record and replay option" />
+      			<testcase name="MHSI_TESTCASE_008" nativeid="26008" enable="true" desc="MHSI_008: Grid window event info for 1 hr, 8 events, 1 service" />
+      			<testcase name="MHSI_TESTCASE_009" nativeid="26009" enable="true" desc="MHSI_009: Grid window event info for 24 hrs, 8 events, 1 service" />
+      			<testcase name="MHSI_TESTCASE_010" nativeid="26010" enable="true" desc="MHSI_010: Grid window event info for 48 hrs, 8 events, 1 service" />
+      			<testcase name="MHSI_TESTCASE_011" nativeid="26011" enable="true" desc="MHSI_011: Grid window event info for 1 hr, 8 events, 5 services" />
+      			<testcase name="MHSI_TESTCASE_012" nativeid="26012" enable="true" desc="MHSI_012: Grid window event info for 24 hrs, 8 events, 5 services" />
+      			<testcase name="MHSI_TESTCASE_013" nativeid="26013" enable="true" desc="MHSI_013: Grid window event info for 48 hrs, 8 events, 5 services" />
+      			<testcase name="MHSI_TESTCASE_014" nativeid="26014" enable="true" desc="MHSI_014: invalid service id" />
+      			<testcase name="MHSI_TESTCASE_015" nativeid="26015" enable="true" desc="MHSI_015: invalid ts id" />
+      			<testcase name="MHSI_TESTCASE_016" nativeid="26016" enable="true" desc="MHSI_016: invalid network id" />
+      			<testcase name="MHSI_TESTCASE_017" nativeid="26017" enable="true" desc="MHSI_017: invalid service reference" />
+      			<testcase name="MHSI_TESTCASE_018" nativeid="26018" enable="true" desc="MHSI_018: zero request type" />
+      			<testcase name="MHSI_TESTCASE_019" nativeid="26019" enable="true" desc="MHSI_019: null event input criteria" />
+      			<testcase name="MHSI_TESTCASE_020" nativeid="26020" enable="true" desc="MHSI_020: null event output criteria " />
+      </suite>
+	  
+</project>
+

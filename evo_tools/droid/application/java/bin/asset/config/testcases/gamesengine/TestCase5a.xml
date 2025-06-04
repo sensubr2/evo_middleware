@@ -1,0 +1,19 @@
+<testcase name="TestCase5b" desc="Validate the fps values using setFps and getFps">
+
+	<sequence name="Sequence two" enable="true" desc="Sequence 1" >
+	            <param name="fpsCount" desc="FPS Input" type="int" value="20" />
+   </sequence>
+
+	<sequence name="Sequence two" enable="true" desc="Sequence 2" >
+	            <param name="fpsCount" desc="FPS Input" type="int" value="400" />
+   </sequence>
+
+	<sequence name="Sequence two" enable="true" desc="Sequence 3" >
+	            <param name="fpsCount" desc="FPS Input" type="int" value="-100" />
+   </sequence>
+
+	<sequence name="Sequence two" enable="true" desc="Sequence 4" >
+	            <param name="fpsCount" desc="FPS Input" type="int" value="0" />
+   </sequence>
+
+</testcase>

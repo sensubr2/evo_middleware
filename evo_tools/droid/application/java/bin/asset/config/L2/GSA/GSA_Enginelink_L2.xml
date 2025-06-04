@@ -1,0 +1,6 @@
+<!-- GSA Link File -->
+<project name="GSA">
+
+      <link name="config/xml/enpab2/engine/L2/GSA_Engine_L2.xml"  desc="GSA" enable="true"/>
+        
+</project>

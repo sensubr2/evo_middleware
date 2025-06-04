@@ -1,0 +1,7 @@
+
+
+./xtv_format_utility /dev/sda p 1 EXT2 200
+
+
+
+

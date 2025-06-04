@@ -1,0 +1,7 @@
+<testcase name="Astro6A_001_DYNFIL_QueryForClassificationButton" desc="QueryForClassificationButton">
+	<sequence name="locator type vod " enable="true" desc=" locator type vod "> 		
+  			<param name="TEST_LANGUAGE_VALUE" desc="TEST_LANGUAGE_VALUE" type="String" value="eng" />
+  			<param name="TEST_EXPAND_LEVEL" desc="TEST_EXPAND_LEVEL" type="int" value="3" />
+  			<param name="TEST_CLASSIFICATION_TYPE" desc="TEST_CLASSIFICATION_TYPE" type="int" value="11" />
+  	</sequence>
+</testcase>

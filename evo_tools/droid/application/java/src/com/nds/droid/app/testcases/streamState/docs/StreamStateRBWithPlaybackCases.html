@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamStateRBplaybackWithPlaybackCases &mdash; EVP_L3 StreamState Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 StreamState Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">StreamStateRBplaybackWithPlaybackCases</a><ul>
+<li><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li><a class="reference internal" href="#test-steps-and-expected-results">Test Steps and Expected Results</a></li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 StreamState Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">StreamStateRBplaybackWithPlaybackCases</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/StreamStateRBWithPlaybackCases.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="streamstaterbplaybackwithplaybackcases">
+<span id="id1"></span><h1>StreamStateRBplaybackWithPlaybackCases<a class="headerlink" href="#streamstaterbplaybackwithplaybackcases" title="Permalink to this heading"></a></h1>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<p>This test case focuses on verifying stream state transitions involving RB (Review Buffer) Playback and regular event Playback states. It covers various scenarios, including:</p>
+<ul class="simple">
+<li><p>Transitioning from RB Playback to a new event Playback request, ensuring the latest request is honored.</p></li>
+<li><p>Stopping the stream during a transition from RB Playback to event Playback.</p></li>
+<li><p>Transitioning from RB Playback to event Playback, then stopping that Playback, and subsequently tuning to a new Live stream.</p></li>
+<li><p>Stopping an active RB Playback session and then successfully initiating a new event Playback.</p></li>
+<li><p>Successfully transitioning from RB Playback to an event Playback.</p></li>
+</ul>
+</section>
+<section id="test-steps-and-expected-results">
+<h2>Test Steps and Expected Results<a class="headerlink" href="#test-steps-and-expected-results" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 30%" />
+<col style="width: 20%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Use Case</p></th>
+<th class="head"><p>Steps</p></th>
+<th class="head"><p>Expected Stream State Transition</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Initialization</strong></p></td>
+<td><ul class="simple">
+<li><p>Register a stream state listener.</p></li>
+<li><p>Create a service list for digital TV services (requires at least 2 services).</p></li>
+<li><p>Tune to the first channel in the list.</p></li>
+<li><p>Wait for the live stream to start.</p></li>
+<li><p>Pause the live stream (this action initiates RB Playback, leading to the first test scenario).</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LIVE</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code></p></td>
+<td><p>Sets up the test environment, tunes to an initial channel, and then pauses the live stream to trigger RB Playback, which is the entry point for the first use case.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Use Case 1</strong></p></td>
+<td><ul class="simple">
+<li><p>(RB Playback is starting)</p></li>
+<li><p>Retrieve a list of recorded XTV events (requires at least 2 events).</p></li>
+<li><p>Request playback of the first XTV event.</p></li>
+<li><p>Immediately request playback of the second XTV event.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">PLAYBACK</span></code> (of the second event)</p></td>
+<td><p>Verifies that if a new playback request (for a second event) is made while another playback (for a first event) is being initiated from RB Playback, the latest playback request (second event) takes precedence and starts successfully.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Use Case 2</strong></p></td>
+<td><ul class="simple">
+<li><p>(After Use Case 1, tuned to a new channel, live stream paused, RB Playback is starting)</p></li>
+<li><p>Retrieve a list of recorded XTV events (requires at least 1 event).</p></li>
+<li><p>Request playback of the first XTV event.</p></li>
+<li><p>Immediately request to stop the stream.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> -&gt; (<code class="docutils literal notranslate"><span class="pre">PLAYBACK</span></code>) -&gt; <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code></p></td>
+<td><p>Verifies that a stop request issued shortly after a playback request (from RB Playback) is honored, and the stream transitions to a stopped state.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Use Case 3</strong></p></td>
+<td><ul class="simple">
+<li><p>(After Use Case 2, tuned to a new channel, live stream paused, RB Playback is starting)</p></li>
+<li><p>Retrieve a list of recorded XTV events (requires at least 1 event).</p></li>
+<li><p>Request playback of the first XTV event.</p></li>
+<li><p>When event playback starts, stop the playback stream.</p></li>
+<li><p>When event playback is stopped, tune to a different live channel.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">PLAYBACK</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">LIVE</span></code></p></td>
+<td><p>Confirms that after initiating event playback from RB Playback, stopping that event playback, a subsequent tune to a new live channel is successful.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Use Case 4</strong></p></td>
+<td><ul class="simple">
+<li><p>(After Use Case 3, tuned to a new channel, live stream paused, RB Playback is starting)</p></li>
+<li><p>Stop the RB Playback stream.</p></li>
+<li><p>When RB Playback is stopped, retrieve the list of recorded XTV events (requires at least 1 event).</p></li>
+<li><p>Request playback of the first XTV event from the list.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">PLAYBACK</span></code></p></td>
+<td><p>Tests that after explicitly stopping an RB Playback session (transitioning to a ‘none’ or idle state), a new event playback request can be successfully initiated.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Use Case 5</strong></p></td>
+<td><ul class="simple">
+<li><p>(After Use Case 4, tuned to a new channel, live stream paused, RB Playback is starting)</p></li>
+<li><p>Retrieve a list of recorded XTV events (requires at least 1 event).</p></li>
+<li><p>Request playback of the first XTV event.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">PLAYBACK</span></code></p></td>
+<td><p>Verifies a direct and successful transition from an active RB Playback state to playing a recorded event.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Uninitialization</strong></p></td>
+<td><ul class="simple">
+<li><p>Deregister the stream state listener.</p></li>
+<li><p>Release resources (serviceSelector, streamManager, etc.).</p></li>
+</ul>
+</td>
+<td></td>
+<td><p>Cleans up resources used by the test case and ensures the system is left in a stable state.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+<project name="EPG Engine">
+
+       <suite name="OTTDrmServices" desc="Test cases for OTTDRM Linear services" enable="true">
+				<testcase name="OTTDRM_001_SacStatus" 				enable="true"  desc="Testcase to check SAC status" />
+				<testcase name="OTTDRM_002_genServiceList" 			enable="true"  desc="Generate Service List and tune to FTA" />
+				<testcase name="OTTDRM_003_tuneService" 			enable="true"  desc="Tune to a DRM service" />
+				<testcase name="OTTDRM_004_TuneUnAuthoDrmSrvc" 		enable="true"  desc="DRM and Unauthorise Content Viewing" />
+				<testcase name="OTTDRM_005_pauseandresume" 			enable="true"  desc="check Network Connectivity" />
+				<testcase name="OTTDRM_006_StartOtherPlay" 			enable="true"  desc="Stand By Scenario" />
+
+				<testcase name="OTTDRM_007_dontStopPrevPlay" 			enable="true"  desc="Testcase to check PAUSE and RESUME state" />
+				<testcase name="OTTDRM_008_onPauseStartNewPlay" 		enable="true"  desc="Zap to other DRM service" />
+				<testcase name="OTTDRM_009_NavigateBwDrmAndCA" 			enable="true"  desc="While zapping donot stop prev play" />
+				<testcase name="OTTDRM_010_checkNetworkConnectivity" 	enable="true"  desc="On pause zap to other service" />
+				<testcase name="OTTDRM_011_StandByScenario" 			enable="true"  desc="zap from DRM service to CA service" />
+				<testcase name="OTTDRM_012_CheckPlayerContextStatus" 	enable="true"  desc="check player context status fro DRM service" />
+				<testcase name="OTTDRM_013_CheckContentProtectionScheme" enable="true"  desc="Check content protection code for DRM service" />
+				<testcase name="OTTDRM_014_blockCAandpasswordVerify" 	enable="false"  desc="To unblock parental loked DRM service" />
+				<testcase name="OTTDRM_015_blockandunblockservice" 		enable="false"  desc="To block a DRM service" />
+        </suite>
+
+</project>

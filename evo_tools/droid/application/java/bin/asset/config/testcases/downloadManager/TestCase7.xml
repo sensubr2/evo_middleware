@@ -1,0 +1,7 @@
+<testcase name="TestCase7" desc="sample">
+	<sequence name="Sequence 1" enable="true" desc=" testcase 7 "> 		
+  			<param name="linkageType" desc="linkageType" type="int" value="137" /> 
+  			<param name="pageSize" desc="pageSize" type="int" value="3" />  
+  			<param name="waitingTime" desc="waitingTime" type="int" value="1200000" /> 	  	 		
+  </sequence>
+</testcase>

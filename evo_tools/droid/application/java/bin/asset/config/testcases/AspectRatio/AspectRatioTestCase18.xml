@@ -1,0 +1,24 @@
+<testcase name="TestCase2" desc="Test cases for HD TV">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values" >
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20201" />
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="101" />
+	</sequence>
+
+	<sequence name="Sequence 3" enable="true" desc="Set Parameter Values" >
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20202" />
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="101" />
+	</sequence>
+
+	<sequence name="Sequence 2" enable="true" desc="Set Parameter Values" >
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20201" />
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="202" />
+	</sequence>
+
+	<sequence name="Sequence 4" enable="true" desc="Set Parameter Values" >
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="20202" />
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to 4:3 Service" type="int" value="202" />
+	</sequence>
+
+</testcase>
+

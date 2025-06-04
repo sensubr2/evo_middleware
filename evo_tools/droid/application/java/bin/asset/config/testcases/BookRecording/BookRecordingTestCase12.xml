@@ -1,0 +1,6 @@
+<testcase name="BookRecordingTestCase12" desc="Recorded List sort by name">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="101" />  			
+  			<param name="Max_Event" desc="no. of events to book to check sorting" type="int" value="8" />				  		
+  	</sequence>
+</testcase>

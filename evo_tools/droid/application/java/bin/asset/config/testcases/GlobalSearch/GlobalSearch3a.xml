@@ -1,0 +1,43 @@
+<testcase name="GlobalSearch3a" desc="start global search to search from source SourceType.BROADCAST and get global search results for selected audio language">
+			<sequence  name="audiolanguage" enable="true" desc="1">
+				<param name="source" desc="1" type="int" value="1" />
+				<param name="languageCode" desc="1" type="string" value="eng" />
+				<param name="searchField" desc="1" type="int" value="1" />
+				<param name="sortType" desc="1" type="int" value="2" />
+				<param name="order" desc="1" type="int" value="1" />
+				<param name="audioLang" desc="1" type="string" value="eng" />
+			</sequence>
+			<sequence  name="regionId" enable="true" desc="2">
+				<param name="source" desc="1" type="int" value="1" />
+				<param name="languageCode" desc="1" type="string" value="eng" />
+				<param name="searchField" desc="1" type="int" value="1" />
+				<param name="sortType" desc="1" type="int" value="2" />
+				<param name="order" desc="1" type="int" value="1" />
+				<param name="regionId" desc="1" type="string" value="regionId" />
+			</sequence>
+	       <sequence  name="subLang" enable="true" desc="3">
+				<param name="source" desc="1" type="int" value="1" />
+				<param name="languageCode" desc="1" type="string" value="eng" />
+				<param name="searchField" desc="1" type="int" value="1" />
+				<param name="sortType" desc="1" type="int" value="2" />
+				<param name="order" desc="1" type="int" value="1" />
+				<param name="subLang" desc="1" type="string" value="eng" />
+			</sequence>
+	       <sequence  name="countryOfProduction" enable="true" desc="4">
+				<param name="source" desc="1" type="int" value="1" />
+				<param name="languageCode" desc="1" type="string" value="eng" />
+				<param name="searchField" desc="1" type="int" value="1" />
+				<param name="sortType" desc="1" type="int" value="2" />
+				<param name="order" desc="1" type="int" value="1" />
+				<param name="countryOfProduction" desc="1" type="string" value="USA" />
+			</sequence>
+	       <sequence  name="broadcasterName" enable="true" desc="4">
+				<param name="source" desc="1" type="int" value="1" />
+				<param name="languageCode" desc="1" type="string" value="eng" />
+				<param name="searchField" desc="1" type="int" value="1" />
+				<param name="sortType" desc="1" type="int" value="2" />
+				<param name="order" desc="1" type="int" value="1" />
+				<param name="broadcasterName" desc="1" type="string" value="abc" />
+			</sequence>
+	
+</testcase>

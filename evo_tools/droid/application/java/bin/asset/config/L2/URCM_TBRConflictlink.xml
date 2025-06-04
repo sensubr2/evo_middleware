@@ -1,0 +1,6 @@
+<!-- StreamState Link File -->
+<project name="URCM_TBRConflict">
+
+        <link name="config/L2/URCM_TBRConflict.xml"  desc="List of test cases to be enabled on PPM PDL Booking" enable="true"/>
+        
+</project>

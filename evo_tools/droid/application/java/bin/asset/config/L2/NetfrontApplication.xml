@@ -1,0 +1,6 @@
+<!-- NetfrontApplication TestCases -->
+<project name="EPG Engine">
+    <suite  name="NetfrontApplication" desc="Netfront Application" enable="true">
+            <testcase name="TestCase1" enable ="true" desc="Launch an overlay Netfront application to trigger Netfront Automated testcases" />
+    </suite>
+</project>

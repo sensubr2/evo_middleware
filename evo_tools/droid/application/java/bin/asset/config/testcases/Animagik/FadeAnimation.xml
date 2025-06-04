@@ -1,0 +1,70 @@
+<testcase name="FadeAnimation" desc="fade animation">
+			
+  	<sequence name="Sequence 1" enable="true" desc=" fade in (0-255) "> 		
+  			<param name="duration" desc="milli seconds" type="int" value="2000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    				
+  			<param name="width" desc="1" type="int" value="200" />    	
+  			<param name="height" desc="1" type="int" value="400" /> 
+  			<param name="startAlpha" desc="1" type="int" value="0" />    	
+  			<param name="endAlpha" desc="1" type="int" value="255" />    				
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="fade in (0-255)" />    	
+			
+  	</sequence>
+	
+	  	<sequence name="Sequence 2" enable="true" desc=" fade out (255-0) "> 		
+  			<param name="duration" desc="milli seconds" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    				
+  			<param name="width" desc="1" type="int" value="200" />    	
+  			<param name="height" desc="1" type="int" value="400" /> 
+  			<param name="startAlpha" desc="1" type="int" value="255" />    	
+  			<param name="endAlpha" desc="1" type="int" value="0" />    				
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="fade out (255-0)" />    	
+			
+  	</sequence>
+
+	  	<sequence name="Sequence 3" enable="true" desc=" fade in (100-200) "> 		
+  			<param name="duration" desc="milli seconds" type="int" value="2000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    				
+  			<param name="width" desc="1" type="int" value="200" />    	
+  			<param name="height" desc="1" type="int" value="400" /> 
+  			<param name="startAlpha" desc="1" type="int" value="100" />    	
+  			<param name="endAlpha" desc="1" type="int" value="200" />    				
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value=" fade in (100-200) " />    	
+			
+  	</sequence>
+
+		  	<sequence name="Sequence 4" enable="true" desc=" fade out (240-128) "> 		
+  			<param name="duration" desc="milli seconds" type="int" value="2000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    				
+  			<param name="width" desc="1" type="int" value="200" />    	
+  			<param name="height" desc="1" type="int" value="400" /> 
+  			<param name="startAlpha" desc="1" type="int" value="240" />    	
+  			<param name="endAlpha" desc="1" type="int" value="128" />    				
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value=" fade out (240-128) " />    	
+			
+  	</sequence>
+
+
+		  	<sequence name="Sequence 5" enable="true" desc=" fade out (128-128) "> 		
+  			<param name="duration" desc="milli seconds" type="int" value="2000" />  
+  			<param name="startX" desc="1" type="int" value="40" />    	
+  			<param name="startY" desc="1" type="int" value="40" />    				
+  			<param name="width" desc="1" type="int" value="200" />    	
+  			<param name="height" desc="1" type="int" value="400" /> 
+  			<param name="startAlpha" desc="1" type="int" value="128" />    	
+  			<param name="endAlpha" desc="1" type="int" value="128" />    				
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value=" fade out (128-128) " />    	
+			
+  	</sequence>
+
+	
+</testcase>

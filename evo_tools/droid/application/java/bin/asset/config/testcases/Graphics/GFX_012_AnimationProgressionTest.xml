@@ -1,0 +1,94 @@
+<testcase name="MoveAnimation_ProgressionTest" desc="Move Animation Progression Test">
+			
+  	<sequence name="Sequence 1" enable="true" desc="UNIFORM TYPE"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="progressionType" desc="PROGRESSION_TYPE_UNIFORM" type="int" value="0" /> 
+			<param name="loopPlay" desc="NO_LOOP_PLAY" type="int" value="0" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="UNIFORM TYPE" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="DECELERATION TYPE"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="progressionType" desc="PROGRESSION_TYPE_DECELERATION" type="int" value="1" /> 
+			<param name="loopPlay" desc="NO_LOOP_PLAY" type="int" value="0" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="DECELERATION TYPE" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 3" enable="true" desc="ACCELERATION TYPE"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="progressionType" desc="PROGRESSION_TYPE_ACCELERATION" type="int" value="2" /> 
+			<param name="loopPlay" desc="NO_LOOP_PLAY" type="int" value="0" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="ACCELERATION TYPE" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 4" enable="true" desc="ACCELERATE_DECELERATE TYPE"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="progressionType" desc="PROGRESSION_TYPE_ACCELERATE_DECELERATE" type="int" value="3" /> 
+			<param name="loopPlay" desc="NO_LOOP_PLAY" type="int" value="0" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="ACCELERATE_DECELERATE TYPE" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 5" enable="true" desc="TO&FRO And ACCELERATE_DECELERATE TYPE"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="progressionType" desc="PROGRESSION_TYPE_ACCELERATE_DECELERATE" type="int" value="3" /> 
+			<param name="loopPlay" desc="LOOP_PLAY_TO_AND_FRO" type="int" value="2" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="TO&FRO And ACCELERATE_DECELERATE TYPE" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 6" enable="true" desc="TO&FRO And ACCELERATION TYPE"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="progressionType" desc="PROGRESSION_TYPE_ACCELERATION" type="int" value="2" /> 
+			<param name="loopPlay" desc="LOOP_PLAY_TO_AND_FRO" type="int" value="2" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="TO&FRO And ACCELERATION TYPE" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 7" enable="true" desc="TO&FRO And DECELERATION TYPE"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="progressionType" desc="PROGRESSION_TYPE_DECELERATION" type="int" value="1" /> 
+			<param name="loopPlay" desc="LOOP_PLAY_TO_AND_FRO" type="int" value="2" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="TO&FRO And DECELERATION TYPE" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+</testcase>

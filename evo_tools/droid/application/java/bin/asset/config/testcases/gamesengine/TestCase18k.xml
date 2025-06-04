@@ -1,0 +1,23 @@
+<testcase name="TestCase18k" desc="Perform conversion from integer to fixed number">
+
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+		<param name="intnum" desc="passingparameter" type="int" value="10"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="2560"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Sequence2">
+		<param name="intnum" desc="passingparameter" type="int" value="200"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="51200"/>
+	</sequence>
+	
+	<sequence name="Sequence3" enable="true" desc="Sequence3">
+		<param name="intnum" desc="passingparameter" type="int" value="99"/>
+		<param name="expectedResult" desc="passingparameter" type="int" value="25344"/>
+	</sequence>
+	
+	<sequence name="Sequence4" enable="true" desc="Sequence4">
+	<param name="intnum" desc="passingparameter" type="int" value="123456"/>
+	<param name="expectedResult" desc="passingparameter" type="int" value="31604736"/>
+	</sequence>
+	
+</testcase>

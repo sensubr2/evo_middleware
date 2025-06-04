@@ -1,0 +1,6 @@
+<!-- EMD PVR Link File -->
+<project name="EMD_Metadata">
+
+        <link name="config/L1/EMD/EMD_PVR_BookRecording.xml"  desc="EMD PVR Book Recoding" enable="true"/>
+
+</project>

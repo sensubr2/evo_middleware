@@ -1,0 +1,6 @@
+<!-- EMD MetaData Link File -->
+<project name="EMD_Metadata">
+
+        <link name="config/L1/EMD_Metadata.xml"  desc="EMD Metadata Check" enable="true"/>
+
+</project>

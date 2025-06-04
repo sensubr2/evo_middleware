@@ -1,0 +1,18 @@
+<testcase name="TestCase23a" desc="Create a Multiframe animation object using MultiFrameAnimation(retainFrame,steps) constructor">
+
+	<sequence name="Sequence 1" enable="true" desc="Happy case" >
+			<param name="steps" desc="Sample Parameter" type="int" value="5" />
+			<param name="testCaseType" desc="POSITIVE" type="int" value="1" />
+				
+	</sequence>
+	
+	
+	
+	<sequence name="Sequence 2" enable="true" desc="Unhappy case" >
+			<param name="steps" desc="Sample Parameter" type="int" value="-10" />
+			<param name="testCaseType" desc="NEGATIVE" type="int" value="0" />
+				
+	</sequence>	
+	
+	
+</testcase>

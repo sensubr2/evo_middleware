@@ -1,0 +1,20 @@
+<testcase name="Astro6A_005_ULINK_API_ValidateSetLocTypeMethod" desc="ASTRO 6A ULINK Validate Set Loc Type Method">
+	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="locatorType" desc="loc type" type="int" value="1" />  			
+  	</sequence>
+  	<sequence name="VALID" enable="true" desc=" valid input"> 		
+  			<param name="locatorType" desc="loc type" type="int" value="3" />  			
+  	</sequence>
+  	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="locatorType" desc="loc type" type="int" value="8" />  			
+  	</sequence>
+  	<sequence name="INVALID" enable="true" desc=" invalid input "> 		
+  			<param name="locatorType" desc="loc type" type="int" value="-1" />  			
+  	</sequence>
+  	<sequence name="INVALID" enable="true" desc=" invalid input "> 		
+  			<param name="locatorType" desc="loc type" type="int" value="100" />  			
+  	</sequence>
+  	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="locatorType" desc="loc type" type="int" value="12" />  			
+  	</sequence>
+</testcase>

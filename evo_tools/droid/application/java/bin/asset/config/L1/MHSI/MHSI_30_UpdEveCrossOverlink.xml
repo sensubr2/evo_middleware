@@ -1,0 +1,6 @@
+<!-- Mhsi Link File -->
+<project name="mhsi">
+
+        <link name="config/L1/MHSI/MHSI_30_UpdEveCrossOver.xml" desc="Configuration file having list of core mhsi test cases to be executed" enable="true"/>
+        
+</project>

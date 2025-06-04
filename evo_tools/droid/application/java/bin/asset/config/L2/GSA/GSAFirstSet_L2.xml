@@ -1,0 +1,86 @@
+<project name="EPG Engine">
+
+     <suite name="GSAFirstSet" desc="GSAFirstSet testcases" enable="true">
+		<testcase name="TestCase1" enable="true" desc="validate  setMaxResults   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase2" enable="true" desc="validate  setMaxResults   api  of AutoCompleteSearchFilter   by passing invalid parameter" />
+       	<testcase name="TestCase3" enable="true" desc="validate  setSearchField   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase4" enable="true" desc="validate  setSearchField   api  of AutoCompleteSearchFilter   by passing invalid parameter" />
+    	<testcase name="TestCase5" enable="true" desc="validate  setSearchLanguage   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase7" enable="true" desc="validate  setSearchLanguage   api  of AutoCompleteSearchFilter   by passing invalid parameter" />
+       	<testcase name="TestCase8" enable="true" desc="validate  setSource   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase9" enable="true" desc="validate  setSource   api  of AutoCompleteSearchFilter   by passing invalid parameter" />
+      	<testcase name="TestCase10" enable="true" desc="validate  setTimeout   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase11" enable="true" desc="validate  setTimeout   api  of AutoCompleteSearchFilter   by passing invalid parameter" />
+        <testcase name="TestCase12" enable="true" desc="validate  setCatalogueId   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase13" enable="true" desc="validate  setCatalogueId   api  of AutoCompleteSearchFilter   by passing invalid parameter" />
+        <testcase name="TestCase14" enable="true" desc="validate  setCategory   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase15" enable="true" desc="validate  setCategory   api  of AutoCompleteSearchFilter   by passing null value " />
+   		<testcase name="TestCase16" enable="true" desc="validate  setClassificationId   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase17" enable="true" desc="validate  setClassificationId   api  of AutoCompleteSearchFilter   by passing invalid value " />
+   		<testcase name="TestCase18" enable="true" desc="validate  setContentType   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase19" enable="true" desc="validate  setContentType   api  of AutoCompleteSearchFilter   by passing invalid value " />
+   		<testcase name="TestCase20" enable="true" desc="validate  setCriteriaFlags   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase21" enable="true" desc="validate  setCriteriaFlags   api  of AutoCompleteSearchFilter   by passing invalid value " />
+   	    <testcase name="TestCase22" enable="true" desc="validate  setEndTime   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase23" enable="true" desc="validate  setEndTime   api  of AutoCompleteSearchFilter   by passing invalid value " />
+   		<testcase name="TestCase24" enable="true" desc="validate  setEndYearOfRelease   api  of AutoCompleteSearchFilter   by passing valid parameter" />
+       	<testcase name="TestCase25" enable="true" desc="validate  setEndYearOfRelease   api  of AutoCompleteSearchFilter   by passing invalid value " />
+       	<testcase name="TestCase26" enable="true" desc="validate setMaxEvent    api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase27" enable="true" desc="validate setMaxEvent    api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase28" enable="true" desc="validate setMaxParentalRating  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase29" enable="true" desc="validate setMaxParentalRating  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase30" enable="true" desc="validate setMaxStarRating  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase31" enable="true" desc="validate setMaxStarRating  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase32" enable="true" desc="validate setMinParentalRating  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase33" enable="true" desc="validate setMinParentalRating  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase34" enable="true" desc="validate setMinStarRating  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase35" enable="true" desc="validate setMinStarRating  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase36" enable="true" desc="validate setPosterMediaClassificationId  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase37" enable="true" desc="validate setPosterMediaClassificationId  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase38" enable="true" desc="validate setSearchField  api of GlobalSearchFilter  by passing  valid value " />
+       	<testcase name="TestCase39" enable="true" desc="validate setSearchField  api of GlobalSearchFilter  by passing  invalid value " />
+       	<testcase name="TestCase40" enable="true" desc="validate setSearchLanguage  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase41" enable="true" desc="validate setSearchLanguage  api of GlobalSearchFilter  by passing  null value" />
+       	<testcase name="TestCase42" enable="true" desc="validate setSource  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase43" enable="true" desc="validate setSource  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase44" enable="true" desc="validate  setStartTime  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase45" enable="true" desc="validate  setStartTime  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase46" enable="true" desc="validate setStartYearOfRelease  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase47" enable="true" desc="validate setStartYearOfRelease  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase48" enable="true" desc="validate  setString  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase49" enable="true" desc="validate  setString  api of GlobalSearchFilter  by passing  invalid value" />
+       	<testcase name="TestCase50" enable="true" desc ="validate setThreshold  api of GlobalSearchFilter  by passing  valid value"/>
+       	<testcase name="TestCase51" enable="true" desc ="validate setThreshold  api of GlobalSearchFilter  by passing  invalid value"/>
+       	<testcase name="TestCase52" enable="true" desc ="validate setThumbNailMediaClassificationId  api of GlobalSearchFilter  by passing  valid value"/>
+       	<testcase name="TestCase53" enable="true" desc="validate setThumbNailMediaClassificationId  api of GlobalSearchFilter  by passing  invalid value"/>
+       	<testcase name="TestCase54" enable="true" desc="validate setTimeLimit  api of GlobalSearchFilter  by passing  valid value" />
+       	<testcase name="TestCase55" enable="true" desc="validate setTimeLimit  api of GlobalSearchFilter  by passing  invalid value" />
+      	<testcase name="TestCase56" enable="true" desc="create multiple session for auto complete seraching  and get notification" />
+       	<testcase name="TestCase57" enable="true" desc="create multiple session for global seraching  and get notification" />
+       	<testcase name="TestCase59" enable="true" desc="get search results  without starting global search" />
+       	<testcase name="TestCase60" enable="true" desc="Stop  Auto Complete Search without starting"/>
+       	<testcase name="TestCase61" enable="true" desc="stop global search without starting search"/>
+       	<testcase name="TestCase62" enable="true" desc="validate setPage() API from GlobalSearchProvider interface with valid pagesize"/>
+        <testcase name="TestCase63" enable="true" desc="validate setPage() API from GlobalSearchProvider interface with invalid page size"/>
+       	<testcase name="TestCase64" enable="true" desc="Without  starting  global search : call  retrieve  page"/>
+       	<testcase name="TestCase65" enable="true" desc="Without  starting  global search : call  expand result  :  with valid collapseId and source"/>
+       	<testcase name="TestCase66" enable="true" desc="Without  starting  global search : call  expand result  :  with invalid collapseId and source"/>
+       	<testcase name="TestCase67" enable="true" desc="Without  starting  global search : get Expanded Search Result List :  with valid parameter"/>
+       	<testcase name="TestCase68" enable="true" desc="Without  starting  global search : get Expanded Search Result List :  with invalid parameter"/>
+		<testcase name="TestCase68" enable="true" desc="validate  setBroadcasterName  api of GlobalSearchFilter  by passing  valid value "/>
+		<testcase name="TestCase70" enable="true" desc="validate  setBroadcasterName  api of GlobalSearchFilter  by passing  invalid value "/>		
+		<testcase name="TestCase71" enable="true" desc="validate  setAudioLanguage  api of GlobalSearchFilter  by passing  valid value"/>		
+		<testcase name="TestCase72" enable="true" desc="validate  setAudioLanguage  api of GlobalSearchFilter  by passing  invalid value"/>		
+		<testcase name="TestCase73" enable="true" desc="validate  setSubtitleLanguage  api of GlobalSearchFilter  by passing  valid value "/>		
+		<testcase name="TestCase74" enable="true" desc="validate  setSubtitleLanguage  api of GlobalSearchFilter  by passing  invalid value "/>		
+		<testcase name="TestCase75" enable="true" desc="validate  setCountryOfProduction  api of GlobalSearchFilter  by passing  valid value"/>		
+		<testcase name="TestCase76" enable="true" desc="validate  setCountryOfProduction  api of GlobalSearchFilter  by passing  invalid value"/>
+		<testcase name="TestCase77" enable="true" desc="validate  setRegionId  api of GlobalSearchFilter  by passing  valid value "/>
+		<testcase name="TestCase78" enable="true" desc="validate  setRegionId  api of GlobalSearchFilter  by passing  invalid value"/>
+		<testcase name="TestCase79" enable="true" desc="validate  subscriptionEntitlement  api of GlobalSearchFilter  by passing  valid value"/>
+       	</suite>
+			  
+			  
+	</suite>
+
+</project>

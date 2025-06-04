@@ -1,0 +1,8 @@
+<!-- Sub title TestCases -->
+<project name="EPG Engine">
+
+      <suite  name="Subtitle" desc="Test cases for Subtitle" enable="true">
+			<testcase name="TestCase8" enable="true"  desc="To test enabling of subtitle in service with subtitle data where the subtitle is already enabled" />
+       </suite>
+
+</project>

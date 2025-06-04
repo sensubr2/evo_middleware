@@ -1,0 +1,8 @@
+<testcase name="RecordAndRemind_029_BookMaxRemindsReboot" desc="book max reminds reboot">
+	<sequence name="Sequence 1" enable="true" desc="for booking max reminds">
+	
+		<param name="serviceChannelForMaxReminds" desc="serviceChannelForMaxReminds" type="int" value="1" />
+		<param name="maxEventsPlusTwo" desc="maxEventsPlusTwo" type="int" value="102" />
+			
+  	</sequence>
+</testcase>

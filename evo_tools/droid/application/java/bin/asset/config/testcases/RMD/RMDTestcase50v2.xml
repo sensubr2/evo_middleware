@@ -1,0 +1,11 @@
+<testcase name="RMDTestCase50v2" desc="To display based on the filterTypes and requestType of CONTENT_DETAIL and validate contenturi">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://34012" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="programid://34012"/>
+		<param name="REGION_ID" desc="MetadataFilterTypes" type="String" value="2036"/>
+		<param name="OFFER_ID" desc="MetadataFilterTypes" type="int" value="2036" />
+		<param name="CA_SYSTEM_ID" desc="MetadataFilterTypes" type="int" value="2476" />
+	</sequence>	
+	
+</testcase>

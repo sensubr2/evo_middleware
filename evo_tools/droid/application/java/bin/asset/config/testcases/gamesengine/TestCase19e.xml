@@ -1,0 +1,30 @@
+<testcase name="TestCase19e" desc="Perform the poly sprite transform should not thrown any exception">
+    
+    <sequence name="Sequence1" enable="true" desc="Sequence1" >
+                <param name="wrapX" desc="passingparameter" type="int" value="-10" />
+                <param name="wrapY" desc="passingparameter" type="int" value="-10" />
+                <param name="rotAngle" desc="passingparameter" type="int" value="-10" />
+                <param name="scaleX" desc="passingparameter" type="int" value="-10" />
+                <param name="scaleY" desc="passingparameter" type="int" value="-10" />
+                <param name="testcaseType" desc="passingparameter" type="int" value="0" />
+  </sequence>
+
+    <sequence name="Sequence2" enable="true" desc="Sequence2" >
+                <param name="wrapX" desc="passingparameter" type="int" value="0" />
+                <param name="wrapY" desc="passingparameter" type="int" value="0" />
+                <param name="rotAngle" desc="passingparameter" type="int" value="0" />
+                <param name="scaleX" desc="passingparameter" type="int" value="0" />
+                <param name="scaleY" desc="passingparameter" type="int" value="0" />
+                <param name="testcaseType" desc="passingparameter" type="int" value="1" />
+  </sequence>
+
+    <sequence name="Sequence3" enable="true" desc="Sequence3" >
+                <param name="wrapX" desc="passingparameter" type="int" value="10" />
+                <param name="wrapY" desc="passingparameter" type="int" value="10" />
+                <param name="rotAngle" desc="passingparameter" type="int" value="10" />
+                <param name="scaleX" desc="passingparameter" type="int" value="10" />
+                <param name="scaleY" desc="passingparameter" type="int" value="10" />
+                <param name="testcaseType" desc="passingparameter" type="int" value="10" />
+  </sequence>
+    
+</testcase>

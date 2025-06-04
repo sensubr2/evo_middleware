@@ -1,0 +1,6 @@
+<!-- ProgramInformation Link File -->
+<project name="ProgramInformation">
+
+        <link name="config/L2/ProgramInformation.xml"  desc="List of test cases to be enabled" enable="true"/>
+        
+</project>

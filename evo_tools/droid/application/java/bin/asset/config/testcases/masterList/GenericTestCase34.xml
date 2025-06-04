@@ -1,0 +1,9 @@
+<testcase name="GenericTestCase34" desc="Start channel mask">
+    <sequence name="Sequence1" enable="true" desc="Start channel mask">
+    
+		<param name="startChannelNumber" desc="start channel number in the list" type="int" value="105" />
+		<param name="invalidChannelNumber" desc="Channel which is less than startChannelNumber" type="int" value="101" />
+		
+	</sequence>
+	
+</testcase>

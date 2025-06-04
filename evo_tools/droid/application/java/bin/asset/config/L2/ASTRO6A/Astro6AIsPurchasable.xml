@@ -1,0 +1,9 @@
+<!-- Astro 6A id Purchasable TestCases -->
+<project name="EPG Engine">
+	
+   		 <suite name="Astro6AIsPurchasable" desc="Test cases for Astro6A Is purchasable featrue" enable="true">
+            <testcase name="Astro6A_001_ISPURCHASABLE_RetriveOnlyPurchasableAssets" enable ="true" desc="1"/>
+            <testcase name="Astro6A_002_ISPURCHASABLE_RetriveAllPurchasableAssets" enable ="true" desc="1"/>
+            <testcase name="Astro6A_003_ISPURCHASABLE_QueryMDM" enable ="true" desc="1"/>
+         </suite>
+</project>

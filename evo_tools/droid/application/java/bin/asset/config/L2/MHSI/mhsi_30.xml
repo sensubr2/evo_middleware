@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_TESTCASE_030" nativeid="26030" enable="true" desc="MHSI_030: Event Cross Over Update  " />
+      </suite>
+	  
+</project>
+

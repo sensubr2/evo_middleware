@@ -1,0 +1,5 @@
+<testcase name="ProgramInfoTestCase15" desc="check this event is PPVEvent or not">
+	<sequence name="ProgramInfoTestCase15" enable="true" desc="check this event is PPVEvent or not" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="110" />	
+	</sequence>		
+</testcase>

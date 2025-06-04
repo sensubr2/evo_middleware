@@ -1,0 +1,8 @@
+<testcase name="TestCase45" desc="validate  setStartTime  api of GlobalSearchFilter  by passing  invalid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setStartTime  " > 		
+  			<param name="StartTime" desc=" setStartTime with invalid value" type="int" value="-1" />
+     </sequence>
+     <sequence name="Sequence 2" enable="true" desc="validating setStartTime  " > 		
+  			<param name="StartTime" desc=" setStartTime with invalid value" type="int" value="0" />
+     </sequence>
+</testcase>

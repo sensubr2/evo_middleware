@@ -1,0 +1,49 @@
+<!-- MRDVR  MDM  TestCases -->
+<project name="EPGE Droid">
+
+     <suite name="MrdvrMDM" desc="Test Cases for MRDVR MDM feature" enable="true">
+		       <testcase name="Mrdvr_040_MdmForPropertyObjectId" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_041_MdmForPropertyPDLAssetId" enable="false" desc="MRDVR-MDM property PDL Asset Id (L1)"/>
+		       <testcase name="Mrdvr_042_MdmForPropertyPDLCatalogueId" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_043_MdmForPropertyPDLGroupId" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_044_MdmForPropertyProgramId" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_045_MdmForPropertyChannelNumber" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_046_MdmForPropertyChannelName" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_047_MdmForPropertyRecordedStartDateTime" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_048_MdmForPropertyContentStatus" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_049_MdmForPropertyBookingType" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_050_MdmForPropertyRecordStatus" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_051_MdmForPropertyBookingTime" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_052_MdmForPropertyRecordedSize" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_053_MdmForPropertyLastPlaybackPosition" enable="false" desc="MRDVR-MDM property OBJECT_ID(L1)"/>
+		       <testcase name="Mrdvr_054_MdmForPropertyRecordedDuration" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_055_MdmForPropertyRecordErrorCode" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_056_MdmForPropertyRemindStatus" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_057_MdmForPropertyDiskQuotaName" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_058_MdmForPropertyRestrictedFlag" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_059_MdmForPropertyPlayingFlag" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_060_MdmForPropertyKeepFlag" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_061_MdmForPropertyLockedFlag" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_062_MdmForPropertyViewedFlag" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_063_MdmForPropertyDownloadStatus" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_064_MdmForPropertyPlaybackAvailableStatus" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_065_MdmForPropertyDownloadErrorCode" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_066_MdmForPropertyPurchasePackets" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_067_MdmForPropertyEstimatedDiskSize" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_068_MdmForPropertyIsFullyViewed" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_069_MdmForPropertyManualRecordFrequency" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_070_MdmForPropertyOPPVEventIdentifier" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_071_MdmForPropertyServiceType" enable="false" desc="MRDVR-MDM property OBJECT_ID (L1)"/>
+		       <testcase name="Mrdvr_072_MdmForPropertyContentType" enable="false" desc="MRDVR-MDM property CONTENT_TYPE (L1)"/>
+		       <testcase name="Mrdvr_073_MdmForPropertyGenreList" enable="false" desc="MRDVR-MDM property GENRE_LIST (L1)"/>
+		       <testcase name="Mrdvr_074_MdmForPropertyContentDelivery" enable="false" desc="MRDVR-MDM property CONTENT_DELIVERY (L1)"/>
+		       <testcase name="Mrdvr_075_MdmForPropertySynopsis" enable="false" desc="MRDVR-MDM property CONTENT_DELIVERY (L1)"/>
+		       <testcase name="Mrdvr_076_MdmForPropertyShortSynopsis" enable="false" desc="MRDVR-MDM property CONTENT_DELIVERY (L1)"/>
+		       <testcase name="Mrdvr_077_MdmForPropertyLongSynopsis" enable="false" desc="MRDVR-MDM property CONTENT_DELIVERY (L1)"/>
+		       <testcase name="Mrdvr_078_MdmForPropertyDRMDetails" enable="false" desc="MRDVR-MDM property CONTENT_DELIVERY (L1)"/>
+		       <testcase name="Mrdvr_079_MdmForPropertyContentUri" enable="false" desc="MRDVR-MDM property CONTENT_DELIVERY (L1)"/>
+		       <testcase name="Mrdvr_080_MdmQueryMultipleRequest" enable="false" desc="MRDVR-MDM property CONTENT_DELIVERY (L1)"/>
+		       <testcase name="Mrdvr_081_MdmQueryMultipleRequestOneAfterAnother" enable="true" desc="MRDVR-MDM property CONTENT_DELIVERY (L2)"/>
+		</suite>
+		
+</project>

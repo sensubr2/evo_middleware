@@ -1,0 +1,9 @@
+<!-- EPGFileFunctions recording TestCases -->
+<project name="EPGFileDemo">
+
+        <suite name="EPGFileDemo" desc="To test the scenario releated to Booking(Recordings)" enable="true">
+                <testcase name="EPGFileFunctions" enable="true" desc="Book for record current event of tuned service" />
+
+        </suite>
+	
+</project>

@@ -1,0 +1,9 @@
+<!-- DEMUX TestCases -->
+<project name="Core DROID">
+
+    <suite name="Demux" desc="Demux DROID Testcases" enable="true">
+			<testcase name="DEMUX_TESTCASE_1" nativeid="30201" enable="true" desc="verify demux data"/>
+			<testcase name="DEMUX_TESTCASE_2" nativeid="30202" enable="true" desc="verify demux data with invalid data"/>			
+    </suite>
+
+</project>

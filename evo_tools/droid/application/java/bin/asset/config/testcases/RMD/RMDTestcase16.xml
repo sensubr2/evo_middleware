@@ -1,0 +1,9 @@
+<testcase name="RMDTestCase16" desc="Validating the MetadataManager.createMetadataRequest() with valid parameter objects">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="dvb://FF01.FF00.12.1234" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="dvb://FF01.FF00.12.1234"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

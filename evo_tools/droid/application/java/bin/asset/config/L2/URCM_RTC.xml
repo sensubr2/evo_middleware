@@ -1,0 +1,12 @@
+<project name="EPG Engine">
+
+    <suite name="URCM" desc="Test cases for URCM" enable="true">
+		
+		<testcase name="RTC.URCM_001_RTC_ConflictResolution" enable="true" desc="Resolve Run Time conflict"/>
+		<testcase name="RTC.URCM_002_RTC_ItemsPropertiesCheck" enable="true" desc="Resolve Run Time conflict"/>
+		<testcase name="RTC.URCM_003_RTC_ConflictResolutionSecond" enable="true" desc="Resolve Run Time conflict"/>
+		<testcase name="RTC.URCM_004_RTC_ConflictResolutionBoth" enable="false" desc="Resolve Run Time conflict"/>
+		<testcase name="RTC.URCM_005_RTC_ConflictResolutionInitiator" enable="true" desc="Resolve Run Time conflict"/>
+    </suite>
+
+</project>

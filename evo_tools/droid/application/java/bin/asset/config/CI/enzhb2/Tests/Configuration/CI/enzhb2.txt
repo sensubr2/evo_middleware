@@ -1,0 +1,42 @@
+
+
+dhcpcd
+
+
+touch x
+
+cd /NDS/drivers/Modules
+
+chmod -R 777 *
+insmod callisto_97335_debug.ko
+
+
+insmod callisto_periph_debug.ko
+
+
+insmod callisto_tuner_debug.ko
+
+
+
+cd /NDS/drivers/Scripts
+chmod -R 777 *
+./jhmknods.sh 
+
+
+
+./bumpup.sh
+
+
+cd /NDS/bin
+
+ln -sf /dev/sda /dev/hda
+
+klogd -c 1
+
+chmod 777 *
+
+ulimit -c unlimited
+
+
+
+

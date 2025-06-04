@@ -1,0 +1,55 @@
+<project name="EPG Engine">
+
+   <suite name="GlobalSearch" desc="Global Search" enable="true">
+       	<testcase name="GlobalSearch1" enable="false" desc="start global search with valid search string (L1)" />
+       	<testcase name="GlobalSearch2" enable="false" desc="start global search with null search string (L1)" />
+       	<testcase name="GlobalSearch3" enable="false" desc="start global search to search from source SourceType.BROADCAST (L1)" />
+   		<testcase name="GlobalSearch3a" enable="false" desc="start global search to search from source SourceType.BROADCAST and get global search results for selected audio language (L1)" />
+		<testcase name="GlobalSearch3b" enable="false" desc="start global search to search from source SourceType.BROADCAST  and get the search results based on region id (L1)" />
+ 		<testcase name="GlobalSearch4" enable="false" desc="start global search to search from source SourceType.RECORDED (L1)" />
+       	<testcase name="GlobalSearch4a" enable="false" desc="start global search to search from source SourceType.RECORDED and search field is title (L1)" />
+       	<testcase name="GlobalSearch4b" enable="false" desc="start global search to search from source SourceType.RECORDED and search field is synopsis (L1)" />
+       	<testcase name="GlobalSearch4c" enable="false" desc="start global search to search from source SourceType.RECORDED and search field is other than title synopsis (L1)" />
+       	<testcase name="GlobalSearch5" enable="true" desc="start global search to search from source SourceType.PDL " />
+       	<testcase name="GlobalSearch6" enable="false" desc="start global search to search from source SourceType.VOD (L1)" />
+       	<testcase name="GlobalSearch7" enable="true" desc="start global search to search from source SourceType.CATCHUP_TV " />
+       	<testcase name="GlobalSearch8" enable="true" desc="start global search to search from source SourceType.RESTART_TV " />
+       	<testcase name="GlobalSearch9" enable="false" desc="start global search  to search from  All source (L1)" />
+       	<testcase name="GlobalSearch10" enable="false" desc="start  global search  to search for  HD only (L1)" />
+       	<testcase name="GlobalSearch11" enable="false" desc="start  global search  to search for  SD only (L1)" />
+       	<testcase name="GlobalSearch12" enable="false" desc="start  global search  to search for  3D only (L1)" />
+       	<testcase name="GlobalSearch13" enable="false" desc="start global search  get a result and acquire a next page (L1)" />
+       	<testcase name="GlobalSearch14" enable="false" desc="start global search  get a result and acquire a previous page (L1)" />
+       	<testcase name="GlobalSearch15" enable="false" desc="stop the ongoing global search  and display the results found so far (L1)" />
+       	<testcase name="GlobalSearch16" enable="false" desc="start global search  get a result and acquire a previous page (L1)" />
+       	<testcase name="GlobalSearch17" enable="false" desc="get global search results with different  sort type (L1)" />
+       	<testcase name="GlobalSearch18" enable="false" desc="The STB shall display [[6]] search results at a time.(L1)" />
+       	<testcase name="GlobalSearch20" enable="false" desc="get result after disposing search session (L1)" />
+       	<testcase name="GlobalSearch21" enable="false" desc="Start global search : wait for SEAERCH_COMPLTE OR SEARCH_PROGRESS :  while retrieve  page pass PREVIOUS_PAGE (L1)"/>
+       	<testcase name="GlobalSearch22" enable="true" desc="Start global search : wait for SEAERCH_COMPLTE OR SEARCH_PROGRESS : call two time retrieve  page simultaneously"/>
+       	<testcase name="GlobalSearch23" enable="false" desc="Testcase to validate the case neutral search for global search (L1)"/>
+       	<testcase name="GlobalSearch24" enable="true" desc="The STB shall allow the viewer to select one of the suggested search strings from the list.i.e. from the list of suggestion pick 1 auto completed result and start the search() " />
+ 		<testcase name="GlobalSearch27" enable="false" desc="Start GS with default filters and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27a" enable="false" desc="Start GS with max results configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27b" enable="false" desc="Start GS with different criteria flags configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27c" enable="false	" desc="Start GS with subscriptionEntitlement() configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27d" enable="false" desc="Start GS with setCategory() configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27e" enable="false" desc="Start GS with ParentalRating configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27f" enable="false" desc="Start GS with StarRating configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27g" enable="false" desc="Start GS with Start and EndTime configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27h" enable="false" desc="Start GS with CurrencyCode configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27i" enable="false" desc="Start GS with Start and End YearOfRelease configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27j" enable="false" desc="Start GS with different AudioLanguage configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27k" enable="false" desc="Start GS with different SubtitleLanguage configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27l" enable="false" desc="Start GS with different CountryOfProduction configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27m" enable="false" desc="Start GS with different BroadcasterName configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27n" enable="false" desc="Start GS with content to search for a particular service configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27o" enable="false" desc="Start GS with ProfileId configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27p" enable="false" desc="Start GS with SearchString and different searchFields configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27q" enable="false" desc="Start GS with ContentGroupId configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch27r" enable="false" desc="Start GS with OfferId configured and source ALL.(L1)" />
+       	<testcase name="GlobalSearch28" enable="false" desc="Start GS with default filters and source ALL and validate results using different conbination of skipConfig.(L1)" />
+ 	   	</suite>
+ 
+
+</project>

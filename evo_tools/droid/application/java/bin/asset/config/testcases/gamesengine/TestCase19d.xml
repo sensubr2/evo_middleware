@@ -1,0 +1,47 @@
+<testcase name="TestCase19d" desc="Validate the points using setter and getter methods">
+	<sequence name="Sequence1" enable="true" desc="Sequence1">
+		<param name="x1" desc="passingparameter" type="int" value="0"/>
+		<param name="x2" desc="passingparameter" type="int" value="0"/>
+		<param name="x3" desc="passingparameter" type="int" value="0"/>
+		<param name="x4" desc="passingparameter" type="int" value="0"/>
+		<param name="x5" desc="passingparameter" type="int" value="0"/>
+		<param name="x6" desc="passingparameter" type="int" value="1"/>
+		<param name="y1" desc="passingparameter" type="int" value="0"/>
+		<param name="y2" desc="passingparameter" type="int" value="0"/>
+		<param name="y3" desc="passingparameter" type="int" value="0"/>
+		<param name="y4" desc="passingparameter" type="int" value="0"/>
+		<param name="y5" desc="passingparameter" type="int" value="0"/>
+		<param name="y6" desc="passingparameter" type="int" value="1"/>
+     </sequence>
+     
+	<sequence name="Sequence2" enable="true" desc="Sequence2">
+		<param name="x1" desc="passingparameter" type="int" value="100"/>
+		<param name="x2" desc="passingparameter" type="int" value="100"/>
+		<param name="x3" desc="passingparameter" type="int" value="100"/>
+		<param name="x4" desc="passingparameter" type="int" value="100"/>
+		<param name="x5" desc="passingparameter" type="int" value="100"/>
+		<param name="x6" desc="passingparameter" type="int" value="100"/>
+		<param name="y1" desc="passingparameter" type="int" value="100"/>
+		<param name="y2" desc="passingparameter" type="int" value="100"/>
+		<param name="y3" desc="passingparameter" type="int" value="100"/>
+		<param name="y4" desc="passingparameter" type="int" value="100"/>
+		<param name="y5" desc="passingparameter" type="int" value="100"/>
+		<param name="y6" desc="passingparameter" type="int" value="100"/>
+	</sequence>
+
+	<sequence name="Sequence3" enable="true" desc="Sequence3">
+		<param name="x1" desc="passingparameter" type="int" value="-1"/>
+		<param name="x2" desc="passingparameter" type="int" value="-1"/>
+		<param name="x3" desc="passingparameter" type="int" value="-1"/>
+		<param name="x4" desc="passingparameter" type="int" value="-1"/>
+		<param name="x5" desc="passingparameter" type="int" value="-1"/>
+		<param name="x6" desc="passingparameter" type="int" value="-1"/>
+		<param name="y1" desc="passingparameter" type="int" value="-1"/>
+		<param name="y2" desc="passingparameter" type="int" value="-1"/>
+		<param name="y3" desc="passingparameter" type="int" value="-1"/>
+		<param name="y4" desc="passingparameter" type="int" value="-1"/>
+		<param name="y5" desc="passingparameter" type="int" value="-1"/>
+		<param name="y6" desc="passingparameter" type="int" value="-1"/>
+	</sequence>
+	
+</testcase>

@@ -1,0 +1,10 @@
+<project name="EPG Engine">
+		<suite name="LastViewedPosition" desc="Test cases for LastViewedPosition" enable="true">
+			<testcase name="LVP_001_PlaybackStop" enable="true" desc="LVP_001_PlaybackStop"/>
+			<testcase name="LVP_002_PlaybackCompletely" enable="true" desc="LVP_002_PlaybackCompletely"/>
+			<testcase name="LVP_003_PlaybackPause" enable="true" desc="LVP_003_PlaybackPause"/>
+			<testcase name="LVP_004_PlaybackFastForward" enable="true" desc="LVP_004_PlaybackFastForward"/>
+			<testcase name="LVP_005_PlaybackRewind" enable="true" desc="LVP_005_PlaybackRewind"/>
+			<testcase name="LVP_006_PlaybackTwoTimes" enable="true" desc="LVP_006_PlaybackTwoTimes"/>
+		</suite>	
+</project>

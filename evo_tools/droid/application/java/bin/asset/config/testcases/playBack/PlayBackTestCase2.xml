@@ -1,0 +1,11 @@
+<testcase name="PlayBackTestCase2" desc="Play a recorded event and pause">
+
+	<sequence name="Sequence 1" enable="true" desc=" Playback of SD and pause "> 		
+  			<param name="index" desc="channel index" type="int" value="0" />
+  	</sequence>
+
+  	<sequence name="Sequence 2" enable="false" desc=" Playback of HD and pause"> 		
+  			<param name="index" desc="channel index" type="int" value="0" />
+  	</sequence>
+  	
+</testcase>

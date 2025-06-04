@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_23_1EveDelEachSeg" nativeid="26023" enable="true" desc="MHSI_23: Update One Event delete for each segment  " />
+      </suite>
+	  
+</project>
+

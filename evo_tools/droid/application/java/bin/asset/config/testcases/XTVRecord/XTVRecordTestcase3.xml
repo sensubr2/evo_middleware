@@ -1,0 +1,5 @@
+<testcase name="XTVRecordTestcase3" desc="upgrade remind to Series">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="8" />  	
+  </sequence>
+</testcase>

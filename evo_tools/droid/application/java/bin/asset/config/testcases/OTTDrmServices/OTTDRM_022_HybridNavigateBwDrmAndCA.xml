@@ -1,0 +1,23 @@
+<testcase name="OTTDRM_022_HybridNavigateBwDrmAndCA" desc="Channel zap between DRM and CA services"> 
+  
+  	<sequence name="Sequence1" enable="true" desc="Channel zap bw CA clear and OTT clear"> 
+  			<param name="caChNum"  desc="CA clear service"  type="int" value="0" />    		
+  			<param name="drmChNum" desc="OTT clear service" type="int" value="11" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence2" enable="true" desc="Channel zap bw CA clear and OTT DRM"> 
+  			<param name="caChNum"  desc="CA clear service" type="int" value="0" />    		
+  			<param name="drmChNum" desc="OTT DRM service"  type="int" value="13" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence3" enable="true" desc="Channel zap bw CA scrabled and OTT clear"> 
+  			<param name="caChNum"  desc="CA scrabled service" type="int" value="3" />    		
+  			<param name="drmChNum" desc="OTT clear service"   type="int" value="11" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence4" enable="true" desc="Channel zap bw CA scrabled to OTT DRM"> 
+  			<param name="caChNum"  desc="CA scrabled service" type="int" value="3" />    		
+  			<param name="drmChNum" desc="OTT DRM service"     type="int" value="13" />	
+  	</sequence>
+  	
+</testcase>

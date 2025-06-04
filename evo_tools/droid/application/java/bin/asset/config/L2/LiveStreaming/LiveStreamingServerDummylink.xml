@@ -1,0 +1,4 @@
+<!-- LiveStreamingServerDummy Link File -->
+<project name="LiveStreamingServerDummy">
+    <link name="config/L2/LiveStreaming/LiveStreamingServerDummy.xml"  desc="LiveStreamingServerDummy" enable="true"/> 
+</project>

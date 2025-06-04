@@ -1,0 +1,19 @@
+<testcase name="ProgramInfoTestCase12" desc="check whether this event is blocked or not ">
+	<sequence name="ProgramInfoTestCase12" enable="true" desc="check whether this event is blocked or not" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />
+		<param name="TOTAL_NO_OF_EVENT" desc="total num of event" type="int" value="5" />
+		
+		<param name="EVENT_NAME_OF_INDEX_0" desc="Event Description" type="string" value="Behind the Scene" />
+		<param name="EVENT_NAME_OF_INDEX_1" desc="Event Description" type="string" value="Ten Sports News" />
+		<param name="EVENT_NAME_OF_INDEX_2" desc="Event Description" type="string" value="Blue Birdy" />
+		<param name="EVENT_NAME_OF_INDEX_3" desc="Event Description" type="string" value="American  Alabama" />
+		<param name="EVENT_NAME_OF_INDEX_4" desc="Event Description" type="string" value="James Bond J" />
+		
+		<param name="IS_BLOCKED_EVENT_INDEX_0" desc="check whether this event is blocked or not" type="int" value="0" />
+		<param name="IS_BLOCKED_EVENT_INDEX_1" desc="check whether this event is blocked or not" type="int" value="0" /> 
+  		<param name="IS_BLOCKED_EVENT_INDEX_2" desc="check whether this event is blocked or not" type="int" value="0" />
+  		<param name="IS_BLOCKED_EVENT_INDEX_3" desc="check whether this event is blocked or not" type="int" value="0" />
+  		<param name="IS_BLOCKED_EVENT_INDEX_4" desc="check whether this event is blocked or not" type="int" value="0" />
+  		
+	</sequence>		
+</testcase>

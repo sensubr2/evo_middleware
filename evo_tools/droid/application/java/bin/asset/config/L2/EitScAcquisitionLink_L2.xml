@@ -1,0 +1,6 @@
+<!-- EIT Link File -->
+<project name="EitScAcquisition">
+
+        <link name="config/L2/EitScAcquisition_L2.xml"  desc="EIT Acquisition Testcases" enable="true"/>
+
+</project>

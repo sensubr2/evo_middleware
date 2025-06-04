@@ -1,0 +1,7 @@
+<testcase name="PlayBackTestCase29" enable="true" desc="Record an event, stop recording and check for channel number">
+
+	<sequence name="Sequence 1" enable="true" desc=" check for channel number "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  	</sequence>
+
+  </testcase>

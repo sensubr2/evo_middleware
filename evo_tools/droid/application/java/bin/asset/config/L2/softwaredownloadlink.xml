@@ -1,0 +1,6 @@
+<!-- softwaredownload Link File -->
+<project name="softwaredownload">
+
+        <link name="config/L2/softwaredownload.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

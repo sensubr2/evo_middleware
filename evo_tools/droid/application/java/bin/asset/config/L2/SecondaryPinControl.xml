@@ -1,0 +1,9 @@
+<!-- SecondaryPinControl TestCases -->
+<project name="EPG Engine">
+      	<suite  name="SecondaryPinControl" desc="Test cases for validate the secondary pin control interface" enable="true">
+	   			<testcase name="TestCase1" enable="true"  desc="Validate verifyPassword() interface" />
+	   			<testcase name="TestCase2" enable="true"  desc="validate pinControl.isDefaultPassword() interface" />
+	   			<testcase name="TestCase3" enable="true"  desc="validate pinControl.isPinControlEnabled() interface" />
+	   			<testcase name="TestCase4" enable="true"  desc="validate secondary pin reset setting interface" />
+		</suite>
+</project>

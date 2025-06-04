@@ -1,0 +1,6 @@
+<!-- ChannelChange Link File -->
+<project name="ChannelChange">
+
+        <link name="config/L2/LiveStreaming/Overnight/ChannelChange.xml"  desc="Test cases to be enabled on channel change overnight" enable="true"/>
+        
+</project>

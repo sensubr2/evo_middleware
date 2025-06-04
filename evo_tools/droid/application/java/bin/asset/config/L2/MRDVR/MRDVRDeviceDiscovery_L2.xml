@@ -1,0 +1,17 @@
+<!-- MRDVR  Discovery TestCases -->
+<project name="EPGE Droid">
+
+    	    <suite name="MRDVRDeviceDiscovery" desc="Test Cases for MRDVRDeviceDiscovery feature" enable="true">
+		    <testcase name="Mrdvr_001_DeviceDiscoveryForMrdvrDevices" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_002_DeviceDiscoveryForMSDevices" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_003_DeviceDiscoveryForBoth" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_004_DeviceDiscoveryDescrption" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_005_DeviceDiscoveryGetUpdateOnAddingOrRemovingDevice" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_006_DeviceDiscoveryGetDeviceOnUpdatingDevice" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_007_DeviceDiscoveryStopDiscoveryOnceDiscveryComplete" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_008_DeviceDiscoveryStopDiscoveryWihoutStaringSearch" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_009_DeviceDiscoveryTwoTimesWithoutStopingFirst" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_010_DeviceDiscoveryTwoTimesWithoutStopingFirst" enable="true" desc="L2"/>
+		</suite>
+		
+</project>

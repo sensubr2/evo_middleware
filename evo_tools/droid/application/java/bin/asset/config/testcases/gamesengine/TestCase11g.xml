@@ -1,0 +1,7 @@
+<testcase name="TestCase11g" desc="Validate the offsety value of a tiled layer using getter and setter method">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+        <param name="offsety" desc="InputParam1 Parameter" type="int" value="20" />
+    </sequence> 
+
+</testcase>

@@ -1,0 +1,89 @@
+<!--Parental lock TestCases  -->
+<project name="EPG Engine">
+
+      <suite  name="ParentalLock" desc="Test cases to test Parental Lock " enable="true">
+                <testcase name="TestCase1"  enable="false" desc="Set parental rating to highest" />
+                <testcase name="TestCase5"  enable="false" desc="Switch between two high parental event with-in parental time-out" />
+                <testcase name="TestCase6"  enable="false" desc="Switch between two high parental event after parental time-out" />
+                <testcase name="TestCase9"  enable="true" desc="Tune to blocked event from a high parental event with-in parental time-out" />
+                <testcase name="TestCase10" enable="true" desc="Tune to blocked event from a high parental event after parental time-out" />
+				<testcase name="TestCase16" enable="false" desc="Tune to a service that is both high parental and PPV" />
+                <testcase name="TestCase17" enable="false" desc="Tune to a high parental event and wait till the event ends with out entering the PIN" />
+                <testcase name="TestCase18" enable="false" desc="Card Removal Test" />
+                <testcase name="TestCase19" enable="false" desc="High parental event - No parental event - Parental Time Out - High parental event" />
+                <testcase name="TestCase21" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase22" enable="true" desc="CA-OSD-SERVICE_BLACKED_OUT" />
+                <testcase name="TestCase88" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase23" enable="true" desc="CA-OSD-SERVICE_EXPIRED" />
+                <testcase name="TestCase88" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase24" enable="true" desc="CA-OSD-END_OF_PURCHASE_WINDOW" />
+                <testcase name="TestCase88" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase25" enable="true" desc="CA-OSD-NO_PURCHASE_INFO" />
+                <testcase name="TestCase89" enable="true" desc="SELF_POST_CA_CLEAR_PURCHASE_STATUS" />
+                <testcase name="TestCase26" enable="true" desc="CA-OSD-SERVICE_BLOCKED" />
+                <testcase name="TestCase88" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase27" enable="false" desc="CA-OSD-CHANNEL_BLOCKED" />
+                <testcase name="TestCase28" enable="false" desc="CA-OSD-SPENDING_LIMIT_EXCEEDED" />
+                <testcase name="TestCase29" enable="false" desc="CA-OSD-PARENTAL_RATING_EXCEEDED" />
+                <testcase name="TestCase30" enable="true" desc="CA-OSD-INSERT_CARD" />
+                <testcase name="TestCase31" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase32" enable="true" desc="CA-OSD-CARD_INVALID" />
+                <testcase name="TestCase33" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase34" enable="true" desc="CA-OSD-WRONG_CARD_TYPE" />
+                <testcase name="TestCase35" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase36" enable="true" desc="CA-OSD-SECURITY_PROBLEM" />
+                <testcase name="TestCase37" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase38" enable="true" desc="CA-OSD-CHAINING_IN_PROGRESS" />
+                <testcase name="TestCase39" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase40" enable="true" desc="CA-OSD-CARD_INITIALISING" />
+                <testcase name="TestCase41" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase42" enable="true" desc="CA-OSD-VIEWING_NOT_ALLOWED" />
+                <testcase name="TestCase43" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase44" enable="true" desc="CA-OSD-OVER_AIR_OSD" />
+                <testcase name="TestCase45" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase46" enable="true" desc="CA-OSD-USE_NEW_CARD" />
+                <testcase name="TestCase47" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase48" enable="true" desc="CA-OSD-INVALID_VIEWING_CA_PACKET" />
+                <testcase name="TestCase49" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase50" enable="true" desc="CA-OSD-CARD_NOT_AUTHORISED" />
+                <testcase name="TestCase51" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase52" enable="true" desc="CA-OSD-HARDWARE_FAILURE" />
+                <testcase name="TestCase53" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase54" enable="true" desc="CA-OSD-NO_ACCOUNT_SLOTS" />
+                <testcase name="TestCase55" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase56" enable="true" desc="CA-OSD-INSUFFICIENT_CREDIT" />
+                <testcase name="TestCase57" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase58" enable="true" desc="CA-OSD-WRONG_VIEWING_CARD" />
+                <testcase name="TestCase59" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase60" enable="true" desc="CA-OSD-NO_CALLBACK_ABILITY" />
+                <testcase name="TestCase61" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase62" enable="true" desc="CA-OSD-NO_PPV_CAPABILITY" />
+                <testcase name="TestCase63" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase64" enable="true" desc="CA-OSD-BAD_IPPV_PACKET" />
+                <testcase name="TestCase65" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase66" enable="true" desc="CA-OSD-SPECIAL" />
+                <testcase name="TestCase67" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase68" enable="true" desc="CA-OSD-STANDARD_OSD_19" />
+                <testcase name="TestCase69" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase70" enable="true" desc="CA-OSD-STANDARD_OSD_20" />
+                <testcase name="TestCase71" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase72" enable="true" desc="CA-OSD-STANDARD_OSD_23" />
+                <testcase name="TestCase73" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase74" enable="true" desc="CA-OSD-STANDARD_OSD_24" />
+                <testcase name="TestCase75" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase76" enable="true" desc="CA-OSD-STANDARD_OSD_27" />
+                <testcase name="TestCase77" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase78" enable="true" desc="CA-OSD-WAITING_FOR_APROVAL" />
+                <testcase name="TestCase79" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase80" enable="true" desc="CA-OSD-OFFER_ISU" />
+                <testcase name="TestCase81" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase82" enable="true" desc="CA-OSD-SERVICE_EXPIRED" />
+                <testcase name="TestCase83" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase84" enable="true" desc="CA-OSD-NO_MASTER_STB_AUTH" />
+                <testcase name="TestCase85" enable="true" desc="CA-OSD-CLEAR" />
+                <testcase name="TestCase86" enable="true" desc="CA-OSD-MASTER_STB_NOT_DEFINED" />
+                <testcase name="TestCase87" enable="true" desc="CA-OSD-CLEAR" />
+           	    <testcase name="TestCase1"  enable="true" desc="Set parental rating to highest" />
+        </suite>
+
+</project>

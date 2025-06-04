@@ -1,0 +1,14 @@
+<!-- ResourceManager TestCases -->
+<project name="EPG Engine">
+
+       <suite name="ResourceManager" desc="Test cases for ResourceManager" enable="true">
+                <testcase name="ResourceManagerTestCase1" enable="true" desc="Check whether the loaded resource type is image or not" />
+                <testcase name="ResourceManagerTestCase2" enable="true" desc="Load and retrieval of a image resource from ResourcePool" />
+                <testcase name="ResourceManagerTestCase3" enable="true" desc="Check the number of image resources in ResourcePool" />
+                <testcase name="ResourceManagerTestCase4" enable="true" desc="Retrieval of resource from ResourcePool with invalid resourceID" />
+                <testcase name="ResourceManagerTestCase5" enable="true" desc="Check the number of Cached base image resources in ResourcePool" />
+                <testcase name="ResourceManagerTestCase6" enable="true" desc="Check the number of Cached DU image resources in ResourcePool" />
+                <testcase name="ResourceManagerTestCase7" enable="true" desc="Verify file and serial version of the resources" />
+        </suite>
+
+</project>

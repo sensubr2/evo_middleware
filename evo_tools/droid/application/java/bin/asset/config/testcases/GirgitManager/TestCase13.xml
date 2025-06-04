@@ -1,0 +1,53 @@
+<!-- TestCase 13     : Resolution check DU Resolution == Box supported resolution and (!= box's applied resolution)
+     Expected result : DU should not apply -->
+<testcase name="TestCase13" desc="Unsupported Resolution">
+
+ <sequence name="Sequence 1" enable="true" desc="Supported Resolution but not current Resolution">
+
+    <param name="Type"                desc="Girgit File type"     type="byte"     value="0" />
+
+    <param name="Syntax_Version"      desc="Syntax_Version"       type="byte"     value="0" />
+
+    <param name="fileversion"         desc="EMM version"          type="int"    value="27" />
+
+    <param name="girgit_action"       desc="Girgit Action"        type="byte"     value="0" />
+
+    <param name="update_mode"         desc="EMM update mode"      type="byte"     value="1" />
+
+	<param name="cfg_version"         desc="CFG file version"      type="int"      value="17" />
+
+    <param name="project_info_syntax" desc="project_info_syntax"  type="byte"     value="0" />
+
+    <param name="project_type"        desc="project_type"         type="byte"     value="1" />
+
+    <param name="project_id"          desc="GID"                  type="int"      value="1318432501" />
+
+    <param name="project_version"     desc="GID"                  type="int"      value="155" />
+
+    <param name="skin_id"             desc="skin_id"              type="int"      value="1" />
+
+    <param name="resolution_modified" desc="resolution_modified"  type="short"    value="4" />
+
+    <param name="start_date"          desc="update start date"    type="int"      value="0" />
+
+    <param name="end_date"            desc="update end date"      type="int"      value="2147483647" />
+
+    <param name="girgit_loc_syntax"   desc="girgit_loc_syntax"    type="byte"       value="0" />
+
+    <param name="locate_mode"         desc="locate mode"          type="byte"     value="3" />
+
+    <param name="linkage_id"          desc="linkage_id"           type="int"     value="0" />
+
+    <param name="service_id"          desc="service_id"           type="short"     value="22" />
+
+    <param name="transport_stream_id" desc="transport_stream_id"  type="short"     value="0" />
+
+    <param name="original_network_id" desc="original_network_id"  type="short"     value="161" />
+
+    <param name="uriLen"              desc="uri len"              type="byte"     value="27" />
+
+    <param name="URI"                 desc="uri"                  type="string"   value="file:/gim/du1/skin_cfg.bin" />
+
+  </sequence>
+
+</testcase>

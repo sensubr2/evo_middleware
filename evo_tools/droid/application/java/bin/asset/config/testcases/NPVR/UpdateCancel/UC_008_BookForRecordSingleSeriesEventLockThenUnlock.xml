@@ -1,0 +1,11 @@
+<testcase name="UC_008_BookForRecordSingleSeriesEventLockThenUnlock" desc="UC_008_BookForRecordSingleSeriesEventLockThenUnlock">
+		<sequence name="Sequence 1" enable="true" desc="for current event" >
+			<param name="seriesChannelNumber" desc="seriesChannelNumber" type="int" value="200" />
+			<param name="currentFutureMask" desc="for current event" type="int" value="1" />				
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="for future event" >
+			<param name="seriesChannelNumber" desc="seriesChannelNumber" type="int" value="200" />
+			<param name="currentFutureMask" desc="for future event" type="int" value="2" />				
+		</sequence>
+</testcase>

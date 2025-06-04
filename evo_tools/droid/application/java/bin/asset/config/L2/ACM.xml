@@ -1,0 +1,17 @@
+<!-- ACM - Application Catalog Manager -->
+<project name="MHC_ACM">
+	<suite name ="downloadManager" desc="Test cases for ACM" enable="true">
+		<testcase name="TestCase1" enable="true"  desc="Download first downloadable application from PAIT."/>
+		<testcase name="TestCase3" enable="true"  desc="Pass null app info and try to download. An exception must be raised."/>
+		<testcase name="TestCase4" enable="true"  desc="Download all downloadable application in transaction mode on."/>
+		<testcase name="TestCase5" enable="true"  desc="Download all application in transaction mode off."/>
+		<testcase name="TestCase6" enable="true"  desc="Downlaod application by passing null in transaction mode off."/>
+		<testcase name="TestCase7" enable="true"  desc="Downlaod application by passing null in transaction mode on."/>
+		<testcase name="TestCase8" enable="true"  desc="Download an application and get downloaded application catalog."/>
+		<testcase name="TestCase9" enable="true"  desc="Download all downloadable application in transaction on and delete all downloaded applications."/>
+		<testcase name="TestCase10" enable="true"  desc="Download all downloadable applications in transanction mode on and get last download time." />
+		<testcase name="TestCase11" enable="true"  desc="Get last download time of an application when there is no application downladed." />
+		<testcase name="TestCase12" enable="true"  desc="Cancel all downloads." />
+		<testcase name="TestCase14" enable="true"  desc="Download all downloadable applications in transanction mode off." />
+	</suite>
+</project>

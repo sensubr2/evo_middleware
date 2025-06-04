@@ -1,0 +1,5 @@
+<testcase name="TestCase74" desc="validate  setSubtitleLanguage  api of GlobalSearchFilter  by passing  invalid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setSubtitleLanguage  " >
+  			<param name="subLang" desc=" subLang with valid value" type="string" value="null" />
+     </sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<!--  Folder List Link File -->
+<project name="Folder List Droid testcases">
+
+		<link name="config/L2/FolderList.xml"  desc="Folder list related testcases" enable="true"/>
+
+</project>

@@ -1,0 +1,8 @@
+<testcase name="AutoCompleteSearch11" desc="after disposing auto searching session get search result and get notification ">
+	<sequence name="Sequence 1" enable="true" desc="validating SetMaxResult api"> 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="268435455" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  			<param name="searchString" desc="string to be searched" type="string" value="mov" />
+  </sequence>
+</testcase>

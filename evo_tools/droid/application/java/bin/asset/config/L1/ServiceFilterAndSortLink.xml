@@ -1,0 +1,3 @@
+<project name="ServiceFilterAndSort">        
+		<link name="config/L1/ServiceFilterAndSort.xml"  desc="Service Sort and filter related Testcases for Newco" enable="true"/>
+</project>

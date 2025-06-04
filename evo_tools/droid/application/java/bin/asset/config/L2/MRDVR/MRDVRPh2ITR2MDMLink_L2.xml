@@ -1,0 +1,6 @@
+<!-- MRDVR Phase2 Iteration2 MDM Link File -->
+<project name="MRDVRPh2ITR2MDM">
+
+        <link name="config/L2/MRDVR/MRDVRPh2ITR2MDM_L2.xml" desc="Configuration file having list of EPGE MRDVR Phase2 Iteration2 MDM test cases to be executed" enable="true"/>
+        
+</project>

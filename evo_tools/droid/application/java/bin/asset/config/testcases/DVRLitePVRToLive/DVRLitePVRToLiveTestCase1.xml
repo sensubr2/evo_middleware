@@ -1,0 +1,5 @@
+<testcase name="DVRLitePVRToLiveTestCase1" desc="User removes the Mass Storage device (USB) by safe removal option">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="INDEX" desc="Device index no" type="int" value="0" />  		
+  	</sequence>
+</testcase>

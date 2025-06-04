@@ -1,0 +1,143 @@
+<testcase name="ZoomAnimation" desc="Zoom animation">
+			
+  	
+			
+	
+		<sequence name="Sequence 1" enable="true" desc=" ZOOM IN using Left top anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="anchorPoint" desc="1" type="int" value="1" />    	
+  			<param name="targetWidth" desc="1" type="int" value="200" />   
+  			<param name="targetHeight" desc="1" type="int" value="200" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM IN using Left top anchor point" />    								
+			
+			
+			
+  	</sequence>
+	<sequence name="Sequence 2" enable="true" desc=" ZOOM IN using right top anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="200" />    	
+  			<param name="startY" desc="1" type="int" value="200" />    		
+  			<param name="anchorPoint" desc="1" type="int" value="2" />    	
+  			<param name="targetWidth" desc="1" type="int" value="200" />   
+  			<param name="targetHeight" desc="1" type="int" value="200" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM IN using right top anchor point" />    	
+</sequence>
+	<sequence name="Sequence 3" enable="true" desc=" ZOOM IN using center anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="100" />    	
+  			<param name="startY" desc="1" type="int" value="100" />    		
+  			<param name="anchorPoint" desc="1" type="int" value="3" />    	
+  			<param name="targetWidth" desc="1" type="int" value="200" />   
+  			<param name="targetHeight" desc="1" type="int" value="200" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM IN using center anchor point" />    
+</sequence>
+	<sequence name="Sequence 4" enable="true" desc=" ZOOM IN using Left bottom anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="300" />    	
+  			<param name="startY" desc="1" type="int" value="300" />    			
+  			<param name="anchorPoint" desc="1" type="int" value="4" />    	
+  			<param name="targetWidth" desc="1" type="int" value="300" />   
+  			<param name="targetHeight" desc="1" type="int" value="300" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM IN using Left bottom anchor point" /> 
+</sequence>
+	<sequence name="Sequence 5" enable="true" desc=" ZOOM IN using right bottom anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="300" />    	
+  			<param name="startY" desc="1" type="int" value="300" />    	
+  			<param name="anchorPoint" desc="1" type="int" value="5" />    	
+  			<param name="targetWidth" desc="1" type="int" value="300" />   
+  			<param name="targetHeight" desc="1" type="int" value="300" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM IN using right bottom anchor point" />    								
+			</sequence>
+	<sequence name="Sequence 6" enable="true" desc="EDGE Case- ZOOM OUT using Left top anchor point at(0,0)"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="0" />    	
+  			<param name="startY" desc="1" type="int" value="0" />    		
+  			<param name="anchorPoint" desc="1" type="int" value="1" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="EDGE Case-ZOOM OUT using Left top anchor point at(0,0)" />    								
+			
+			
+			
+  	</sequence>
+	<sequence name="Sequence 7" enable="true" desc=" ZOOM OUT using right top anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="200" />    	
+  			<param name="startY" desc="1" type="int" value="200" />    		
+  			<param name="anchorPoint" desc="1" type="int" value="2" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM OUT using right top anchor point" />    	
+</sequence>
+	<sequence name="Sequence 8" enable="true" desc=" ZOOM OUT using center anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="100" />    	
+  			<param name="startY" desc="1" type="int" value="100" />    		
+  			<param name="anchorPoint" desc="1" type="int" value="3" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM OUT using center anchor point" />    
+</sequence>
+	<sequence name="Sequence 9" enable="true" desc=" ZOOM OUT using Left bottom anchor point"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="300" />    	
+  			<param name="startY" desc="1" type="int" value="300" />    		
+  			<param name="anchorPoint" desc="1" type="int" value="4" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="ZOOM OUT using Left bottom anchor point" /> 
+</sequence>
+	<sequence name="Sequence 10" enable="true" desc="EDGE Case-ZOOM OUT using Right Bottom anchor point at(620,476)"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="620" />    	
+  			<param name="startY" desc="1" type="int" value="476" />    			
+  			<param name="anchorPoint" desc="1" type="int" value="5" />    	
+  			<param name="targetWidth" desc="1" type="int" value="50" />   
+  			<param name="targetHeight" desc="1" type="int" value="50" />
+  			<param name="width" desc="1" type="int" value="100" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="100" />  
+			<param name="testCasedescription" desc="1" type="string" value="EDGE Case-ZOOM OUT using Right Bottom anchor point at(620,476)" /> 
+
+			
+			
+  	</sequence>
+
+	
+	
+
+	
+	
+	
+	
+</testcase>

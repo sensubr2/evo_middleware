@@ -1,0 +1,5 @@
+<testcase name="TestCase1" desc="Signal lock testcase for invalid transport stream index">
+	<sequence name="Sequence 1" enable="true" desc=" 1">
+ 			<param name="invalidTransportStreamIndex" desc="1" type="int" value="11" />
+  	</sequence>
+</testcase>

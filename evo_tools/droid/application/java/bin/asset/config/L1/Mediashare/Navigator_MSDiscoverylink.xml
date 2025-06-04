@@ -1,0 +1,6 @@
+<!-- Navigator discovery Link File -->
+<project name="Core Droid testcases">
+
+		<link name="config/L1/Mediashare/Navigator_MSDiscovery.xml"  desc="Navigator device discovery testcases" enable="true"/>
+
+</project>

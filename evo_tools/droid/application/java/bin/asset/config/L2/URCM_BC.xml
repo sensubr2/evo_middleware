@@ -1,0 +1,28 @@
+<project name="EPG Engine">
+
+    <suite name="URCM" desc="Test cases for URCM" enable="true">
+		<testcase name="BookingConflict.URCM_001_BC_ConflictResolution" enable="true" desc="Resolve conflict on booking conflict"/>
+		<testcase name="BookingConflict.URCM_002_BC_MultiConflictItemsResolution" enable="true" desc="Resolve conflict sending mulitple items"/>
+		<testcase name="BookingConflict.URCM_003_BC_IgnoreBookingConflict" enable="true" desc="Ignore conflict while booking"/>
+		<testcase name="BookingConflict.URCM_004_BC_LongInitiatorResolution" enable="true" desc="Resolving conflict of long intiator"/>
+		<testcase name="BookingConflict.URCM_005_BC_LongInitiatorSETResolution" enable="false" desc="Resolving conflict of long intiator with sets"/>
+		<testcase name="BookingConflict.URCM_006_BC_CurrEvntRecordingResolution" enable="true" desc="Resolving conflict of record progressing events"/>
+		<testcase name="BookingConflict.URCM_007_BC_InitiatorExpiry" enable="true" desc="Resolving conflict of record progressing events"/>
+		<testcase name="BookingConflict.URCM_008_BC_AffectingItemExpiry" enable="true" desc="Resolving conflict of record progressing events"/>
+		<testcase name="BookingConflict.URCM_009_BC_ReminderResolution" enable="true" desc="Resolving conflict of reminder events"/>
+		<testcase name="BookingConflict.URCM_010_BC_OverlapReminderResolution" enable="true" desc="Resolving conflict of overlapping reminder events"/>
+		<testcase name="BookingConflict.URCM_011_BC_ReminderLongInitiator" enable="true" desc="Resolving more conflict of reminder events"/>
+		<testcase name="BookingConflict.URCM_012_BC_LongInitiatorDirectResolve" enable="true" desc="Resolving long conflict directly"/>
+		<testcase name="BookingConflict.URCM_013_BC_LITestResolutionFail" enable="true" desc="Make resolution fail"/>
+		<testcase name="BookingConflict.URCM_014_BC_WrongConflictTypeFilter" enable="true" desc="Send wrong filter type to retirve conflict list"/>
+		<testcase name="BookingConflict.URCM_015_BC_3IgnoreConf1Conf" enable="true" desc="Ignore 3 conflict and create conflict"/>
+		<testcase name="BookingConflict.URCM_016_BC_ConflictResolutionInitiator" enable="false" desc="Ignore 3 conflict and create conflict"/>
+		<testcase name="BookingConflict.URCM_017_BC_ConflictWhenUpdateToRecord" enable="true" desc="Create conflict when a reminder is updated to record"/>
+		<testcase name="BookingConflict.URCM_019_TBRSingle" enable="false" desc="Create conflict when a reminder is updated to record"/>
+		<testcase name="BookingConflict.URCM_020_TBRRecurrence" enable="false" desc="Create conflict when a reminder is updated to record"/>
+		<testcase name="BookingConflict.URCM_021_BC_DeleteAffectingItem" enable="true" desc="Create conflict when a reminder is updated to record"/>
+		<testcase name="BookingConflict.URCM_022_BC_RecordReminderNoConflict" enable="true" desc="Create conflict when a reminder is updated to record"/>
+		<testcase name="BookingConflict.URCM_023_BC_Reboot" enable="false" desc="Create conflict when a reminder is updated to record"/>
+	</suite>
+
+</project>

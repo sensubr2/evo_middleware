@@ -1,0 +1,6 @@
+<!-- BookRecording Link File -->
+<project name="LiveStreamingSanity">
+
+        <link name="config/L2/LiveStreaming/Server_StreamingSanity.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+   
+</project>

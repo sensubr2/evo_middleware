@@ -1,0 +1,7 @@
+<testcase name="TestCase7" desc="change the active userband frequency to another valid userband frequency and check for signallock">
+
+	<sequence name="TestCase7" enable="true" desc="Satcr Setup">
+				<param name="LnbMode" desc="1" type="int" value="2" />
+	</sequence>	
+	
+</testcase>

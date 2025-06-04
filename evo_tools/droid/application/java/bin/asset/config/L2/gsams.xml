@@ -1,0 +1,11 @@
+<!-- Gsa MediaShare TestCases -->
+<project name="GSA MediaShare">
+
+      <suite name="GSA MediaShare" desc="L2 Test cases for MediaShare Search" enable="true">
+       			<testcase name="MS_SEARCH_TC_027" nativeid="21427" enable="true" desc="MS_027: Create number of search sessions without stopping" />
+      			<testcase name="MS_SEARCH_TC_029" nativeid="21429" enable="true" desc="MS_029: Search with HEBREW language" />
+       			<testcase name="MS_SEARCH_TC_035" nativeid="21435" enable="true" desc="MS_037: Try to stop search after search complete" />
+      </suite>
+	  
+</project>
+

@@ -1,0 +1,12 @@
+<!-- XDIAG TestCases -->
+<project name="XTV Droid testcases">
+<suite name="URCM" desc="Test cases for URCM" enable="true">
+	<testcase name="Dummy_TestCase"    nativeid="51041" enable="true" desc=" Dummy testcase "/>
+	<testcase name="Dummy_TestCase"    nativeid="51041" enable="true" desc=" Dummy testcase "/>
+	<testcase name="URCM_TestCase_1"  nativeid="51136" enable="true" desc=" URCM  testcase_1"/>
+	
+	 
+		
+	  </suite>
+
+</project>

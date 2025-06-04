@@ -1,0 +1,8 @@
+<!-- Graphics TestCases -->
+<project name="EPG Engine">
+       <suite name="Graphics" desc="Graphics Testcases" enable="true">
+            <testcase name="GFX_001_FillRectangle" enable="true" desc="Fill Rectangle" />
+       	    <testcase name="GFX_002_DrawTextWithAllignment" enable="false" desc="drawtext with allignment" />
+	    	<testcase name="GFX_003_StringWidth" enable="false" desc="string width" />
+       </suite>
+</project>

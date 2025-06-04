@@ -1,0 +1,9 @@
+<testcase name="RMDTestCase51b" desc="To display based on the applicable filterTypes and non applicable paramBag for requestType of CONTENT_DELIVERY">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="dvb://FF01.FF00.12.1234"/>
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="dvb://FF01.FF00.12.1234"/>
+		<param name="CATALOGUE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="1" />
+	</sequence>	
+	
+</testcase>

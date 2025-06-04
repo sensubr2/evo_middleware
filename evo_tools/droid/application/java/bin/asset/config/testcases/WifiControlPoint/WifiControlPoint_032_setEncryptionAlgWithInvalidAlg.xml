@@ -1,0 +1,7 @@
+<testcase name="WifiControlPoint_032_setEncryptionAlgWithInvalidAlg" desc="WifiControlPoint test case">
+
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+			<param name="ENCRIPTION_ALG" desc="Encryption Algorithm parameter1" type="int" value="0" />
+	</sequence>	
+		
+</testcase>

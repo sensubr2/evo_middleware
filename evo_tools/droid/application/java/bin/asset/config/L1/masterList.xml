@@ -1,0 +1,45 @@
+<!-- Master List TestCases -->
+<project name="EPG Engine">
+
+        <suite  name="masterList" desc="Test cases for MasterList" enable="true">
+                <testcase name="GenericTestCase10" enable ="true" desc="Try to find the index from EPGServiceList with channel number zero" />
+                <testcase name="GenericTestCase11" enable ="true" desc="Try to add a service to the read only ServiceList" />
+                <testcase name="GenericTestCase12" enable ="true" desc="Try to add a service at a given index in the read only ServiceList" />
+                <testcase name="GenericTestCase13" enable ="true" desc="Try to set an index with an object in the read only ServiceList" />
+                <testcase name="GenericTestCase14" enable ="true" desc="Try to remove an object from the read only ServiceList" />
+                <testcase name="GenericTestCase15" enable ="true" desc="Try to remove an object at a particular index from the read only ServiceList" />
+                <testcase name="GenericTestCase16" enable ="true" desc="Call removeAll()on read only ServiceList" />
+                <testcase name="GenericTestCase17" enable ="true" desc="Try to move a Service from one index to another from read only ServiceList" />
+                <testcase name="GenericTestCase18" enable ="true" desc="Try to swap two services from the read only ServiceList" />
+                <testcase name="GenericTestCase20" enable ="true" desc="Try calling PersistentStoreManager.commit() on the read only ServiceList" />
+                <testcase name="GenericTestCase21" enable ="true" desc="Try calling PersistentStoreManager.rollBack() on read only ServiceList" />
+                <testcase name="GenericTestCase24" enable ="true" desc="Try to find the object from the read only list by passing valid index" />
+                <testcase name="GenericTestCase26" enable ="true" desc="Try to find the index from the read only list by passing valid service" />
+                <testcase name="GenericTestCase28" enable ="true" desc="Try to find the index from the read only list by passing valid servicelocator" />
+                <testcase name="GenericTestCase30" enable ="true" desc="Try to find the index from the read only list by passing valid channelnumber" />
+                <testcase name="GenericTestCase33" enable ="true" desc="Check wheteher the list contains the object by passing valid object" />
+                <testcase name="GenericTestCase36" enable ="true" desc="Set start and end channel number and search for valid channel" />
+				
+				 <testcase name="GenericTestCase1" enable ="true" desc="Set invalid network type in epgservicelistfilter" />
+                <testcase name="GenericTestCase2" enable ="false" desc="Add a null object into CompositeServiceListFilter" />
+                <testcase name="GenericTestCase3" enable ="true" desc="Add a filter which is not an instance of EPGServiceListFilter into CompositeServiceListFilter" />
+                <testcase name="GenericTestCase4" enable ="false" desc="Try getting EPGServiceList with no instance of EPGServiceListFilter added to CompositeServiceListFilter" />
+                <testcase name="GenericTestCase5" enable ="false" desc="Try getting EPGServiceList with null object" />
+                <testcase name="GenericTestCase6" enable ="false" desc="Create more than maximum number of epgservicelist of generic type" />
+                <testcase name="GenericTestCase7" enable ="true" desc="Create more than the maximum number of EPGServicelist" />
+                <testcase name="GenericTestCase8" enable ="true" desc="Try to find the index from EPGServiceList with null Service object" />
+                <testcase name="GenericTestCase9" enable ="true" desc="Try to find the index from EPGServiceList with null ServiceLocator object" />
+                <testcase name="GenericTestCase19" enable ="false" desc="After calling destroy(), try using the same EPGServiceList" />
+                <testcase name="GenericTestCase22" enable ="true" desc="Try to find the object from the read only list by passing invalid index" />
+                <testcase name="GenericTestCase23" enable ="true" desc="Try to find the object from the read only list by passing negative index" />
+                <testcase name="GenericTestCase25" enable ="true" desc="Try to find the index from the read only list by passing invalid service" />
+                <testcase name="GenericTestCase27" enable ="true" desc="Try to find the index from the read only list by passing invalid servicelocator" />
+                <testcase name="GenericTestCase29" enable ="true" desc="Try to find the index from the read only list by passing invalid channelnumber" />
+                <testcase name="GenericTestCase31" enable ="false" desc="Check wheteher the list contains the object by passing null" />
+                <testcase name="GenericTestCase32" enable ="true" desc="Check wheteher the list contains the object by passing invalid object" />
+                <testcase name="GenericTestCase34" enable ="true" desc="Set start channel number and search for invalid channel" />
+                <testcase name="GenericTestCase35" enable ="true" desc="Set end channel number and search for invalid channel" />
+                <testcase name="GenericTestCase37" enable ="true" desc="Set epgservicelistfilter with invalid EIT INFO" />
+        </suite>
+
+</project>

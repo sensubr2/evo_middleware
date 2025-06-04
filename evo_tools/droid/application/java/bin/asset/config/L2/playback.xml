@@ -1,0 +1,55 @@
+<!--Playback TestCases  -->
+<project name="EPG Engine">
+
+    <suite name="playBack" desc="To test the scenario releated to play back and trick modes" enable="true">
+            <testcase name="PlayBackTestCase1" enable="false" desc="Currently recording event, playback" />
+            <testcase name="PlayBackTestCase2" enable="false" desc="Currently recording event, playback and pause" />
+            <testcase name="PlayBackTestCase3" enable="false" desc="Currently recording event, playback and stop playback" />
+            <testcase name="PlayBackTestCase5" enable="false" desc="Currently recording event, playback and check for stream position end" />
+            <testcase name="PlayBackTestCase6" enable="false" desc="Currently recording event, playback and check for stream position begining" />
+            <testcase name="PlayBackTestCase7" enable="false" desc="Currently recording event, playback, Trick mode -fast forward" />
+            <testcase name="PlayBackTestCase8" enable="false" desc="Currently recording event, playback, Trick mode -rewind" />
+            <testcase name="PlayBackTestCase9" enable="false" desc="Currently recording event, playback, fast forward and pause" />
+            <testcase name="PlayBackTestCase10" enable="false" desc="Currently recording event, playback, rewind and pause" />
+            <testcase name="PlayBackTestCase11" enable="false" desc="Record an event, stop recording and play recorded event" />
+            <testcase name="PlayBackTestCase12" enable="false" desc="Record an event, stop recording, play and pause recorded event" />
+            <testcase name="PlayBackTestCase13" enable="false" desc="Record an event, stop recording, play  and stop recorded event" />
+            <testcase name="PlayBackTestCase15" enable="false" desc="Record an event, stop recording, play event, check for stream position end" />
+            <testcase name="PlayBackTestCase16" enable="false" desc="Record an event, stop recording, play event, check for stream position begining" />
+            <testcase name="PlayBackTestCase17" enable="false" desc="Record an event, stop recording, use trick mode -fast forward" />
+            <testcase name="PlayBackTestCase18" enable="false" desc="Record an event, stop recording, use trick mode -rewind" />
+            <testcase name="PlayBackTestCase19" enable="false" desc="Record an event, stop recording, play recorded event, fast forward and pause" />
+            <testcase name="PlayBackTestCase20" enable="false" desc="Record an event, stop recording, play recorded event, rewind and pause" />
+            <testcase name="PlayBackTestCase21" enable="false" desc="Set playbackconfig offset with invalid values" />
+            <testcase name="PlayBackTestCase22" enable="false" desc="Record an event and view the recorded event and call catchLive to get exception" />
+            <testcase name="PlayBackTestCase23" enable="false" desc="Record an event and view the recorded event and set invalid speed" />
+            <testcase name="PlayBackTestCase24" enable="false" desc="Record an event and view the recorded event and set invalid position origin" />
+            <testcase name="PlayBackTestCase25" enable="false" desc="Record an event and view the recorded event and set invalid position offset" />
+            <testcase name="PlayBackTestCase26" enable="false" desc="Record an event and view the recorded event and call  getService to get exception" />
+            <testcase name="PlayBackTestCase27" enable="false" desc="Record an event and view the recorded event and call getServiceLocator to get exception" />
+            <testcase name="PlayBackTestCase28" enable="true" desc="Record an event and view the recorded event and call isRBEventsUnsaved to get exception" />
+            <testcase name="PlayBackTestCase29" enable="false" desc="Record an event, stop recording and check for channel number" />
+            <testcase name="PlayBackTestCase30" enable="false" desc="Record an event, stop recording and check for service name" />
+            <testcase name="PlayBackTestCase31" enable="true" desc="Record an event, stop recording and check for different properties" />
+            <testcase name="PlayBackTestCase32" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and check for event category " />
+            <testcase name="PlayBackTestCase33" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and check for event rating " />
+            <testcase name="PlayBackTestCase34" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and check for event content " />
+            <testcase name="PlayBackTestCase35" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and check whether multilanguage is supported" />
+            <testcase name="PlayBackTestCase36" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and check whether its a blocked event" />
+            <testcase name="PlayBackTestCase37" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and check whether its a hidden event" />
+            <testcase name="PlayBackTestCase38" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and get the booking type" />
+            <testcase name="PlayBackTestCase39" enable="false" desc="Record an event, stop recording, do not view, check whether viewed" />
+            <testcase name="PlayBackTestCase40" enable="false" desc="Record an event, stop recording, view it, check whether viewed" />
+            <testcase name="PlayBackTestCase41" enable="true" desc="Record an event, stop recording, do not view it completely, check whether fully viewed" />
+            <testcase name="PlayBackTestCase42" enable="true" desc="Record an event, stop recording, view it completely, check whether fully viewed" />
+            <testcase name="PlayBackTestCase43" enable="true" desc="Record an event, stop recording, check for content status - PARTIAL" />
+            <testcase name="PlayBackTestCase44" enable="true" desc="Record an event, stop recording, check for resolution type" />
+            <testcase name="PlayBackTestCase45" enable="false" desc="Record an event, stop recording and call getUserEventNibble with invalid parameters" />
+            <testcase name="PlayBackTestCase46" enable="false" desc="Testcase to be removed. This property is verified in testcase 31. Record an event, stop recording and check for event name" />
+            <testcase name="PlayBackTestCase47" enable="true" desc="Record an event of service with high parental, play without overriding user restrictions" />
+            <testcase name="PlayBackTestCase48" enable="true" desc="Record an event of service with high parental,play overriding user restrictions" />
+            <testcase name="PlayBackTestCase49" enable="true" desc="Record an event of blocked service,play without overriding user restrictions" />
+            <testcase name="PlayBackTestCase50" enable="true" desc="Record an event of blocked service,play overriding user restrictions" />
+   </suite>
+
+</project>

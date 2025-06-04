@@ -1,0 +1,9 @@
+<testcase name="RMDTestCase59a" desc="Validating MetadataRequest.destroy() for multiple requests with same paramBags and same filterTypes and requestType of CONTENT_DETAIL">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="int" value="32456" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="dvb://FF01.FF00.12.1234"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

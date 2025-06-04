@@ -1,0 +1,18 @@
+
+
+
+cp /NDS/libs/*.* /lib
+
+
+
+cd /NDS/bin
+
+klogd -c 1
+
+chmod 777 *
+
+killall -9 udhcpc
+
+
+
+ulimit -c unlimited

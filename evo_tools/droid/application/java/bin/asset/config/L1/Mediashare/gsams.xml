@@ -1,0 +1,40 @@
+<!-- Gsa MediaShare TestCases -->
+<project name="GSA MediaShare">
+
+      <suite name="GSA MediaShare" desc="L1 Test cases for MediaShare Search" enable="true">
+				<testcase name="MS_SEARCH_TC_001" nativeid="21401" enable="true" desc="MS_001:  search str with valid event title small letter" />
+      			<testcase name="MS_SEARCH_TC_002" nativeid="21402" enable="false" desc="MS_002: search str with valid event title capital letter" />
+      			<testcase name="MS_SEARCH_TC_003" nativeid="21403" enable="true" desc="MS_003: search str containing space and event title" />
+      			<testcase name="MS_SEARCH_TC_004" nativeid="21404" enable="true" desc="MS_004: search str containing event title and space" />
+      			<testcase name="MS_SEARCH_TC_005" nativeid="21405" enable="true" desc="MS_005: search str containing space + event title and space" />
+      			<testcase name="MS_SEARCH_TC_006" nativeid="21406" enable="true" desc="MS_006: search str containing single character as event title" />
+      			<testcase name="MS_SEARCH_TC_007" nativeid="21407" enable="true" desc="MS_007: To search audio music broadcast item" />
+      			<testcase name="MS_SEARCH_TC_008" nativeid="21408" enable="true" desc="MS_008:  To search audio book item" />
+      			<testcase name="MS_SEARCH_TC_009" nativeid="21409" enable="true" desc="MS_009: To seach for video broadcast item" />
+      			<testcase name="MS_SEARCH_TC_010" nativeid="21410" enable="true" desc="MS_010: To search for video music clip item" />
+      			<testcase name="MS_SEARCH_TC_011" nativeid="21411" enable="true" desc="MS_011: To search for Image item and Audio Item" />
+      			<testcase name="MS_SEARCH_TC_012" nativeid="21412" enable="true" desc="MS_012: To search for Audio Item and Video item" />
+      			<testcase name="MS_SEARCH_TC_013" nativeid="21413" enable="true" desc="MS_013:  To search for Video Item and Image item" />
+      			<testcase name="MS_SEARCH_TC_014" nativeid="21414" enable="true" desc="MS_014: To search for Image Photo Item and Audio music track item" />
+      			<testcase name="MS_SEARCH_TC_015" nativeid="21415" enable="true" desc="MS_015: To search for Audio Music track item and Audio music broadcast item ' in all source" />
+      			<testcase name="MS_SEARCH_TC_016" nativeid="21416" enable="true" desc="MS_016:  To search for Audio music broadcast item and Audio music book item" />
+      			<testcase name="MS_SEARCH_TC_017" nativeid="21417" enable="true" desc="MS_017: To search for Audio bOOK ITEM and VIdeo broadcast item" />
+      			<testcase name="MS_SEARCH_TC_018" nativeid="21418" enable="true" desc="MS_018: To search for Video item" />
+      			<testcase name="MS_SEARCH_TC_019" nativeid="21419" enable="true" desc="MS_019: To search with invalid search item" />
+      			<testcase name="MS_SEARCH_TC_020" nativeid="21420" enable="true" desc="MS_020: To search for Video broadcast item and Video music clip item" />
+      			<testcase name="MS_SEARCH_TC_021" nativeid="21421" enable="true" desc="MS_021: To search for Video broadcast item and Video music clip item with other search string" />
+      			<testcase name="MS_SEARCH_TC_022" nativeid="21422" enable="true" desc="MS_022: search string to search for video item and audio item" />
+      			<testcase name="MS_SEARCH_TC_023" nativeid="21423" enable="true" desc="MS_023:  To search for Video item and video music clip item" />
+      			<testcase name="MS_SEARCH_TC_024" nativeid="21424" enable="true" desc="MS_024: To search for Video broadcast item and video music clip item" />
+      			<testcase name="MS_SEARCH_TC_025" nativeid="21425" enable="true" desc="MS_025: To search for Video broadcast item and video music clip item with different search string" />
+      			<testcase name="MS_SEARCH_TC_026" nativeid="21426" enable="false" desc="MS_026: Stop search when search is in progress" />
+      			<testcase name="MS_SEARCH_TC_028" nativeid="21428" enable="true" desc="MS_028: Search operation without setting server information" />
+      			<testcase name="MS_SEARCH_TC_030" nativeid="21430" enable="false" desc="MS_030: Search operation with collapse enabled true" />
+      			<testcase name="MS_SEARCH_TC_031" nativeid="21431" enable="true" desc="MS_031: Search operation with different server URL" />
+      			<testcase name="MS_SEARCH_TC_032" nativeid="21432" enable="true" desc="MS_032: Search operation with two servers configured" />
+      			<testcase name="MS_SEARCH_TC_033" nativeid="21433" enable="true" desc="MS_033: Search operation with unsupported VOD source configured" />
+      			<testcase name="MS_SEARCH_TC_034" nativeid="21434" enable="true" desc="MS_034: Search operation with descending sort order" />
+      </suite>
+	  
+</project>
+

@@ -1,0 +1,23 @@
+<!-- MetadataStorage TestCases -->
+<project name="EPG Engine">
+	 <suite  name="MetadataStorage" desc="Test cases for Metada Storage" enable="false">
+					<testcase name="MetadataStorage_001_CreditList" enable="false" desc="Fetching the Credit List from PDL that has been booked" />
+					<testcase name="MetadataStorage_002_Starrating" enable="false" desc="Fetching the star rating from PDL that has been booked" />
+					<testcase name="MetadataStorage_003_EpisodeSeason" enable="false" desc="Fetching the Episode and Season number from PDL that has been booked" />
+					<testcase name="MetadataStorage_004_EventGenre" enable="false" desc="Fetching the Event Genre from PDL that has been booked" />
+					<testcase name="MetadataStorage_005_AudioLang" enable="false" desc="Fetching the Audio Language from PDL that has been booked" />
+					<testcase name="MetadataStorage_006_SubtitleLang" enable="false" desc="Fetching the Subtitle Language from PDL that has been booked" />
+					<testcase name="MetadataStorage_007_AudioFormat" enable="false" desc="Fetching the Audio Format from PDL that has been booked" />
+					<testcase name="MetadataStorage_008_AspectRatio" enable="false" desc="Fetching the Aspect Ratio from PDL that has been booked" />
+					<testcase name="MetadataStorage_009_VideoFormat" enable="false" desc="Fetching the Video Format from PDL that has been booked" />
+					<testcase name="MetadataStorage_010_ReleaseYear" enable="false" desc="Fetching the Release Year from PDL that has been booked" />
+					<testcase name="MetadataStorage_011_ReleaseCountry" enable="false" desc="Fetching the Release Country from PDL that has been booked" />
+					<testcase name="MetadataStorage_012_CAType" enable="false" desc="Fetching the CAType like IPPV,OPPV,FREE,SUBSCRIPTION and purchase price from PDL that has been booked" />
+					<testcase name="MetadataStorage_013_EventCritics" enable="false" desc="Fetching the Event Critics from PDL that has been booked" />
+					<testcase name="MetadataStorage_014_AwardInfo" enable="false" desc="Fetching the Award Information from PDL that has been booked" />
+					<testcase name="MetadataStorage_015_MarketingMessage" enable="false" desc="Fetching the Marketing Message from PDL that has been booked" />
+					<testcase name="MetadataStorage_016_KeywordList" enable="false" desc="Fetching the Keyword List from PDL that has been booked" />
+					<testcase name="MetadataStorage_017_PosterImage" enable="false" desc="Fetching the Poster Image List from PDL that has been booked" />
+					<testcase name="MetadataStorage_018_DeleteAsset" enable="false" desc="Delete asset and check values" />
+	</suite>			
+</project>

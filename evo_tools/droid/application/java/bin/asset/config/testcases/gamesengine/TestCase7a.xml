@@ -1,0 +1,23 @@
+<testcase name="TestCase7a" desc="Generate service list for different service type">
+	<sequence name="Sequence1" enable="true" desc="Droit test is running">
+		<param name="x1" desc="passingparameter" type="int" value="0"/>
+		<param name="x2" desc="passingparameter" type="int" value="2"/>
+		<param name="y1" desc="passingparameter" type="int" value="0"/>
+		<param name="y2" desc="passingparameter" type="int" value="2"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1" />
+		</sequence>
+	<sequence name="Sequence2" enable="true" desc="Droit test is running">
+		<param name="x1" desc="passingparameter" type="int" value="100"/>
+		<param name="x2" desc="passingparameter" type="int" value="200"/>
+		<param name="y1" desc="passingparameter" type="int" value="300"/>
+		<param name="y2" desc="passingparameter" type="int" value="400"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="1" />
+		</sequence>
+	<sequence name="Sequence3" enable="true" desc="Droit test is running">
+		<param name="x1" desc="passingparameter" type="int" value="-100"/>
+		<param name="x2" desc="passingparameter" type="int" value="-200"/>
+		<param name="y1" desc="passingparameter" type="int" value="-100"/>
+		<param name="y2" desc="passingparameter" type="int" value="-200"/>
+		<param name="testcaseType" desc="passingparameter" type="int" value="-1" />
+		</sequence>	
+</testcase>

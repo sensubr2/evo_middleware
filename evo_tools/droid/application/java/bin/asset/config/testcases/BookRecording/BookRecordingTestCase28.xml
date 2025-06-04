@@ -1,0 +1,5 @@
+<testcase name="BookRecordingTestCase28" desc="Check if the other series event is also listed in xtvlist">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="109" />  		
+  </sequence>
+</testcase>

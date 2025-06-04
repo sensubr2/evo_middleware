@@ -1,0 +1,42 @@
+<testcase name="TestCase7f" desc="Invoke the transform call on Line sprite API should not thrown any Exception">
+    
+	<sequence name="Sequence1" enable="true" desc="Sequence1" >
+		<param name="x1" desc="passingparameter" type="int" value="-100"/>
+        <param name="x2" desc="passingparameter" type="int" value="-200"/>
+        <param name="y1" desc="passingparameter" type="int" value="-100"/>
+        <param name="y2" desc="passingparameter" type="int" value="-200"/>
+		<param name="wrapX" desc="passingparameter" type="int" value="-10" />
+		<param name="wrapY" desc="passingparameter" type="int" value="-10" />
+		<param name="rotAngle" desc="passingparameter" type="int" value="-10" />
+		<param name="scaleX" desc="passingparameter" type="int" value="-10" />
+		<param name="scaleY" desc="passingparameter" type="int" value="-10" />
+		<param name="testcaseType" desc="passingparameter" type="int" value="0" />
+	</sequence>
+
+	<sequence name="Sequence2" enable="true" desc="Sequence2" >
+		<param name="x1" desc="passingparameter" type="int" value="0"/>
+        <param name="x2" desc="passingparameter" type="int" value="2"/>
+        <param name="y1" desc="passingparameter" type="int" value="0"/>
+        <param name="y2" desc="passingparameter" type="int" value="2"/>
+		<param name="wrapX" desc="passingparameter" type="int" value="0" />
+		<param name="wrapY" desc="passingparameter" type="int" value="0" />
+		<param name="rotAngle" desc="passingparameter" type="int" value="0" />
+		<param name="scaleX" desc="passingparameter" type="int" value="0" />
+		<param name="scaleY" desc="passingparameter" type="int" value="0" />
+		<param name="testcaseType" desc="passingparameter" type="int" value="1" />
+	</sequence>
+
+	<sequence name="Sequence3" enable="true" desc="Sequence3" >
+		<param name="x1" desc="passingparameter" type="int" value="0"/>
+        <param name="x2" desc="passingparameter" type="int" value="2"/>
+        <param name="y1" desc="passingparameter" type="int" value="0"/>
+        <param name="y2" desc="passingparameter" type="int" value="2"/>
+		<param name="wrapX" desc="passingparameter" type="int" value="10" />
+		<param name="wrapY" desc="passingparameter" type="int" value="10" />
+		<param name="rotAngle" desc="passingparameter" type="int" value="10" />
+		<param name="scaleX" desc="passingparameter" type="int" value="10" />
+		<param name="scaleY" desc="passingparameter" type="int" value="10" />
+		<param name="testcaseType" desc="passingparameter" type="int" value="10" />
+	</sequence>
+    
+</testcase>

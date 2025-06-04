@@ -1,0 +1,6 @@
+<!-- CableScanning Link File -->
+<project name="CableScanning">
+
+        <link name="config/L2/CableScanning_L2.xml"  desc="CableScanning Testacses" enable="true"/>
+
+</project>

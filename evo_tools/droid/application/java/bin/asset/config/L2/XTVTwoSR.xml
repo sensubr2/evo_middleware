@@ -1,0 +1,13 @@
+<project name="XTV Two SR">
+
+ <suite name="XTVTwoSR" desc="Test cases for TwoSR" enable="true">
+ 
+ 
+  <testcase name="XTVTwoSRTestcase1" enable="true" desc="2SR with time shift" />
+  <testcase name="XTVTwoSRTestcase2" enable="true" desc="2SR with Reminder" />
+  <testcase name="XTVTwoSRTestcase3" enable="false" desc="2SR Snatching" />
+  <testcase name="XTVTwoSRTestcase4" enable="true" desc="2SR while playback" />
+   
+   
+  </suite>
+  </project>

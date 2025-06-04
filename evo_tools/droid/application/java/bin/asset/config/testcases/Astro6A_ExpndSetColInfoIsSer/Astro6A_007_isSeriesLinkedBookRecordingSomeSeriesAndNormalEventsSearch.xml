@@ -1,0 +1,11 @@
+<testcase name="Astro6A_007_isSeriesLinkedBookRecordingSomeSeriesAndNormalEventsSearch" desc="Astro6A_007_isSeriesLinkedBookRecordingSomeSeriesAndNormalEventsSearch">
+		<sequence name="Sequence 1" enable="true" desc="se1" >
+			<param name="serviceForSeriesAndNormal" desc="serviceForSeriesAndNormal" type="int" value="405" />	
+			<param name="seriesNormalServiceMask" desc="mask for series event explicit booking" type="int" value="1" />	
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="se2" >
+			<param name="serviceForSeriesAndNormal" desc="serviceForSeriesAndNormal" type="int" value="305" />	
+			<param name="seriesNormalServiceMask" desc="mask for normal event booking" type="int" value="2" />	
+		</sequence>
+</testcase>

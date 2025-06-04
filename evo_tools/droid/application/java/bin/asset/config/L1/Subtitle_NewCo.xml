@@ -1,0 +1,14 @@
+<!-- Sub title TestCases -->
+<project name="EPG Engine">
+
+      <suite  name="Subtitle" desc="Test cases for Subtitle" enable="true">
+                <testcase name="TestCase1" enable="false"  desc="To test enabling of subtitle in service with no subtitle data" />
+                <testcase name="TestCase2" enable="true"  desc="To test enabling of subtitle in service with subtitle data" />
+                <testcase name="TestCase3" enable="true"  desc="Testing the number of subtitle language in service with subtitle data" />
+                <testcase name="TestCase4" enable="false"  desc="Testing the number of subtitle language in service without subtitle data" />
+                <testcase name="TestCase5" enable="true"  desc="Test to check for the language code in service with subtitle data" />
+                <testcase name="TestCase6" enable="false"  desc="Test to check for the language code in service without subtitle data" />
+                <testcase name="TestCase7" enable="true"  desc="Test the set reference language in service with subtitle data" />
+        </suite>
+
+</project>

@@ -1,0 +1,234 @@
+package com.nds.droid.app.testcases.streamState;
+
+import com.nds.core.FeatureNotSupportedException;
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.appbase.InvalidParameterException;
+import com.nds.epg.stream.StreamException;
+import com.nds.epg.stream.StreamListener;
+import com.nds.epg.stream.StreamManager;
+import com.nds.epg.stream.StreamStateListener;
+import com.nds.epg.stream.StreamType;
+import com.nds.epg.xtvsi.BookingException;
+import com.nds.epg.xtvsi.XTVEvent;
+import com.nds.epg.xtvsi.XTVEventFilter;
+import com.nds.epg.xtvsi.XTVEventList;
+import com.nds.epg.xtvsi.XTVEventLocator;
+import com.nds.epg.xtvsi.XTVFilterType;
+import com.nds.epg.xtvsi.XTVManager;
+import com.nds.epg.xtvsi.XTVSortType;
+
+/* from  playback A  stream ,  stop all  stream , start playback B : we should get STREAM_STARTED   notification for PLAYBACK B , NO AV loss  */
+public class StreamStateTestCase33 extends TestCase implements
+		StreamStateListener {
+
+	private boolean playBackStarted;
+	private XTVEventFilter xEventFilter;
+	private XTVEventList xtvEventList;
+	private XTVManager xtvMgr;
+	private XTVEventLocator firstPlayBackEvent;
+
+	private StreamManager streamManager;
+	Listner listner = null;
+	private XTVEventLocator secondPlayBackEvent;
+	private boolean status;
+	private int eventID;
+	private XTVEventLocator currentEvent;
+	private int currentEventID;
+	private XTVEvent firstEvent;
+	private boolean streamStopCalled;
+
+	public boolean init(String sequenceId, TestCaseParam param) {
+		TestLog.debug("INIT STARTED");
+		streamManager = StreamManager.getInstance();
+		listner = new Listner();
+		xEventFilter = (XTVEventFilter) XTVEventFilter.getXTVEventFilter();
+		xtvMgr = XTVManager.getInstance();
+		xEventFilter.setXTVFilterType(XTVFilterType.RECORD);
+		try {
+			xtvEventList = (XTVEventList) xtvMgr.getXTVEventList(xEventFilter,
+					XTVSortType.EVENT_START_TIME);
+			TestLog.debug("xtvEventList size-->" + xtvEventList.size());
+			if ((xtvEventList == null) || (xtvEventList.size() < 2)) {
+				TestLog.debug("recorded event list size is less than two");
+				return false;
+			} else {
+				firstEvent = (XTVEvent) xtvEventList.elementAt(0);
+				firstPlayBackEvent = (XTVEventLocator) firstEvent
+						.getEventLocator();
+			}
+
+			streamManager.registerListener(
+					StreamListener.STREAM_STATE_LISTENER, listner);
+			TestLog.debug("regigtered streamstate listner ");
+			// stop all stream
+			streamManager.getStream().stop();
+			streamStopCalled = true;
+			TestLog.debug("stream stopped");
+			stall(20000);
+			status = true;
+		} catch (StreamException e) {
+			TestLog.debug("StreamException in init " + e.getMessageId());
+			if (e.getMessageId() == StreamException.GET_FAILED) {
+				try {
+					// start play back A
+					streamManager.playback(firstPlayBackEvent, 0);
+					TestLog.debug("Playback A DONE");
+					stall(15000);
+					status = true;
+				} catch (InvalidParameterException e1) {
+					TestLog.debug("InvalidParameterException while PB "
+							+ e.getMessageId());
+				} catch (StreamException e1) {
+					TestLog.debug("StreamException while pB  "
+							+ e.getMessageId());
+				}
+			}
+		} catch (InvalidParameterException e) {
+			TestLog
+					.debug(" InvalidParameterException---- >"
+							+ e.getMessageId());
+		} catch (BookingException e) {
+			TestLog.debug("BookingException in init " + e.getMessageId());
+		}
+		TestLog.debug("INIT ENDED");
+
+		return status;
+
+	}
+
+	public void execute() {
+		TestLog.debug("EXECUTE STARTED ");
+
+		if (playBackStarted) {
+			try {
+				secondPlayBackEvent = (XTVEventLocator) xtvEventList
+						.getEventLocatorAt(1);
+				streamManager.registerListener(
+						StreamListener.STREAM_STATE_LISTENER, this);
+				TestLog.debug("registered streamstate listner ");
+
+				// go to stand by i.e. stream stop
+				streamManager.getStream().stop();
+				TestLog.debug("STREAM STOP DONE");
+
+				// start play back B
+				streamManager.playback(secondPlayBackEvent, 0);
+				TestLog.debug("Playback B DONE");
+				eventID = secondPlayBackEvent.getXTVEventId();
+				stall(100000);
+
+			} catch (InvalidParameterException e) {
+				TestLog.debug(" InvalidParameterException---- >"
+						+ e.getMessageId());
+			} catch (StreamException e) {
+				TestLog.debug(" StreamException --->" + e.getMessageId());
+			} catch (IllegalArgumentException e) {
+				TestLog.debug(" InvalidParameterException --->"
+						+ e.getMessage());
+			} catch (FeatureNotSupportedException e) {
+				TestLog.debug(" FeatureNotSupportedException --->"
+						+ e.getExceptionId());
+			}
+
+		} else {
+			TestLog.debug("play back not started  ");
+		}
+
+		TestLog.debug("EXECUTE ENDS ");
+	}
+
+	public void unInit() {
+
+		TestLog.debug("TestCase8 in UnInit");
+		try {
+			streamManager.deRegisterListener(
+					StreamListener.STREAM_STATE_LISTENER, this);
+			streamManager.deRegisterListener(
+					StreamListener.STREAM_STATE_LISTENER, listner);
+		} catch (InvalidParameterException e) {
+			TestLog
+					.debug(" InvalidParameterException : while deregistering stream ");
+		}
+		xEventFilter = null;
+		xtvEventList = null;
+		xtvMgr = null;
+		firstPlayBackEvent = null;
+		streamManager = null;
+		listner = null;
+		secondPlayBackEvent = null;
+		TestLog.debug("TestCase3 in UnInit ends");
+
+	}
+
+	public void streamStateChanged(int streamType, int newState) {
+
+		TestLog.debug("Callback for streamstateChanged");
+		TestLog.debug("StreamType : " + streamType + "and NewState : "
+				+ newState);
+
+		if (newState == StreamStateListener.STREAM_STARTED
+				&& streamType == StreamType.PLAYBACK) {
+			try {
+				currentEvent = (XTVEventLocator) StreamManager.getInstance()
+						.getStream().getCurrentDecoderEvent().getEventLocator();
+				currentEventID = currentEvent.getXTVEventId();
+				TestLog.debug("currentEventID   " + currentEventID);
+				TestLog.debug("eventID   " + eventID);
+				if (currentEventID == eventID) {
+					TestLog.debug("TestCase :PASS");
+					setResult(PASS);
+					stall(0);
+				} else {
+					TestLog.debug("TestCase :FAIL");
+					setResult(FAIL);
+					stall(0);
+				}
+
+			} catch (StreamException e) {
+				TestLog.debug("StreamException----->" + e.getMessageId());
+			}
+		} else {
+			TestLog.debug("No STREAM_STARTED callBack : TestCase Failed");
+		}
+	}
+
+	public class Listner implements StreamStateListener {
+
+		public void streamStateChanged(int streamType, int newState) {
+			TestLog.debug("Callback for streamstateChanged");
+			TestLog.debug("StreamType : " + streamType + "and NewState : "
+					+ newState);
+
+			if (streamStopCalled) {
+				if (newState == StreamStateListener.STREAM_STOPPED) {
+					TestLog.debug("STREAM_STOPPED");
+					streamStopCalled = false;
+					// start play back A
+					try {
+						streamManager.playback(firstPlayBackEvent, 0);
+						TestLog.debug("Playback A DONE");
+					} catch (InvalidParameterException e) {
+						TestLog.debug(" InvalidParameterException --->"
+								+ e.getMessage());
+					} catch (StreamException e) {
+						TestLog
+								.debug(" StreamException  : while starting playback A ->"
+										+ e.getMessage());
+					}
+
+				}
+			}
+
+			if (newState == StreamStateListener.STREAM_STARTED
+					&& streamType == StreamType.PLAYBACK) {
+				TestLog.debug("STREAM_STARTED");
+				playBackStarted = true;
+			}
+
+		}
+
+	}
+
+}

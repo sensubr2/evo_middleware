@@ -1,0 +1,6 @@
+<!-- BookRecording Link File -->
+<project name="BookRecording">
+
+        <link name="config/L2/BookRecording_DVRLite.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

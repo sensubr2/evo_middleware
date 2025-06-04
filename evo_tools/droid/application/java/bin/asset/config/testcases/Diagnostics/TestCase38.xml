@@ -1,0 +1,19 @@
+<testcase name="TestCase38" desc="Pass all possible valid frontEndType">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="frontEndType" desc="1" type="int" value="0" />
+	</sequence>	
+	
+	<sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="frontEndType" desc="1" type="int" value="1" />
+	</sequence>
+	
+	<sequence name="sequence3" enable="true" desc="TODO" >
+	         <param name="frontEndType" desc="1" type="int" value="2" />
+	</sequence>
+	
+	<sequence name="sequence4" enable="true" desc="TODO" >
+	         <param name="frontEndType" desc="1" type="int" value="3" />
+	</sequence>
+
+</testcase>

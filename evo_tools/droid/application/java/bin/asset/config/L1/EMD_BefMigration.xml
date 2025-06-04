@@ -1,0 +1,18 @@
+<!-- EMD Bef_Migration TestCases -->
+<project name="EPG Engine">
+
+    <suite name="EMD_BefMigration" desc="Tests to run on EMD_OFF image ie before migration to EMD_ON" enable="true">
+
+			<testcase name="REM_BookSingleRemNWriteToFlash" enable ="true" desc="REM_BookSingleRemNWriteToFlash"/>
+			<testcase name="REC_BookSingleRecNWriteToFlash" enable ="true" desc="REC_BookSingleRecNWriteToFlash"/>
+			<testcase name="PDL_BookPdlDwnLdNWriteToFlash" enable ="true" desc="PDL_BookPdlDwnLdNWriteToFlash"/>
+			<testcase name="TBR_BookOnceEvtNWriteToFlash" enable ="false" desc="TBR_BookOnceEvtNWriteToFlash"/>
+			<testcase name="TBR_BookDailyEvtNWriteToFlash" enable ="true" desc="TBR_BookDailyEvtNWriteToFlash"/>			
+			<testcase name="Series_BookFutSeriesNWriteToFlash" enable ="true" desc="Series_BookFutSeriesNWriteToFlash"/>
+			
+            <testcase name="DownLoadPDLAssetNWriteMDToFile" enable ="false" desc=" Download pdl asset and write metadata to a file "/>
+            <testcase name="REM_BookMultiRemOfSatSerNListThemNWriteToFlash" enable ="false" desc="Book multiple reminders of SAT service N Liste them N write to this list ot flash"/>
+
+	</suite>
+
+</project>

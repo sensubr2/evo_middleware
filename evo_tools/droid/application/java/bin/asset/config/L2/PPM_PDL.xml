@@ -1,0 +1,29 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="PPM_PDL" desc="Test cases for PPM PDL" enable="true">
+              <testcase name="PDL_001_PDLPlayBack" enable="true" desc="Download a PDL and play it back"/>
+			  <testcase name="PDL_002_PDLScheduleTime" enable="false" desc="Schedule a PDL for download"/>
+			  <testcase name="PDL_003_PDLManualDownload" enable="true" desc="Book a PDL for manual download"/>
+			  <testcase name="PDL_005_DeleteImmediatePDL" enable="true" desc="Delete a PDL when its download is in progress"/>
+			  <testcase name="PDL_006_AlreadyBooked" enable="true" desc="Try to book a PDL that is already downloaded"/>
+			  <testcase name="PDL_007_LockBookedPDL" enable="true" desc="Book a PDL and lock it"/>
+			  <testcase name="PDL_008_SessionStatusPending" enable="true" desc="Book a PDL with add to top when one is already is in progress"/>
+			  <testcase name="PDL_009_Book4PDLAndList" enable="true" desc="Book 4 PDL and list it"/>
+			  <testcase name="PDL_010_RebootDownloadProgress" enable="false" desc="Book a PDL and reboot"/>
+			  <testcase name="PDL_011_StandyByonDownload" enable="true" desc="Book a PDL and go to standby"/>
+			  <testcase name="PDL_012_PauseResumeInsuffCredit" enable="true" desc="Pause a PDL with option Insufficient credit"/>
+			  <testcase name="PDL_013_PauseResumeSlotFull" enable="true" desc="Pause a PDL with option IIPV slot full"/>
+			  <testcase name="PDL_014_PauseResumeStoppedByUser" enable="true" desc="Pause a PDL with option Stopped by user"/>
+			  <testcase name="PDL_015_StopNormal" enable="true" desc="Stop a PDL with option NORMAL"/>
+			  <testcase name="PDL_016_StopRemoveHistory" enable="true" desc="Stop a PDL with option NORMAL"/>
+			  <testcase name="PDL_017_BookNormallyStoppedPDL" enable="true" desc="Stop a PDL with option NORMAL"/>
+			  <testcase name="PDL_018_DisableAllsessions" enable="true" desc="Stop a PDL with option NORMAL"/>
+			  <testcase name="PDL_004_PDLBookMaxSession" enable="true" desc="Book PDL till it reached maximum sessions"/>
+  			  <testcase name="PDL_019_ListPdlEvtsWthDownloadedStat" enable="false" desc="List PDL events with event status as Downloaded"/>
+			  <testcase name="PDL_020_ListPdlEvtsWthAllStatus" enable="false" desc="List PDL events with event status as Download inprogress, failed, starting, stopping, suspend"/>
+			  <testcase name="PDL_021_ListZeroPdlEvtsWthDownloadedStat" enable="false" desc="List Zero PDL events with event status as Downloaded"/>
+			  
+	  </suite>
+
+</project>

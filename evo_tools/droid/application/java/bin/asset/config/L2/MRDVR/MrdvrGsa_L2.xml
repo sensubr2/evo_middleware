@@ -1,0 +1,37 @@
+<!-- MRDVR  GSA  TestCases -->
+<project name="EPGE Droid">
+
+   
+	    <suite name="MrdvrGsa" desc="Test Cases for MrdvrGsa feature" enable="true">
+		    <testcase name="Mrdvr_020_PlannerForNoFilter" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_021_PlannerForCompleteRecodedContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_022_PlannerForPartialRecodedContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_023_PlannerForCompleteSeriesRecodedContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_025_PlannerForFullyRecordedXpushContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_026_PlannerForPartialRecordedXpushContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_027_PlannerForCompleteDownloadedContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_028_PlannerForCurrentlyDownloadingContent" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_029_PlannerForViewedContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_030_PlannerForUnViewedContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_031_PlannerForPermanentStorageContent" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_032_PlannerForDifferentBookingType" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_033_PlannerForDifferentContentClassifacation" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_034_PlannerForDifferentEventStatus" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_035_PlannerForMultipleDVRFilter" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_037_PlannerForMultiplePage" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_038_PlannerForMovingBetweenPages" enable="false" desc="L1"/>
+		    <testcase name="Mrdvr_039_PlannerForPreivousPage" enable="false" desc="L1"/>
+	        <testcase name="Mrdvr_039a_PlannerForPreivousPage" enable="false" desc="L1"/>
+	        <testcase name="Mrdvr_040_PlannerForThreshouldValue" enable="true" desc="L2"/>
+			<testcase name="Mrdvr_040a_PlannerForThreshouldValue" enable="true" desc="L2"/>
+			<testcase name="Mrdvr_040b_PlannerForThreshouldValue" enable="true" desc="L2"/>
+			<testcase name="Mrdvr_040c_PlannerForThreshouldValue" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_000_PlannerForALLFilter" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_000_PlannerForClassificationType" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_000_PlannerForDownloadedContent" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_000_PlannerForRecordedContent" enable="true" desc="L2"/>
+		    <testcase name="Mrdvr_000_PlannerForReminderEvents" enable="true" desc="L2"/>
+
+		</suite>	
+		
+</project>

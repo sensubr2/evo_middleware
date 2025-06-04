@@ -1,0 +1,4 @@
+<!-- EMD Review Buffer Link File -->
+<project name="EMD_PVR">
+        <link name="config/L1/EMD_RB.xml"  desc="EMD Review Buffer use cases" enable="true"/>
+</project>

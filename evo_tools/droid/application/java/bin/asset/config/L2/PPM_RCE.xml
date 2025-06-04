@@ -1,0 +1,8 @@
+<!--PPM-RCE test cases -->
+<project name="EPG Engine">
+
+       <suite  name="PPM" desc="Test cases for PPM RCE" enable="true">
+              <testcase name="RCE.RCE_001_CreateSnapshotAddAndRemoveBookmark" enable="true" desc="RCE Create Snapshot, Add And Remove Bookmark"/>
+	   </suite>
+
+</project>

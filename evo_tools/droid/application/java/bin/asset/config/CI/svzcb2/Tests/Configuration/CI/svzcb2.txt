@@ -1,0 +1,32 @@
+
+
+killall -9 dhcpcd
+
+export LD_LIBRARY_PATH=/NDS/helper/
+
+cd /NDS/drivers/modules
+
+insmod callisto_97405.ko
+insmod callisto_periph.ko
+insmod callisto_tuner.ko
+
+./jhmknods.sh
+./bumper bumper.cfg
+./splash
+
+
+echo ""
+echo ""
+echo "&&&&&&&&&&&&& END OF CDI driver boot &&&&&&&&&&&&&&&&&&&&&&"
+echo ""
+echo ""
+
+
+cd /NDS/bin
+klogd -c 5
+ulimit -c unlimited
+
+
+echo ""
+echo "<<<<< Loading EPG from /NDS/bin >>>>>"
+echo ""

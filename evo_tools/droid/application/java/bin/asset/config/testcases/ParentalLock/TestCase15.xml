@@ -1,0 +1,7 @@
+<testcase name="TestCase15" desc="Tune to a service that is both high parental and blocked">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelNumber" desc="1" type="int" value="112" />
+
+  	</sequence>
+</testcase>

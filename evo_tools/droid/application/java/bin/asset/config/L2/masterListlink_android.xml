@@ -1,0 +1,6 @@
+<!-- MasterList Link File -->
+<project name="android">
+
+        <link name="config/L2/masterList_android.xml"  desc="List of test cases to be enabled for nexus" enable="true"/>
+        
+</project>

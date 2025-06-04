@@ -1,0 +1,15 @@
+<testcase name="TestCase19" desc="High parental event - No parental event - Parental Time Out - High parental event">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="1stChannelIndex" desc="1" type="int" value="1"/>
+
+  			<param name="2ndChannelIndex" desc="1" type="int" value="0"/>
+
+  			<param name="3rdChannelIndex" desc="1" type="int" value="1"/>
+			<param name="PASSWORD1" desc="1" type="int" value="8"/>
+  			<param name="PASSWORD2" desc="1" type="int" value="8"/>
+  			<param name="PASSWORD3" desc="1" type="int" value="8"/>
+  			<param name="PASSWORD4" desc="1" type="int" value="8"/>
+
+  	</sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<!-- HTTP_player Link File -->
+<project name="Core Droid testcases">
+
+		<link name="config/L1/HTTP_Player.xml"  desc="HTTP Player testcases" enable="true"/>
+
+</project>

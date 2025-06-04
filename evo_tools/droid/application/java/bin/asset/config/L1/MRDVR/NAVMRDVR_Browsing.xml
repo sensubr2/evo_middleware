@@ -1,0 +1,112 @@
+<!-- Navigator catalogue browsing TestCases -->
+<project name="Core Droid testcases">
+
+	<suite name="Navigator_Browsing" desc="Device browsing Testcases" enable="true">
+			<testcase name="NAVMRDVR_TESTCASE_501" nativeid="22501" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_502" nativeid="22502" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_503" nativeid="22503" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_504" nativeid="22504" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_505" nativeid="22505" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_506" nativeid="22506" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_507" nativeid="22507" enable="false" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_508" nativeid="22508" enable="false" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_509" nativeid="22509" enable="false" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_510" nativeid="22510" enable="false" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_511" nativeid="22511" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_512" nativeid="22512" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_513" nativeid="22513" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_514" nativeid="22514" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_515" nativeid="22515" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_516" nativeid="22516" enable="false" desc="Direct Children for EPG cont - Not Req in this phase"/>
+			<testcase name="NAVMRDVR_TESTCASE_517" nativeid="22517" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_518" nativeid="22518" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_519" nativeid="22519" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_520" nativeid="22520" enable="false" desc="Device-ID URL format has changed - Now it is invalid"/>
+			<testcase name="NAVMRDVR_TESTCASE_521" nativeid="22521" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_522" nativeid="22522" enable="false" desc="Device-ID URL format has changed - Now it is invalid"/>
+			<testcase name="NAVMRDVR_TESTCASE_523" nativeid="22523" enable="false" desc="Device-ID URL format has changed - Now it is invalid"/>
+			<testcase name="NAVMRDVR_TESTCASE_524" nativeid="22524" enable="false" desc="Device-ID URL format has changed - Now it is invalid"/>
+			<testcase name="NAVMRDVR_TESTCASE_525" nativeid="22525" enable="false" desc="Device-ID URL format has changed - Now it is invalid"/>
+			<testcase name="NAVMRDVR_TESTCASE_526" nativeid="22526" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_527" nativeid="22527" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_528" nativeid="22528" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_529" nativeid="22529" enable="false" desc="Testcase to start browse in multiple sessions"/>
+			<testcase name="NAVMRDVR_TESTCASE_530" nativeid="22530" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_531" nativeid="22531" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_532" nativeid="22532" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_533" nativeid="22533" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_534" nativeid="22534" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_535" nativeid="22535" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_536" nativeid="22536" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_537" nativeid="22537" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_538" nativeid="22538" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_539" nativeid="22539" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_540" nativeid="22540" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_541" nativeid="22541" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_542" nativeid="22542" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_543" nativeid="22543" enable="false" desc="Metadata for Item - duplicate tc"/>
+			<testcase name="NAVMRDVR_TESTCASE_544" nativeid="22544" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_545" nativeid="22545" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_546" nativeid="22546" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_547" nativeid="22547" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_548" nativeid="22548" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_549" nativeid="22549" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_550" nativeid="22550" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_551" nativeid="22551" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_552" nativeid="22552" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_553" nativeid="22553" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_554" nativeid="22554" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_555" nativeid="22555" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_556" nativeid="22556" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_557" nativeid="22557" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_558" nativeid="22558" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_559" nativeid="22559" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_560" nativeid="22560" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_561" nativeid="22561" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_562" nativeid="22562" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_563" nativeid="22563" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_564" nativeid="22564" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_565" nativeid="22565" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_566" nativeid="22566" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_567" nativeid="22567" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_568" nativeid="22568" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_569" nativeid="22569" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_570" nativeid="22570" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_571" nativeid="22571" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_572" nativeid="22572" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_573" nativeid="22573" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_574" nativeid="22574" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_575" nativeid="22575" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_576" nativeid="22576" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_577" nativeid="22577" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_578" nativeid="22578" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_579" nativeid="22579" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_580" nativeid="22580" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_581" nativeid="22581" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_582" nativeid="22582" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_583" nativeid="22583" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_584" nativeid="22584" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_585" nativeid="22585" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_586" nativeid="22586" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_587" nativeid="22587" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_588" nativeid="22588" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_589" nativeid="22589" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_590" nativeid="22590" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_591" nativeid="22591" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_592" nativeid="22592" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_593" nativeid="22593" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_594" nativeid="22594" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_595" nativeid="22595" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_596" nativeid="22596" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_597" nativeid="22597" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_598" nativeid="22598" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_599" nativeid="22599" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_600" nativeid="22600" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_601" nativeid="22601" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_602" nativeid="22602" enable="true" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_603" nativeid="22603" enable="false" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_604" nativeid="22604" enable="false" desc="MRDVR Navigator browsing testcase"/>
+			<testcase name="NAVMRDVR_TESTCASE_605" nativeid="22605" enable="false" desc="MRDVR Navigator browsing testcase"/>
+	</suite>
+
+</project>

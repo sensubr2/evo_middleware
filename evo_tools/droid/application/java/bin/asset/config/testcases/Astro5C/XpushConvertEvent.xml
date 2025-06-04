@@ -1,0 +1,11 @@
+<testcase name="XpushConvertEvent" desc="XpushConvertEvent">
+	<sequence name="XpushConvertEvent" enable="true" desc="XpushConvertEvent" >
+		<param name="SearchString" desc="Search String" type="string" value="J" />
+		<param name="Source" desc="VOD" type="int" value="4" />
+		<param name="Language" desc="English" type="string" value="eng" />
+		<param name="LanguageType" desc="AudioorSubtitle" type="int" value="4" />				
+		<param name="SearchField" desc="Title" type="int" value="1" />
+		<param name="SortType" desc="Title" type="int" value="1" />
+		<param name="SortOrder" desc="Ascending Order" type="int" value="1" />
+	</sequence>
+</testcase>

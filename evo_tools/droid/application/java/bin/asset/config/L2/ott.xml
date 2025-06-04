@@ -1,0 +1,144 @@
+<!-- ViasatOTT TestCases -->
+<project name="OTT">
+
+    <suite name="OTT" desc="OTT Testcases" enable="true">
+            <testcase name="OTT_TESTCASE_001" nativeid="22201" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_002" nativeid="22202" enable="false" desc="COMMENTED - Tune to SD service"/>
+            <testcase name="OTT_TESTCASE_003" nativeid="22203" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_004" nativeid="22204" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_005" nativeid="22205" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_006" nativeid="22206" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_007" nativeid="22207" enable="false" desc="COMMENTED - [SYSTEM IS HALTING]"/>
+            <testcase name="OTT_TESTCASE_008" nativeid="22208" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_009" nativeid="22209" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_010" nativeid="22210" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_011" nativeid="22211" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_012" nativeid="22212" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_013" nativeid="22213" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_014" nativeid="22214" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_015" nativeid="22215" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_016" nativeid="22216" enable="false" desc="Invalid Service Ref"/>
+            <testcase name="OTT_TESTCASE_017" nativeid="22217" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_018" nativeid="22218" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_019" nativeid="22219" enable="false" desc="ISSUE - NULL check APISubtitleLang"/>
+            <testcase name="OTT_TESTCASE_020" nativeid="22220" enable="false" desc="Invalid Service Ref"/>
+            <testcase name="OTT_TESTCASE_021" nativeid="22221" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_022" nativeid="22222" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_023" nativeid="22223" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_024" nativeid="22224" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_025" nativeid="22225" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_026" nativeid="22226" enable="false" desc="Invalid Service Ref"/>
+            <testcase name="OTT_TESTCASE_027" nativeid="22227" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_028" nativeid="22228" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_029" nativeid="22229" enable="false" desc="ISSUE - NULL check APIAudioLang"/>
+            <testcase name="OTT_TESTCASE_030" nativeid="22230" enable="false" desc="Invalid Service Ref"/>
+            <testcase name="OTT_TESTCASE_031" nativeid="22231" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_032" nativeid="22232" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_033" nativeid="22233" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_034" nativeid="22234" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_035" nativeid="22235" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_036" nativeid="22236" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_037" nativeid="22237" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_038" nativeid="22238" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_039" nativeid="22239" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_040" nativeid="22240" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_041" nativeid="22241" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_042" nativeid="22242" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_043" nativeid="22243" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_044" nativeid="22244" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_045" nativeid="22245" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_046" nativeid="22246" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_047" nativeid="22247" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_048" nativeid="22248" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_049" nativeid="22249" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_050" nativeid="22250" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_051" nativeid="22251" enable="false" desc="ISSUE - APIServiceProvider fails"/>
+            <testcase name="OTT_TESTCASE_052" nativeid="22252" enable="false" desc="ISSUE - APIServiceProvider fails"/>
+            <testcase name="OTT_TESTCASE_053" nativeid="22253" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_054" nativeid="22254" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_055" nativeid="22255" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_056" nativeid="22256" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_057" nativeid="22257" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_058" nativeid="22258" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_059" nativeid="22259" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_060" nativeid="22260" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_061" nativeid="22261" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_062" nativeid="22262" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_063" nativeid="22263" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_064" nativeid="22264" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_065" nativeid="22265" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_066" nativeid="22266" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_067" nativeid="22267" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_068" nativeid="22268" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_069" nativeid="22269" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_070" nativeid="22270" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_071" nativeid="22271" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_072" nativeid="22272" enable="false" desc="ISSUE - APIBouquetServiceType fails for SAT service"/>
+            <testcase name="OTT_TESTCASE_073" nativeid="22273" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_074" nativeid="22274" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_075" nativeid="22275" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_076" nativeid="22276" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_077" nativeid="22277" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_078" nativeid="22278" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_079" nativeid="22279" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_080" nativeid="22280" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_081" nativeid="22281" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_082" nativeid="22282" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_083" nativeid="22283" enable="false" desc="ISSUE - APINextPseudoChNum fails for NIT"/>
+            <testcase name="OTT_TESTCASE_084" nativeid="22284" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_085" nativeid="22285" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_086" nativeid="22286" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_087" nativeid="22287" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_088" nativeid="22288" enable="false" desc="ISSUE - APIPrevPseudoChNum fails for NIT"/>
+            <testcase name="OTT_TESTCASE_089" nativeid="22289" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_090" nativeid="22290" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_091" nativeid="22291" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_092" nativeid="22292" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_093" nativeid="22293" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_094" nativeid="22294" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_095" nativeid="22295" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_096" nativeid="22296" enable="false" desc="ISSUE - APIGetSchEpgInformation fails"/>
+            <testcase name="OTT_TESTCASE_097" nativeid="22297" enable="false" desc="ISSUE - APIGetSchEpgInformation fails"/>
+            <testcase name="OTT_TESTCASE_098" nativeid="22298" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_099" nativeid="22299" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_100" nativeid="22300" enable="false" desc="ISSUE - system crashes for OOB sync"/>
+            <testcase name="OTT_TESTCASE_101" nativeid="22301" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_102" nativeid="22302" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_103" nativeid="22303" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_104" nativeid="22304" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_105" nativeid="22305" enable="false" desc="ISSUE - APISchEventExtendedInfo fails"/>
+            <testcase name="OTT_TESTCASE_106" nativeid="22306" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_107" nativeid="22307" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_108" nativeid="22308" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_109" nativeid="22309" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_110" nativeid="22310" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_111" nativeid="22311" enable="false" desc="ISSUE - APISchEventServiceGroup fails"/>
+            <testcase name="OTT_TESTCASE_112" nativeid="22312" enable="false" desc="ISSUE - APISchEventServiceGroup fails"/>
+            <testcase name="OTT_TESTCASE_113" nativeid="22313" enable="false" desc="ISSUE - APISchCheckEvGroup fails"/>
+            <testcase name="OTT_TESTCASE_114" nativeid="22314" enable="false" desc="ISSUE - APISchCheckEvGroup fails"/>
+            <testcase name="OTT_TESTCASE_115" nativeid="22315" enable="false" desc="OTT - not applicable on present scope"/>
+            <testcase name="OTT_TESTCASE_116" nativeid="22316" enable="false" desc="OTT - not applicable on present scope"/>
+            <testcase name="OTT_TESTCASE_117" nativeid="22317" enable="false" desc="OTT - not applicable on present scope"/>
+            <testcase name="OTT_TESTCASE_118" nativeid="22318" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_119" nativeid="22319" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_120" nativeid="22320" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_121" nativeid="22321" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_122" nativeid="22322" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_123" nativeid="22323" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_124" nativeid="22324" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_125" nativeid="22325" enable="false" desc="ISSUE - APIGetRecordReplayAccessInfo fails"/>
+            <testcase name="OTT_TESTCASE_134" nativeid="22334" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_135" nativeid="22335" enable="false" desc="ISSUE - APISchCancelGridWindowEventsRequest doesnt support for CANCEL_SPECIFIED_REQ"/>
+            <testcase name="OTT_TESTCASE_136" nativeid="22336" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_137" nativeid="22337" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_138" nativeid="22338" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_139" nativeid="22339" enable="false" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_140" nativeid="22340" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_141" nativeid="22341" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_142" nativeid="22342" enable="false" desc="ISSUE - APIDisableEitService fails for SAT service"/>
+            <testcase name="OTT_TESTCASE_143" nativeid="22343" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_144" nativeid="22344" enable="true" desc="OTT DROID TESTCASES"/>
+            <testcase name="OTT_TESTCASE_145" nativeid="22345" enable="true" desc="OTT DROID TESTCASES"/>
+    </suite>
+
+</project>

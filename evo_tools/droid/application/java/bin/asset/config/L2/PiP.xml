@@ -1,0 +1,86 @@
+<project name="EPG Engine">
+
+	<suite name="PIP" desc="Test cases for PIP" enable="true">
+		
+		<testcase name="PIP_001_TuneMainPIP" enable="true" desc="PIP_001_TuneMainPIP"/>
+		<testcase name="PIP_002_ChannelZapinMain" enable="true" desc="PIP_002_ChannelZapinMain"/>
+		<testcase name="PIP_003_ChannelZapinPIP" enable="true" desc="PIP_003_ChannelZapinPIP"/>
+		<testcase name="PIP_004_StopPIP" enable="true" desc="PIP_004_StopPIP"/>
+		<testcase name="PIP_005_RecordInMain" enable="true" desc="PIP_005_RecordInMain"/>
+		<testcase name="PIP_006_RecordingInPIP" enable="true" desc="PIP_006_RecordingInPIP"/>
+		<testcase name="PIP_007_RBinMainAfterPIP" enable="true" desc="PIP_007_RBinMainAfterPIP"/>
+		<testcase name="PIP_008_LivePauseinMainAfterPIP" enable="true" desc="PIP_008_LivePauseinMainAfterPIP"/>
+		<testcase name="PIP_009_LivePausePlayinMainAfterPIP" enable="true" desc="PIP_009_LivePausePlayinMainAfterPIP"/>
+		<testcase name="PIP_010_LivePausePlayRewindinMainAfterPIP" enable="true" desc="PIP_010_LivePausePlayRewindinMainAfterPIP"/>
+		<testcase name="PIP_011_LivePausePlayFastforwardinMainAfterPIP" enable="true" desc="PIP_011_LivePausePlayFastforwardinMainAfterPIP"/>
+		<testcase name="PIP_012_PlayBackinMain" enable="true" desc="PIP_012_PlayBackinMain"/>
+		<testcase name="PIP_013_PlayBackPauseinMain" enable="true" desc="PIP_013_PlayBackPauseinMain"/>
+		<testcase name="PIP_014_PlayBackPausePlayinMain" enable="true" desc="PIP_014_PlayBackPausePlayinMain"/>
+		<testcase name="PIP_015_PlayBackPausePlayRewindinMain" enable="true" desc="PIP_015_PlayBackPausePlayRewindinMain"/>
+		<testcase name="PIP_016_PlayBackPausePlayFastFarwardinMain" enable="true" desc="PIP_016_PlayBackPausePlayFastFarwardinMain"/>
+		<testcase name="PIP_017_TuneBlockedSevirceInMain" enable="true" desc="PIP_017_TuneBlockedSevirceInMain"/>
+		<testcase name="PIP_018_TuneBlockedSevirceInPIP" enable="true" desc="PIP_018_TuneBlockedSevirceInPIP"/>
+		<testcase name="PIP_019_ParentalLockTuneBlockedServiceInMain" enable="true" desc="PIP_019_ParentalLockTuneBlockedServiceInMain"/>
+		<testcase name="PIP_020_ParentalLockTuneBlockedServiceInPIP" enable="true" desc="PIP_020_ParentalLockTuneBlockedServiceInPIP"/>
+		<testcase name="PIP_021_ParentalLockTuneBlockedServiceInMainWrongPin" enable="true" desc="PIP_021_ParentalLockTuneBlockedServiceInMainWrongPin"/>
+		<testcase name="PIP_022_ParentalLockTuneBlockedServiceInPIPWrongPin" enable="true" desc="PIP_022_ParentalLockTuneBlockedServiceInPIPWrongPin"/>
+		<testcase name="PIP_023_StandbyMainInLive" enable="true" desc="PIP_023_StandbyMainInLive"/>
+		<testcase name="PIP_024_StandbyMainPIPInLive" enable="true" desc="PIP_024_StandbyMainPIPInLive"/>
+		<testcase name="PIP_025_DisablePVR" enable="true" desc="PIP_025_DisablePVR"/>
+		<testcase name="PIP_026_DisableEnablePVR" enable="true" desc="PIP_026_DisableEnablePVR"/>
+		<testcase name="PIP_027_TuneMainPIPTuneHighParanetalRatingServiceMain" enable="true" desc="PIP_027_TuneMainPIPTuneHighParanetalRatingServiceMain"/>
+		<testcase name="PIP_028_TuneMainPIPTuneHighParanetalRatingServicePIP" enable="true" desc="PIP_028_TuneMainPIPTuneHighParanetalRatingServicePIP"/>
+		<testcase name="PIP_029_SwapWindows" enable="true" desc="PIP_029_SwapWindows"/>
+		<testcase name="PIP_030_CheckingMainstatusAfterSwap" enable="true" desc="PIP_030_CheckingMainstatusAfterSwap"/>
+		<testcase name="PIP_031_CheckingPIPstatusAfterSwap" enable="true" desc="PIP_031_CheckingPIPstatusAfterSwap"/>
+		<testcase name="PIP_080_CheckingbothContextsStatusAfterSwap" enable="true" desc="PIP_080_CheckingbothContextsStatusAfterSwap"/>
+		<testcase name="PIP_032_SwapAfterParentelLockClearInMain" enable="true" desc="PIP_032_SwapAfterParentelLockClearInMain"/>
+		<testcase name="PIP_033_SwapAfterParentelLockClearInPIP" enable="true" desc="PIP_033_SwapAfterParentelLockClearInPIP"/>
+		<testcase name="PIP_034_SwapafterTuneHighParanetalRatingServiceMain" enable="true" desc="PIP_034_RecordInPIPAfterSwap"/>
+		<testcase name="PIP_035_SwapafterTuneHighParanetalRatingServicePIP" enable="true" desc="PIP_035_PlayBackInMainAfterSwap"/>
+		<testcase name="PIP_036_RBinMainAfterSwap" enable="true" desc="PIP_036_PlayBacPausekInMainAfterSwap"/>
+		<testcase name="PIP_037_ChannelChangeinMainAfterSwap" enable="true" desc="PIP_037_PlayBacPausePlaykInMainAfterSwap"/>
+		<testcase name="PIP_038_ChannelChangeinPIPAfterSwap" enable="true" desc="PIP_038_PlayBacPausePlayRewindkInMainAfterSwap"/>
+		<testcase name="PIP_039_StopPIPAfterSwap" enable="true" desc="PIP_039_PlayBacPausePlayFastforwardkInMainAfterSwap"/>
+		<testcase name="PIP_040_RecordInMainAfterSwap" enable="true" desc="PIP_040_TuneBlockedServiceinMainAfterSwap"/>
+		<testcase name="PIP_041_RecordInPIPAfterSwap" enable="true" desc="PIP_041_TuneBlockedServiceinPIPAfterSwap"/>
+		<testcase name="PIP_042_PlayBackInMainAfterSwap" enable="true" desc="PIP_042_LivePauseinMainAfterSwap"/>
+		<testcase name="PIP_043_PlayBacPausekInMainAfterSwap" enable="true" desc="PIP_043_LivePausePlayinMainAfterSwap"/>
+		<testcase name="PIP_044_PlayBacPausePlaykInMainAfterSwap" enable="true" desc="PIP_044_LivePausePlayRewindinMainAfterSwap"/>
+		<testcase name="PIP_045_PlayBacPausePlayRewindkInMainAfterSwap" enable="true" desc="PIP_045_LivePausePlayFastFarwordinMainAfterSwap"/>
+		<testcase name="PIP_046_PlayBacPausePlayFastforwardkInMainAfterSwap" enable="true" desc="PIP_046_DisablePVRAfterSwap"/>
+		<testcase name="PIP_047_LivePauseinMainAfterSwap" enable="true" desc="PIP_047_DisableEnablePVRAfterSwap"/>
+		<testcase name="PIP_048_LivePausePlayinMainAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_049_LivePausePlayRewindinMainAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_050_LivePausePlayFastFarwordinMainAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_051_TuneBlockedServiceinMainAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_052_TuneBlockedServiceinPIPAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_053_DisablePVRAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_054_DisableEnablePVRAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_055_StandbyAfterSwap" enable="true" desc="PIP_048_StandbyAfterSwap"/>
+		<testcase name="PIP_056_TuneRecordinginMainLiveinPIPTuneOtherServiceinMain" enable="true" desc="PIP_064_TuneRecordinginMainTuneRecordingPIPRecordingOtherService"/>
+		<testcase name="PIP_057_TuneRecordinginMainTuneRecordingPIPTuneOtherServiceinMain" enable="true" desc="PIP_065_TuneRecordinginMainRecordingRecordingOtherServiceinMain"/>
+		<testcase name="PIP_058_TuneRecordinginMainTuneRecordingPIPTuneOtherServiceinPIP" enable="true" desc="PIP_059_TuneRecordinginMainLiveinPIPRecordingOtherService"/>
+		<testcase name="PIP_059_TuneinMainTuneRecordinginPIPTuneOtherServiceinPIP" enable="true" desc="PIP_060_TuneinMainTuneRecordinginPIPRecordinginOtherService"/>
+		<testcase name="PIP_060_TuneRecordinginMainRecordingTuneOtherServiceinMain" enable="true" desc="PIP_061_TuneinMainRecordingRecordingOtherService"/>
+		<testcase name="PIP_061_TuneRecordinginMainRecordingTuneOtherServiceinPIP" enable="true" desc="PIP_051_TuneRecordinginMainLiveinPIPTuneOtherServiceinMain"/>
+		<testcase name="PIP_062_PlayBackRecordinginMainTuneRecordinginPIPTuneOtherServiceinPIP" enable="true" desc="PIP_052_TuneRecordinginMainTuneRecordingPIPTuneOtherServiceinMain"/>
+		<testcase name="PIP_063_LivePauseinMainTuneRecordinginPIPTuneOtherServiceinPIP" enable="true" desc="PIP_053_TuneRecordinginMainTuneRecordingPIPTuneOtherServiceinPIP"/>
+		<testcase name="PIP_064_TuneinMainRecordingRecordingOtherService" enable="true" desc="PIP_054_TuneinMainTuneRecordinginPIPTuneOtherServiceinPIP"/>
+		<testcase name="PIP_065_TuneinMainTuneRecordinginPIPRecordinginOtherService" enable="true" desc="PIP_055_TuneRecordinginMainRecordingTuneOtherServiceinMain"/>
+		<testcase name="PIP_066_TuneRecordinginMainLiveinPIPRecordingOtherService" enable="true" desc="PIP_056_TuneRecordinginMainRecordingTuneOtherServiceinPIP"/>
+		<testcase name="PIP_067_PlayBackRecordinginMainTuneRecordinginPIPRecordingOtherService" enable="true" desc="PIP_057_PlayBackRecordinginMainTuneRecordinginPIPTuneOtherServiceinPIP"/>
+		<testcase name="PIP_068_LivePauseRecordinginMainTuneRecordinginPIPRecordingOtherService" enable="true" desc="PIP_058_LivePauseinMainTuneRecordinginPIPTuneOtherServiceinPIP"/>
+		<testcase name="PIP_069_TuneRecordinginMainTuneRecordingPIPRecordingOtherService" enable="true" desc="PIP_062_PlayBackRecordinginMainTuneRecordinginPIPRecordingOtherService"/>
+		<testcase name="PIP_070_TuneRecordinginMainRecordingRecordingOtherServiceinMain" enable="true" desc="PIP_063_LivePauseRecordinginMainTuneRecordinginPIPRecordingOtherService"/>
+		<testcase name="PIP_028_SwapAfterParentelLockClearInMain" enable="true" desc="PIP_028_SwapAfterParentelLockClearInMain"/>
+		<testcase name="PIP_071_FastChannelZapinMain" enable="true" desc="PIP_028_SwapAfterParentelLockClearInMain"/>
+		<testcase name="PIP_072_FastChannelZapinPIP" enable="true" desc="PIP_028_SwapAfterParentelLockClearInMain"/>
+		<testcase name="PIP_073_RBPlaybackinMainTuneRecordinginPIPTuneOtherServiceinPIP" enable="true" desc="PIP_028_SwapAfterParentelLockClearInMain"/>
+		<testcase name="PIP_074_RBPlaybackRecordinginMainTuneRecordinginPIPRecordingOtherServiceinPIP" enable="true" desc="PIP_028_SwapAfterParentelLockClearInMain"/>
+		<testcase name="PIP_075_TuneBlockedSevirceInMainAfterStandby" enable="true" desc="PIP_028_SwapAfterParentelLockClearInMain"/>
+		<testcase name="PIP_076_TuneBlockedSevirceInPIPAfterStandby" enable="true" desc="PIP_028_SwapAfterParentelLockClearInMain"/>
+		
+	</suite>
+		
+</project>

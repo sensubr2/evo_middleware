@@ -1,0 +1,24 @@
+<suite name="MosaicSuite" desc="Default values">
+     <param name="mosaic_loc_onId" desc="Mosaic rows"  type="int" value="1" />
+     <param name="mosaic_loc_tsId" desc="Mosaic rows"  type="int" value="4" />
+     <param name="mosaic_loc_serviceId" desc="Mosaic rows"  type="int" value="1000" />
+     <param name="mosaicCols" desc="Mosaic cols" type="int" value="4" />
+     <param name="mosaicRows" desc="Mosaic rows"  type="int" value="4" />
+     <param name="mosaicCellCount" desc="Mosaic cell count"  type="int" value="13" />    
+     <param name="cell0" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="0,0,0,1,1,3,1,9,4" />
+     <param name="cell1" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="1,0,1,1,1,0,2,10,5" />
+     <param name="cell2" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="2,0,2,1,1,1,3,11,5" /> 
+     <param name="cell3" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="3,0,3,1,1,2,0,12,6" />  
+     <param name="cell4" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="4,1,0,1,1,6,5,0,7" /> 
+     <param name="cell5" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="5,1,1,2,2,4,6,1,10" /> 
+     <param name="cell6" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="6,1,3,1,1,5,4,3,8" /> 
+     <param name="cell7" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="7,2,0,1,1,8,5,4,9" /> 
+     <param name="cell8" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="8,2,3,1,1,5,7,6,12" />  
+     <param name="cell9" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="9,3,0,1,1,12,10,7,0" /> 
+     <param name="cell10" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="10,3,1,1,1,9,11,5,1" /> 
+     <param name="cell11" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="11,3,2,1,1,10,12,5,2" /> 
+     <param name="cell12" desc="Mosaic cell list info: logicalCellId,x,y,height,width,cellUp,cellDown,cellLeft,cellRight." type="String" value="12,3,3,1,1,11,9,8,3" /> 
+     <param name="tune_to_moasic_wait" desc="Wait for tunning to mosaic channel to get complete"  type="int" value="5000" />  
+     <param name="move_focus_wait" desc="Wait for moving focus and changing audio to get complete"  type="int" value="5000" />
+     <param name="additional_wait" desc="additional wait to make sure the cases have been finished in preformance test."  type="int" value="20000" />
+</suite>

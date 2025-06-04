@@ -1,0 +1,18 @@
+<testcase name="GlobalSearch13" desc=" startglobal search  get a result and acquire a next page ">
+		<sequence name="Sequence 1" enable="true" desc="startglobal search  get a result and acquire a next page" >
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="thresholdLimit" desc="1" type="int" value="101" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="nor" />
+						<param name="searchString" desc="1" type="string" value="101" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="maxEventNumber" desc="1" type="int" value="201" />
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="classificationId" desc="1" type="int" value="1" />
+						<param name="catalogueId" desc="1" type="int" value="1" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="1" />
+						<param name="pageSize" desc="1" type="int" value="1" />
+		</sequence>
+</testcase>

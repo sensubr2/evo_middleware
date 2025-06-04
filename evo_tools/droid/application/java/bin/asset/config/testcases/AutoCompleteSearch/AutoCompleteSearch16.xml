@@ -1,0 +1,15 @@
+<testcase name="AutoCompleteSearch16" desc=" start Auto complete search by passing non matching string.">
+		<sequence name="Sequence 1" enable="true" desc=" start Auto complete by passing non matching string." >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="friends" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="criteriaFlags" desc="1" type="int" value="2" />
+						<param name="pageSize" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="sortType" desc="1" type="int" value="2" />
+		</sequence>
+</testcase>

@@ -1,0 +1,8 @@
+<testcase name="GenericTestCase6" desc="Create more than maximum number of epgservicelist of generic type">
+    <sequence name="masterList" enable="true" desc="Create more than maximum number of epgservicelist of generic type">
+    
+		<param name="max" desc="Value of maximum number of epgservicelist of type generic" type="int" value="3" />
+		
+	</sequence>
+	
+</testcase>

@@ -1,0 +1,10 @@
+<!--Terrestial scan TestCases -->
+
+<project name="TerScan">
+		<suite name="TerScan" desc="Terrestrial scan Check" enable="true">
+		       <testcase name="TerScan_01_ScanStoreTuneFTAService" enable="true" desc="Check Terrestrial Scan, Store and Tune FTA Services"/>
+		       <testcase name="TerScan_02_DeleteService" enable="true" desc="Check Delete FTA Services"/>
+		       <testcase name="TerScan_03_DeleteAllServices" enable="true" desc="Check Delete All FTA Services"/>
+
+		</suite>
+</project>

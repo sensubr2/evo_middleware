@@ -1,0 +1,10 @@
+rm -rf /NDS/bin/nvram.dat
+
+
+
+
+
+
+
+./clearnvram.elf
+

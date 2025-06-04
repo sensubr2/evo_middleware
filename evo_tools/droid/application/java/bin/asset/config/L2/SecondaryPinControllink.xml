@@ -1,0 +1,6 @@
+<!-- SecondaryPinControl Link File -->
+<project name="SecondaryPinControl">
+
+        <link name="config/L2/SecondaryPinControl.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

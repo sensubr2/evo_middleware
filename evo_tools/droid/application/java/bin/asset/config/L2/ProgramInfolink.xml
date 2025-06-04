@@ -1,0 +1,6 @@
+<!-- ProgramInfo Link File -->
+<project name="ProgramInfo">
+
+        <link name="config/L2/ProgramInfo.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

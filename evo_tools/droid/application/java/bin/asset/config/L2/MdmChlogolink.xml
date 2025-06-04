@@ -1,0 +1,6 @@
+<!-- Channel Logo Link File -->
+<project name="Channel Logo">
+
+        <link name="config/L2/MdmChlogo.xml"  desc="Configuration file having list of core Channel Logo test cases to be executed" enable="true"/>
+        
+</project>

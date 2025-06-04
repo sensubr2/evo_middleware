@@ -1,0 +1,10 @@
+<testcase name="TestCase56" desc="create multiple session for auto complete seraching  and get notification ">
+	<sequence name="Sequence 1" enable="true" desc="auto search .." > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="nor" />
+  			<param name="searchField" desc=" searchField" type="int" value="268435455" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  			<param name="timeLimit" desc="timeLimit for searching" type="int" value="5000" />
+  			<param name="searchString" desc="string to be searched" type="string" value="friends" />
+  			<param name="maxNoOfSession" desc="max no of session " type="int" value="5" />
+     </sequence>
+</testcase>

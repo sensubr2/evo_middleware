@@ -1,0 +1,11 @@
+<testcase name="CableScan_029_ScanWithNetworkInfoTypeAsSatellite" desc="Cable scan operation with NetworkInformation.NETWORK_INFO_TYPE_SATELLITE">
+	<sequence name="Sequence 1" enable="true" desc="Trying for the sattelite scan, with cable scan parameters"> 		
+  			<param name="symrate" desc="Symbol rate used in the scanning" type="int" value="26880" />
+  			<param name="modulation" desc="QAModulation used for scanning" type="int" value="256" />
+  			<param name="startfreq" desc="valid start freuency" type="int" value="71303248" />
+  			<param name="endfreq" desc="valid end frequency" type="int" value="71303300" />
+  			<param name="stepfreq" desc="valid step frequecny" type="int" value="8" />
+  			<param name="FECOuterRate" desc="FEC outer rate value " type="int" value="2" />
+  			<param name="FECInnerRate" desc="FEC inner rate value" type="int" value="15" />
+  	</sequence>
+</testcase>

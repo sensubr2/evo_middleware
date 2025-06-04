@@ -1,0 +1,6 @@
+<!-- vod Link File -->
+<project name="vod">
+
+        <link name="config/L2/vod.xml"  desc="List of test cases to be enabled for recorded stream" enable="true"/>
+        
+</project>

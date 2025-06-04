@@ -1,0 +1,37 @@
+<!-- Book recording TestCases -->
+<project name="EPG Engine">
+
+        <suite name="BookRecording_DVRLite" desc="To test the scenario releated to Booking(Recordings)" enable="true">
+                <testcase name="BookRecordingTestCase1" enable="true" desc="Book for record current event of tuned service" />
+                <testcase name="BookRecordingTestCase2" enable="false" desc="Book for record current event of non tuned service" />
+                <testcase name="BookRecordingTestCase3" enable="true" desc="Book for record future event of non tuned service" />
+                <testcase name="BookRecordingTestCase4" enable="true" desc="Book for record future event of tuned service" />
+                <testcase name="BookRecordingTestCase5" enable="false" desc="Book for record current event of non tuned service and later tune to booked event service" />
+                <testcase name="BookRecordingTestCase6" enable="true" desc="Book for record current event of tuned service and stop recording" />
+                <testcase name="BookRecordingTestCase7" enable="false" desc="Book for record future event and cancel record" />
+                <testcase name="BookRecordingTestCase8" enable="true"  desc="Book for remind and change to record" />
+                <testcase name="BookRecordingTestCase9" enable="false"  desc="Book for record and change to remind" />
+                <testcase name="BookRecordingTestCase10" enable="false" desc="Stop a current recording event and delete it" />
+                <testcase name="BookRecordingTestCase11" enable="false" desc="Exceed Max no of Record booking" />
+                <testcase name="BookRecordingTestCase12" enable="false"  desc="Recorded List sort by name" />
+                <testcase name="BookRecordingTestCase13" enable="false" desc="Check if recording duration is progressing" />
+                <testcase name="BookRecordingTestCase14" enable="true" desc="Event name matches with Booked Event Name" />
+                <testcase name="BookRecordingTestCase15" enable="true" desc="Event start time matches with Booked Event start time" />
+                <testcase name="BookRecordingTestCase16" enable="true" desc="Event Channel Name matches with Booked Event Channel Name" />
+                <testcase name="BookRecordingTestCase17" enable="false" desc="XTV Event List filter check partial recording" />
+                <testcase name="BookRecordingTestCase18" enable="true" desc="XTV Event List filter check future record" />
+                <testcase name="BookRecordingTestCase19" enable="false" desc="XTV Event List filter check recording" />
+                <testcase name="BookRecordingTestCase20" enable="false" desc="XTV Event List filter check recorded" />
+                <testcase name="BookRecordingTestCase21" enable="false" desc="Book the current event of two services and check if recording 2SR" />
+                <testcase name="BookRecordingTestCase22" enable="true" desc="Check if specified series event is having a series flag" />
+                <testcase name="BookRecordingTestCase23" enable="true" desc="Check if specified non series event is not having a series flag" />
+                <testcase name="BookRecordingTestCase24" enable="true" desc="Book event for series record" />
+                <testcase name="BookRecordingTestCase25" enable="true" desc="Book Series event for only record" />
+                <testcase name="BookRecordingTestCase26" enable="true" desc="Change event from record to series record" />
+                <testcase name="BookRecordingTestCase27" enable="true" desc="Check if the other series event is also booked when booking for series" />
+                <testcase name="BookRecordingTestCase28" enable="true" desc="Check if the other series event is also listed in the list of series recorded events " />
+                <testcase name="BookRecordingTestCase29" enable="false" desc="Delete all events in series" />
+                <testcase name="BookRecordingTestCase30" enable="false" desc="Recordlist with filter series record" />
+        </suite>
+	
+</project>

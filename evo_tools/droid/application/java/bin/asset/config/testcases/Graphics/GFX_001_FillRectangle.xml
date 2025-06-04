@@ -1,0 +1,157 @@
+
+<testcase name="GFX_001_FillRectangle" desc="Fill Rectangle">            
+    <sequence name="Sequence 1" enable="true" desc="1 Fill Rectangle in Top Left">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="-20" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="-20" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="220" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="60" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Top Left" />        
+    
+	</sequence>
+	
+		<sequence name="Sequence 2" enable="true" desc="2 Fill Rectangle in Top Center">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="290" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="-20" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="70" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="210" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="80" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Top Center" />  
+	
+	</sequence>
+		
+		<sequence name="Sequence 3" enable="true" desc="3 Fill Rectangle in Top Right">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="640" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="-20" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="170" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="110" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="130" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Top Right" />        
+    
+	</sequence>
+	
+	<sequence name="Sequence 4" enable="true" desc="4 Fill Rectangle in Middle Right">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="640" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="220" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="240" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="240" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="40" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Middle Right" />        
+    
+	</sequence>
+	
+	<sequence name="Sequence 5" enable="true" desc="5 Fill Rectangle in Bottom Right">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="640" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="500" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="40" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="225" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="240" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Bottom Right" />        
+    
+	</sequence>
+	
+	<sequence name="Sequence 6" enable="true" desc="6 Fill Rectangle in Bottom Center">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="290" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="500" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="230" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="230" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Bottom Center" />        
+    
+	</sequence>
+	
+	<sequence name="Sequence 7" enable="true" desc="7 Fill Rectangle in Bottom Left">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="-50" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="500" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="180" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="130" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="100" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Bottom Left" />        
+    
+	</sequence>
+	
+	<sequence name="Sequence 8" enable="true" desc="8 Fill Rectangle in Middle Left">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="-50" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="220" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="115" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="115" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="165" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Middle Left" />        
+    
+	</sequence>
+	
+	<sequence name="Sequence 9" enable="true" desc="9 Fill Rectangle in Center">
+        
+        <param name="X" desc="Rendering Position X" type="int" value="290" />        
+        <param name="Y" desc="Rendering Position Y" type="int" value="220" />                    
+
+        <param name="W" desc="Canvas Width" type="int" value="120" /> 
+        <param name="H" desc="Canvas Height" type="int" value="120" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="70" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="55" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="230" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value=" Fill Rectangle in Center" />        
+    
+	</sequence>
+    
+</testcase>
+

@@ -1,0 +1,13 @@
+<testcase name="PolygonCollisionAreaTCE" desc="Sample for Syncronus test case">
+
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+			<param name="FirstPairFirstPoint" desc="InputParam1 Parameter" type="int" value="-2" />
+			<param name="FirstPairSecondPoint" desc="InputParam1 Parameter" type="int" value="4" />
+			<param name="SecondPairFirstPoint" desc="InputParam1 Parameter" type="int" value="-5" />
+			<param name="SecondPairSecondPoint" desc="InputParam1 Parameter" type="int" value="6" />
+			
+	</sequence>	
+	
+	
+	
+</testcase>

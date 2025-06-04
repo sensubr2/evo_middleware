@@ -1,0 +1,13 @@
+<testcase name="TestCase18c" desc=" Perform degree to radian conversion using math library">
+	
+	<sequence name="Sequence1" enable="true" desc="Positive Sequence">
+		<param name="degree" desc="passingparameter" type="int" value="1718"/>
+		<param name="expectedRadianValue" desc="passingparameter" type="int" value="29"/>
+	</sequence>
+	
+	<sequence name="Sequence2" enable="true" desc="Negative Sequence">
+		<param name="degree" desc="passingparameter" type="int" value="-18000"/>
+		<param name="expectedRadianValue" desc="passingparameter" type="int" value="-314"/>
+	</sequence>
+
+</testcase>

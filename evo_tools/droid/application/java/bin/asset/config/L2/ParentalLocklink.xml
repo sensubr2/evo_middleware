@@ -1,0 +1,6 @@
+<!-- ParentalLock Link File -->
+<project name="ParentalLock">
+
+        <link name="config/L2/ParentalLock.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
+        
+</project>

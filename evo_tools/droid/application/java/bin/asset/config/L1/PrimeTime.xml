@@ -1,0 +1,8 @@
+<!-- Prime Time  TestCases -->
+<project name="DBS">
+
+        <suite name="PrimeTime" desc="Test cases for PrimeTime" enable="true">
+               <testcase name="PT_001_BookAndCheck" enable ="true" desc="Prime Time Test case: Book and Check"/>
+        </suite>
+
+</project>

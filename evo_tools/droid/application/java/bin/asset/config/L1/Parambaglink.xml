@@ -1,0 +1,6 @@
+<!-- Parambag Link File -->
+<project name="Core Droid testcases">
+
+		<link name="config/L1/Parambag.xml"  desc="Parameter bag testcases" enable="true"/>
+
+</project>

@@ -1,0 +1,7 @@
+<testcase name="TestCase1k" desc="Validate the Param x value set using construtor">
+	
+	<sequence name="Sequence1" enable="true" desc="Droid test is running" >
+		<param name="startAngle" desc="passingparameter" type="int" value="30" />
+	</sequence>
+
+</testcase>

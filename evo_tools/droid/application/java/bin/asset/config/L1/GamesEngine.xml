@@ -1,0 +1,237 @@
+<!--  Games Engine TestCases  -->
+<project name="EPG Engine">
+
+    <suite name="gamesengine" desc="GamesEngine suite" enable="true">
+        <testcase name="TestCase1a" enable="true" desc="Arc sprite constructor without x,y parameters"/>
+        <testcase name="TestCase1b" enable="true" desc="Check arcsprite using the default constructer and validate the defautl values"/>
+        <testcase name="TestCase1c" enable="true" desc="Check arcsprite using the default constructer and validate the defautl values"/>
+        <testcase name="TestCase1d" enable="true" desc="Invoke  setBounds should not thrown any exception of class rectangle sprite with rectangle param" />
+        <testcase name="TestCase1e" enable="true" desc="Validate the setAngle and getAngle of ARC sprite constructor" />
+        <testcase name="TestCase1f" enable="true" desc="To perform Transform operation on arc sprite object with given parameters" />
+        <testcase name="TestCase1g" enable="true" desc="To perform Transform operation on arc sprite object with given parameters" />
+        <testcase name="TestCase1h" enable="true" desc="Validate the width values of Arc sprite constructor" />
+        <testcase name="TestCase1i" enable="true" desc="Verify the X value using getter and setter methods" />
+        <testcase name="TestCase1j" enable="true" desc="Verify the Y value using getter and setter methods" />
+        <testcase name="TestCase1k" enable="true" desc="Verify the start angle of a arc sprite using getter and setter" />
+        <testcase name="TestCase2a" enable="true" desc="Validate the creation of parameterized constructor of circle collision area."/>
+        <testcase name="TestCase2b" enable="true" desc="Validate the getters method"/>
+        <testcase name="TestCase2c" enable="true" desc="Validate the type of the Circle collision object."/>
+        <testcase name="TestCase2d" enable="true" desc="Set the radius values of circle collision area" />
+        <testcase name="TestCase2g" enable="true" desc="Creation of circle collision with empty consructor should not thrown any exception" />
+        <testcase name="TestCase3a" enable="true" desc="Validate the callback when collision happens" />
+        <testcase name="TestCase3b" enable="true" desc="Test case to verify the collision results" />
+        <testcase name="TestCase3c" enable="true" desc="Invoke the set collision should not throw any exception" />
+        <testcase name="TestCase3d" enable="true" desc="Addition of collision interest of collision manager should not thrown any exception" />
+        <testcase name="TestCase3e" enable="true" desc="Remove of collision interest of collision manager should not thrown any exception" />
+        <testcase name="TestCase3f" enable="true" desc="check the collision between two arc sprites" />
+        <testcase name="TestCase3g" enable="true" desc="Validate the collision result after collision" />
+        <testcase name="TestCase4a" enable="true" desc="GamesEngineException validate the message using getMessage()" />
+        <testcase name="TestCase5a" enable="true" desc="Validate the fps values using setFps and getFps" />
+        <testcase name="TestCase5b" enable="true" desc="Validate the fps values after successful creation of arc sprite's which collide with each other" />
+        <testcase name="TestCase5c" enable="true" desc="The game instance should not be null" />
+        <testcase name="TestCase5d" enable="true" desc="Validate the error message of the Games Engine Exception" />
+        <testcase name="TestCase5e" enable="true" desc="The setFps() methods of Game class should not thrown any exception" />
+        <testcase name="TestCase5f" enable="true" desc="The set listener of the games engine should not thrown any exception" />
+        <testcase name="TestCase5g" enable="true" desc="The Game.start() API of the game class should not thrown any exception" />
+        <testcase name="TestCase5h" enable="true" desc="The Game.stop() API of Game instance should not thrown any exception" />
+        <testcase name="TestCase5i" enable="true" desc="The Game.update() API of Game instance should not thrown any exception" />
+        <testcase name="TestCase6a" enable="true" desc="Validate the current position of the frame using getFrame and setFrame." />
+        <testcase name="TestCase6b" enable="true" desc="Set the sequence for Image sprite should not throw any exception" />
+        <testcase name="TestCase6c" enable="true" desc="Validate the type of the image sprite. i.E getType() should return Sprite.TYPE_IMAGE" />
+        <testcase name="TestCase6d" enable="true" desc="create and reset of the sequence should not throw any exception" />
+        <testcase name="TestCase6e" enable="true" desc="Creation of two images with the same image id should thrown exception" />
+        <testcase name="TestCase6f" enable="true" desc="Create and destroy the image and create a image with the same image id" />
+        <testcase name="TestCase6g" enable="true" desc="Set the image for a image sprite using setImage should not thrown any exception" />
+        <testcase name="TestCase6h" enable="true" desc="Traverse through the frames and validate the results using the getCurrentFrame() API." />
+        <testcase name="TestCase6i" enable="true" desc="Use of setImages to assign image array to the existing sprite should not thrown any exception." />
+        <testcase name="TestCase6j" enable="true" desc="Set the image for a image sprite using setImage,Collision Area should not thrown any exception" />
+        <testcase name="TestCase6m" enable="true" desc="The Game.update() API of Game instance should not thrown any exception" />
+        <testcase name="TestCase6n" enable="true" desc="The nextFrame() API of image sprite should not thrown any exceptions" />
+        <testcase name="TestCase6o" enable="true" desc="The previousFrame() API Image sprite should not thrown any exception" />
+        <testcase name="TestCase6p" enable="true" desc="The resetSequence API of image sprite should not thrown any exception" />
+        <testcase name="TestCase6q" enable="true" desc="The set frame API of image sprite should not thrown any exception" />
+        <testcase name="TestCase6s" enable="true" desc="Creation of image sprite using constructor imageSprite(imageArray) should not thrown any exception" />
+        <testcase name="TestCase6t" enable="true" desc="Creation of Image sprite using constructor ImageSprite(Image)" />
+        <testcase name="TestCase6u" enable="true" desc="Addition of image sprite to the layer manager should not thrown any exception" />
+        <testcase name="TestCase7a" enable="true" desc="Create a line sprite object using the constructor LinseSprite(pount1, point2) " />
+        <testcase name="TestCase7b" enable="true" desc="Create a line sprite object using constructor LineSprite(x1,x2,y1,y2)" />
+        <testcase name="TestCase7c" enable="true" desc="The setPoints API of LineSprite class should not thrown any exception" />
+        <testcase name="TestCase7d" enable="true" desc="Validate the type of Line sprite object" />
+        <testcase name="TestCase7e" enable="true" desc="validate the points using setter and getter methods of Line Sprite" />
+        <testcase name="TestCase7f" enable="true" desc="Invoke the transform call on Line sprite API should not thrown any Exception" />
+        <testcase name="TestCase8a" enable="true" desc="The set angle API should set the angle without any exception" />
+        <testcase name="TestCase8b" enable="true" desc="The get angle API should get the angle without any exception " />
+        <testcase name="TestCase8c" enable="true" desc="Validate the angle using set and get angle methods of motion animation" />
+        <testcase name="TestCase8d" enable="true" desc="The setDx API should not thrown any exception" />
+        <testcase name="TestCase8e" enable="true" desc="The getDx API should not thrown any exception" />
+        <testcase name="TestCase8f" enable="true" desc="Validate the x-value using getter and setter methods" />
+        <testcase name="TestCase8g" enable="true" desc="The setDy API should not thrown any exception" />
+        <testcase name="TestCase8h" enable="true" desc="The getDy API should not thrown any exception" />
+        <testcase name="TestCase8i" enable="true" desc="Validate the y-value using getter and setter methods" />
+        <testcase name="TestCase8j" enable="true" desc="The setFriction Api should not thrown any exception" />
+        <testcase name="TestCase8k" enable="true" desc="The getFriction Api should not thrown any exception" />
+        <testcase name="TestCase8l" enable="true" desc="Validate the friction values using getters and setters" />
+        <testcase name="TestCase8m" enable="true" desc="The setGravity Api should not thrown any exception" />
+        <testcase name="TestCase8n" enable="true" desc="The getGravity() Api should not thrown any exception" />
+        <testcase name="TestCase8o" enable="true" desc="Validate the Gravity values using getters and setters" />
+        <testcase name="TestCase8p" enable="true" desc="The setSpeed Api should not thrown any exception" />
+        <testcase name="TestCase8q" enable="true" desc="The getSpeed Api should not thrown any exception" />
+        <testcase name="TestCase8r" enable="true" desc="Validate the Gravity values using getters and setters" />
+        <testcase name="TestCase8s" enable="true" desc="The setPoints of the motion animation should not thrown any exception" />
+        <testcase name="TestCase8t" enable="false" desc="Create a motion animation object using motionAnimation(steps) constructor" />
+        <testcase name="TestCase8u" enable="true" desc="Validate the acceleration using getter and setter method" />
+        <testcase name="TestCase9a" enable="true" desc="Create a rectangle collision object using constructor RectangleCollisionArea(int offsetX, int offsetY, int width, int height)" />
+        <testcase name="TestCase9b" enable="true" desc="Invoke the setHeight API of the class rectangular collision" />
+        <testcase name="TestCase9c" enable="true" desc="Invoke the getHeight API of the class rectangular collision" />
+        <testcase name="TestCase9d" enable="true" desc="Validate the height using getter and setter" />
+        <testcase name="TestCase9e" enable="true" desc="Invoke the setOffsetPosition API of the class rectangular collision" />
+        <testcase name="TestCase9f" enable="true" desc="Invoke the getOffsetPosition API of the class rectangular collision" />
+        <testcase name="TestCase9g" enable="false" desc="Validate the offset positions using getter and setter method " />
+        <testcase name="TestCase9h" enable="true" desc="Invoke the setoffsetX API of the class rectangular collision area" />
+        <testcase name="TestCase9i" enable="true" desc="Invoke the getoffsetX API of the class rectangular collision area" />
+        <testcase name="TestCase9j" enable="true" desc="Validate the offsetx values using getter and setter" />
+        <testcase name="TestCase9k" enable="true" desc="Invoke the setoffsetY API of the class rectangular collision area " />
+        <testcase name="TestCase9L" enable="true" desc="Invoke the getoffsetY API of the class rectangular collision area " />
+        <testcase name="TestCase9m" enable="true" desc="Validate the offsetY values using getter and setter " />
+        <testcase name="TestCase9n" enable="true" desc="The getType of the RectangleCollisionArea should return TYPE_RECTANGLE as its type" />
+        <testcase name="TestCase9o" enable="true" desc="Invoke the setwidth API of the class rectangular collision area should not thrown any exception" />
+        <testcase name="TestCase9p" enable="true" desc="Invoke the getWidth API of the class rectangular collision area should not thrown any exception" />
+        <testcase name="TestCase9q" enable="true" desc="Validate the width values using getter and setter " />
+        <testcase name="TestCase9s" enable="true" desc="Validate the bounds of the rectangular collision area" />
+        <testcase name="TestCase9r" enable="true" desc="Validate the type of rectangular collision area" />
+        <testcase name="TestCase9t" enable="true" desc="Validate the behaviour of set methods of rectangular collision area" />
+        <testcase name="TestCase9u" enable="true" desc="Validate the values set using setter methods of rectangular collision areas" />
+        <testcase name="TestCase9v" enable="true" desc="Validate the behavior of rectangular collision constructor area with bounds" />
+        <testcase name="TestCase9w" enable="true" desc="Validate the behavior rectangular collision area with bounds" />
+        <testcase name="TestCase9x" enable="true" desc="Create a rectangular collision area using the constructor that uses deimension as its argument" />
+        <testcase name="TestCase9y" enable="false" desc="Validate the Size of rectangularCollisionArea using getter and setter" />
+        <testcase name="TestCase11b" enable="true" desc="Creation a text sprite using empty constructor should not thrown any exception" />
+        <testcase name="TestCase11c" enable="true" desc="Create a tiled layer using TiledLayer(rows,columns,tileWidth,tileHeight,tileType,tileset,tilemap, cacheEnabled)" />
+        <testcase name="TestCase11d" enable="true" desc="Validate the depth value of a tiled layer" />
+        <testcase name="TestCase11e" enable="true" desc="Validate the Id of tiled layer created using constructor" />
+        <testcase name="TestCase11f" enable="true" desc="Validate the offsetx value of a tiled layer using getter and setter method" />
+        <testcase name="TestCase11g" enable="true" desc="Validate the offsety value of a tiled layer using getter and setter method" />
+        <testcase name="TestCase11h" enable="true" desc="Invoke the set tile API of a tiled layer should not thrown any exception" />
+        <testcase name="TestCase11i" enable="false" desc="Invoke the get tile API of a tiled layer should not thrown any exception" />
+        <testcase name="TestCase11j" enable="true" desc="Validate the wrap value of tiled layer using setter and getter methods" />
+        <testcase name="TestCase11k" enable="true" desc="Validate the visibility of tiled layer using setter and isVisibile" />
+        <testcase name="TestCase11l" enable="true" desc="Addition of tile set to tiled layer should not thrown any exception" />
+        <testcase name="TestCase11m" enable="true" desc="Perform lock to view port operation on tiled layer" />
+        <testcase name="TestCase11n" enable="true" desc="Perform unlock to view port operation on tiled layer" />
+        <testcase name="TestCase11o" enable="true" desc="Perform lock to view port operation on tiled layer" />
+        <testcase name="TestCase11p" enable="true" desc="Perform set tileset on tiled layer should not thrown any exception" />
+        <testcase name="TestCase11q" enable="false" desc="Invoke setTileMap should not thrown any exception" />
+        <testcase name="TestCase11r" enable="true" desc="Invoke setTileMap(Maps, Rows, Columns) should not thrown any exception" />
+        <testcase name="TestCase11s" enable="true" desc="Invoke setViewPort(int x,int y,int width, int height) should not thrown any exception" />
+        <testcase name="TestCase11t" enable="true" desc="Invoke setViewPort(Rectangle rectangle) should not thrown any exception" />
+        <testcase name="TestCase11u" enable="true" desc="Validate the set viewport using getViewPort()" />
+        <testcase name="TestCase12a" enable="true" desc="Create a Collision result object using the constructor CollisionResult should not thrown any exception" />
+        <testcase name="TestCase13a" enable="true" desc="Create a Rectangle Sprite object using paramterized constructor" />
+        <testcase name="TestCase13b" enable="true" desc="creation of RectangleSprite using construtor RectangleSprite() should not thrown any exception" />
+        <testcase name="TestCase13c" enable="true" desc="creation of RectangleSprite using construtor RectangleSprite(java.awt.Point position, java.awt.Dimension size, boolean fill) should not thrown any exception" />
+        <testcase name="TestCase13d" enable="true" desc="Invoke  setBounds should not thrown any exception of class rectangle sprite" />
+        <testcase name="TestCase13e" enable="true" desc="Invoke  setBounds should not thrown any exception of class rectangle sprite with rectangle param" />
+        <testcase name="TestCase14a" enable="true" desc="Validate the type of polygon collision area" />
+        <testcase name="TestCase16b" enable="true" desc="Create a polygon collision area and set points should not thrown any exception" />
+        <testcase name="TestCase16c" enable="true" desc="Validates the points of polygon collision area set using setPoint()" />
+        <testcase name="TestCase16d" enable="true" desc="Create a polygon collision area using constructor" />
+        <testcase name="TestCase17a" enable="true" desc=" Addition of ARC sprite to the layers using layer managers should not thrown any exception" />
+        <testcase name="TestCase17b" enable="true" desc=" Addition of image sprite to the layers using layer manager should not thrown any exception" />
+        <testcase name="TestCase17c" enable="true" desc="Perform the remove operation on layer manager and validate the results using contains" />
+        <testcase name="TestCase17d" enable="true" desc="Add the poly sprite to the layer manager and validate the results using contains" />
+        <testcase name="TestCase17e" enable="true" desc="Add the Text sprite to the layer manager and validate the results using contains" />
+        <testcase name="TestCase17f" enable="true" desc="Add a arc sprite to layer and validate the using contains API" />
+        <testcase name="TestCase17g" enable="true" desc="The layer manager getInstance should not return null object" />
+        <testcase name="TestCase17h" enable="true" desc="Add the sprite to the layers,perform remove all on layer manager and validate the results" />
+        <testcase name="TestCase17i" enable="true" desc="Add tiled layers and remove all the layers using removeAll(). Validate the results using contains" />
+        <testcase name="TestCase17j" enable="true" desc="Invoke the validate API on layer manager should not throw any exception" />
+        <testcase name="TestCase17k" enable="false" desc="invoke the update API on the layer manager API should not thrown any exception " />
+        <testcase name="TestCase17m" enable="true" desc="Add tiled layers validate the results using contains" />
+        <testcase name="TestCase17n" enable="true" desc="validate the removeAllspites from the layer manager and validate the result using using contains" />
+        <testcase name="TestCase18a" enable="true" desc="perform the cosine of various angle and validate the results" />
+        <testcase name="TestCase18c" enable="true" desc="Perform degree to radian conversion using math library" />
+        <testcase name="TestCase18d" enable="true" desc="Perform the fixed division on two numbers using math library" />
+        <testcase name="TestCase18e" enable="true" desc="Perform the fixed multiplication on two numbers using math library" />
+        <testcase name="TestCase18f" enable="true" desc="Perform the fixed PowerOf on two numbers using math library" />
+        <testcase name="TestCase18g" enable="true" desc="Perform the fix square root and validate the results" />
+        <testcase name="TestCase18h" enable="true" desc="perform fix to integer conversion using math library" />
+        <testcase name="TestCase18i" enable="true" desc="Perform the getAngle operation of Math library" />
+        <testcase name="TestCase18j" enable="true" desc="Perform Icosine of a number using math library" />
+        <testcase name="TestCase18k" enable="true" desc="Perform conversion from integer to fixed number" />
+        <testcase name="TestCase18l" enable="true" desc="Perform the i sine of integer number and validate the number" />
+        <testcase name="TestCase18m" enable="true" desc="Perform the i Tangent of integer number and validate the number" />
+        <testcase name="TestCase18n" enable="true" desc="Perform the PowerOf on two numbers using math library" />
+        <testcase name="TestCase18o" enable="true" desc="Perform the sine of integer number and validate the number" />
+        <testcase name="TestCase18p" enable="true" desc="Perform radian to degree conversion using math library" />
+        <testcase name="TestCase18q" enable="true" desc="Perform the tangent operation using Math library" />
+        <testcase name="TestCase19a" enable="true" desc="Validate the get number of points of the polly sprite" />
+        <testcase name="TestCase19a" enable="true" desc="Validate the get number of points of the polly sprite" />
+        <testcase name="TestCase19b" enable="true" desc="Validate the getPoints() API poly sprite" />
+        <testcase name="TestCase19c" enable="true" desc="Validate the type of the poly sprite" />
+        <testcase name="TestCase19d" enable="true" desc="Validate the points using setter and getter methods" />
+        <testcase name="TestCase19e" enable="true" desc="Perform the poly sprite transform should not thrown any exception" />
+        <testcase name="TestCase20a" enable="true" desc="Create a TextSprite object using the default TextSprite constructor" />
+        <testcase name="TestCase20b" enable="true" desc="Validate the getText API of the TextSprite" />
+        <testcase name="TestCase20c" enable="true" desc="Validate the line gap of text sprite" />
+        <testcase name="TestCase20d" enable="true" desc="Validate the text set by the API setText of the textSprite" />
+        <testcase name="TestCase20e" enable="true" desc="Validate the Alignment API of text sprite using getter and setter methods" />
+        <testcase name="TestCase20f" enable="true" desc="Validate the set fill color API of text sprite" />
+        <testcase name="TestCase20g" enable="true" desc="Validate the Pen color API using getter and setter methods" />
+        <testcase name="TestCase20h" enable="true" desc="Validate the text mode using getter and setter methods" />
+        <testcase name="TestCase20i" enable="true" desc="Validate the shadow color use setter and getter methods" />
+        <testcase name="TestCase20j" enable="true" desc="Validate the type of the text sprite" />
+        <testcase name="TestCase20k" enable="true" desc="Validate the font using getter and setter method" />
+        <testcase name="TestCase20l" enable="true" desc="Creation a text sprite using empty constructor should not thrown any exception" />
+        <testcase name="TestCase21a" enable="true" desc="Create image using constructor Image(CoreFile coreFile, ID)" />
+        <testcase name="TestCase21b" enable="false" desc="Create image using constructor Image(Canvas, ID)" />
+        <testcase name="TestCase21c" enable="true" desc="Invoking getDimension() API should not thrown any exception" />
+        <testcase name="TestCase21d" enable="true" desc="Validate the ID of the created image using constructor Image(cf,ID)" />
+        <testcase name="TestCase21e" enable="true" desc="Invoke the rotate API on the image object should not thrown any exception" />
+        <testcase name="TestCase21f" enable="true" desc="Perform the scale operation on image should not thrown any exception" />
+        <testcase name="TestCase21g" enable="true" desc="Invoke setCollisionArea on image should not thrown any exception" />
+        <testcase name="TestCase21h" enable="true" desc="Perform the wrap operation on image should not thrown any exception" />
+        <testcase name="TestCase22a" enable="true" desc="Perform the wrap operation on image should not thrown any exception" />
+        <testcase name="TestCase22b" enable="true" desc="Create collision sprite using parameterized constructor" />
+        <testcase name="TestCase22c" enable="true" desc="Validate the type of a collision sprite" />
+        <testcase name="TestCase22d" enable="true" desc="Performing a transform operation on collision sprite should not thrown any exception" />
+        <testcase name="TestCase23a" enable="false" desc=" Create a Multiframe animation object using MultiFrameAnimation(retainFrame,steps) constructor" />
+        <testcase name="TestCase23b" enable="true" desc=" Create a Multiframe animation object using MultiFrameAnimation() constructor" />
+        <testcase name="TestCase23c" enable="true" desc=" Validate the type  of a multiframe animation" />
+        <testcase name="TestCase24a" enable="true" desc=" Create a Rotation animation object using RotationAnimation(angle,steps) constructor" />
+        <testcase name="TestCase24b" enable="true" desc="Validate the type of rotation animation" />
+        <testcase name="TestCase24c" enable="true" desc="Perform the set angle on Rotation Animation should not thrown any exception" />
+        <testcase name="TestCase25a" enable="true" desc="Perform the set angle on Rotation Animation should not thrown any exception" />
+        <testcase name="TestCase25b" enable="true" desc="Validate Animation type of scale animation" />
+        <testcase name="TestCase26a" enable="false" desc="Create a wrap operation should not thrown any exception" />
+        <testcase name="TestCase26b" enable="false" desc="Validate type of wrap animation" />
+        <testcase name="TestCase27a" enable="true" desc="Invoke the setClipBounds API of class should not thrown any exceptions" />
+        <testcase name="TestCase27b" enable="true" desc="Add animation to ARC sprite should not thrown any exception" />
+        <testcase name="TestCase27c" enable="true" desc="Invoke the clearClipBounds API of class should not thrown any exceptions" />
+        <testcase name="TestCase27d" enable="false" desc="Perform a draw to canvas on ARC sprite should not thrown any exception" />
+        <testcase name="TestCase27e" enable="true" desc=" Validate the alignment set for ARC sprite" />
+        <testcase name="TestCase27f" enable="true" desc=" Validate the alignmentPoint set for ARC sprite" />
+        <testcase name="TestCase27g" enable="true" desc="Perform getBounds operation for a sprite" />
+        <testcase name="TestCase27h" enable="false" desc="Validate the blit mode and values set using setBlitMode for a sprite" />
+        <testcase name="TestCase27i" enable="false" desc="Validate the depth values of a sprite" />
+        <testcase name="TestCase27j" enable="true" desc="set the fill color of Sprites should not thrown any exception" />
+        <testcase name="TestCase27k" enable="true" desc="Validate the height of a sprite" />
+        <testcase name="TestCase27l" enable="true" desc="Invoke the getID API of a sprite class should not thrown any exception" />
+        <testcase name="TestCase27m" enable="true" desc="Validate the pen color of a sprite" />
+        <testcase name="TestCase27n" enable="true" desc="Validate the pen height of a sprite" />
+        <testcase name="TestCase27o" enable="true" desc="Validate the pen width of a sprite" />
+        <testcase name="TestCase27p" enable="true" desc="Validate the Position set for a sprite" />
+        <testcase name="TestCase27q" enable="true" desc="The size of the sprite should not be null" />
+        <testcase name="TestCase27r" enable="true" desc="The size of the sprite should not be null" />
+        <testcase name="TestCase27s" enable="true" desc="Validate the X position of Sprite" />
+        <testcase name="TestCase27t" enable="true" desc="Validate the Y position of Sprite" />
+        <testcase name="TestCase27u" enable="true" desc="Validate the visible property of a sprite" />
+        <testcase name="TestCase27v" enable="true" desc="Invoke the mark darty API of a sprite should not thrown any exception" />
+        <testcase name="TestCase27w" enable="true" desc="Perform add and start animation on a sprite should not thrown any exception" />
+        <testcase name="TestCase27x" enable="true" desc="Perform start animations on the Sprite object should not thrown any exceptions" />
+        <testcase name="TestCase27y" enable="true" desc="Perform  start and stop of the animation on a sprite should not thrown any exception" />
+        <testcase name="TestCase27z" enable="true" desc="Perform a reset animation on a sprite object should not thrown any exception" />
+        <testcase name="TestCase1l"  enable="true" desc="Perform removeAll from the sprites should not thrown any exception" />
+        
+    </suite>
+
+</project>

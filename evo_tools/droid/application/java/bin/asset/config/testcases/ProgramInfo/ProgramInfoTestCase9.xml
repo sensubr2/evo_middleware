@@ -1,0 +1,5 @@
+<testcase name="ProgramInfoTestCase9" desc="Get Event description as DVBString">
+	<sequence name="ProgramInfoTestCase9" enable="true" desc="Get Event description as DVBString" >		
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />	
+  	</sequence>		
+</testcase>

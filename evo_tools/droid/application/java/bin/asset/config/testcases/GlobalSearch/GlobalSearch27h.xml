@@ -1,0 +1,5 @@
+<testcase name="GlobalSearch27h" desc="Start GS with filter setMaxResults() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="tune to a service" >
+						<param name="currencyCode" desc="1" type="String" value="INR" />
+		</sequence>
+</testcase>

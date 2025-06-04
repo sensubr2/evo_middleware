@@ -1,0 +1,5 @@
+<testcase name="TestCase3" desc="move Mosaic cells and call onFocus.">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">		 		
+  			<param name="repeatTimes" desc="repeat times for move sequence, every sequence will move 34 times." type="int" value="1" />
+  </sequence>
+</testcase>

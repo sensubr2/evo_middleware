@@ -1,0 +1,6 @@
+<!-- AUtoComppleteLink Link File -->
+<project name="GSA">
+
+        <link name="config/xml/enpab2/engine/L2/AutoCompleteSearch_L2.xml"  desc="AutoCompleteSearch" enable="true"/>
+        
+</project>

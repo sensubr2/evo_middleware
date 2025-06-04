@@ -1,0 +1,6 @@
+<!-- LiveStreamingServerDummy Test Cases -->
+<project name="EPG Engine">
+    <suite name="LiveStreamingServer" desc="To test MGW Discoverability status Test Cases" enable="true">
+		<testcase name="MGW_Discoverability.MGWDiscoverabilityTestcase1" enable="true" desc="MGWDiscoverabilityTestcase1" />
+    </suite>
+</project>

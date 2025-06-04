@@ -1,0 +1,28 @@
+<!--NPVR_Booking TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="NPVR" desc="Test cases for NPVR_Recording" enable="true">
+           
+			   <testcase name="Booking.Recording.REC_001_BookCurrentEventFromTunedService" enable="true" desc="Book an current event of tuned service for record"/>	   
+			   <testcase name="Booking.Recording.REC_002_BookCurrentEventFromNonTunedService" enable="true" desc="Book current event of non-tuned service for record"/>	   
+			   <testcase name="Booking.Recording.REC_003_BookFutureEventFromTunedService" enable="true" desc="Book an future event of tuned service for record"/>
+			   <testcase name="Booking.Recording.REC_004_BookAFutureEventOfNonTunedService" enable="true" desc="Book an future event of non-tuned service for record"/>
+			   <testcase name="Booking.Recording.REC_005_BookNoTEntitledToViewEvent" enable="true" desc="Book a same event for record and also reminder"/>
+			   <testcase name="Booking.Recording.REC_006_BookSameEventForRecordAndRemind" enable="true" desc="Book a same event for record and also reminder"/>
+			   <testcase name="Booking.Recording.REC_007_BookSameEventTwoTimes" enable="true" desc="Book a same event twice"/>			   
+			   <testcase name="Booking.Recording.REC_008_SendPlannerRequestTwice" enable="true" desc="Send planner request twice for record booking"/>
+			   
+        </suite>
+		
+		<suite  name="NPVR" desc="Test cases for NPVR_Reminder" enable="true">
+           
+			   <testcase name="Booking.Reminder.REM_001_BookACurrentEventOfTunedService" enable="true" desc="Book a current event of tuned service for remind"/>	   
+			   <testcase name="Booking.Reminder.REM_002_BookFutureEventOfTunedServiceForReminder" enable="true" desc="Book an future event of tuned service for remind"/>	   
+			   <testcase name="Booking.Reminder.REM_003_BookAnCurrentEventOfTunedServiceForAutoTuneReminder" enable="true" desc="Book a current event of tuned service for auto tune remind"/>
+			   <testcase name="Booking.Reminder.REM_004_BookAnFutureEventOfTunedServiceForAutoTuneReminder" enable="true" desc="Book an future event of tuned service for auto tune remind"/>
+			   <testcase name="Booking.Reminder.REM_005_BookSameEventTwice" enable="true" desc="Book same event twice"/>
+			   <testcase name="Booking.Reminder.REM_006_SendPlannerRequestOneAfterOther" enable="true" desc="Send multiple request"/>
+		   
+        </suite>
+
+</project>

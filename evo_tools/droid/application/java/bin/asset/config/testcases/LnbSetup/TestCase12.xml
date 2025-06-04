@@ -1,0 +1,9 @@
+<testcase name="TestCase12" desc="set to an valid orbitalPosition and westEast flag in network configuration">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+	
+  			<param name="orbitalPositionXml" desc="1" type="int" value="1072" />
+			<param name="weastEastFlagXml" desc="1" type="int" value="1" />
+			
+	</sequence>
+  			
+</testcase>

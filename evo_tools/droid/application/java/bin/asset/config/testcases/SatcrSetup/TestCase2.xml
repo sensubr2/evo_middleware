@@ -1,0 +1,7 @@
+<testcase name="TestCase2" desc="set to an invalid userband number,then verify">
+
+	<sequence name="TestCase1" enable="true" desc="Satcr Setup">
+				<param name="userbandNumber" desc="1" type="int" value="9" />
+	</sequence>	
+	
+</testcase>

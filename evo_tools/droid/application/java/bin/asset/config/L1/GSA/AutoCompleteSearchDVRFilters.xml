@@ -1,0 +1,16 @@
+<project name="EPG Engine">
+
+ <suite name="AutoCompleteSearch" desc="AutoCompleteSearch" enable="true"> 
+		<testcase name="AutoCompleteSearchDVRFilter1" enable="true" desc="Autocomplete search for various event status parameters" /> 
+       	<testcase name="AutoCompleteSearchDVRFilter2" enable="true" desc="Autocomplete search for various BookingType parameters" /> 
+       	<testcase name="AutoCompleteSearchDVRFilter3" enable="true" desc="Autocomplete search for booked recording events" />  
+       	<testcase name="AutoCompleteSearchDVRFilter5" enable="true" desc="Autocomplete search for Partially ongoing record events" /> 
+       	<testcase name="AutoCompleteSearchDVRFilter6" enable="true" desc="Autocomplete search for booked reminder events" /> 
+		<testcase name="AutoCompleteSearchDVRFilter7" enable="true" desc="Autocomplete search on reminded events" /> 
+       	<testcase name="AutoCompleteSearchDVRFilter8" enable="true" desc="Autocomplete search for booked autotune events" /> 
+        <testcase name="AutoCompleteSearchDVRFilter9" enable="true" desc="Autocomplete search for booked record series events"/>
+        <testcase name="AutoCompleteSearchDVRFilter10" enable="true" desc="Autocomplete search for invalid dvr filter params"/>
+        <testcase name="AutoCompleteSearchDVRFilter4" enable="true" desc="Autocomplete search for ongoing record events" />
+ </suite>	
+
+</project>

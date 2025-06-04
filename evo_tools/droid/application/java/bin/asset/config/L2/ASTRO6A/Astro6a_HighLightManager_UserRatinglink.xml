@@ -1,0 +1,6 @@
+<!-- userrating link File -->
+<project name="Astro6a_highlightmanager_userRating">
+
+        <link name="config/L2/ASTRO6A/Astro6a_HighLightManager_UserRating.xml"  desc="To check successful response from server when userrating is sen to it" enable="true"/>
+        
+</project>

@@ -1,0 +1,9 @@
+<testcase name="TestCase2b" desc="Validate the getters method">
+    
+    <sequence name="Sequence1" enable="true" desc="Droid test is running" >
+                <param name="xOffset" desc="Value of xoffset" type="int" value="130" />
+                <param name="yOffset" desc="Value of Yoffset" type="int" value="130" />
+                <param name="radius" desc="Value of Radius" type="int" value="10" />
+    </sequence>
+  
+</testcase>

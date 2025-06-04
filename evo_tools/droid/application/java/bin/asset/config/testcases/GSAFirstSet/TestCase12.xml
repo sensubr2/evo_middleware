@@ -1,0 +1,5 @@
+<testcase name="TestCase12" desc="validate  setCatalogueId  api of GlobalSearchFilter  by passing  valid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setCatalogueId  " > 		
+  			<param name="catalogID" desc=" catalogID with valid value" type="int" value="1" />
+     </sequence>
+</testcase>

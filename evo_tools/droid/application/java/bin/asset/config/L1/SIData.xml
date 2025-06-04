@@ -1,0 +1,30 @@
+<project name="SIData">
+	<suite name="SIData" desc="Event related test cases" enable="true">						
+		<testcase name="SIData_001_PFofOneService" enable="true" desc=" Test to retrieve the pf data of tuned service"/>
+		<testcase name="SIData_003_TwoDayEventOfTwoService" enable="true" desc=" Test to retrieve 2 days of events of one service"/>			
+		<testcase name="SIData_004_NDayEventOfTwoService" enable="false" desc=" Test to retrieve events of n days for one service"/>			
+		<testcase name="SIData_005_PFofOneServiceUsingGSA" enable="true" desc=" Test to retrieve pf one service using GSA query"/>			
+		<testcase name="SIData_006_OneDayEventOfOneServiceUsingGSA" enable="true" desc="Test to retrieve one day events of one service using GSA"/>
+		<testcase name="SIData_007_TwoDayEventOfOneServiceUsingGSA" enable="true" desc="Test to retrieve two day events of one service using GSA"/>	
+		<testcase name="SIData_008_TwoDayEvtOfOneSerFromSecDayUsingGSA" enable="true" desc="Test to retrieve two days of events from second day for one service using GSA"/>
+		<testcase name="SIData_009_ThirdDayEvtOfOneSerUsingGSA" enable="true" desc="Test to retrieve third day events of one service using GSA"/>	
+		<testcase name="SIData_010_GuideWindowHrsForNthDay" enable="true" desc="Test to retrieve guide for window hours(2 hr) for nth day using GSA"/>			
+		<testcase name="SIData_011_GuideForOverlappedDay" enable="true" desc="Test to retrieve guide for window hours(2 hr) for overlapped day using GSA"/>			
+		<testcase name="SIData_012_GuideForThreeDaysEvents" enable="false" desc="Test to retrieve guide for any three days using GSA"/>			
+		<testcase name="SIData_013_GuideFor8thDay" enable="false" desc="Test to launch guide for 8th day using GSA"/>			
+		<testcase name="SIData_014_GuideForLessThanSeventService" enable="false" desc="Test to launch guide for leass than seven service using GSA"/>	<testcase name="SIData_015_MeasurePFTimeForFavService" enable="false" desc="Test to measure PF launch time for a favourite service using Legacy query"/>		
+		<testcase name="SIData_016_MeasureGuideLaunchTime" enable="true" desc="Test to measure time to launch guide with 2 hrs of events"/>
+		<testcase name="SIData_017_MeasurePFTimeForBlockedService" enable="false" desc="Test to measure PF launch time for a blocked service using Legacy quer"/>	
+		<testcase name="SIData_018_MeasureTimeToLunchPfof2Service" enable="false" desc="Test to measure PF launch time for two service using Legacy quer"/>
+		<testcase name="SIData_019_MeasurePFTimeForDVBService" enable="true" desc="Test to measure PF launch time for a DVB service using Legacy quer"/>
+		<testcase name="SIData_020_MeasurePFTimeForIPService" enable="true" desc="Test to measure PF launch time for a IP service using Legacy quer"/>
+		<testcase name="SIData_021_MeasurePFTimeForRadioService" enable="true" desc="Test to measure PF launch time for a Radio service using Legacy quer"/>
+		<testcase name="SIData_022_MeasurePFTimeForHybridService" enable="true" desc="Test to measure PF launch time for a hybrid service using Legacy quer"/>
+		<testcase name="SIData_023_MeasureTimeToLaunch2ndDayGuide" enable="true" desc="Test to measure PF launch time for a hybrid service using Legacy quer"/>
+		<testcase name="SIData_002_OneDayEventOfTwoService" enable="true" desc=" Test to retrieve the PF data of one service for 24 hrs."/>			
+		<testcase name="SIData_024_GuideForSevenDaysEvents" enable="true" desc="Test to retrieve guide data for +7 days."/>
+		<testcase name="SIData_025_SevenDaysEventsOfOneServiceUsingGSA" enable="true" desc="Test to retrieve content banner data for +7 days."/>
+                <testcase name="SIData_026_SevenDaysEventsOfOneDashService" enable="true" desc="Test to retrieve 1 Dash service Guide SI data for +7 days."/>
+                <testcase name="SIData_027_GuideDashServicesForSevenDaysEvents" enable="true" desc="Test to retrieve 6 Dash services Guide SI data for +7 days."/>
+	</suite>
+</project>

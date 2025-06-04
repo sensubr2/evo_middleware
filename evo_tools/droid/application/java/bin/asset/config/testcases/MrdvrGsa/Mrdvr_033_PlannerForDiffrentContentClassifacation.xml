@@ -1,0 +1,20 @@
+<testcase name="Mrdvr_033_PlannerForDiffrentContentClassifacation" desc="1"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="CONTENT_CLASSIFICATION_FILTER_MASK_REGULAR"> 
+  			<param name="classificationType" desc="CONTENT_CLASSIFICATION_FILTER_MASK_REGULAR" type="int" value="1" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="CONTENT_CLASSIFICATION_FILTER_MASK_TRAILER"> 
+  			<param name="classificationType" desc="CONTENT_CLASSIFICATION_FILTER_MASK_TRAILER" type="int" value="2" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="CONTENT_CLASSIFICATION_FILTER_MASK_MARKETING_VIDEO"> 
+  			<param name="classificationType" desc="CONTENT_CLASSIFICATION_FILTER_MASK_MARKETING_VIDEO" type="int" value="4" />    		
+  
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="CONTENT_CLASSIFICATION_FILTER_MASK_HELP_VIDEO"> 
+  			<param name="classificationType" desc="CONTENT_CLASSIFICATION_FILTER_MASK_HELP_VIDEO" type="int" value="8" />    		
+  	</sequence>
+  	
+</testcase>

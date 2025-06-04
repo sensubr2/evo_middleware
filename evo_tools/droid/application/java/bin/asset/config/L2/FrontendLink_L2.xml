@@ -1,0 +1,6 @@
+<!-- FRONTEND Link File -->
+<project name="Frontend">
+
+        <link name="config/L2/Frontend_L2.xml"  desc="Frontend Testcases" enable="true"/>
+
+</project>

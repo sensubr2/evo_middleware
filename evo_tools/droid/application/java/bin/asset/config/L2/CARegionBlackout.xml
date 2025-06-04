@@ -1,0 +1,28 @@
+<!-- CA Region blackout TestCases -->
+<project name="CARegionBlackout Droid testcases">
+
+		<suite  name="CARegionBlackout" desc="Test cases for CA region blackout testing " enable="true">
+				<testcase name="CARegionBlackout_001_TuneToBlackedOutService" enable="true"  desc="Tune to a blacked-out service and wait for Black out notification" />
+				<testcase name="CARegionBlackout_002_TuneToAlternateService" enable="true"  desc="Tune to blacked-out service then after notification tune to alternate service" />
+				<testcase name="CARegionBlackout_003_GetLinkageServiceWithNIT" enable="true"  desc="Get Linkage service with NIT and Nw ID" />
+				<testcase name="CARegionBlackout_004_GetLinkageServiceWithBAT" enable="true"  desc="To get linkage service with table identifier BAT." />
+				<testcase name="CARegionBlackout_005_GetLinkageServiceWithSDT" enable="true"  desc="To get linkage service with table identifier SDT" />
+				<testcase name="CARegionBlackout_006_GetLinkageServiceWithEIT" enable="false"  desc="To get linkage service with table identifier EIT" />
+				<testcase name="CARegionBlackout_007_GetLinkageServiceWithNITAndLinkageType01" enable="true"  desc="GetLinkageServiceWithNITAndLinkageType01" />
+				<testcase name="CARegionBlackout_016_GetLinkageServiceWithInvalidTableType" enable="true"  desc="GetLinkageServiceWithInvalidTableType" />
+				<testcase name="CARegionBlackout_017_GetLinkageServiceWithInvalidLinkageType" enable="true"  desc="GetLinkageServiceWithInvalidLinkageType" />
+				<testcase name="CARegionBlackout_018_GetLinkageServiceWithNullLinkageObject" enable="true"  desc="GetLinkageServiceWithNullLinkageObject" />
+				<testcase name="CARegionBlackout_019_GetLinkageServiceWithNITAndServiceLoc" enable="true"  desc="GetLinkageServiceWithNITAndServiceLoc" />
+				<testcase name="CARegionBlackout_020_GetLinkageServiceWithBATAndNWID" enable="true"  desc="GetLinkageServiceWithBATAndNWID" />
+				<testcase name="CARegionBlackout_021_GetLinkageServiceWithSDTAndBouquetID" enable="true"  desc="GetLinkageServiceWithSDTAndBouquetID" />
+				<testcase name="CARegionBlackout_022_GetLinkageServiceWithEITAndServiceLoc" enable="true"  desc="GetLinkageServiceWithEITAndServiceLoc" />
+				<testcase name="CARegionBlackout_023_GetLinkageServiceWithNegativeInputValues" enable="true"  desc="GetLinkageServiceWithNegativeInputValues" />
+				<testcase name="CARegionBlackout_024_GetLinkageServiceWithNITAndNullLinkageObj" enable="true"  desc="GetLinkageServiceWithNITAndNullLinkageObj" />
+				<testcase name="CARegionBlackout_025_GetLinkageServiceWithBATAndDifferentLinkageTypes" enable="true"  desc="GetLinkageServiceWithBATAndDifferentLinkageTypes" />
+				<testcase name="CARegionBlackout_026_GetLinkageServiceWithSDTAndDifferentLinkageTypes" enable="false"  desc="GetLinkageServiceWithSDTAndDifferentLinkageTypes" />
+				<testcase name="CARegionBlackout_027_GetLinkageServiceWithEITAndDifferentLinkageTypes" enable="false"  desc="GetLinkageServiceWithEITAndDifferentLinkageTypes" />
+				<testcase name="CARegionBlackout_028_SetBlackoutServiceAsBlockedThenTune" enable="false"  desc="SetBlackoutServiceAsBlockedThenTune" />
+		</suite>
+
+
+</project>

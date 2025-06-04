@@ -1,0 +1,8 @@
+<testcase name="CARegionBlackout_003_GetLinkageServiceWithNIT" desc="LinkageType">
+
+	<sequence name="Sequence 1" enable="true" desc=" LinkageType "> 		
+  			<param name="LINKAGE_TYPE" desc="LINKAGE_TYPE" type="int" value="0xEE" />		 						
+  	</sequence>
+	
+	
+</testcase>

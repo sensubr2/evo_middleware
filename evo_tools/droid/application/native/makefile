@@ -1,0 +1,343 @@
+#############################################################################
+#  Copyright (c) 2005  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  Makefile
+#  Version      :
+#  Type of file :  makefile
+#  Description  :  Script to compile droid library component and droid testapplication.
+#
+##############################################################################
+#
+#  Modification History
+#  --------------------
+#
+# $Revision: 1.0 $$Author:  $$Date:  $
+#
+##############################################################################
+#
+#  Symbols defined in this script
+#  --------------------------------
+# 	 Name                                				 Description
+#	  ----                               					  -----------
+#  COMPONENT_NAME                       	Name of the component library
+#  COMPONENT_INCLUDE_PATHS       	Include path for headers used by this component
+#  COMPONENT_CC_DEFINES                 	Compiler defines for this component
+#
+#  Symbols imported into this script
+#  ---------------------------------
+#  	Name                                		 Description
+#  	------                                 		-----------
+#  COMPONENT_C_FILES       List of ".c" files to be compiled
+#  NDS_BUILD_ROOT              Build root directory
+#  NDS_PLATFORM                   Platform name
+#  NDS_ROOT                             Root directory
+#
+##############################################################################
+
+#This is to get the directory path listing for the different components
+-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
+COMPONENTS_DIR:= $(NDS_ROOT)/components
+SOURCE_LOCATION:=$(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_droid)
+SOURCE_OFFSET:=code/
+TESTCASE_DIR := ./../java/src/com/nds/droid/app/testcases
+INPUT_STREAMSTATE_PATH:= $(TESTCASE_DIR)/streamState/docs
+OUTPUT_STREAMSTATE_PATH:= $(TESTCASE_DIR)/streamState/html
+INPUT_LIVEVIEW_PATH:= $(TESTCASE_DIR)/liveView/docs
+OUTPUT_LIVEVIEW_PATH:= $(TESTCASE_DIR)/liveView/html
+INPUT_ALLSUITE_PATH:= $(TESTCASE_DIR)/L3_Suites_and_TestList
+OUTPUT_ALLSUITE_PATH:= $(TESTCASE_DIR)/L3_Suites_and_TestList/html
+SPHINX_PACKAGE_INSTALL_REQUIREMENTS_FILE := $(CURDIR)/requirements_sphinx_5_3_0.txt
+INPUT_BOOKING_PATH:= $(TESTCASE_DIR)/booking/docs
+OUTPUT_BOOKING_PATH:= $(TESTCASE_DIR)/booking/html
+
+include src.mk
+
+#************************************************************************
+# ONLY THE VARIABLES IN THE SECTION BELOW THIS LINE MAY BE EDITED
+#************************************************************************
+
+#*********************************************************
+# If COMPONENT_NAME is changed, other component level
+# makefiles, project.mk and libraries.mk  may also need to
+# be updated
+#*********************************************************
+COMPONENT_NAME := droid
+
+-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/defines.mk
+
+default: all
+ant_args1 :=  -buildfile ../../framework/droidbuild.xml
+ant_args2 :=   -DSCTVProfilerootlocation=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM) -buildfile ../java/build/build.xml
+
+ifeq ($(PROJECT_PARENT),fusion2)
+	export JAVA_APP_BUILD_ROOT:= $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/components/application_engines_rte/EpgEngine
+
+ifeq ($(NDS_HOST),linux)
+   LOCAL_FDCON:=$(NDS_ROOT)/components/application_engines_rte/EpgEngine/Java/bin/fdcon12.lnx
+   LOCAL_BUILDFAT:=$(NDS_ROOT)/components/application_engines_rte/EpgEngine/Tools/BuildFAT/buildfat.lnx
+else
+    LOCAL_FDCON:=$(NDS_ROOT)/components/application_engines_rte/EpgEngine/Java/bin/fdcon12.exe
+    LOCAL_BUILDFAT:=$(NDS_ROOT)/components/application_engines_rte/EpgEngine/Tools/BuildFAT/BuildFAT.exe
+endif
+else
+	export JAVA_APP_BUILD_ROOT:=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/components/epgengine
+
+ifeq ($(NDS_HOST),linux)
+   LOCAL_FDCON:=$(NDS_ROOT)/components/epgengine/Java/bin/fdcon12.lnx
+   LOCAL_BUILDFAT:=$(NDS_ROOT)/components/epgengine/Tools/BuildFAT/buildfat.lnx
+else
+    LOCAL_FDCON:=$(NDS_ROOT)/components/epgengine/Java/bin/fdcon12.exe
+    LOCAL_BUILDFAT:=$(NDS_ROOT)/components/epgengine/Tools/BuildFAT/BuildFAT.exe
+endif
+
+endif
+
+export CLIENT_H_PATH:=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ipg_java)/code/cfg
+
+
+export FDCON:=$(LOCAL_FDCON)
+export BUILDFAT:=$(LOCAL_BUILDFAT)
+
+ifeq ($(USE_EMAKE), YES)
+.NOTPARALLEL : build $(COMPONENT_C_FILES)
+endif
+
+# --- HTML Generation Setup ---
+PYTHON3_DIR := /opt/rh/rh-python38/root/usr/bin/python3
+
+# Define the virtual environment directory
+VENV_DIR := .env
+
+# Define the path to the Python executable within the virtual environment
+VENV_PYTHON := $(VENV_DIR)/bin/python3
+
+# Define the path to the sphinx-build executable within the virtual environment
+VENV_SPHINX_BUILD := $(VENV_DIR)/bin/sphinx-build
+
+# Target to create and set up the virtual environment
+venv:
+	@echo "Creating virtual environment..."
+	@echo "Using Python 3 executable: $(PYTHON3_DIR)"
+	@$(PYTHON3_DIR) -m venv $(VENV_DIR)
+	@echo "Installing Sphinx..."
+	@if $(VENV_PYTHON) -m pip show sphinx > /dev/null 2>&1; then \
+		echo "Sphinx already installed."; \
+	else \
+		echo "Sphinx not found, installing..."; \
+		$(VENV_PYTHON) -m pip install -r $(SPHINX_PACKAGE_INSTALL_REQUIREMENTS_FILE); \
+	fi
+	@echo "Virtual environment created and set up in $(VENV_DIR)"
+
+# Add a target for generating HTML files
+html: venv
+	@echo "Generating HTML files..."
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_STREAMSTATE_PATH} ${OUTPUT_STREAMSTATE_PATH} 
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_LIVEVIEW_PATH} ${OUTPUT_LIVEVIEW_PATH}
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_BOOKING_PATH} ${OUTPUT_BOOKING_PATH}
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ALLSUITE_PATH} ${OUTPUT_ALLSUITE_PATH}
+	@echo "HTML files generated in ${OUTPUT_PATH}"
+
+	cp ${OUTPUT_ALLSUITE_PATH}/L3_Suites_and_TestList.html ${INPUT_ALLSUITE_PATH}
+	cp -r ${OUTPUT_ALLSUITE_PATH}/_static/ ${INPUT_ALLSUITE_PATH}/_static/
+	cp ${OUTPUT_LIVEVIEW_PATH}/liveView.html ${INPUT_LIVEVIEW_PATH}
+	cp -r ${OUTPUT_LIVEVIEW_PATH}/_static/ ${INPUT_LIVEVIEW_PATH}/_static/
+	cp ${OUTPUT_STREAMSTATE_PATH}/streamState.html ${INPUT_STREAMSTATE_PATH}
+	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithLiveCases.html ${INPUT_STREAMSTATE_PATH}
+	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithPlaybackCases.html ${INPUT_STREAMSTATE_PATH}
+	cp -r ${OUTPUT_STREAMSTATE_PATH}/_static/ ${INPUT_STREAMSTATE_PATH}/_static/
+	cp ${OUTPUT_BOOKING_PATH}/S2_T1_BookReminderDelSortTestCase.html ${INPUT_BOOKING_PATH}
+	cp -r ${OUTPUT_BOOKING_PATH}/_static/ ${INPUT_BOOKING_PATH}/_static/
+
+	rm -rf ${OUTPUT_STREAMSTATE_PATH}
+	rm -rf ${OUTPUT_LIVEVIEW_PATH}
+	rm -rf ${OUTPUT_ALLSUITE_PATH}
+
+build: html
+ifeq ($(EPG_EPGE_OFF), on)
+		@echo "Skipping DROID Java compilation"
+else
+		${ANT_HOME}/bin/ant ${ant_args1}
+		${ANT_HOME}/bin/ant ${ant_args2}
+
+endif
+
+all::	build
+
+#*********************************************************
+# Compiler defines for this component
+#*********************************************************
+COMPONENT_CC_DEFINES:=
+
+COMPONENT_CC_DEFINES+=DROID_DEBUG
+COMPONENT_CC_DEFINES+=API=40
+
+#ifeq ($(strip $(PLATFORM_HDI)), 40)
+#COMPONENT_CC_DEFINES+=HDI=40
+#endif
+
+ifeq ($(strip $(PLATFORM_CPU)), CPU_BIG_ENDIAN)
+COMPONENT_CC_DEFINES+=CPU_BIG_ENDIAN
+endif
+
+ifeq ($(strip $(PLATFORM_CPU)), CPU_LITTLE_ENDIAN)
+COMPONENT_CC_DEFINES+=CPU_LITTLE_ENDIAN
+endif
+
+COMPONENT_CC_DEFINES+=$(CUSTOMER)
+ifeq ($(FRONT_END),cable)
+COMPONENT_CC_DEFINES+=CABLE_BOX
+else
+COMPONENT_CC_DEFINES+=SATELLITE_BOX
+endif
+COMPONENT_CC_DEFINES+=APPLICATION_BUILD_TYPE="\"$(NDS_BUILD_TYPE)\""
+COMPONENT_CC_DEFINES+=APPLICATION_BUILD_TARGET="\"$(NDS_PLATFORM)\""
+COMPONENT_TREAT_C_EXTENSION_AS_c:=YES
+
+COMPONENT_INCLUDE_SOURCE_LIBRARIES:=YES
+
+
+#*********************************************************
+# Include paths for this component
+#*********************************************************
+COMPONENT_INCLUDE_PATHS:=
+
+COMPONENT_INCLUDE_PATHS+=$(SOURCE_LOCATION)/code/cfg/
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_hdi_4_0)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_casm)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_api_4_0)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_xtv)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_xtvser)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_lps)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_appengine)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_appengine)/../code/nvmapper/include
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/AppEng_Common/include
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_epgengine)
+
+ifeq ($(FEATURE_OVERLAY_APP), used)
+    export JAVA_FEATURE_OVERLAY_APP:=on
+else
+    export JAVA_FEATURE_OVERLAY_APP:=off
+endif
+
+ifeq ($(FEATURE_APPSTORE), used)
+    export JAVA_FEATURE_APPSTORE:=on
+else
+    export JAVA_FEATURE_APPSTORE:=off
+endif
+
+ifeq ($(FEATURE_GAMESENGINE), used)
+    export JAVA_FEATURE_GAMESENGINE:=on
+else
+    export JAVA_FEATURE_GAMESENGINE:=off
+endif
+
+ifeq ($(FEATURE_MEDIA_EXTENDER), used)
+    export JAVA_FEATURE_MEDIA_EXTENDER:=on
+else
+    export JAVA_FEATURE_MEDIA_EXTENDER:=off
+endif
+
+ifeq ($(FEATURE_IP_OIG_CLIENT), used)
+    export JAVA_FEATURE_IP_OIG_CLIENT:=on
+else
+    export JAVA_FEATURE_IP_OIG_CLIENT:=off
+endif
+
+ifeq ($(FEATURE_WIFI_USB_CLIENT_SUPPORT), used)
+    export JAVA_FEATURE_WIFI_USB_CLIENT_SUPPORT:=on
+else
+    export JAVA_FEATURE_WIFI_USB_CLIENT_SUPPORT:=off
+endif
+
+ifeq ($(FEATURE_GLOBAL_SEARCH), used)
+    export JAVA_FEATURE_GLOBAL_SEARCH:=on
+else
+    export JAVA_FEATURE_GLOBAL_SEARCH:=off
+endif
+
+ifeq ($(FEATURE_RICH_METADATA), used)
+    export JAVA_FEATURE_RICH_METADATA:=on
+else
+    export JAVA_FEATURE_RICH_METADATA:=off
+endif
+
+
+ifeq ($(FEATURE_MR_DVR_CLIENT), used)
+    export JAVA_FEATURE_MR_DVR_CLIENT:=on
+else
+    export JAVA_FEATURE_MR_DVR_CLIENT:=off
+endif
+
+ifeq ($(ENABLE_EPGE_DROID_WIFI_ACCESS_POINT), used)
+    export JAVA_ENABLE_EPGE_DROID_WIFI_ACCESS_POINT:=on
+else
+    export JAVA_ENABLE_EPGE_DROID_WIFI_ACCESS_POINT:=off
+endif
+
+
+ifeq ($(FEATURE_MR_DVR_CLIENT_PH2), used)
+    export JAVA_FEATURE_MR_DVR_CLIENT_PH2:=on
+else
+    export JAVA_FEATURE_MR_DVR_CLIENT_PH2:=off
+endif
+
+ifeq ($(FEATURE_MOSAIC), used)
+    export JAVA_FEATURE_MOSAIC:=on
+else
+    export JAVA_FEATURE_MOSAIC:=off
+endif
+
+ifeq ($(FEATURE_UNIFIED_PLANNER_SUPPORT), used)
+    export JAVA_FEATURE_UNIFIED_PLANNER_SUPPORT:=on
+else
+    export JAVA_FEATURE_UNIFIED_PLANNER_SUPPORT:=off
+endif
+
+ifeq ($(strip $(FEATURE_MEDIA_GATEWAY_CLIENT)),used)
+	export JAVA_FEATURE_MEDIA_GATEWAY_CLIENT:=on
+else
+	export JAVA_FEATURE_MEDIA_GATEWAY_CLIENT:=off
+endif
+
+ifeq ($(strip $(FEATURE_DRM_ABR_LINEARTV)),used)
+	export JAVA_FEATURE_DRM_ABR_LINEARTV:=on
+else
+	export JAVA_FEATURE_DRM_ABR_LINEARTV:=off
+endif
+
+ifeq ($(strip $(FEATURE_DRM_ABR_VOD)),used)
+	export JAVA_FEATURE_DRM_ABR_VOD:=on
+else
+	export JAVA_FEATURE_DRM_ABR_VOD:=off
+endif
+
+ifeq ($(strip $(FEATURE_DEBUG_DIAGNOSTICS)),used)
+	export JAVA_FEATURE_DEBUG_DIAGNOSTICS:=on
+else
+	export JAVA_FEATURE_DEBUG_DIAGNOSTICS:=off
+endif
+
+ifeq ($(strip $(FEATURE_EMD_SUPPORT)),used)
+	export JAVA_FEATURE_EMD_SUPPORT:=on
+else
+	export JAVA_FEATURE_EMD_SUPPORT:=off
+endif
+
+#************************************************************************
+# DO NOT EDIT BELOW THIS LINE
+#************************************************************************
+
+include $(NDS_ROOT)/library.mk
+
+###################
+# End of makefile #
+###################
+

@@ -1,0 +1,7 @@
+<!-- COMMIT_RUN_Link Link File -->
+<project name="COMMIT_RUN_Link">
+
+        <link name="config/L1/ChannelZapping.xml"  desc="List of test cases for channel zap" enable="true"/>
+        <link name="config/TestRuns/BookRecording_CommitRun.xml"  desc="List of test cases to Book Recordings" enable="true"/>
+
+</project>

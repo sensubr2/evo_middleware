@@ -1,0 +1,8 @@
+<testcase name="Astro6A_007_ULINK_API_CreateLocatorWithoutContentId" desc="ASTRO 6A ULINK CreatelocatorWithoutContentId">
+	<sequence name="Locator without ContentId" enable="true" desc=" Create locator Without ContentId "> 		
+  			<param name="contentInstanceId" desc="contentInstanceId" type="String" value="1" />
+  			<param name="locType" desc="locType" type="int" value="1" />
+  			<param name="orginType" desc="orginType" type="int" value="2" />  			
+  	</sequence>
+  
+</testcase>

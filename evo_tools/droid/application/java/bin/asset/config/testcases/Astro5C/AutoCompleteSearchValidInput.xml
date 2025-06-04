@@ -1,0 +1,9 @@
+<testcase name="AutoCompleteSearchValidInput" desc="Auto Complete Search with valid search string">
+		<sequence name="Sequence 1" enable="true" desc="Getting the  Global search Result" >
+			<param name="Language" desc="1" type="string" value="eng" />
+			<param name="LanguageType" desc="1" type="int" value="4" />
+			<param name="SearchField" desc="1" type="int" value="1" />
+			<param name="Source" desc="1" type="int" value="4" />
+			<param name="SearchString" desc="SearchString" type="string" value="j" />	
+		</sequence>
+</testcase>

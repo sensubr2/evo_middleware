@@ -1,0 +1,88 @@
+<testcase name="TestCase3" desc="Pass all possible valid FrontpanelIndicator types">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x00" />
+	</sequence>	
+	
+    <sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x01" />
+	</sequence>
+	
+	<sequence name="sequence3" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x02" />
+	</sequence>
+	
+	<sequence name="sequence4" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x03" />
+	</sequence>
+	
+	<sequence name="sequence5" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x04" />
+	</sequence>
+	
+	<sequence name="sequence6" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x05" />
+	</sequence>
+	
+	<sequence name="sequence7" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x06" />
+	</sequence>
+	
+	<sequence name="sequence8" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x07" />
+	</sequence>
+	
+	<sequence name="sequence9" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x08" />
+	</sequence>
+	
+	<sequence name="sequence10" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x09" />
+	</sequence>
+	
+	<sequence name="sequence11" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x0a" />
+	</sequence>
+	
+	<sequence name="sequence12" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x0b" />
+	</sequence>
+	
+	<sequence name="sequence13" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x0c" />
+	</sequence>
+	
+	<sequence name="sequence14" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x0d" />
+	</sequence>
+	
+	<sequence name="sequence15" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x0e" />
+	</sequence>
+	
+	<sequence name="sequence16" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x0f" />
+	</sequence>
+	
+	<sequence name="sequence17" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x10" />
+	</sequence>
+	
+	<sequence name="sequence18" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x11" />
+	</sequence>
+	
+	<sequence name="sequence19" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x12" />
+	</sequence>
+	
+	<sequence name="sequence20" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x13" />
+	</sequence>
+	
+	<sequence name="sequence21" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x14" />
+	</sequence>
+
+</testcase>	
+	

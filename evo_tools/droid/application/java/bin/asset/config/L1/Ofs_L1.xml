@@ -1,0 +1,69 @@
+<!-- OFS L1 TestCases -->
+<project name="Core Droid">
+
+      <suite  name="OFS" desc="Test cases for Object File System" enable="true">
+                <testcase name="TestCase1" nativeid="21501" enable ="true" desc="Object Open - O_RDWR mode for FFS" />
+                <testcase name="TestCase2" nativeid="21502" enable ="true" desc="Object Open - O_WRONLY mode for FFS" />
+                <testcase name="TestCase3" nativeid="21503" enable ="true" desc="Object Open - O_RDWR mode for BFS" />
+                <testcase name="TestCase4" nativeid="21504" enable ="true" desc="Object Open - O_WRONLY mode for BFS" />
+                <testcase name="TestCase5" nativeid="21505" enable ="true" desc="Object Open - O_RDONLY mode for FFS" />
+                <testcase name="TestCase6" nativeid="21506" enable ="true" desc="Object Open - O_RDONLY mode for BFS" />
+                <testcase name="TestCase7" nativeid="21507" enable ="true" desc="Object Read and Write in RDWR mode for FFS" />
+                <testcase name="TestCase8" nativeid="21508" enable ="true" desc="Object Read and Write in RDWR mode for BFS" />
+                <testcase name="TestCase9" nativeid="21509" enable ="true" desc="Object Read and Write in WRONLY mode for FFS" />
+                <testcase name="TestCase10" nativeid="21510" enable ="true" desc="Object Read and Write in WRONLY mode for BFS" />
+                <testcase name="TestCase11" nativeid="21511" enable ="true" desc="Object Read in RDONLY mode for FFS" />
+                <testcase name="TestCase12" nativeid="21512" enable ="true" desc="Object Read in RDONLY mode for BFS" />
+                <testcase name="TestCase13" nativeid="21513" enable ="true" desc="Check object write in read only mode for FFS" />
+                <testcase name="TestCase14" nativeid="21514" enable ="true" desc="Check object write in read only mode for BFS" />
+                <testcase name="TestCase15" nativeid="21515" enable ="true" desc="Open Object in RDWR mode which is already open for FFS" />
+                <testcase name="TestCase16" nativeid="21516" enable ="true" desc="Open Object in RDWR mode which is already open for BFS" />
+                <testcase name="TestCase17" nativeid="21517" enable ="true" desc="Check Opening maximum file for FFS" />
+                <testcase name="TestCase18" nativeid="21518" enable ="true" desc="Check Opening maximum file for BFS" />
+                <testcase name="TestCase21" nativeid="21521" enable ="true" desc="Reading Data Before Writing for FFS" />
+                <testcase name="TestCase22" nativeid="21522" enable ="true" desc="Reading Data Before Writing for BFS" />
+                <testcase name="TestCase23" nativeid="21523" enable ="true" desc="Writing  Data from offset less than object size for FFS" />
+                <testcase name="TestCase24" nativeid="21524" enable ="true" desc="Writing  Data from offset less than object size for BFS" />
+                <testcase name="TestCase36" nativeid="21536" enable ="true" desc="Getting file information of a existing file for FFS" />
+                <testcase name="TestCase37" nativeid="21537" enable ="true" desc="Getting file information of a existing file for BFS" />
+                <testcase name="TestCase55" nativeid="21555" enable ="true" desc="Creating an object with existing filename for BFS" />
+                <testcase name="TestCase56" nativeid="21556" enable ="true" desc="File read after going and coming out of Standby for FFS" />
+                <testcase name="TestCase57" nativeid="21557" enable ="true" desc="File read after going and coming out of Standby for BFS" />
+                <testcase name="TestCase58" nativeid="21558" enable ="true" desc="File read and write in standby mode for FFS" />
+                <testcase name="TestCase59" nativeid="21559" enable ="true" desc="File read and write in standby mode for BFS" />
+                <testcase name="TestCase60" nativeid="21560" enable ="true" desc="Read operation after reopening FFS file" />
+                <testcase name="TestCase61" nativeid="21561" enable ="true" desc="Read operation after reopening BFS file" />
+
+                <testcase name="TestCase19" nativeid="21519" enable ="true" desc="Open object with filename as NULL" />
+                <testcase name="TestCase20" nativeid="21520" enable ="true" desc="Open object with mode as NULL" />
+                <testcase name="TestCase25" nativeid="21525" enable ="true" desc="Writing  Data from offset greater than object size for FFS" />
+                <testcase name="TestCase26" nativeid="21526" enable ="true" desc="Writing  Data from offset greater than object size for BFS" />
+                <testcase name="TestCase27" nativeid="21527" enable ="true" desc="Writing  Data on a deleted or Non existing file for FFS" />
+                <testcase name="TestCase28" nativeid="21528" enable ="true" desc="Writing  Data on a deleted or Non existing file for BFS" />
+                <testcase name="TestCase29" nativeid="21529" enable ="true" desc="Deleting on a already deleted or Non existing file for FFS" />
+                <testcase name="TestCase30" nativeid="21530" enable ="true" desc="Deleting on a already deleted or Non existing file for BFS" />
+                <testcase name="TestCase31" nativeid="21531" enable ="true" desc="Reading data on a  deleted or Non existing file for FFS" />
+                <testcase name="TestCase32" nativeid="21532" enable ="true" desc="Reading data on a  deleted or Non existing file for BFS" />
+                <testcase name="TestCase33" nativeid="21533" enable ="true" desc="Deleting a file with filename as NULL" />
+                <testcase name="TestCase34" nativeid="21534" enable ="true" desc="Opening a file with filename exceeding 255 characters for FFS" />
+                <testcase name="TestCase35" nativeid="21535" enable ="true" desc="Opening a file with filename exceeding 255 characterss for BFS" />
+                <testcase name="TestCase38" nativeid="21538" enable ="true" desc="Getting file information of a Non existing file for FFS" />
+                <testcase name="TestCase39" nativeid="21539" enable ="true" desc="Getting file information of a Non existing file for BFS" />
+                <testcase name="TestCase40" nativeid="21540" enable ="true" desc="check object creation with size 256MB for FFS" />
+                <testcase name="TestCase41" nativeid="21541" enable ="true" desc="check object creation with size 256MB for BFS" />
+                <testcase name="TestCase42" nativeid="21542" enable ="true" desc="Open non existing object" />
+                <testcase name="TestCase43" nativeid="21543" enable ="true" desc="Write data with Offset value greater than object for FFS" />
+                <testcase name="TestCase44" nativeid="21544" enable ="true" desc="Write data with Offset value greater than object for BFS" />
+                <testcase name="TestCase45" nativeid="21545" enable ="true" desc="Delete object before closing for FFS" />
+                <testcase name="TestCase46" nativeid="21546" enable ="true" desc="Delete object before closing for BFS" />
+                <testcase name="TestCase47" nativeid="21547" enable ="true" desc="Create Objest with Invalid Mode (R) For FFS" />
+                <testcase name="TestCase48" nativeid="21548" enable ="true" desc="Create Objest with Invalid Mode (R) For FFS" />
+                <testcase name="TestCase49" nativeid="21549" enable ="true" desc="Create Objest with Invalid Mode (R) For BFS" />
+                <testcase name="TestCase50" nativeid="21550" enable ="true" desc="Create Objest with Invalid Mode (R) For BFS" />
+                <testcase name="TestCase51" nativeid="21551" enable ="true" desc="creating an object without passing mode for FFS" />
+                <testcase name="TestCase52" nativeid="21552" enable ="true" desc="creating an object without passing mode for BFS" />
+                <testcase name="TestCase53" nativeid="21553" enable ="true" desc="Creating an object without passing filename" />
+                <testcase name="TestCase54" nativeid="21554" enable ="true" desc="Creating an object with existing filename for FFS" />
+      </suite>
+        
+</project>

@@ -1,0 +1,11 @@
+<testcase name="PlayBackTestCase21" desc="Set playbackconfig offset with invalid values" >
+
+	<sequence name="Sequence 1" enable="true" desc="Set playbackconfig offset with negative value"> 		
+  			<param name="offset" desc="1" type="int" value="-1" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="Set playbackconfig offset with invalid positive values "> 		
+  			<param name="offset" desc="1" type="int" value="4" />
+  	</sequence>
+
+  </testcase>

@@ -1,0 +1,6 @@
+<!-- OFS Link File -->
+<project name="OFS">
+
+        <link name="config/L1/Ofs_L1.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+
+</project>

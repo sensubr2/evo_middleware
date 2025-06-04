@@ -1,0 +1,7 @@
+<testcase name="RecordAndRemind_032_BookforRecordingFutureEventWithoutCommitReboot" desc="book record without commit reboot">
+	<sequence name="Sequence 1" enable="true" desc="book record without commit reboot">
+	
+		<param name="serviceChannelForRecord" desc="serviceChannelForRecord" type="int" value="3" />
+			
+  	</sequence>
+</testcase>

@@ -1,0 +1,47 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="PPM" desc="Test cases for PPM TBR" enable="true">
+              <testcase name="TBR.TBR_001_BookCurrentNPlayBack" enable="true" desc="Book a current single TBR and play back the recorded event"/>
+			  <testcase name="TBR.TBR_002_BookSingleTBRFuture" enable="true" desc="Book a single future TBR"/>
+			  <testcase name="TBR.TBR_003_BookDaily" enable="true" desc="Book a multiple TBR with frequency daily"/>
+			  <testcase name="TBR.TBR_004_BookWeekly" enable="true" desc="Book a multiple TBR with frequency weekly"/>
+			  <testcase name="TBR.TBR_005_BookWeekDays" enable="true" desc="Book a multiple TBR with frequency weekdays"/>
+			  <testcase name="TBR.TBR_006_BookWeekEnds" enable="true" desc="Book a multiple TBR with frequency weekends"/>
+			  <testcase name="TBR.TBR_007_BookSundayToThurs" enable="true" desc="Book a multiple TBR with frequency Sunday_TO_Thursday"/>
+			  <testcase name="TBR.TBR_008_BookSelectedDays" enable="true" desc="Book a multiple TBR with frequency for selected days"/>
+			  <testcase name="TBR.TBR_009_LockSingle" enable="true" desc="Book a single TBR and lock it."/>
+			  <testcase name="TBR.TBR_010_LockDailyTBR" enable="true" desc="Book a single TBR and lock it."/>
+			  <testcase name="TBR.TBR_011_UnLockSingle" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_012_UnLockDailyTBR" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+	  		  <testcase name="TBR.TBR_013_UpdateCollectionName" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_014_SetMaxRecord" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+  			  <testcase name="TBR.TBR_015_BookScheduleTwoTBR" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_018_MaxDurationValue" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_019_StartNDurationInFutureTime" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_020_BookSameTBRTwice" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_021_StartNDurationInPastTime" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_022_TBRForServiceNotRecordable" enable="false" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_023_MoreThanMaxDurationValue" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_024_InvalidServiceLocator" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_025_InvalidStartTime" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_025a_InvalidStartTime" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_026_InvalidFrequency" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_026a_InvalidFrequency" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_027_InvalidSelectDay" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_027a_InvalidSelectDay" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_028_InvalidSetMaxRecord" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_028a_InvalidSetMaxRecord" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_029_BookSingleMultipleSameTime" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_030_BookTwoMultipleSameTime" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_034_SingleTBRResponseStandby" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_035_SingleTBRNoResponseStandby" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_036_Book4TBRStandby" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_016_BookSingleMaxTBR" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+			  <testcase name="TBR.TBR_017_BookMultipleMaxTBR" enable="true" desc="Update locked recorded event to series. Check the series lock property "/>
+
+
+
+	  </suite>
+
+</project>

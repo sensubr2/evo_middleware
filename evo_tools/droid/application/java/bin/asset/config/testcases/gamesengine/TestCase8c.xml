@@ -1,0 +1,5 @@
+<testcase name="TestCase8c" desc="Validate the angle using set and get angle methods">
+	<sequence name="Sequence 1" enable="true" desc="Sequence 2" >
+		<param name="angle" desc="Angle to be set" type="int" value="80" />
+	</sequence>	
+</testcase>

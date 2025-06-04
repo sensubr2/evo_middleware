@@ -1,0 +1,5 @@
+<testcase name="RMDTestCase3" desc="Testing the ParamBag creation with invalid integer parameters">
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="INVALID_VALUE" desc="MetadataPropertyTypes" type="int" value="50" />
+	</sequence>	
+</testcase>

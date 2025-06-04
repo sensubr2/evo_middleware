@@ -1,0 +1,15 @@
+<testcase name="RecordAndRemind_018_BookCancelBookCancelRecordAndRemind" desc="book record and remind, then cancel, again book and cancel">
+	<sequence name="Sequence 1" enable="true" desc="for booking record and remind">
+	
+		<param name="unKnownOrWithoutBookingType" desc="unKnownOrWithoutBookingType" type="int" value="1" />
+		<param name="serviceChannelForRecordAndRemind" desc="serviceChannelForRecordAndRemind" type="int" value="1" />
+			
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="for booking record and remind">
+	
+		<param name="unKnownOrWithoutBookingType" desc="unKnownOrWithoutBookingType" type="int" value="2" />
+		<param name="serviceChannelForRecordAndRemind" desc="serviceChannelForRecordAndRemind" type="int" value="1" />
+			
+  	</sequence>
+</testcase>

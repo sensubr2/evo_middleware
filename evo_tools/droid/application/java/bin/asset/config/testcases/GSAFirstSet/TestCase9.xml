@@ -1,0 +1,6 @@
+<testcase name="TestCase9" desc="validating sourceType  api with invalid arguments ">
+	<sequence name="Sequence 1" enable="true" desc="validating sourceType " > 		
+  			<param name="sourceType" desc=" sourceType with invalid value" type="int" value="-1" />
+  			<param name="waitingTime" desc="waitingTime" type="int" value="1000" />
+   </sequence>
+</testcase>

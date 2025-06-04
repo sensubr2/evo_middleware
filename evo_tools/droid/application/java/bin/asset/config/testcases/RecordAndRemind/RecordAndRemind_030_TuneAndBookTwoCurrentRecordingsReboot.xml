@@ -1,0 +1,8 @@
+<testcase name="RecordAndRemind_030_TuneAndBookTwoCurrentRecordingsReboot" desc="tune book two current recordings reboot">
+	<sequence name="Sequence 1" enable="true" desc="for booking two current recordings and tuning">
+	
+		<param name="dvbServiceForTuningAndRecordBooking" desc="dvbServiceForTuningAndRecordBooking" type="int" value="2" />
+		<param name="dvbServiceForOnlyRecordBooking" desc="dvbServiceForOnlyRecordBooking" type="int" value="3" />
+			
+  	</sequence>
+</testcase>

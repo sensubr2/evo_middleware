@@ -1,0 +1,7 @@
+<testcase name="PlayBackTestCase35" desc="Record an event, stop recording and check whether multilanguage is supported">
+
+	<sequence name="Sequence 1" enable="true" desc=" check whether multilanguage is supported "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  	</sequence>
+
+  </testcase>

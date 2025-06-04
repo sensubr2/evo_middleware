@@ -1,0 +1,232 @@
+<!-- Gsa TestCases -->
+<project name="Core Droid">
+
+      <suite name="gsa" desc="Test cases for GSA" enable="true">
+                <testcase name="GSA_TESTCASE_001" nativeid="23001" enable="false" desc="GSA_001: search operation search_str='cifta', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_002" nativeid="23002" enable="false" desc="GSA_001: search operation search_str='CIFTA', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_003" nativeid="23003" enable="false" desc="GSA_001: search operation search_str=' Cifta', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_004" nativeid="23004" enable="false" desc="GSA_001: search operation search_str='Cifta ', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_005" nativeid="23005" enable="false" desc="GSA_001: search operation search_str=' Cifta ', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_006" nativeid="23006" enable="false" desc="GSA_001: search operation search_str='C', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_007" nativeid="23007" enable="false" desc="GSA_001: search operation search_str='123', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_008" nativeid="23008" enable="false" desc="GSA_001: search operation search_str='1', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_009" nativeid="23009" enable="false" desc="GSA_001: search operation search_str='2a2b', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_010" nativeid="23010" enable="false" desc="GSA_001: search operation search_str='a2b2', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_011" nativeid="23011" enable="false" desc="GSA_001: search operation search_str=junk str, string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_012" nativeid="23012" enable="false" desc="GSA_001: search operation search_str='The', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_013" nativeid="23013" enable="false" desc="GSA_001: search operation search_str='The Cifta', string_field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_014" nativeid="23014" enable="false" desc="GSA_001: search operation search_str='Lord Of The Rings God Must Be Crazy Priates Of Carebian Harry Potter', string field='event_title' in all source" />
+                <testcase name="GSA_TESTCASE_015" nativeid="23015" enable="false" desc="GSA_001: search operation search_str='    ', string field='event_title' in all source" />
+
+                <testcase name="GSA_TESTCASE_016" nativeid="23016" enable="false" desc="GSA_001: search operation search_str='cifta', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_017" nativeid="23017" enable="false" desc="GSA_001: search operation search_str='CIFTA', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_018" nativeid="23018" enable="false" desc="GSA_001: search operation search_str=' Cifta', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_019" nativeid="23019" enable="false" desc="GSA_001: search operation search_str='Cifta ', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_020" nativeid="23020" enable="false" desc="GSA_001: search operation search_str=' Cifta ', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_021" nativeid="23021" enable="false" desc="GSA_001: search operation search_str='C', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_022" nativeid="23022" enable="false" desc="GSA_001: search operation search_str='123', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_023" nativeid="23023" enable="false" desc="GSA_001: search operation search_str='1', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_024" nativeid="23024" enable="false" desc="GSA_001: search operation search_str='2a2b', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_025" nativeid="23025" enable="false" desc="GSA_001: search operation search_str='a2b2', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_026" nativeid="23026" enable="false" desc="GSA_001: search operation search_str=junk str, string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_027" nativeid="23027" enable="false" desc="GSA_001: search operation search_str='The', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_028" nativeid="23028" enable="false" desc="GSA_001: search operation search_str='The Cifta', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_029" nativeid="23029" enable="false" desc="GSA_001: search operation search_str='Lord Of The Rings God Must Be Crazy Priates Of Carebian Harry Potter', string_field='event_synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_030" nativeid="23030" enable="false" desc="GSA_001: search operation search_str='    ', string_field='event_synopsis' in all source" />
+
+                <testcase name="GSA_TESTCASE_031" nativeid="23031" enable="false" desc="GSA_001: search operation search_str='cifta', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_032" nativeid="23032" enable="false" desc="GSA_001: search operation search_str='CIFTA', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_033" nativeid="23033" enable="false" desc="GSA_001: search operation search_str=' Cifta', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_034" nativeid="23034" enable="false" desc="GSA_001: search operation search_str='Cifta ', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_035" nativeid="23035" enable="false" desc="GSA_001: search operation search_str=' Cifta ', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_036" nativeid="23036" enable="false" desc="GSA_001: search operation search_str='C', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_037" nativeid="23037" enable="false" desc="GSA_001: search operation search_str='123', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_038" nativeid="23038" enable="false" desc="GSA_001: search operation search_str='1', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_039" nativeid="23039" enable="false" desc="GSA_001: search operation search_str='2a2b', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_040" nativeid="23040" enable="false" desc="GSA_001: search operation search_str='a2b2', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_041" nativeid="23041" enable="false" desc="GSA_001: search operation search_str=junk str, string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_042" nativeid="23042" enable="false" desc="GSA_001: search operation search_str='The', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_043" nativeid="23043" enable="false" desc="GSA_001: search operation search_str='The Cifta', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_044" nativeid="23044" enable="false" desc="GSA_001: search operation search_str='Lord Of The Rings God Must Be Crazy Priates Of Carebian Harry Potter', string_field='event title and synopsis' in all source" />
+                <testcase name="GSA_TESTCASE_045" nativeid="23045" enable="false" desc="GSA_001: search operation search_str='    ', string_field='event title and synopsis' in all source" />
+
+                <testcase name="GSA_TESTCASE_046" nativeid="23046" enable="false" desc="false, not required. GSA_046: search operation search_str='cifta', string_field='KEYWORD' in DVR source only" />
+                <testcase name="GSA_TESTCASE_047" nativeid="23047" enable="false" desc="false, not required. GSA_046: search operation search_str='cifta', string_field='CREDITS' in DVR source only" />
+                
+                <testcase name="GSA_TESTCASE_048" nativeid="23048" enable="false" desc="L2 GSA_048: search operation without setting search params to param bag in ALL sources" />
+                
+                <testcase name="GSA_TESTCASE_049" nativeid="23049" enable="true" desc="L2 GSA_049: Multiple search operation for single search session, search_str='cifta' and 'c' in ALL sources" />               
+                
+                <testcase name="GSA_TESTCASE_050" nativeid="23050" enable="true" desc="L2 GSA_050: search operation with less time out value in search cfg, search_str='cifta', string field='event_title', in all sources" />
+                <testcase name="GSA_TESTCASE_051" nativeid="23051" enable="true" desc="L2 GSA_050: search operation make sure result_count=0 but retrieve result called with non zero nbElem, search_str='***', string field='event_title' in all sources" />
+                
+                <testcase name="GSA_TESTCASE_052" nativeid="23052" enable="false" desc="L2 GSA_052: search operation make sure result_count=non zero but retrieve result called with zero nbElem, search_str='new', string field='event_title', in all sources" />
+                
+                <testcase name="GSA_TESTCASE_053" nativeid="23053" enable="false" desc="GSA_053: search operation for genre(1) and sub-genre(4) in all sources" />
+                
+                <testcase name="GSA_TESTCASE_054" nativeid="23054" enable="false" desc="GSA_054: search operation retrieve the resluts lesses then result count, search_str='cifta', string field='event_title', in all sources" />
+                
+                <testcase name="GSA_TESTCASE_055" nativeid="23055" enable="false" desc="GSA_055: search operation for only max parental rating=15 in all sources" />
+                <testcase name="GSA_TESTCASE_056" nativeid="23056" enable="false" desc="GSA_055: search operation for only min parental rating=0 in all sources" />
+                
+                <testcase name="GSA_TESTCASE_057" nativeid="23057" enable="false" desc="GSA_057: search operation for max parental rating = 500 in all sources, negative test case - result_count should be greater than zero" />
+                
+                <testcase name="GSA_TESTCASE_058" nativeid="23058" enable="false" desc="GSA_058: search operation for min parental rating = 500 in all sources, negative test case - result_count should be zero" />
+                
+                <testcase name="GSA_TESTCASE_059" nativeid="23059" enable="false" desc="GSA_059: search operation search_str='cifta', string_field = All fields(genre=0, parental rating(max=15, min=0), CRITERIA_FLAG=SD_event) in all sources" />
+            
+                <testcase name="GSA_TESTCASE_060" nativeid="23060" enable="false" desc="GSA_060: search operation go to Next Pg till last pg, go to one extra Next Pg and come back to Prev page i,e last pg, search_str='cifta', string field='event_title' in all sources" />
+                
+                <testcase name="GSA_TESTCASE_061" nativeid="23061" enable="false" desc="GSA_061: search operation for NextPg Till last pg And PrevPg Till First pg Plus Extra PrevPg(results should be zero here), search_str='cifta', string field='event_title' in all sources" />                
+                
+                <testcase name="GSA_TESTCASE_062" nativeid="23062" enable="false" desc="GSA_062: stop search API called after Search status complete notification " />
+                <testcase name="GSA_TESTCASE_063" nativeid="23063" enable="false" desc="false, not required. GSA_063: stop search API called when start search status is in progress" />  
+                <testcase name="GSA_TESTCASE_064" nativeid="23064" enable="false" desc="GSA_064: Set search param for entitlement info" />
+
+                <testcase name="GSA_TESTCASE_065" nativeid="23065" enable="false" desc="GSA_065: Search operation for classification id" />
+                <testcase name="GSA_TESTCASE_066" nativeid="23066" enable="false" desc="GSA_066: Search operation for max=2012 and min=2000 year of release " />
+                <testcase name="GSA_TESTCASE_067" nativeid="23067" enable="false" desc="GSA_067: Search operation catchup PDL assets " />  
+
+                <testcase name="GSA_TESTCASE_068" nativeid="23068" enable="false" desc="GSA_068: Set search params for star rating min=1" />
+                <testcase name="GSA_TESTCASE_069" nativeid="23069" enable="false" desc="GSA_068: Set search params for star rating max=5" />
+                <testcase name="GSA_TESTCASE_070" nativeid="23070" enable="false" desc="false, not required. GSA_068: Set search param for min price=0" />
+                <testcase name="GSA_TESTCASE_071" nativeid="23071" enable="false" desc="false, not required. GSA_068: Set search params for max price=1" />
+                <testcase name="GSA_TESTCASE_072" nativeid="23072" enable="false" desc="GSA_072: Set search params for broadcaster name" />
+                <testcase name="GSA_TESTCASE_073" nativeid="23073" enable="false" desc="GSA_073: Set search param for production location" />
+                <testcase name="GSA_TESTCASE_074" nativeid="23074" enable="false" desc="GSA_074: Set search params for offer ID and client ID" />
+                <testcase name="GSA_TESTCASE_075" nativeid="23075" enable="false" desc="GSA_075: Search operation for SD event criteria flag" />
+                <testcase name="GSA_TESTCASE_076" nativeid="23076" enable="false" desc="GSA_075: Search operation for HD event criteria flag" />
+                <testcase name="GSA_TESTCASE_077" nativeid="23077" enable="false" desc="GSA_075: Search operation for 3D event criteria flag" />
+                <testcase name="GSA_TESTCASE_078" nativeid="23078" enable="false" desc="false, not required. GSA_075: Search operation for Audio format stereo criteria flag" />
+                <testcase name="GSA_TESTCASE_079" nativeid="23079" enable="false" desc="false, not required. GSA_075: Search operation for Audio format multi channel criteria flag" />
+                <testcase name="GSA_TESTCASE_080" nativeid="23080" enable="false" desc="GSA_075: Search operation for adult criteria flag" />
+                <testcase name="GSA_TESTCASE_081" nativeid="23081" enable="false" desc="GSA_075: Search operation for year of release max" />
+                <testcase name="GSA_TESTCASE_082" nativeid="23082" enable="false" desc="GSA_075: Search operation for year of release min" />
+                <testcase name="GSA_TESTCASE_083" nativeid="23083" enable="false" desc="false, not required. GSA_075: Search operation for recorded event flag" />
+                <testcase name="GSA_TESTCASE_084" nativeid="23084" enable="false" desc="false, not required. GSA_075: Search operation for param type bouquet ID" />
+
+                <testcase name="GSA_TESTCASE_085" nativeid="23085" enable="false" desc="GSA_085: search retrieval prev page when on first page" />
+                <testcase name="GSA_TESTCASE_086" nativeid="23086" enable="false" desc="GSA_086: search retrieval next page when on last page" />
+                <testcase name="GSA_TESTCASE_087" nativeid="23087" enable="false" desc="GSA_087: search operation for result count 125" />
+                <testcase name="GSA_TESTCASE_088" nativeid="23088" enable="false" desc="false, not required. GSA_088: Search operation for content group" />
+                <testcase name="GSA_TESTCASE_089" nativeid="23089" enable="true" desc="L2 GSA_089: search operation for lang as French" />
+                <testcase name="GSA_TESTCASE_090" nativeid="23090" enable="true" desc="L2 GSA_090: Search operation for lang as France" />
+                
+                <testcase name="GSA_TESTCASE_091" nativeid="23091" enable="false" desc="GSA_091: Search API testing for GSA_API_SearchRetrieveResults with callback function passed as null" />
+                <testcase name="GSA_TESTCASE_092" nativeid="23092" enable="false" desc="GSA_092: Search API testing for GSA_API_SearchStart API with search handle passed as Null" />
+                <testcase name="GSA_TESTCASE_093" nativeid="23093" enable="false" desc="GSA_093: Search API testing for GSA_API_SearchStart() with callback function as NULL" />
+                <testcase name="GSA_TESTCASE_094" nativeid="23094" enable="false" desc="GSA_094: Search API testing for GSA_API_SearchRetrieveResults() with result count zero" />
+                <testcase name="GSA_TESTCASE_095" nativeid="23095" enable="false" desc="GSA_095: Search API testing for GSA_API_SearchRetrieveResults for direction enum less than zero (-1)" />
+                <testcase name="GSA_TESTCASE_096" nativeid="23096" enable="false" desc="GSA_096: Search API testing for GSA_API_SearchRetrieveResults() for direction eum greater than range (4)" />
+
+                <testcase name="GSA_TESTCASE_201" nativeid="23201" enable="false" desc="GSA_201: search operation for circular navigation in forward direction in 3 loops for result count 2 in ascending order " />
+                <testcase name="GSA_TESTCASE_202" nativeid="23202" enable="false" desc="GSA_201: search operation for circular navigation in forward direction in 2 loops for result count 10 in ascending order" />
+                <testcase name="GSA_TESTCASE_203" nativeid="23203" enable="false" desc="GSA_201: search operation for circular navigation in forward direction in 2 loops for result count 12 in ascending order" />
+                <testcase name="GSA_TESTCASE_204" nativeid="23204" enable="false" desc="GSA_201: search operation for circular navigation in forward direction in 2 loops for result count 12 in descending order" />
+                <testcase name="GSA_TESTCASE_205" nativeid="23205" enable="false" desc="GSA_205: search operation for circular navigation in reverse direction in 3 loops for result count 2 in ascending order" />
+                <testcase name="GSA_TESTCASE_206" nativeid="23206" enable="false" desc="GSA_205: search operation for circular navigation in reverse direction in 2 loops for result count 10 in ascending order" />
+                <testcase name="GSA_TESTCASE_207" nativeid="23207" enable="false" desc="GSA_205: search operation for circular navigation in reverse direction in 2 loops for result count 12 in ascending order" />
+                <testcase name="GSA_TESTCASE_208" nativeid="23208" enable="false" desc="GSA_205: search operation for circular navigation in reverse direction in 2 loops for result count 12 in descending order" />
+                <testcase name="GSA_TESTCASE_209" nativeid="23209" enable="false" desc="GSA_209: search operation for circular navigation forward direction in 3 loop and reverse direction 3 loop for result count 2 in ascending order" />
+                <testcase name="GSA_TESTCASE_210" nativeid="23210" enable="false" desc="GSA_209: search operation for circular navigation forward direction in 1 loop and reverse direction 1 loop for result count 10  in ascending order" />
+                <testcase name="GSA_TESTCASE_211" nativeid="23211" enable="false" desc="GSA_209: search operation for circular navigation forward direction in 1 loop and reverse direction 1 loop for result count 12  in ascending order" />
+                <testcase name="GSA_TESTCASE_212" nativeid="23212" enable="false" desc="GSA_209: search operation for circular navigation forward direction in 1 loop and reverse direction 1 loop for result count 12  in descending order" />
+                <testcase name="GSA_TESTCASE_213" nativeid="23213" enable="false" desc="GSA_213: search operation for circular navigation reverse direction in 3 loop and forward direction 3 loop for result count 2 in ascending order" />
+                <testcase name="GSA_TESTCASE_214" nativeid="23214" enable="false" desc="GSA_213: search operation for circular navigation reverse direction in 1 loop and forward direction 1 loop for result count 10  in ascending order" />
+                <testcase name="GSA_TESTCASE_215" nativeid="23215" enable="false" desc="GSA_213: search operation for circular navigation reverse direction in 1 loop and forward direction 1 loop for result count 12  in ascending order" />
+                <testcase name="GSA_TESTCASE_216" nativeid="23216" enable="false" desc="GSA_213: search operation for circular navigation reverse direction in 1 loop and forward direction 1 loop for result count 12  in descending order" />
+                <testcase name="GSA_TESTCASE_217" nativeid="23217" enable="false" desc="GSA_217: search operation for jump char 'c' without skip index in ascending order  for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_218" nativeid="23218" enable="false" desc="GSA_217: search operation for jump char 'c' without skip index in dessending order for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_219" nativeid="23219" enable="false" desc="GSA_217: search operation for jump char 'c' without skip index in ascending order  for result count 2 with carousel mode ON " />
+                <testcase name="GSA_TESTCASE_220" nativeid="23220" enable="false" desc="GSA_217: search operation for jump char 'c' without skip index in ascending order  for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_221" nativeid="23221" enable="false" desc="GSA_217: search operation for jump char 'c' without skip index in dessending order for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_222" nativeid="23222" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +2 (Possitive/forward skip index) in ascending order  for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_223" nativeid="23223" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +2  (Possitive/forward skip index) in dessending order for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_224" nativeid="23224" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +2 (Possitive/forward skip index) in ascending order  for result count 2 with carousel mode ON " />
+                <testcase name="GSA_TESTCASE_225" nativeid="23225" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +2 (Possitive/forward skip index)  in ascending order  for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_226" nativeid="23226" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +2 (Possitive/forward skip index) in dessending order for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_227" nativeid="23227" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +6 (Possitive/forward skip index) in ascending order  for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_228" nativeid="23228" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +6 (Possitive/forward skip index) in dessending order for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_229" nativeid="23229" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +6 (Possitive/forward skip index) in ascending order  for result count 2 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_230" nativeid="23230" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +6 (Possitive/forward skip index) in ascending order  for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_231" nativeid="23231" enable="false" desc="GSA_217: search operation for jump char 'z' with skip index +6 (Possitive/forward skip index)  in descending order for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_232" nativeid="23232" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -2 (Negative/reverse skip index) in ascending order  for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_233" nativeid="23233" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -2 (Negative/reverse skip index)  in descending order for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_234" nativeid="23234" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -2 (Negative/reverse skip index)  in ascending order  for result count 2 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_235" nativeid="23235" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -2 (Negative/reverse skip index)  in ascending order  for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_236" nativeid="23236" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -2 (Negative/reverse skip index)  in descending order for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_237" nativeid="23237" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -6 (Negative/reverse skip index)  in ascending order  for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_238" nativeid="23238" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -6 (Negative/reverse skip index) in descending order for result count 12 with carousel mode OFF" />
+                <testcase name="GSA_TESTCASE_239" nativeid="23239" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -6 (Negative/reverse skip index) in ascending order  for result count 2 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_240" nativeid="23240" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -6 (Negative/reverse skip index) in ascending order  for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_241" nativeid="23241" enable="false" desc="GSA_217: search operation for jump char 'c' with skip index -6 (Negative/reverse skip index) in descending order for result count 12 with carousel mode ON" />
+                <testcase name="GSA_TESTCASE_242" nativeid="23242" enable="false" desc="GSA_242: search operation for recommendations list from CMDC server." />  
+
+                <testcase name="GSA_TESTCASE_301" nativeid="23301" enable="false" desc="GSA_301: autocomp operation search_str='new', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_302" nativeid="23302" enable="false" desc="GSA_301: autocomp operation search_str='NEW', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_303" nativeid="23303" enable="false" desc="GSA_301: autocomp operation search_str=' NEW', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_304" nativeid="23304" enable="false" desc="GSA_301: autocomp operation search_str='NEW ', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_305" nativeid="23305" enable="false" desc="GSA_301: autocomp operation search_str=' NEW ', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_306" nativeid="23306" enable="false" desc="GSA_301: autocomp operation search_str='N', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_307" nativeid="23307" enable="false" desc="GSA_301: autocomp operation search_str='123', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_308" nativeid="23308" enable="false" desc="GSA_301: autocomp operation search_str='1', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_309" nativeid="23309" enable="false" desc="GSA_301: autocomp operation search_str='2a2b', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_310" nativeid="23310" enable="false" desc="GSA_301: autocomp operation search_str='a2b2', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_311" nativeid="23311" enable="false" desc="GSA_301: autocomp operation search_str=junk str, string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_312" nativeid="23312" enable="false" desc="GSA_301: autocomp operation search_str='The', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_313" nativeid="23313" enable="false" desc="GSA_301: autocomp operation search_str='The News', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_314" nativeid="23314" enable="false" desc="GSA_301: autocomp operation search_str='Lord Of The Rings God Must Be Crazy Priates Of Carebian Harry Potter', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_315" nativeid="23315" enable="false" desc="GSA_301: autocomp operation search_str='    ', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_316" nativeid="23316" enable="false" desc="GSA_301: autocomp operation search_str='', string_field='event_title' in DVR source" />
+                <testcase name="GSA_TESTCASE_317" nativeid="23317" enable="false" desc="GSA_301: autocomp operation search_str='new', string_field='event_title OR synopsis', time_out_limit=0, in DVR source" />
+                <testcase name="GSA_TESTCASE_318" nativeid="23318" enable="false" desc="GSA_301: autocomp operation search_str='new', string_field='ALL', time_out_limit=0, in DVR source" />
+
+                <testcase name="GSA_TESTCASE_319" nativeid="23319" enable="true" desc="L2 GSA_319: autocomp operation with less time_out_limit value search_str='new', string_field='event_title' in one source(DVR)" />
+                
+                <testcase name="GSA_TESTCASE_320" nativeid="23320" enable="false" desc="GSA_320: autocomp operation without setting param bag" />
+
+                <testcase name="GSA_TESTCASE_321" nativeid="23321" enable="false" desc="GSA_321: autocomp operation passing NULL as callback function in autocomp start api, search_str='new', string_field='event_title', in DVR source" />
+
+                <testcase name="GSA_TESTCASE_322" nativeid="23322" enable="true" desc="L2 GSA_322: autocomp operation to destroy session before autocomp starts notifying the notifications thru callback, search_str='new', string_field='event_title', in DVR source" />
+
+                <testcase name="GSA_TESTCASE_323" nativeid="23323" enable="true" desc="L2 GSA_323: autocomp operation were autocomp start api called twice, search_str='new', string_field='event_title', in DVR source" />
+
+                <testcase name="GSA_TESTCASE_324" nativeid="23324" enable="false" desc="L2 GSA_324: Auto complete stop called after start complete notification" />
+
+                <testcase name="GSA_TESTCASE_325" nativeid="23325" enable="true" desc="L2 GSA_325: Auto complete stop called when search in  progress " />
+                <testcase name="GSA_TESTCASE_326" nativeid="23326" enable="false" desc="GSA_326: Auto complete start for system string passed as NULL " />
+                <testcase name="GSA_TESTCASE_327" nativeid="23327" enable="false" desc="GSA_327: Auto complete start for two valid string one after the other " />
+                <testcase name="GSA_TESTCASE_328" nativeid="23328" enable="false" desc="GSA_328: Autocomplete start for first invalid and second valid string " />
+                
+                <testcase name="GSA_TESTCASE_329" nativeid="23329" enable="false" desc="GSA_329: Autocomplete API testing for GSA_API_AutocompleteCreateSession() with autocomplete handle passed as NULL " />
+                <testcase name="GSA_TESTCASE_330" nativeid="23330" enable="false" desc="GSA_330: Autocomplete API testing for GSA_API_AutocompleteCreateSession() with callback function as NULL " />
+                <testcase name="GSA_TESTCASE_331" nativeid="23331" enable="false" desc="GSA_331: Autocomplete API testing for GSA_API_AutocompleteStart() with callback function as NULL " />
+                <testcase name="GSA_TESTCASE_332" nativeid="23332" enable="false" desc="L2 GSA_332: Autocomplete API testing for GSA_API_AutocompleteDestroySession()API with callback function as NULL " />
+
+                <testcase name="GSA_ASTRO5C_TESTCASE_001" nativeid="24601" enable="true" desc="L2 AddAssetsToWishlist with non expired assets" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_002" nativeid="24602" enable="true" desc="L2 AddAssetsToWishlist with expired assets" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_003" nativeid="24603" enable="false" desc="L2 AddAssetsToWishlist with already purchased assets" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_004" nativeid="24604" enable="true" desc="L2 AddAssetsToWishlist with max number of supported assets" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_005" nativeid="24605" enable="false" desc="SearchLogicalOrAudioSubtitleLang with ENGLISH" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_006" nativeid="24606" enable="false" desc="SearchLogicalOrAudioSubtitleLang with FRENCH" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_007" nativeid="24607" enable="false" desc="SearchLogicalOrAudioSubtitleLang with GERMAN" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_008" nativeid="24608" enable="false" desc="SearchLogicalOrAudioSubtitleLang with OTHER" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_009" nativeid="24609" enable="false" desc="Test_GSA_MySubscriptionWithValidParams" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_010" nativeid="24610" enable="false" desc="Test_GSA_MySubscriptionWithInvalidSrc" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_011" nativeid="24611" enable="false" desc="Test_GSA_MySubscriptionWithInvalidClassificationID" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_012" nativeid="24612" enable="false" desc="Test_GSA_MySubscriptionWithZeroTimeout" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_013" nativeid="24613" enable="false" desc="VodSearchWithSequentialSorting" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_014" nativeid="24614" enable="false" desc="VodSearchWithSequentialSorting" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_015" nativeid="24615" enable="false" desc="L2 Test_GSA_SetSearchEntitlmntPurchacedEvnts" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_016" nativeid="24616" enable="false" desc="L2 Test_GSA_SetSearchEntitlmntPurchacedEvntsSI" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_017" nativeid="24617" enable="false" desc="L2 Test_GSA_SetSearchEntitlmntPurchacedEvntsInvalidSrc" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_018" nativeid="24618" enable="false" desc="L2 Test_GSA_SetInvalidParamsForEntitlmntPurchacedEvnts" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_019" nativeid="24619" enable="false" desc="ContentIncrementalSuggestion for GSA_SEARCH_STRING_FIELD_RESULT_NAME" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_020" nativeid="24620" enable="false" desc="ContentIncrementalSuggestion for GSA_SEARCH_STRING_FIELD_CREDIT" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_021" nativeid="24621" enable="false" desc="ContentIncrementalSuggestion for GSA_SEARCH_STRING_FIELD_KEYWORD" />
+                <testcase name="GSA_ASTRO5C_TESTCASE_022" nativeid="24622" enable="false" desc="ContentIncrementalSuggestion for GSA_SEARCH_STRING_FIELD_SYNOPSIS" />
+
+      </suite>
+      
+</project>
+

@@ -1,0 +1,6 @@
+<!-- Teletext Link File -->
+<project name="Teletext">
+
+        <link name="config/L1/Teletext.xml"  desc="Configuration file having list of test cases to be executed" enable="true"/>
+        
+</project>

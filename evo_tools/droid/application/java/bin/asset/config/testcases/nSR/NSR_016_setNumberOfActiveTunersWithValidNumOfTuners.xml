@@ -1,0 +1,1 @@
+<testcase name="NSR_016_setNumberOfActiveTunersWithValidNumOfTuners" desc="Reading the default value of NUM_OF_TUNER">  	<sequence name="Sequence 1" enable="true" desc="default value of user 0">  			<param name="NUM_OF_TUNER" desc="NUM_OF_TUNER" type="int" value="2" />    </sequence>	</testcase>

@@ -1,0 +1,7 @@
+<testcase name="ProgramInfoTestCase14" desc="Get event list of Filter type Start Time & Duration">
+
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service" desc="1" type="int" value="0" /> 	 		
+  	</sequence>
+  	
+</testcase>

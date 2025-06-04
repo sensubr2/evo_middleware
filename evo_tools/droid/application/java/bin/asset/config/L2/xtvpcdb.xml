@@ -1,0 +1,18 @@
+<!-- ExpansionDisk TestCases -->
+<project name="XTV Droid testcases">
+
+      <suite name="xtv pcdb" desc="Test cases for xtv pcdb" enable="true">
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Dummy_TestCase"   nativeid="51041" enable="true" desc=" Dummy testcase "/>
+			<testcase name="Pcdb_TestCase_37" nativeid="50677" enable="true" desc=" pcdb disk testcase"/>
+			
+
+
+			
+	  </suite>
+
+</project>

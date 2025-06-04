@@ -1,0 +1,6 @@
+<!-- GlobalSearchHistroy Link File -->
+<project name="GSA">
+
+           <link name="config/xml/enpab2/engine/L2/GlobalSearchHistroy_L2.xml"  desc="GlobalSearchHistroy" enable="true"/>
+        
+</project>

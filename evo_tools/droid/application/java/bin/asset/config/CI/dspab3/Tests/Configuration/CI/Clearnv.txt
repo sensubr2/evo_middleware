@@ -1,0 +1,5 @@
+
+echo 3 | ./nvram.elf
+
+./xtvfs_format_rel /dev/sda d
+

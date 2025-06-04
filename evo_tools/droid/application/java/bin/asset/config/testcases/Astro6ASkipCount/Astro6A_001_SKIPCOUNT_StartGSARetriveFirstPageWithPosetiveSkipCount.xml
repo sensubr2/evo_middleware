@@ -1,0 +1,82 @@
+<testcase name="Astro6A_001_SKIPCOUNT_StartGSARetriveFirstPageWithPosetiveSkipCount" desc="ASTRO 6A SKIP COUNT TEST CASE ">
+	<sequence name="SKIP CONUT IS 5 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="5" />
+  			<param name="sourceType" desc="vod and recorded" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 5 and vod " enable="true" desc=" multiple plug in"> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="5" />
+  			<param name="sourceType" desc="vod" type="int" value="4" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 5 and recorded" enable="true" desc=" multiple plug in"> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="5" />
+  			<param name="sourceType" desc="recorded" type="int" value="2" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 10 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="10" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 15 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="contentId" type="int" value="15" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 8 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="8" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 9 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="9" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 2 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="2" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 1 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="1" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 0 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="0" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -0 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-0" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 6 " enable="true" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="6" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -5 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-5" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -10 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-10" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -15 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="contentId" type="int" value="-15" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -8 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-8" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -9 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-9" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -2 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-2" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -1 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-1" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -6 " enable="false" desc=" multiple plug in "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-6" />
+  			<param name="sourceType" desc="sourceType" type="int" value="6" />
+  	</sequence>
+</testcase>

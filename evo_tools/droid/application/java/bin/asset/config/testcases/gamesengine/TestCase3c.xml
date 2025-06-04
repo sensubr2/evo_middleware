@@ -1,0 +1,18 @@
+<testcase name="TestCase3c" desc="Invoke the set collision should not throw any exception">
+
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+			<param name="x1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="y1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="width1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="height1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="x2" desc="InputParam1 Parameter" type="int" value="15" />
+			<param name="y2" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="width2" desc="InputParam1 Parameter" type="int" value="6" />
+			<param name="height2" desc="InputParam1 Parameter" type="int" value="6" />
+			<param name="startangle1" desc="InputParam1 Parameter" type="int" value="0" />
+			<param name="endangle1" desc="InputParam1 Parameter" type="int" value="90" />
+			<param name="startangle2" desc="InputParam1 Parameter" type="int" value="0" />
+			<param name="endangle2" desc="InputParam1 Parameter" type="int" value="90" />
+	</sequence>
+	
+</testcase>

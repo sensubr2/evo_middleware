@@ -1,0 +1,6 @@
+<!-- DrmVOD Link File -->
+<project name="DrmVOD">
+
+		<link name="config/L1/OTTDRM/HEPDrmVOD.xml"  desc="DRMVOD Headend Purchase droid testcases"   enable="true"/>
+
+</project>

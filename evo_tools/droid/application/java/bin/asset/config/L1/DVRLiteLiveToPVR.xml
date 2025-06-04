@@ -1,0 +1,27 @@
+<!-- DVRLite TestCases -->
+<project name="DVRLite Droid testcases">
+
+		<suite  name="DVRLiteLiveToPVR" desc="Test cases DVRLite live to PVR transition " enable="true">
+				<testcase name="USBPlugginTestCase1" enable="false"  desc="User connects a Non-Mass Storage device" />
+				<testcase name="USBPlugginTestCase2" enable="false"  desc="Connecting Mass Storage device (USB)" />
+				<testcase name="USBPlugginTestCase3" enable="false"  desc="Initiating the storage device validation" />
+				<testcase name="USBPlugginTestCase4" enable="false"  desc="Don't set storage device mode as XTV" />
+				<testcase name="USBPlugginTestCase5" enable="false"  desc="Don't format the storage device" />
+				<testcase name="USBPlugginTestCase6" enable="false"  desc="User sets the storage device mode as XTV & Disk doesn't have the PVR capability" />
+				<testcase name="USBPlugginTestCase7" enable="false"  desc="User formats the storage device and some error occurs in formating proceess" />
+				<testcase name="USBPlugginTestCase8" enable="false"  desc="Set the storage device mode as XTV, formats the device and then wait for change the system state to PVR" />
+				<testcase name="USBPlugginTestCase9" enable="false"  desc="Get current system state" />
+				<testcase name="USBPlugginTestCase10" enable="false"  desc="Get storage device capacity" />
+				<testcase name="USBPlugginTestCase11" enable="false"  desc="Get bus speed of storage device" />
+                <testcase name="DVRLITE_001_DeviceDetection" enable="true"  desc="Connecting Mass Storage device (USB)" />
+                <testcase name="DVRLITE_002_DeviceValidation" enable="true"  desc="Initiating the storage device validation" />
+                <testcase name="DVRLITE_003_DeviceFormat" enable="true"  desc="Set the storage device mode as XTV, formats the device and then wait for change the system state to PVR" />
+				<testcase name="DVRLITE_004_SystemState" enable="true"  desc="Get current system state" />
+				<testcase name="DVRLITE_005_DeviceCapacity" enable="true"  desc="Get storage device capacity" />
+				<testcase name="DVRLITE_006_DeviceBusSpeed" enable="true"  desc="Get bus speed of storage device" />
+				<testcase name="DVRLITE_007_NonXTVMode" enable="true"  desc="Don't set storage device mode as XTV" />
+                <testcase name="DVRLITE_008_SafeRemoval" enable="true"  desc="User does safe removal of the storage device" />
+		</suite>
+
+
+</project>

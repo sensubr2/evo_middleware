@@ -1,0 +1,15 @@
+<!-- MRDVR  PlayBack  TestCases -->
+<project name="EPGE Droid">
+
+    	<suite name="MrdvrPlayBack" desc="Test Cases for MrdvrPlayBack feature" enable="true">
+		   <testcase name="Mrdvr_001_PlayBackContentFromMrdvrServer" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_002_PlayBackWithTrickModes" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_003_PlayBackLiveToMrdvrPlayBack" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_004_PlayBackLiveToMrdvrPlayBackToLive" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_005_PlayBackMrdvrToMrdvr" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_006_PlayBackMrdvrUntilReachEOF" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_007_PlayBackMrdvrUntilReachBOF" enable="true" desc="L1"/>
+		   <testcase name="Mrdvr_008_PlayBackMrdvrJumpToSpecifiedPostion" enable="true" desc="L1"/>
+		</suite> 
+		
+</project>

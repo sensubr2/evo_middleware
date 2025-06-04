@@ -1,0 +1,10 @@
+<!-- Streaming Test Cases -->
+<project name="LiveStreamingClient">
+	<suite name="LiveStreamingClient" desc="To test Streaming Test Cases" enable="true">
+		<testcase name="Streaming.LS_001_SACStatus" enable="true" desc="checking SAC2 status" />
+		<testcase name="Streaming.LS_005_SAC4Status" enable="true" desc="checking SAC4 status" />
+		<testcase name="Streaming.LS_002_TuneToLiveServiceStreaming" enable="false" desc="Tune to Live" />
+		<testcase name="Streaming.LS_003_TuneWthInvalidParam" enable="true" desc="Tune with invalid param" />
+		<testcase name="Streaming.LS_004_DisplayServiceListInSortedOrder" enable="true" desc="Display service list in sorted order" />
+     </suite>
+</project>

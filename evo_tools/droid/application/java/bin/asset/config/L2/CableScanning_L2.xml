@@ -1,0 +1,15 @@
+<!-- CableScanning TestCases -->
+<project name="CableScanning">
+
+      <suite name="CableScan" desc="Test cases for cable Scan" enable="true">
+		       <testcase name="CableScan_021_GetDeliveryDescriptorWithInvalidNwIdandTsId" enable ="true" desc="to check working of getDeliveryDescriptor(nwId, tsId), with invalid arguments." />
+		       <testcase name="CableScan_022_SetSearchTypeWithInvalidSearchType" enable ="true" desc="to check working of networkSearchFilter.setSearchType by setting invalid searchType" />
+		       <testcase name="CableScan_023_SetSearchModeWithInvalidSearchMode" enable ="true" desc="to set invalid SearchMode in NetworkSearchFilter" />
+		       <testcase name="CableScan_024_SetNetworkTypeWithInvalidNetworkType" enable ="true" desc=" to set invalid NetworkType in NetworkSearchFilter" />
+		       <testcase name="CableScan_025_AutoScanWithInvalidIndex" enable ="true" desc="to perform startHomeNetworkAutoSearch operation with invalid index" />
+		       <testcase name="CableScan_026_ScanWithNullSearchFilter" enable ="true" desc="to perform startNetworkScan operation with null NetworkSearchFilter object" />
+		       <testcase name="CableScan_027_ScanWithNullNetworkInformation" enable ="true" desc="to perform startNetworkScan operation with null networkInfo object" />
+		       <testcase name="CableScan_028_ScanWithSourceTypeApplicationWithInvalidFreqs" enable ="false" desc="Cable scan operation without setting any NetworkInfo fields" />
+	</suite>
+
+</project>

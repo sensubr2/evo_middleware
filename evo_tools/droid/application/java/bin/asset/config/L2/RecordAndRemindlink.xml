@@ -1,0 +1,6 @@
+<!-- RecordAndRemind Link File -->
+<project name="RecordAndRemind">
+
+        <link name="config/L2/RecordAndRemind.xml"  desc="List of test cases to be enabled on RecordAndRemind" enable="true"/>
+        
+</project>

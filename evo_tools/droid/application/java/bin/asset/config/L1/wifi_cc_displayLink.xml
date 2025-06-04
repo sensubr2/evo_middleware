@@ -1,0 +1,6 @@
+<!-- Wifi Country Code Display Link File -->
+<project name="Wifi_Country_Code_Display">
+
+        <link name="config/L1/wifi_cc_display.xml"  desc="List of test cases to be enabled for wifi country code display in diagnostics" enable="true"/>
+
+</project>

@@ -1,0 +1,7 @@
+<testcase name="TestCase17" desc="Tune to a high parental event and wait till the event ends with out entering the PIN">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="ChannelIndex" desc="1" type="int" value="7" />
+
+  	</sequence>
+</testcase>

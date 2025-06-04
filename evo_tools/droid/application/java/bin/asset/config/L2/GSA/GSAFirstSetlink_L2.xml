@@ -1,0 +1,6 @@
+<!-- GSAFirstSet Link File -->
+<project name="GSAFirstSet">
+
+      <link name="config/xml/enpab2/engine/L2/GSAFirstSet_L2.xml"  desc="GSA first" enable="true"/>
+        
+</project>

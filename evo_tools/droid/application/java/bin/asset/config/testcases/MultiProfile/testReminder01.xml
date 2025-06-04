@@ -1,0 +1,5 @@
+<testcase name="testReminder01" desc="Reminder -expect notification">
+  	<sequence name="Sequence 1" enable="true" desc="Service index">
+			<param name="SERVICE1_INDEX" desc="Service index 2" type="int" value="2" />
+  	</sequence>
+</testcase>

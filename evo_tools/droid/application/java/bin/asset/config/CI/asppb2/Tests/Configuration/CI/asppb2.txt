@@ -1,0 +1,14 @@
+
+
+cd /NDS/bin
+
+ulimit -c unlimited
+
+klogd -c 1
+
+dmesg -n 1
+
+
+
+
+

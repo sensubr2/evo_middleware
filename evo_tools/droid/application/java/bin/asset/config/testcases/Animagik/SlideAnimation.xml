@@ -1,0 +1,278 @@
+<testcase name="SlideAnimation" desc="SLIDE animation">
+
+	<sequence name="Sequence 1" enable="true" desc="EDGE Case - left to right at top with SLIDE IN action"> 		
+  			<param name="duration" desc="1" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="5" />
+			<param name="viewport_x" desc="1" type="int" value="0" />    	
+  			<param name="viewport_y" desc="1" type="int" value="0" /> 
+			<param name="viewport_width" desc="1" type="int" value="720" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="50" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="10" />  
+			<param name="testCasedescription" desc="1" type="string" value="EDGE Case - left to right at top with SLIDE IN action" />    				
+			
+			
+  	</sequence>
+	
+	  	<sequence name="Sequence 2" enable="true" desc=" Slide Right to Left with SLIDE IN action "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    				
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="4" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="200" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="50" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="10" />   
+			<param name="testCasedescription" desc="1" type="string" value="Slide Right to Left with SLIDE IN action" />    				
+			
+  	</sequence>
+  	
+	<sequence name="Sequence 3" enable="true" desc="EDGE Case - top to bottom at right side with SLIDE IN action "> 		
+  			<param name="duration" desc="1" type="int" value="3000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="3" />
+			<param name="viewport_x" desc="1" type="int" value="0" />    	
+  			<param name="viewport_y" desc="1" type="int" value="0" /> 
+			<param name="viewport_width" desc="1" type="int" value="50" />    	
+  			<param name="viewport_height" desc="1" type="int" value="576" /> 			
+  			<param name="width" desc="1" type="int" value="5" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="50" />   
+			<param name="testCasedescription" desc="1" type="string" value="EDGE Case - top to bottom at right side with SLIDE IN action" />    				
+			
+  	</sequence>
+	<sequence name="Sequence 4" enable="true" desc=" Slide  bottom to top with SLIDE IN action "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="2" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="50" />    	
+  			<param name="viewport_height" desc="1" type="int" value="200" /> 			
+  			<param name="width" desc="1" type="int" value="20" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="50" />   
+			<param name="testCasedescription" desc="1" type="string" value="Slide  bottom to top with SLIDE IN action" />    				
+			
+  	</sequence>
+	<sequence name="Sequence 5" enable="true" desc=" Slide Left to Right with SLIDE OUT action"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="5" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="200" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="50" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="10" />  
+			<param name="testCasedescription" desc="1" type="string" value="Slide Left to Right with SLIDE OUT action" />    				
+			
+			
+  	</sequence>
+	
+	  	<sequence name="Sequence 6" enable="true" desc=" Slide Right to Left with SLIDE OUT action "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="4" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="200" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="50" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="10" />   
+			<param name="testCasedescription" desc="1" type="string" value="Slide Right to Left with SLIDE OUT action" />    				
+			
+  	</sequence>
+	<sequence name="Sequence 7" enable="true" desc=" Slide top to bottom with SLIDE OUT action "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="3" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="50" />    	
+  			<param name="viewport_height" desc="1" type="int" value="150" /> 			
+  			<param name="width" desc="1" type="int" value="5" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="50" />   
+			<param name="testCasedescription" desc="1" type="string" value="Slide top to bottom with SLIDE OUT action" />    				
+			
+  	</sequence>
+	<sequence name="Sequence 8" enable="true" desc=" Slide bottom to top with SLIDE OUT action "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="2" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="50" />    	
+  			<param name="viewport_height" desc="1" type="int" value="150" /> 			
+  			<param name="width" desc="1" type="int" value="20" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="50" />   
+			<param name="testCasedescription" desc="1" type="string" value="Slide bottom to top with SLIDE OUT action" />    				
+			
+  	
+			
+  	</sequence>
+
+	<sequence name="Sequence 9" enable="true" desc="Left to Right with SLIDE IN[part of image should appear]"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="5" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="100" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="200" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="10" />  
+			<param name="testCasedescription" desc="1" type="string" value="Left to Right with SLIDE IN[part of image should appear]" />    				
+			
+			
+  	</sequence>
+	
+	  	<sequence name="Sequence 10" enable="true" desc=" Right to Left with SLIDE IN[part of image should appear]"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="4" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="100" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="200" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="10" />   
+			<param name="testCasedescription" desc="1" type="string" value="Right to Left with SLIDE IN[part of image should appear] " />    				
+			
+  	</sequence>
+  	
+	<sequence name="Sequence 11" enable="true" desc=" top to bottom with SLIDE IN[part of image should appear] "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    		
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="3" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="50" />    	
+  			<param name="viewport_height" desc="1" type="int" value="100" /> 			
+  			<param name="width" desc="1" type="int" value="5" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="200" />   
+			<param name="testCasedescription" desc="1" type="string" value="top to bottom with SLIDE IN[part of image should appear] " />    				
+			
+  	</sequence>
+	<sequence name="Sequence 12" enable="true" desc=" bottom to top with SLIDE IN[part of image should appear] "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="0" />    	
+  			<param name="slideDirection" desc="1" type="int" value="2" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="50" />    	
+  			<param name="viewport_height" desc="1" type="int" value="100" /> 			
+  			<param name="width" desc="1" type="int" value="20" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="200" />   
+			<param name="testCasedescription" desc="1" type="string" value="bottom to top with SLIDE IN[part of image should appear]" />    				
+			
+  	</sequence>
+	<sequence name="Sequence 13" enable="true" desc=" Left to Right with SLIDE OUT[part of image should appear]"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="5" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="100" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="200" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="10" />  
+			<param name="testCasedescription" desc="1" type="string" value="Left to Right with SLIDE OUT[part of image should appear]" />    				
+			
+			
+  	</sequence>
+	
+	  	<sequence name="Sequence 14" enable="true" desc=" Right to Left with SLIDE OUT[part of image should appear] "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="4" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="100" />    	
+  			<param name="viewport_height" desc="1" type="int" value="50" /> 			
+  			<param name="width" desc="1" type="int" value="200" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="200" />   
+			<param name="testCasedescription" desc="1" type="string" value="Right to Left with SLIDE OUT[part of image should appear]" />    				
+			
+  	</sequence>
+	<sequence name="Sequence 15" enable="true" desc=" top to bottom with SLIDE OUT[part of image should appear] "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="3" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="100" />    	
+  			<param name="viewport_height" desc="1" type="int" value="100" /> 			
+  			<param name="width" desc="1" type="int" value="5" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="200" />   
+			<param name="testCasedescription" desc="1" type="string" value="top to bottom with SLIDE OUT[part of image should appear]" />    				
+			
+  	</sequence>
+	<sequence name="Sequence 16" enable="true" desc=" bottom to top with SLIDE OUT[part of image should appear] "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    			
+  			<param name="slideAction" desc="1" type="int" value="1" />    	
+  			<param name="slideDirection" desc="1" type="int" value="2" />
+			<param name="viewport_x" desc="1" type="int" value="100" />    	
+  			<param name="viewport_y" desc="1" type="int" value="100" /> 
+			<param name="viewport_width" desc="1" type="int" value="100" />    	
+  			<param name="viewport_height" desc="1" type="int" value="200" /> 			
+  			<param name="width" desc="1" type="int" value="20" />    	
+			<param name="imageName" desc="1" type="string" value="image1.png" />
+  			<param name="height" desc="1" type="int" value="300" />   
+			<param name="testCasedescription" desc="1" type="string" value="bottom to top with SLIDE OUT[part of image should appear]" />    				
+			
+  	
+			
+  	</sequence>
+
+	
+	
+	
+</testcase>

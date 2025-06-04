@@ -1,0 +1,7 @@
+<testcase name="TestCase8a" desc="The set angle API should set the angle without any exception">
+	
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+		<param name="angle" desc="angle to be set" type="int" value="80" />
+	</sequence>
+		
+</testcase>

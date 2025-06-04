@@ -1,0 +1,138 @@
+<testcase name="Mrdvr_AGG_LIST_001_Recorded" desc="Mrdvr_AGG_LIST_001_Recorded"> 
+  
+  	<sequence name="Sequence 1" enable="false" desc="1"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_RECORDING_MASK" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STARTING_RECORDING_MASK" type="int" value="2" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDING_IN_PROGRESS_MASK" type="int" value="4" />   		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STOPPING_RECORDING_MASK" type="int" value="8" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK" type="int" value="32" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="false" desc="1"> 
+  	        <param name="eventStatus" desc="EVENT_STATUS_FAILED_RECORDING_MASK" type="int" value="64" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+  	
+  		<sequence name="Sequence 8" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDED_MASK" type="int" value="128" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 9" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDING_MASK" type="int" value="256" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />	
+  	</sequence>
+	
+	<sequence name="Sequence 10" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_RECORDING_MASK" type="int" value="1" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 11" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STARTING_RECORDING_MASK" type="int" value="2" />    		
+  				<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />		
+  	</sequence>
+  	
+  	<sequence name="Sequence 12" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDING_IN_PROGRESS_MASK" type="int" value="4" />   		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 13" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STOPPING_RECORDING_MASK" type="int" value="8" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 14" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 15" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK" type="int" value="32" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 16" enable="false" desc="1"> 
+  	        <param name="eventStatus" desc="EVENT_STATUS_FAILED_RECORDING_MASK" type="int" value="64" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+  		<sequence name="Sequence 17" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDED_MASK" type="int" value="128" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 18" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDING_MASK" type="int" value="256" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />	
+  	</sequence>
+  	
+	<sequence name="Sequence 19" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_RECORDING_MASK" type="int" value="1" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 20" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STARTING_RECORDING_MASK" type="int" value="2" />    		
+  				<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />		
+  	</sequence>
+  	
+  	<sequence name="Sequence 21" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDING_IN_PROGRESS_MASK" type="int" value="4" />   		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 22" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_STOPPING_RECORDING_MASK" type="int" value="8" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 23" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 24" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_SUSPENDED_RECORDING_MASK" type="int" value="32" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 25" enable="false" desc="1"> 
+  	        <param name="eventStatus" desc="EVENT_STATUS_FAILED_RECORDING_MASK" type="int" value="64" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+  	
+  		<sequence name="Sequence 26" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDED_MASK" type="int" value="128" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 27" enable="false" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDING_MASK" type="int" value="256" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />	
+  	</sequence>
+	
+</testcase>

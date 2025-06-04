@@ -1,0 +1,27 @@
+<testcase name="TestCase2f" desc="Generate service list for different service type">
+	
+	<sequence name="Sequence1" enable="true" desc="Sequence with Zero" >
+				<param name="wrapX" desc="passingparameter" type="int" value="0" />
+				<param name="wrapY" desc="passingparameter" type="int" value="0" />
+				<param name="rotAngle" desc="passingparameter" type="int" value="0" />
+				<param name="scaleX" desc="passingparameter" type="int" value="0" />
+				<param name="scaleY" desc="passingparameter" type="int" value="0" />
+	</sequence>
+
+	<sequence name="Sequence2" enable="true" desc="Sequence with negative values" >
+				<param name="wrapX" desc="passingparameter" type="int" value="-10" />
+				<param name="wrapY" desc="passingparameter" type="int" value="-10" />
+				<param name="rotAngle" desc="passingparameter" type="int" value="-10" />
+				<param name="scaleX" desc="passingparameter" type="int" value="-10" />
+				<param name="scaleY" desc="passingparameter" type="int" value="-10" />
+	  </sequence>
+
+	<sequence name="Sequence3" enable="true" desc="Sequence with positive values" >
+				<param name="wrapX" desc="passingparameter" type="int" value="30" />
+				<param name="wrapY" desc="passingparameter" type="int" value="30" />
+				<param name="rotAngle" desc="passingparameter" type="int" value="30" />
+				<param name="scaleX" desc="passingparameter" type="int" value="30" />
+				<param name="scaleY" desc="passingparameter" type="int" value="30" />
+	  </sequence>
+
+</testcase>

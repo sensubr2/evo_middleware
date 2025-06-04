@@ -1,0 +1,11 @@
+<testcase name="TestCase32" desc="Pass all possible invalid software components">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="component" desc="1" type="int" value="-1" />
+	</sequence>	
+	
+	<sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="component" desc="1" type="int" value="16" />
+	</sequence>
+	
+</testcase>

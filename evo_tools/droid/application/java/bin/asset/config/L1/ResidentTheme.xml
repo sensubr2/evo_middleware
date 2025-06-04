@@ -1,0 +1,15 @@
+<!--Resident Theme TestCases  -->
+<project name="EPG Engine">
+
+		<suite  name="ResidentTheme" desc="Test cases for Resident Theme" enable="true">
+	   			<testcase name="ResidentThemeTestCase1" enable="true" desc="validating the string caption in base resource" />
+	   			<testcase name="ResidentThemeTestCase2" enable="true" desc="Request of invalid resource data from base resource" />
+	   			<testcase name="ResidentThemeTestCase3" enable="true" desc="validate overwritten resource data in resident theme" />
+	   			<testcase name="ResidentThemeTestCase4" enable="true" desc="validate a newly added resource data in resident theme" />
+	   			<testcase name="ResidentThemeTestCase5" enable="true" desc="Request of invalid resource data from resident theme" />
+	   			<testcase name="ResidentThemeTestCase6" enable="true" desc="validate a newly added resource data in resident theme" />
+	   			<testcase name="ResidentThemeTestCase7" enable="true" desc="Request of invalid resource data from resident theme" />
+	   			<testcase name="ResidentThemeTestCase8" enable="true" desc="Load Base, Load DU, Load Theme, Then Remove DU and Load Theme" />
+		</suite>
+
+</project>

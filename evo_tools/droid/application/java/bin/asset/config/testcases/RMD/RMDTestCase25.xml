@@ -1,0 +1,9 @@
+<testcase name="RMDTestCase25" desc="Validating the sequence: MetadataRequest.send()== notification == MetadataRequest.setParamBag(valid param bag)">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="32456" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="34"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+	</sequence>	
+	
+</testcase>

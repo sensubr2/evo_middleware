@@ -1,0 +1,5 @@
+<testcase name="TestCase55" desc="validate setTimeLimit  api of GlobalSearchFilter  by passing  invalid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setTimeLimit  " > 		
+  			<param name="TimeLimit" desc=" setTimeLimit with invalid value" type="int" value="-100" />
+     </sequence>
+</testcase>

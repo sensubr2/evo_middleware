@@ -1,0 +1,6 @@
+<!-- OTTDRM Link File -->
+<project name="OTTDRM">
+
+        <link name="config/L1/OTTDRM/OTTDRM_Linear.xml"  desc="OTT DRM droid testcases" enable="true"/>
+        
+</project>

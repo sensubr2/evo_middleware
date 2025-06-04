@@ -1,0 +1,62 @@
+<testcase name="GlobalSearch27b" desc="Start GS with filter setCriteriaFlags() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="SD" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00001" />
+		</sequence>
+		<sequence name="Sequence 2" enable="false" desc="HD" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00002" />
+		</sequence>
+		<sequence name="Sequence 3" enable="false" desc="3D" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00004" />
+		</sequence>
+		<sequence name="Sequence4" enable="false" desc="IPPV" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00008" />
+		</sequence>
+		<sequence name="Sequence 5" enable="false" desc="OPPV" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00010" />
+		</sequence>
+		<sequence name="Sequence6" enable="false" desc="CLEAR" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00020" />
+		</sequence>
+		<sequence name="Sequence 7" enable="false" desc="SCRAMBLED" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00040" />
+		</sequence>
+		<sequence name="Sequence 8" enable="false" desc="SUBSCRIPTION" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00080" />
+		</sequence>
+		<sequence name="Sequence 9" enable="false" desc="XPUSH" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00100" />
+		</sequence>
+		<sequence name="Sequence 10" enable="false" desc="PDL" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00200" />
+		</sequence>
+		<sequence name="Sequence 11" enable="false" desc="RECORDED" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00400" />
+		</sequence>
+		<sequence name="Sequence 12" enable="false" desc="SERIES" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x00800" />
+		</sequence>
+		<sequence name="Sequence 13" enable="false" desc="SUBTITLED" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x01000" />
+		</sequence>
+		<sequence name="Sequence 14" enable="false" desc="CLOSED_CAPTION" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x02000" />
+		</sequence>
+		<sequence name="Sequence 15" enable="false" desc="METADATA" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x04000" />
+		</sequence>
+		<sequence name="Sequence 16" enable="false" desc="ADULT" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x10000" />
+		</sequence>
+		<sequence name="Sequence 17" enable="false" desc="AUDIO_STEREO" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x40000" />
+		</sequence>
+		<sequence name="Sequence 18" enable="false" desc="AUDIO_MULTICHANNEL" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x80000" />
+		</sequence>
+		<sequence name="Sequence 19" enable="false" desc="PAID_CONTENT" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x100000" />
+		</sequence>
+		<sequence name="Sequence 20" enable="false" desc="CATCHUP" >
+						<param name="criteriaFlags" desc="1" type="int" value="0x200000" />
+		</sequence>
+</testcase>

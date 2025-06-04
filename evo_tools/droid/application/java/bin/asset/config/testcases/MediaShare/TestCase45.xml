@@ -1,0 +1,8 @@
+<testcase name="TestCase45" desc="get objectlist Size and compare with totalresultcount should be equal">
+	
+	<sequence name="default" enable="true" desc=" TODO ">
+  			 <param name="count" desc="1" type="int" value="8" />
+			<param name="startindex" desc="1" type="int" value="0" />
+  	</sequence>
+	
+</testcase>

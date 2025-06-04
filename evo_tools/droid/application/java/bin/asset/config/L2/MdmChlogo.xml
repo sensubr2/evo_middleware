@@ -1,0 +1,22 @@
+<!-- Channel Logo TestCases -->
+<project name="Core Droid">
+
+      <suite  name="mdm_ch_logo" desc="Test cases for Channel logo" enable="true">
+            <testcase name="TestCase1" nativeid="23501" enable ="true" desc="Testcase 1 - Download image with a valid triplet" />
+            <testcase name="TestCase2" nativeid="23502" enable ="true" desc="Testcase 2 - Download image On Demand" />
+            <testcase name="TestCase3" nativeid="23503" enable ="true" desc="Testcase 3 - Download image for two valid triplets" />
+            <testcase name="TestCase4" nativeid="23504" enable ="true" desc="Testcase 4 - Download image for two valid same triplets" />
+            <testcase name="TestCase5" nativeid="23505" enable ="true" desc="Testcase 5 - Download image for a valid and an invalid triplet" />
+            <testcase name="TestCase6" nativeid="23506" enable ="true" desc="Testcase 6 - Download image for two invalid triplets" />
+            <testcase name="TestCase7" nativeid="23507" enable ="true" desc="Testcase 7 - Download image for 10 valid triplets" />
+            <testcase name="TestCase8" nativeid="23508" enable ="true" desc="Testcase 8 - Download image for two different region ids" />
+            <testcase name="TestCase9" nativeid="23509" enable ="false" desc="Testcase 9 - Destroy Data with invalid request handle" />
+            <testcase name="TestCase10" nativeid="23510" enable ="true" desc="Testcase 10 - Download image in stand by mode" />
+            <testcase name="TestCase11" nativeid="23511" enable ="true" desc="Testcase 11 - Download image for null triplet" />
+            <testcase name="TestCase12" nativeid="23512" enable ="true" desc="Testcase 12 - Configure with Invalid Region Id" />
+            <testcase name="TestCase13" nativeid="23513" enable ="true" desc="Testcase 13 - Configure with Invalid Localization config Type" />
+            <testcase name="TestCase14" nativeid="23514" enable ="true" desc="Testcase 14 - Get Image Download status" />
+            <testcase name="TestCase15" nativeid="23515" enable ="false" desc="Testcase 15 - Suspend and resume image downloading" />
+    </suite>
+        
+</project>

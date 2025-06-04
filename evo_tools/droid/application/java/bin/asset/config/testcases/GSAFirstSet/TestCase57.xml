@@ -1,0 +1,15 @@
+<testcase name="TestCase57" desc=" create multiple session for auto complete searching  and get notification">
+		<sequence name="Sequence 1" enable="true" desc="1" >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="nor" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="friends" />
+						<param name="maxEventNumber" desc="1" type="int" value="10" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="criteriaFlags" desc="1" type="int" value="2" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="maxNoOfSession" desc="max no of session " type="int" value="5" />
+		</sequence>
+</testcase>

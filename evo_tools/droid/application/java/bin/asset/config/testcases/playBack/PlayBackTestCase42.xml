@@ -1,0 +1,8 @@
+<testcase name="PlayBackTestCase42" desc="Record an event, stop recording, view it completely, check whether fully viewed">
+
+	<sequence name="Sequence 1" enable="true" desc="check whether fully viewed "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+			<param name="speed" desc="1" type="int" value="60000" />
+  	</sequence>
+
+  </testcase>

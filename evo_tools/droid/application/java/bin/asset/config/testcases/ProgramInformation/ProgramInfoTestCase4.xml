@@ -1,0 +1,75 @@
+<testcase name="ProgramInfoTestCase4" desc="Get event list of Filter type CATEGORY_SPORTS">
+
+	<sequence name="Sequence 1" enable="true" desc=" SPORTS_SUB_CATEGORY_SPECIAL_EVENTS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    		
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />	
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_SPECIAL_EVENTS" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc=" SPORTS_SUB_CATEGORY_MAGAZINE "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_MAGAZINE" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc=" SPORTS_SUB_CATEGORY_FOOTBAL_SOCCER "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />		
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_FOOTBAL_SOCCER" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc=" SPORTS_SUB_CATEGORY_TENNIS_SQUASH "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_TENNIS_SQUASH" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc=" SPORTS_SUB_CATEGORY_TEAM_SPORTS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_TEAM_SPORTS" type="int" value="5" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc=" SPORTS_SUB_CATEGORY_ATHLETICS "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_ATHLETICS" type="int" value="6" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc=" SPORTS_SUB_CATEGORY_MOTOR_SPORT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_MOTOR_SPORT" type="int" value="7" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="true" desc=" SPORTS_SUB_CATEGORY_WATER_SPORT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />   
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" /> 			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_WATER_SPORT" type="int" value="8" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 9" enable="true" desc=" SPORTS_SUB_CATEGORY_WINTER_SPORT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_WINTER_SPORT" type="int" value="9" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 10" enable="true" desc=" SPORTS_SUB_CATEGORY_EQUESTRIAN "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_EQUESTRIAN" type="int" value="10" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 11" enable="true" desc=" SPORTS_SUB_CATEGORY_MARTIAL_SPORT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />   
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" /> 			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_MARTIAL_SPORT" type="int" value="11" /> 	 		
+  	</sequence>	
+  	
+  	<sequence name="Sequence 12" enable="true" desc=" SPORTS_SUB_CATEGORY_USER_DEFINED "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_SPORTS" type="int" value="4" />			
+  			<param name="Sub Category" desc="DVBEventCategory.SPORTS_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence> 	
+  	
+</testcase>

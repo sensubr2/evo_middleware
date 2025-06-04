@@ -1,0 +1,98 @@
+<testcase name="GlobalSearchHistroy1" desc=" save search histroy after serach sucessfull and  get Search History">
+		<sequence name="Sequence 1" enable="true" desc="global search with search string as mov " >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="nor" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="mov" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+		<sequence name="Sequence 2" enable="true" desc="global search with search string as songs" >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="nor" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="songs" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+		<sequence name="Sequence 3" enable="true" desc="global search with search string as Berlin" >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="Berlin" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+		<sequence name="Sequence 4" enable="true" desc="global search with search string as Alex" >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="Alex" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+		<sequence name="Sequence 5" enable="true" desc="global search with search string as Star" >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="Star" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+		<sequence name="Sequence 6" enable="true" desc="global search with search string as War" >
+						<param name="contentType" desc="1" type="int" value="2" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="War" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+		<sequence name="Sequence 7" enable="true" desc="global search with search string as Star" >
+						<param name="contentType" desc="1" type="int" value="2" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="Star" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+		<sequence name="Sequence 8" enable="true" desc="global search with search string as Epiode" >
+						<param name="contentType" desc="1" type="int" value="2" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="Epiode" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="3" />
+		</sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<!-- Evoinfra sanity Link File -->
+<project name="EvoInfraSanity">
+
+        <link name="config/L1/EvoInfraSanity.xml"  desc="List of Evoinfra sanity test cases" enable="true"/>
+        
+</project>

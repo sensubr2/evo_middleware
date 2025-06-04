@@ -1,0 +1,5 @@
+<project name="performance">
+	<suite name="performance" desc="performance related test cases" enable="true">
+		<testcase name="PA_001_BootUpTime" enable="true" desc="performance related test cases to check bootup time"/>
+	</suite>
+</project>

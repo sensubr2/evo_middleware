@@ -1,0 +1,5 @@
+<testcase name="TestCase6" desc="Checking for default password set pin type by passing valid pin type">
+	<sequence name="Sequence 1" enable="true" desc=" " >	      
+	      <param name="PINTYPE" desc="PinType NVRAM AUTO_GENERATED" type="int" value="2" />	
+  		</sequence>
+</testcase>

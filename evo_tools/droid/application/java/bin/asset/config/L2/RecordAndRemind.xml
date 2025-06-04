@@ -1,0 +1,53 @@
+<!-- RecordAndRemind Test Cases -->
+<project name="RecordAndRemind">
+        <suite name="RecordAndRemind" desc="To test RecordAndRemind Test Cases" enable="true">
+			
+				<testcase name="RecordAndRemind_001_TuneBookOtherServiceEventForRemind" enable="true" desc="Tune book other service event for remind" />
+				<testcase name="RecordAndRemind_002_BookRecordingForFutureEventPlayBack" enable="true" desc="Book future event for record playback" />
+				<testcase name="RecordAndRemind_003_BookRecordingCurrentEvent" enable="true" desc="Book for recording a current event and start playback" />
+				<testcase name="RecordAndRemind_004_BookSeriesRecordingCurrentEvent" enable="true" desc="Book series current record" />
+				<testcase name="RecordAndRemind_005_BookSeriesRecordingFutureEventStartPlayBack" enable="true" desc="Book series future recording playback" />
+				<testcase name="RecordAndRemind_006_BookRemindAndRecordStopRecordingAndPlayBack" enable="true" desc="book remind and record and start playback" />
+				
+				<testcase name="RecordAndRemind_008_CancelRecordingCurrentEvent" enable="true" desc="cancel recording a current event" />
+				<testcase name="RecordAndRemind_009_CancelRecordingOrRemindFutureEvent" enable="true" desc="cancel recording or remind of future event" />
+				<testcase name="RecordAndRemind_010_CancelSeriesRecordingCurrentEvent" enable="true" desc="cancel series current event recording" />
+				<testcase name="RecordAndRemind_011_CancelSeriesRecordingFutureEvent" enable="true" desc="cancel series future event recording" />
+				<testcase name="RecordAndRemind_013_CancelRecordingAndRemindFutureEvent" enable="true" desc="cancel recording and remind both" />
+				<testcase name="RecordAndRemind_014_CancelOnlyRemind" enable="true" desc="cancel only remind" />
+				<testcase name="RecordAndRemind_015_CancelOnlyRecording" enable="true" desc="cancel only recording" />
+				<testcase name="RecordAndRemind_018_BookCancelBookCancelRecordAndRemind" enable="true" desc="book record and remind cancel both for two time" />
+				
+				<testcase name="RecordAndRemind_019_BookRecordChangeToRemind" enable="true" desc="book for record an future event, then change to remind" />
+				<testcase name="RecordAndRemind_020_BookRemindChangeToRecord" enable="true" desc="book for remind an future event then change to record" />
+				<testcase name="RecordAndRemind_021_BookRecordOrRemindAgainBookWthSameStrategySetUpdateFalse" enable="true" desc="Book for record/remind, again book wth setting false" />
+				<testcase name="RecordAndRemind_022_BookRecordOrRemindAgainBookWthSameStrategySetUpdateTrue" enable="true" desc="Book for record/remind, again book wth setting true" />
+				
+				<testcase name="RecordAndRemind_023_BookRemindWthConflict" enable="true" desc="book for remind with conflict" />
+				<testcase name="RecordAndRemind_024_BookRecordAndRemindWthRemindConflict" enable="true" desc="book record and remind with remind conflict" />
+				<testcase name="RecordAndRemind_025_BookRecordAndRemindForTwoEventsWthRemindConflict" enable="true" desc="book record and remind for two events with remind conflict" />
+				<testcase name="RecordAndRemind_026_BookTwoFutureRemindsConflictWthThirdRemind" enable="true" desc="book two reminds with third remind conflict" />
+				<testcase name="RecordAndRemind_027_BookTwoFutureRecordingsConflictWthThirdRecord" enable="true" desc="book two recordings with third record conflict" />
+				<testcase name="RecordAndRemind_028_BookRemindChangeOrUpdateOtherEventFromRecordToRemindWthConflict" enable="true" desc="book remind, change or update other event from record to remind" />
+				
+				<testcase name="RecordAndRemind_029_BookMaxRemindsReboot" enable="false" desc="Book max number of reminds reboot" />
+				<testcase name="RecordAndRemind_030_TuneAndBookTwoCurrentRecordingsReboot" enable="false" desc="tune book two current recordings reboot" />
+				<testcase name="RecordAndRemind_031_BookforRemindFutureEventWithoutCommitReboot" enable="false" desc="book remind without commit reboot" />
+				<testcase name="RecordAndRemind_032_BookforRecordingFutureEventWithoutCommitReboot" enable="false" desc="book record without commit reboot" />
+				<testcase name="RecordAndRemind_033_BookRecordingAndRemindFutureEventWthoutCommitReboot" enable="false" desc="book record and remind without commit reboot" />
+				<testcase name="RecordAndRemind_034_BookRemindWthConflictWthoutCommitReboot" enable="false" desc="book remind wth conflict without commmit reboot" />
+				
+				<testcase name="RecordAndRemind_035_BookRecordAndRemindForPPVEvent" enable="false" desc="book record and remind for IPPV event" />
+				<testcase name="RecordAndRemind_036_BookRecordAndRemindForPPVEventCancelBoth" enable="false" desc="book record and remind for IPPV event, cancel both" />
+				<testcase name="RecordAndRemind_037_BookRecordAndRemindForPPVEventCancelOnlyRemind" enable="false" desc="book record and remind for IPPV event, cancel only remind" />
+				<testcase name="RecordAndRemind_038_BookRecordAndRemindForPPVEventCancelOnlyRecord" enable="false" desc="book record and remind for IPPV event, cancel only record" />
+				
+				<testcase name="RecordAndRemind_039_BookRecordGoStandByBookRemindComeBackCheckBookings" enable="true" desc="book record go standby book remind" />
+				<testcase name="RecordAndRemind_040_TuneBookRecordAndRemindGoToStandByComeBackCheckStream" enable="true" desc="tune book record and remind go standby comeback" />
+				<testcase name="RecordAndRemind_042_BookRecordOrRemindCancelWthOppositeStratgy" enable="true" desc="book record or remind cancel wth opposite strategy" />
+				<testcase name="RecordAndRemind_043_BookRecordOrRemindCancelWthCompositeTypes" enable="true" desc="book record or remind cancel wth composite mask" />
+				<testcase name="RecordAndRemind_044_BookRecordAndAutoTuneRemindFrmHghParentalTuneFrmLowParental" enable="true" desc="book record and auto tune from high parental tune from low parental" />
+				<testcase name="RecordAndRemind_017_BookMoreThanMaxReminds" enable="true" desc="Book more than max number of reminds or records" />
+				
+        </suite>
+</project>

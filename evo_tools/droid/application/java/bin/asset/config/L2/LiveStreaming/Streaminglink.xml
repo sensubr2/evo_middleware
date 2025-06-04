@@ -1,0 +1,6 @@
+<!-- Streaming Link File -->
+<project name="Streaming">
+
+        <link name="config/L2/LiveStreaming/Streaming.xml"  desc="List of test cases to be enabled on Streaming" enable="true"/>
+        
+</project>

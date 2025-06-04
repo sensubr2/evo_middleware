@@ -1,0 +1,11 @@
+<testcase name="CableScan_004_ScanToCreateServiceListTuneToService" desc="Cable scan, create service list and tune to service">
+	<sequence name="Sequence 1" enable="true" desc="Cable scan with valid network information parameters"> 
+  			<param name="symrate" desc="Symbol rate used in the scanning" type="int" value="6900" />
+  			<param name="modulation" desc="QAModulation used for scanning" type="int" value="3" />
+  			<param name="startfreq" desc="valid start freuency" type="int" value="0x04660000" />
+  			<param name="endfreq" desc="valid end frequency" type="int" value="0x04660100" />
+  			<param name="stepfreq" desc="valid step frequecny" type="int" value="0x08" />
+  			<param name="FECOuterRate" desc="FEC outer rate value " type="int" value="2" />
+  			<param name="FECInnerRate" desc="FEC inner rate value" type="int" value="15" />
+  	</sequence>
+</testcase>

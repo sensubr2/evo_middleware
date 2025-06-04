@@ -1,0 +1,6 @@
+<!-- Gsa Link File -->
+<project name="gsa">
+
+        <link name="config/L1/gsa_L1.xml" desc="Configuration file having list of core gsa L1 test cases to be executed" enable="true"/>
+        
+</project>

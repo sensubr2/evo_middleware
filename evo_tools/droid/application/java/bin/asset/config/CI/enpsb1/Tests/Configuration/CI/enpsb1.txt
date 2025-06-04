@@ -1,0 +1,95 @@
+
+
+
+cd /NDS/bin
+
+
+
+
+klogd -c 1
+
+
+
+
+
+chmod 777 *
+
+
+
+
+
+killall -9 udhcpc
+
+
+
+
+
+ulimit -c unlimited
+
+
+
+
+ifconfig lo up
+
+
+echo $exec_dir
+
+
+PATH=$PATH:/NDS/bin
+
+
+
+echo $PATH
+
+
+
+
+export LD_LIBRARY_PATH=/NDS/libs:$LD_LIBRARY_PATH
+
+
+
+
+export LUA_CPATH=/NDS/libs/?.so
+
+
+
+
+mount -o remount,size=16M /dev/shm
+
+
+
+
+mkdir -p /tmp/ram
+
+
+
+
+mount -t tmpfs -o size=10m tmpfs /tmp/ram
+
+
+
+
+ls -l
+
+
+
+mkdir -p /mnt/flash/XMPPData/
+
+
+
+mount -w /NDS/xmppserver/data/ /mnt/flash/XMPPData/
+
+
+
+
+export  PROSODY_CFGDIR=/mnt/flash/XMPPData
+
+
+
+
+export  PROSODY_DATADIR=/mnt/flash/XMPPData
+
+
+
+
+

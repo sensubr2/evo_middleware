@@ -1,0 +1,8 @@
+<!-- Book recording & Playback TestCases -->
+<project name="EPG Engine">
+
+        <suite name="LiveStreamingServer" desc="To test the scenario releated to Booking(Recordings) & playback" enable="true">
+		<testcase name="LiveStreamingSanity.LiveStreamingSanityCase1" enable="true" desc="Check if current event is recorded and playback" />
+		<testcase name="LiveStreamingSanity.LiveStreamingSanityCase2" enable="true" desc="Check if future event is recorded and playback" />        
+      </suite>
+</project>

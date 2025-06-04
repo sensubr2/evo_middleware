@@ -1,0 +1,10 @@
+<testcase name="NSR_022_CheckingConflictToSetOneSR" desc="Reading the default value of SERVICES">
+
+  	<sequence name="Sequence 1" enable="true" desc="Sequence 1">
+  			<param name="Service1" desc="1" type="int" value="101" />  		
+  			<param name="Service2" desc="1" type="int" value="105" />   
+            <param name="Service3" desc="1" type="int" value="108" />
+			
+    </sequence>
+	
+</testcase>

@@ -1,0 +1,10 @@
+<testcase name="TestCase6" desc="Tune to a blocked channel, go to standby and come back within timeout period">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="password[0]" desc="1" type="int" value="8" />
+  			<param name="password[1]" desc="1" type="int" value="8" />
+  			<param name="password[2]" desc="1" type="int" value="8" />
+  			<param name="password[3]" desc="1" type="int" value="8" />
+
+  	</sequence>
+</testcase>

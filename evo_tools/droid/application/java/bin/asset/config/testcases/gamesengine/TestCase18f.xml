@@ -1,0 +1,22 @@
+<testcase name="TestCase18f" desc="Perform the fixed PowerOf on two numbers using math library" >
+    
+    <sequence name="Sequence1" enable="true" desc="Sequence1">
+        <param name="num" desc="passingparameter" type="int" value="2"/>
+        <param name="power" desc="passingparameter" type="int" value="-2"/>
+        <param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+    </sequence>
+    
+    <sequence name="Sequence2" enable="true" desc="Sequence2">
+        <param name="num" desc="passingparameter" type="int" value="2"/>
+        <param name="power" desc="passingparameter" type="int" value="2"/>
+        <param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+    </sequence>
+    
+    <sequence name="Sequence3" enable="true" desc="Sequence3">
+        <param name="num" desc="passingparameter" type="int" value="-2"/>
+        <param name="power" desc="passingparameter" type="int" value="2"/>
+        <param name="testcaseType" desc="passingparameter" type="int" value="1"/>
+    </sequence> 
+    
+     
+</testcase>

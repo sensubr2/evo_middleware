@@ -1,0 +1,5 @@
+<testcase name="TestCase52" desc="validate setThumbNailMediaClassificationId  api of GlobalSearchFilter  by passing  valid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setThumbNailMediaClassificationId  " > 		
+  			<param name="ThumbNailMediaClassificationId" desc=" setThumbNailMediaClassificationId with valid value" type="int" value="100" />
+     </sequence>
+</testcase>

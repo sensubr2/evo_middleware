@@ -1,0 +1,9 @@
+<testcase name="TestCase2" desc="To vaildate pinControl.isDefaultPassword interface is working fine">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			<param name="pin[0]" desc="1" type="int" value="0" />
+  			<param name="pin[1]" desc="1" type="int" value="0" />
+  			<param name="pin[2]" desc="1" type="int" value="0" />
+  			<param name="pin[3]" desc="1" type="int" value="0" />
+  	</sequence>
+</testcase>
+

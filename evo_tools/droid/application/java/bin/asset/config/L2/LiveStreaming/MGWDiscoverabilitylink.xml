@@ -1,0 +1,4 @@
+<!-- LiveStreamingServerDummy Link File -->
+<project name="MGWDiscoverability">
+    <link name="config/L2/LiveStreaming/MGWDiscoverability.xml"  desc="MGWDiscoverability" enable="true"/>
+</project>

@@ -1,0 +1,6 @@
+<!-- StreamState Link File -->
+<project name="URCM">
+
+        <link name="config/L2/URCM_BC.xml"  desc="List of test cases to be enabled on URCM" enable="true"/>
+        
+</project>

@@ -1,0 +1,1160 @@
+/*****************************************************************************
+ *  Copyright (c) 2009  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ *****************************************************************************
+ *
+ *  Project Name            : MHC_DROID        
+ *  Task/Module Name   		: com.nds.droid.app.testcases.MrdvrMDM    	  
+ * 	File Name  				: MrdvrMDMSuite.java             
+ * 	Author  				: SunilH                 
+ *   
+ *****************************************************************************
+ */
+package com.nds.droid.app.testcases.MrdvrMDM;
+
+import com.nds.core.content.Content;
+import com.nds.core.content.ContentSourceType;
+import com.nds.core.dlna.BrowseRequestParams;
+import com.nds.core.dlna.BrowseResponseEvent;
+import com.nds.core.dlna.BrowseResponseListener;
+import com.nds.core.dlna.DLNABrowseHandler;
+import com.nds.core.dlna.DLNADevice;
+import com.nds.core.dlna.DLNADeviceBrowser;
+import com.nds.core.dlna.DLNADeviceHandler;
+import com.nds.core.dlna.DLNADeviceUpdateEvent;
+import com.nds.core.dlna.DLNADeviceUpdateListener;
+import com.nds.core.dlna.DLNAException;
+import com.nds.core.dlna.DLNAManager;
+import com.nds.core.dlna.DeviceBrowserSettings;
+import com.nds.core.dlna.HNDObject;
+import com.nds.core.dlna.HNDObjectList;
+import com.nds.core.dlna.SortCriteria;
+import com.nds.droid.framework.testapp.Suite;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.globalsearch.ExtendedSearchParam;
+import com.nds.epg.globalsearch.GlobalSearchException;
+import com.nds.epg.globalsearch.GlobalSearchFilter;
+import com.nds.epg.globalsearch.GlobalSearchListener;
+import com.nds.epg.globalsearch.GlobalSearchManager;
+import com.nds.epg.globalsearch.GlobalSearchProvider;
+import com.nds.epg.globalsearch.GlobalSearchResultList;
+import com.nds.epg.globalsearch.RetrievalConfig;
+import com.nds.epg.globalsearch.RetrievalDirection;
+import com.nds.epg.globalsearch.SearchResultItem;
+import com.nds.epg.globalsearch.SearchStatus;
+import com.nds.epg.globalsearch.SourceType;
+import com.nds.epg.metadata.AudioLang;
+import com.nds.epg.metadata.AwardInfo;
+import com.nds.epg.metadata.BaseContent;
+import com.nds.epg.metadata.BaseOffer;
+import com.nds.epg.metadata.Classification;
+import com.nds.epg.metadata.ContentDRMDetails;
+import com.nds.epg.metadata.ContentDelivery;
+import com.nds.epg.metadata.Credit;
+import com.nds.epg.metadata.CriticsReview;
+import com.nds.epg.metadata.DRMDetails;
+import com.nds.epg.metadata.FECM;
+import com.nds.epg.metadata.Genre;
+import com.nds.epg.metadata.GroupInfo;
+import com.nds.epg.metadata.Keyword;
+import com.nds.epg.metadata.Media;
+import com.nds.epg.metadata.MetadataException;
+import com.nds.epg.metadata.MetadataList;
+import com.nds.epg.metadata.OfferDRMDetails;
+import com.nds.epg.metadata.RelatedMaterial;
+import com.nds.epg.metadata.SubtitleLang;
+import com.nds.epg.metadata.WebKey;
+import com.nds.epg.xtvsi.XTVEvent;
+import com.nds.epg.xtvsi.XTVEventLocator;
+
+
+/**
+ * @author SunilH
+ * 
+ */
+public class MrdvrMDMSuite extends Suite implements	BrowseResponseListener, DLNADeviceUpdateListener, GlobalSearchListener {
+
+	
+	
+	public static String CONTENT_ID;
+	
+	
+	private DLNAManager dlnaManger;
+	private DLNADeviceHandler dlnaDeviceHandler;
+
+	
+	private boolean deviceGot;
+	private SortCriteria sortCriteria;
+	private DeviceBrowserSettings browserSettings;
+	private DLNADevice dlnaDevice;
+	private String deviceUdn;
+	private DLNABrowseHandler dlnaBrowseHandler;
+	private DLNADeviceBrowser dlnaDeviceBrowser;
+	private BrowseRequestParams browseRequestParameters;
+	private boolean gotControlUrl;
+	private String controlURL;
+	private String objectId;
+	private HNDObjectList hndObjList;
+	private GlobalSearchManager gsManager;
+	private GlobalSearchFilter gsFilter;
+	private GlobalSearchProvider gsProvider;
+	private boolean retrieveInitiated;
+	private RetrievalConfig retrievalConfig;
+	private GlobalSearchResultList gsResultList;
+	private SearchResultItem gsResult;
+
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see
+	 * com.nds.droid.framework.testapp.Suite#init(com.nds.droid.framework.testapp
+	 * .TestCaseParam)
+	 */
+	public void init(TestCaseParam param) {
+		TestLog.info(" MrdvrMDMSuite :init() started() ");
+		dlnaManger = DLNAManager.getInstance();
+
+		dlnaDeviceHandler = dlnaManger
+				.getDLNADeviceHandler(DLNADeviceHandler.DISCOVERY_DEVICE_TYPE_DMS);
+
+		dlnaDeviceHandler
+				.setDeviceDiscoveryFilter(DLNADeviceHandler.DISCOVERY_DEVICE_FILTER_MRDVR);
+
+		try {
+			dlnaDeviceHandler.addDeviceUpdateListener(this);
+			dlnaDeviceHandler.startDeviceDiscovery();
+			TestLog.info(" MrdvrMDMSuite :discovery stated");
+		
+
+			stall(10 * 60 * 1000);
+		} catch (DLNAException e) {
+			TestLog.info(" MrdvrMDMSuite :DLNAException while starting device discovery "
+					+ e.getExceptionId());
+		}
+		
+		TestLog.info(" MrdvrMDMSuite :init() ends ");
+
+	}
+
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see com.nds.droid.framework.testapp.Suite#unInit()
+	 */
+	public void unInit() {
+
+		try {
+			dlnaDeviceHandler.stopDeviceDiscovery();
+		} catch (DLNAException e1) {
+			TestLog.info("DLNAException while dispose " + e1.getExceptionId());
+			e1.printStackTrace();
+		}
+
+		dlnaBrowseHandler.removeDeviceBrowser(dlnaDevice);
+
+		try {
+			gsProvider.dispose();
+		} catch (GlobalSearchException e) {
+			TestLog.info("GlobalSearchException while dispose "
+					+ e.getMessageId());
+			e.printStackTrace();
+		}
+
+	}
+
+	/**
+	 * Method to display the BaseContent details.
+	 * 
+	 * @param baseContent
+	 *            BaseContent object.
+	 */
+	public static void printBaseContent(BaseContent baseContent) {
+		System.out.print("Displaying BaseContent details--->");
+		if (baseContent != null) {
+			System.out.print("ContentId: " + baseContent.getContentId());
+			System.out.print("Content type: " + baseContent.getType());
+			System.out.print("isAdult: " + baseContent.isAdult());
+			System.out.print("ContentSource: " + baseContent.getSource());
+			System.out.print("ContentInstanceId: "
+					+ baseContent.getInstanceId());
+			System.out.print("EventId: " + baseContent.getEventId());
+			System.out.print("ParentalRating: "
+					+ baseContent.getParentalRating());
+			System.out.print("ContentTitle: " + baseContent.getTitle());
+			System.out.print("GroupInfo: " + baseContent.getGroupInfo());
+			System.out.print("Service: " + baseContent.getService());
+			System.out.print("ContentDuration: " + baseContent.getDuration());
+			System.out.print("ContentStartTime: " + baseContent.getStartTime());
+			System.out.print("StarRating: " + baseContent.getStarRating());
+			System.out.print("AudioType: " + baseContent.getAudioType());
+			System.out.print("AspectRatio: " + baseContent.getAspectRatio());
+			System.out.print("VideoFormat: " + baseContent.getVideoFormat());
+			System.out.print("EndAvailibility: "
+					+ baseContent.getEndAvailibility());
+			System.out.print("ProductionYear: "
+					+ baseContent.getProductionYear());
+			System.out.print("ProductionLocation: "
+					+ baseContent.getProductionLocation());
+			System.out.print("isCatchup: " + baseContent.isCatchup());
+			printGroupInfo(baseContent.getGroupInfo());
+		}
+	}
+
+	/**
+	 * Method to display the GroupInfo details.
+	 * 
+	 * @param grpInfo
+	 *            GroupInfo object.
+	 */
+	public static void printGroupInfo(GroupInfo grpInfo) {
+		System.out.print("Displaying GroupInfo details--->");
+		if (grpInfo != null) {
+			System.out.print("SeriesId: " + grpInfo.getId());
+			System.out.print("ParentId: " + grpInfo.getParentId());
+			System.out.print("GroupType: " + grpInfo.getType());
+			System.out.print("EpisodeTitle: " + grpInfo.getEpisodeTitle());
+			System.out.print("SeasonNumber: " + grpInfo.getSeasonNumber());
+			System.out.print("EpisodeNumber: " + grpInfo.getEpisodeNumber());
+			System.out.print("MemberCount: " + grpInfo.getMemberCount());
+		}
+	}
+
+	/**
+	 * Method to display the DRMDetails details.
+	 * 
+	 * @param drmFlags
+	 *            DRMDetails object.
+	 */
+	public static void printDRMDetails(DRMDetails drmDetails) {
+		System.out.print("Displaying DRMDetails details--->");
+		if (drmDetails != null) {
+			System.out.print("isIPPV: " + drmDetails.isIPPV());
+			System.out.print("isOPPV: " + drmDetails.isOPPV());
+			System.out.print("isSubscription: " + drmDetails.isSubscription());
+			System.out.print("isFree: " + drmDetails.isFree());
+			System.out.print("Price: " + drmDetails.getPrice());
+			System.out.print("CurrencySymbol: "
+					+ drmDetails.getCurrencySymbol());
+			System.out.print("isISU: " + drmDetails.isISU());
+			System.out.print("rentalDuration: "
+					+ drmDetails.getRentalDuration());
+		}
+	}
+
+	/**
+	 * Method to display the ContentDRMDetails details.
+	 * 
+	 * @param contentDrmDetails
+	 *            DRMDetails object.
+	 */
+	public static void printContentDRMFlags(ContentDRMDetails contentDrmDetails) {
+		System.out.print("Displaying ContentDRMDetails details--->");
+		if (contentDrmDetails != null) {
+			printDRMDetails(contentDrmDetails.getDRMDetails());
+			System.out.print("OfferEndDateTime: "
+					+ contentDrmDetails.getOfferEndDateTime());
+		}
+	}
+
+	/**
+	 * Method to display the Media details.
+	 * 
+	 * @param media
+	 *            Media object.
+	 */
+	/*
+	 * public static void printExtendedDescription(ExtendedDescription
+	 * extndDesc) {
+	 * System.out.print("Displaying ExtendedDescription details--->"); if
+	 * (extndDesc != null) { System.out.print("Key: " + extndDesc.getKey());
+	 * System.out.print("Value: " + extndDesc.getValue()); } }
+	 */
+
+	/**
+	 * Method to display the ExtendedDescription list.
+	 * 
+	 * @param extdDescList
+	 *            MetadataList object.
+	 */
+	public static void printExtendedDescriptionList(MetadataList extdDescList) {
+		System.out.print("Displaying ExtendedDescriptionList details--->");
+		if (extdDescList != null) {
+			System.out.print("ListSize: " + extdDescList.size());
+			if (extdDescList.size() > 0) {
+				for (int count = 0; count < extdDescList.size(); count++) {
+					System.out.print("Media Item[" + count + "]--->");
+					// printExtendedDescription((ExtendedDescription)
+					// extdDescList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the OfferDRMDetails details.
+	 * 
+	 * @param offerDrmDetails
+	 *            DRMDetails object.
+	 */
+	public static void printOfferDRMFlags(OfferDRMDetails offerDrmDetails) {
+		System.out.print("Displaying OfferDRMDetails details--->");
+		if (offerDrmDetails != null) {
+			printDRMDetails(offerDrmDetails.getDRMDetails());
+			System.out.print("hasFECM: " + offerDrmDetails.hasFECM());
+		}
+	}
+
+	/**
+	 * Method to display the Media details.
+	 * 
+	 * @param media
+	 *            Media object.
+	 */
+	public static void printMedia(Media media) {
+		System.out.print("Displaying Media details--->");
+		if (media != null) {
+			System.out.print("MediaUri: " + media.getUri());
+			System.out.print("MediaType: " + media.getType());
+		}
+	}
+
+	/**
+	 * Method to display the MediaList details.
+	 * 
+	 * @param mediaList
+	 *            CreditList object.
+	 */
+	public static void printMediaList(MetadataList mediaList) {
+		System.out.print("Displaying MediaList details--->");
+		if (mediaList != null) {
+			System.out.print("ListSize: " + mediaList.size());
+			if (mediaList.size() > 0) {
+				for (int count = 0; count < mediaList.size(); count++) {
+					System.out.print("Media Item[" + count + "]--->");
+					printMedia((Media) mediaList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the Webkey details.
+	 * 
+	 * @param webKey
+	 *            WebKey object.
+	 */
+	public static void printWebKey(WebKey webKey) {
+		System.out.print("Displaying WebKey details--->");
+		if (webKey != null) {
+			System.out.print("Key: " + webKey.getKey());
+			System.out.print("SourceName: " + webKey.getSourceName());
+			System.out.print("SourceLogo: " + webKey.getSourceLogo());
+			System.out.print("SourceHomePage: " + webKey.getSourceHomePage());
+			System.out.print("Uri: " + webKey.getUri());
+		}
+	}
+
+	/**
+	 * Method to display the WebKeyList details.
+	 * 
+	 * @param webKeyList
+	 *            WebKeyList object.
+	 */
+	public static void printWebKeyList(MetadataList webKeyList) {
+		System.out.print("Displaying WebKeyList details--->");
+		if (webKeyList != null) {
+			System.out.print("ListSize: " + webKeyList.size());
+			if (webKeyList.size() > 0) {
+				for (int count = 0; count < webKeyList.size(); count++) {
+					System.out.print("WebKey Item[" + count + "]--->");
+					printWebKey((WebKey) webKeyList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the Genre details.
+	 * 
+	 * @param genre
+	 *            Genre object.
+	 */
+	public static void printGenre(Genre genre) {
+		System.out.print("Displaying Genre details--->");
+		if (genre != null) {
+			System.out.print("Category: " + genre.getCategory());
+			if (genre.getCategory() != null) {
+				System.out.print("CategoryValue: "
+						+ genre.getCategory().getCategory());
+				System.out.print("CategoryMask: "
+						+ genre.getCategory().getCategoryMask());
+			}
+			System.out.print("GenreName: " + genre.getName());
+		}
+	}
+
+	/**
+	 * Method to display the GenreList details.
+	 * 
+	 * @param genreList
+	 *            GenreList object.
+	 */
+	public static void printGenreList(MetadataList genreList) {
+		System.out.print("Displaying GenreList details--->");
+		if (genreList != null) {
+			System.out.print("ListSize: " + genreList.size());
+			if (genreList.size() > 0) {
+				for (int count = 0; count < genreList.size(); count++) {
+					System.out.print("Genre Item[" + count + "]--->");
+					printGenre((Genre) genreList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the Credit details.
+	 * 
+	 * @param credit
+	 *            Credit object.
+	 */
+	public static void printCredits(Credit credit) {
+		System.out.print("Displaying Credit details--->");
+		if (credit != null) {
+			System.out.print("CreditType: " + credit.getType());
+			System.out.print("PersonTitle: " + credit.getPersonTitle());
+			System.out.print("PersonGivenName: " + credit.getPersonGivenName());
+			System.out.print("PersonFamilyName: "
+					+ credit.getPersonFamilyName());
+			System.out.print("OrganisationName: "
+					+ credit.getOrganisationName());
+			// Media List.
+			try {
+				printMediaList(credit.getMediaList());
+			} catch (MetadataException e) {
+				System.out.print("Getting the Media List failed.");
+			}
+		}
+	}
+
+	/**
+	 * Method to display the CreditList details.
+	 * 
+	 * @param creditList
+	 *            CreditList object.
+	 */
+	public static void printCreditList(MetadataList creditList) {
+		System.out.print("Displaying CreditList details--->");
+		if (creditList != null) {
+			System.out.print("ListSize: " + creditList.size());
+			if (creditList.size() > 0) {
+				for (int count = 0; count < creditList.size(); count++) {
+					System.out.print("Credit Item[" + count + "]--->");
+					printCredits((Credit) creditList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the ContentDelivery details.
+	 * 
+	 * @param contentDelivery
+	 *            ContentDelivery object.
+	 */
+	public static void printContentDelivery(ContentDelivery contentDelivery) {
+		System.out.print("Displaying ContentDelivery details--->");
+		if (contentDelivery != null) {
+			System.out.print("InstanceId: " + contentDelivery.getInstanceId());
+			System.out.print("Uri: " + contentDelivery.getUri());
+			System.out.print("PysicalContentId: "
+					+ contentDelivery.getPysicalContentId());
+			System.out.print("KeyFileURL: " + contentDelivery.getKeyFileURL());
+			System.out.print("DeliveryType: "
+					+ contentDelivery.getDeliveryType());
+		}
+	}
+
+	/**
+	 * Method to display the ContentDeliveryList details.
+	 * 
+	 * @param contentDeliveryList
+	 *            ContentDeliveryList object.
+	 */
+	public static void printContentDeliveryList(MetadataList contentDeliveryList) {
+		System.out.print("Displaying ContentDeliveryList details--->");
+		if (contentDeliveryList != null) {
+			System.out.print("ListSize: " + contentDeliveryList.size());
+			if (contentDeliveryList.size() > 0) {
+				for (int count = 0; count < contentDeliveryList.size(); count++) {
+					System.out.print("ContentDelivery Item[" + count + "]--->");
+					printContentDelivery((ContentDelivery) contentDeliveryList
+							.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the RelatedMaterial details.
+	 * 
+	 * @param relatedMaterial
+	 *            RelatedMaterial object.
+	 */
+	public static void printRelatedMaterial(RelatedMaterial relatedMaterial) {
+		System.out.print("Displaying RelatedMaterial details--->");
+		if (relatedMaterial != null) {
+			System.out.print("Material Classification Type: "
+					+ relatedMaterial.getClassificationType());
+			System.out.print("Material Content ID: " + relatedMaterial.getId());
+			System.out.print("Material Instance ID: "
+					+ relatedMaterial.getInstanceId());
+			// System.out.print("Material ContentType: " +
+			// relatedMaterial.getContentType());
+		}
+	}
+
+	/**
+	 * Method to display the RelatedMaterialList details.
+	 * 
+	 * @param relatedMaterialList
+	 *            RelatedMaterialList object.
+	 */
+	public static void printRelatedMaterialList(MetadataList relatedMaterialList) {
+		System.out.print("Displaying RelatedMaterialList details--->");
+		if (relatedMaterialList != null) {
+			System.out.print("ListSize: " + relatedMaterialList.size());
+			if (relatedMaterialList.size() > 0) {
+				for (int count = 0; count < relatedMaterialList.size(); count++) {
+					System.out.print("RelatedMaterial Item[" + count + "]--->");
+					printRelatedMaterial((RelatedMaterial) relatedMaterialList
+							.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the AudioLang details.
+	 * 
+	 * @param audioLang
+	 *            AudioLang object.
+	 */
+	public static void printAudioLang(AudioLang audioLang) {
+		System.out.print("Displaying AudioLang details--->");
+		if (audioLang != null) {
+			System.out.print("Audio Language: " + audioLang.getAudioLang());
+		}
+	}
+
+	/**
+	 * Method to display the AudioLangList details.
+	 * 
+	 * @param audioLangList
+	 *            AudioLangList object.
+	 */
+	public static void printAudioLangList(MetadataList audioLangList) {
+		System.out.print("Displaying AudioLangList details--->");
+		if (audioLangList != null) {
+			System.out.print("ListSize: " + audioLangList.size());
+			if (audioLangList.size() > 0) {
+				for (int count = 0; count < audioLangList.size(); count++) {
+					System.out.print("AudioLang Item[" + count + "]--->");
+					printAudioLang((AudioLang) audioLangList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the AwardInfo details.
+	 * 
+	 * @param awardInfo
+	 *            AwardInfo object.
+	 */
+	public static void printAwardInfo(AwardInfo awardInfo) {
+		System.out.print("Displaying AwardInfo details--->");
+		if (awardInfo != null) {
+			System.out.print("Award Info: " + awardInfo.getAwardInfo());
+		}
+	}
+
+	/**
+	 * Method to display the AwardInfoList details.
+	 * 
+	 * @param awardInfoList
+	 *            AwardInfoList object.
+	 */
+	public static void printAwardInfoList(MetadataList awardInfoList) {
+		System.out.print("Displaying AwardInfoList details--->");
+		if (awardInfoList != null) {
+			System.out.print("ListSize: " + awardInfoList.size());
+			if (awardInfoList.size() > 0) {
+				for (int count = 0; count < awardInfoList.size(); count++) {
+					System.out.print("AudioLang Item[" + count + "]--->");
+					printAwardInfo((AwardInfo) awardInfoList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the CriticsReview details.
+	 * 
+	 * @param criticsReview
+	 *            CriticsReview object.
+	 */
+	public static void printCriticsReview(CriticsReview criticsReview) {
+		System.out.print("Displaying CriticsReview details--->");
+		if (criticsReview != null) {
+			System.out.print("Critics Review: "
+					+ criticsReview.getCriticsReview());
+		}
+	}
+
+	/**
+	 * Method to display the CriticsReviewList details.
+	 * 
+	 * @param criticsReviewList
+	 *            CriticsReviewList object.
+	 */
+
+	public static void printCriticsReviewList(MetadataList criticsReviewList) {
+		System.out.print("Displaying CriticsReviewList details--->");
+		if (criticsReviewList != null) {
+			System.out.print("ListSize: " + criticsReviewList.size());
+			if (criticsReviewList.size() > 0) {
+				for (int count = 0; count < criticsReviewList.size(); count++) {
+					System.out.print("CriticsReview Item[" + count + "]--->");
+					printCriticsReview((CriticsReview) criticsReviewList
+							.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the Keyword details.
+	 * 
+	 * @param keyword
+	 *            Keyword object.
+	 */
+	public static void printKeyword(Keyword keyword) {
+		System.out.print("Displaying Keyword details--->");
+		if (keyword != null) {
+			System.out.print("Key word: " + keyword.getKeyword());
+		}
+	}
+
+	/**
+	 * Method to display the KeywordList details.
+	 * 
+	 * @param keywordList
+	 *            KeywordList object.
+	 */
+	public static void printKeywordList(MetadataList keywordList) {
+		System.out.print("Displaying KeywordList details--->");
+		if (keywordList != null) {
+			System.out.print("ListSize: " + keywordList.size());
+			if (keywordList.size() > 0) {
+				for (int count = 0; count < keywordList.size(); count++) {
+					System.out.print("Keyword Item[" + count + "]--->");
+					printKeyword((Keyword) keywordList.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the SubtitleLang details.
+	 * 
+	 * @param subtitleLang
+	 *            SubtitleLang object.
+	 */
+	public static void printSubtitleLang(SubtitleLang subtitleLang) {
+		System.out.print("Displaying SubtitleLang details--->");
+		if (subtitleLang != null) {
+			System.out.print("Sub title language: "
+					+ subtitleLang.getSubtitleLang());
+		}
+	}
+
+	/**
+	 * Method to display the SubtitleLangList details.
+	 * 
+	 * @param subtitleLangList
+	 *            SubtitleLangList object.
+	 */
+
+	public static void printSubtitleLangList(MetadataList subtitleLangList) {
+		System.out.print("Displaying SubtitleLangList details--->");
+		if (subtitleLangList != null) {
+			System.out.print("ListSize: " + subtitleLangList.size());
+			if (subtitleLangList.size() > 0) {
+				for (int count = 0; count < subtitleLangList.size(); count++) {
+					System.out
+							.print("SubtitleLangList Item[" + count + "]--->");
+					printSubtitleLang((SubtitleLang) subtitleLangList
+							.get(count));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Method to display the Classification details.
+	 * 
+	 * @param classification
+	 *            Classification object.
+	 */
+	public static void printClassification(Classification classification) {
+		System.out.print("Displaying Classification details--->");
+		if (classification != null) {
+			System.out.print("Classification Key: "
+					+ classification.getClassificationKey());
+			System.out.print("Name: " + classification.getName());
+			System.out.print("Parental Rating: "
+					+ classification.getParentalRating());
+			System.out.print("Short Name: " + classification.getShortName());
+			System.out.print("Recommendation Attributes: "
+					+ classification.getRecommendationAttributes());
+			System.out.print("Type: " + classification.getType());
+			System.out.print("Is Adult: " + classification.isAdult());
+			System.out.print("Is Default: " + classification.isDefault());
+			System.out.print("Is Hidden: " + classification.isHidden());
+			// Media list
+			try {
+				printMediaList(classification.getMediaList());
+			} catch (MetadataException e) {
+				System.out.print("Getting the Media List failed.");
+			}
+		}
+	}
+
+	/**
+	 * Method to display the BaseOffer details.
+	 * 
+	 * @param baseOffer
+	 *            BaseOffer object.
+	 */
+	public static void printBaseOffer(BaseOffer baseOffer) {
+		System.out.print("Displaying BaseOffer details--->");
+		if (baseOffer != null) {
+			System.out.print("Offer ID: " + baseOffer.getOfferId());
+			System.out
+					.print("Start Date Time: " + baseOffer.getStartDateTime());
+			System.out.print("Expiry Date Time: "
+					+ baseOffer.getExpiryDateTime());
+			System.out.print("Planner Retension: "
+					+ baseOffer.getPlannerRetention());
+			System.out.print("Description: " + baseOffer.getDescription());
+		}
+	}
+
+	/**
+	 * Method to display the FECM details.
+	 * 
+	 * @param fecm
+	 *            FECM object.
+	 */
+	public static void printFECM(FECM fecm) {
+		System.out.print("Displaying FECM details--->");
+		if (fecm != null) {
+			byte[] payload = fecm.getPayload();
+			System.out.print("Pay Load: " + fecm.getPayload());
+			System.out.print("Pay Load Length: " + payload.length);
+
+			for (int i = 0; i < payload.length; i++) {
+				System.out.print("Payload byte[" + i + "]: " + payload[i]);
+			}
+
+			String payloadStr = new String(payload);
+			System.out.print("FECM Payload(in String): " + payloadStr);
+		}
+	}
+
+	/**
+	 * Method to display the Indivisual String properties.
+	 * 
+	 * @param propertyName
+	 *            Name of the property.
+	 * @param propertyValue
+	 *            Property value.
+	 */
+	public static void printStringProperty(String propertyName,
+			String propertyValue) {
+		System.out.print("Displaying " + propertyName + " details--->");
+		if (propertyValue != null) {
+			System.out.print("Value: " + propertyValue);
+		}
+	}
+
+	/**
+	 * Method to display the Indivisual Integer properties.
+	 * 
+	 * @param propertyName
+	 *            Name of the property.
+	 * @param propertyValue
+	 *            Property value.
+	 */
+	public static void printIntegerProperty(String propertyName,
+			Integer propertyValue) {
+		System.out.print("Displaying " + propertyName + " details--->");
+		if (propertyValue != null) {
+			System.out.print("Value: " + propertyValue.intValue());
+		}
+	}
+
+	/**
+	 * Method to display the Indivisual Long properties.
+	 * 
+	 * @param propertyName
+	 *            Name of the property.
+	 * @param propertyValue
+	 *            Property value.
+	 */
+	public static void printLongProperty(String propertyName, Long propertyValue) {
+		System.out.print("Displaying " + propertyName + " details--->");
+		if (propertyValue != null) {
+			System.out.print("Value: " + propertyValue.longValue());
+		}
+	}
+
+	/**
+	 * Method to display the Indivisual Boolean properties.
+	 * 
+	 * @param propertyName
+	 *            Name of the property.
+	 * @param propertyValue
+	 *            Property value.
+	 */
+	public static void printBoolProperty(String propertyName,
+			Boolean propertyValue) {
+		System.out.print("Displaying " + propertyName + " details--->");
+		if (propertyValue != null) {
+			System.out.print("Value: " + propertyValue.booleanValue());
+		}
+	}
+
+	
+
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see
+	 * com.nds.core.dlna.BrowseResponseListener#browseResponseReceived(com.nds
+	 * .core.dlna.BrowseResponseEvent)
+	 */
+
+	public void browseResponseReceived(BrowseResponseEvent browseResponseEvent) {
+
+		TestLog.info(" got browseResponseReceived notification");
+
+		if (browseResponseEvent.getRequestStatus() == BrowseResponseListener.BROWSE_REQUEST_SUCCEEDED) {
+			TestLog.info("request status :"
+					+ browseResponseEvent.getRequestStatus());
+
+			try {
+				hndObjList = browseResponseEvent.getHNDObjectList();
+				if (hndObjList.size() > 0) {
+					TestLog.info("size of object list :" + hndObjList.size());
+					for (int i = 0; i < hndObjList.size(); i++) {
+						HNDObject hndObject = (HNDObject) hndObjList.get(i);
+						
+						TestLog.info("Title of container "+hndObject.getTitle());
+
+						if (hndObject.getTitle() == "PVR") {
+							// udn = hndObject.getDeviceUDN();
+							objectId = hndObject.getLocator().getHNDObjectId();
+							controlURL = deviceUdn + "##" + objectId;
+							gotControlUrl = true;
+							TestLog.info("Controll URL FORM SUITE " + controlURL);
+							System.out.println("Controll URL FORM SUITE " + controlURL);
+							if (gotControlUrl) {
+								
+								 gsManager=GlobalSearchManager.getInstance();
+								 gsFilter=GlobalSearchFilter.getGlobalSearchFilter();
+								
+								 ExtendedSearchParam extendedSearchParam = ExtendedSearchParam.getExtendedSearchParam(); 
+								
+								 String[] urlList = new String[1];
+									/**
+									 * control URL is from suite MrdvrGsaSuite.java
+									 * */
+								urlList[0] = controlURL;
+								extendedSearchParam
+											.setExtendedParam(
+													ExtendedSearchParam.PARAM_TYPE_SEARCH_LOCATION_URL,
+													urlList);
+								
+								gsFilter.setExtendedSearchParam(extendedSearchParam);
+								
+								gsFilter.setSource(SourceType.RECORDED);
+								
+								/*DVRFilter dvrFilter[]=DVRFilter.getInstance();
+								DVRFilter drvFilterOne = dvrFilters[0];
+								drvFilterOne.setEventStatus(ContentFilterConstants.EVENT_STATUS_FAILED_DOWNLOAD_MASK); 
+								gsFilter.setDVRFilters(dvrFilters);
+								*/
+								com.nds.epg.globalsearch.SortCriteria sortCriteria = new com.nds.epg.globalsearch.SortCriteria();
+								sortCriteria.setOrder(SortCriteria.SORT_ORDER_ASCENDING);
+								sortCriteria.setType(SortCriteria.SORT_ORDER_ASCENDING);
+
+								gsProvider = gsManager.getGlobalSearchProvider(gsFilter,
+										sortCriteria, this);
+								try {
+									gsProvider.startSearch();
+									stall(5*60*1000);
+								  TestLog.info("search start ");	
+								} catch (GlobalSearchException e) {
+									TestLog.info("GlobalSearchException while starting search "+e.getMessageId());
+								}
+								
+								
+							}
+						}
+					}
+				} else {
+					TestLog.info("hndObjList is lass zero ");
+				}
+
+			} catch (DLNAException e) {
+				TestLog.info("DLNAException:" + e.getExceptionId());
+			}
+		}
+	}
+
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see
+	 * com.nds.core.dlna.DLNADeviceUpdateListener#deviceUpdateReceived(com.nds
+	 * .core.dlna.DLNADeviceUpdateEvent)
+	 */
+
+	public void deviceUpdateReceived(DLNADeviceUpdateEvent deviceUpdateEvent) {
+
+		TestLog
+				.info(" Test suite :MrdvrMDMSuite: deviceUpdateReceived and status:"
+						+ deviceUpdateEvent.getId());
+		if (deviceUpdateEvent.getId() == DLNADeviceUpdateEvent.COMPATIBLE_DEVICE_ADDED) {
+			TestLog
+					.info("Test suite :MrdvrMDMSuite: got notification as COMPATIBLE_DEVICE_ADDED:");
+			// deviceDiscoverySucess = true;
+			if (deviceGot == false) {
+				TestLog.info("Device got");
+				dlnaDevice = (DLNADevice) deviceUpdateEvent.getDevice();
+				String deviceType = dlnaDevice.getDeviceType();
+				TestLog.info("Devcie type " + deviceType);
+				String friendlyName = dlnaDevice.getFriendlyName();
+				int deviceId = dlnaDevice.getDeviceID();
+				TestLog.info(" Device ID " + deviceId + " Friendly name  "
+						+ friendlyName);
+				TestLog.info("UDNN  " + dlnaDevice.getUDN());
+				TestLog.info("UDNN  " + dlnaDevice.getUDN());
+				
+				
+				deviceUdn = dlnaDevice.getUDN();
+				TestLog.info(" DEVICE UDN After Discovery sucess  " + dlnaDevice.getUDN());
+				deviceGot = true;
+					try {
+					/*	TestLog.info("settting sort type as SORT_TYPE_TITLE");
+						sortCriteria.setSortType(SortCriteria.SORT_TYPE_TITLE);
+						TestLog.info("settting sort order as SORT_ORDER_ASCENDING");
+						sortCriteria
+								.setSortOrder(SortCriteria.SORT_ORDER_ASCENDING);*/
+						browserSettings = new DeviceBrowserSettings();
+						TestLog.info("settting sortcriteria to BrowserSettings");
+						// browserSettings.setSortCriteria(sortCriteria);
+						// browserSettings.setAcceptLanguage("en");
+						TestLog.info("setting dlnadevice to browserSetting:");
+						browserSettings.setDLNADevice(dlnaDevice);
+
+						deviceUdn = dlnaDevice.getUDN();
+
+						TestLog.info("Device UDn " + deviceUdn);
+
+						dlnaBrowseHandler = dlnaManger.getDLNABrowseHandler();
+						dlnaDeviceBrowser = dlnaBrowseHandler
+								.getDeviceBrowser(browserSettings);
+						if (dlnaDeviceBrowser != null) {
+							TestLog.info("dlna DeviceBrowser is not  nulll");
+							browseRequestParameters = new BrowseRequestParams();
+							TestLog.info("dlna DeviceBrowser is not  nulll");
+							browseRequestParameters
+									.setHNDObjectLoc(dlnaDeviceBrowser
+											.getRootHNDObjectLocator());
+							TestLog.info("setHND");
+							browseRequestParameters.setCount(5);
+							TestLog.info("setCount");
+							browseRequestParameters.setStartIndex(0);
+							
+							TestLog.info("registering browseRequest listner:");
+							dlnaDeviceBrowser.browseRequest(
+									browseRequestParameters, this);
+							
+							TestLog.info("wait for 4*60*1000 milisecond seconds");
+							stall(4*60*1000);
+						} 
+					} catch (DLNAException e) {
+						TestLog.info("got DLNAException: "+e.getExceptionId());
+					} catch (IllegalArgumentException e) {
+						TestLog.info("got IllegalArgumentException:");
+					}
+				}
+			}
+
+		TestLog.info("Device get status "+deviceGot);
+		
+			/**
+			 * TODO: need to check how to validate devices are MRDVR ?.
+			 * 
+			 **/
+
+		}
+
+	
+
+	/* (non-Javadoc)
+	 * @see com.nds.epg.globalsearch.GlobalSearchListener#onGlobalSearchClose(com.nds.epg.globalsearch.GlobalSearchProvider, int)
+	 */
+	
+	public void onGlobalSearchClose(GlobalSearchProvider globalSearchProvider,
+			int status) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	/* (non-Javadoc)
+	 * @see com.nds.epg.globalsearch.GlobalSearchListener#onGlobalSearchError(com.nds.epg.globalsearch.GlobalSearchProvider, int)
+	 */
+	
+	public void onGlobalSearchError(GlobalSearchProvider globalSearchProvider,
+			int status) {
+		TestLog.info(" MrdvrMDMSuite :onGlobalSearchError Notification : status is "+status);
+		
+	}
+
+	/* (non-Javadoc)
+	 * @see com.nds.epg.globalsearch.GlobalSearchListener#onGlobalSearchExpand(com.nds.epg.globalsearch.GlobalSearchProvider, int)
+	 */
+	
+	public void onGlobalSearchExpand(GlobalSearchProvider globalSearchProvider,
+			int status) {
+		TestLog.info(" MrdvrMDMSuite :onGlobalSearchExpand Notification : status is "+status);
+		
+	}
+
+	/* (non-Javadoc)
+	 * @see com.nds.epg.globalsearch.GlobalSearchListener#onGlobalSearchRetrieval(com.nds.epg.globalsearch.GlobalSearchProvider, int)
+	 */
+	
+	public void onGlobalSearchRetrieval(
+			GlobalSearchProvider globalSearchProvider, int status) {
+
+		TestLog.info(" MrdvrMDMSuite :onGlobalSearchRetrieval Notification : status is "+status);
+		try {
+			gsResultList = globalSearchProvider.getSearchResultList();
+		} catch (GlobalSearchException e) {
+			TestLog.info("GlobalSearchException : while getting results: "
+					+ e.getMessageId());
+			stall(0);
+		}
+		
+		if (gsResultList != null && gsResultList.size()>0) {
+			TestLog.info("Global search Result Got "+gsResultList.size());	
+			for(int index =0; index<gsResultList.size(); index++){
+			gsResult = (SearchResultItem) gsResultList.elementAt(index);
+			TestLog.info("Is Collapsed: " + gsResult.isCollapsed());
+			TestLog.info("Result Attributes: " + gsResult.getAttributes());
+			TestLog.info("Relevency Score: " + gsResult.getRelevancyScore());
+			TestLog.info("Content: " + gsResult.getContent());
+			
+			/**
+			 * TODO:
+			 * get Contian id from result 
+			 * */
+			
+			}			
+		
+		   if(gsResultList != null && gsResultList.size() >0)
+		   {
+			   SearchResultItem gsOne= (SearchResultItem)gsResultList.elementAt(0);
+			   
+			            Content content= gsOne.getContent();
+			            
+			            
+			            if(content.getSource() == ContentSourceType.TYPE_RECORDED)
+			            {
+			            	XTVEvent xtvEvent = (XTVEvent) content;  
+			            	TestLog.info("Name: " + xtvEvent.getName());
+							TestLog.info("Rating: " + xtvEvent.getEventRating());
+							TestLog.info("Content: " + xtvEvent.getEventContent());
+							TestLog.info("Duration: " + xtvEvent.getEventDuration());
+							TestLog.info("Start Time: " + xtvEvent.getEventStartTime());
+							TestLog
+									.info("Thumbnail URL: "
+											+ xtvEvent.getThumbnailURL());
+							TestLog.info("Star Rating: " + xtvEvent.getStarRating());
+							TestLog.info("Year Of Release: "
+									+ xtvEvent.getYearOfRelease());
+			            	
+			            	CONTENT_ID=((XTVEventLocator)xtvEvent.getEventLocator()).getContentId();
+			            
+			            	
+			            	
+			            	TestLog.info("CONTENT ID from suite lower case "+CONTENT_ID);
+			            	stall(0);
+			            }
+			   
+		   }
+		
+		}
+		
+	}
+
+	/* (non-Javadoc)
+	 * @see com.nds.epg.globalsearch.GlobalSearchListener#onGlobalSearchStart(com.nds.epg.globalsearch.GlobalSearchProvider, int)
+	 */
+	
+	public void onGlobalSearchStart(GlobalSearchProvider globalSearchProvider,
+			int status) {
+		TestLog.info(" MrdvrMDMSuite :onGlobalSearchStart Notification : status is "+status);
+		
+		if (((status == SearchStatus.IN_PROGRESS) || (status == SearchStatus.COMPLETED))
+				&& (retrieveInitiated == false)) {
+			try {
+				retrievalConfig = new RetrievalConfig();
+				retrievalConfig.setDirection(RetrievalDirection.FIRST_PAGE);
+				globalSearchProvider.retrievePage(retrievalConfig);
+				retrieveInitiated = true;
+			} catch (GlobalSearchException e) {
+				TestLog.info("GlobalSearchException : while retrive page   "
+						+ e.getMessageId());
+			}
+
+			if (retrieveInitiated == true)
+				stall(10*60*1000);
+			else
+				stall(60*1000);
+		}
+		
+		
+	}
+
+	/* (non-Javadoc)
+	 * @see com.nds.epg.globalsearch.GlobalSearchListener#onGlobalSearchStop(com.nds.epg.globalsearch.GlobalSearchProvider, int)
+	 */
+	
+	public void onGlobalSearchStop(GlobalSearchProvider globalSearchProvider,
+			int status) {
+		TestLog.info(" MrdvrMDMSuite :onGlobalSearchStop Notification : status is "+status);
+		
+	}
+}

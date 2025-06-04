@@ -1,0 +1,8 @@
+<testcase name="Astro6A_003_ISPURCHASABLE_QueryMDM" desc="ASTRO 6A IS PURCHASABLE TEST CASE ">
+	<sequence name="ENABLE" enable="false" desc=" skip count "> 		
+  			<param name="isPurchasable" desc="skipCount" type="int" value="1" />
+  	</sequence>
+  	<sequence name="DISABLE" enable="true" desc=" skip count "> 		
+  			<param name="isPurchasable" desc="skipCount" type="int" value="0" />
+  	</sequence>
+</testcase>

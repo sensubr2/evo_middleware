@@ -1,0 +1,7 @@
+<testcase name="TestCase41" desc="set valid startindex and verify">
+	
+	<sequence name="default" enable="true" desc=" TODO">
+  			<param name="startIndex" desc="1" type="int" value="0"/>
+  	</sequence>
+	
+</testcase>

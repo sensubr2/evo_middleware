@@ -1,0 +1,6 @@
+<suite name ="TBR" desc="Get the pseudo channel number of the services">
+ 		
+  			<param name="Service1" desc="non series service number" type="int" value="101" />  	
+  			<param name="Service2" desc="non series service number" type="int" value="102" /> 
+  			<param name="Service3" desc="series service number" type="int" value="109" /> 		  			 		
+</suite>

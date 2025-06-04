@@ -1,0 +1,10 @@
+<!--  Signal Lock TestCases  -->
+<project name="EPG Engine">
+    
+       <suite  name="SignalLock" desc="Test cases for Signal Lock " enable="true">
+                <testcase name="TestCase1" enable="true"  desc="Manual tune to non-home transponder - fail case" />
+                <testcase name="TestCase2" enable="true"  desc="Manual tune to home transponder - success case" />
+                <testcase name="TestCase5" enable="true"  desc="Signal Monitoring" />
+        </suite>
+
+</project>

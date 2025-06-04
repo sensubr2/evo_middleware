@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_TESTCASE_046" nativeid="26046" enable="true" desc="MHSI_046: search complete event name" />
+      </suite>
+	  
+</project>
+

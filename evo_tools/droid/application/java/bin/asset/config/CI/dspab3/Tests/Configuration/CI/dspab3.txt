@@ -1,0 +1,94 @@
+
+
+cd /NDS/drivers/modules/debug
+
+
+chmod -R 777 *
+
+
+
+
+
+klogd -c 1
+
+
+
+
+
+
+dmesg -n 1
+
+
+
+
+
+
+
+cd /NDS/drivers/modules/debug
+
+
+
+
+
+
+insmod callisto_adb_wrapper.ko
+
+
+
+
+
+
+insmod callisto_adb_bios.ko
+
+
+
+
+
+
+insmod callisto_97241DCSFBTSFF.ko
+
+
+
+
+
+insmod callisto_adb_periph.ko
+
+
+
+
+
+insmod callisto_periph.ko
+
+
+
+
+
+
+
+insmod callisto_tuner.ko
+
+
+
+
+cd /NDS/drivers/scripts/debug
+
+
+
+./bumper bumper.cfg
+
+
+
+cd /NDS/bin
+
+
+
+
+ulimit -c unlimited
+
+
+
+killall -9 dhcpcd
+
+
+mount /NDS/config /mnt/flash
+

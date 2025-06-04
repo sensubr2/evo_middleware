@@ -1,0 +1,5 @@
+<testcase name="TestCase6" desc="Tune to a high parental service, don't override the pin, go to stand-by, come back from stand-by and check for last tuned service's parental status">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			<param name="CHANNELNUMBER" desc="channel number to tune" type="int" value="112" />
+  	</sequence>
+</testcase>

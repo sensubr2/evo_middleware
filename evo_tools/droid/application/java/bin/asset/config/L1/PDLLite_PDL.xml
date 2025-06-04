@@ -1,0 +1,18 @@
+<!-- PDL TestCases -->
+<project name="PDLLite_PDL">
+
+     <suite name="PDLLite_PDL" desc="PDL test cases for PDLLite box" enable="true">
+			<testcase name="PDLLite_001_PerformSearchToListPdlAssets" enable="true" desc="Perform basic search from VOD, get the search results"/>
+			<testcase name="PDLLite_002_ReqBaseOfferInfo" enable="true" desc="Perform metadata request for offerID for one PDL asset"/>
+			<testcase name="PDLLite_003_ReqDeliveryUrlForAnOffer" enable="true" desc="Perform metadata request for delivery URI for an asset with offerID"/>
+			<testcase name="PDLLite_004_BookAPdlEvtToDownloadComp" enable="false" desc="Book one PDL asset to download it complete"/>
+			<testcase name="PDLLite_005_GetMultipleOfferID" enable="true" desc="PDLLite_005_GetMultipleOfferID"/>
+			<testcase name="PDLLite_006_GetMultipleURI" enable="true" desc="PDLLite_006_GetMultipleURI"/>
+			<testcase name="PDLLite_007_BookCancelMaxBookings" enable="true" desc="Book Maximum PDL bookings and cancel after that"/>
+			<testcase name="PDLLite_008ReqToBookMultiEvents" enable="false" desc="PDLLite_008ReqToBookMultiEvents"/>
+			<testcase name="PDLLite_010_SortDownloadContentInAscOrder" enable="false" desc="PDLLite_010_SortDownloadContentInAscOrder"/>
+			<testcase name="PDLLite_011_SortDownloadedContentInDesOrder" enable="false" desc="PDLLite_011_SortDownloadedContentInDesOrder"/>
+			<testcase name="PDLLite_Booked_Status_check" enable="true" desc="PDLLite_Booked_Status_check"/>
+	 </suite>
+
+</project>

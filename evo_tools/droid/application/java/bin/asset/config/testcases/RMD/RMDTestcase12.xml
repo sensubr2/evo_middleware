@@ -1,0 +1,7 @@
+<testcase name="RMDTestCase12" desc="Validating the RequestInfo interface with non-null hashtable but valid filter type and invalid filter data and valid request type params">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="INVALID_FILTER_DATA" desc="filterData" type="int" value="100" />
+	</sequence>	
+	
+</testcase>

@@ -1,0 +1,27 @@
+<!-- PinManagerCARD TestCases -->
+<project name="EPG Engine">
+
+	<suite name="PinManagerCARD" desc="TestCase for Card verifier Pin Manager" enable="true">
+					<testcase name="TestCase1"   enable="true" desc="Verify with valid Pin & valid pin type"/>
+					<testcase name="TestCase2"   enable="true" desc="Verify with invalid Pin & valid pin type"/>
+					<testcase name="TestCase3"   enable="true" desc="Changing a pin by passing valid pin & valid pin type"/>
+					<testcase name="TestCase4"   enable="true" desc="Changing a pin by passing invalid pin & valid pin type"/>
+			 		<testcase name="TestCase5"   enable="true" desc="Check whether card is locked or not by passing valid pin type"/>
+					<testcase name="TestCase6"   enable="true" desc="Checking for default password set pin type by passing valid pin type"/>
+					<testcase name="TestCase7"   enable="true" desc="Checking for setEnable() by passing valid pin type,set boolean state as true and verify it with isEnable "/>
+					<testcase name="TestCase8"   enable="true" desc="Checking for setEnable() by passing valid pin type,set boolean state as false and verify it with isEnable"/>
+					<testcase name="TestCase9"   enable="true" desc="Checking for number of tries left by passing valid pin type"/>
+					<testcase name="TestCase10"  enable="true" desc="Checking for time left by passing valid pin type"/>
+					<testcase name="TestCase1a"  enable="true" desc="Verify with valid Pin & invalid pin type"/>
+					<testcase name="TestCase2a"  enable="true" desc="Verify with invalid Pin & pin type"/>
+					<testcase name="TestCase3a"  enable="true" desc="Changing a pin by passing valid pin & invalid pin type"/>
+					<testcase name="TestCase4a"  enable="true" desc="Changing a pin by passing invalid pin & invalid pin type"/>
+					<testcase name="TestCase5a"  enable="true" desc="Check whether card is locked or not by passing invalid pin type"/>
+					<testcase name="TestCase6a"  enable="true" desc="Checking for default password set pin type by passing invalid pin type"/>
+					<testcase name="TestCase7a"  enable="true" desc="Checking for setEnable() by passing invalid pin type,set boolean state as true and verify it with isEnable"/>
+					<testcase name="TestCase8a"  enable="true" desc="Checking for setEnable() by passing invalid pin type,set boolean state as false and verify it with isEnable"/>
+					<testcase name="TestCase9a"  enable="true" desc="Checking for number of tries left by passing invalid pin type"/>
+					<testcase name="TestCase10a" enable="true" desc="Checking for time left by passing invalid pin type"/>
+	</suite>
+
+</project>

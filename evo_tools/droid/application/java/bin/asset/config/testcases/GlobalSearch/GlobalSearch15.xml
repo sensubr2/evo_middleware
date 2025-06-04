@@ -1,0 +1,14 @@
+<testcase name="GlobalSearch15" desc="  stop the ongoing global search  and display the results found so far">
+		<sequence name="Sequence 1" enable="true" desc="stop the ongoing global search  and display the results found so far" >
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="nor" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="searchString" desc="1" type="string" value="101" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="1" />
+		</sequence>
+</testcase>

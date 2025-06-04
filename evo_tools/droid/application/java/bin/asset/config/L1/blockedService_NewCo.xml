@@ -1,0 +1,25 @@
+<!-- blocked Service TestCases -->
+<project name="EPG Engine">
+
+        <suite name ="blockedService" desc="Test cases for blocked service" enable="true">
+              <testcase name="BlockedServiceTestCase1" enable="true"  desc="Block a channel and tune to it" />
+              <testcase name="BlockedServiceTestCase2" enable="false"  desc="Block a channel and tune to it : Enter the correct pin" />
+              <testcase name="BlockedServiceTestCase3" enable="true"  desc="Block a channel and tune to it : Enter wrong pin " />
+              <testcase name="BlockedServiceTestCase4" enable="false"  desc="Block a channel,tune to it, override pin, tune to an unblocked channel, tune back to blocked channel after time out period " />
+              <testcase name="BlockedServiceTestCase5" enable="false"  desc="Block a channel,tune to it, override pin, tune to an unblocked channel, tune back to blocked channel before time out period " />
+              <testcase name="BlockedServiceTestCase6" enable="true"  desc="Block a channel, tune to it,override pin, go to standby and come back" />
+              <testcase name="BlockedServiceTestCase7" enable="flase"  desc="Block a channel, tune to it,override pin, wait for timeout period, go to standby and come back" />
+              <testcase name="BlockedServiceTestCase8" enable="false"  desc="Remove Card" />
+              <testcase name="BlockedServiceTestCase9" enable="false"  desc="OSD Clear" />
+              <testcase name="BlockedServiceTestCase10" enable="false" desc="Block a high parental channel,tune to it,override block channel pin, expected is high PR CA notification" />
+              <testcase name="BlockedServiceTestCase11" enable="false" desc="Max number of blocked services" />
+              <testcase name="BlockedServiceTestCase12" enable="true" desc="Removing Service from an empty list" />
+              <testcase name="BlockedServiceTestCase13" enable="false" desc="Add a service already present in the blocked list" />
+              <testcase name="BlockedServiceTestCase14" enable="false" desc="Remove a service which is not present in the blocked list" />
+              <testcase name="BlockedServiceTestCase15" enable="false" desc="Remove a service which is already deleted from the blocked list" />
+              <testcase name="BlockedServiceTestCase16" enable="false" desc="Create blocked and favourite using same filter" />
+              <testcase name="BlockedServiceTestCase17" enable="false" desc="Create second blocked list using different service mask without destroying first" />     
+        </suite>
+        
+        
+</project>

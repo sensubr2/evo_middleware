@@ -1,0 +1,31 @@
+<testcase name="Astro6a_002_UserRating_SetInvalidUserRating" desc="Passing invalid values as user ratings">
+
+	<sequence name="Astro6a_002_UserRating_SetInvalidUserRating.Sequence 1" enable="true" desc=" TODO ">
+    <param name="value" desc="1" type="int" value="-1" />
+  	</sequence>
+
+    <sequence name="Astro6a_002_UserRating_SetInvalidUserRating.Sequence 2" enable="true" desc=" TODO ">
+    <param name="value" desc="1" type="int" value="4" />
+  	</sequence>
+
+    <sequence name="Astro6a_002_UserRating_SetInvalidUserRating.Sequence 3" enable="true" desc=" TODO ">
+    <param name="value" desc="1" type="int" value="6" />
+  	</sequence>
+
+    <sequence name="Astro6a_002_UserRating_SetInvalidUserRating.Sequence 4" enable="true" desc=" TODO ">
+    <param name="value" desc="1" type="int" value="2" />
+  	</sequence>
+
+    <sequence name="Astro6a_002_UserRating_SetInvalidUserRating.Sequence 5" enable="true" desc=" TODO ">
+    <param name="value" desc="1" type="int" value="0" />
+  	</sequence>
+    
+	<sequence name="Astro6a_002_UserRating_SetInvalidUserRating.Sequence 6" enable="true" desc=" TODO ">
+	<param name="value" desc="1" type="int" value="2600" />
+  	</sequence>
+
+    <sequence name="Astro6a_002_UserRating_SetInvalidUserRating.Sequence 7" enable="true" desc=" TODO ">
+    <param name="value" desc="1" type="int" value="-906" />
+  	</sequence>
+
+</testcase>

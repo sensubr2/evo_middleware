@@ -1,0 +1,14 @@
+<testcase name="TiledLayerSetTile" desc="Sample for Syncronus test case">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			
+			<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+			<param name="setWidth" desc="InputParam1 Parameter" type="int" value="1" />
+			<param name="setHeight" desc="InputParam1 Parameter" type="int" value="2" />
+			
+			<param name="testcasetype" desc="POSITIVE" type="int" value="1" />
+	</sequence>	
+
+</testcase>

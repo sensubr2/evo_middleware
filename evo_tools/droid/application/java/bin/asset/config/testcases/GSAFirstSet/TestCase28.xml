@@ -1,0 +1,5 @@
+<testcase name="TestCase28" desc="validate setMaxParentalRating  api of GlobalSearchFilter  by passing  valid value">
+	<sequence name="Sequence 1" enable="true" desc="validating setMaxParentalRating  " > 		
+  			<param name="MaxParentalRating" desc=" setMaxEvent with valid value" type="int" value="10" />
+     </sequence>
+</testcase>

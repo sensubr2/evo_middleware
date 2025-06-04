@@ -1,0 +1,6 @@
+<testcase name="RMDTestcase30a" desc="Validate setter and getter in PageConfig.setStartIndex(int).">
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="PAGE_SIZE" desc="MetadataPropertyTypes" type="int" value="5" />
+		<param name="START_INDEX" desc="MetadataPropertyTypes" type="int" value="1" />
+	</sequence>	
+</testcase>

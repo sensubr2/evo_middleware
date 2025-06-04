@@ -1,0 +1,97 @@
+/* ***************************************************************************
+ *  Copyright (c) 2009  : NDS Ltd.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in NDS Ltd. without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ *****************************************************************************
+ *
+ *  Project Name        	:  NDS Core EPG Engine
+ *  Task/Module Name        :  Resolution
+ *  File Name           	:  ResolutionTestCase26.java
+ *  Description             :  To test by changing the resolution from 576p to
+ *                             1080i for HD Services in YPrPb port.
+ *  Author              	:  Daniel Rex
+ *
+ *****************************************************************************
+ */
+
+package com.nds.droid.app.testcases.Resolution;
+
+import com.nds.droid.app.helper.ParameterExtractor;
+import com.nds.droid.app.helper.ServiceSelector;
+import com.nds.droid.framework.testapp.TestCase;
+import com.nds.droid.framework.testapp.TestCaseParam;
+import com.nds.droid.framework.util.TestLog;
+import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.droid.NativeTestCaseExecutor;
+import com.nds.epg.si.service.ServiceNotFoundException;
+import com.nds.epg.stream.StreamException;
+
+
+public class ResolutionTestCase26 extends TestCase {
+
+	private NativeTestCaseExecutor droidTestExecutor = new NativeTestCaseExecutor();
+
+    private TestCaseParam tcp 					= null;
+	
+	ServiceSelector 		serviceSelector 		= null;
+
+	int						testcase_id         = 0;	
+
+	public boolean init(String sequenceId, TestCaseParam param) {
+
+	tcp = param;
+
+	TestLog.debug("Inside init test case 26\n");
+	testcase_id     = ParameterExtractor.getIntParamValue(tcp, "TESTCASE_ID");
+
+	return true;
+	
+   }
+
+    public void execute() {
+
+		TestLog.debug("Inside execute test case 26\n");
+
+		int retValue;
+
+	try {
+				
+		retValue = droidTestExecutor.executeNativeTestCase(testcase_id);
+
+		if(retValue == PASS)
+		{
+			setResult(PASS);
+			TestLog.logResult("TestCase Passed");
+		}
+		else if (retValue == FAIL)
+		{
+			setResult(FAIL);
+			TestLog.logResult("TestCase Failed");
+		}
+		else 
+		{
+			stall(retValue);
+			TestLog.logResult("Wait for : XXX");
+		}
+		
+	}catch (Exception e) {
+			
+				TestLog.debug("ERR: General Exception: "+e.getMessage());
+				setResult(FAIL);
+			}
+
+    }
+
+    public void unInit() {
+
+	TestLog.debug("Inside unInit test case 26\n");
+
+	droidTestExecutor = null;
+
+    }
+
+}

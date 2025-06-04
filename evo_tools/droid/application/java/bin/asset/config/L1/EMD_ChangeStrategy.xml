@@ -1,0 +1,10 @@
+<!--EMD Change Strategy TestCases -->
+
+<project name="EMD_ChangeStrategy">
+		<suite name="EMD_ChangeStrategy" desc="Test Cases for EMD Change Strategy" enable="true">
+		       <testcase name="BookReminderAndChangeToRecord" enable="true" desc="Book Reminder and change to Record"/>		    
+			<testcase name="RecordToRemindChangeStrategy" enable="true" desc="Book Recording and change to Reminder"/>		    
+			<testcase name="RecordToRemindChangeStrategyInGuardTime" enable="true" desc="Book Recording with in event start guard time and change to Reminder"/>		    
+		  </suite>
+</project>
+			  

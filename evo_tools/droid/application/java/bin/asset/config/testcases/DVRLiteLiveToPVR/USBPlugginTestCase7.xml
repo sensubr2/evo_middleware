@@ -1,0 +1,5 @@
+<testcase name="USBPlugginTestCase7" desc="User formats the storage device and some error occurs in formating proceess">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="INDEX" desc="Device index no" type="int" value="0" />  		
+  	</sequence>
+</testcase>

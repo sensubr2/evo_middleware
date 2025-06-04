@@ -1,0 +1,6 @@
+<!-- EITSC Link File -->
+<project name="EitScGridWindow">
+
+        <link name="config/L1/EitScGridWindow_L1.xml"  desc="EITSC Gridwindow DROID Testcases" enable="true"/>
+
+</project>

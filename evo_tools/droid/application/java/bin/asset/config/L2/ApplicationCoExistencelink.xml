@@ -1,0 +1,6 @@
+<!-- ApplicationCoExistence Link File -->
+<project name="ApplicationCoExistence">
+
+        <link name="config/L2/ApplicationCoExistence.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

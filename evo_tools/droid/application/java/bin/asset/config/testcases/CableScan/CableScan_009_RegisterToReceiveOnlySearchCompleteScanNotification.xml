@@ -1,0 +1,11 @@
+<testcase name="CableScan_009_RegisterToReceiveOnlySearchCompleteScanNotification" desc="Cable scanning operation and register for only search complete notification">
+	<sequence name="Sequence 1" enable="true" desc="scan and register listener for receiving only search complete notification"> 		
+  			<param name="symrate" desc="Symbol rate used in the scanning" type="int" value="68750" />
+  			<param name="modulation" desc="QAModulation used for scanning" type="int" value="3" />
+  			<param name="startfreq" desc="valid start freuency" type="int" value="4000000" />
+  			<param name="endfreq" desc="valid end frequency" type="int" value="4800000" />
+  			<param name="stepfreq" desc="valid step frequecny" type="int" value="80000" />
+  			<param name="FECOuterRate" desc="FEC outer rate value " type="int" value="2" />
+  			<param name="FECInnerRate" desc="FEC inner rate value" type="int" value="15" />
+  	</sequence>
+</testcase>

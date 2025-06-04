@@ -1,0 +1,5 @@
+<testcase name="ProgramInfoTestCase13" desc="check whether this event supports multiLang ">
+	<sequence name="ProgramInfoTestCase13" enable="true" desc="check whether this event supports multiLang" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />  		
+	</sequence>		
+</testcase>

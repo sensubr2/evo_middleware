@@ -1,0 +1,14 @@
+<testcase name="GlobalSearch12" desc=" start  global search  to search for  3D only  ">
+		<sequence name="Sequence 1" enable="true" desc="start  global search  to search for  3D only " >
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="searchString" desc="1" type="string" value="friends" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="maxEventNumber" desc="1" type="int" value="101" />
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="sortType" desc="1" type="int" value="2" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="2" />
+		</sequence>
+</testcase>

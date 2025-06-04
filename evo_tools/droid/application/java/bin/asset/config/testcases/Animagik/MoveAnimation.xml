@@ -1,0 +1,101 @@
+<testcase name="MoveAnimation" desc="move animation">
+			
+  	<sequence name="Sequence 1" enable="true" desc=" move left to right at top"> 		
+  			<param name="duration" desc="milli second" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+  			<param name="width" desc="1" type="int" value="100" />  
+			<param name="height" desc="1" type="int" value="100" />  
+  			<param name="endX" desc="1" type="int" value="610" />    	
+  			<param name="endY" desc="1" type="int" value="10" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="move left to right at top" />    				
+			
+			
+  	</sequence>
+	
+  	<sequence name="Sequence 2" enable="true" desc=" move top to bottom at right side"> 		
+  			<param name="duration" desc="milli second" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="610" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+  			<param name="width" desc="1" type="int" value="100" />  
+			<param name="height" desc="1" type="int" value="100" />  
+  			<param name="endX" desc="1" type="int" value="610" />    	
+  			<param name="endY" desc="1" type="int" value="466" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="move top to bottom at right side" />    				
+			
+			
+  	</sequence>
+	
+
+	<sequence name="Sequence 3" enable="true" desc=" move Right to Left at bottom"> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="610" />    	
+  			<param name="startY" desc="1" type="int" value="466" /> 
+ 			<param name="width" desc="1" type="int" value="100" />    	
+  			<param name="height" desc="1" type="int" value="100" />
+  			<param name="endX" desc="1" type="int" value="10" />    	
+  			<param name="endY" desc="1" type="int" value="466" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="move Right to Left at bottom" />    	
+  	</sequence>
+	
+		
+		<sequence name="Sequence 4" enable="true" desc=" move bottom to top at left side "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="466" />    	
+  			<param name="width" desc="1" type="int" value="100" />    	
+  			<param name="height" desc="1" type="int" value="100" />    	
+  			<param name="endX" desc="1" type="int" value="10" />    	
+  			<param name="endY" desc="1" type="int" value="10" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="move bottom to top at left side" />    	
+			
+  	</sequence>
+	
+	
+		<sequence name="Sequence 5" enable="true" desc=" move diagonally, start at top left side "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+  			<param name="width" desc="1" type="int" value="100" />    	
+  			<param name="height" desc="1" type="int" value="100" />    	
+  			<param name="endX" desc="1" type="int" value="610" />    	
+  			<param name="endY" desc="1" type="int" value="466" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value=" move diagonally, start at top left side " />    	
+			
+  	</sequence>
+	
+			<sequence name="Sequence 6" enable="true" desc="  move diagonally, start at top right side "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="610" />    	
+  			<param name="startY" desc="1" type="int" value="10" />    	
+   			<param name="width" desc="1" type="int" value="100" />    	
+  			<param name="height" desc="1" type="int" value="100" />    	
+ 			<param name="endX" desc="1" type="int" value="10" />    	
+  			<param name="endY" desc="1" type="int" value="466" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="move diagonally, start at top right side" />    	
+			
+  	</sequence>
+
+	
+		<sequence name="Sequence 7" enable="true" desc=" move left to right "> 		
+  			<param name="duration" desc="1" type="int" value="1000" />  
+  			<param name="startX" desc="1" type="int" value="10" />    	
+  			<param name="startY" desc="1" type="int" value="300" />    	
+  			<param name="width" desc="1" type="int" value="100" />    	
+  			<param name="height" desc="1" type="int" value="100" />
+  			<param name="endX" desc="1" type="int" value="610" />    	
+  			<param name="endY" desc="1" type="int" value="300" />    	
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+  			<param name="testCasedescription" desc="1" type="string" value="move left to right " />    	
+			
+			
+  	</sequence>
+	
+	
+</testcase>

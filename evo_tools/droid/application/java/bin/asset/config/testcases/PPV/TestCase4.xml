@@ -1,0 +1,14 @@
+<testcase name="TestCase4" desc="Query for first purchase option">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+
+  			<param name="1stChannel" desc="1" type="int" value="101" />
+
+  			<param name="2ndChannel" desc="1" type="int" value="211" />
+
+  			<param name="password[0]" desc="1" type="int" value="8" />
+  			<param name="password[1]" desc="1" type="int" value="8" />
+  			<param name="password[2]" desc="1" type="int" value="8" />
+  			<param name="password[3]" desc="1" type="int" value="8" />  
+
+  	</sequence>
+</testcase>

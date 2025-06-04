@@ -1,0 +1,13 @@
+<testcase name="TestCase1" desc="Sample for Syncronus test case">
+
+	<sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+			<param name="InputParam1" desc="Sample Parameter" type="int" value="40" />
+			<param name="InputParam2" desc="Sample Parameter" type="int" value="50" />
+	</sequence>	
+	
+	<sequence name="Sequence 2" enable="true" desc="Sequence 2" >
+			<param name="InputParam1" desc="Sample Parameter" type="int" value="80" />
+			<param name="InputParam2" desc="Sample Parameter" type="int" value="90" />
+	</sequence>	
+	
+</testcase>

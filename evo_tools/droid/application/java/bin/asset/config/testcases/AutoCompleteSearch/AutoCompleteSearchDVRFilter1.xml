@@ -1,0 +1,23 @@
+<testcase name="AutoCompleteSearch0001" desc="Auto complete search with different event status DVR filters">
+
+	<sequence name="Sequence 1" enable="true" desc="Search for complete recorded content" > 		
+  			<param name="filterType" desc="RECORDED_ON_DISK" type="int" value="3" />
+  			<param name="eventStatus" desc="EVENT_STATUS_RECORDED_MASK" type="int" value="16" />
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="false" desc="Search for failed record content" > 		
+  			<param name="filterType" desc="FAILED_BOOKING" type="int" value="5" />
+  			<param name="eventStatus" desc="EVENT_STATUS_FAILED_RECORDING_MASK" type="int" value="64" />
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="Search for partial record content" > 		
+  			<param name="filterType" desc="RECORDED_FULL_PARTIAL" type="int" value="23" />
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDED_MASK" type="int" value="128" />
+  	</sequence>
+
+  	<sequence name="Sequence 4" enable="false" desc="Search for Stopped record content" > 		
+  			<param name="filterType" desc="RECORDED_ON_DISK" type="int" value="3" />
+  			<param name="eventStatus" desc="EVENT_STATUS_STOPPING_RECORDING_MASK" type="int" value="8" />
+  	</sequence>
+    	
+</testcase>

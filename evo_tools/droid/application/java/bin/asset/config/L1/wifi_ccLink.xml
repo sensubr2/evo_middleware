@@ -1,0 +1,6 @@
+<!-- OFS Link File -->
+<project name="Wifi_Country_Code">
+
+        <link name="config/L1/wifi_cc.xml"  desc="List of test cases to be enabled for wifi country code" enable="true"/>
+
+</project>

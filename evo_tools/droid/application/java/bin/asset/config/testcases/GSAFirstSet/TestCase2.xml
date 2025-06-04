@@ -1,0 +1,5 @@
+<testcase name="TestCase2" desc="validating SetMaxResult api with invalid arguments">
+	<sequence name="Sequence 1" enable="true" desc="validating SetMaxResult api with 0 " > 		
+  			<param name="setInvalidMaxSize" desc=" setmax with invalid value" type="int" value="-1" />
+   </sequence>
+</testcase>

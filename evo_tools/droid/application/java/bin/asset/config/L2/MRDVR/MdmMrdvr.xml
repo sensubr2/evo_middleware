@@ -1,0 +1,53 @@
+<!-- MDM MRDVR TestCases -->
+<project name="Core Droid">
+
+      <suite  name="mdm_mrdvr" desc="Test cases for MDM MRDVR" enable="true">
+                <testcase name="TestCase1" nativeid="22901" enable="false" desc="Testcase 1 - Base Content Data" />
+                
+                <testcase name="TestCase2" nativeid="22902" enable="true" desc="Testcase 2 - PDL Asset ID" />
+                <testcase name="TestCase3" nativeid="22903" enable="true" desc="Testcase 3 - PDL Group ID" />
+                <testcase name="TestCase4" nativeid="22904" enable="false" desc="Testcase 4 - Program ID" />
+                
+                <testcase name="TestCase5" nativeid="22905" enable="false" desc="Testcase 5 - Channel Number" />
+                <testcase name="TestCase6" nativeid="22906" enable="false" desc="Testcase 6 - Recorded Duration" />
+                <testcase name="TestCase7" nativeid="22907" enable="false" desc="Testcase 7 - Record Exception Code" />
+                <testcase name="TestCase8" nativeid="22908" enable="false" desc="Testcase 8 - Disk Estimated Size" />
+
+                <testcase name="TestCase9" nativeid="22909" enable="false" desc="Testcase 9 - Object Id" />
+                <testcase name="TestCase10" nativeid="22910" enable="false" desc="Testcase 10 - Channel Name" />
+                <testcase name="TestCase11" nativeid="22911" enable="false" desc="Testcase 11 - Disk Quota Name" />
+                <testcase name="TestCase12" nativeid="22912" enable="false" desc="Testcase 12 - Signup Crid Info" />
+                <testcase name="TestCase13" nativeid="22913" enable="true" desc="Testcase 13 - OPPV Opcode" />
+                
+                <testcase name="TestCase14" nativeid="22914" enable="false" desc="Testcase 14 - Restricted Flag" />
+                <testcase name="TestCase15" nativeid="22915" enable="false" desc="Testcase 15 - Playing Flag" />
+                <testcase name="TestCase16" nativeid="22916" enable="false" desc="Testcase 16 - Keep Flag" />
+                <testcase name="TestCase17" nativeid="22917" enable="false" desc="Testcase 17 - Locked Flag" />
+                <testcase name="TestCase18" nativeid="22918" enable="false" desc="Testcase 18 - Viewed Flag" />
+                <testcase name="TestCase19" nativeid="22919" enable="false" desc="Testcase 19 - Is Fully Viewed" />
+                
+                <testcase name="TestCase20" nativeid="22920" enable="false" desc="Testcase 20 - Recorded Start Date Time" />
+                <testcase name="TestCase21" nativeid="22921" enable="false" desc="Testcase 21 - Booking Time" />
+                
+                <testcase name="TestCase22" nativeid="22922" enable="false" desc="Testcase 22 - Record Status" />
+                <testcase name="TestCase23" nativeid="22923" enable="false" desc="Testcase 23 - Content Status" />
+                <testcase name="TestCase24" nativeid="22924" enable="false" desc="Testcase 24 - Reminder Status" />
+                <testcase name="TestCase25" nativeid="22925" enable="false" desc="Testcase 25 - Service Type" />
+                <testcase name="TestCase26" nativeid="22926" enable="false" desc="Testcase 26 - Download Status" />
+                
+                <testcase name="TestCase27" nativeid="22927" enable="false" desc="Testcase 27 - Record Size" />
+                <testcase name="TestCase28" nativeid="22928" enable="false" desc="Testcase 28 - Last Playback Position" />
+                <testcase name="TestCase29" nativeid="22929" enable="false" desc="Testcase 29 - Genre List" />
+                <testcase name="TestCase30" nativeid="22930" enable="true" desc="Testcase 30 - Purchase Info" />
+                <testcase name="TestCase31" nativeid="22931" enable="false" desc="Testcase 31 - Content Instance Delivery" />
+
+                <testcase name="TestCase32" nativeid="22932" enable="false" desc="Testcase 32 - Booking Type" />
+                <testcase name="TestCase33" nativeid="22933" enable="false" desc="Testcase 33 - Record status" />
+                <testcase name="TestCase34" nativeid="22934" enable="false" desc="Testcase 34 - Drm Flags"/> 
+                <testcase name="TestCase35" nativeid="22935" enable="true" desc="Testcase 35 - Content URI"/>   
+                
+                <testcase name="TestCase36" nativeid="22936" enable="false" desc="Testcase 36 - PDL Content Type"/>   
+                <testcase name="TestCase37" nativeid="22937" enable="false" desc="Testcase 37 - Synopsis"/>   
+        </suite>
+        
+</project>

@@ -1,0 +1,15 @@
+<testcase name="RMDTestcase56o" desc="To display based on the valid metadata request and response for combinations(TYPE_CATALOG_ID and TYPE_PROFILE_ID) and valid requestType of CONTENT_DETAIL">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="32456" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="34"/>
+		<param name="TYPE_CATALOGUE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="1"/>
+		<param name="SKIP_INDEX" desc="MetadataFilterTypes" type="int" value="3" />
+		<param name="TYPE_PROFILE_ID" desc="MetadataFilterTypes" type="String" value="smplprofile" />
+		<param name="COUNT" desc="MetadataFilterTypes" type="int" value="30" />
+		<param name="LOCATOR" desc="MetadataFilterTypes" type="String" value="smplloc" />
+		<param name="LANGUAGE" desc="MetadataFilterTypes" type="String" value="eng" />
+		<param name="GROUP_ID" desc="MetadataFilterTypes" type="String" value="samplegroup" />
+	</sequence>	
+	
+</testcase>

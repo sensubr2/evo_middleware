@@ -1,0 +1,7 @@
+<!-- MDM RMD Link File -->
+<project name="MDM RMD">
+
+        <link name="config/L2/mdm_rmd_L2.xml"  desc="core RMD test cases" enable="true"/>
+        <link name="config/L2/RMD_L2.xml" desc="Engine RMD test cases" enable="false"/>
+        
+</project>

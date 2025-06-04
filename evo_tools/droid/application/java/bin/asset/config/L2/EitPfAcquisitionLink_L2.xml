@@ -1,0 +1,6 @@
+<!-- EIT Link File -->
+<project name="EitPfAcquisition">
+
+        <link name="config/L2/EitPfAcquisition_L2.xml"  desc="EITPF Acquisition Testcases" enable="true"/>
+
+</project>

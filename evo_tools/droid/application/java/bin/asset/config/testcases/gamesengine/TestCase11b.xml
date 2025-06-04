@@ -1,0 +1,17 @@
+<testcase name="TestCase11b" desc="Sample for Syncronus test case">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+			<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+			<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+			<param name="testcasetype" desc="POSITIVE" type="int" value="1" />
+	</sequence>	
+	
+	<sequence name="Sequence two" enable="false" desc="Sequence 2" >
+			<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="-32" />
+			<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="-20" />
+			<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+			<param name="testcasetype" desc="NEGATIVE" type="int" value="0" />
+	</sequence>	
+	
+</testcase>

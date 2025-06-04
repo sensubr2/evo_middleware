@@ -1,0 +1,27 @@
+<!-- vod TestCases -->
+<project name="EPG Engine">
+	 <suite  name="vod" desc="Test cases for Video On Demand" enable="true">
+					<testcase name="VodTestCase1" enable="true" desc="Retrieve the list of available OIG servers" />
+					<testcase name="VodTestCase2" enable="true" desc="Set the default Server to be used" />
+					<testcase name="VodTestCase3" enable="true" desc="Retrieve the Server information" />
+					<testcase name="VodTestCase4" enable="true" desc="Request for a catalogue" />
+					<testcase name="VodTestCase5" enable="true" desc="Cancel Server Request" />
+					<testcase name="VodTestCase6" enable="true" desc="Request Classification list" />
+					<testcase name="VodTestCase7" enable="true" desc="Retrieve Classification information" />
+					<testcase name="VodTestCase8" enable="true" desc="Send a request to the server using the classificaationInfoRequest" />
+					<testcase name="VodTestCase9" enable="true" desc="classifications should not have the parental rating greater than as set in the parental rating filter" />
+					<testcase name="VodTestCase10" enable="true" desc="Retrieve the sub Classifications" />
+					<testcase name="VodTestCase11" enable="true" desc="Default parental rating of the classifications should be '0' " />
+					<testcase name="VodTestCase12" enable="true" desc="Retrieve the Sub classification information from the filter set " />
+					<testcase name="VodTestCase13" enable="true" desc="Retrieve the asset list from the classification" />
+					<testcase name="VodTestCase14" enable="true" desc="Retrieve the asset information"/>
+					<testcase name="VodTestCase15" enable="true" desc="Retrieve the Poster information from Asset"/>
+					<testcase name="VodTestCase16" enable="true" desc="Retrieve extended Asset information"/>
+					<testcase name="VodTestCase17" enable="true" desc="Retrieve Asset list based on the filter set"/>
+					<testcase name="VodTestCase18" enable="true" desc="Retrieve Asset offers from the selected asset"/>
+					<testcase name="VodTestCase19" enable="true" desc="Request for Service providers from the the catalog set"/>
+					<testcase name="VodTestCase20" enable="true" desc="Perform purchase initialization for the selected offers"/>
+					<testcase name="VodTestCase21" enable="true" desc="Request for Asset delivery info from the selected asset"/>
+					<testcase name="VodTestCase22" enable="true" desc="Display providers information"/>
+			</suite>
+</project>

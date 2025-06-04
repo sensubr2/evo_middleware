@@ -1,0 +1,9 @@
+<testcase name="TestCase26b" desc="Validate type of wrap animation">
+	
+	<sequence name=" Sequence 1" enable="true" desc="Sequence 1" >
+		<param name="offsetX" desc="X scaling factor " type="int" value="50" />
+		<param name="offsetY" desc="X scaling factor " type="int" value="50" />
+		<param name="steps" desc="Steps" type="int" value="10" />
+	</sequence>
+	
+</testcase>

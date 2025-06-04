@@ -1,0 +1,5 @@
+<testcase name="CableScan_022_SetSearchTypeWithInvalidSearchType" desc="to check working of networkSearchFilter.setSearchType by setting invalid searchType">
+	<sequence name="Sequence 1" enable="true" desc=" Trying to set invalid search type, negative testcase">
+			<param name="SEARCHTYPE" desc="invalid search type" type="int" value="2" />
+  	</sequence>
+</testcase>

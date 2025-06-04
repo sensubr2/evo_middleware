@@ -1,0 +1,14 @@
+<testcase name="RMDTestcase52b" desc="To display based on the filterTypes and requestType of CLASSIFICATION_HIERARCHY and validate BaseClassification">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CLASSIFICATION_ID_VALUE" desc="MetadataFilterTypes" type="String" value="1126" />
+		<param name="TYPE_REGION_ID_VALUE" desc="MetadataFilterTypes" type="String" value="25281"/>
+		<param name="TYPE_CATALOGUE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="7"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+		<param name="CLASSIFICATION_KEY_VALUE" desc="MetadataFilterTypes" type="String" value="SushiBar" />
+		<param name="TYPE_ADULT_FLAG_VALUE" desc="MetadataFilterTypes" type="int" value="0" />
+		<param name="TYPE_PARENTAL_RATING_VALUE" desc="MetadataFilterTypes" type="int" value="18"/>
+		<param name="TYPE_EXPAND_LEVELS_VALUE" desc="MetadataFilterTypes" type="int" value="3"/>
+	</sequence>	
+	
+</testcase>

@@ -1,0 +1,5 @@
+<testcase name="TestCase8" desc="bouquet ID for the front end type HYB">
+	<sequence name="Sequence 1 " enable="true" desc=" Sequence 1" >						
+			<param name="BOUQUETID" desc=" BOUQUET ID is " type="int" value="0x62C1" />
+	</sequence>		
+</testcase>

@@ -1,0 +1,8 @@
+<testcase name="TestCase6" desc="Set an invalid timeout time with valid TransitionState and Pass the Testcase when it throws an Exception">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+	
+  			<param name="timeOutTime" desc="1" type="int" value="0" />		
+			
+	</sequence>
+  			
+</testcase>

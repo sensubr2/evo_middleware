@@ -1,0 +1,29 @@
+<testcase name="Astro6A_001_IsCollapSrchWthDiffSrchMaskWthSrchFieldAsTitleSortByTitleAndSortTitle" desc="Astro6A_001_IsCollapSrchWthDiffSrchMaskWthSrchFieldAsTitleSortByTitleAndSortTitle">
+		<sequence name="Sequence 1" enable="true" desc="se1" >
+			<param name="searchString" desc="searchString" type="string" value="2012" />
+			<param name="stringMask" desc="stringMask" type="int" value="1" />
+			<param name="collapse" desc="is colpase " type="int" value="1" />
+			<param name="sortMask" desc="sorting based on title" type="int" value="1" />
+		</sequence>
+		
+		<sequence name="Sequence 2" enable="true" desc="se2" >
+			<param name="searchString" desc="searchString" type="string" value="2012" />
+			<param name="stringMask" desc="stringMask" type="int" value="2" />
+			<param name="collapse" desc="is colpase " type="int" value="1" />
+			<param name="sortMask" desc="sorting based on sort title" type="int" value="2" />
+		</sequence>
+		
+		<sequence name="Sequence 3" enable="true" desc="se3" >
+			<param name="searchString" desc="searchString" type="string" value="2012" />
+			<param name="stringMask" desc="stringMask" type="int" value="1" />
+			<param name="collapse" desc="is colpase " type="int" value="0" />
+			<param name="sortMask" desc="sorting based on title" type="int" value="1" />
+		</sequence>
+		
+		<sequence name="Sequence 4" enable="true" desc="se4" >
+			<param name="searchString" desc="searchString" type="string" value="2012" />
+			<param name="stringMask" desc="stringMask" type="int" value="2" />
+			<param name="collapse" desc="is colpase " type="int" value="0" />
+			<param name="sortMask" desc="sorting based on sort title" type="int" value="2" />
+		</sequence>
+</testcase>

@@ -1,0 +1,11 @@
+<testcase name="TestCase6" desc="Pass all possible valid STBproperty">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="-1" />
+	</sequence>	
+	
+	<sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="property" desc="1" type="int" value="14" />
+	</sequence>
+	
+</testcase>

@@ -1,0 +1,5 @@
+<testcase name="GlobalSearch27r" desc="Start GS with filter setCriteriaFlags() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="SD" >
+						<param name="offerId" desc="1" type="int" value="2687" />
+		</sequence>
+</testcase>

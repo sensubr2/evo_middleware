@@ -1,0 +1,10 @@
+<suite name="VideoAdsSuite" desc="Default values"> 
+     <param name="receivedurl" desc="received tv asset" type="String" value="H.264_AC3_4.42M_15Sec.ts" />
+     <param name="init_wait_time" desc="wait time after init " type="int" value=5000 />
+     <param name="video_time_out" desc="video time out" type="int" value=20000 />
+     <param name="receive_time_out" desc="receive video ads wait time" type="int" value=240000 />
+     <param name="zone_id" desc="video ads zone id" type="int" value=17 />
+     <param name="httpserver" desc="http server" type="String" value="http://127.0.0.1/" />
+     <param name="ffs_length" desc="the length of ffs file name" type="int" value=6 />
+     
+</suite>

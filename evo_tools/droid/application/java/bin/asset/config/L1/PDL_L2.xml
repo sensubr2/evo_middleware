@@ -1,0 +1,13 @@
+<!--PDLLite PDL test cases list -->
+<project name="EPG Engine">
+
+       <suite  name="PDL" desc="PDL L2 Test cases for PDLLite" enable="true">
+			  <testcase name="PDL_BookAndDownLoadMultipleAsset" enable="true" desc="Book and download multiple asset for sort"/>
+              <testcase name="PDL_SortDLoadContentInAscOrderInAlphabatical" enable="true" desc="sort downloaded content in ascending order according to their name"/>
+			  <testcase name="PDL_SortDLoadContentInDescOrderInAlphabatical" enable="true" desc="sort downloaded content in decending order deccording to their name"/>
+			  <testcase name="PDL_SortDLoadContentInDescOrderInRecentFirst" enable="true" desc="sort downloaded content in decending order according to their added time"/>
+			  <testcase name="PDL_SortDLoadContentInAscOrderInRecentFirst" enable="true" desc="sort downloaded content in ascending order according to their added time"/>
+			  <testcase name="PDL_ListAndDeleteDownLodedAsset" enable="true" desc="list downloaded asset and delete all"/>
+		</suite>
+
+</project>

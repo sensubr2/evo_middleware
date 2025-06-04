@@ -1,0 +1,6 @@
+<!-- Resolution Link File -->
+<project name="Resolution">
+
+        <link name="config/L1/Resolution.xml" desc="List of test cases for resolution" enable="true"/>
+        
+</project>

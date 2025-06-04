@@ -1,0 +1,19 @@
+<!-- User Rating TestCases -->
+<project name="EPG Engine">
+
+       <suite name="Astro6A_HighLightManager_UserRating" desc="Test case to check successful Synchronous and Asynchronous callback for user rating" enable="true">
+                <testcase name="Astro6a_001_UserRating_SetValidUserRating"      enable="true"  desc="Test case to check successful Synchronous and Asynchronous callback for user rating" />
+                <testcase name="Astro6a_002_UserRating_SetInvalidUserRating"    enable="false" desc="--Pass invalid values as user rating" />
+                <testcase name="Astro6a_003_UserRating_SetMultipleRequests"     enable="true" desc="Test case to check multiple Requests and responses" />
+                <testcase name="Astro6a_004_UserRating_SetDiffMultipleRequests" enable="true"  desc="Test case to check multiple Requests and responses" />  
+                <testcase name="Astro6a_005_UserRating_SetValidUserRatingXtv"   enable="false" desc="--Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content" />
+                <testcase name="Astro6a_006_UserRating_SetInvalidRequest"       enable="true"  desc="Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content" /> 
+                <testcase name="Astro6a_007_UserRating_SetInvalidProperty"      enable="true"  desc="Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content"/> 
+                <testcase name="Astro6a_008_UserRating_SetSimultaneousRequests" enable="true"  desc="Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content" />               				
+                <testcase name="Astro6a_009_UserRating_SetInvalidProperty"      enable="true"  desc="Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content" />
+                <testcase name="Astro6a_010_UserRating_CancelRequest"           enable="true" desc="Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content" />
+                <testcase name="Astro6a_011_UserRating_CancelCancelledRequest"  enable="true" desc="Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content" />
+                <testcase name="Astro6a_012_UserRating_CancelRequestWithoutSending" enable="true" desc="Test case to check successful Synchronous and Asynchronous callback for user rating for XTV content" />                           
+        </suite>
+
+</project>

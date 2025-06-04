@@ -1,0 +1,26 @@
+<testcase name="Recommendation_027_FUN_RecommendationSearchWithTypeContextKeyed" desc="Recommendation API  test case ">
+
+	<sequence name="Sequence 1" enable="true" desc="1"> 		
+  			<param name="sourceType" desc="Source type vod" type="int" value="4" /> 
+  	</sequence>
+  	
+
+
+	<sequence name="Sequence 2" enable="false" desc="1"> 		
+  			<param name="sourceType" desc="Source type Broadcast" type="int" value="1" /> 
+  	</sequence>
+	    		
+
+
+	<sequence name="Sequence 3" enable="false" desc="1"> 		
+  			<param name="sourceType" desc="Source type Recorded" type="int" value="2" /> 
+  	</sequence>
+  	
+
+
+	<sequence name="Sequence 4" enable="false" desc="1"> 		
+  			<param name="sourceType" desc="Source type ALL" type="int" value="268435455" /> 
+  	</sequence>
+
+
+</testcase>

@@ -1,0 +1,22 @@
+<project name="EPG Engine">
+
+       <suite  name="OTTDrmServices" desc="Test cases for OTTDRM" enable="true">
+
+       			<testcase name="OTTDRM_035_HybridManualIntervention" 			enable="true"  desc="Remove smartcard and IP and check status" />
+       			<testcase name="OTTDRM_022_HybridNavigateBwDrmAndCA" 			enable="true"  desc="Testcase to navigate between OTT[Clear and DRM] and CA[Clear and Scrambled] services" />
+       			<testcase name="OTTDRM_023_HybridCheckPlayerContextStatus" 		enable="true"  desc="check player context status for both DRM and CA services" />
+				<testcase name="OTTDRM_024_HybridCheckContentProtectionScheme" 	enable="true"  desc="Check content protection code for both DRM and CA service" />
+				<testcase name="OTTDRM_025_HybridGenServiceList" 				enable="true"  desc="Generate Service List and tune to FTA" />
+				<testcase name="OTTDRM_026_HybridTuneService" 					enable="true"  desc="Tune to a CA scrambled service" />
+				<testcase name="OTTDRM_027_HybridTuneUnauthoSrvc" 				enable="true"  desc="Tune to DRM and CA unauthorised service and check viewing status" />
+				<testcase name="OTTDRM_028_HybridNetworkConnectivity" 			enable="true"  desc="check Network Connectivity" />
+				<testcase name="OTTDRM_029_HybridStandByScenario" 				enable="true"  desc="Stand By Scenario" />
+				<testcase name="OTTDRM_030_HybridStartOtherPlay" 				enable="true"  desc="Stop CA service and start DRM service" />
+				<testcase name="OTTDRM_031_HybridDontStopPrevPlay" 				enable="true"  desc="Start CA service without stop DRM service" />
+				<testcase name="OTTDRM_032_HybridOnPauseStartNewPlay" 			enable="true"  desc="Zap to CA service when DRM service is on PAUSE state" />
+				<testcase name="OTTDRM_033_HybridBlockAndUnblockSrvc" 			enable="false"  desc="Block and Unblock both CA and DRM services" />
+				<testcase name="OTTDRM_034_HybridTuneParentalSrvc" 				enable="true"  desc="Tune to parental locked service and check viewing status" />
+				<testcase name="OTTDRM_021_HybridContinousChannelZap" 			enable="false"  desc="Do continous channel zap between DRM and CA services" />
+        </suite>
+
+</project>

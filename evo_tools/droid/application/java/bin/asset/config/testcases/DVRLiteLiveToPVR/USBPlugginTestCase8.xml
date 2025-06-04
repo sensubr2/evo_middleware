@@ -1,0 +1,9 @@
+<testcase name="USBPlugginTestCase8" desc="User sets the storage device mode as XTV, formats the device and then wait for change the system state to PVR">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 				
+  			<param name="INDEX" desc="Device index no" type="int" value="0" />  	
+  			
+  			<param name="Service1" desc="1" type="int" value="0" />  	
+  			
+  			<param name="Max_Event" desc="Max+1 no. of events and it's based on project" type="int" value="10" />
+  	</sequence>
+</testcase>

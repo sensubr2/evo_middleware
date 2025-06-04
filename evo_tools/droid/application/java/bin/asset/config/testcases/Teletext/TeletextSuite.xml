@@ -1,0 +1,5 @@
+<suite name="TeletextSuite" desc="tune to a teletext channel/service">
+
+		<param name="CHANNELNUMBER" desc="channel number to be tuned" type="int" value="104" />	
+	
+</suite>

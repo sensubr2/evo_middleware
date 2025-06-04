@@ -1,0 +1,7 @@
+<testcase name="TestCase4" desc="Set the front end type to IP,Check for Signal Lock Status and Tune to IP Service with invalid Channel Number">
+	<sequence name="Sequence 1 " enable="true" desc=" Sequence 1" >						
+			<param name="BOUQUETID" desc=" BOUQUET ID is " type="int" value="0x62C1" />
+			<param name="MAXIMUM_FRONT_END" desc=" MAXIMUM_FRONT_END is " type="int" value="1" />
+			<param name="CHANNELNUMBER" desc=" CHANNELNUMBER is " type="int" value="10000" />
+	</sequence>		
+</testcase>

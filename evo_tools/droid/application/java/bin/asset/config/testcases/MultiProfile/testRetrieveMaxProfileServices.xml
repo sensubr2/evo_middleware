@@ -1,0 +1,5 @@
+<testcase name="testRetrieveMaxProfileServices" desc="Test to retrieve MaxProfileServices value">
+  	<sequence name="Sequence 1" enable="true" desc="Maximum Number of Profile Services">
+			<param name="EPGE_NV_MAX_NUM_PROFILE_SERVICES" desc="Max Profile Services" type="int" value="10" />
+  	</sequence>
+</testcase>

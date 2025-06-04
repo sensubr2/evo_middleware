@@ -1,0 +1,14 @@
+<!--  Live view TestCases  -->
+<project name="EPG Engine">
+	
+        <suite  name="liveView" desc="livetuning testcases" enable="true">
+				<testcase name="TestCase1" enable="true" desc="tune to a channel" />
+                <testcase name="TestCase2" enable="true" desc="Tuning to two Digital Radio services" />
+                <testcase name="TestCase3" enable="true" desc="Tuning to two FM Radio services" />
+                <testcase name="TestCase4" enable="true" desc="Tune between FM and Digital Radio Services" />
+                <testcase name="TestCase5" enable="true" desc="Tune to two Digital TV Services" />
+                <testcase name="TestCase6" enable="true" desc="Tune to SD and HD Digital TV Services" />
+                <testcase name="TestCase7" enable="flase" desc="Tune to FTA and PPV Digital TV Services" />
+        </suite>
+
+</project>

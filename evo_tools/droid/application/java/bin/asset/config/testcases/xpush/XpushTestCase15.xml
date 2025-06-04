@@ -1,0 +1,5 @@
+<testcase name="XpushTestCase15" desc="Playback a free to air Xpush event">
+            <sequence name="Sequence 1" enable="true" desc="validate ">
+            <param name="Free_to_air_event_index" desc="Index of the free to air Xpush event" type="int" value="0" />
+            </sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<!-- StandBy Link File -->
+<project name="StandBy">
+
+        <link name="config/L1/StandBy_NewCo.xml"  desc="Configuration file having list of test cases to be executed" enable="true"/>
+        
+</project>

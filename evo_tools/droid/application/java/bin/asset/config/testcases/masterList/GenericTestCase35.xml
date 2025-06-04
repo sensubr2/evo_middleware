@@ -1,0 +1,9 @@
+<testcase name="GenericTestCase35" desc="End channel mask">
+    <sequence name="Sequence1" enable="true" desc="End channel mask">
+    
+		<param name="endChannelNumber" desc="end channel number in the list" type="int" value="206" />
+		<param name="invalidChannelNumber" desc="Channel which is greater than endChannelNumber" type="int" value="210" />
+		
+	</sequence>
+	
+</testcase>

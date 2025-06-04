@@ -1,0 +1,6 @@
+<!-- PDLLite PDL Link File -->
+<project name="EPG Engine">
+
+        <link name="config/L1/PDL.xml"  desc="List of PDL test cases for PDLLite " enable="true"/>
+        
+</project>

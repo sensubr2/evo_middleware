@@ -1,0 +1,12 @@
+<testcase name="TestCase17a" desc="Addition of sprite to the layers using layer managers should not thrown any exception">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			<param name="x1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="y1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="width1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="height1" desc="InputParam1 Parameter" type="int" value="10" />
+			<param name="startangle1" desc="InputParam1 Parameter" type="int" value="0" />
+			<param name="endangle1" desc="InputParam1 Parameter" type="int" value="90" />
+	</sequence>	
+
+</testcase>

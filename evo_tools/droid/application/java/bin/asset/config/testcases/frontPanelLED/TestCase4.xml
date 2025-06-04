@@ -1,0 +1,11 @@
+<testcase name="TestCase4" desc="Pass all possible invalid FrontpanelIndicator types">
+
+    <sequence name="sequence1" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="-1" />
+	</sequence>
+
+	<sequence name="sequence2" enable="true" desc="TODO" >
+	         <param name="frontPanelIndicatorType" desc="1" type="int" value="0x15" />
+	</sequence>	
+	
+</testcase>

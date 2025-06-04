@@ -1,0 +1,6 @@
+<!-- Astro6AIsPurchasable Link File -->
+<project name="Astro6AIsPurchasable">
+
+        <link name="config/L2/ASTRO6A/Astro6AIsPurchasable.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

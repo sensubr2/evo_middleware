@@ -1,0 +1,13 @@
+<testcase name="PlayBackTestCase44" desc="Record an event, stop recording, check for resolution type">
+
+	<sequence name="Sequence 1" enable="true" desc=" check for resolution type "> 		
+  			<param name="chanelNumber" desc="1" type="int" value="101" />
+  			<param name="ResolutionType" desc="1" type="int" value="1" />
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc=" check for resolution type "> 		
+  			<param name="chanelNumber" desc="1" type="int" value="103" />
+  			<param name="ResolutionType" desc="1" type="int" value="2" />
+  	</sequence>
+
+  </testcase>

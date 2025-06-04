@@ -1,0 +1,12 @@
+<testcase name="Mrdvr_031_PlannerForPermanentStorageContent" desc="1"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="1"> 
+  			<param name="storageType" desc="ENABLE" type="int" value="1" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="1"> 
+  			<param name="storageType" desc="DISABLE" type="int" value="0" />    		
+  	</sequence>
+	
+  	
+</testcase>

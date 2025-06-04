@@ -1,0 +1,23 @@
+<testcase name="Mrdvr_011_MdmForPropertyLastPlaybackPosition" desc="Mdm For Property LastPlaybackPosition"> 
+  
+  	<sequence name="Mdm For Property LastPlaybackPosition on Explicit Local" enable="true" desc="on Local Explicit"> 
+  			<param name="OriginType" desc="For Local" type="int" value="0" /> 
+  			<param name="EventType" desc="For Explicit" type="int" value="0" />   		
+  	</sequence>
+  	
+  	<sequence name="Mdm For Property LastPlaybackPosition on Explicit Server" enable="true" desc="on Server Explicit"> 
+  			<param name="OriginType" desc="For Homenetwork" type="int" value="1" /> 
+  			<param name="EventType" desc="For Explicit" type="int" value="0" />   		
+  	</sequence>
+  	
+  	<sequence name="Mdm For Property LastPlaybackPosition Series on Local" enable="true" desc="on Local Series"> 
+  			<param name="OriginType" desc="For Local" type="int" value="0" /> 
+  			<param name="EventType" desc="For Series" type="int" value="1" />   		
+  	</sequence>
+  	
+  	<sequence name="Mdm For Property LastPlaybackPosition Series on Server" enable="true" desc="on Server Series"> 
+  			<param name="OriginType" desc="For Homenetwork" type="int" value="1" /> 
+  			<param name="EventType" desc="For Series" type="int" value="1" />   		
+  	</sequence>
+  	
+</testcase>

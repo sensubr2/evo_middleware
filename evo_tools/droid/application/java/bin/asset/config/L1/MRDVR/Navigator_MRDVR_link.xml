@@ -1,0 +1,8 @@
+<!-- Navigator MRDVR Core droid Link File -->
+<project name="Core Droid testcases">
+
+		<link name="config/L1/MRDVR/NAVMRDVR_Discovery.xml" desc="Navigator device discovery testcases"   enable="true"/>
+		<link name="config/L1/MRDVR/NAVMRDVR_Browsing.xml"  desc="Navigator catalogue browsing testcases" enable="true"/>
+		<link name="config/L1/MRDVR/NAVMRDVR_Search.xml"    desc="Navigator device discovery testcases"   enable="true"/>
+
+</project>

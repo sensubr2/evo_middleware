@@ -1,0 +1,7 @@
+<testcase name="RecordAndRemind_020_BookRemindChangeToRecord" desc="book remind and change to record">
+	<sequence name="Sequence 1" enable="true" desc="for booking remind and changing to record">
+	
+		<param name="serviceChannelForRemindChangeToRecord" desc="serviceChannelForRemindChangeToRecord" type="int" value="1" />
+			
+  	</sequence>
+</testcase>

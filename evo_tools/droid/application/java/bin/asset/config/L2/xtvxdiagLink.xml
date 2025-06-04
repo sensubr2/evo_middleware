@@ -1,0 +1,6 @@
+<!-- XTV XDIAG Testscripts Link File -->
+<project name="XTV Droid testcases">
+
+	<link name="config/L2/xtvxdiag.xml"  desc="Parameter bag testcases" enable="true"/>
+
+</project>

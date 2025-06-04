@@ -1,0 +1,13 @@
+<testcase name="GlobalSearch10" desc=" start  global search  to search for  HD only  ">
+		<sequence name="Sequence 1" enable="true" desc=" start  global search  to search for  HD only  " >
+						<param name="source" desc="1" type="int" value="268435455" />
+						<param name="languageCode" desc="1" type="string" value="nor" />
+						<param name="searchString" desc="1" type="string" value="102" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="maxEventNumber" desc="1" type="int" value="100" />
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="criteriaFlags" desc="1" type="int" value="2" />
+		</sequence>
+</testcase>

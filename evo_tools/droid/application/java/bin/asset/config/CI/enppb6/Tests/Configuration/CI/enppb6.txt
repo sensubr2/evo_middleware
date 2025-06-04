@@ -1,0 +1,28 @@
+
+
+
+touch x
+
+
+
+if [ $? -eq 0 ] ; then echo "Mounting succeeded with status" $? ; else echo "Mounting failed with status " $? ; fi
+ 
+
+
+ 
+ 
+cd /NDS/config
+chmod -R 777 *
+
+echo "HDI_BCA_CA_IDENT_NO=0x88A4D00C" >> userIO.cfg 
+
+sed -i 's/FAKE_IDS=0/FAKE_IDS=1/g' userIO.cfg
+
+killall -9 dhcpcd
+
+cd /NDS/bin
+klogd -c 1
+
+
+
+ulimit -c unlimited

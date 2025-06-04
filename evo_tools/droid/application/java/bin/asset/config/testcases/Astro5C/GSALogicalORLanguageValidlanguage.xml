@@ -1,0 +1,10 @@
+<testcase name="GSALogicalORLanguageValidlanguage" desc="start global search to search from source SourceType.PDL and SourceType.VOD ">
+	<sequence name="GSALogicalORLanguageInvalidlanguage" enable="true" desc="tune to a service" >
+		<param name="SearchString" desc="Search String" type="string" value="J" />
+		<param name="Language" desc="English" type="string" value="eng" />
+		<param name="LanguageType" desc="AudioorSubtitle" type="int" value="4" />				
+		<param name="SearchField" desc="Title" type="int" value="1" />
+		<param name="SortType" desc="Title" type="int" value="1" />
+		<param name="SortOrder" desc="Ascending Order" type="int" value="1" />
+	</sequence>
+</testcase>

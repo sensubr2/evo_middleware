@@ -1,0 +1,22 @@
+<project name="EPG Engine">
+
+       <suite  name="OTTDrmVod" desc="Test cases for ABR-VOD" enable="true">
+				
+				<testcase name="ABRVOD_001_playbackstop" enable="true"  desc="play and stop a VOD assest" />
+				<testcase name="ABRVOD_002_pauseandresume" enable="true"  desc="Pause and Resume VOD assest" />
+				<testcase name="ABRVOD_003_nulllocator" enable="true"  desc="Passing locator as null to play" />
+				<testcase name="ABRVOD_004_setposition" enable="true"  desc="playback file using set position API" />
+               	<testcase name="ABRVOD_005_nullplaybackconfig" enable="true"  desc="Passing playvbackconfig as null to play" />
+				<testcase name="ABRVOD_006_allnull" enable="true"  desc="Passing both locator and playback config as null to playback API" />
+				<testcase name="ABRVOD_007_jumpposvalue" enable="true"  desc="Time jump forward passing positive value " />
+				<testcase name="ABRVOD_008_jumpnegvalue" enable="true"  desc="Time jump backward passing negative value" />
+				<testcase name="ABRVOD_009_playtwodifferentVODcontent" enable="true"  desc="Playing two different VOD assest in one test case" />
+				<testcase name="ABRVOD_010_multijump" enable="true"  desc="Time jump to and fro in one test case" />
+				<testcase name="ABRVOD_011_httpupdateCallback" enable="true"  desc="Checking ABR feature by changing bandwidth using SHUNRA" />
+				<testcase name="ABRVOD_012_printallbitrate" enable="true"  desc="Print all Bit Rate info of VOD assest" />
+				<testcase name="ABRVOD_013_jumpoutofboundscenario" enable="false"  desc="Jump out of bound scenario" />
+				
+                
+        </suite>
+
+</project>

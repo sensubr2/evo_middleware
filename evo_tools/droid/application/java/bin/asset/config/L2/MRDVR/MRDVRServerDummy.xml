@@ -1,0 +1,7 @@
+<!-- MRDVRServerDummy xml file -->
+<project name="MRDVRServerDummy">
+
+     <suite name="MRDVRServerDummy" desc="dummy xml file for MRDVRServer" enable="true">
+		</suite>
+
+</project>

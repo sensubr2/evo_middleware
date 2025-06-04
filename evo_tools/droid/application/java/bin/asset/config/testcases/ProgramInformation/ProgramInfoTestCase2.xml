@@ -1,0 +1,33 @@
+<testcase name="ProgramInfoTestCase2" desc="Get event list of Filter type CATEGORY_NEWS_AFFAIRS">
+			
+  	<sequence name="Sequence 1" enable="true" desc=" NEWS_AFFAIRS_SUB_CATEGORY_NEWS_WEATHER_REPORT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_NEWS_AFFAIRS" type="int" value="2" /> 		
+  			<param name="Sub Category" desc="DVBEventCategory.NEWS_AFFAIRS_SUB_CATEGORY_NEWS_WEATHER_REPORT" type="int" value="1" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc=" NEWS_AFFAIRS_SUB_CATEGORY_NEWS_WEATHER_REPORT "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_NEWS_AFFAIRS" type="int" value="2" /> 		
+  			<param name="Sub Category" desc="DVBEventCategory.NEWS_AFFAIRS_SUB_CATEGORY_NEWS_WEATHER_REPORT" type="int" value="2" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc=" NEWS_AFFAIRS_SUB_CATEGORY_DOCUMENTARY "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_NEWS_AFFAIRS" type="int" value="2" /> 		
+  			<param name="Sub Category" desc="DVBEventCategory.NEWS_AFFAIRS_SUB_CATEGORY_DOCUMENTARY" type="int" value="3" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc=" NEWS_AFFAIRS_SUB_CATEGORY_DISCUSSION_INTERVIEW_DEBATE "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_NEWS_AFFAIRS" type="int" value="2" /> 		
+  			<param name="Sub Category" desc="DVBEventCategory.NEWS_AFFAIRS_SUB_CATEGORY_DISCUSSION_INTERVIEW_DEBATE" type="int" value="4" /> 	 		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc=" NEWS_AFFAIRS_SUB_CATEGORY_USER_DEFINED "> 		
+  			<param name="Service" desc="1" type="int" value="0" />    	
+  			<param name="Main Category" desc="DVBEventCategory.CATEGORY_NEWS_AFFAIRS" type="int" value="2" /> 		
+  			<param name="Sub Category" desc="DVBEventCategory.NEWS_AFFAIRS_SUB_CATEGORY_USER_DEFINED" type="int" value="15" /> 	 		
+  	</sequence>
+  	
+</testcase>

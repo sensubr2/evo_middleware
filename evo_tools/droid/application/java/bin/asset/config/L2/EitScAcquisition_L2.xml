@@ -1,0 +1,30 @@
+<!-- EIT TestCases -->
+<project name="Core DROID">
+
+    <suite name="EitScAcquisition" desc="EITSC acsquisition DROID Testcases" enable="true">
+            <testcase name="EIT_TESTCASE_001" nativeid="21601" enable="true" desc="Testcase to aquire EITSC data for ACTAL TS service"/>
+            <testcase name="EIT_TESTCASE_002" nativeid="21602" enable="true" desc="Testcase to aquire EITSC data for OTHER TS service"/>
+            <testcase name="EIT_TESTCASE_003" nativeid="21603" enable="true" desc="Testcase to aquire EITSC data for RADIO service"/>
+            <testcase name="EIT_TESTCASE_004" nativeid="21604" enable="true" desc="Testcase to aquire EITSC data for IPPV service"/>
+            <testcase name="EIT_TESTCASE_005" nativeid="21605" enable="true" desc="Testcase to aquire EITSC data for 24Hr Event service"/>
+            <testcase name="EIT_TESTCASE_006" nativeid="21606" enable="true" desc="Testcase to aquire EITSC data for 10 sec Event service"/>
+            <testcase name="EIT_TESTCASE_007" nativeid="21607" enable="true" desc="Testcase to aquire EITSC data for 5 sec Event service"/>
+            <testcase name="EIT_TESTCASE_008" nativeid="21608" enable="true" desc="Testcase to aquire EITSC data for third party service"/>
+            <testcase name="EIT_TESTCASE_009" nativeid="21609" enable="false" desc="Testcase to acquire the duplication of EITSC data for ACTUAL TS service"/>
+            <testcase name="EIT_TESTCASE_010" nativeid="21610" enable="false" desc="Testcase to acquire the duplication of EITSC data for OTHER TS service"/>
+            <testcase name="EIT_TESTCASE_011" nativeid="21611" enable="true" desc="Testcase to acquire EITSC in STANDBY mode for actual ts service"/>
+            <testcase name="EIT_TESTCASE_012" nativeid="21612" enable="true" desc="Testcase to acquire EITSC in STANDBY mode for other ts service"/>
+            <testcase name="EIT_TESTCASE_013" nativeid="21613" enable="true" desc="Testcase to disable EITSC for the service where EITSC not acquired"/>
+            <testcase name="EIT_TESTCASE_014" nativeid="21614" enable="false" desc="Testcase to acquire EITSC for the service which is not present in BAT"/>
+            <testcase name="EIT_TESTCASE_015" nativeid="21615" enable="false" desc="Testcase to acquire EITSC for the invalid TS And network Id"/>
+            <testcase name="EIT_TESTCASE_016" nativeid="21616" enable="false" desc="Testcase to acquire EITSC for the unavailable service reference"/>
+            <testcase name="EIT_TESTCASE_017" nativeid="21617" enable="true" desc="Testcase to acquire the EITSC for all services present in the BAT"/>
+
+            <testcase name="EIT_TESTCASE_035" nativeid="21635" enable="true" desc="Testcase to enable EIT by passing invalid table type"/>
+            <testcase name="EIT_TESTCASE_036" nativeid="21636" enable="true" desc="Testcase to enable EITSC for null ser_ref"/>
+            <testcase name="EIT_TESTCASE_038" nativeid="21638" enable="true" desc="Testcase to disable EIT by passing invalid table type"/>
+            <testcase name="EIT_TESTCASE_039" nativeid="21639" enable="false" desc="Testcase to disable EITSC by passing null ser_ref"/>
+            <testcase name="EIT_TESTCASE_041" nativeid="21641" enable="true" desc="Testcase to disable EIT for all services by passing invalid table type"/>
+    </suite>
+
+</project>

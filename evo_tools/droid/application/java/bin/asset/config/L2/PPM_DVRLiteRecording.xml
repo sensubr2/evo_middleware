@@ -1,0 +1,29 @@
+<!--Stream State test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="PPM_DVRLite" desc="Test cases for PPM DVRLite Recording" enable="true">
+              <testcase name="DVRLite_Recording.REC_001_BookCurrentEventFromTunedService" enable="true" desc="Book an current event of tuned service for record"/>
+			  <testcase name="DVRLite_Recording.REC_002_BookCurrentEventFromNonTunedService" enable="false" desc="Not Required in DVRLite. Reason:one tuner"/>
+			  <testcase name="DVRLite_Recording.REC_003_BookFutureEventFromTunedService" enable="true" desc="Book an future event of tuned service for record"/>
+			  <testcase name="DVRLite_Recording.REC_004_BookAFutureEventOfNonTunedService" enable="true" desc="Book an future event of non-tuned service for record"/>
+			  <testcase name="DVRLite_Recording.REC_005_BookNoTEntitledToViewEvent" enable="true" desc="Book a same event for record and also reminder"/>
+			  <testcase name="DVRLite_Recording.REC_006_BookCurrEvtOfNonTndServAndTuneToIt" enable="false" desc="Not Required in DVRLite. Reason:one tuner"/>
+			  <testcase name="DVRLite_Recording.REC_007_BookCurrentEventForRecordAndStopRecord" enable="true" desc="Book a current event for record and stop the record by tuning to it"/>
+			  <testcase name="DVRLite_Recording.REC_008_UpdateFromRecordToReminder" enable="true" desc="Book an future event of tuned service for record and update it to reminder"/>
+			  <testcase name="DVRLite_Recording.REC_009_DeleteABookedEvent" enable="true" desc="Book an future event of tuned service for record and delete it"/>
+			  <testcase name="DVRLite_Recording.REC_010_DeleteTwice" enable="true" desc="Book maximum number of events at the same time"/>
+			  <testcase name="DVRLite_Recording.REC_012_BookSameEventForRecordAndRemind" enable="true" desc="Book a same event for record and also reminder"/>
+			  <testcase name="DVRLite_Recording.REC_013_BookSameEventTwoTimes" enable="true" desc="Book a same event twice"/>
+			  <testcase name="DVRLite_Recording.REC_014_SendPlannerRequestTwice" enable="true" desc="Send planner request twice for record booking"/>
+			  <testcase name="DVRLite_Recording.REC_015_LockorKeepRecordedEvent" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="DVRLite_Recording.REC_018_StopAlreadyStoppedEvent" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="DVRLite_Recording.REC_019_BookCurEvntGotoStandby" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="DVRLite_Recording.REC_022_FivetimesRecordStopCurEvntTneSrv" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="DVRLite_Recording.REC_023_EventPropertiesCheck" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="DVRLite_Recording.REC_024_ExceedMaxNoOfSimultaneousbooking" enable="true" desc="Book an future event of record. Lock and Keep property added to the event"/>
+			  <testcase name="DVRLite_Recording.REC_025_BookCurrentEventFromTunedServiceReboot" enable="false" desc="Reboot not working on CI. Enable it when fixed"/>
+			  <testcase name="DVRLite_Recording.REC_009_DeleteABookedEventReboot" enable="false" desc="Reboot not working on CI. Enable it when fixed"/>
+
+		</suite>
+
+</project>

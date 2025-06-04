@@ -1,0 +1,5 @@
+<testcase name="TestCase8" desc="Checking for setEnable() by passing valid pin type,set boolean state as false and verify it with isEnable">
+	<sequence name="Sequence 1" enable="true" desc=" " >	      
+	      <param name="PINTYPE" desc="PinType NVRAM STB_1" type="int" value="3" />			
+	</sequence>	
+</testcase>

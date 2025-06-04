@@ -1,0 +1,8 @@
+<testcase name="TestCase11m" desc="Perform lock to view port operation on tiled layer">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+		    <param name="Xposition" desc="InputParam1 Parameter" type="int" value="-10" />
+            <param name="Yposition" desc="InputParam1 Parameter" type="int" value="-10" />
+	</sequence>	
+	
+</testcase>

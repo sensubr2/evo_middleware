@@ -1,0 +1,8 @@
+<testcase name="RecordAndRemind_001_TuneBookOtherServiceEventForRemind" desc="tune, book other service event for remind">
+	<sequence name="Sequence 1" enable="true" desc="for booking reminder and tuning">
+	
+		<param name="serviceForTuning" desc="serviceForTuning" type="int" value="2" />
+		<param name="serviceForRemindBooking" desc="serviceForRemindBooking" type="int" value="1" />
+			
+  	</sequence>
+</testcase>

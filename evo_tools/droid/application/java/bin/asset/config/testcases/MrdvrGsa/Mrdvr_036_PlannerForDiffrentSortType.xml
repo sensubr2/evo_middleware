@@ -1,0 +1,54 @@
+<testcase name="Mrdvr_036_PlannerForDiffrentSortType" desc="1"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    		
+  			<param name="sortType" desc="SORT_TYPE_TITLE" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_DESCENDING" type="int" value="2" />    		
+  			<param name="sortType" desc="SORT_TYPE_TITLE" type="int" value="1" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    		
+  			<param name="sortType" desc="SORT_TYPE_START_TIME" type="int" value="2" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    		 		
+  			<param name="sortType" desc="SORT_TYPE_SOURCE" type="int" value="3" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    				
+  			<param name="sortType" desc="SORT_TYPE_RELEVANCE" type="int" value="4" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    				
+  			<param name="sortType" desc="SORT_TYPE_STAR_RATING" type="int" value="13" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    		  		
+  			<param name="sortType" desc="SORT_TYPE_YEAR_OF_RELEASE" type="int" value="14" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="true" desc="1"> 
+  		  	<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    		  		
+  			<param name="sortType" desc="SORT_TYPE_GENRE" type="int" value="15" />
+  	</sequence>
+  	
+  	<sequence name="Sequence 9" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    		 		
+  			<param name="sortType" desc="SORT_TYPE_VIDEO_FORMAT" type="int" value="16" />
+  	</sequence>
+  	
+  	<sequence name="Sequence 10" enable="true" desc="1"> 
+  			<param name="sortOrder" desc="SORT_ORDER_ASCENDING" type="int" value="1" />    		 		
+  			<param name="sortType" desc="SORT_TYPE_SPECIAL_CHRONOLOGICAL" type="int" value="17" />
+  	</sequence>
+  	
+  	
+</testcase>

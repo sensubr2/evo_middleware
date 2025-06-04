@@ -1,0 +1,36 @@
+<testcase name="Mrdvr_000_PlannerForReminderEvents" desc="1"> 
+ 	 
+ 	
+	<sequence name="Sequence 1" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_REMINDER_MASK" type="int" value="65536" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_REMINDER" type="int" value="10" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_REMINDED_MASK" type="int" value="131072" />    		
+  				<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_REMINDER" type="int" value="10" />		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_FAILED_REMINDER_MASK" type="int" value="262144" />   		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_REMINDER" type="int" value="10" />	
+  	</sequence>
+  	
+  
+	<sequence name="Sequence 1" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_BOOKED_FOR_REMINDER_MASK" type="int" value="65536" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_AUTOTUNE" type="int" value="11" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_REMINDED_MASK" type="int" value="131072" />    		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_AUTOTUNE" type="int" value="11" />		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="1"> 
+  			<param name="eventStatus" desc="EVENT_STATUS_FAILED_REMINDER_MASK" type="int" value="262144" />   		
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_AUTOTUNE" type="int" value="11" />	
+  	</sequence>
+  
+	
+</testcase>

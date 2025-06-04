@@ -1,0 +1,75 @@
+<testcase name="MoveAnimation_LoopTest" desc="Move Animation Loop Test">
+			
+  	<sequence name="Sequence 1" enable="true" desc="NO_LOOP_PLAY with loopcount as 0"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="loopPlay" desc="NO_LOOP_PLAY" type="int" value="0" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="NO_LOOP_PLAY with loopcount as 0" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="NO_LOOP_PLAY with loopCount as 10"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="loopPlay" desc="NO_LOOP_PLAY" type="int" value="0" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="10" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="NO_LOOP_PLAY with loopCount as 10" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 3" enable="true" desc="LOOP_PLAY_FORWARD and loopcount as 0"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="loopPlay" desc="LOOP_PLAY_FORWARD" type="int" value="1" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="LOOP_PLAY_FORWARD and loopcount as 0" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 4" enable="true" desc="LOOP_PLAY_FORWARD and loopcount as 2"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="loopPlay" desc="LOOP_PLAY_FORWARD" type="int" value="1" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="2" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="LOOP_PLAY_FORWARD and loopcount as 2" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 5" enable="true" desc="LOOP_PLAY_TO_AND_FRO with loopcount as 0"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="loopPlay" desc="LOOP_PLAY_TO_AND_FRO" type="int" value="2" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="0" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="LOOP_PLAY_TO_AND_FRO with loopcount as 0" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+	
+	<sequence name="Sequence 6" enable="true" desc="LOOP_PLAY_TO_AND_FRO with loopcount as 2"> 		
+  			<param name="duration" desc="milli second" type="int" value="3000" />  
+			<param name="loopPlay" desc="LOOP_PLAY_TO_AND_FRO" type="int" value="2" /> 
+			<param name="loopCount" desc="loopCount" type="int" value="2" /> 
+			<param name="imageName" desc="1" type="string" value="AnimationImage.png" />
+			<param name="testCasedescription" desc="1" type="string" value="LOOP_PLAY_TO_AND_FRO with loopcount as 2" />  
+			<param name="noOfAnimationexecutionSteps" desc="1" type="int" value="3" />    				
+			<param name="AnimationExecutionStep1" desc="CREATE_CONFIGURE_ANIMATION" type="int" value="1" />
+			<param name="AnimationExecutionStep2" desc="CREATE_ANIMAOR" type="int" value="2" />
+			<param name="AnimationExecutionStep3" desc="START_ANIMATOR" type="int" value="4" />	
+	</sequence>
+
+</testcase>

@@ -1,0 +1,11 @@
+<!-- Software Download TestCases -->
+<project name="EPG Engine">
+      	<suite  name="softwaredownload" desc="Test cases for software download" enable="true">
+	   			<testcase name="TestCase1" enable="true"  desc="validate force s/w download event notification" />
+	   			<testcase name="TestCase2" enable="true"  desc="validate force s/w download & user select later" />
+	   			<testcase name="TestCase3" enable="true"  desc="validate normal s/w download & user select later" />
+	   			<testcase name="TestCase4" enable="true"  desc="validate normal s/w download & user select reject" />
+	   			<testcase name="TestCase5" enable="true"  desc="validate isSoftwareDownloadAvailable interface()" />
+		</suite>
+
+</project>

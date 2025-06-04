@@ -1,0 +1,21 @@
+<!--EMD PDL TestCases -->
+
+<project name="EMD_PVR">
+		<suite name="EMD" desc="Test Cases for EMD PVR Book Recoding" enable="true">	
+				<testcase name="BookRecording.RecordCurrentEpisodeFromSeriesWithRBOFF" enable="true" desc="Book record and delete current Episode from series service when RB is OFF"/>	
+				<testcase name="BookRecording.RecordCurrentEpisodeFromSeriesWithRBON" enable="true" desc="Book record and delete current Episode from series service when RB is ON"/>		
+				<testcase name="BookRecording.RecordFutureEpisodeFromSeriesWithRBOFF" enable="true" desc="Book record and delete future Episode from series service when RB is OFF"/>	
+				<testcase name="BookRecording.RecordFutureEpisodeFromSeriesWithRBON" enable="true" desc="Book record and delete Future Episode from series service when RB is ON"/>	
+				<testcase name="BookRecording.DeleteAllRecording" enable="true" desc="Book current Event for Record and link to all episode from series"/>
+				<testcase name="BookRecording.RecordCurrentSeriesLink" enable="true" desc="Book current Event for Record and link to all episode from series"/>
+				<testcase name="BookRecording.RecordFutureSeriesLink" enable="true" desc="Book Future Event for Record and link to all episode from series service"/>
+				<testcase name="BookRecording.BookDeleteRecordCurrentEvent" enable="true" desc="Book current Event for Record and and delete"/>			
+				<testcase name="BookRecording.BookDeleteRecordFutureEvent" enable="true" desc="Book future Event for Record and delete"/>
+				<testcase name="BookRecording.ResumeCurrentRecordingWithRBOFF" enable="true" desc="Book Current Event for Record stop Resume and delete with RB OFF"/>
+				<testcase name="BookRecording.StopCurrentRecordEvtWithRBOFF" enable="true" desc="Book Current Event for Record stop and delete with RB OFF"/>
+				<testcase name="BookRecording.ResumeCurrentRecordingWithRBON" enable="true" desc="Book Current Event for Record, stop and resume with RB on"/>
+				<testcase name="BookRecording.StopCurrentRecordEvtWithRBON" enable="true" desc="Book Current Event for Record stop with RB on"/>
+				
+				<testcase name="ServiceRestartInfoCatchup" enable="false" desc="Check RestartInfo and CheckUP "/>
+		</suite>
+</project>

@@ -1,0 +1,48 @@
+
+
+killall -9 dhcpcd
+
+touch x
+
+klogd -c 5
+dmesg -n 1
+
+cd /NDS/drivers/modules/Debug
+chmod -R 777 *
+
+insmod callisto_adb_bios.ko
+
+
+insmod callisto_97335.ko
+
+
+insmod callisto_tuner.ko
+
+
+insmod callisto_adb_periph.ko
+
+
+insmod callisto_periph.ko
+
+
+cd /NDS/drivers/Scripts
+chmod -R 777 *
+
+./jhmknods_adb.sh
+
+
+
+./bumpup.sh
+
+echo 0 > /proc/sys/vm/overcommit_memory 
+echo 88 > /proc/sys/vm/overcommit_ratio 
+
+ulimit -c unlimited
+cd /NDS/bin
+chmod -R 777 *
+
+mkdir -p /mnt/ram
+mount -t ramfs -o size=15m ramfs /mnt/ram
+rm catalog.db
+rm update_catalog.db
+

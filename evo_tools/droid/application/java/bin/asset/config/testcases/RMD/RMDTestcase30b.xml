@@ -1,0 +1,6 @@
+<testcase name="RMDTestcase30b" desc="Pass invalid input in PageConfig.setSize(int) and should throw exception.">
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="INVALID_PAGE_SIZE" desc="MetadataPropertyTypes" type="int" value="-1" />
+		<param name="START_INDEX" desc="MetadataPropertyTypes" type="int" value="1" />
+	</sequence>	
+</testcase>

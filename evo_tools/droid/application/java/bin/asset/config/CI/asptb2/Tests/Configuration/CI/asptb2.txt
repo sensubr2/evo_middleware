@@ -1,0 +1,28 @@
+
+
+
+
+export LD_LIBRARY_PATH=/NDS/lib:/NDS/drivers/Lib/debug
+
+cd /mnt/flash
+
+
+chmod -R 777 data.csv
+
+cd /NDS/bin/
+
+klogd -c 4
+
+
+ulimit -c unlimited
+
+
+
+
+
+
+
+
+
+
+

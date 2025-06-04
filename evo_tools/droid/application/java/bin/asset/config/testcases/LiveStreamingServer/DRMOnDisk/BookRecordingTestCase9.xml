@@ -1,0 +1,5 @@
+<testcase name="BookRecordingTestCase9" desc="Event start time matches with Booked Event start time">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="101" />
+  	</sequence>
+</testcase>

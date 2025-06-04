@@ -1,0 +1,9 @@
+<testcase name="CARegionBlackout_002_TuneToAlternateService" desc="Service Index">
+
+	<sequence name="Sequence 1" enable="true" desc=" Service Index "> 		
+  			<param name="SERVICE" desc="SERVICE" type="int" value="21" />		 						
+  	</sequence>
+  	<sequence name="Sequence 2" enable="false" desc=" Service Index "> 		
+  			<param name="SERVICE" desc="SERVICE" type="int" value="201" />		 						
+  	</sequence>
+</testcase>

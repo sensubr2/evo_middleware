@@ -1,0 +1,8 @@
+<testcase name="TestCase1" desc="display an valid AlphanumericString and Pass the Testcase if its not throwing any Exception">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+	
+  			<param name="alphanumericString" desc="1" type="String" value="Hai" />		
+			
+	</sequence>
+  			
+</testcase>

@@ -1,0 +1,52 @@
+<testcase name="GlobalSearch4" desc="start global search to search from source SourceType.RECORDED  ">
+		<sequence name="Sequence 1" enable="true" desc="Search and retrieve results with criteria flag set as SD" >
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="searchString" desc="1" type="string" value="101" />
+						<param name="source" desc="1" type="int" value="2" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="timeOutPeriod" desc="1" type="int" value="30000" />
+						<param name="maxEventNumber" desc="1" type="int" value="101" />
+						<param name="criteriaFlags" desc="1" type="int" value="1" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="thumbNailClassificationId" desc="1" type="int" value="1" />
+						<param name="thresholdLimit" desc="1" type="int" value="101" />
+						<param name="startYearOfRelease" desc="1" type="int" value="1990" />
+						<param name="postClassificationId" desc="1" type="int" value="1" />
+						<param name="minStarRating" desc="1" type="int" value="1" />
+						<param name="maxStarRating" desc="1" type="int" value="6" />
+						<param name="maxParentalRating" desc="1" type="int" value="6" />
+						<param name="minParentalRating" desc="1" type="int" value="1" />
+						<param name="endYearOfRelease" desc="1" type="int" value="2000" />
+						<param name="currencyCode" desc="1" type="int" value="101" />
+						<param name="classificationId" desc="1" type="int" value="1" />
+						<param name="catalogueId" desc="1" type="int" value="1" />
+		</sequence>
+		<sequence name="Sequence 2" enable="true" desc="Search and retrieve results with criteria flag set as HD" >
+						<param name="timeLimit" desc="1" type="int" value="5000" />
+						<param name="searchString" desc="1" type="string" value="101" />
+						<param name="source" desc="1" type="int" value="2" />
+						<param name="languageCode" desc="1" type="string" value="eng" />
+						<param name="searchField" desc="1" type="int" value="1" />
+						<param name="contentType" desc="1" type="int" value="3" />
+						<param name="timeOutPeriod" desc="1" type="int" value="30000" />
+						<param name="maxEventNumber" desc="1" type="int" value="101" />
+						<param name="criteriaFlags" desc="1" type="int" value="2" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="thumbNailClassificationId" desc="1" type="int" value="1" />
+						<param name="thresholdLimit" desc="1" type="int" value="101" />
+						<param name="startYearOfRelease" desc="1" type="int" value="1990" />
+						<param name="postClassificationId" desc="1" type="int" value="1" />
+						<param name="minStarRating" desc="1" type="int" value="1" />
+						<param name="maxStarRating" desc="1" type="int" value="6" />
+						<param name="maxParentalRating" desc="1" type="int" value="6" />
+						<param name="minParentalRating" desc="1" type="int" value="1" />
+						<param name="endYearOfRelease" desc="1" type="int" value="2000" />
+						<param name="currencyCode" desc="1" type="int" value="101" />
+						<param name="classificationId" desc="1" type="int" value="1" />
+						<param name="catalogueId" desc="1" type="int" value="1" />
+		</sequence>
+</testcase>

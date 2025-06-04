@@ -1,0 +1,16 @@
+<testcase name="GlobalSearch24" desc=" The STB shall allow the viewer to select one of the suggested search strings from the list. i.e. from the list of suggestion pick 1 auto completed result and start the search() ">
+	<sequence name="Sequence 1" enable="true" desc="The STB shall allow the viewer to select one of the suggested search strings from the list. i.e. from the list of suggestion pick 1 auto completed result and start the search()" > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchFieldForACS" desc=" searchField" type="int" value="268435455" />
+  			<param name="sourceForACS" desc="source for searching" type="int" value="268435455" />
+  			<param name="timeLimitForACS" desc="timeLimit for searching" type="int" value="2000" />
+  			<param name="maxResults" desc="string to be searched" type="int" value="10" />
+  			<param name="timeLimitForGS" desc="timeLimit for searching" type="int" value="50000" />
+  			<param name="sourceForGS" desc="source for searching" type="int" value="268435455" />
+  			<param name="searchFieldForGS" desc=" searchField" type="int" value="268435455" />
+  			<param name="criteriaFlags" desc="1" type="int" value="1" />
+  			<param name="maxEventNumber" desc="1" type="int" value="101" />
+  			<param name="sortType" desc="1" type="int" value="1" />
+			<param name="order" desc="1" type="int" value="1" />
+   </sequence>
+</testcase>

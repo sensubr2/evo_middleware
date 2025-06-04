@@ -1,0 +1,18 @@
+<testcase name="ReminderTestCase10" desc="Get the booked reminder list in reverse order of Start Time">
+	<sequence name="Sequence 1" enable="true" desc="Annop's Experiment">
+ 		
+  			<param name="Service1" desc="1" type="int" value="20" /> 
+  			
+  			<param name="Event1" desc="1" type="int" value="1" /> 
+  			<param name="Event2" desc="1" type="int" value="2" /> 
+  			<param name="Event3" desc="1" type="int" value="3" /> 
+  			<param name="Event4" desc="1" type="int" value="4" /> 
+  			<param name="Event5" desc="1" type="int" value="5" />  	
+  			<param name="Event6" desc="1" type="int" value="6" /> 
+  			<param name="Event7" desc="1" type="int" value="7" /> 
+  			<param name="Event8" desc="1" type="int" value="8" /> 
+  			<param name="Event9" desc="1" type="int" value="9" /> 
+  			<param name="Event10" desc="1" type="int" value="10" />  			
+  		
+  	</sequence>
+   </testcase>

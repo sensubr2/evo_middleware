@@ -1,0 +1,14 @@
+<!--Playback Second set of TestCases  -->
+<project name="EPG Engine">
+
+    <suite name="Astro6ASkipCount" desc="Astro6ASkipCount" enable="true">
+			<testcase name="Astro6A_001_SKIPCOUNT_StartGSARetriveFirstPageWithPosetiveSkipCount" enable="true" desc="Astro6A_001_SKIPCOUNT_StartGSARetriveWithSkipCountFive" />
+			<testcase name="Astro6A_002_SKIPCOUNT_StartGSARetriveNextPageWithSkipCount" enable="true"  desc="Astro6A_002_SKIPCOUNT_StartGSARetriveWithSkipCountFive" />
+			<testcase name="Astro6A_003_SKIPCOUNT_StartGSARetrivePreviousWithSkipCount" enable="true"  desc="Astro6A_003_SKIPCOUNT_StartGSARetriveWithSkipCountFive" />
+			<testcase name="Astro6A_004_SKIPCOUNT_StartGSARetriveSecondNextWithSkipCount" enable="true"  desc="Astro6A_003_SKIPCOUNT_StartGSARetriveWithSkipCountFive" />
+			<testcase name="Astro6A_005_SKIPCOUNT_StartGSARetriveNextWithSkipCountAndCircularModeOn" enable="true"  desc="Astro6A_003_SKIPCOUNT_StartGSARetriveWithSkipCountFive" />
+			<testcase name="Astro6A_006_SKIPCOUNT_StartGSARetriveAllPage" enable="false"  desc="Disabled as circular navigation not supported in Asto. Astro6A_006_SKIPCOUNT_StartGSARetriveAllPage" />
+			<testcase name="Astro6A_007_SKIPCOUNT_RetriveTillLastPageSkipFromLastPagelast" enable="true"  desc="Astro6A_003_SKIPCOUNT_StartGSARetriveWithSkipCountFive" />
+  
+  </suite>
+</project>

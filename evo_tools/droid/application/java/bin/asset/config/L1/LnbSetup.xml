@@ -1,0 +1,21 @@
+<!--  Lnb Setup  TestCases -->
+<project name="EPG Engine">
+
+       <suite name="LnbSetup" desc="Test cases for LNB setup" enable="true">
+               <testcase name="TestCase1" enable ="true" desc="set to an valid Diseqc mode in Diseqc configuration"/>
+               <testcase name="TestCase5" enable ="true" desc="set to an valid lower and upper frequency in Lnb configuration"/>
+               <testcase name="TestCase7" enable ="true" desc="set to an valid lower and upper frequency and select transportstream to check the signallock in Lnb configuration"/>
+               <testcase name="TestCase9" enable ="true" desc="set to an valid orbitalposition and westeast flag in network configuration"/>
+               <testcase name="TestCase12" enable ="true" desc="set to an valid orbitalPosition and WestEast flag, select transportstream to check the signallock in network configuration"/>
+
+               <testcase name="TestCase2" enable ="true" desc="set to an invalid Diseqc mode in Diseqc configuration"/>
+               <testcase name="TestCase3" enable ="false" desc="set to an valid Diseqc mode  and select transportstream to check the signallock in Diseqc configuration"/>
+               <testcase name="TestCase4" enable ="false" desc="set to an invalid Diseqc mode  and select transportstream to check the signallock in Diseqc configuration"/>
+               <testcase name="TestCase6" enable ="true" desc="set to an invalid lower and upper frequency in Lnb configuration"/>
+               <testcase name="TestCase8" enable ="true" desc="set to an invalid lower and upper frequency and select transportstream to check the signallock in Lnb configuration"/>
+               <testcase name="TestCase10" enable ="true" desc="set to an invalid orbitalposition in network configuration"/>
+               <testcase name="TestCase11" enable ="true" desc="set to an invalid WestEast flag in network configuration"/>
+               <testcase name="TestCase13" enable ="false" desc="set to an invalid orbitalPosition and WestEast flag, select transportstream to check the signallock in network configuration"/>
+        </suite>
+
+</project>

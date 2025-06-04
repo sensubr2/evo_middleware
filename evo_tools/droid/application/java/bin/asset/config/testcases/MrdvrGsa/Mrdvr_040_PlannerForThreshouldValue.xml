@@ -1,0 +1,33 @@
+<testcase name="Mrdvr_040_PlannerForThreshouldValue" desc="1"> 
+  
+  	<sequence name="Sequence 1" enable="true" desc="1"> 
+  			<param name="threshouldLimit" desc="threshouldLimit" type="int" value="4" />    		
+  			<param name="pageSize" desc="pageSize" type="int" value="5" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="Set Parameter Values"> 
+  			<param name="threshouldLimit" desc="threshouldLimit" type="int" value="5" />    		
+  				<param name="pageSize" desc="pageSize" type="int" value="5" />		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="Set Parameter Values"> 
+  			<param name="threshouldLimit" desc="threshouldLimit" type="int" value="6" />   		
+  			<param name="pageSize" desc="pageSize" type="int" value="10" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="true" desc="Set Parameter Values"> 
+  			<param name="threshouldLimit" desc="threshouldLimit" type="int" value="5" />    		
+  			<param name="pageSize" desc="pageSize" type="int" value="15" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="true" desc="Set Parameter Values"> 
+  			<param name="threshouldLimit" desc="threshouldLimit" type="int" value="5" />    		
+  			<param name="pageSize" desc="pageSize" type="int" value="6" />	
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="true" desc="Set Parameter Values"> 
+  			<param name="threshouldLimit" desc="threshouldLimit" type="int" value="10" />    		
+  			<param name="pageSize" desc="pageSize" type="int" value="5" />	
+  	</sequence>
+	
+</testcase>

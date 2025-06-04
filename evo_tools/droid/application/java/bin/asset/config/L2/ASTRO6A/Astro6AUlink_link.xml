@@ -1,0 +1,6 @@
+<!-- Astro6A Link File -->
+<project name="Astro6A_Ulink">
+
+        <link name="config/L2/ASTRO6A/Astro6AUlink.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

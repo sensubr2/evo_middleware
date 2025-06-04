@@ -1,0 +1,80 @@
+<!-- Folder List related TestCases -->
+<project name="FolderList Droid testcases">
+
+		<suite name="FolderList" desc="Test cases for folder list testing " enable="true">
+				<testcase name="FolderList_001_CreateNewFolder" enable="true"  desc="CreateNewFolder" />
+				<testcase name="FolderList_002_GetFolderAddAnEvent" enable="true"  desc="GetFolderAddAnEvent" />
+				<testcase name="FolderList_003_AddEventToFolderWhileBooking" enable="false"  desc="AddEventToFolderWhileBooking" />
+				<testcase name="FolderList_004_GetListOfEventsInFolder" enable="true"  desc="GetListOfEventsInFolder" />
+				<testcase name="FolderList_005_GetListOfEventsFromFolderByEventFilter" enable="true"  desc="GetListOfEventsFromFolderByEventFilter." />
+				<testcase name="FolderList_006_GetListOfFolders" enable="true"  desc="GetListOfFolders" />
+				<testcase name="FolderList_007_GetListOfFoldersFilterByDateInAscOrdr" enable="true"  desc="GetListOfFoldersFilterByDateInAscOrdr" />
+				<testcase name="FolderList_008_GetListOfFoldersFilterByNameInDescOrdr" enable="true"  desc="GetListOfFoldersFilterByNameInDescOrdr" />
+				<testcase name="FolderList_009_GetListOfFoldersFilterDefByDateInAsc" enable="true"  desc="GetListOfFoldersFilterDefByDateInAsc" />
+				<testcase name="FolderList_010_GetListOfFoldersFilterDefByDateInDesc" enable="true"  desc="GetListOfFoldersFilterDefByDateInDesc" />
+				<testcase name="FolderList_011_GetListOfFoldersFilterDefByNameInAsc" enable="true"  desc="GetListOfFoldersFilterDefByNameInAsc" />
+				<testcase name="FolderList_012_GetListOfFoldersFilterDefByNameInDesc" enable="true"  desc="GetListOfFoldersFilterDefByNameInDesc" />
+				<testcase name="FolderList_013_GetListOfFoldersWithNoFilterSet" enable="true"  desc="GetListOfFoldersWithNoFilterSet" />
+    			<testcase name="FolderList_014_RemoveAllEventsFromFolder" enable="true"  desc="DeleteAllEventsFromFolder" />
+				<testcase name="FolderList_015_MovingEventFromOneFolderToAnother" enable="true"  desc="MovingEventFromOneFolderToAnother" />
+				<testcase name="FolderList_016_AssociatingEventWithFolderAtBookTime" enable="true"  desc="AssociatingEventWithFolderAtBookTime" />
+				<testcase name="FolderList_017_AssociatingFolderWithParticularRecurrenceBooking" enable="true"  desc="AssociatingFolderWithParticularRecurrenceBooking" />
+				<testcase name="FolderList_018_LockFolderAndTryForDeletion" enable="false"  desc="LockFolderAndTryForDeletion" />
+				<testcase name="FolderList_019_LockFolderAndUnLockFolder" enable="true"  desc="LockFolderAndUnLockFolder" />
+				<testcase name="FolderList_020_UpdateFolderProperty" enable="false"  desc="UpdateFolderProperty" />
+				<testcase name="FolderList_021_UpdateFolderCreationTime" enable="false"  desc="UpdateFolderCreationTime" />
+				<testcase name="FolderList_022_LockTheFolderThenRemoveAllContents" enable="false"  desc="LockTheFolderThenRemoveAllContents" />
+				<testcase name="FolderList_023_FolderNameLengthValidation" enable="true"  desc="FolderNameLengthValidation" />
+				<testcase name="FolderList_024_MaxNoOfFoldersCreation" enable="true"  desc="MaxNoOfFoldersCreation" />
+				<testcase name="FolderList_025_CreateFolderWithDefaultCCProperty" enable="true"  desc="CreateFolderWithDefaultCCProperty" />
+				<testcase name="FolderList_026_AddEventWhichIsNotADiskEvent" enable="true"  desc="AddEventWhichIsNotADiskEvent" />
+				<testcase name="FolderList_027_GetChildCountFromEmptyFolder" enable="true"  desc="GetChildCountFromEmptyFolder" />
+				<testcase name="FolderList_028_ValidateIfFolderHasAnEvent" enable="true"  desc="ValidateIfFolderHasAnEvent" />
+				<testcase name="FolderList_029_LockTheFolderThenMoveItsContentToAnother" enable="true"  desc="LockTheFolderThenMoveItsContentToAnother" />
+				<testcase name="FolderList_030_LockTheFolderThenPlayItsContent" enable="true"  desc="LockTheFolderThenPlayItsContent" />
+				<testcase name="FolderList_031_LockTheFolderThenGetTheContentList" enable="true"  desc="LockTheFolderThenGetTheContentList" />
+				<testcase name="FolderList_032_LockTheFolderThenUpdateFolderProperties" enable="true"  desc="LockTheFolderThenUpdateFolderProperties" />
+				<testcase name="FolderList_033_LockTheFolderThenTryToAddContentToIt" enable="true"  desc="LockTheFolderThenTryToAddContentToIt" />
+				<testcase name="FolderList_034_PlayTheContentThenLockTheFolder" enable="true"  desc="PlayTheContentThenLockTheFolder" />
+				<testcase name="FolderList_035_RemoveAnEventFromFolderThenValidate" enable="true"  desc="RemoveAnEventFromFolderThenValidate" />
+				<testcase name="FolderList_036_ScenarioToAddMaxNumberOfContentsToFolder" enable="true"  desc="ScenarioToAddMaxNumberOfContentsToFolder" />
+				<testcase name="FolderList_037_PlaybackMultipleContentsOfFolderThenLockIt" enable="false"  desc="PlaybackMultipleContentsOfFolderThenLockIt" />
+				<testcase name="FolderList_038_PlayContentFromFolderThenUpdateItsName" enable="true"  desc="PlayContentFromFolderThenUpdateItsName" />
+				<testcase name="FolderList_039_CreationOfTwoFoldersWithSameName" enable="true"  desc="CreationOfTwoFoldersWithSameName" />
+				<testcase name="FolderList_040_AddingSameXTVEventToTwoDiffFolders" enable="true"  desc="AddingSameXTVEventToTwoDiffFolders" />
+				<testcase name="FolderList_041_DeleteAllRecordingThenCheckContentsOfFolder" enable="false"  desc="DeleteAllRecordingThenCheckContentsOfFolder" />
+				<testcase name="FolderList_042_TryToCreateFolderWithInvalidCollectionType" enable="true"  desc="TryToCreateFolderWithInvalidCollectionType" />
+				<testcase name="FolderList_043_TryToCreateFolderWithInvalidContentCollectionProperty" enable="true"  desc="TryToCreateFolderWithInvalidContentCollectionProperty" />
+				<testcase name="FolderList_044_TryToCreateFolderWithNULLContentCollectionProperty" enable="true"  desc="TryToCreateFolderWithNULLContentCollectionProperty" />
+				<testcase name="FolderList_045_TryToSetFolderPorpertyWithInvalidPropType" enable="true"  desc="TryToSetFolderPorpertyWithInvalidPropType" />
+				<testcase name="FolderList_046_TryToSetFolderPorpertyWithNullPropValue" enable="true"  desc="TryToSetFolderPorpertyWithNullPropValue" />
+				<testcase name="FolderList_047_TryToSetFolderPorpertyTypeNameAndValueBeingBoolean" enable="true"  desc="TryToSetFolderPorpertyTypeNameAndValueBeingBoolean" />
+				<testcase name="FolderList_048_TryToSetFolderPorpertyTypeLockEnabledAndValueBeingString" enable="true"  desc="TryToSetFolderPorpertyTypeLockEnabledAndValueBeingString" />
+				<testcase name="FolderList_049_SetFolderPorpertyTypeAutoGrpAndValueBeingString" enable="false"  desc="SetFolderPorpertyTypeAutoGrpAndValueBeingString" />
+				<testcase name="FolderList_050_SetFolderPorpertyTypeCreationTimeAndValueBeingBoolean" enable="true"  desc="SetFolderPorpertyTypeCreationTimeAndValueBeingBoolean" />
+				<testcase name="FolderList_051_GetFolderPorpertyTypeWithInvalidPropertyType" enable="true"  desc="GetFolderPorpertyTypeWithInvalidPropertyType" />
+				<testcase name="FolderList_052_AddEventToFolderWithInvalidInput" enable="true"  desc="AddEventToFolderWithInvalidInput" />
+				<testcase name="FolderList_053_TryToAddEventToFolderWithNULLInput" enable="true"  desc="TryToAddEventToFolderWithNULLInput" />
+				<testcase name="FolderList_054_AddEventToFolderThenCheckItsReturnValue" enable="true"  desc="AddEventToFolderThenCheckItsReturnValue" />
+				<testcase name="FolderList_055_CheckContainsMethodWithInvalidContent" enable="true"  desc="CheckContainsMethodWithInvalidContent" />
+				<testcase name="FolderList_056_CheckContainsMethodWithNullContent" enable="true"  desc="CheckContainsMethodWithNullContent" />
+				<testcase name="FolderList_057_TryToRemoveInvalidContentFrmFolder" enable="true"  desc="TryToRemoveInvalidContentFrmFolder" />
+				<testcase name="FolderList_058_UpdateFolderPropertyWithNullArgument" enable="true"  desc="UpdateFolderPropertyWithNullArgument" />
+				<testcase name="FolderList_059_TryToRemoveContentFrmFolderWhichIsNtPartOfIt" enable="true"  desc="TryToRemoveContentFrmFolderWhichIsNtPartOfIt" />
+				<testcase name="FolderList_060_TryToRemoveContentFrmFolderWithNullArg" enable="true"  desc="TryToRemoveContentFrmFolderWithNullArg" />
+				<testcase name="FolderList_061_TryToGetFolderCreatedTime" enable="true"  desc="TryToGetFolderCreatedTime" />
+				<testcase name="FolderList_062_TryToSetFilterTypeWithInvalidInput" enable="true"  desc="TryToSetFilterTypeWithInvalidInput" />
+				<testcase name="FolderList_063_TryToSetSortCriteriaWithNullObj" enable="true"  desc="TryToSetSortCriteriaWithNullObj" />
+				<testcase name="FolderList_064_TryToGetContentIteratorWithDefaultCollectionFilter" enable="true"  desc="TryToGetContentIteratorWithDefaultCollectionFilter" />
+				<testcase name="FolderList_065_TryToGetContentIteratorWithDefaultSortCriteria" enable="true"  desc="TryToGetContentIteratorWithDefaultSortCriteria" />
+				<testcase name="FolderList_066_TryToGetContentIteratorWithoutSettingFilterType" enable="true"  desc="TryToGetContentIteratorWithoutSettingFilterType" />
+				<testcase name="FolderList_067_TryToGetContentIteratorWithNullCollectionFilter" enable="true"  desc="TryToGetContentIteratorWithNullCollectionFilter" />
+				<testcase name="FolderList_068_TryToSetFolderInBookingOptnWithNullInput" enable="true"  desc="TryToSetFolderInBookingOptnWithNullInput" />
+				<testcase name="FolderList_069_GetAlreadySetFolderFromBookingOptns" enable="true"  desc="GetAlreadySetFolderFromBookingOptns" />
+				<testcase name="FolderList_070_TestAutoTagging" enable="true"  desc="TestAutoTagging" />
+				<testcase name="FolderList_071_TryToAddSameEventToSameFolderTwice" enable="true"  desc="TryToAddSameEventToSameFolderTwice" />
+				
+		</suite>
+
+
+</project>

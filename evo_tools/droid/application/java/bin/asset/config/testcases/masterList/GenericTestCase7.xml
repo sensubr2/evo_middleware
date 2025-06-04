@@ -1,0 +1,9 @@
+<testcase name="GenericTestCase7" desc="Create more than the maximum number of EPGServicelist">
+    <sequence name="Sequence1" enable="true" desc="Create more than the maximum number of EPGServicelist">
+    
+		<param name="maxlist" desc="Value of maximum number of epgservicelists" type="int" value="6" />
+		<param name="maxgenericlist" desc="Value of maximum number of epgservicelistfilters" type="int" value="3" />
+		
+	</sequence>
+	
+</testcase>

@@ -1,0 +1,29 @@
+<testcase name="Recommendation_023_FUN_RecommendationSearchWithDifferentGenres" desc="Recommendation API  test case ">
+
+	<sequence name="Sequence 1" enable="true" desc="1"> 		
+  			<param name="mainCategory" desc="CATEGORY_MOVIE_DRAM" type="int" value="1" />
+  			<param name="subCategory" desc="MOVIE_DRAMA_SUB_CATEGORY_DETECTIVE_THRILLER" type="int" value="1" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="true" desc="1"> 		
+  			<param name="mainCategory" desc="CATEGORY_MOVIE_DRAM" type="int" value="1" />
+  			<param name="subCategory" desc="MOVIE_DRAMA_SUB_CATEGORY_ADVENTURE_WESTERN_WAR" type="int" value="3" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="true" desc="1"> 		
+  			<param name="mainCategory" desc="CATEGORY_MOVIE_DRAM" type="int" value="1" />
+  			<param name="subCategory" desc="MOVIE_DRAMA_SUB_CATEGORY_ADVENTURE_WESTERN_WAR" type="int" value="3" />    		
+  	</sequence>
+  	<sequence name="Sequence 4" enable="true" desc="1"> 		
+  			<param name="mainCategory" desc="CATEGORY_NEWS_AFFAIRS" type="int" value="2" />
+  			<param name="subCategory" desc="NEWS_AFFAIRS_SUB_CATEGORY_NEWS_WEATHER_REPORT" type="int" value="1" />    		
+  	</sequence>
+  	<sequence name="Sequence 5" enable="true" desc="1"> 		
+  			<param name="mainCategory" desc="CATEGORY_NEWS_AFFAIRS" type="int" value="2" />
+  			<param name="subCategory" desc="NEWS_AFFAIRS_SUB_CATEGORY_NEWS_WEATHER_REPORT" type="int" value="2" />    		
+  	</sequence>
+  	<sequence name="Sequence 6" enable="true" desc="1"> 		
+  			<param name="mainCategory" desc="CATEGORY_NEWS_AFFAIRS" type="int" value="2" />
+  			<param name="subCategory" desc="NEWS_AFFAIRS_SUB_CATEGORY_NEWS_WEATHER_REPORT" type="int" value="3" />    		
+  	</sequence>
+</testcase>

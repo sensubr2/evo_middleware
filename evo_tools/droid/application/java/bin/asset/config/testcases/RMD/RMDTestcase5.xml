@@ -1,0 +1,9 @@
+<testcase name="RMDTestCase5" desc="Testing the ParamBag creation with invalid string parameters">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_TITLE" desc="paramBag value" type="String" value="content:title" />
+		<param name="CONTENT_ID" desc="paramBag value" type="String" value="content:content_id"/>
+		<param name="CONTENT_EVENT_ID" desc="paramBag value" type="String" value="content:event_id" />
+	</sequence>	
+	
+</testcase>

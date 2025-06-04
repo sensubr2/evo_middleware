@@ -1,0 +1,11 @@
+<testcase name="TestCase27" desc="set valid SortType in SortCriteria and verify">
+	
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+  			<param name="sortType" desc="1" type="int" value="0" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc=" TODO ">
+  			<param name="sortType" desc="1" type="int" value="1" />
+  	</sequence>
+	
+</testcase>

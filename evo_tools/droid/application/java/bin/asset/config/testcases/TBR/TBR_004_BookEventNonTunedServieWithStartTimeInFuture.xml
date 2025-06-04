@@ -1,0 +1,7 @@
+<testcase name="TBRTestCase4" desc="Schedule a recording for currently tuned service with current starting time">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="101" />  
+			<param name="Service2" desc="1" type="int" value="102" /> 
+			<param name="Service3" desc="1" type="int" value="109" /> 		
+  	</sequence>
+</testcase>

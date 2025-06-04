@@ -1,0 +1,8 @@
+<testcase name="NSR_002_getNotificationOneForLiveAndOneForRecord" desc="NSR_002_getNotificationOneForLiveAndTwoForRecord">
+	<sequence name="Sequence 1" enable="true" desc=" nSR "> 		
+  			<param name="Service1" desc="1" type="int" value="101" />  		
+  			<param name="Service2" desc="1" type="int" value="105" />   
+            <param name="Service3" desc="1" type="int" value="131" />			
+  	</sequence>
+  	
+</testcase>

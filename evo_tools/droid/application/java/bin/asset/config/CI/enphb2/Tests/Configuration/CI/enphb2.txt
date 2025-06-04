@@ -1,0 +1,38 @@
+
+
+
+ifconfig eth0 10.201.148.49 netmask 255.255.254.0
+
+
+touch x
+
+cd /NDS/drivers/Modules
+chmod -R 777 *
+insmod callisto_97405.ko
+
+
+
+cd /NDS/drivers/Scripts
+chmod -R 777 *
+./jhmknods.sh
+
+
+./bumpup.sh
+
+
+klogd -c 1
+
+
+ulimit -c unlimited
+
+pmtest tp1 0
+
+cd /NDS/bin
+chmod -R 777 *
+secho 2 > /proc/sys/vm/overcommit_memory
+
+echo 85 > /proc/sys/vm/overcommit_ratio
+
+
+
+

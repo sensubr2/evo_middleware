@@ -1,0 +1,14 @@
+<testcase name="AutoCompleteSearch9" desc="start autosearch to search from   All source ">
+	<sequence name="Sequence 1" enable="true" desc="auto search . search language is nor.." > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="nor" />
+  			<param name="searchField" desc=" searchField" type="int" value="268435455" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  			<param name="searchString" desc="string to be searched" type="string" value="mov" />
+   </sequence>
+   <sequence name="Sequence 2" enable="true" desc="auto search .search language is eng.." > 		
+  			<param name="searchLanguage" desc="string to be searched" type="string" value="eng" />
+  			<param name="searchField" desc=" searchField" type="int" value="268435455" />
+  			<param name="source" desc="source for searching" type="int" value="268435455" />
+  			<param name="searchString" desc="string to be searched" type="string" value="mov" />
+   </sequence>
+</testcase>

@@ -1,0 +1,5 @@
+<suite name="AudioSuite" desc="AUDIO CORE_DROID TESTCASES">
+
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="104" />
+
+</suite>

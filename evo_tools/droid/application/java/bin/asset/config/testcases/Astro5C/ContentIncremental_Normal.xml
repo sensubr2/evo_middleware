@@ -1,0 +1,32 @@
+<testcase name="ContentIncremental_Normal" desc="Content Incremental Search with valid search string">
+	
+	<sequence name="ContentIncremental_Normal" enable="true" desc="Content Incremental Search with valid search string" >
+		<param name="Language" desc="1" type="string" value="eng" />
+		<param name="LanguageType" desc="1" type="int" value="1" />
+		<param name="SearchField" desc="Tilte" type="int" value="1" />
+		<param name="SearchString" desc="SearchString" type="string" value="The" />	
+	</sequence>
+	
+	<sequence name="ContentIncremental_Normal" enable="false" desc="Content Incremental Search with valid search string" >
+		<param name="Language" desc="1" type="string" value="eng" />
+		<param name="LanguageType" desc="1" type="int" value="1" />
+		<param name="SearchField" desc="Synopsis" type="int" value="2" />
+		<param name="SearchString" desc="SearchString" type="string" value="The" />	
+	</sequence>
+	
+	<sequence name="ContentIncremental_Normal" enable="true" desc="Content Incremental Search with valid search string" >
+		<param name="Language" desc="1" type="string" value="eng" />
+		<param name="LanguageType" desc="1" type="int" value="1" />
+		<param name="SearchField" desc="Credits" type="int" value="32" />
+		<param name="SearchString" desc="SearchString" type="string" value="The" />	
+	</sequence>
+	
+	<sequence name="ContentIncremental_Normal" enable="false" desc="Content Incremental Search with valid search string" >
+		<param name="Language" desc="1" type="string" value="eng" />
+		<param name="LanguageType" desc="1" type="int" value="1" />
+		<param name="SearchField" desc="Keyword" type="int" value="128" />
+		<param name="SearchString" desc="SearchString" type="string" value="The" />	
+	</sequence>
+	
+</testcase>
+

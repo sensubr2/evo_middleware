@@ -1,0 +1,17 @@
+<testcase name="RecordAndRemind_042_BookRecordOrRemindCancelWthOppositeStratgy" desc="book record or remind cancel with opposite strategy">
+
+	<sequence name="Sequence 1" enable="true" desc="book record cancel with opposite strategy">
+	
+		<param name="recordRemindMask" desc="recordRemindMask" type="int" value="1" />
+		<param name="serviceChannelForRecordAndRemind" desc="serviceChannelForRecordAndRemind" type="int" value="1" />
+			
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="book remind cancel with opposite strategy">
+	
+		<param name="recordRemindMask" desc="recordRemindMask" type="int" value="2" />
+		<param name="serviceChannelForRecordAndRemind" desc="serviceChannelForRecordAndRemind" type="int" value="1" />
+			
+  	</sequence>
+	
+</testcase>

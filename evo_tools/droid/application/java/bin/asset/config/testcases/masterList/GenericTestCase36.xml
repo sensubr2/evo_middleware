@@ -1,0 +1,10 @@
+<testcase name="GenericTestCase36" desc="Search valid channel number">
+    <sequence name="Sequence1" enable="true" desc="Search valid channel number">
+    
+		<param name="startChannelNumber" desc="start channel number in the list" type="int" value="101" />
+		<param name="endChannelNumber" desc="end channel number in the list" type="int" value="205" />
+		<param name="channelNumber" desc="Channel which is a valid number" type="int" value="102" />
+		
+	</sequence>
+	
+</testcase>

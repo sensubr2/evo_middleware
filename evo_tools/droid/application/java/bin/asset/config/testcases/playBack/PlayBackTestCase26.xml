@@ -1,0 +1,7 @@
+<testcase name="PlayBackTestCase26" desc="Record an event and view the recorded event and call  getService to get exception">
+
+	<sequence name="Sequence 1" enable="true" desc=" call  getService to get exception "> 		
+  			<param name="index" desc="1" type="int" value="0" />
+  	</sequence>
+
+  </testcase>

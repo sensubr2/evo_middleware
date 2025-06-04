@@ -1,0 +1,6 @@
+<!-- FFS Link File -->
+<project name="FFS">
+
+        <link name="config/L1/FFS.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        
+</project>

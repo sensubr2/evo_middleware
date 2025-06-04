@@ -1,0 +1,6 @@
+<!-- booking Link File -->
+<project name="OTT">
+
+        <link name="config/L2/ott.xml"  desc="List of test cases to be enabled for OTT" enable="true"/>
+        
+</project>

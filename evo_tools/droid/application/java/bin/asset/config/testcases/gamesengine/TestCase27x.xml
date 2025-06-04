@@ -1,0 +1,7 @@
+<testcase name="TestCase27x" desc="Perform add and start animations on a sprite should not thrown any exception">
+    
+    <sequence name="Sequence 1" enable="true" desc="Arc Sprite" >
+        <param name="spriteType" desc="Arc Sprite" type="int" value="1" />
+    </sequence>
+    
+</testcase>

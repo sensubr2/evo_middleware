@@ -1,0 +1,22 @@
+<!-- FLM TestCases -->
+<project name="Core Droid testcases">
+
+     <suite name="FLM" desc="Test cases for FLM in applicable}" enable="true">
+            <testcase name="FLM_0001_OpenWithValidParam" nativeid="20601" enable="true" desc="Test to check for FLM_Open with valid parameters"/>
+            <testcase name="FLM_0002_SetOptWithValidParam" nativeid="20602" enable="true" desc="Test to check flm_setopt with valid parameters"/>
+            <testcase name="FLM_0003_SetOptWithValueListOpts" nativeid="20603" enable="true" desc="Test to check FLM_SetOpt option value list with different values"/>
+            <testcase name="FLM_0004_OpenMultipleSessions" nativeid="20604" enable="true" desc="Test to check FLM_Open for mulitple sessions"/>
+            <testcase name="FLM_0005_OpenCloseInLoop" nativeid="20605" enable="true" desc="Test to check FLM_Open and close in a loop"/>
+            <testcase name="FLM_0006_ReadData" nativeid="20606" enable="true" desc="Test to check FLM_ReadData with valid parameters"/>
+            <testcase name="FLM_0007_OpenWithCBobjNull" nativeid="20607" enable="true" desc="Test to check FLM_Open with FLM_CallbackObject as NULL"/>
+            <testcase name="FLM_0008_OpenWithNullCB" nativeid="20608" enable="true" desc="Test to check FLM_Open with NULL callback"/>
+            <testcase name="FLM_0009_GetInfoWithOptListNull" nativeid="20609" enable="true" desc="Test to check FLM_GetInfo with optionlist as NULL"/>
+            <testcase name="FLM_0010_SetOptWithValueNull" nativeid="20610" enable="false" desc="Test to check FLM_SetOpt value parameter with NULL value"/>
+            <testcase name="FLM_0011_SetOptWithNullPtr" nativeid="20611" enable="true" desc="Test to check FLM_SetOpt option val list with NULL ptr"/>
+            <testcase name="FLM_0012_CloseWithNullCB" nativeid="20612" enable="true" desc="Test to check FLM_Close with NULL callback"/>
+            <testcase name="FLM_0013_ReadDataWithNullBuf" nativeid="20613" enable="true" desc="Test to check FLM_ReadData with NULL buffer"/>
+            <testcase name="FLM_0014_ReadData" nativeid="20614" enable="true" desc="Test to check FLM_ReadData with range request"/>
+            <testcase name="FLM_0015_ReadDataRangeContentLength" nativeid="20615" enable="true" desc="Test to check FLM_ReadData with range and content length"/>
+	</suite>
+
+</project>

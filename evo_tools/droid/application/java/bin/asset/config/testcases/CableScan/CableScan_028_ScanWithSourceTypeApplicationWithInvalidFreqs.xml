@@ -1,0 +1,9 @@
+<testcase name="CableScan_028_ScanWithSourceTypeApplicationWithInvalidFreqs" desc="Cable scanning with sourceType as TS_SOURCE_APPLICATION">
+  	<sequence name="Sequence 1" enable="true" desc="Cable scan with unlikely frequencies"> 
+  			<param name="startfreq" desc="unlikely start freuency" type="int" value="0" />
+  			<param name="endfreq" desc="unlikely end frequency" type="int" value="0" />
+  			<param name="stepfreq" desc="unlikely step frequecny" type="int" value="0" />
+  			<param name="FECOuterRate" desc="FEC outer rate value " type="int" value="2" />
+  			<param name="FECInnerRate" desc="FEC inner rate value" type="int" value="15" />
+  	</sequence>
+</testcase>

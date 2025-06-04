@@ -1,0 +1,6 @@
+<!-- PDL Link File -->
+<project name="PDL">
+
+        <link name="config/L2/PDL.xml"  desc="List of test cases to be enabled for recorded stream" enable="true"/>
+        
+</project>

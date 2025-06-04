@@ -1,0 +1,26 @@
+<project name="EPG Engine">
+
+ <suite name="AutoCompleteSearch" desc="AutoCompleteSearch" enable="true"> 
+       	<testcase name="AutoCompleteSearch1" enable="true" desc="start auto complete search with  valid search string (L1)" /> 
+       	<testcase name="AutoCompleteSearch2" enable="true" desc="start auto complete search with  null search string (L1)" /> 
+		<testcase name="AutoCompleteSearch3" enable="true" desc="start autosearch to search from source SourceType.BROADCAST (L1)" /> 
+       	<testcase name="AutoCompleteSearch4" enable="true" desc="start autosearch to search from source SourceType.RECORDED (L1)" /> 
+        <testcase name="AutoCompleteSearch4a" enable="true" desc="Start Auto Complete Search with valid search string in SourceType.RECORDED  and string fields Title.(L1)"/> 
+        <testcase name="AutoCompleteSearch5" enable="true" desc="start autosearch to search from source SourceType.PDL (L1)" /> 
+        <testcase name="AutoCompleteSearch6" enable="true" desc="start autosearch to search from source SourceType.VOD(L1)" /> 
+        <testcase name="AutoCompleteSearch7" enable="false" desc="start autosearch to search from source SourceType.CATCHUP_TV " /> 
+       	<testcase name="AutoCompleteSearch8" enable="false" desc="start autosearch to search from source SourceType.RESTART_TV " /> 
+        <testcase name="AutoCompleteSearch9" enable="true" desc="start autosearch to search from source from ALL source (L1)" /> 
+       	<testcase name="AutoCompleteSearch9a" enable="true" desc="start autosearch to search from  All source. testcase to validate the case neutral search (L1)" /> 
+       	<testcase name="AutoCompleteSearch10" enable="true" desc="without  starting  auto complete search and get Search result and get Notification (L1)"/> 
+        <testcase name="AutoCompleteSearch11" enable="true" desc="after disposing auto searching session get search result and Exception should raise (L1)" /> 
+        <testcase name="AutoCompleteSearch12" enable="true" desc="The STB shall display new suggestions for every modified search string.startSearch startSearch() again before getting the callback with a different search string (L1)"/> 
+        <testcase name="AutoCompleteSearch13" enable="true" desc="The STB shall support on suggestion search string match in the following metadata in the following order specified (L1)" /> 
+        <testcase name="AutoCompleteSearch14" enable="true" desc="The STB shall support on suggestion search string match in the following metadata in the following order specified (L1)" /> 
+        <testcase name="AutoCompleteSearch15" enable="true" desc="The STB shall support on suggestion search string match in the following metadata in the following order specified (L1)" /> 
+        <testcase name="AutoCompleteSearch17" enable="true" desc="The STB shall support on suggestion search string match in the following metadata in the following order specified (L1)" /> 
+		<testcase name="AutoCompleteSearch17a" enable="true" desc="The STB shall support on suggestion search string match in the following metadata in the following order specified (L1)" /> 
+		<testcase name="AutoCompleteSearch4b" enable="true" desc="Start Auto Complete Search with valid search string in SourceType.RECORDED  string fields other than Title.search should not start. (L1)" /> 
+ </suite>	
+
+</project>

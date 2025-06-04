@@ -1,0 +1,48 @@
+<testcase name="Mrdvr_AGG_LIST_002_Booked" desc="Mrdvr_AGG_LIST_002_Booked"> 
+  
+  	<sequence name="Sequence 1" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 2" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SINGLE_TBR" type="int" value="2" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 3" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_RECURRING_TBR" type="int" value="3" />    		
+  
+  	</sequence>
+  	
+  	<sequence name="Sequence 4" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_PUSH"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_PUSH" type="int" value="4" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 5" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_DOWNLOAD"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_DOWNLOAD" type="int" value="5" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 6" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_REMOTE_RECORD"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_REMOTE_RECORD" type="int" value="6" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 7" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_REMOTE_DOWNLOAD"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_REMOTE_DOWNLOAD" type="int" value="7" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 8" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_REMOTE_REMINDER"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_REMOTE_REMINDER" type="int" value="8" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 9" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_SERIES"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_SERIES" type="int" value="9" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 10" enable="true" desc="CONTENT_BOOKING_TYPE_FILTER_REMINDER"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_REMINDER" type="int" value="10" />    		
+  	</sequence>
+  	
+  	<sequence name="Sequence 11" enable="false" desc="CONTENT_BOOKING_TYPE_FILTER_AUTOTUNE"> 
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_AUTOTUNE" type="int" value="11" />    		
+  	</sequence>
+  	
+</testcase>

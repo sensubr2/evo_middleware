@@ -1,0 +1,8 @@
+<project name="MDM Thumbnail Caching Test-Suite for PVR box">
+
+    <suite name="MDMThumbnailCaching" desc="MDM Thumbnail Caching Feature Test for PVR STB" enable="true">
+       <testcase name="MDMThumbnailCaching_001_Validation" enable="true" desc="Validate Thumbnail cache diagnostics"/>
+       <testcase name="MDMTHUMBNAILCACHE_TESTCASE_033" nativeid="21933" enable="true" desc="Validate each URL in Media-List file in Table-of-Contents DB" />
+	</suite>	
+
+</project>

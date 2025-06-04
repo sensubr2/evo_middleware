@@ -1,0 +1,32 @@
+<!-- Confict management TestCases -->
+<project name="EPG Engine">
+
+    <suite name="reviewBuffer" desc="Test cases for Review Buffer" enable="true">
+			<testcase name="ReviewBufferTestCase1" enable="true" desc="Tune to a service, check for review buffer has started after 10 seconds"/>
+			<testcase name="ReviewBufferTestCase2" enable="true" desc="Tune to a service, on RB,call pause"/>
+			<testcase name="ReviewBufferTestCase3" enable="true" desc="Tune to a service,on RB,call pause and then play"/>
+			<testcase name="ReviewBufferTestCase4" enable="true" desc="Tune to a service, on RB,call pause,play and then rewind"/>
+			<testcase name="ReviewBufferTestCase5" enable="true" desc="Tune to a service, on RB,call pause,play,rewind and then play"/>
+			<testcase name="ReviewBufferTestCase6" enable="true" desc="Tune to a service, on RB,call pause,play, rewind and then pause"/>
+			<testcase name="ReviewBufferTestCase7" enable="true" desc="Tune to a service, on RB,call pause,play and then fast-forward"/>
+			<testcase name="ReviewBufferTestCase8" enable="true" desc="Tune to a service,on RB,call pause,play, fast-forward and then play"/>
+			<testcase name="ReviewBufferTestCase9" enable="true" desc="Tune to a service,on RB,call pause,play, fast-forward and then pause"/>
+			<testcase name="ReviewBufferTestCase10" enable="true" desc="Tune to a service,on RB,call pause, change to another channel"/>
+			<testcase name="ReviewBufferTestCase11" enable="true" desc="Check for RB if the box goes to stand-by and coming back from stand-by"/>
+			<testcase name="ReviewBufferTestCase13" enable="true" desc="From current service after 10 seconds go to another service, then go back to previous service check for RB"/>
+			<testcase name="ReviewBufferTestCase14" enable="true" desc="Check for the RB depth if it is more than zero"/>
+			<testcase name="ReviewBufferTestCase15" enable="true" desc="Check for the RB depth if it is equal to zero"/>
+			<testcase name="ReviewBufferTestCase18" enable="true" desc="Tune to a service, check for RB start, then record"/>
+			<testcase name="ReviewBufferTestCase19" enable="true" desc="Tune to a service,call pause, check for RB - Beginning of file"/>
+			<testcase name="ReviewBufferTestCase20" enable="true" desc="Tune to a service,call pause, check for RB - End of file"/>	
+			<testcase name="ReviewBufferTestCase21" enable="true" desc="Press rewind key(Set speed to negative) before RB start on live channel"/>
+			<testcase name="ReviewBufferTestCase22" enable="true" desc="Set live channel stream to zero"/>
+			<testcase name="ReviewBufferTestCase23" enable="true" desc="Force Tune to same channel after RB start should restart RB"/>
+			<testcase name="ReviewBufferTestCase24" enable="true" desc="After RB start tune to different channel should restart RB"/>
+			<testcase name="ReviewBufferTestCase25" enable="true" desc="Change in RB depth should restart RB immediately"/>
+			<testcase name="ReviewBufferTestCase26" enable="true" desc="Tune to a channel and change in RB depth to 0 should immediately stop RB"/>
+			
+			
+	</suite>
+	
+</project>

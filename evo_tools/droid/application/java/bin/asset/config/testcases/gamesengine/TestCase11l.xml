@@ -1,0 +1,12 @@
+<testcase name="TestCase11j" desc="Validate the wrap value of tiled layer using setter and getter methods">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+		<param name="tileWidth" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileHeight" desc="InputParam1 Parameter" type="int" value="32" />
+		<param name="tileType" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="row" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="column" desc="InputParam1 Parameter" type="int" value="2" />
+		<param name="testcasetype" desc="positive" type="int" value="1" />
+	</sequence>	
+	
+</testcase>

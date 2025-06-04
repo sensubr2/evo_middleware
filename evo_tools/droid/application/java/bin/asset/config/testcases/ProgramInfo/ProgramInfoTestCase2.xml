@@ -1,0 +1,5 @@
+<testcase name="ProgramInfoTestCase2" desc="Get the Event name from Eventlist of current tuned service">
+	<sequence name="ProgramInfoTestCase2" enable="true" desc="Get Event name of current service" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />
+	</sequence>		
+</testcase>

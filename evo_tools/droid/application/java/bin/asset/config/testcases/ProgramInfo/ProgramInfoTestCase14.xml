@@ -1,0 +1,5 @@
+<testcase name="ProgramInfoTestCase14" desc="check FECM is available or not">
+	<sequence name="ProgramInfoTestCase14" enable="true" desc="check FECM is available or not" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="110" />
+	</sequence>		
+</testcase>

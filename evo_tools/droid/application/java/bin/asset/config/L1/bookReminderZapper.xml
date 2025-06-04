@@ -1,0 +1,29 @@
+<!-- book reminder zapper TestCases -->
+<project name="EPG Engine">
+
+       <suite name="booking" desc="To test the scenario releated to Booking reminder zapper testcases" enable="true">
+                <testcase name="ReminderTestCase2" enable="true" desc="Reminder booking scenario with booking type REMIND for future event with commit" />
+                <testcase name="ReminderTestCase5" enable="true" desc="booking scenario with booking type AUTO TUNE REMIND for future event with commit" />
+                <testcase name="ReminderTestCase8" enable="true" desc="Reminder Deletion scenario." />
+
+                <testcase name="ReminderTestCase1" enable="false" desc="Reminder booking scenario with booking type REMIND for current event" />
+                <testcase name="ReminderTestCase3" enable="false" desc="Reminder booking scenario with booking type REMIND for future event without commit" />
+                <testcase name="ReminderTestCase4" enable="false" desc="booking scenario with booking type AUTO TUNE REMIND for current event" />
+                <testcase name="ReminderTestCase6" enable="false" desc="booking scenario with booking type AUTO TUNE REMIND for future event without commit" />
+                <testcase name="ReminderTestCase7" enable="false" desc="Maximum Reminder booking scenario" />
+                <testcase name="ReminderTestCase9" enable="true" desc="Get booked reminder list in sorted order of Start Time." />
+                <testcase name="ReminderTestCase10" enable="true" desc="Get the booked reminder list in reverse sorted order of Start Time" />
+                <testcase name="ReminderTestCase11" enable="false" desc="Get the booked reminder list in sorted order of Event Name" />
+                <testcase name="ReminderTestCase12" enable="false" desc="Booking conflict scenario wrt Start Time" />
+                <testcase name="ReminderTestCase13" enable="false" desc="Booking conflict scenario wrt Event overlapping" />
+                <testcase name="ReminderTestCase14" enable="true" desc="Reminder notifation scenario for booking type REMIND and Auto tune enabled - User cancel the notification" />
+                <testcase name="ReminderTestCase15" enable="false" desc="Reminder notifation scenario for booking type REMIND and Auto tune enabled - User accept the notification" />
+                <testcase name="ReminderTestCase16" enable="true" desc="Reminder notifation scenario for booking type AUTO TUNE REMIND and Auto tune enabled - User cancel the notification" />
+                <testcase name="ReminderTestCase17" enable="true" desc="Reminder notifation scenario for booking type AUTO TUNE REMIND and Auto tune enabled - User accept the notification" />
+                <testcase name="ReminderTestCase18" enable="true" desc="Reminder notifation scenario for booking type REMIND and Auto tune disabled - User cancel the notification." />
+                <testcase name="ReminderTestCase19" enable="true" desc="Reminder notifation scenario for booking type REMIND and Auto tune disabled - User accept the notification" />
+                <testcase name="ReminderTestCase20" enable="true" desc="Reminder notifation scenario for booking type AUTO TUNE REMIND and Auto tune disabled - User cancel the notification" />
+                <testcase name="ReminderTestCase21" enable="true" desc="Reminder notifation scenario for booking type AUTO TUNE REMIND and Auto tune disabled - User accept the notification" />
+       </suite>
+
+</project>

@@ -1,0 +1,7 @@
+<testcase name="TestCase1" desc="tune to a channel/service">
+
+	<sequence name="Live tune Sequence 1" enable="true" desc="tune to a service" >
+				<param name="CHANNELNUMBER" desc="channel number to be tuned" type="int" value="101" />
+	</sequence>	
+	
+</testcase>

@@ -1,0 +1,6 @@
+<!-- MRDVR Discovery Link File -->
+<project name="MRDVR">
+
+     <link name="config/L1/MRDVR/MRDVRDeviceDiscovery_L1.xml"  desc="MRDVRDeviceDiscovery_L1" enable="true"/>
+        
+</project>

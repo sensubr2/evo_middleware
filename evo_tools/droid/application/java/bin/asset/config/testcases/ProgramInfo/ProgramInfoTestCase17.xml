@@ -1,0 +1,5 @@
+<testcase name="ProgramInfoTestCase17" desc="Get Event Duration ">
+	<sequence name="ProgramInfoTestCase17" enable="true" desc="Get Event Duration" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />
+	</sequence>		
+</testcase>

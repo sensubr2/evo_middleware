@@ -1,0 +1,6 @@
+<!-- XTV PCDB Update Testscripts Link File -->
+<project name="XTV Droid testcases">
+
+		<link name="config/L2/xtvpcdbupdate.xml"  desc="xtv pcdb update testcases" enable="true"/>
+
+</project>

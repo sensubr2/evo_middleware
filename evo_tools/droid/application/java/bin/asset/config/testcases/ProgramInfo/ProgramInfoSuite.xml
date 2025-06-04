@@ -1,0 +1,5 @@
+<suite name="ProgramInfoSuite" desc="Testcases for program info">
+
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />		
+		
+</suite>

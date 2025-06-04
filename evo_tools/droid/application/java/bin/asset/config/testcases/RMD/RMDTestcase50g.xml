@@ -1,0 +1,10 @@
+<testcase name="RMDTestCase50g" desc="To display based on the non applicable filterTypes and requestType of CONTENT_DETAIL and validate BaseContent">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+		<param name="CONTENT_ID_VALUE" desc="MetadataFilterTypes" type="String" value="32456" />
+		<param name="CONTENT_INSTANCE_ID_VALUE" desc="MetadataFilterTypes" type="String" value="34"/>
+		<param name="LANGUAGE_VALUE" desc="MetadataFilterTypes" type="String" value="eng" />
+		<param name="CLASSIFICATION_ID_VALUE" desc="MetadataFilterTypes" type="String" value="123" />
+	</sequence>	
+	
+</testcase>

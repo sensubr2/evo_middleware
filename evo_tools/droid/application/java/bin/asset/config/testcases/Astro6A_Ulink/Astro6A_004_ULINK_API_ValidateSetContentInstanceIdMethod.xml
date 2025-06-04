@@ -1,0 +1,14 @@
+<testcase name="Astro6A_004_ULINK_API_ValidateSetContentInstanceIdMethod" desc="ASTRO 6A ULINK Validate Set Content Instance Id Method">
+	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="contentInstanceId" desc="contentInstanceId" type="String" value="programid://622665" />  			
+  	</sequence>
+  	<sequence name="VALID" enable="true" desc=" valid input "> 		
+  			<param name="contentInstanceId" desc="contentInstanceId" type="String" value="programid://622665" />  			
+  	</sequence>
+  	<sequence name="VALID" enable="true" desc="valid input "> 		
+  			<param name="contentInstanceId" desc="contentInstanceId" type="String" value="programid://622665" />  			
+  	</sequence>
+  	<sequence name="INVALID" enable="true" desc=" invalid input"> 		
+  			<param name="contentInstanceId" desc="contentInstanceId" type="String" value="" />  			
+  	</sequence>
+</testcase>

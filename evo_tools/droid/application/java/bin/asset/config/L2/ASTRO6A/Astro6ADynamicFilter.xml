@@ -1,0 +1,13 @@
+<project name="EPG Engine">
+     <suite name="Astro6ADynamicFilter" desc="Astro6ADynamicFilter" enable="true">
+	 	<testcase name="Astro6A_001_DYNFIL_QueryForClassificationButton" enable="true" desc="QueryForClassificationButton" />
+			<testcase name="Astro6A_002_DYNFIL_QueryForClassificationFilter" enable="true" desc="QueryForClassificationFilter" />
+			<testcase name="Astro6A_003_DYNFIL_QueryForSubClassificationOfButton" enable="true" desc="QueryForClassificationButton" />
+			<testcase name="Astro6A_004_DYNFIL_QueryForSubClassificationOfFilter" enable="true" desc="QueryForClassificationFilter" />
+			<testcase name="Astro6A_005_DYNFIL_QueryForSubClassificationOfFilterForAllButon" enable="true" desc="QueryForSubClassificationOfFilteterForAllButon" />
+			<testcase name="Astro6A_006_DYNFIL_QueryForGSAByPassingClassificationKeys" enable="true" desc="QueryForGSAByPassingClassificationKeys" />
+			<testcase name="Astro6A_007_DYNFIL_QueryForGSAByPassingNullClassificationKeys" enable="true" desc="QueryForGSAByPassingNullClassificationKeys" />
+			<testcase name="Astro6A_008_DYNFIL_QuerySameRequestMultipleTimes" enable="true" desc="QuerySameRequestMultipleTimes" /> 
+			<testcase name="Astro6A_009_DYNFIL_QueryDifferentRequestMultipleTimes" enable="true" desc="QuerySameRequestMultipleTimes" />
+     </suite>
+</project>

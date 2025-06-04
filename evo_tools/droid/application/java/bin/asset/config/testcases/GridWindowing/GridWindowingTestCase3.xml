@@ -1,0 +1,7 @@
+<testcase name="GridWindowingTestCase3" desc="tune to a channel/service">
+	<sequence name="Sequence 1" enable="true" desc="tune to a service" >
+	
+				<param name="CHANNELNUMBER" desc="1" type="int" value="101" />
+				<param name="SERVICE1" desc="1" type="int" value="101" />
+	</sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<!-- ChannelChange Link File -->
+<project name="ChannelChange">
+
+        <link name="config/L2/LiveStreaming/ChannelChange.xml"  desc="Test cases to be enabled on channelchange" enable="true"/>
+        
+</project>

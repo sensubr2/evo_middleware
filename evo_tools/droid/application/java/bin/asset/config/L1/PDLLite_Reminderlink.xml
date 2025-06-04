@@ -1,0 +1,6 @@
+<!-- PDLLite Reminder Link File -->
+<project name="PDLLite">
+
+        <link name="config/L1/PDLLite_Reminder.xml"  desc="List of PDLLite Reminder test cases" enable="true"/>
+        
+</project>

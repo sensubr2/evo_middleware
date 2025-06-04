@@ -1,0 +1,8 @@
+<testcase name="TestCase21f" desc="Invoke the rotate API on the image object should not thrown any exception">
+
+     <sequence name="Sequence1" enable="true" desc="Positive scaling">
+        <param name="scaleX" desc="X scaling factor" type="int" value="20"/>
+        <param name="scaleY" desc="Y scaling factor" type="int" value="20"/>
+    </sequence>
+    
+</testcase>

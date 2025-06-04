@@ -1,0 +1,17 @@
+<project name="XTV Sample rec">
+
+ <suite name="XTVRecord" desc="Test cases for recording" enable="true">
+ 
+  <testcase name="XTVRecordTestcase1"             enable="false" desc="Test case for delete during playback" />
+  <testcase name="XTVRecordTestcase2"          	  enable="false" desc="Test case for Stop" /> 
+  <testcase name="XTVRecordTestcase3" 		 	  enable="true" desc="upgrade remind to Series" />
+  <testcase name="XTVRecordTestcase4"             enable="false" desc="Test case for delete during record" />
+  <testcase name="XTVRecordTestcase5"             enable="true" desc="Changing from series to remind" />
+  <testcase name="XTVRecordTestcase6"       	  enable="true" desc="Changing from series to record" />
+  <testcase name="XTVRecordTestcase7"             enable="false" desc="Test case for delete after record" />
+  <testcase name="XTVRecordTestcase9" 		 	  enable="false" desc="Reminder conflict" />
+  <testcase name="XTVRecordTestcase8"        	  enable="true" desc="Test case for Back to Back recording" />
+  
+              
+  </suite>
+  </project>

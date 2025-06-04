@@ -1,0 +1,8 @@
+<testcase name="TestCase11h" desc="Invoke the set tile API of a tiled layer should not thrown any exception">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+		<param name="newRowPosition" desc="InputParam1 Parameter" type="int" value="1" />
+		<param name="newColumnPosition" desc="InputParam1 Parameter" type="int" value="2" />
+	</sequence>	
+	
+</testcase>

@@ -1,0 +1,11 @@
+<testcase name="SkipChannel_007_BookEventForReminderOrAutoTuneAddSameInSkipList" desc="book event for reminder/auto-tune and add same in skip list">
+	<sequence name="Sequence 1" enable="true" desc="for booking reminder">	
+		<param name="reminderAuto" desc="reminderauto variable" type="int" value="1" />
+		<param name="serviceChannel" desc="serviceChannel" type="int" value="108" />
+  	</sequence>
+	
+	<sequence name="Sequence 2" enable="true" desc="for booking auto-tune reminder">
+		<param name="reminderAuto" desc="reminderauto variable" type="int" value="2" />
+		<param name="serviceChannel" desc="serviceChannel" type="int" value="108" />
+  	</sequence>
+</testcase>

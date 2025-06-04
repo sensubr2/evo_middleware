@@ -1,0 +1,58 @@
+<!-- ExpansionDisk TestCases -->
+<project name="XTV Droid testcases">
+
+      <suite name="ExpansionDisk" desc="Test cases for ExpansiondISK" enable="true">
+			<testcase name="ExpansionDisk_TestCase_1" nativeid="50001" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_2" nativeid="50002" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_3" nativeid="50003" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_4" nativeid="50004" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_5" nativeid="50005" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_6" nativeid="50006" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_7" nativeid="50007" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_8" nativeid="50008" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_9" nativeid="50009" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_10" nativeid="50010" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_11" nativeid="50011" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_12" nativeid="50012" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_13" nativeid="50013" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_14" nativeid="50014" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_15" nativeid="50015" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_16" nativeid="50016" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_17" nativeid="50017" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_18" nativeid="50018" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_19" nativeid="50019" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_20" nativeid="50020" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_21" nativeid="50021" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_22" nativeid="50022" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_23" nativeid="50023" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_24" nativeid="50024" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_25" nativeid="50025" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_26" nativeid="50026" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_27" nativeid="50027" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_28" nativeid="50028" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_29" nativeid="50029" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_30" nativeid="50030" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_31" nativeid="50031" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_32" nativeid="50032" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_33" nativeid="50033" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_34" nativeid="50034" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_35" nativeid="50035" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_36" nativeid="50036" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_37" nativeid="50037" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_38" nativeid="50038" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_39" nativeid="50039" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_40" nativeid="50040" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_41" nativeid="50041" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_42" nativeid="50042" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_43" nativeid="50043" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_44" nativeid="50044" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_45" nativeid="50045" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_46" nativeid="50046" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_47" nativeid="50047" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_48" nativeid="50048" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_49" nativeid="50049" enable="true" desc=" Expansion disk testcase"/>
+			<testcase name="ExpansionDisk_TestCase_50" nativeid="50050" enable="true" desc=" Expansion disk testcase"/>
+			
+	  </suite>
+
+</project>

@@ -1,0 +1,47 @@
+
+<testcase name="GFX_003_StringWidth" desc="stringwidth">            
+    <sequence name="Sequence 1" enable="true" desc="1 display string width">
+        
+       <param name="pointsize" desc="pointsize" type="int" value="25" /> 
+	   <param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="200" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="fontfileName" desc="fontfileName" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value="display string width" />        
+		
+    
+	</sequence>
+	 <sequence name="Sequence 2" enable="true" desc="2 display string width for PT 30">
+        
+       <param name="pointsize" desc="pointsize" type="int" value="30" /> 
+	   <param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="200" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="fontfileName" desc="fontfileName" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value="display string width for PT 30" />        
+	
+	</sequence>
+	<sequence name="Sequence 3" enable="true" desc="3 display string width for PT 35">
+        
+       <param name="pointsize" desc="pointsize" type="int" value="35" /> 
+	   <param name="fontengineToBeUsed" desc="fontengineToBeUsed" type="int" value="7" />       
+
+        <param name="RectColorR" desc="Red Component of the Rectangle Color" type="int" value="20" />
+        <param name="RectColorG" desc="Green Component of the Rectangle Color" type="int" value="200" />
+        <param name="RectColorB" desc="Blue Component of the Rectangle Color" type="int" value="50" />
+        <param name="RectColorA" desc="Alpha Component of the Rectangle Color" type="int" value="255" />		
+		<param name="stringfilename" desc="stringfilename" type="string" value="string.txt" /> 
+		<param name="fontfileName" desc="fontfileName" type="string" value="sitara.ttf" />         
+        <param name="testCasedescription" desc="Test Case Desc" type="string" value="display string width for PT 35" />        
+	
+	</sequence>
+</testcase>
+

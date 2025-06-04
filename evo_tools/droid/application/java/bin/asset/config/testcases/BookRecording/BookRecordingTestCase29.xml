@@ -1,0 +1,5 @@
+<testcase name="BookRecordingTestCase29" desc="Delete all events in series">
+	<sequence name="Sequence 1" enable="true" desc=" TODO "> 		
+  			<param name="Service1" desc="1" type="int" value="201" />  		
+  </sequence>
+</testcase>

@@ -1,0 +1,6 @@
+<!-- Rich Metadata Use case list file path -->
+<project name="RMD">
+
+        <link name="config/L1/RMD.xml"  desc="Rich Metadata Use case list file path" enable="true"/>
+        
+</project>

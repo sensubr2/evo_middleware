@@ -1,0 +1,6 @@
+<!-- StreamState Link File -->
+<project name="PPM">
+
+        <link name="config/L2/PPM_Reminder.xml"  desc="List of test cases to be enabled on PPM Reminder" enable="true"/>
+        
+</project>

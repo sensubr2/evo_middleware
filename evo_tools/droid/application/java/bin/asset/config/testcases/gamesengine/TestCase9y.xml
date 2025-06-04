@@ -1,0 +1,8 @@
+<testcase name="TestCase9y" desc="Validate the Size of rectangularCollisionArea using getter and setter">
+
+    <sequence name="Sequence 1" enable="true" desc="Sequence 1" >
+            <param name="height" desc="Height to be set" type="int" value="32" />
+            <param name="Width" desc="Width to be set" type="int" value="32" />
+    </sequence>
+    
+</testcase>

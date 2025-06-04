@@ -1,0 +1,19 @@
+<testcase name="ProgramInfoTestCase19" desc="Get Event AZEvent Type">
+	<sequence name="ProgramInfoTestCase19" enable="true" desc="Get Event AZEvent Type" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned" type="int" value="101" />
+		<param name="TOTAL_NO_OF_EVENT" desc="total num of event" type="int" value="5" />
+		
+		<param name="EVENT_NAME_OF_INDEX_0" desc="Event Description" type="string" value="Behind the Scene" />
+		<param name="EVENT_NAME_OF_INDEX_1" desc="Event Description" type="string" value="Ten Sports News" />
+		<param name="EVENT_NAME_OF_INDEX_2" desc="Event Description" type="string" value="Blue Birdy" />
+		<param name="EVENT_NAME_OF_INDEX_3" desc="Event Description" type="string" value="American  Alabama" />
+		<param name="EVENT_NAME_OF_INDEX_4" desc="Event Description" type="string" value="James Bond J" />
+		
+		<param name="EVENT_AZ_EVENT_TYPE_INDEX_0" desc="Event AZEvent Type" type="int" value="1" /> 
+  		<param name="EVENT_AZ_EVENT_TYPE_INDEX_1" desc="Event AZEvent Type" type="int" value="1" />
+  		<param name="EVENT_AZ_EVENT_TYPE_INDEX_2" desc="Event AZEvent Type" type="int" value="1" />
+  		<param name="EVENT_AZ_EVENT_TYPE_INDEX_3" desc="Event AZEvent Type" type="int" value="1" />
+  		<param name="EVENT_AZ_EVENT_TYPE_INDEX_4" desc="Event AZEvent Type" type="int" value="1" />
+  		
+	</sequence>		
+</testcase>

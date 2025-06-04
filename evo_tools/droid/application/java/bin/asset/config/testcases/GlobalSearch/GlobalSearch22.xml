@@ -1,0 +1,9 @@
+<testcase name="GlobalSearch22" desc="Start global search : wait for SEAERCH_COMPLTE OR SEARCH_PROGRESS : call two time retrieve  page simultaneously ">
+		<sequence name="Sequence 1" enable="true" desc="Start global search : wait for SEAERCH_COMPLTE OR SEARCH_PROGRESS : call two time retrieve  page simultaneously" >
+						<param name="languageCode" desc="1" type="string" value="nor" />
+						<param name="source" desc="1" type="int" value="2" />
+						<param name="searchField" desc="1" type="int" value="268435455" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="order" desc="1" type="int" value="1" />
+		</sequence>
+</testcase>

@@ -1,0 +1,12 @@
+<testcase name="testDefaultProfileSettings" desc="Reading the default value of PR and VTI">
+
+  	<sequence name="Sequence 1" enable="true" desc="default value of user 0">
+  			<param name="INPUT_PARENTAL_RATING_0" desc=" default PR of user 0" type="int" value="21" />
+  			<param name="INPUT_VIEWING_START_TIME_0" desc="default start time of user 0" type="String" value="0" />
+  			<param name="INPUT_VIEWING_DURATION_0" desc="default duration of user 0" type="int" value="1440" />
+
+  			<param name="INPUT_PARENTAL_RATING_1" desc="default PR of user 1" type="int" value="12" />
+			<param name="INPUT_VIEWING_START_TIME_1" desc="default start time of user 1" type="String" value="1500" />
+			<param name="INPUT_VIEWING_DURATION_1" desc="default duration of user 1" type="int" value="60" />
+  	</sequence>
+</testcase>

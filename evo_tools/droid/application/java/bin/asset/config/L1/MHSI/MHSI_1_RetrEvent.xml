@@ -1,0 +1,9 @@
+<!-- Mhsi TestCases -->
+<project name="Core Droid">
+
+      <suite name="mhsi" desc="Test cases for mhsi" enable="true">
+      			<testcase name="MHSI_1_RetrEvent" nativeid="26001" enable="true" desc="MHSI_01: Retrieve event info  " />
+      </suite>
+	  
+</project>
+

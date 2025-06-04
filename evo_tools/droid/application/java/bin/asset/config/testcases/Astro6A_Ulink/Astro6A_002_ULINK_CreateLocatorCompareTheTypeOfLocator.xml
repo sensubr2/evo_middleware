@@ -1,0 +1,8 @@
+<testcase name="Astro6A_002_ULINK_CreateLocatorCompareTheTypeOfLocator" desc="ASTRO 6A ULINK Create Locator Compare The Type Of Locator">
+	<sequence name="locator for valid" enable="true" desc=" TODO "> 		
+  			<param name="contentId" desc="contentId" type="String" value="programid://622665" />
+  			<param name="contentInstanceId" desc="contentInstanceId" type="String" value="programid://622665" />
+  			<param name="locType" desc="locType" type="int" value="8" />
+  			<param name="orginType" desc="orginType" type="int" value="2" />  			
+  	</sequence>
+</testcase>

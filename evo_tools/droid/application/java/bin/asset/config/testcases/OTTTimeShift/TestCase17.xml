@@ -1,0 +1,6 @@
+<testcase name="TestCase17" desc="Set front end type as HYB and check for Time Shift Jump functionality with positive value">
+	<sequence name="Sequence 1 " enable="true" desc=" Sequence 1" >									
+			<param name="BOUQUETID" desc=" BOUQUET ID is " type="int" value="0x62C1" />
+			<param name="MAXIMUM_FRONT_END" desc=" MAXIMUM_FRONT_END is " type="int" value="2" />
+	</sequence>		
+</testcase>

@@ -1,0 +1,5 @@
+<testcase name="CableScan_010_SetSearchType" desc="to check working of networkSearchFilter.setSearchType by setting valid searchType">
+	<sequence name="Sequence 1" enable="true" desc="setting the searchType SEARCH_TYPE_SINGLE_SCAN">
+			<param name="SEARCHTYPE" desc="Giving the proper search type" type="int" value="01" />
+  	</sequence>
+</testcase>

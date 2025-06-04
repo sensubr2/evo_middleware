@@ -1,0 +1,12 @@
+<testcase name="TestCase21e" desc="Invoke the rotate API on the image object should not thrown any exception">
+
+    
+    <sequence name="Sequence1" enable="true" desc="Positive Rotation">
+        <param name="angleOfRotation" desc="Angle by which it should be rotated" type="int" value="45"/>
+    </sequence>
+    
+    <sequence name="Sequence2" enable="true" desc="Negative Rotation">
+        <param name="angleOfRotation" desc="Angle by which it should be rotated" type="int" value="-45"/>
+    </sequence>
+    
+</testcase>

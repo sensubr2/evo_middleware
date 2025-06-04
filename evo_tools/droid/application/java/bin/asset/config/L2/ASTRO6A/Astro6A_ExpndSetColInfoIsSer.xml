@@ -1,0 +1,18 @@
+<!-- Astro6A_ExpndSetColInfoIsSer Test Cases -->
+<project name="Astro6A_ExpndSetColInfoIsSer">
+	<suite name="Astro6A_ExpndSetColInfoIsSer" desc="To test Astro6A_ExpndSetColInfoIsSer Test Cases for expand feature" enable="true">	
+		<testcase name="Astro6A_001_IsCollapSrchWthDiffSrchMaskWthSrchFieldAsTitleSortByTitleAndSortTitle" enable="true" desc="Astro6A_001_IsCollapSrchWthDiffSrchMaskWthSrchFieldAsTitleSortByTitleAndSortTitle" />
+		<testcase name="Astro6A_002_IsCollapSrchWthSrchFieldAsAllStringFieldSortByTitleAndSortTitle" enable="true" desc="Astro6A_002_IsCollapSrchWthSrchFieldAsAllStringFieldSortByTitleAndSortTitle" />
+		<testcase name="Astro6A_003_IsCollapExpndMultipleTimes" enable="true" desc="Astro6A_003_IsCollapExpndMultipleTimes" />
+		<testcase name="Astro6A_004_APIIsCollapExpndWthInvalidParam" enable="true" desc="Astro6A_004_APIIsCollapExpndWthInvalidParam" />
+	</suite>
+	
+	<suite name="Astro6A_ExpndSetColInfoIsSer" desc="To test Astro6A_ExpndSetColInfoIsSer Test Cases for setCollapsedInfo feature" enable="true">	
+		<testcase name="Astro6A_005_IsCollapSearchWthCollapsedInfoAndInvalidInfo" enable="true" desc="Astro6A_005_IsCollapSearchWthCollapsedInfoAndInvalidInfo" />
+	</suite>
+	
+	<suite name="Astro6A_ExpndSetColInfoIsSer" desc="To test Astro6A_ExpndSetColInfoIsSer Test Cases for isSerieslinked feature" enable="true">	
+		<testcase name="Astro6A_006_isSeriesLinkedBookSeriesRecordingAndCancelLastSearch" enable="true" desc="Astro6A_006_isSeriesLinkedBookSeriesRecordingAndCancelLastSearch" />
+		<testcase name="Astro6A_007_isSeriesLinkedBookRecordingSomeSeriesAndNormalEventsSearch" enable="true" desc="Astro6A_007_isSeriesLinkedBookRecordingSomeSeriesAndNormalEventsSearch" />
+	</suite>
+</project>

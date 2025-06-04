@@ -1,0 +1,44 @@
+<!-- Favourite TestCases -->
+<project name="EPG Engine">
+
+        <suite  name="favouriteService" desc="Test cases for Service Information" enable="true">
+                <testcase name="TestCase1" enable="true"  desc="Retrieve the super user favourite service list using the filter LIST_TYPE_ALL and set a service as favourite." />
+                <testcase name="TestCase2" enable="true"  desc="Retrieve the favourite service list using the filter LIST_TYPE_ALL for non super user and set a service as favourite." />
+                <testcase name="TestCase3" enable="true"  desc="Retrive the super user favourite service list using the filter LIST_TYPE_FAVOURITE and set a service as favourite." />
+                <testcase name="TestCase4" enable="true"  desc="Retrieve the favourite service list using the filter LIST_TYPE_FAVOURITE for non super user and set a service as favourite." />
+                <testcase name="TestCase5" enable="true"  desc="Retrieve the favourite service list using the filter LIST_TYPE_FAVOURITE for superuser.Insert a duplicate entry." />
+                <testcase name="TestCase6" enable="false"  desc="Add a service as favourite when the favourite list is full, LIST_TYPE_FAVOURITE, Non Super User" />
+                <testcase name="TestCase7" enable="false"  desc="Add a service as favourite when the favourite list is full, LIST_TYPE_ALL, Super User" />
+                <testcase name="TestCase8" enable="true"  desc="Retrieve the super user favourite service list using the filter LIST_TYPE_ALL and set a service as favourite." />
+                <testcase name="TestCase9" enable="true"  desc="Retrieve the favourite service list using the filter LIST_TYPE_ALL for non super user and set a service as favourite." />
+                <testcase name="TestCase10" enable="true"  desc="Retrive the super user favourite service list using the filter LIST_TYPE_FAVOURITE and set a service as favourite." />
+                <testcase name="TestCase11" enable="true"  desc="Set a service as favourite, LIST_TYPE_FAVOURITE, non super user" />
+                <testcase name="TestCase12" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE, Reorder the auto favourite list." />
+                <testcase name="TestCase13" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE, Reorder the auto favourite list." />
+                <testcase name="TestCase14" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE_UNIQUE, SetFavouriteService(service)" />
+                <testcase name="TestCase15" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE_UNIQUE, SetFavouriteService(service)" />
+                <testcase name="TestCase16" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE_UNIQUE, SetFavouriteService(service, slotNumber)" />
+                <testcase name="TestCase17" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE_UNIQUE, SetFavouriteService(service, slotNumber)" />
+                <testcase name="TestCase18" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE_UNIQUE, remove(service)" />
+                <testcase name="TestCase19" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE_UNIQUE, remove(service)" />
+                <testcase name="TestCase20" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_ALL, remove(service)" />
+                <testcase name="TestCase21" enable="false"  desc="User: Non-SuperUser, Filter:LIST_TYPE_ALL, remove(service)" />
+                <testcase name="TestCase22" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE, remove(service)" />
+                <testcase name="TestCase23" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE, remove(service)" />
+                <testcase name="TestCase24" enable="false"  desc="Remove a service from empty favourite service list" />
+                <testcase name="TestCase25" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE_UNIQUE, remove(slot_num)" />
+                <testcase name="TestCase26" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE, remove(slot_num)" />
+                <testcase name="TestCase27" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_ALL, remove(slot_num)" />
+                <testcase name="TestCase28" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE, remove(slot_num)" />
+                <testcase name="TestCase29" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE, removeAll()" />
+                <testcase name="TestCase30" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_FAVOURITE, removeAll()" />
+                <testcase name="TestCase31" enable="true"  desc="User: SuperUser, Filter:LIST_TYPE_ALL, removeAll()" />
+                <testcase name="TestCase32" enable="true"  desc="User: Non-SuperUser, Filter:LIST_TYPE_FAVOURITE, Remove all services from empty favourite service list." />
+                <testcase name="TestCase33" enable="false"  desc="User: Non-SuperUser, Filter:LIST_TYPE_ALL, Remove all services from empty favourite service list." />
+                <testcase name="TestCase34" enable="false"  desc="Assign a service to non user from other non super user favourite service list" />
+                <testcase name="TestCase35" enable="false"  desc="Assign a service from super user favourite service list to non super user" />
+                <testcase name="TestCase36" enable="false"  desc="Assign a service from super user favourite service list to non super user who is already having this service as favourite" />
+                <testcase name="TestCase37" enable="false"  desc="Assign a service from super user favourite service list to non super user who's favourite service list is full." />
+        </suite>
+
+</project>

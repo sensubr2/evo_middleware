@@ -1,0 +1,17 @@
+<!--EMD PVR TBR TestCases -->
+
+<project name="EMD_PVR">
+		<suite name="EMD_TBR" desc="Test Cases for EMD PVR Time based Recoding" enable="true">				
+				<testcase name="TBR_BookOnceEvent" enable="true" desc="Book TBR Once for future time N List Booked events N Delete them"/>				
+				<testcase name="TBR_BookDailyEvent" enable="true" desc="Book TBR Daily for future time N List Booked events N Delete them"/>
+				<testcase name="TBR_BookWeeklyEvent" enable="true" desc="Book TBR Weekly for future time N List Booked events N Delete them"/>
+				<testcase name="TBR_BookWeekDaysEvent" enable="true" desc="Book TBR Weekdays for future time N List Booked events N Delete them"/>
+				<testcase name="TBR_BookOnceNRecordNList" enable="true" desc="Book TBR Once for nearest time N record it N List recorded events N Delete them"/>
+				<testcase name="TBR_BookOnceNRecordNListNPlay" enable="true" desc="Book TBR Once for nearest time N record it N List recorded events N playback it N Delete them"/>
+
+				<testcase name="TBR_BookTunedServieEventWithRBOFF" enable="false" desc="Book and record schedule booking for currently tuned service with record time in future while RB is OFF"/>
+				<testcase name="TBR_BookUnTunedServieEventWithRBOFF" enable="false" desc="Book and record schedule booking for untuned service with record time in future while RB is OFF"/>
+				<testcase name="TBR_BookTunedServieEventWithRBON" enable="false" desc="Book and record schedule booking for currently tuned service with record time in future while RB is ON"/>
+				<testcase name="TBR_BookUnTunedServieEventWithRBON" enable="false" desc="Book and record schedule booking for untuned service with record time in future while RB is ON"/>
+		</suite>
+</project>

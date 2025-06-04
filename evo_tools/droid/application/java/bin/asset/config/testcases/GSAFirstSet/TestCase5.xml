@@ -1,0 +1,6 @@
+<testcase name="TestCase5" desc="validating setSearchLanguage  api with valid arguments">
+	<sequence name="Sequence 1" enable="true" desc="validating setSearchLanguage  " > 		
+  			<param name="SearchLanguage" desc=" SearchLanguage with valid value" type="string" value="joy" />
+  			<param name="waitingTime" desc=" waitingTime" type="int" value="1000" />
+   </sequence>
+</testcase>

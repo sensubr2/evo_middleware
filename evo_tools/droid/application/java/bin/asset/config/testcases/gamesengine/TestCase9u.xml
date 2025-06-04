@@ -1,0 +1,17 @@
+<testcase name="TestCase9u" desc="Validate the values set using setter methods of rectangular collision areas">
+
+	<sequence name="Sequence one" enable="true" desc="Sequence 1" >
+			<param name="xValue" desc="InputParam1 Parameter" type="int" value="2" />
+			<param name="yValue" desc="InputParam1 Parameter" type="int" value="4" />
+			<param name="width" desc="InputParam1 Parameter" type="int" value="5" />
+			<param name="height" desc="InputParam1 Parameter" type="int" value="6" />
+	</sequence>
+	
+	<sequence name="Sequence one" enable="true" desc="Sequence 2" >
+            <param name="xValue" desc="InputParam1 Parameter" type="int" value="2" />
+            <param name="yValue" desc="InputParam1 Parameter" type="int" value="4" />
+            <param name="width" desc="InputParam1 Parameter" type="int" value="5" />
+            <param name="height" desc="InputParam1 Parameter" type="int" value="6" />
+    </sequence> 
+    
+</testcase>

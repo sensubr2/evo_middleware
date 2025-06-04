@@ -1,0 +1,7 @@
+<testcase name="TestCase63" desc=" validate setPage() API from GlobalSearchProvider interface   with invalid pagesize ">
+		<sequence name="Sequence 1" enable="true" desc=" validate setPage() API from GlobalSearchProvider interface   with invalid pagesize" >
+						<param name="order" desc="1" type="int" value="1" />
+						<param name="sortType" desc="1" type="int" value="1" />
+						<param name="pageSize" desc="1" type="int" value="-6" />
+		</sequence>
+</testcase>

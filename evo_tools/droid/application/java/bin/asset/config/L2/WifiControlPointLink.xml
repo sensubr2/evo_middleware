@@ -1,0 +1,6 @@
+<!-- WifiControlPoint Link File -->
+<project name="WifiControlPoint">
+
+        <link name="config/L2/WifiControlPoint.xml"  desc="WifiControlPoint Testacses" enable="true"/>
+
+</project>

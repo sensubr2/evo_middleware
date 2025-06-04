@@ -1,0 +1,12 @@
+<!--PDLLite Reminder test cases list -->
+<project name="EPG Engine">
+
+       <suite  name="PDLLite" desc="Test cases for PDLLite Reminder" enable="true">
+              <testcase name="Reminder.REM_001_BookSingleReminder" enable="true" desc="Book single future event to reminder of a service and check"/>
+              <testcase name="Reminder.REM_002_DeleteSingleReminder" enable="false" desc="Delete single reminder which is booked in REM_001_BookSingleReminder"/>
+              <testcase name="Reminder.REM_003_BookMultipleReminders" enable="true" desc="Book multiple future event to reminder of a service and check"/>
+              <testcase name="Reminder.REM_004_BookMultiRemRebootAndCheck" enable="true" desc="Book multiple future event to reminder of a service reboot and check booked events"/>
+			  
+		</suite>
+
+</project>

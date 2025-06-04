@@ -1,0 +1,26 @@
+<testcase name="GlobalSearch27p" desc="Start GS with filter setCriteriaFlags() and validate the results retrieved.">
+		<sequence name="Sequence 1" enable="true" desc="SD" >
+						<param name="searchField" desc="1" type="int" value="0x00001" />
+						<param name="searchString" desc="1" type="String" value="5002" />
+		</sequence>
+		<sequence name="Sequence 2" enable="false" desc="HD" >
+						<param name="searchField" desc="1" type="int" value="0x00002" />
+						<param name="searchString" desc="1" type="String" value="5002" />
+		</sequence>
+		<sequence name="Sequence 3" enable="false" desc="3D" >
+						<param name="searchField" desc="1" type="int" value="0x00020" />
+						<param name="searchString" desc="1" type="String" value="5002" />
+		</sequence>
+		<sequence name="Sequence4" enable="false" desc="IPPV" >
+						<param name="searchField" desc="1" type="int" value="0x00040" />
+						<param name="searchString" desc="1" type="String" value="5002" />
+		</sequence>
+		<sequence name="Sequence 5" enable="false" desc="OPPV" >
+						<param name="searchField" desc="1" type="int" value="0x00080" />
+						<param name="searchString" desc="1" type="String" value="5002" />
+		</sequence>
+		<sequence name="Sequence6" enable="false" desc="CLEAR" >
+						<param name="searchField" desc="1" type="int" value="0xfffffff" />
+						<param name="searchString" desc="1" type="String" value="5002" />
+		</sequence>
+</testcase>

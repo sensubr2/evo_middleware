@@ -1,0 +1,26 @@
+<!-- EIT TestCases -->
+<project name="Core DROID">
+
+    <suite name="EitPfAcquisition" desc="EITPF acsquisition DROID Testcases" enable="true">
+			<testcase name="EIT_TESTCASE_018" nativeid="21618" enable="true" desc="Testcase to aquire EITPF data for ACTAL TS service"/>
+            <testcase name="EIT_TESTCASE_019" nativeid="21619" enable="true" desc="Testcase to aquire EITPF data for OTHER TS service"/>
+            <testcase name="EIT_TESTCASE_020" nativeid="21620" enable="true" desc="Testcase to aquire EITPF data for RADIO service"/>
+            <testcase name="EIT_TESTCASE_021" nativeid="21621" enable="true" desc="Testcase to aquire EITPF data for IPPV service"/>
+            <testcase name="EIT_TESTCASE_022" nativeid="21622" enable="true" desc="Testcase to aquire EITPF data for 24Hr Event service"/>
+            <testcase name="EIT_TESTCASE_023" nativeid="21623" enable="true" desc="Testcase to aquire EITPF data for 10Sec Event service"/>
+            <testcase name="EIT_TESTCASE_024" nativeid="21624" enable="true" desc="Testcase to aquire EITPF data for 5Sec Event service"/>
+            <testcase name="EIT_TESTCASE_025" nativeid="21625" enable="false" desc="Testcase to aquire EITPF data for third party service"/>
+            <testcase name="EIT_TESTCASE_026" nativeid="21626" enable="false" desc="Testcase to acquire the duplication of EITPF data to the ACTUAL TS service"/>
+            <testcase name="EIT_TESTCASE_027" nativeid="21627" enable="false" desc="Testcase to acquire the duplication of EITPF data to the OTHER TS service"/>
+            <testcase name="EIT_TESTCASE_028" nativeid="21628" enable="true" desc="Testcase to acquire EITPF in STANDBY mode to the actual ts service"/>
+            <testcase name="EIT_TESTCASE_029" nativeid="21629" enable="true" desc="Testcase to acquire EITPF in STANDBY mode to the other ts service"/>
+            <testcase name="EIT_TESTCASE_030" nativeid="21630" enable="false" desc="Testcase to disable EITPF for the service where EITPF not acquired"/>
+            <testcase name="EIT_TESTCASE_031" nativeid="21631" enable="false" desc="Testcase to acquire EITPF for the service which is not present in the BAT"/>
+            <testcase name="EIT_TESTCASE_032" nativeid="21632" enable="false" desc="Testcase to acquire EITPF for the invalid TS And network Id"/>
+            <testcase name="EIT_TESTCASE_033" nativeid="21633" enable="false" desc="Testcase to acquire EITPF for the unavailable service reference"/>
+            <testcase name="EIT_TESTCASE_034" nativeid="21634" enable="true" desc="Testcase to acquire the EITPF for all services present in the BAT"/>
+            <testcase name="EIT_TESTCASE_037" nativeid="21637" enable="true" desc="Testcase to enable EITPF for null ser_ref"/>
+            <testcase name="EIT_TESTCASE_040" nativeid="21640" enable="false" desc="Testcase to disable EITPF by passing null ser_ref"/>
+    </suite>
+
+</project>

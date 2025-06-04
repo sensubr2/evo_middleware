@@ -1,0 +1,22 @@
+
+
+touch x
+
+chmod -R 777 /NDS/* 
+
+cd /NDS/bin
+
+ulimit -c unlimited
+
+
+
+
+
+
+
+
+
+
+
+
+

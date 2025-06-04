@@ -1,0 +1,6 @@
+<!-- LastViewedPosition Link File -->
+<project name="LastViewedPosition">
+
+        <link name="config/L1/LastViewedPosition.xml"  desc="LastViewedPosition" enable="true"/>
+        
+</project>

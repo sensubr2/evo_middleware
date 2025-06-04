@@ -1,0 +1,6 @@
+cd $exec_dir$
+
+
+
+
+/NDS/bin/mor_droid_ViasatZapper

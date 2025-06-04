@@ -1,0 +1,15 @@
+<testcase name="AutoCompleteSearch0010" desc="Auto complete search for invalid event status">
+  	  	
+  	<sequence name="Sequence 1" enable="true" desc="Search for partial record content" > 		
+  			<param name="filterType" desc="RECORDED_FULL_PARTIAL" type="int" value="23" />
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDED_MASK" type="int" value="-1" />
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="1" />
+  	</sequence>
+
+  	<sequence name="Sequence 2" enable="true" desc="Search for partial record content" > 		
+  			<param name="filterType" desc="RECORDED_FULL_PARTIAL" type="int" value="23" />
+  			<param name="eventStatus" desc="EVENT_STATUS_PARTIAL_RECORDED_MASK" type="int" value="128" />
+  			<param name="bookingType" desc="CONTENT_BOOKING_TYPE_FILTER_EXPLICIT" type="int" value="99" />
+  	</sequence>
+    	
+</testcase>

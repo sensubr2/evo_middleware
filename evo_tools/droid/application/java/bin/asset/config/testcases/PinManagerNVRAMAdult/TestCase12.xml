@@ -1,0 +1,13 @@
+<testcase name="TestCase12" desc="Listener UNLOCKED">
+	<sequence name="Sequence 1" enable="true" desc=" " >	      
+	      <param name="PINTYPE" desc="PinType NVRAM AUTO_GENERATED" type="int" value="2" />			
+			<param name="PIN1" desc="1" type="int" value="10" />
+  			<param name="PIN2" desc="2" type="int" value="10" />
+  			<param name="PIN3" desc="3" type="int" value="10" />
+  			<param name="PIN4" desc="4" type="int" value="10" />  
+  			<param name="NEWPIN1" desc="1" type="int" value="8" />
+  			<param name="NEWPIN2" desc="2" type="int" value="8" />
+  			<param name="NEWPIN3" desc="3" type="int" value="8" />
+  			<param name="NEWPIN4" desc="4" type="int" value="8" />   			 			
+	</sequence>	
+</testcase>

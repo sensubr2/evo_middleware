@@ -1,0 +1,6 @@
+<!-- Evoinfra sanity Link File -->
+<project name="NegativeSIData">
+
+        <link name="config/L1/NegativeSIData.xml"  desc="List of Negative data sanity test cases for Guide and Program banner" enable="true"/>
+        
+</project>

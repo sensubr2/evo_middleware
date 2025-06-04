@@ -1,0 +1,10 @@
+<!-- Channel Zapping  TestCases -->
+<project name="EPG Engine">
+
+        <suite name="ChannelZapping" desc="Test cases for channelzapping" enable="true">
+               <testcase name="ZapFromOneChannelToAnotherChannelInHomeTS" enable ="true" desc="Zap from one channel to another channel within home TS"/>
+               <testcase name="ZapFromOneChannelToAnotherChannelAcrossTS" enable ="true" desc="Zap from one channel to another channel across TS"/>
+               <testcase name="TuneToFTAChannelInHomeTS" enable ="true" desc="Tune to FTA channel in HomeTS "/>
+        </suite>
+
+</project>

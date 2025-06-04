@@ -1,0 +1,7 @@
+<testcase name="RecordAndRemind_014_CancelOnlyRemind" desc="book record and remind, then cancel ony remind">
+	<sequence name="Sequence 1" enable="true" desc="for booking record and remind">
+	
+		<param name="serviceChannelForRecordAndRemind" desc="serviceChannelForRecordAndRemind" type="int" value="1" />
+			
+  	</sequence>
+</testcase>

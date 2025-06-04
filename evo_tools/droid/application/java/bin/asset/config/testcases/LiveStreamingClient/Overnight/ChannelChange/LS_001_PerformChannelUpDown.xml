@@ -1,0 +1,8 @@
+<testcase name="LS_001_PerformChannelUpDown" desc="LS_001_PerformChannelUpDown">
+	<sequence name="Sequence 1" enable="true" desc="To do channel change">
+		<param name="channelNumberForFirstService" desc="channelNumberForFirstService" type="int" value="150" />
+		<param name="channelNumberForSecondService" desc="channelNumberForSecondService" type="int" value="151" />
+		<param name="channelUpValue" desc="channelUpValue" type="int" value="500" />
+		<param name="channelDownValue" desc="channelDownValue" type="int" value="500" />
+  	</sequence>
+</testcase>

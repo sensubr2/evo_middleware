@@ -1,0 +1,60 @@
+<testcase name="Astro6A_003_SKIPCOUNT_StartGSARetrivePreviousWithSkipCount" desc="ASTRO 6A SKIP COUNT TEST CASE ">
+	<sequence name="SKIP CONUT IS -1 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-1" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -2 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-2" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -3 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-3" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -4 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-4" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -5 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-5" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -6 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-6" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -10 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-10" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -12 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-12" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -15 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-15" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -20 " enable="true" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-20" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -25 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-25" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -30 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-30" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS -30 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-31" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 1 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="1" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 2 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="2" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 3 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="3" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 4 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="4" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 5 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="-5" />
+  	</sequence>
+  	<sequence name="SKIP CONUT IS 6 " enable="false" desc=" multiple plug in skip "> 		
+  			<param name="skipCount" desc="skipCount" type="int" value="6" />
+  	</sequence>
+  	
+</testcase>

@@ -1,0 +1,5 @@
+<testcase name="TestCase8g" desc="The set Dy method should not thrown any exception">
+	<sequence name="Sequence 1" enable="true" desc="Sequence1 " >
+		<param name="y-value" desc="Y-value to be set" type="int" value="10" />
+	</sequence>	
+</testcase>

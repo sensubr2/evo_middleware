@@ -1,0 +1,6 @@
+<!-- Exapansion Disk Testscripts Link File -->
+<project name="XTV Droid testcases">
+
+		<link name="config/L1/ExpnForeignhdd.xml"  desc="Expn testcases" enable="true"/>
+
+</project>

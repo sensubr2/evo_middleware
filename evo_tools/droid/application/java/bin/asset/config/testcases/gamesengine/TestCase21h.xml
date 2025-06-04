@@ -1,0 +1,8 @@
+<testcase name="TestCase21h" desc="Perform the wrap operation on image should not thrown any exception">
+
+     <sequence name="Sequence1" enable="true" desc="Positive scaling">
+        <param name="wrapX" desc="X scaling factor" type="int" value="20"/>
+        <param name="wrapY" desc="Y scaling factor" type="int" value="20"/>
+    </sequence>
+    
+</testcase>
