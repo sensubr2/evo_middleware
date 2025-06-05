@@ -40,7 +40,7 @@ jobs:
             fi
           done
 
-      - name: Trigger Jenkins Job and Monitor Status
+      - name: Trigger L1 Job and Monitor Status
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
