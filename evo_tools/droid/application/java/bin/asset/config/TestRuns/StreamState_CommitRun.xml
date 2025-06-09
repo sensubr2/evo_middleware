@@ -4,6 +4,7 @@
        <suite  name="streamState" desc="Test cases for Stream State" enable="true">
 			   <testcase name="S3_T1_StreamStateRBplaybackWithLiveCases" enable="true" desc="All RB playback with Live related testcases"/>
 			   <testcase name="S3_T2_StreamStateRBplaybackWithPlaybackCases" enable="true" desc="  RBPlayback with playback cases"/>
+			   <testcase name="S5_T1_StreamStatePlaybackTransition" enable="true" desc=" Full Playback transition Live to playback, playback to playback, playback to live, live start and start notifications"/>
               <testcase name="StreamStateTestCase1" enable="true" desc="stop stream , start playback , then tune to LIVE  : we should get notification for LIVE stream Sstarted , NO AV loss"/>
 			   <testcase name="StreamStateTestCase2" enable="true" desc="stop stream , start playback , Stop All stream  ,  then tune to LIVE  : we should get notification for LIVE stream Sstarted , NO AV loss"/>
 			   <testcase name="StreamStateTestCase3" enable="true" desc="stop stream , start playback A  ,  start palyback B : we should get notification for PLAYBACK B stream started , NO AV loss"/>
