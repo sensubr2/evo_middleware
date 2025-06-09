@@ -4,6 +4,7 @@
        <suite  name="streamState" desc="Test cases for Stream State" enable="true">
 			   <testcase name="S3_T1_StreamStateRBplaybackWithLiveCases" enable="true" desc="All RB playback with Live related testcases"/>
 			   <testcase name="S3_T2_StreamStateRBplaybackWithPlaybackCases" enable="true" desc="  RBPlayback with playback cases"/>
+			   <testcase name="S3_T3_StreamStateRBplaybackWithTrickModeCases" enable="true" desc="  RBPlayback with trickmode cases"/>
               <testcase name="StreamStateTestCase1" enable="true" desc="stop stream , start playback , then tune to LIVE  : we should get notification for LIVE stream Sstarted , NO AV loss"/>
 			   <testcase name="StreamStateTestCase2" enable="true" desc="stop stream , start playback , Stop All stream  ,  then tune to LIVE  : we should get notification for LIVE stream Sstarted , NO AV loss"/>
 			   <testcase name="StreamStateTestCase3" enable="true" desc="stop stream , start playback A  ,  start palyback B : we should get notification for PLAYBACK B stream started , NO AV loss"/>
@@ -46,9 +47,6 @@
 			   <testcase name="StreamStateTestCase43" enable="true" desc=" from  playback A  stream , Trick modes EOF  ,  Speed change should be successful and reflected on Banner"/>
 			   <testcase name="StreamStateTestCase29a" enable="true" desc="  During RBPlayback - Same Playback , Playback should begin   "/>
 			   <testcase name="StreamStateTestCase29b" enable="true" desc=" During RBPlayback -  stop is requested  "/>
-			   <testcase name="StreamStateTestCase29e" enable="true" desc=" During RBPlayback - Trick modes , Speed change should be successful and reflected in callback"/>
-			   <testcase name="StreamStateTestCase29f" enable="true" desc="During RBPlayback - Trick modes Trick modes BOF , Speed change should be successful and reflected in callback"/>
-			   <testcase name="StreamStateTestCase29g" enable="true" desc=" During RBPlayback - Trick modes Trick modes EOF , Speed change should be successful and reflected in callback"/>
         </suite>
 
 </project>
