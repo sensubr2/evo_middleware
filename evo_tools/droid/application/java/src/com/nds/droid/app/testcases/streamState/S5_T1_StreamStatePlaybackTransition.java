@@ -242,7 +242,7 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 						// SECOND Playback started
 						secondPBTriggered = true;
 						streamManager.playback(firstPlayBackEvent, 0);
-						TestLog.debug("SECOND PLAYBACK TRIGGERED >> 1st Event >> Wait time is 40 secs");
+						TestLog.debug("SECOND PLAYBACK TRIGGERED >> 1st Event ");
 					}
 				} catch (InvalidParameterException e) {
 					TestLog.debug("InvalidParameterException : " + e.getMessageId());
@@ -269,7 +269,7 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 						// FOURTH Playback started
 						fourthPBTriggered = true;
 						streamManager.playback(secondPlayBackEvent, 0);
-						TestLog.debug("FOURTH PLAYBACK TRIGGERED >> 2nd Event >> Wait time is 40 secs");
+						TestLog.debug("FOURTH PLAYBACK TRIGGERED >> 2nd Event ");
 					}
 				} catch (InvalidParameterException e) {
 					TestLog.debug("InvalidParameterException : " + e.getMessageId());
@@ -306,6 +306,25 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 		}
 
 		try {
+			if ((newState == StreamStateListener.STREAM_STOPPED) && (streamType == StreamType.PLAYBACK)) {
+
+				if (secondPBTriggered && secondPBStarted) {
+					TestLog.debug("SECOND PLAYBACK >> 1st Event >> STREAM_STOPPED ");
+
+					// THIRD Playback started
+					thirdPBTriggered = true;
+					streamManager.playback(firstPlayBackEvent, 0);
+					TestLog.debug("THIRD PLAYBACK TRIGGERED >> 1st Event ");
+					secondPBTriggered = false;
+				}
+			}
+		} catch (InvalidParameterException e) {
+			TestLog.debug("InvalidParameterException : " + e.getMessage());
+		} catch (StreamException e) {
+			TestLog.debug("StreamException----->" + e.getMessageId());
+		}
+
+		try {
 			if ((newState == StreamStateListener.STREAM_STARTED) && (streamType == StreamType.PLAYBACK)) {
 				if (firstPBTriggered) {
 					TestLog.debug("FIRST PLAYBACK >> 1st Event >> STREAM_STARTED ");
@@ -315,23 +334,15 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 						serviceSelector.tuneToChannelByIndex(1);
 						secondtunedCalled = true;
 						channelNoTwo = serviceSelector.getCurrentChannelNumber();
-						TestLog.debug("SECOND TUNE TRIGGERED >> Tuned to channel at index 1 >> " + channelNoTwo + " Wait time is 15 secs");
+						TestLog.debug("SECOND TUNE TRIGGERED >> Tuned to channel at index 1 >> " + channelNoTwo );
 					}
 					firstPBTriggered = false;
 				}
 				if (secondPBTriggered) {
 					TestLog.debug("SECOND PLAYBACK >> 1st Event >> STREAM_STARTED ");
 					secondPBStarted =  true;
-
-					// THIRD Playback started
 					streamManager.getStream().stop();
-					TestLog.debug("Stream Stopped for Second playback. Wait time is 30 secs");
-					stall(EventListHelper.WAIT_FOR_NOTIFICATION);
-
-					thirdPBTriggered = true;
-					streamManager.playback(firstPlayBackEvent, 0);
-					TestLog.debug("THIRD PLAYBACK TRIGGERED >> 1st Event >> Wait time is 40 secs");
-					secondPBTriggered = false;
+					TestLog.debug("Stream Stopped for Second playback.");
 				}
 
 				if (thirdPBTriggered) {
@@ -342,7 +353,7 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 						serviceSelector.tuneToChannelByIndex(1);
 						thirdtunedCalled = true;
 						channelNoThree = serviceSelector.getCurrentChannelNumber();
-						TestLog.debug("THIRD TUNE TRIGGERED >> Tuned to channel at index 1 >> " + channelNoThree + " Wait time is 15 secs");
+						TestLog.debug("THIRD TUNE TRIGGERED >> Tuned to channel at index 1 >> " + channelNoThree );
 					}
 					thirdPBTriggered = false;
 				}
@@ -356,13 +367,11 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 						serviceSelector.tuneToChannelByIndex(0);
 						fourthtunedCalled = true;
 						channelNoFour = serviceSelector.getCurrentChannelNumber();
-						TestLog.debug("FOURT TUNE TRIGGERED >> Tuned to channel at index 0 >> " + channelNoFour + " Wait time is 15 secs");
+						TestLog.debug("FOURT TUNE TRIGGERED >> Tuned to channel at index 0 >> " + channelNoFour );
 					}
 					fourthPBTriggered = false;
 				}
 			}
-		} catch (InvalidParameterException e) {
-			TestLog.debug("InvalidParameterException : " + e.getMessageId());
 		} catch (InvalidLocatorException e) {
 			TestLog.debug("InvalidLocatorException " + e.getMessage());
 		} catch (ServiceNotFoundException e) {
