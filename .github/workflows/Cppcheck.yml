@@ -1,0 +1,60 @@
+name: Cppcheck
+
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  cppcheck:
+    name: Cppcheck
+    runs-on: EngIT
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+        with:
+          fetch-depth: 0  # Fetch all history for all branches and tags
+
+      - name: Fetch base branch
+        run: |
+          echo "Fetching base branch: ${{ github.base_ref }}"
+          git fetch origin ${{ github.base_ref }} --depth=1
+      - name: List Changed Files
+        id: diff
+        run: |
+          echo "Getting changed files..."
+          git diff --name-only origin/${{ github.base_ref }} > changed_files.txt || true
+          if [[ ! -s changed_files.txt ]]; then
+            echo "No changed files to analyze."
+            exit 0
+          fi
+          echo "Changed files:"
+          cat changed_files.txt
+      - name: Analyze Changed Files
+        run: |
+          while IFS= read -r file; do
+            echo "Analyzing $file..."
+            case "$file" in
+              *.c|*.cpp|*.h|*.hpp)
+                echo "Running cppcheck on $file"
+                # Downloading cmake and cppcheck, as installing in Github runner requires permission
+                wget https://github.com/Kitware/CMake/releases/download/v3.21.3/cmake-3.21.3-linux-x86_64.tar.gz
+                tar -xzf cmake-3.21.3-linux-x86_64.tar.gz
+                echo "$PWD/cmake-3.21.3-linux-x86_64/bin" >> $GITHUB_PATH
+                export PATH="$PWD/cmake-3.21.3-linux-x86_64/bin:$PATH"  # Manually add CMake to PATH
+                wget https://github.com/danmar/cppcheck/archive/refs/tags/2.10.tar.gz -O cppcheck-2.10.tar.gz
+                tar -xzf cppcheck-2.10.tar.gz
+                cd cppcheck-2.10
+                mkdir build
+                cd build
+                cmake ..
+                make
+                #run cppcheck with enable=all option to identify all types of errors
+                ./bin/cppcheck --enable=all --inconclusive --std=c++11 --quiet --error-exitcode=1 "../../$file"
+                ;;
+              *)
+                echo "No analyzer configured for $file"
+                ;;
+            esac
+          done < changed_files.txt
