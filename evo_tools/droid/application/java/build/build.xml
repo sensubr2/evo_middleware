@@ -531,6 +531,24 @@
     </and>
   </condition>
 
+   <condition property="target_tszskm1_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="tszskm1_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+   <condition property="target_tszskm3_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="tszskm3_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
   <condition property="target_enppb6_off">
     <and>
       <equals arg1="${buildenvironment.TARGET}"
@@ -951,6 +969,14 @@
 						<!--  Tata Sky (tszskm4_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm4_v_off" />
 						<!--  Tata Sky (tszskm4_vstb) -->
+
+						<!--  Tata Sky (tszskm1_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm1_v_off" />
+						<!--  Tata Sky (tszskm1_vstb) -->
+
+						<!--  Tata Sky (tszskm3_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm3_v_off" />
+						<!--  Tata Sky (tszskm3_vstb) -->
 
 						<!--  Bein IVP (bnphykb1_IVP) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_bnphykb1_IVP_off" />
