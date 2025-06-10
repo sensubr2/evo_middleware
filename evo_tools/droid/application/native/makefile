@@ -152,6 +152,8 @@ html: venv
 	cp ${OUTPUT_STREAMSTATE_PATH}/streamState.html ${INPUT_STREAMSTATE_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithLiveCases.html ${INPUT_STREAMSTATE_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithPlaybackCases.html ${INPUT_STREAMSTATE_PATH}
+	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithTrickmodeCases.html ${INPUT_STREAMSTATE_PATH}
+
 	cp -r ${OUTPUT_STREAMSTATE_PATH}/_static/ ${INPUT_STREAMSTATE_PATH}/_static/
 	cp ${OUTPUT_BOOKING_PATH}/S2_T1_BookReminderDelSortTestCase.html ${INPUT_BOOKING_PATH}
 	cp -r ${OUTPUT_BOOKING_PATH}/_static/ ${INPUT_BOOKING_PATH}/_static/

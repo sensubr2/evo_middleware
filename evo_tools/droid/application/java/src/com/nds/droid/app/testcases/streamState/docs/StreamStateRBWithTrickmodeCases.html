@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3_T3_StreamStateRBplaybackWithTrickModeCases &mdash; EVP_L3 StreamState Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 StreamState Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">S3_T3_StreamStateRBplaybackWithTrickModeCases</a><ul>
+<li><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li><a class="reference internal" href="#test-steps-and-expected-results">Test Steps and Expected Results</a></li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 StreamState Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S3_T3_StreamStateRBplaybackWithTrickModeCases</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/StreamStateRBWithTrickmodeCases.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="s3-t3-streamstaterbplaybackwithtrickmodecases">
+<span id="streamstaterbplaybackwithtrickmodecases"></span><h1>S3_T3_StreamStateRBplaybackWithTrickModeCases<a class="headerlink" href="#s3-t3-streamstaterbplaybackwithtrickmodecases" title="Permalink to this heading"></a></h1>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<p>This test case focuses on verifying stream state transitions and behavior during Review Buffer (RB) Playback with various trick modes. It covers the following scenarios sequentially:</p>
+<ul class="simple">
+<li><p>Initiating RB Playback from a live stream and then playing forward at a defined speed (<cite>streamStateSuite.FORWARD</cite>).</p></li>
+<li><p>Transitioning from forward play to Fast-Forward (<cite>streamStateSuite.FASTFORWARD</cite>) within the same RB session, verifying speed change, and detecting End-Of-File (EOF), then stopping the stream.</p></li>
+<li><p>After stopping, tuning to a new Live stream, pausing it to enter RB Playback for the new stream’s content, then initiating Rewind (<cite>streamStateSuite.REVERSE</cite>), verifying speed change, and detecting Beginning-Of-File (BOF).</p></li>
+</ul>
+<p>The test assumes the availability of speed constants like <cite>streamStateSuite.FORWARD</cite>, <cite>streamStateSuite.FASTFORWARD</cite>, and <cite>streamStateSuite.REVERSE</cite>.</p>
+</section>
+<section id="test-steps-and-expected-results">
+<h2>Test Steps and Expected Results<a class="headerlink" href="#test-steps-and-expected-results" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 35%" />
+<col style="width: 25%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Use Case</p></th>
+<th class="head"><p>Steps</p></th>
+<th class="head"><p>Expected Stream State Transition</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Initialization</strong></p></td>
+<td><ul class="simple">
+<li><p>Register stream state, speed, and position listeners.</p></li>
+<li><p>Create a service list for digital TV services (requires at least 2 services).</p></li>
+<li><p>Tune to the first channel in the list.</p></li>
+<li><p>Wait for the live stream to start (approx. 15 seconds).</p></li>
+<li><p>Pause the live stream by setting its speed to 0 (this action initiates RB Playback).</p></li>
+<li><p>Wait for RB Playback to start.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LIVE</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (speed 0)</p></td>
+<td><p>Sets up the test environment, tunes to an initial channel, pauses the live stream to trigger RB Playback, which is the entry point for the first trick mode scenario.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Use Case 1: RB Playback - Forward</strong></p></td>
+<td><ul class="simple">
+<li><p>(RB Playback is active from Initialization, speed is 0)</p></li>
+<li><p>Set stream speed to <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FORWARD</span></code>.</p></li>
+<li><p>Verify <code class="docutils literal notranslate"><span class="pre">streamSpeedChanged</span></code> callback reports the speed as <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FORWARD</span></code>.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (speed 0) -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (speed <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FORWARD</span></code>)</p></td>
+<td><p>Verifies that RB Playback can play forward at the specified speed. The test internally proceeds to set up for Use Case 2 by setting speed to 0 and then to <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FASTFORWARD</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Use Case 2: RB Playback - Fast Forward to EOF</strong></p></td>
+<td><ul class="simple">
+<li><p>(Following Use Case 1, test internally sets RB Playback speed to 0, then to <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FASTFORWARD</span></code>).</p></li>
+<li><p>Verify <code class="docutils literal notranslate"><span class="pre">streamSpeedChanged</span></code> callback reports the speed as <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FASTFORWARD</span></code>.</p></li>
+<li><p>Wait for End-Of-File (EOF) notification via <code class="docutils literal notranslate"><span class="pre">streamPositionChanged</span></code> callback (origin <code class="docutils literal notranslate"><span class="pre">StreamPositionOrigin.END</span></code>, offset 0).</p></li>
+<li><p>Stop the stream.</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (speed <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FORWARD</span></code>) -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (speed 0) -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (speed <code class="docutils literal notranslate"><span class="pre">streamStateSuite.FASTFORWARD</span></code>) -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (at EOF) -&gt; <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code></p></td>
+<td><p>Tests fast-forwarding in RB Playback, correct speed change reporting, detection of EOF, and subsequent stream stop.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Use Case 3: RB Playback - Rewind to BOF</strong></p></td>
+<td><ul class="simple">
+<li><p>(After Use Case 2, stream is <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code>).</p></li>
+<li><p>Tune to a different channel (e.g., second channel in the list).</p></li>
+<li><p>Wait for the new live stream to start.</p></li>
+<li><p>(Live stream started on the new channel).</p></li>
+<li><p>Set stream speed to <code class="docutils literal notranslate"><span class="pre">streamStateSuite.REVERSE</span></code>. (This action implicitly pauses the live stream and initiates RB Playback on the new channel’s content).</p></li>
+<li><p>Verify <code class="docutils literal notranslate"><span class="pre">streamSpeedChanged</span></code> callback reports the speed as <code class="docutils literal notranslate"><span class="pre">streamStateSuite.REVERSE</span></code>.</p></li>
+<li><p>Wait for Beginning-Of-File (BOF) notification via <code class="docutils literal notranslate"><span class="pre">streamPositionChanged</span></code> callback (origin <code class="docutils literal notranslate"><span class="pre">StreamPositionOrigin.BEGINING</span></code>, offset 0).</p></li>
+</ul>
+</td>
+<td><p><code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">LIVE</span></code> (new channel) -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (new channel, speed <code class="docutils literal notranslate"><span class="pre">streamStateSuite.REVERSE</span></code>) -&gt; <code class="docutils literal notranslate"><span class="pre">RB_PLAYBACK</span></code> (at BOF)</p></td>
+<td><p>Confirms that after a previous RB session, a new live stream can be started, put into RB Playback, and then rewound to the beginning of its buffer, with correct speed and BOF detection. The overall test passes upon successful BOF detection.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Uninitialization</strong></p></td>
+<td><ul class="simple">
+<li><p>Deregister stream state, speed, and position listeners.</p></li>
+<li><p>Release resources (serviceSelector, streamManager, etc.).</p></li>
+</ul>
+</td>
+<td><p>N/A</p></td>
+<td><p>Cleans up resources used by the test case and ensures the system is left in a stable state.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
