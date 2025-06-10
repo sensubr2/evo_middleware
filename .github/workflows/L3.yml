@@ -58,7 +58,7 @@ jobs:
             "EVP_L3_Builds/Evo-C_Astro_L3"
             "EVP_L3_Builds/Evo-C_Bein_L3"
             "EVP_L3_Builds/Evo-C_TataPlay_vSTB"
-            "EVP_L3_Builds/Evo-C_TataPlay_vSTB_Debug""
+            "EVP_L3_Builds/Evo-C_TataPlay_vSTB_Debug"
           )
 
           for job_full_path in "${JENKINS_JOBS_TO_TRIGGER[@]}"; do
@@ -73,5 +73,5 @@ jobs:
             export GITHUB_CHECK_NAME="L3 - ${job_short_name}" # e.g., "L3 - YourFirstJobName"
 
             echo "Triggering Jenkins job: ${JENKINS_JOB_NAME} with GitHub check name: ${GITHUB_CHECK_NAME}"
-                python .github/scripts/trigger_jenkins.py
+            python .github/scripts/trigger_jenkins.py
             done
