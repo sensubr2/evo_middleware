@@ -1,7 +1,10 @@
 name: L4_Tataplay
 
 on:
-  pull_request:
+  workflow_run:
+    workflows: ["L4_IVP_Astro_Bein"] # This MUST match the 'name' field in l2.yml
+    types:
+      - completed
     branches:
       - master  # Adjust to your main branch or other branches as needed
       # - develop
@@ -9,12 +12,13 @@ on:
   #Sworkflow_dispatch: # Allows manual triggering
 
 jobs:
-  trigger-and-monitor-jenkins:
+  trigger-and-monitor-L4_Tataplay:
     runs-on: EngIT
     permissions:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses
 
+    if: github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -26,9 +30,21 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install python-jenkins requests
+          required_packages="python-jenkins requests"
+          
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
       
-      - name: Trigger Jenkins Job and Monitor Status
+      - name: Trigger L4_Tataplay Job and Monitor Status
         env:
           JENKINS_URL: ${{ secrets.JENKINS_TSKY }}
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}

@@ -8,13 +8,17 @@ on:
       # - 'feature/**'
   #workflow_dispatch: # Allows manual triggering
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  trigger-and-monitor-jenkins:
+  trigger-and-monitor-L3:
     runs-on: EngIT
     permissions:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses
-
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -26,17 +30,52 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install python-jenkins requests
+          required_packages="python-jenkins requests"
+          
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
 
-      - name: Trigger Jenkins Job and Monitor Status
+      - name: Trigger L3 Job and Monitor Status
         env:
-          JENKINS_URL: ${{ secrets.JENKINS_EVOCI }}
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ secrets.L3_JOB }} # e.g., MyProject/folder/MyJob
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
           COMMIT_SHA: ${{ github.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
           GITHUB_REF_NAME: ${{ github.ref_name }} # Branch or tag name
-          GITHUB_CHECK_NAME: "L3 - Build and Droid Tests"
-        run: python .github/scripts/trigger_jenkins.py
+        run: |
+          set -e # Exit immediately if a command exits with a non-zero status.
+
+          # IMPORTANT: Replace these with the actual full names of your 5 Jenkins jobs
+          # The format should be "FolderName/JobName"
+          JENKINS_JOBS_TO_TRIGGER=(
+            "EVP_L3_Builds/Evo-C_Astro_L3"
+            "EVP_L3_Builds/Evo-C_Bein_L3"
+            "EVP_L3_Builds/Evo-C_TataPlay_vSTB"
+            "EVP_L3_Builds/Evo-C_TataPlay_vSTB_Debug"
+          )
+
+          for job_full_path in "${JENKINS_JOBS_TO_TRIGGER[@]}"; do
+            echo "--------------------------------------------------"
+            echo "Processing Jenkins job: ${job_full_path}"
+            echo "--------------------------------------------------"
+
+            # Extract the job's own name from the full path for a cleaner check name
+            job_short_name=$(basename "${job_full_path}")
+
+            export JENKINS_JOB_NAME="${job_full_path}"
+            export GITHUB_CHECK_NAME="L3 - ${job_short_name}" # e.g., "L3 - YourFirstJobName"
+
+            echo "Triggering Jenkins job: ${JENKINS_JOB_NAME} with GitHub check name: ${GITHUB_CHECK_NAME}"
+            python .github/scripts/trigger_jenkins.py
+            done

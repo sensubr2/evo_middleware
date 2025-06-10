@@ -8,13 +8,17 @@ on:
       # - 'feature/**'
   #workflow_dispatch: # Allows manual triggering
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  trigger-and-monitor-jenkins:
+  trigger-and-monitor-L4_IVP_Astro_Bein:
     runs-on: EngIT
     permissions:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses
-
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -40,7 +44,7 @@ jobs:
             fi
           done
 
-      - name: Trigger Jenkins Job and Monitor Status
+      - name: Trigger L4_IVP_Astro_Bein Job and Monitor Status
         env:
           JENKINS_URL: "http://jnks-bgl-konevo.synamedia.com:8080/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
