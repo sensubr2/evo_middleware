@@ -1,15 +1,16 @@
 name: L4_IVP_Astro_Bein
 
 on:
-  workflow_run:
-    workflows: ["L3"] # This MUST match the 'name' field in l2.yml
-    types:
-      - completed
+  pull_request:
     branches:
       - master  # Adjust to your main branch or other branches as needed
       # - develop
       # - 'feature/**'
   #workflow_dispatch: # Allows manual triggering
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   trigger-and-monitor-L4_IVP_Astro_Bein:
@@ -18,7 +19,6 @@ jobs:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses
     
-    if: github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

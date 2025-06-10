@@ -1,4 +1,4 @@
-name: PR Template Enforcement
+name: PR_Name_Check
 
 on:
   pull_request:

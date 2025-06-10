@@ -8,6 +8,10 @@ on:
       # - 'feature/**'
   #workflow_dispatch: # Allows manual triggering
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   trigger-and-monitor-L3:
     runs-on: EngIT
