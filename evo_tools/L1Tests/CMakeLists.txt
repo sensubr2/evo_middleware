@@ -30,6 +30,10 @@ cmake_minimum_required(VERSION 3.8)
    message("Current source directory IS: ${CMAKE_CURRENT_SOURCE_DIR}")
 
    set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/headers)
+   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
+   
    set(EMPTY_HEADERS_DIRS
         ${BASEDIR}
         ${BASEDIR}/core_4_0/
@@ -64,7 +68,12 @@ cmake_minimum_required(VERSION 3.8)
         message(FATAL_ERROR "Unknown COMPONENT value: ${COMPONENT}.  It must be one of: ${COMPONENTS}")
     endif()
 
+# Option to control whether utility scripts are run as part of the build.
+# Set to ON by default. Use -DRUN_UTILS_SCRIPTS=OFF to skip running these scripts.
+    option(RUN_UTILS_SCRIPTS "Run L1 Test coverage and code stats scripts" ON)
+
 # Now include subdirectory of docs and tests for matched "COMPONENT" string value.
     message("${COMPONENT} build is in progress...")
     add_subdirectory(tests/${COMPONENT})
     add_subdirectory(docs)
+    add_subdirectory(utils)
