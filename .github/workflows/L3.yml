@@ -15,7 +15,6 @@ jobs:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses
     
-    if: github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
