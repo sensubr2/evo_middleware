@@ -140,9 +140,6 @@ public:
     MOCK_METHOD(STATUS, SDBM_API_GetDvbServiceInfoByIndex, (DVB_SERVICE_INFO *serv_info, USHORT index, SDBM_DB_TYPE db_type), ());
     MOCK_METHOD(STATUS, SDBM_API_IsServiceRefIsInDb, (SDBM_CLIENT_HANDLE handle,  LOCATOR *locator, BOOLEAN *is_found, USHORT *service_index, SDBM_DB_TYPE db_type), ());
     MOCK_METHOD(STATUS, CASERVICEMAPPING_GetServiceCAStatus, (LOCATOR *service_locator, SERVICE_SUBSCRIPTION_STATUS *subscription_status), ());
-    MOCK_METHOD(STATUS, DVBSIM_CheckIfServRefIsInTable, (LOCATOR *locator, BOOLEAN *is_found, USHORT *service_index), ());
-    MOCK_METHOD(STATUS, ENGAPIDvbSimGetServiceType, (LOCATOR *locator, SERVICE_TYPE *service_type), ());
-    MOCK_METHOD(ULONG, DVBSIM_ServTypeMaskFromServType, (SERVICE_TYPE service_type), ());
     MOCK_METHOD(STATUS, APIStrLen, (const UBYTE *str, USHORT *len), ());
     MOCK_METHOD(STATUS, APIStrnCpy, (UBYTE *dest, const UBYTE *src, USHORT max_len), ());
 };

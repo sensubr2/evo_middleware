@@ -129,10 +129,6 @@ DEPLOYMENT_MODE ENGAPIStorageGetDeploymentMode()
 {
     return (GetInstance<AppEngine_commercialiconMock>().ENGAPIStorageGetDeploymentMode());
 }
-STATUS DVBSIM_GetReplacementServiceBATLinkage(UBYTE linkageType, UBYTE* buffer, USHORT* length, SERVICE_REF* service_ref)
-{
-    return (GetInstance<AppEngine_commercialiconMock>().DVBSIM_GetReplacementServiceBATLinkage(linkageType, buffer, length, service_ref));
-}
 UBYTE RetrieveByteFromSection(UBYTE *inbytes, USHORT *bits_processed)
 {
     return (GetInstance<AppEngine_commercialiconMock>().RetrieveByteFromSection(inbytes, bits_processed));

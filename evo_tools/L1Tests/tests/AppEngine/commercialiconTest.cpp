@@ -27,12 +27,13 @@
 
 #include "commercialiconMock.h"
 #include "periodicrebootMock.h"
+#include "dvbsimMock.h"
 
 namespace {
 class AppEngineCommercialIconMocks
     : public ::testing::NiceMock<AppEngine_commercialiconMock>,
-      public ::testing::NiceMock<AppEngine_periodicRebootMock>
-
+      public ::testing::NiceMock<AppEngine_periodicRebootMock>,
+      public ::testing::NiceMock<AppEngine_dvbsimMock>
 {
 public:
     AppEngineCommercialIconMocks() {}
@@ -826,8 +827,12 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_NotDTHTestNega
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         ENGAPIVideoguardReadCaPersonalProperty(testing::_, testing::_))
         .Times(0);
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    // Since ENGAPIVideoguardReadCaPersonalProperty fails, DVBSIM_GetReplacementServiceBATLinkage (and its internals) won't be called
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(0);
 
     COMMERCIAL_ICON_ProcessNewBAT();
@@ -891,8 +896,11 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_LinkageTypeZer
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         ENGAPIVideoguardReadCaPersonalProperty(testing::_, testing::_))
         .Times(0);
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(0);
 
     COMMERCIAL_ICON_ProcessNewBAT();
@@ -921,8 +929,12 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_NotCommercialS
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>(false), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    // Since ENGAPIVideoguardReadCaPersonalProperty fails, DVBSIM_GetReplacementServiceBATLinkage (and its internals) won't be called
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(0);
 
     COMMERCIAL_ICON_ProcessNewBAT();
@@ -951,8 +963,12 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_CaPropertyRead
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(1)
         .WillOnce(testing::Return(ERROR));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    // Since ENGAPIVideoguardReadCaPersonalProperty fails, DVBSIM_GetReplacementServiceBATLinkage (and its internals) won't be called
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(0);
 
     COMMERCIAL_ICON_ProcessNewBAT();
@@ -981,8 +997,9 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_BATLinkageFail
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    // // DVBSIM_GetReplacementServiceBATLinkage will be called. Mock its internal calls.
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
         .WillOnce(testing::Return(ERROR));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
@@ -1016,11 +1033,16 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_PrivateDataLen
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    // DVBSIM_GetReplacementServiceBATLinkage will be called. Mock its internal calls.
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<2>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH-1),
+            testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH - 1), // Set the length
             testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
@@ -1052,11 +1074,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_PrivateDescrip
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<2>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(1)
@@ -1091,10 +1116,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_NoDataChangedT
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+   EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(3)
@@ -1136,10 +1165,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_ProcessNewBAT_DataChangedTes
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(3)
@@ -1188,8 +1221,11 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_NotDTHTestNeg
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         ENGAPIVideoguardReadCaPersonalProperty(testing::_, testing::_))
         .Times(1);
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(0);
 
     COMMERCIAL_ICON_HandleCAEvents();
@@ -1213,8 +1249,11 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_LinkageTypeZe
         ENGAPIStorageGetDeploymentMode())
         .Times(1)
         .WillOnce(testing::Return(DEPLOYMENT_MODE_DTH));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(0);
 
     COMMERCIAL_ICON_HandleCAEvents();
@@ -1242,9 +1281,12 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_NotCommercial
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(false), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
-        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+            VIDEOGUARD_GetBouquetID(testing::_))
+            .Times(0);
+        EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+            APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+            .Times(0);
 
     COMMERCIAL_ICON_HandleCAEvents();
 #endif
@@ -1271,8 +1313,12 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_BATLinkageFai
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Return(ERROR));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
@@ -1304,10 +1350,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_PrivateDataLe
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH-1), testing::Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+            VIDEOGUARD_GetBouquetID(testing::_))
+            .Times(1)
+            .WillOnce(testing::Return(OK));
+        EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+            APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+            .Times(1)
+            .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH - 1), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(0);
@@ -1337,10 +1387,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_PrivateDescri
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(1)
@@ -1374,10 +1428,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_DataChangedTe
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(3)
@@ -1418,10 +1476,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_NoDataChanged
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(3)
@@ -1463,10 +1525,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_ConnectedMode
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2) // Once for ProcessBATLinkageDescritor, once for FetchRuleFileFromIP
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(3)
@@ -1519,10 +1585,14 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleCAEvents_ConnectedMode
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<3>(COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH), testing::Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         RetrieveByteFromSection(testing::_, testing::_))
         .Times(3)
@@ -1796,15 +1866,20 @@ TEST_F(AppEngineCommercialIconTest, COMMERCIAL_ICON_HandleServiceLogoUpdate_Vali
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>(true), testing::Return(OK)));
 
-    // Setup DVBSIM_GetReplacementServiceBATLinkage to populate service_ref
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        DVBSIM_GetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_))
-    .   Times(1)
-    .   WillOnce(testing::Invoke(
-            [&expected_service_ref](UBYTE linkage_type, UBYTE* desc, USHORT* len, SERVICE_REF* service_ref) {
-            *service_ref = expected_service_ref;
-            if (desc) memset(desc, 0, COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH);
-            if (len) *len = COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH;
+    // Setup internal calls of DVBSIM_GetReplacementServiceBATLinkage
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK)); // Assuming bouquet ID retrieval is successful
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetReplacementServiceBATLinkage(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&expected_service_ref](USHORT bouquet_id, UBYTE linkage_type, UBYTE* desc, USHORT* len, SERVICE_REF* service_ref) {
+            *service_ref = expected_service_ref; // Populate the service_ref
+            if (desc) memset(desc, 0, COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH); // Clear the buffer
+            if (len) *len = COMMERCIAL_ICON_LINKAGE_DESC_PRIVATE_DATA_LENGTH; // Set the length
             return OK;
         }
     ));
