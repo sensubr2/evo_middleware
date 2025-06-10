@@ -5,7 +5,8 @@
 			   <testcase name="S3_T1_StreamStateRBplaybackWithLiveCases" enable="true" desc="All RB playback with Live related testcases"/>
 			   <testcase name="S3_T2_StreamStateRBplaybackWithPlaybackCases" enable="true" desc="  RBPlayback with playback cases"/>
 			   <testcase name="S3_T3_StreamStateRBplaybackWithTrickModeCases" enable="true" desc="  RBPlayback with trickmode cases"/>
-              <testcase name="StreamStateTestCase1" enable="true" desc="stop stream , start playback , then tune to LIVE  : we should get notification for LIVE stream Sstarted , NO AV loss"/>
+			   <testcase name="S5_T1_StreamStatePlaybackTransition" enable="true" desc=" Full Playback transition Live to playback, playback to playback, playback to live, live start and start notifications"/>
+			   <testcase name="StreamStateTestCase1" enable="true" desc="stop stream , start playback , then tune to LIVE  : we should get notification for LIVE stream Sstarted , NO AV loss"/>
 			   <testcase name="StreamStateTestCase2" enable="true" desc="stop stream , start playback , Stop All stream  ,  then tune to LIVE  : we should get notification for LIVE stream Sstarted , NO AV loss"/>
 			   <testcase name="StreamStateTestCase3" enable="true" desc="stop stream , start playback A  ,  start palyback B : we should get notification for PLAYBACK B stream started , NO AV loss"/>
 			   <testcase name="StreamStateTestCase4" enable="true" desc="stop stream , start live  ,  start palyback : we should get notification for PLAYBACK  stream started , NO AV loss "/>
@@ -18,7 +19,6 @@
 			   <testcase name="StreamStateTestCase13" enable="true" desc=" During Live - RBplayback  transition, a new(different) live request"/>
 			   <testcase name="StreamStateTestCase14" enable="true" desc="  During Live - RBplayback  transition, a new Playback request"/>
 			   <testcase name="StreamStateTestCase15" enable="false" desc="  During Live - None transition, a new Playback request"/>
-			   <testcase name="StreamStateTestCase16" enable="true" desc="   During Live start service A  - Playback transition, request for new  Live  service B"/>
 			   <testcase name="StreamStateTestCase17" enable="true" desc="  During Live - Play back transition, Stop All stream "/>
 			   <testcase name="StreamStateTestCase18" enable="true" desc=" During Live - RBplayback  transition,  Stop All stream "/>
 			   <testcase name="StreamStateTestCase19" enable="true" desc=" During Live , service A  - None transition, a new Live, Service B "/>
@@ -32,16 +32,11 @@
 			   <testcase name="StreamStateTestCase20g" enable="true" desc=" During Live, service A - Live, service B,  New live should begin "/>    
 			  
 			  
-			   <testcase name="StreamStateTestCase30" enable="true" desc=" from  playback A  stream , start playback B ,  tune to LIVE Service : we should get notification for LIVE stream started , NO AV loss"/>
 			   <testcase name="StreamStateTestCase31" enable="true" desc=" from  playback A  stream ,  playback B  , start playback C : we should get STREAM_STARTED   notification for PLAYBACK c , NO AV loss"/>
 			   <testcase name="StreamStateTestCase32" enable="true" desc=" from  playback A  stream , start playback B , Stop All stream : we should get STREAM_STOPPED  notification for all , NO AV loss "/>
 			   <testcase name="StreamStateTestCase33" enable="true" desc=" from  playback A  stream , Stop All stream  , start playback B : we should get STREAM_STARTED   notification for PLAYBACK B , NO AV loss"/>
-			   <testcase name="StreamStateTestCase34" enable="true" desc=" from  playback A  stream ,  tune to LIVE Service  A ,  tune to LIVE Service  B : we should get notification for LIVE Service B stream started , NO AV loss"/>
-			   <testcase name="StreamStateTestCase35" enable="true" desc=" from  playback A  stream ,  tune to LIVE , start playback B : we should get STREAM_STARTED   notification for PLAYBACK B , NO AV loss "/>
-			   <testcase name="StreamStateTestCase36" enable="true" desc=" from  playback A  stream ,  tune to LIVE Service  A , Stop All stream : we should get notification for  stream stopped  , NO AV loss"/>
 			   <testcase name="StreamStateTestCase37" enable="true" desc=" from  playback A  stream , start playback B : we should get STREAM_STARTED   notification for PLAYBACK B , NO AV loss"/>
 			   <testcase name="StreamStateTestCase39" enable="true" desc=" from  playback A  stream ,  Stop all stream  ,   notification for stream should get"/>
-			   <testcase name="StreamStateTestCase40" enable="true" desc=" from  playback A  stream ,  tune to LIVE Service  A  : we should get notification for LIVE Service : stream started , NO AV loss"/>
 			   <testcase name="StreamStateTestCase41" enable="true" desc=" from  playback A  stream , try   Trick modes  ,   notification for Speed change should be  success"/>
 			   <testcase name="StreamStateTestCase42" enable="true" desc=" from  playback A  stream , Trick modes BOF  ,  Speed change should be successful and reflected on Banner  "/>
 			   <testcase name="StreamStateTestCase43" enable="true" desc=" from  playback A  stream , Trick modes EOF  ,  Speed change should be successful and reflected on Banner"/>
