@@ -33,8 +33,8 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../..)
-   set(INC_FILE_OFFSET ../../../..)
+   set(SRC_FILE_OFFSET ../../../../../..)
+   set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 
@@ -68,7 +68,7 @@ cmake_minimum_required(VERSION 3.8)
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${INC_FILE_OFFSET}/hdi4/INC/
-        ${INC_FILE_OFFSET}/api_4_0/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/ucos_wrap/inc/
@@ -81,8 +81,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/AppEngine/include/
         ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
-        ${INC_FILE_OFFSET}/core_4_0/include/
-        ${INC_FILE_OFFSET}/core_4_0/sqlite/3_8_11/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/FOS_INC/
         ${INC_FILE_OFFSET}/FOS_INC/nds/
