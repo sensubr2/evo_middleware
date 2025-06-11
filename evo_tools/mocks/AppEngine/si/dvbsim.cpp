@@ -18,7 +18,7 @@
  * ============================
  *
  * @Author - Gemini Code Assist
- * @Created date - 2024-07-26
+ * @Created date - 2025-07-26
  *
  * @brief This file contains the Mock Class and Test class for GTest L1 Test cases
     for dvbsim.c file. It uses a Unique class object to handle C to CPP call transition.
@@ -232,6 +232,11 @@ SESTATUS SEFEEDERAPI_LogAllSDTAcquired(SEUBYTE *payload)
 {
     return (GetInstance<AppEngine_dvbsimMock>().SEFEEDERAPI_LogAllSDTAcquired(payload));
 }
+
+SESTATUS SEFEEDERAPI_LogBATUpdate(SEUBYTE *payload)
+{
+    return (GetInstance<AppEngine_dvbsimMock>().SEFEEDERAPI_LogBATUpdate(payload));
+}
 #endif
 
 STATUS FAVOURITES_Rollback()
@@ -263,16 +268,6 @@ STATUS STREAMSTATE_GetCurrentLiveLocator(LOCATOR *current_loc)
 {
     return (GetInstance<AppEngine_dvbsimMock>().STREAMSTATE_GetCurrentLiveLocator(current_loc));
 }
-
-/*void* APIMalloc(size_t size)
-{
-    return (GetInstance<AppEngine_dvbsimMock>().APIMalloc(size));
-}
-
-void APIFree(void *ptr)
-{
-    GetInstance<AppEngine_dvbsimMock>().APIFree(ptr);
-}*/
 
 ULONG SDBM_API_ServTypeMaskFromServType(SERVICE_TYPE service_type)
 {
@@ -441,13 +436,6 @@ BOOLEAN TRANSPORTSTREAM_IsManualTuneCalledByEPG()
     return (GetInstance<AppEngine_dvbsimMock>().TRANSPORTSTREAM_IsManualTuneCalledByEPG());
 }
 
-#ifdef EPGENGINE_CONFIG_STATISTIC_ENGINE
-SESTATUS SEFEEDERAPI_LogBATUpdate(SEUBYTE *payload)
-{
-    return (GetInstance<AppEngine_dvbsimMock>().SEFEEDERAPI_LogBATUpdate(payload));
-}
-#endif
-
 STATUS XTVSIM_CreateReminderListToNotify()
 {
     return (GetInstance<AppEngine_dvbsimMock>().XTVSIM_CreateReminderListToNotify());
@@ -552,194 +540,242 @@ BOOLEAN SDBM_API_ProcessStartChannelNumber(ULONG pseudo_ch, ULONG start_ch_num)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_ProcessStartChannelNumber(pseudo_ch, start_ch_num);
 }
+
 SERVICE_DELIVERY_TYPE SDBM_API_GetServiceDeliveryType(UBYTE delivery_tag)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_GetServiceDeliveryType(delivery_tag);
 }
+
 STATUS ENGAPITransportStreamGetFrontEndTypes(ULONG* front_end_types, USHORT* num_of_front_end)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPITransportStreamGetFrontEndTypes(front_end_types, num_of_front_end);
 }
+
 void SDBM_API_SetBATFlushInfo(BOOLEAN enable_flush)
 {
     GetInstance<AppEngine_dvbsimMock>().SDBM_API_SetBATFlushInfo(enable_flush);
 }
+
 STATUS ONSIM_GetServiceWithChannelNumber(USHORT channel_num, ONS_SERVICE_INFO* ons_info, BOOLEAN find_nearest_serv)
 {
     return GetInstance<AppEngine_dvbsimMock>().ONSIM_GetServiceWithChannelNumber(channel_num, ons_info, find_nearest_serv);
 }
+
 USHORT ONSIM_GetSlotIndexFromChannelNumber(USHORT channel_num, BOOLEAN find_nearest_serv)
 {
     return GetInstance<AppEngine_dvbsimMock>().ONSIM_GetSlotIndexFromChannelNumber(channel_num, find_nearest_serv);
 }
+
 STATUS STORAGE_IsSuperLNBModeActive(BOOLEAN* is_active)
 {
     return GetInstance<AppEngine_dvbsimMock>().STORAGE_IsSuperLNBModeActive(is_active);
 }
+
 STATUS TRANSPORTSTREAM_TuneToTransportStream(USHORT tuner_id, TRANSPORT_STREAM* ts, BOOLEAN is_background)
 {
     return GetInstance<AppEngine_dvbsimMock>().TRANSPORTSTREAM_TuneToTransportStream(tuner_id, ts, is_background);
 }
+
 STATUS ENGAPIOnSimGetServiceName(LOCATOR* locator, UBYTE* service_name, USHORT* name_len)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPIOnSimGetServiceName(locator, service_name, name_len);
 }
+
 STATUS ONSIM_ReOrderOtherNetworkServicesAccordingToBAT()
 {
     return (GetInstance<AppEngine_dvbsimMock>().ONSIM_ReOrderOtherNetworkServicesAccordingToBAT());
 }
+
 STATUS VIDEOGUARD_CheckAndUpdateCSB()
 {
     return (GetInstance<AppEngine_dvbsimMock>().VIDEOGUARD_CheckAndUpdateCSB());
 }
+
 STATUS ENGAPIFavouritesRefreshFavouriteServiceList(LIST_REFRESH_MODE refresh_mode, BOOLEAN defragment)
 {
     return (GetInstance<AppEngine_dvbsimMock>().ENGAPIFavouritesRefreshFavouriteServiceList(refresh_mode, defragment));
 }
+
 STATUS ENGAPITransportStreamGetPrimaryFrontEndType(ULONG* front_end_type)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPITransportStreamGetPrimaryFrontEndType(front_end_type);
 }
+
 STATUS NetworkSearch_GetLockedTSIndex(ULONG db_handle, USHORT* ts_index)
 {
     return GetInstance<AppEngine_dvbsimMock>().NetworkSearch_GetLockedTSIndex(db_handle, ts_index);
 }
+
 STATUS APIGetTableVersion(TABLE_TYPE tbl_type, TABLE_PARAMS *table_params, UBYTE *version_number, XCONNECTION xconn)
 {
     return GetInstance<AppEngine_dvbsimMock>().APIGetTableVersion(tbl_type, table_params, version_number, xconn);
 }
+
 UBYTE SDBM_API_GetServiceStatusByIndex(USHORT serv_index, SDBM_DB_TYPE db_type)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_GetServiceStatusByIndex(serv_index, db_type);
 }
+
 STATUS SDBM_API_GetServiceRefList(EPG_SERVICE_LIST_FILTER *epg_serv_filter, SERVICE_REF *srv_ref, ULONG *num_of_services, SDBM_DB_TYPE db_type)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_GetServiceRefList(epg_serv_filter, srv_ref, num_of_services, db_type);
 }
+
 STATUS SDBM_API_CreateLocatorList(SDBM_CLIENT_HANDLE handle, DVB_SERVICE_LIST *srv_list, DVB_SERVICE_FILTER *srv_filter, SDBM_DB_TYPE db_type)
 {
     return (GetInstance<AppEngine_dvbsimMock>().SDBM_API_CreateLocatorList(handle, srv_list, srv_filter, db_type));
 }
+
 STATUS SDBM_API_GetDvbServiceInfoByLocator(DVB_SERVICE_INFO *serv_info, LOCATOR *serv_loc, BOOLEAN *is_sdt_info_available, SDBM_DB_TYPE db_type)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_GetDvbServiceInfoByLocator(serv_info, serv_loc, is_sdt_info_available, db_type);
 }
+
 STATUS SDBM_API_GetDvbServiceInfoByByActualChannelNumber(DVB_SERVICE_INFO *serv_info, SERVICE_CHANNEL_NUM chan_num, BOOLEAN find_nearest_serv, SDBM_DB_TYPE db_type)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_GetDvbServiceInfoByByActualChannelNumber(serv_info, chan_num, find_nearest_serv, db_type);
 }
+
 STATUS SDBM_API_GetLocatorByDVBServiceId(USHORT service_id, SDBM_DB_TYPE db_type, LOCATOR *service_locator)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_GetLocatorByDVBServiceId(service_id, db_type, service_locator);
 }
+
 XSTATUS ENGAPIStreamEnableStreams(XBOOL enable, XUSHORT reason, XUSHORT type)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPIStreamEnableStreams(enable, reason, type);
 }
+
 STATUS TIMERUTIL_StartTimer(ULONG *timer_id, ULONG delay, TIMER_CALLBACK timer_callback, TAG user_data)
 {
     return GetInstance<AppEngine_dvbsimMock>().TIMERUTIL_StartTimer(timer_id, delay, timer_callback, user_data);
 }
+
 STATUS APIGetLinkageDescriptorEx(LINKAGE_DESC_REQUEST_INFO *request_info, USHORT start_index, USHORT *num_linkage_desc_info, LINKAGE_DESC_INFO *linkage_services)
 {
     return GetInstance<AppEngine_dvbsimMock>().APIGetLinkageDescriptorEx(request_info, start_index, num_linkage_desc_info, linkage_services);
 }
+
 STATUS APIBouquetServiceRef(SERVICE_TYPE service_type, USHORT bouquet_id, USHORT counter, SERVICE_REF *service_ref)
 {
     return GetInstance<AppEngine_dvbsimMock>().APIBouquetServiceRef(service_type, bouquet_id, counter, service_ref);
 }
+
 STATUS APINetworkServiceRef(SERVICE_TYPE service_type, USHORT counter, SERVICE_REF *service_ref)
 {
     return GetInstance<AppEngine_dvbsimMock>().APINetworkServiceRef(service_type, counter, service_ref);
 }
+
 STATUS APIServiceRef(SERVICE_TYPE service_type, USHORT counter, SERVICE_REF *service_ref)
 {
     return GetInstance<AppEngine_dvbsimMock>().APIServiceRef(service_type, counter, service_ref);
 }
+
 STATUS DVBEIM_GetPFEvent(SERVICE_REF *service_ref, USHORT *event_id, ULONG *event_end_time)
 {
     return GetInstance<AppEngine_dvbsimMock>().DVBEIM_GetPFEvent(service_ref, event_id, event_end_time);
 }
+
 STATUS ENGAPIDvbEimGetDVBEitPFInfo(LOCATOR *evt_loc, SCHEDULE_EVENT *evt_info)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPIDvbEimGetDVBEitPFInfo(evt_loc, evt_info);
 }
+
 BOOLEAN APPBASE_CompareDVBEventInfo(void *evt_info1, void *evt_info2)
 {
     return GetInstance<AppEngine_dvbsimMock>().APPBASE_CompareDVBEventInfo(evt_info1, evt_info2);
 }
+
 void DVBEIM_UpdateCurrentEventInfo(LOCATOR *serv_loc)
 {
     GetInstance<AppEngine_dvbsimMock>().DVBEIM_UpdateCurrentEventInfo(serv_loc);
 }
+
 STATUS SDBM_API_UpdateSITableProcess(SDBM_CLIENT_HANDLE handle, ULONG table_id, BOOLEAN is_sync_required)
 {
     return (GetInstance<AppEngine_dvbsimMock>().SDBM_API_UpdateSITableProcess(handle, table_id, is_sync_required));
 }
+
 void PROFILE_InitialiseUserInfo(BOOLEAN reset, ULONG cache_type_mask)
 {
     GetInstance<AppEngine_dvbsimMock>().PROFILE_InitialiseUserInfo(reset, cache_type_mask);
 }
+
 STATUS SERVICEQUERY_CreateSortedServiceDatebase(SORT_ACTION sort_action)
 {
     return (GetInstance<AppEngine_dvbsimMock>().SERVICEQUERY_CreateSortedServiceDatebase(sort_action));
 }
+
 STATUS APIRegisterSIMonitoringTS(SERVICE_REF *serv_ref, UBYTE num_of_ts, ULONG reserved)
 {
     return GetInstance<AppEngine_dvbsimMock>().APIRegisterSIMonitoringTS(serv_ref, num_of_ts, reserved);
 }
+
 void STORAGE_UpdateEntryPoint(USHORT network_id)
 {
     GetInstance<AppEngine_dvbsimMock>().STORAGE_UpdateEntryPoint(network_id);
 }
+
 STATUS BLOCKED_RefreshOnSDTUpdate(USHORT transport_stream_id)
 {
     return (GetInstance<AppEngine_dvbsimMock>().BLOCKED_RefreshOnSDTUpdate(transport_stream_id));
 }
+
 void SERVICEQUERY_ProcessNewSDT(BOOLEAN flag)
 {
     GetInstance<AppEngine_dvbsimMock>().SERVICEQUERY_ProcessNewSDT(flag);
 }
+
 STATUS LPS_API_SetConfigParams(LPS_CONFIG_PARAMS lps_config_param, void *value)
 {
     return GetInstance<AppEngine_dvbsimMock>().LPS_API_SetConfigParams(lps_config_param, value);
 }
+
 STATUS SYSTEM_NotifyTimeUpdate(USHORT time_type)
 {
     return GetInstance<AppEngine_dvbsimMock>().SYSTEM_NotifyTimeUpdate(time_type);
 }
+
 TIME_STAMP ConvertNdsTimeToTimeStamp(const NDS_TIME *nds_time)
 {
     return GetInstance<AppEngine_dvbsimMock>().ConvertNdsTimeToTimeStamp(nds_time);
 }
+
 STATUS SDBM_API_FindNearestChannelNumber(SDBM_CLIENT_HANDLE handle, SERVICE_CHANNEL_NUM chan_num, SERVICE_CHANNEL_NUM *bat_chan_num, BOOLEAN *ch_found, SDBM_DB_TYPE db_type)
 {
     return GetInstance<AppEngine_dvbsimMock>().SDBM_API_FindNearestChannelNumber(handle, chan_num, bat_chan_num, ch_found, db_type);
 }
+
 STATUS SDBM_API_PopulateServiceDeliveryDescriptorTag(SDBM_DB_TYPE db_type)
 {
     return (GetInstance<AppEngine_dvbsimMock>().SDBM_API_PopulateServiceDeliveryDescriptorTag(db_type));
 }
+
 STATUS CLIENT_GetTestNetworkId(USHORT *test_nw_id)
 {
     return GetInstance<AppEngine_dvbsimMock>().CLIENT_GetTestNetworkId(test_nw_id);
 }
+
 STATUS CLIENT_GetBroadcasterNetworkIdList(USHORT **nw_ids, UBYTE *no_of_nw_ids)
 {
     return GetInstance<AppEngine_dvbsimMock>().CLIENT_GetBroadcasterNetworkIdList(nw_ids, no_of_nw_ids);
 }
+
 STATUS ENGAPIProfileRefreshServiceList(LIST_REFRESH_MODE refresh_mode)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPIProfileRefreshServiceList(refresh_mode);
 }
+
 void APPBASE_ChangeEndianShort(USHORT *value)
 {
     GetInstance<AppEngine_dvbsimMock>().APPBASE_ChangeEndianShort(value);
 }
+
 void APPBASE_ChangeEndianLong(ULONG *value, UBYTE size)
 {
     GetInstance<AppEngine_dvbsimMock>().APPBASE_ChangeEndianLong(value, size);
 }
+
 STATUS ENGAPIStorageGetDCSSMigrationId(UBYTE *migration_id_nvram)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPIStorageGetDCSSMigrationId(migration_id_nvram);
@@ -754,6 +790,4 @@ BOOLEAN APPBASE_CompareDVBEventRef(DVB_EVENT_REF *first_evt_ref, DVB_EVENT_REF *
 {
     return GetInstance<AppEngine_dvbsimMock>().APPBASE_CompareDVBEventRef(first_evt_ref, second_ev_ref);
 }
-// Note: SAFEC_LIB_SUPPORT functions (memcpy_s, etc.) are typically part of a common mock or standard library mocks.
-// If they are specific to this module's interaction and not covered elsewhere, they can be added here.
-// For this example, they are omitted as they are often system/library level.
+

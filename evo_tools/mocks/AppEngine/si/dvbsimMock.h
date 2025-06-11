@@ -239,6 +239,7 @@ public:
     MOCK_METHOD(STATUS, VIDEOGUARD_EnableBouquet, (USHORT bouquet_id, BOOLEAN store_active_bouquet_id), ());
     MOCK_METHOD(ULONG, CLIENT_GetTableMaskForServiceListUpdation, (), ());
 #ifdef EPGENGINE_CONFIG_STATISTIC_ENGINE
+    MOCK_METHOD(SESTATUS, SEFEEDERAPI_LogBATUpdate, (SEUBYTE *payload), ());
     MOCK_METHOD(SESTATUS, SEFEEDERAPI_LogAllSDTAcquired, (SEUBYTE *payload), ());
 #endif
     MOCK_METHOD(STATUS, FAVOURITES_Rollback, (), ());
@@ -281,9 +282,6 @@ public:
     MOCK_METHOD(BOOLEAN, CLIENT_IsPostProcessingRequiredForCableScan, (), ());
     MOCK_METHOD(STATUS, ONSIM_NewBatReceived, (), ());
     MOCK_METHOD(BOOLEAN, TRANSPORTSTREAM_IsManualTuneCalledByEPG, (), ());
-#ifdef EPGENGINE_CONFIG_STATISTIC_ENGINE
-    MOCK_METHOD(SESTATUS, SEFEEDERAPI_LogBATUpdate, (SEUBYTE *payload), ());
-#endif
     MOCK_METHOD(STATUS, XTVSIM_CreateReminderListToNotify, (), ());
     MOCK_METHOD(STATUS, STORAGE_SetBroadcasterNetworkID, (USHORT network_id), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsSIMonitoringEnabled, (), ());
@@ -357,17 +355,6 @@ public:
     MOCK_METHOD(STATUS, ENGAPIStorageGetDCSSMigrationId, (UBYTE *migration_id_nvram), ());
     MOCK_METHOD(BOOLEAN, SDBM_API_ProcessEndChannelNumber, (ULONG pseudo_ch, ULONG end_ch_num), ());
     MOCK_METHOD(BOOLEAN, APPBASE_CompareDVBEventRef, (DVB_EVENT_REF *first_evt_ref, DVB_EVENT_REF *second_ev_ref), ());
-#if 0
-#ifdef SAFEC_LIB_SUPPORT
-    MOCK_METHOD(errno_t, memcpy_s, (void *dest, rsize_t destsz, const void *src, rsize_t count), ());
-    MOCK_METHOD(errno_t, strcpy_s, (char *dest, rsize_t dmax, const char *src), ());
-    MOCK_METHOD(errno_t, memcmp_s, (const void *dest, rsize_t destsz, const void *src, rsize_t count, int *diff), ());
-    MOCK_METHOD(errno_t, memset_s, (void *s, rsize_t smax, int c, rsize_t n),());
-    MOCK_METHOD(size_t, strnlen_s, (const char *str, size_t maxlen), ());
-    MOCK_METHOD(errno_t, strstr_s, (char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring), ());
-    MOCK_METHOD(errno_t, strncpy_s, (char *dest, rsize_t destsz, const char *src, rsize_t count), ());
-#endif /* SAFEC_LIB_SUPPORT */
-#endif
 };
 
 #endif /* DVBSIM_MOCK_HEADER */
