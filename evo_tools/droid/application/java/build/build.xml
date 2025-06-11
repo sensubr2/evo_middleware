@@ -449,7 +449,7 @@
               trim="true" />
     </and>
   </condition>
-  
+
   <condition property="target_nophb2_on">
     <and>
       <equals arg1="${buildenvironment.TARGET}"
@@ -549,6 +549,33 @@
     </and>
   </condition>
 
+     <condition property="target_tszthm1_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="tszthm1_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+     <condition property="target_tszhub1_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="tszhub1_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+   <condition property="target_tszhub2_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="tszhub2_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
   <condition property="target_enppb6_off">
     <and>
       <equals arg1="${buildenvironment.TARGET}"
@@ -582,7 +609,7 @@
     </and>
   </condition>
 
-   
+
    <condition property="target_enphb2_off">
     <and>
       <equals arg1="${buildenvironment.TARGET}"
@@ -652,7 +679,7 @@
       </not>
     </and>
   </condition>
-  
+
   <condition property="target_enpkb1_off">
     <and>
       <equals arg1="${buildenvironment.TARGET}"
@@ -715,9 +742,9 @@
 	          arg2="vtphysb1"
 	          casesensitive="false"
 	          trim="true" />
-	 </and>	  
-	</condition>	  
-			  
+	 </and>
+	</condition>
+
     <condition property="vtpsb1_EMD_test_on">
     <and>
       <equals arg1="${FEATURE_EMD_SUPPORT}"
@@ -748,8 +775,8 @@
 	          trim="true" />
     </and>
     </condition>
-	
-	
+
+
     <condition property="target_vtzpb1_off">
     <and>
       <equals arg1="${buildenvironment.TARGET}"
@@ -851,8 +878,8 @@
   </target>
 
   <!-- Copy respective TestApp.java file into src directory depending on target -->
-  <!-- If enzbb1 is defined then copy Android_TestApp.java otherwise copy TestApp.java --> 
-  <!-- Previous TestApp.java from src directory is removed now --> 
+  <!-- If enzbb1 is defined then copy Android_TestApp.java otherwise copy TestApp.java -->
+  <!-- Previous TestApp.java from src directory is removed now -->
   <target name="copyTestApp">
     <antcall target="copyAndroidTestApp"/>
     <antcall target="copyNormalTestApp"/>
@@ -947,11 +974,11 @@
 		  <include name ="**/testcases/event/**"  if="target_enpab2_off" />
 
 						<!--  Tata Sky (tsppb4) -->
-		
+
 		<include name ="**/testcases/xpush/**"  if="target_tsppb4_off" />
 		<include name ="**/testcases/GlobalSearch/**"  if="target_tsppb4_off" />
-		
-		
+
+
 						<!--  Tata Sky (tsppb4) -->
 
 
@@ -977,6 +1004,18 @@
 						<!--  Tata Sky (tszskm3_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm3_v_off" />
 						<!--  Tata Sky (tszskm3_vstb) -->
+
+						<!--  Tata Sky (tszthm1_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_tszthm1_v_off" />
+						<!--  Tata Sky (tszthm1_vstb) -->
+
+						<!--  Tata Sky (tszhub1_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhub1_v_off" />
+						<!--  Tata Sky (tszhub1_vstb) -->
+
+						<!--  Tata Sky (tszhub2_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhub2_v_off" />
+						<!--  Tata Sky (tszhub2_vstb) -->
 
 						<!--  Bein IVP (bnphykb1_IVP) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_bnphykb1_IVP_off" />
@@ -1114,12 +1153,12 @@
 		 <include name ="**/testcases/StandBy/**"  if="target_nophb1_off" />
 		 <include name ="**/testcases/ConflictManagement/**"  if="target_nophb1_off" />
          <include name ="**/testcases/TBR/**"  if="target_nophb1_off" />
-		 
-		 
+
+
 							<!--  NewCo(nophb2) List-->
 		 <include name ="**/testcases/ServiceFilterAndSort/**"  if="target_nophb2_on" />
-		 
-		 
+
+
 		 <!--  AJSPVR-7424(asppb2) and asptb2 List-->
 		  <include name ="**/testcases/ChannelZapping/**"  if="asppb2_tests_on" />
                   <include name ="**/testcases/MRDVRDeviceDiscovery/**"  if="asptb2_tests_on" />
@@ -1146,7 +1185,7 @@
 		<include name ="**/testcases/EvoInfraSanity/**"  if="vtzsb2_PPM_EMD_test_on" />
 		<include name ="**/testcases/SIData/**"  if="vtzsb2_PPM_EMD_test_on" />
 		<include name ="**/testcases/ServiceInformation/**"  if="vtzsb2_PPM_EMD_test_on" />
-		
+
 							<!-- Viasat vtzsb2 with EMD -->
 		<include name ="**/testcases/EvoInfraSanity/**"  if="vtzsb2_EMD_test_on" />
 		<include name ="**/testcases/SIData/**"  if="vtzsb2_EMD_test_on" />
