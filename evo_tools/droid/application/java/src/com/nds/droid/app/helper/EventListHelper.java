@@ -92,6 +92,8 @@ public class EventListHelper implements MonitorSITableStatusListener,
 	
 	public static int WAIT_TIME_50_SECONDS = 50000;
 
+	public static int WAIT_FOR_PLAYBACK = 40000;
+
 	private boolean gotEITPF;
 
 	private boolean isError;
