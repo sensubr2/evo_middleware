@@ -127,6 +127,7 @@ def main():
     missing_vars = [k for k, v in required_vars.items() if not v]
     if missing_vars:
         print(f"Error: Missing required environment variables: {', '.join(missing_vars)}")
+        sys.stdout.flush()
         sys.exit(1)
 
     jenkins_build_url = JENKINS_URL # Default target URL
@@ -134,6 +135,7 @@ def main():
     # Initial Check Run status: queued
     initial_summary = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "pending")
     print(f"\n{initial_summary}")
+    sys.stdout.flush()
     create_or_update_github_check_run(
         status="queued", 
         output_summary=initial_summary,
@@ -141,23 +143,29 @@ def main():
     )
     try:
         print(f"Attempting to connect to Jenkins at {JENKINS_URL} as {JENKINS_USERNAME}")
+        sys.stdout.flush()
         server = jenkins.Jenkins(JENKINS_URL, username=JENKINS_USERNAME, password=JENKINS_API_TOKEN, timeout=30)
         user = server.get_whoami()
         
         print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)}")
+        sys.stdout.flush()
 
         print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
+        sys.stdout.flush()
         build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
         
         if JENKINS_JOB_NAME == "IVP_DTH_Client_SandBox":
             print(f"Triggering job '{JENKINS_JOB_NAME}' without specific parameters.")
+            sys.stdout.flush()
             queue_item_number = server.build_job(JENKINS_JOB_NAME)
         else:
             print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters: {build_params}")
+            sys.stdout.flush()
             queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
 
         build_number = None
         print("Waiting for the build to start...")
+        sys.stdout.flush()
         queue_wait_start_time = time.time()
         while time.time() - queue_wait_start_time < MAX_QUEUE_WAIT_SECONDS:
             try:
@@ -166,10 +174,12 @@ def main():
                     build_number = queue_item_info['executable']['number']
                     jenkins_build_url = queue_item_info['executable']['url']
                     print(f"Build started! Number: {build_number}, URL: {jenkins_build_url}")
+                    sys.stdout.flush()
                     summary_in_progress = format_github_check_output(
                         GITHUB_CHECK_NAME, jenkins_build_url, "in_progress"
                     )
                     print(f"\n{summary_in_progress}")
+                    sys.stdout.flush()
                     create_or_update_github_check_run(
                         status="in_progress",
                         output_title_override=f"{GITHUB_CHECK_NAME}: Build #{build_number} In Progress",
@@ -179,11 +189,13 @@ def main():
                     break
                 elif queue_item_info.get('cancelled'):
                     print("Build was cancelled in the Jenkins queue.")
+                    sys.stdout.flush()
                     summary_cancelled = format_github_check_output(
                         GITHUB_CHECK_NAME, jenkins_build_url, "cancelled", 
                         error_details="Build cancelled in Jenkins queue."
                     )
                     print(f"\n{summary_cancelled}")
+                    sys.stdout.flush()
                     create_or_update_github_check_run(
                         status="completed", conclusion="cancelled",
                         output_summary=summary_cancelled, details_url=jenkins_build_url
@@ -191,14 +203,17 @@ def main():
                     sys.exit(1)
             except jenkins.JenkinsException as e:
                 print(f"Warning: Error checking queue item (will retry): {e}")
+                sys.stdout.flush()
             time.sleep(POLL_INTERVAL_SECONDS)
         else:
             print(f"Timeout: Build did not start within {MAX_QUEUE_WAIT_SECONDS} seconds.")
+            sys.stdout.flush()
             summary_timeout = format_github_check_output(
                 GITHUB_CHECK_NAME, jenkins_build_url, "timed_out",
                 error_details=f"Build did not start within {MAX_QUEUE_WAIT_SECONDS}s (queue timeout)."
             )
             print(f"\n{summary_timeout}")
+            sys.stdout.flush()
             create_or_update_github_check_run(
                 status="completed", conclusion="timed_out",
                 output_summary=summary_timeout, details_url=jenkins_build_url)
@@ -206,10 +221,13 @@ def main():
 
         if not build_number:
             print("Error: Could not retrieve build number after job was queued.")
+            sys.stdout.flush()
             err_msg = "Could not retrieve build number after job was queued."
             print(f"Error: {err_msg}")
+            sys.stdout.flush()
             summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
             print(f"\n{summary_error}")
+            sys.stdout.flush()
             create_or_update_github_check_run(
                 status="completed", conclusion="failure", 
                 output_summary=summary_error, details_url=jenkins_build_url
@@ -217,6 +235,7 @@ def main():
             sys.exit(1)
         
         print(f"Polling Jenkins build #{build_number} for completion...")
+        sys.stdout.flush()
         build_completion_start_time = time.time()
         while time.time() - build_completion_start_time < MAX_BUILD_WAIT_SECONDS:
             try:
@@ -225,6 +244,7 @@ def main():
                     result = build_info.get('result', 'UNKNOWN').upper()
                     jenkins_build_url = build_info.get('url', jenkins_build_url) # Update with final URL if available
                     print(f"Build #{build_number} completed with result: {result}")
+                    sys.stdout.flush()
                     
                     error_message_detail = f"Jenkins build #{build_number} finished with status: **{result}**."
 
@@ -233,6 +253,7 @@ def main():
                             GITHUB_CHECK_NAME, jenkins_build_url, "success"
                         )
                         print(f"\n{summary}")
+                        sys.stdout.flush()
                         create_or_update_github_check_run(
                             status="completed", conclusion="success",
                             output_summary=summary, details_url=jenkins_build_url
@@ -249,6 +270,7 @@ def main():
                             logs_snippet=None # Explicitly pass None, no log snippets
                         )
                         print(f"\n{summary}")
+                        sys.stdout.flush()
                         create_or_update_github_check_run(
                             status="completed", conclusion=github_conclusion,
                             output_summary=summary, details_url=jenkins_build_url
@@ -257,8 +279,10 @@ def main():
             except jenkins.NotFoundException:
                 err_msg = f"Build #{build_number} not found on Jenkins. It might have been deleted."
                 print(f"Error: {err_msg}")
+                sys.stdout.flush()
                 summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
                 print(f"\n{summary_error}")
+                sys.stdout.flush()
                 create_or_update_github_check_run(
                     status="completed", conclusion="failure", # Or "neutral"
                     output_summary=summary_error, details_url=jenkins_build_url
@@ -266,14 +290,17 @@ def main():
                 sys.exit(1)
             except Exception as e:
                 print(f"Warning: Error polling build status (will retry): {e}")
+                sys.stdout.flush()
             time.sleep(POLL_INTERVAL_SECONDS)
         else:
             print(f"Timeout: Jenkins build #{build_number} did not complete within {MAX_BUILD_WAIT_SECONDS} seconds.")
+            sys.stdout.flush()
             summary_timeout = format_github_check_output(
                 GITHUB_CHECK_NAME, jenkins_build_url, "timed_out",
                 error_details=f"Build #{build_number} did not complete within {MAX_BUILD_WAIT_SECONDS}s."
             )
             print(f"\n{summary_timeout}")
+            sys.stdout.flush()
             create_or_update_github_check_run(
                 status="completed", conclusion="timed_out",
                 output_summary=summary_timeout, details_url=jenkins_build_url
@@ -284,6 +311,7 @@ def main():
         err_msg = f"Jenkins API Error: {str(e)[:150]}"
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
         print(f"\n{summary_error}")
+        sys.stdout.flush()
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
         sys.exit(1)
     except requests.exceptions.RequestException as e:
@@ -292,12 +320,14 @@ def main():
         # Attempt to update check run if it's a Jenkins error, otherwise it might fail again.
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
         print(f"\n{summary_error}")
+        sys.stdout.flush()
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
         sys.exit(1)
     except Exception as e:
         err_msg = f"An unexpected script error occurred: {str(e)[:150]}"
         summary_error = format_github_check_output(GITHUB_CHECK_NAME, jenkins_build_url, "error", error_details=err_msg)
         print(f"\n{summary_error}")
+        sys.stdout.flush()
         create_or_update_github_check_run(status="completed", conclusion="failure", output_summary=summary_error, details_url=jenkins_build_url)
         sys.exit(1)
 
