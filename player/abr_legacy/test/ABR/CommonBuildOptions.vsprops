@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioPropertySheet
+	ProjectType="Visual C++"
+	Version="8.00"
+	Name="CommonBuildOptions"
+	OutputDirectory="$(SolutionDir)$(ConfigurationName)\$(VisualStudioVersion)\"
+	IntermediateDirectory="$(ConfigurationName)\$(VisualStudioVersion)\"
+	>
+	<Tool
+		Name="VCCLCompilerTool"
+		AdditionalIncludeDirectories="../src/inc;../inc;"
+		PreprocessorDefinitions="WIN32;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;ABR_STANDARD_MALLOC;WINDOWS_SPECIFIC_BUILD;_VARIADIC_MAX=10;CURL_STATICLIB;WIN32_LEAN_AND_MEAN;_WIN32_WINNT=0x501"
+	/>
+	<UserMacro
+		Name="KitchenSink"
+		Value="ABR_ENABLE_HLS_M3U8_SUPPORT;ABR_ENABLE_DASH_MPD_SUPPORT;ABR_USE_PUGI_XML;ABR_GET_RESPONSE_HEADER_SUPPORTED;WRITE_STREAM_STATISTICS"
+	/>
+	<UserMacro
+		Name="UseAllPorting"
+		Value="ABR_NO_STL;ABR_NO_BOOST;_HAS_EXCEPTIONS=0"
+	/>
+	<UserMacro
+		Name="VisualStudioVersion"
+		Value="9.0"
+	/>
+</VisualStudioPropertySheet>

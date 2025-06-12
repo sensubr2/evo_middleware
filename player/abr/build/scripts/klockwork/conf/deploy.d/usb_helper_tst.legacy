@@ -1,0 +1,10 @@
+# These are exclusions for USB_HELPER (cf MANTIS 25738)
+FUSIONOS_2/USB_HELPER/src/libusb/sync.c
+FUSIONOS_2/USB_HELPER/src/libusb/libusbi.h
+FUSIONOS_2/USB_HELPER/src/libusb/libusb.h
+FUSIONOS_2/USB_HELPER/src/libusb/io.c
+FUSIONOS_2/USB_HELPER/src/libusb/descriptor.c
+FUSIONOS_2/USB_HELPER/src/libusb/core.c
+FUSIONOS_2/USB_HELPER/src/libusb/config.h
+FUSIONOS_2/USB_HELPER/src/libusb/os/linux_usbfs.h
+FUSIONOS_2/USB_HELPER/src/libusb/os/linux_usbfs.c

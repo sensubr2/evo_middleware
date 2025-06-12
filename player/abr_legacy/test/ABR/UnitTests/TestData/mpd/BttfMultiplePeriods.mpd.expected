@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<MPD xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="urn:mpeg:DASH:schema:MPD:2011" xsi:schemaLocation="urn:mpeg:DASH:schema:MPD:2011" type="static" minBufferTime="PT2.000000S" profiles="urn:mpeg:profile:dash:m2ts-simple" accurateTimeline="true" accurateTimeline="true">
+	<Period>
+		<AdaptationSet>
+			<SegmentList timescale="1000">
+				<SegmentTimeline>
+					<S d="6227" t="0" />
+					<S d="4719" t="6227" />
+					<S d="4548" t="10946" />
+					<S d="4694" t="15494" />
+					<S d="4800" t="20188" />
+					<S d="4799" t="24988" />
+				</SegmentTimeline>
+			</SegmentList>
+			<Representation id="/1000" bandwidth="1000000">
+				<SegmentList>
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000000.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000001.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000002.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000003.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000004.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000005.ts" />
+				</SegmentList>
+			</Representation>
+		</AdaptationSet>
+	</Period>
+	<Period>
+		<AdaptationSet>
+			<SegmentList timescale="1000">
+				<SegmentTimeline>
+					<S d="3947" t="0" />
+					<S d="5287" t="3947" />
+					<S d="4253" t="9234" />
+					<S d="5886" t="13487" />
+					<S d="3551" t="19373" />
+					<S d="5784" t="22924" />
+					<S d="6341" t="28708" />
+					<S d="4750" t="35049" />
+					<S d="4774" t="39799" />
+					<S d="3408" t="44573" />
+				</SegmentTimeline>
+			</SegmentList>
+			<Representation id="/1000" bandwidth="1000000">
+				<SegmentList>
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\100.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\101.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\102.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\103.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\104.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\105.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\106.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\107.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\108.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\109.ts" />
+				</SegmentList>
+			</Representation>
+		</AdaptationSet>
+	</Period>
+	<Period>
+		<AdaptationSet>
+			<SegmentList timescale="1000">
+				<SegmentTimeline>
+					<S d="5000" t="0" />
+					<S d="5000" t="5000" />
+					<S d="5000" t="10000" />
+					<S d="5000" t="15000" />
+					<S d="5000" t="20000" />
+					<S d="5000" t="25000" />
+					<S d="5000" t="30000" />
+					<S d="5000" t="35000" />
+					<S d="5000" t="40000" />
+					<S d="5000" t="45000" />
+				</SegmentTimeline>
+			</SegmentList>
+			<Representation id="/1000" bandwidth="1000000">
+				<SegmentList>
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\200.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\201.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\202.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\203.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\204.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\205.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\206.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\207.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\208.ts" />
+					<SegmentURL media="file://C:\Temp\DASH\multiple_periods\content\1000\209.ts" />
+				</SegmentList>
+			</Representation>
+		</AdaptationSet>
+	</Period>
+	<Period>
+		<AdaptationSet>
+			<SegmentList timescale="1000">
+				<SegmentTimeline>
+					<S d="5000" t="0" />
+					<S d="5000" t="5000" />
+					<S d="5000" t="10000" />
+					<S d="5000" t="15000" />
+					<S d="5000" t="20000" />
+					<S d="5000" t="25000" />
+					<S d="5000" t="30000" />
+				</SegmentTimeline>
+			</SegmentList>
+			<Representation id="/1000" bandwidth="1000000">
+				<SegmentList>
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000530.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000531.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000532.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000533.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000534.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000535.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000536.ts" />
+				</SegmentList>
+			</Representation>
+		</AdaptationSet>
+	</Period>
+</MPD>

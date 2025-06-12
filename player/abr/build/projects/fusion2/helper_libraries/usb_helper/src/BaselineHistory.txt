@@ -1,0 +1,219 @@
+/** @page Baseline Historycqlist List of CQs
+ * This page provides information about all the Baselines. Baseline
+ * information contains -
+ * Baseline Name, 
+ * CQs fixed in this baseline,
+ * Date on  which Baseline is created,
+ * Description of the Baseline.
+ *
+ *
+@verbatim
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.2.16
+ * CQ 746627
+ * Date 27-Sep-11
+ * Description : child of Performance: Boot to standby takes long time, 
+ * usb_helper calls sleep
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.2.15
+ * CQ 861331 
+ * Date 11-Mar-11
+ * Description : Adding FOS_INC/nds symbolic link  in USB Helper inc folder
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.14
+ * CQ 162782
+ * Date 22-Feb-2011
+ * Description : xusb_query_device returning invalid entry on XH1 SKY Mex - Phase-2.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.13
+ * CQ 559618
+ * Date 14-Dec-10
+ * Description : Stub implementation fails to compile on STBS.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.12
+ * CQ 772867
+ * Date 25-Nov-10
+ * Description : Adding BaselineHistory file.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.11
+ * CQ 772324
+ * Date 24-Nov-10
+ * Description : Enhanced the USB Helper to unbind the drivers for all the cold plugged usb devices during xusb_intitialise 
+ * when the AUTO_UNBIND_SUPPORT macro is defined.
+ ******************************************************************************
+*/
+
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.10
+ * CQ 757128
+ * Date 11-Oct-10
+ * Description : Running Dynamically Linked Application mounted from USB pendrive 
+ * throws I/O error on loading the libusb.so.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.9
+ * CQ 225583
+ * Date 09-Sep-10
+ * Description : Enhanced  the USB Helper with new APIs to get the extra usb device information 
+ * and device language ids supported by the usb device.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.8
+ * CQ 681110
+ * Date 06-Aug-10
+ * Description : Adding Doxygen comments in the code.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.7
+ * CQ 656646
+ * Date 05-Aug-10
+ * Description : Seperate USB_Helper and libusb into two seperate components to 
+ * address licensing issues.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.6
+ * CQ 650594
+ * Date 17-May-10
+ * Description : porting changes done on evolution branch to integration stream. 
+ * Changes required for dogan project are also added.
+ * porting changes done on evolution branch to integration stream. 
+ * In integration stream, USB busSpeed is always set to XUSB_DEVICE_BUS_SPEED_HIGH. 
+ * Now this is updated by reading the file /sys/bus/usb/devices/usb(n)/speed.
+ *
+ * Changes required for dogan project are also added.
+ * Earlier XUSB_DEVICE_FLAG_DRIVER_AVAILABLE flag is set  for only 
+ * USB-Mass storage devices. Now this is also set for USB-network devices . 
+ * This flag is need to call xusb_bind_driver.
+ * makefile changes - Some projects use build_options.mk for project defines and 
+ * some use defines.mk. In make file, we look for the file avialability and 
+ * pick up the correct file.
+ * ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.5
+ * CQ 645138
+ * Date 04-May-10
+ * Description : USB Helper to support auto-unbind for HID Devices, 
+ * to handle Coldplug cases.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.4
+ * CQ 630735
+ * Date 22-Mar-10
+ * Description : new API implementation to Get USB Device Details by 
+ * storage device name.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.3
+ * CQ 625004
+ * Date 03-Mar-10
+ * Description : usb_helper build fails for NDS_INTEL_X86_WIN_STBS_02 
+ * platform on windows.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.2
+ * CQ 619713
+ * Date 15-Feb-10
+ * Description : USB helper to handle the I/O errors properly and return 
+ * appropriate errors to clients.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.1
+ * CQ 619091
+ * Date 11-Feb-10
+ * Description : Fix in USB Helper to compile for STBS platform.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.0
+ * CQ 613896
+ * Date 25-Jan-10
+ * Description : Support for Auto-UnBinding of USB Mass Storage Devices 
+ * in USB helper
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.1.9
+ * CQ 605432
+ * Date 17-Dec-09
+ * Description : make_platform.sh file has to include 
+ * FUSION_PROFILE_DEFINES=HOTPLUG_SUPPORT
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.1.8
+ * CQ 604985
+ * Date 16-Dec-09
+ * Description  :USB Helper to use FUSION_PROFILE_DEFINES for 
+ * enabling/disabling the support
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.1.7
+ * CQ 
+ * Date 09-Dec-09
+ * Description  Fix for compilation error when trying to compile the 
+ * test application from build folder.
+ ******************************************************************************
+*/
+
+@endverbatim
+*/

@@ -1,0 +1,39 @@
+History of dynamicStats.pl:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1.0.0:
+  - Initial version in Clearcase.
+
+1.1.0 (25/11/2011):
+  - Add the capacity to export statistics to CSV files. Only ram usage
+    implemented so far, but everything is ready to easily implement the
+    other stats.
+
+1.2.0 (29/11/2011):
+  - Add a -trigger option to trigger stats from the STB User Agents.
+
+1.2.1 (30/11/2011):
+  - Add a -login option for projects that need a login to telnet the STB.
+
+1.3.0 (06/04/2012):
+  - Add a sub option to -processes (-processes=full) to get full stats with
+    memory mapping computations of RSS, PSS, Private, Shared... This was the
+    default in the preceding version. Now, if '=full' is not specified, get
+    reduced stats without memory mapping, which is faster and less intrusive
+    for the STB.
+  - Speed up temporal processes stats by using an internal buffer to keep
+    processes PIDs / names mapping, avoiding to bring them from the STB each
+    time. No effect on one shot stats.
+  - Implement temporal output (STDOUT and CVS) for all stats.
+  - Improve polling stats for CSV output: instead of accumulating stats in
+    memory and produce the whole CSV reports at the end, create the reports
+    immediately and fill them as the stats come.
+    STDOUT output in polling mode continue to accumulate stats in memory and
+    produce the stats when ^C is pressed.
+  - Change option -ramdisks to -mountedfs, which is more explicit about what
+    it is.
+  - Some internal refactoring and enhancements.
+
+1.3.1 (27/06/2012):
+  - Fix a bug for GDL stats: ignore entries where 'allocated' is "NO", because
+    these buffers are not allocated in the GDL buffer.

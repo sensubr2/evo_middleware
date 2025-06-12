@@ -1,0 +1,10 @@
+# ignoring output of LogParser script
+*.bitrate.js
+*.bufferLevel.js
+*.event.js
+*.slots.js
+*.ldpts.js
+*.page.html
+
+# Don't ignore required files
+!sharedGraph.js

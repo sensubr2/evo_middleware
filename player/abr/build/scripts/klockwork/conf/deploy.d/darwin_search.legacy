@@ -1,0 +1,2 @@
+# These are exclusions for DARWIN_SEARCH (ref MANTIS 0029488)
+DARWIN_PLATFORM/DARWIN_SEARCH/src/plugin/src/search_plugin_qsort.c

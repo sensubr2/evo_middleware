@@ -1,0 +1,5 @@
+# Ignore compiled python files
+*.pyc
+# Ignore generated wrapper files
+abr/abr.py
+abr/libabr.so

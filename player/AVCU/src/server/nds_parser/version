@@ -1,0 +1,617 @@
+version 3.087G
+[framework]
+     1. Changing the datatype of chunk offset 
+
+NOTE: This fix that is a part of version 3.087F has not ported to UPC branch!!!!
+      as it has not been requested, and didn't tested in FS
+      it can be added later on if needed
+version 3.087F
+[mp4]
+     1. return AVERROR_EOF when there are no more samples to play
+[framework]
+     1. changes in parser_ffmpeg_read_packet() to handle EOF
+
+version 3.087E
+Modified the prototype for fourcc_to_str()
+
+version 3.087D
+
+Removed un-necessary cqs.txt file
+
+version 3.087C
+[framework]
+     1. Addition of check to see if EOF is reached
+[asf]  
+     1. Compilation error resolved & updating the parser->cur.obg.size to cur_pkt->media_len
+[matroska]
+     1. Resolved compilation issues.
+[mp4]
+     1. Modified the datatype of len_box variable to unsinged 64 bit val
+     
+version 3.087B
+[mp4]
+    1. Changes to support data[mp4s] subtitles
+    
+version 3.087A:
+[mp4]
+    1. Necessary changes done in char array initialization to remove MISRA critical
+    warning
+
+version 3.086Z:
+[mp4]
+    1. Implementation of STCO and CO64 windowing
+[asf]
+    1. Changes for calculation of duration
+[mkv]
+    1. Rescaling of input timestamp in seek function
+
+version 3.086Y:
+[mkv]
+    1. The specific sample has track entry before the TimecodeScale. 
+       Hence the calculation of defaultDuration is done after the 
+       complete header information is parsed
+[asf]
+    1. As per spec we should use play_duration by subtracting the
+       preroll as default, and only if it's not set we need to use
+       send_duration without subtracting the preroll
+       
+version 3.086X:
+    [framework]
+       1. Fix for correct handling of non-identified ES codec
+       2. Add mapping in mkv for DTS codec                                    
+    [mkv]
+       1. Fix for missing break in mkv parser
+
+version 3.086W:
+    [mkv]timescale was not handled correctly for tracks.
+    
+    The tracks timecode was not handled correctly. Timecode should be
+    unscaled and converted to milli seconds using the tracks timescale.
+
+version 3.086V:
+	[mkv] Handle the case when id is 0.[invalid case]
+
+	with the file 1.mkv the id is 0 which according to EBML spec means
+	the id is of size greater than 0. This case was not handled and the
+	code went into a infinite loop. fixed it now.
+
+version 3.086U:
+
+    Revert back the changes in 3.086P & increase pts diff to 3 seconds.
+    
+    Revert back this change. This change was introduced in version 3.086P
+        [mp4]Change in track change decision alogrithm.
+    
+        The dicision to change track is currently taken after every packet is
+        given. This will lead to unnecessary number of seeks in some file. In
+        the new approach the decision is taken one 2 ocasions.
+        	1. After we have given enough packets which make up for 0.5 seconds
+        	2. When the chunk is empty.
+    
+        This approach will reduce the number of seeks in some files greatly.
+    
+    Increase the diff in PTS to 3 seconds.
+
+version 3.086T:
+	Some times the cluster size could be 0xff which means infinity which
+	could be streaming cluster and also ignore ebml id which is more than 4
+	more bytes in size as mkv spec tell the max size of ebml id is 4.
+
+version 3.086S:
+	[mp4] Fixed problem in parse_tkhd function.
+	Handled the version 1 in tkhd box. Prevoiusly
+	only version 0 was supported in tkhd box.
+
+version 3.086R:
+	[mp4] Wrong PTS after seek if CTTS table was present.    
+    Wrong PTS value was given after a seek if CTTS value was present.
+
+version 3.086Q:
+
+    [mp4]Change in track change decision alogrithm.
+    
+    	Sometimes the pts diff between the audio and video could be huge.
+    	Fixed the bug to make sure the differenece is not more than 1.5 seco
+
+version 3.086P:
+
+	[mp4]Change in track change decision alogrithm.
+
+	The dicision to change track is currently taken after every packet is
+	given. This will lead to unnecessary number of seeks in some file. In
+	the new approach the decision is taken one 2 ocasions.
+
+	1. After we have given enough packets which make up for 0.5 seconds
+	2. When the chunk is empty.
+
+This approach will reduce the number of seeks in some files greatly.
+
+
+version 3.086O:
+
+    [mkv] 2 bug fixes in MKV.
+    
+    1. Seek to the correct offset when there is  handled  EBML in function
+       Matroska_parse_seek_information.
+    2. On Shutdown properly verify the pointers not NULL before freeing them
+
+version 3.086N:
+
+    replace label 'ERROR' with 'ERROR_EXIT' as evolution has ERROR defined.    
+    Since Evo has ERROR defined in header file ERROR label is causing
+    compilation problem. Replacing ERROR ===> ERROR_EXIT
+
+version 3.086M:
+    [ffmpeg_wrap.c] reset the EOF flag when we do a seek.
+    
+    When  seek to a particular time make sure the EOF flag is unset,
+    otherwise when we read the next packet we get EOF since we have already
+    reached EOF.
+
+    mp4 volume value verification is important as the stadard values
+    should be 0 or 100
+
+version 3.086L:
+
+    [mp4] Dont check value of volume.
+    
+    The default value of volume could be different in mov files hence dont
+    the value of volumne.
+   
+verion 3.086K:
+
+    Bug Fix:
+        update the bits_per_sample variable with the correct
+        value for mp4 files
+        
+version 3.086J:
+    
+    Fixed all misra errors. 
+
+version 3.086I:
+    Confirm the PCM codec_id by comparing the values with 
+    bits_per_coded sample.
+
+    Bug fix in mp4. (accessing unassigned variable)
+    
+version 3.086H:
+    Map some more PCM codec and cinePack video codec.
+
+    bug fixes.
+    1. Handle cases where is only one track which is a PCM audio.
+    2. Delete unnecessary code in seek function
+
+version 3.086G:
+    Make sure only 4 ByteIO connection are used.
+    
+    1(main connection) + 3 (connection for metadata and other streams)
+       is used. Because of a wrong if condition with some files 4 ByteIO
+       streams are opened.
+
+version 3.086F:
+    [mp4] When there is no seek support the CTTS windowing was wrong.
+    
+    There was a crash when ctts windowing is enabled when server doesn't
+    support seek. Windowing CTTS should be disabled when range request is
+    not supported.
+
+
+version 3.086E:
+    return EOF when EOF is reached insted of EIO.
+    
+    When a request is made for the packet first check if EOF is reached. if
+    EOF is not reached only then continue to parse packet else return EOF
+    status.
+
+
+version 3.086D:
+    [asf] Added check return values for some calls. And added some condition
+    to make to num_data_pkts variable is not accessed when its values is invalid
+
+version 3.086C:
+    [asf] when num_data_pkts = 0 seek to zero used to fail. 
+    fixed it in this release. 
+
+    If the send duration is zero then use the playduration as
+    the duration value
+version 3.086B:
+    [asf] bug fix in asf.
+    
+        1. bps(bits per second) should be 16 bits. Changed it to 16 bits
+           from 32 bits.
+        2. Bug fix to make sure only for audio the waveforamtex is included
+           completely.
+
+version 3.086A:
+
+    asf bug fix and removed warnings
+
+    [asf] When the num_packet_count = 0 the parsers failed to parse such
+    files. MOdified the logic so that the parser can play such files.
+
+    Removed misra warnings about unused variables.
+
+version 3.0869:
+    ffmpeg_wrap.c, the return value of av_add_new_stream() is not verfied, 
+    due to which there is a crash when av_add_new_stream returns NULL
+
+version 3.0868:
+    map FMP4 => mpeg4 video codec 
+
+version 3.0867:
+    [mp4] When we seek do not force to land on keyFrame.
+    
+    Forcing to land on keyFrame will cause a delay in MS packet injection
+    when we seek.
+
+version 3.0866:
+    [mp4] Fixed a bug which was adding vui information at the wrong place
+    for some files.
+
+version 3.0865:
+    [asf] Error checking for all the reads in asf_demux
+    updated makefile
+
+version 3.0864:
+    add the stop bit 0x80 at the end of the extraData
+
+version 3.0863:
+    [asf] limit the extra data size to 4 
+
+version 3.0862:
+    [asf] Ported the seek fix from tip to branch.
+          Implemented start code emulation prevention.
+
+version 3.0861:
+
+    [asf] Do not add the preroll time for seek as seek time is not aligned
+    with the preroll
+version 3.086:
+
+    [asf] Subtract the preroll from the pts.    
+    With this fix the pts will always starts with 0.
+
+version 3.085_mp4_1:
+    Start Code should be in bigEndian always.
+
+version 3.085_asf_4:
+    Start Code should be in bigEndian always.
+
+version 3.085_asf_3:
+    convert the avg_time_per_frame to 32 bits from 64 bits; 
+
+version 3.085_asf_2:
+    [asf] Implemented adding struct_b+avg_time to extradata
+    
+    As per last dicussion I have added the start_code + struct_b and
+    avg_time_per_frame to the extradata.
+    
+    Should these be added in BigEndian or LittleEndian?
+    
+    Added support for both BigEndian and LittleEndian.
+    
+    Please define the macro  WORKAROUND_FOR_CQ1069126 to enable the code.
+
+version 3.085_asf_1:
+
+    [asf] Modifiy the extra data to add struct_a and struct_b.
+    
+    currently extra_data only contains struct_c.
+    
+    now struct_a and struct_b are added. All the fields are set to zero
+    except frame_rate. frame_rate is computed from the information extracted
+    in the container. if there is no information then we set the frame_rate
+    to 0xffffffff.
+    
+    The order of adding struct_a and struct_b is
+    
+    struct_c + struct_a + 0x0000000C + struct_b
+
+version 3.085:
+
+    [mp4] unscaled duration overload bug fixed.
+    
+    in (duration * 100)/timescale  duration * 100 caused a overload because
+    of which wrong frame rate was set in the vui timning info.
+
+version 3.084:
+
+    [mp4] add timing info if now present.
+    
+    This commit handles the case where the vui is present and timing is not
+    present.
+    
+    Insert timing info into vui (if vui is already present) if very
+    complicated given the fact that we have to implemnted golom encoder.
+    So currently if we have vui and no timing info I delete the vui box and
+    insert and new one with timing information.
+    
+    this commit is completely tested.
+version 3.083:
+
+    [mp4] fixed in  building vui information.    
+    same values was read twice. corrected it now
+
+version 3.082:
+    Now VUI has more accurate information to 2 decimal places
+
+version 3.081:
+
+    [mp4] Adds the vui information if not present
+    This is not a main release 
+    This commit is made only on version v3.08 and needs to be merged with the tip.
+
+    The VUI information is added if it is not present.
+    If there is vui and no timing information this case is not handled.
+
+version 3.08:
+
+    [mp4]
+        1. Now long runs are detected by analyzing the duration of the chunk
+           insted of number of number of samples in chunk.
+           This reduces the number of seeks for perfectly interleaved files
+           to 0 if windowing is not enabled.
+
+        2. Increased the buffer size of stsz to 256K. This is avoid buffering 
+           in small files with large number of samples.
+
+    [asf].
+        1. For keyFrames the pts values will match the dts. 
+
+
+version 3.07:  
+
+    [mp4] Added no seek support for mp4.    
+    for dlna certification now mp4 can work without seek
+    for perfectly intervleaved files. If url_is_streamed returns
+    true then mp4 settings are modified so that no seeks will be made
+
+version 3.06:
+
+    [mp4] Added checks before free the dup ip connection.
+    There is also a bug in ffmpeg code. in function
+    av_open_input_stream() iformat->read_close() should
+    be called to make sure there is no leak in memory.
+
+version v3.05: 
+    1. integrated debug with diag for fusion.
+   
+
+version v3.04: debug changes and renamed 2 files and 1 function
+
+    Renamed files
+    inc/shim_debug.h -> inc/parser_debug.h
+    src/shim_debug.c -> src/parser_debug.c
+
+    renamed function name 
+    shimDebugLogMsg -> ParserLogMsg
+
+version 3.03: MKV changes
+
+    1. Headers are parsed till we get the position of the first cluster.
+       This is done because on those files where cue tables are not present
+       either seek to 0 fails or doesn't land at the correct cluster.
+
+version 3.02: Major Changes in MP4.
+    
+    1. Now in total 4 http sessions are created
+       irrespective of the number of tracks in the file.
+    2. Language is updated for each tracks for mp4.
+    
+    
+version 3.01
+    [asf] now extra data for asf will contain the complete WAVE_FORMATEX
+    insted of parsed structure. This is enabled by default. To disable 
+    this define the macro ASF_WAVE_FORMATEX_NOT_USED
+
+version 3.0
+
+    added new diag infrastructure.
+    [mp4]implemented MDHD box version 1. (previously only ver 0 was supported)
+
+version 2.94
+    added profile_id 0x2000 as ac3 codec
+version 2.93
+    [mp4]Close secondary context handle whn only video is present
+
+    When only video track is present the secondary context handle was not
+    freed which resulted in memory leak.
+
+version 2.92
+    1. bug fixes in mp4.
+        Bug : ac3 audio codec not detected in mp4 files.
+
+version 2.91
+    1. Minor bug fixes in asf.
+        Bug : seek to 0 fails when there is no seek table.
+              fixed it.
+
+version 2.9
+    1. Minor bug fixes.
+    2. Added url_setbufsize with 32K for ip_dupinput.
+    3. Removed unnecessary code.
+
+version 2.8
+
+    1. Support for large Box.
+    2. CO64 support.
+    3. CTTS support with windowing.
+    4. WMV support for MP4.
+    5. minor bug fixes.
+    6. cosmetic changes
+    7. SubTitle Support
+
+
+version 2.7
+    1. Use Same ByteIO context for all streams others than video.
+    2. Bug Fix
+        1. When we don't perform a seek to 0th second the number of seeks
+           were more.
+
+version 2.6
+
+    1. MKV memory leak fixed. The memory leak was seen on file mewmew-vorbis-ssa.mkv
+    2. MP4 Seek Optimisation.
+       To Reduce the number of seeks multiple ByteIO Context are created for each track if
+       the file is not interleaved. (Youtube file are most of the time interleaved).
+       Video's captured from mobile or digital camera's are not intervleaved. For such
+       file Multiple ByteIO context are created which reduces the number of seeks.
+
+       Multiple Byte IO Conext are used in two scenerios
+       1. Windowing
+       2. Reduce Seeks.
+
+       NOTE: Both these feature are enabled by default.
+
+       The Macro "MP4_MULTIPLE_BYTE_IO_CONTEXT" should be enabled to have any of the
+       above two features.
+
+       To have any one of the above features define the macro and
+
+       1. to disable windowing set MP4_PARSER_MIN_LEN_FOR_WINDOWING  to (0xEfffffff)
+       2. to disable BYTEIO for each track undefine  SHIM_MP4_TRACK_BYTE_IO_CONTEXT.
+
+       Seek inc/shim_mp4_demux.h file (At the EOF) for more information
+
+version 2.5
+    1. Fixed bug where seeking in file beyond 2 GB for MKV did not work.
+          The seek used a 'int' location to identify offset, changed it to uint64_t.
+    2. Fixed bug which allocated a lot memory at the end of playing in MKV files.
+        At the end of the playback all seek table was build multiple times hence took a
+        lot of memory.
+    3. Removed all warnings.
+
+version 2.4
+    1. Added Seek to 0 support. Now seek to 0 will seek to the first chunk and not based on stss first sync point.
+    2. Added support for mp3. Also fixed the profile id mismatch for mp3.
+    3. Set the audio and video difference threshold to 3 seconds for track change. This is a configurable value
+       and SHOULD be adjusted based on size of the audio video rate buffers depth.
+
+
+version 2.3
+    1. Renamed the ctxt_wrappers.h to shim_ctxt_wrappers.h
+    2. Fixed the usage of the create and destroy context functions usage.
+       Added additional parameter to the fn_close_input function while the
+       fnDestroyContext signature remains same.
+
+Version 2.2
+   Minor updates -- moved context handle to void *
+
+Version 2.1
+    1. Added support for using external functions to create new byteIO contexts.
+
+
+Version 1.92
+    1. Windowing implementation.
+    The current version does not parse the stsz. Instead gets the entries on demand.
+    The window is an implicit window of the byteIO ctxt buffer use.
+    Multiple ByteIo ctxt implemented.
+    One Byte Io ctxt per track is created.
+    Windowing can be enabled or disabled using a switch. windowing_disabled = true/false.
+    Windowing is turned off for small moov boxes. This is because the byteIO context buffering
+    can creat overhead and will make the memory consumption more than moov box.
+    This can be configured by setting the
+    threshold -- MP4_PARSER_MIN_LEN_FOR_WINDOWING
+
+Version 1.9
+    1. Fixed a memory leak.
+    2. Revamped the parser to not read the whole track header. "Windowing remains.
+
+version 1.81
+    1. Fixed the m4a seek.
+    2. Memory optimization further. "Windowing" remains.
+    3. STSD soundversion2 handling.
+
+version 1.8
+
+    1. Fixed the invalid length allocation
+    2. Fixed errors for partial files, boxes defined in qtff that appear before esds
+    3. MP4 Seek fix for non-interleaved files
+    4. MP4 memory optimization in data structures
+
+    TODO:
+        1. Parse WMV box.
+        2. Further Memory optimization.
+            a. Read the moov box in small chunks to reduce the peak memory usage.
+            b. Window based moov box implementation.
+
+version 1.7
+    Added MP4 container support, some bug fix and integrated ffplay
+
+    MP4 Container support.
+        MP4 container is implmeneted along with seek.
+        Tested with various samples from youtube and samples.multimedia.hq
+        using ffplay application.
+
+        Known Bugs.
+            1. In Some files which have only one chunk keyFrame flag bit
+               is not set in the packet flags.
+            2. Wrong PTS might be given with BFrames.
+
+        Things to Be Done
+            1. Parse WMV box to support wmv codec in mp4.
+            2. Optimise memory usage.
+
+        AVCU run time on BCM 7401 box
+
+        time to extract stream --84.753698--, read_time--11.903675--, processing_time--7 2.850023--, processed_bytes[33367932]
+
+    FFplay Integrated with our test application.
+        To compile our parser for ffplay compile the following way
+
+        make test_ui
+        ./parser_ui_test_shim <filename> /*For our shim parsers*/
+        ./parser_ui_test_ff   <filename> /*For ffmpeg parsers*/
+
+    ASF Bug Fix.
+        Now seek table will be build on the first seek. Earlier the seek table
+        was build when the first packet was read. This fix avoid reading atleast
+        one packet before we seek.
+
+    Matroska
+        Added some more codec's as asked by ohad.
+
+
+version 1.2
+    [matroska] release. implemented seek & error recovery.
+    Added support fo 'wmva' codec
+	Seek is based only on information available in CUE.
+    Not all codec's have been mapped with matroska.
+
+	AVCU run time on BCM 7401 box
+	NDS: time to extract stream --918.234474--, read_time--143.805863--, processing_time--774.428611--, processed_bytes[550040021]
+	ff : time to extract stream --922.535585--, read_time--140.283039--, processing_time--782.252546--, processed_bytes[550040021]
+
+version 1.16
+    [asf]memset() contents of HDR info to 0 in asf_paser
+version 1.15
+    [asf]Seek PTS 0 point to 1st pkt(not using seektable)
+
+    Using Seek table to seek to PTS 0 might not yeild the expected results
+    as the seek table might not have an entry for PTS 0.  Since MS seek's
+    to PTS 0 before playback a work around is created where when we try to
+    seek to PTS 0 insted of relying the seek table we do forced seek to the
+    first packet. Hence even if we not have an index entry we'll be able to
+    seek to PTS 0.
+
+    This feature will have to be implemented in every parser.
+    We should enforce this requirement into every parser.
+
+version 1.1
+    Matroska Parser first version. The following feature are implemented in matroska.
+        1. basic parsing is done.
+        2. error recovery implemented. (error recovery is reported back using flags in pkt).
+            Error's can be recovered inside a cluster. If the cluster size is corrupted, thats the end!!
+        3. Implemented support for subtitle in shim framework.
+
+    Known Bugs.
+        1. Some codec tag and ID mapping going wrong with matroska.
+            Those codec_tag ending with FOURCC is not implemented as of now.
+        2. Some subtitles packets size doesn't match with ffmpeg. Need to analyse who is wrong (ffmpeg or SHIM)
+
+    Feature to implemented.
+        1. SEEK functionality is to be implemented.
+        2. Error recovery when cluster size is corrupted. (by looking at the seek table)
+
+version 1.0
+    ASF parser implemented and tested. All feature implemented.

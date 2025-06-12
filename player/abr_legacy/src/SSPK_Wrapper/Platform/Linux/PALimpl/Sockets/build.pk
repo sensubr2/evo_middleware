@@ -1,0 +1,33 @@
+#*****************************************************************
+#
+# Copyright (C) Microsoft Corporation. All rights reserved.
+#
+#*****************************************************************
+
+MSPK_TARGETNAME=Sockets
+MSPK_TARGETPATH=Platform/$(MSPK_PLATFORM)/PALimpl/$(MSPK_TARGETNAME)
+
+MSPK_CDEFINES=
+
+ifneq (,$(findstring MS_SMOOTH_STREAMING_ABR_TEST_CODE_ONLY,$(ENV_COMPILE_FLAGS)))
+MSPK_CDEFINES+= -DMS_SMOOTH_STREAMING_ABR_TEST_CODE_ONLY
+endif
+
+ifneq (,$(findstring ABR_HSS_SUPPORT_IPv4_ONLY,$(ENV_COMPILE_FLAGS)))
+MSPK_CDEFINES+= -DABR_HSS_SUPPORT_IPv4_ONLY
+endif
+
+
+MSPK_DBG_CDEFINES=			
+
+
+MSPK_SOURCES=				\
+	pkSockets.c			
+
+
+MSPK_INCLUDES=							\
+	$(SSPK_WRAPPER_DIR)/Platform/inc;	\
+	$(MSPK_PAL_INCLUDES);		
+
+IN_PAL_IMPL=1
+

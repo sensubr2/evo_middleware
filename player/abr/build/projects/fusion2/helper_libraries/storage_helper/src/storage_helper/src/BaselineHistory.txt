@@ -1,0 +1,1035 @@
+/** @page Baseline Historycqlist List of CQs
+ * This page provides information about all the Baselines. Baseline
+ * information contains -
+ * Baseline Name, 
+ * CQs fixed in this baseline,
+ * Date on  which Baseline is created,
+ * Description of the Baseline.
+ *
+ *
+@verbatim
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.85
+ * CQ 1292139
+ * Date 10-Sep-12
+ * MSCQ1299930 - MSCQ1292139 - Adding a new platform SKIT_PACE3001_BCM7358_LNUX_01
+ * Changing the filesystem form jffs2 to yaffs
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.84
+ * CQ 1299930
+ * Date 31-Aug-12
+ * MSCQ1299930 - adding new platform GET_PACED067_BCM7424_LNUX_01
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.83
+ * CQ 1295039
+ * Date 28-Aug-12
+ * MSCQ1295039 - Adding new platform CANALD_KAONCO1200C_BCM7356_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.82
+ * CQ 1293183
+ * Date 07-Aug-12
+ * MSCQ1293183 - No helper debug prints seen for evolution projects
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.81
+ * CQ 1292139
+ * Date 02-Aug-12
+ * MSCQ1292139 - Adding a new platform SKIT_PACE3001_BCM7358_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.80
+ * CQ 1155725
+ * Date 24-July-12
+ * MSCQ1155725-SKIT_HD_PVR SYSF87.19_D54.0.14_G54.0.2.19-Unable to perform an OFTA scan
+ * Adding a new platform SKIT_BSB892I_BCM7335_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.79
+ * CQ 1353095
+ * Date 13-June-12
+ * MSCQ1353095:Support for new IPC (IP client) UPC platform
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.78
+ * CQ 1272121
+ * Date 21-May-12
+ * MSCQ1272121:NVRAM superblock data provided to STAR project is incorrect
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.77
+ * CQ 1267770
+ * Date 08-May-12
+ * MSCQ1267770:Implementing -b option to xstore_check_partition
+ * Changing makefile to enumerate /dev/mmcblk0p12 instead of /dev/mmcblk0p10 for 
+ * UPCH_SAMISTB_INTELGRV_LNUX_01 platform
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.76
+ * CQ 596480
+ * Date 30-Apr-12
+ * MSCQ596480:add platform specific code for new platform FUSION_SAMVGW_INTELGRV_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.75
+ * CQ 1316696
+ * Date 26-Apr-12
+ * MSCQ1316696: Enumerate 2 ubi flash partitions for cogeco arris platforms.
+ * Storage Helper supports UBIFS from this baseline onwards.
+ * Following platforms are added in this in baseline.
+ * 1. COGECO_ARRISMG6325_BCM3325_LNUX_01
+ * 2. COGECO_ARRISMP2100_BCM7418_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.74
+ * CQ 1264474
+ * Date 24-Apr-12
+ * MSCQ1264474:lseek on /dev/mmcblk0p10 is failing with EOVERFLOW 
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.73
+ * CQ 1146005
+ * Date 20-Apr-12
+ * MSCQ1146005:Fixing klocwork critical issues in storage_helper 
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.72
+ * CQ 1255365
+ * Date 22-Mar-12
+ * MSCQ1255365: Adding new platform COGECO_ARRISMP2100_BCM7418_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.71
+ * CQ 1143942
+ * Date 13-Mar-12
+ * MSCQ1143942:Adding new platform STAR_KAON3204_BCM7335_LNUX_01.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.70
+ * CQ 1225150
+ * Date 05-Mar-12
+ * Description MSCQ1225150:Support for new iSTB (interactive STB) UPC platform
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.69
+ * CQ 1146005
+ * Date 21-Feb-12
+ * Description MSCQ1146005:Fixing klocwork critical issues in storage_helper
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.68
+ * CQ 1143942
+ * Date 14-Feb-12
+ * Description MSCQ1138033: Removing fusion2_storage_utilities from storage
+ * helper projects folder(updated make_platform.sh to not to compile for utilities)
+ * MSCQ1143942:Adding new platform STAR_KAON3204_BCM7335_LNUX_01.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.67
+ * CQ 1138033
+ * Date 27-Jan-12
+ * Description MSCQ1138033:Removing fusion2_storage_utilities from storage
+ * helper projects folder.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.66
+ * CQ 1122457
+ * Date 20-Dec-11
+ * Description MSCQ1122457:Fixing CI issues
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.65
+ * CQ 1120402
+ * Date 15-Dec-11
+ * Description MSCQ1120402:Adding new platform REF_BCM97231_BCM7231_LNX_01 to storage helper component
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.64
+ * CQ 1116624
+ * Date 07-Dec-11
+ * Description MSCQ1116624:Storage helper is failing for windows platform as it 
+ * cannot find sync() system call
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.63
+ * CQ 1109393
+ * Date 28-Nov-11
+ * Description MSCQ1109393:Security Guidelines to be implemented in privilege module
+ *  Enhancement to previous baseline. Implemented upto 2.6.37 kernels.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.62
+ * CQ 1109393
+ * Date 28-Nov-11
+ * Description MSCQ1109393:Security Guidelines to be implemented in privilege module
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.61
+ * CQ 1110725
+ * Date 23-Nov-11
+ * Description MSCQ1110725:Storage helper support for new platforms BCM7358, 7582, 7231, 7344
+ * i.e REF_BCM97231_BCM7231_LNX_01, REF_BCM97582_BCM7582_LNUX_01, REF_BCM97344_BCM7344_LNUX_01, REF_BCM97358_BCM7358_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.60
+ * CQ 1106844, 783033
+ * Date 23-Nov-11
+ * Description CQ1106844: A rework is done in storage helper. Platform names are removed from code.Please read the CQ for details.
+ * CQ783033: SMART support is added.
+ * AMS DRX 780 fix is ported from AMS branch to int stream( i.e alternative to cachflush, allocating 32k and doing memcpy to flush the CPU cache).
+ * _SECTOR_READ_BUFFERED_MODE is previously added for ARM platforms. Now this macro is removed and instead we use __arm__ and _STORAGE_PLATFORM_ARM macros.
+ * ESATA macro is also renamed
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.59
+ * CQ 1104011
+ * Date 15-Nov-11
+ * Description MSCQ1105867:[Wenzhou HD Zapper ] Storage helper support required for Enabling ADs
+ * Adding new platform HUAWEI_BCM_MIPS4K_LNUX_WENZHOU_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.58
+ * CQ 1104011
+ * Date 08-Nov-11
+ * Description MSCQ1104011:[INDOVISION-HD-DVRLite] Need to have support from Storage component
+ * Adding new platform SAM_BCM_MIPS4K_LNUX_INDOVISION_02
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.57
+ * CQ 1002832
+ * Date 04-Nov-11
+ * Description MSCQ1002832:Porting storage helper changes from GPVR branch 
+ * to integration stream
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.56
+ * CQ 999245
+ * Date 25-Oct-11
+ * Description MSCQ999245:Storage helper makefiile changes for GET Target KAON_BCM_MIPS4K_LNUX_GET_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.55
+ * CQ  995270
+ * Date 24-Oct-11
+ * Description MSCQ995270:read_link is failing in storage helper for UPC platform
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.54
+ * CQ  988077
+ * Date 27-Sep-11
+ * Description MSCQ988077:Adding three new evolution platforms - 
+ * CHANGHONG_BCM_MIPS4K_LNUX_SCTV_01, CHANGHONG_BCM_MIPS4K_LNUX_SCTV_02,
+ * JIUZHOU_STM_ST40_LNUX_SCTV_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.53
+ * CQ  985767
+ * Date 23-Sep-11
+ * Description MSCQ985767:Missed checking in one file in previous baseline,
+ * hence this baseline is required.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.52
+ * CQ  985767
+ * Date 21-Sep-11
+ * Description MSCQ985767:Mountpoint(i.e user,goup and permissions of mountpoint) 
+ * on exit from the storage helper should be same as mountpoint on entry
+ * MSCQ581103 and 581419 - Storage helper to call sync before disk standby
+
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.51
+ * CQ  744467
+ * Date 19-Sep-11
+ * Description MSCQ744467: storage helper shouldn't enumerate USB mass storage 
+ * devices if the project doesnt support USB
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.50
+ * CQ  982440
+ * Date 16-Sep-11
+ * Description MSCQ982440:BHARTI TECHNICOLOR 7111 Board support
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.49
+ * CQ  979062
+ * Date 07-Sep-11
+ * Description MSCQ979062:Adding new platform REF_NXP_NXPAPOLLO_LNUX_01 to storage helper
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.48
+ * CQ  977554
+ * Date 30-Aug-11
+ * Description MSCQ977554:Request to add new platform REF_BCM97425_BCM7425_LNUX_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.47
+ * CQ  303551
+ * Date 25-July-11
+ * Description MSCQ303551:Adding new platform OTT_KAON_PNX8491_LNUX_01(kernel 
+ * 2.6.34, ARM 7 platfrom)
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.46
+ * CQ  961125
+ * Date 19-July-11
+ * Description MSCQ961125:[DBS HDZ 7325] STORAGE and USB Helper for DBS 
+ * HDZapper-7325 chipset
+ * Add new target to support DBS new box Pace 7325: PACE_BCM_MIPS4K_LNUX_DBS_01
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.45
+ * CQ  886544, 166406
+ * Date 17-Jun-11
+ * Description MSCQ886544:Remove the dependency of genhd in storage helper.
+ * MSCQ166406:need to create storage helper and mhxnvramfs for 
+ * REF_BCM97346_BCM7346_LNUX_01 platform
+ * MSCQ899171:Privileges module is not compiling for STBS
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.44
+ * CQ 912137
+ * Date 31-May-11
+ * Description MSCQ912137:[UPC] flash device node has changed to /dev/stl1/1 
+ * (it was /dev/stl0/12)
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.43
+ * CQ 302670
+ * Date 25-May-11
+ * Description MSCQ302670:Compilation problem in previous baseline.
+ * For OTT_AWOX_ST7105_LNUX_01, manufacturer is ST and ARCH is SH, so can't apply
+ * all the flags applicable for MIPS. So compilation error is seen in previous baseline,
+ * hence this baseline is required.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.42
+ * CQ 302670
+ * Date 25-May-11
+ * Description MSCQ302670:For OTT AWOX ST7105 project, storage heloper is required.
+ * (i.e OTT_AWOX_ST7105_LNUX_01)
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.41
+ * CQ 882249, 571566
+ * Date 6-May-11
+ * Description MSCQ882249:[BHARTI PVR] Add BHARTI HD and SD PVR Tragets in the make file
+ * HOMECAST HD PVR : HOMECAST_BCM_MIPS4K_LNUX_BHARTI_01
+ * PACE SD PVR : PACE_BCM_MIPS4K_LNUX_BHARTI_01
+ * MSCQ571566:[SKIT PACE865NS] please change storage helper baseline for new 
+ * SKIT PACE 865NS platform(SKIT_PACE865NS_BCM7335_LNUX_01)
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.40
+ * CQ 726600
+ * Date 3-May-11
+ * Description MSCQ726600:New platform support request: BSKYB_PACE_BCM7401_LNUX_01
+ * Please use as reference FUSIONOS_3/PACE_BCM_MIPS4K_LNUX_DARWIN_02.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.39
+ * CQ 872776
+ * Date 13-Apr-11
+ * Description MSCQ872776:Need to add new platform(SAM_BCM_MIPS4K_LNUX_TRUEVISIONS_01)
+ * to storage helper component
+ * MSCQ872785: Storage helper support for SUNRISE_SAM_BCM7401_LNUX_IPV6 
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.38
+ * CQ 723509
+ * Date 05-Apr-11
+ * Description 723509:New platform support request: BSKYB_AMS_BCM7335_LNUX_01
+ * 2)File storage_event_management.c should be eneabled for code cover to improve API coverage
+ * 3)stbsharddisk.h header file is needed for cygwin compilation, removed mistakenly 
+ * in OS4.1.36 baseline
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.37
+ * CQ 720691
+ * Date 16-Mar-11
+ * Description MSCQ 720691: Support for BSKYB_SAM_BCM7401_LNUX_01 should be added
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.36
+ * CQ 861876
+ * Date 14-Mar-11
+ * Description MSCQ861876: Storage helper should include xtsd.h from FOS_INC folder
+ * instead of platfrom specific header files(ex, xstd_lnux.h)
+ * Released this baseline because previous baseline is giving compilation error.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.35 (COMPILATION ERROR )
+ * CQ 861823
+ * Date 14-Mar-11
+ * Description MSCQ861823:Add KAON_BCM_MIPS4K_LNUX_TELECOLUMBUS_02(zapper) platform
+ * support in helpers.
+ * Creating softlink to FOS_INC folder for header files.
+ * This baseline won't work as xstd_lnux.h files are included in the source files.
+ * They should include xtsd.h instead.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.34
+ * CQ 858088 
+ * Date 07-Mar-11
+ * Description MSCQ858088 :Add KAON_BCM_MIPS4K_LNUX_TSKY_01 platform support in 
+ * helpers.
+ ******************************************************************************
+ */
+/**
+ ******************************************************************************
+ * Baseline OS4.1.33
+ * CQ 855103
+ * Date 01-Mar-11
+ * Description MSCQ855103: check_partition fails for a harddisk partition.  
+ * e2fsck is retuning 1 in this case. e2fsck exit codes between 0 and 3 means
+ * e2fsck utility ran successfully. So we shouldn't return fail for check_partition, if 
+ * e2fsck returns 1. This is reported on UPC Samsung GRV B01 platform(i.e 
+ * NDS_PLATFORM = UPCH_SAMVGW_INTELGRV_LNUX_01).
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.32
+ * CQ 563863
+ * Date 18-Feb-11
+ * Description MSCQ563863 :[SKIT PACE865NS] please make storage helper baseline
+ * for new SKIT PACE 865NS platform
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.31
+ * CQ 793290, 563863, 162089
+ * Date 02-Feb-11
+ * Description MSCQ793290:Adding PACE_STM_ST23_LNUX_SKYMX_01 platform(SkyMexico HD DVRLite project)
+ * MSCQ563863:[SKIT 890i] Adding SKIT_BSB890I_BCM7335_LNUX_01 platform
+ * MSCQ162089:Adding REF_STM7108_STM7108_LNUX_01 platform(ST 7108 platform)
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.30
+ * CQ 712894
+ * Date 20-Jan-11
+ * Description MSCQ712894: storage helper shouldn't use /dev/nds/flash0 for 
+ * FLASH partition for SKIT
+ * All other projects also shouldn't use /dev/nds/flash0 for FLASH partition.
+ * xstore_initialise shouldn't fail if there is problem in accessing device
+ * parameters or device partition's parameters. It should skip that device
+ * enumeration and continue enumerating other devices.
+ * If memory allocation during device enumeration fails, then xstore_initialise
+ * should return failure. 
+ * excluding storage_event_management.c for GCOV code coverage statistics.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.29
+ * CQ 235103
+ * Date 17-Jan-11
+ * Description MSCQ235103 : 1) [UPC] Storage help doesn't check FLASH ext2/ext3
+ * partition type. Mistakenly, XSTORE_PARTITION_FEATURE_EXT3 is not set
+ * for ext3 fs on UPC if the flash device is "/dev/stl0/12". This is corrected.
+ * 2) [UPC]Formatting the flash with ext2 for UPC, if the flash is not already formatted
+ * with ext2 or ext3. This is done to avoid tune2fs utility failure.
+ * 3) RAM device is removed from enumeration list of storage devices, because 
+ * no project is currenly accessing RAM through storage helper. 
+ * 4) Changes to compile and run privilege helper for kernels above 2.6.18
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.28
+ * CQ 783832
+ * Date 31-Dec-10
+ * Description MSCQ783832: Compiling Storage helper test for STBS fails with 
+ * undefined reference to `valloc' error in storage_partition_management.c
+ * And also removing all warnings in storage helper.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.27
+ * CQ 696374
+ * Date 27-Dec-10
+ * Description  MSCQ696374: 4k sector formatting for xtvfs is implemented in 
+ * OS4.1.18 baseline.In OS4.1.18 baseline, it is implemented according to Danny 
+ * Shavit's suggestion(i.e"p4k" option should be used even for STORE_FS_XTVFS_SECTOR_DEFAULT). 
+ * In OS4.1.27 baseline, we are implementing this according SH spec(FOS-ICD-022),
+ * wherein "p" option is used for STORE_FS_XTVFS_SECTOR_DEFAULT.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.26
+ * CQ 706953
+ * Date 09-Dec-10
+ * Description MSCQ706953:Storage helper should support FLASH device(mtd 0) for
+ * SKIT project(SKIT_SAM990V_BCM7401_LNUX_01 platform).
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.25
+ * CQ 231594
+ * Date 06-Dec-10
+ * Description MSCQ231594:Code in xlarge.h shall manage the different possible
+ * definitions of st_mtime, st_atime and st_ctime. For GLIBC, st_mtim,st_ctim
+ * st_atim are defined. For UCLIBC st_mtime,st_ctime, st_atime are defined.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.24
+ * CQ 695234, 774106
+ * Date 01-Dec-10
+ * Description MSCQ695234:Changes in SH to support  EXT2/3 file system on Samsung
+ * onenand flash for UPC project(UPCH_SAMVGW_INTELGRV_LNUX_01). These cahnges are 
+ * ported from Dev branch  OS4.1.16.1 baseline.
+ * MSCQ774106: Adding Bharti-Huawei-7325(HUAWEI_BCM_MIPS4K_LNUX_BHARTI_01) and 
+ * Bharti-Kaon-7325(KAON_BCM_MIPS4K_LNUX_BHARTI_01) to SH
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.23
+ * CQ 768086
+ * Date 11-Nov-10
+ * Description : ESATA support is not properly added in SH integration stream.
+ * Reported by fup3-pac0302 project team(FUSION_PACE865_BCM7335_LNUX_01)
+ * Prints to know which defines are configured for the project are added in 
+ * storage_init and makefile.
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.22
+ * CQ 693441
+ * Date 09-Nov-10
+ * Description : Adding Debug prints in XPROC code(to debug CI issue).
+ * Added header files in xproc.h
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.21
+ * CQ 765054
+ * Date 03-Nov-10
+ * Description : OS Utility library  should implement API for running
+ * Fusion with reduced privileges as decribed in  WP368 and FOS-ICD-016(OSI_Utils_Suppl).
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.20
+ * CQ 754244(duplicate of 556026)
+ * Date 05-Oct-10
+ * Description :Add YAFFS (Yet Another Flash File System) support to Storage Helper
+ * All public APIs are modified with const modifier.
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.19
+ * CQ 752483
+ * Date 29-Sep-10
+ * Description : Added support for Getting the current power state of the device
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.18
+ * CQ 696374
+ * Date 16-Sep-10
+ * Description : Implementing 4k sector formating in storage helper for xtvfs 
+ * file system. In order to support 4k disks,p4k option has to be passed to 
+ * xtvfs_format utility.
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.17
+ * CQ 695393
+ * Date 13-Sep-10
+ * Description Revamp Storage Helper code
+ * src.mk cleanup. Earlier, whenever a new platform is added, many lines are 
+ * added in this file to pick up nvram superblock file. Now this is simplified.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.16
+ * CQ 694872
+ * Date 09-Sep-10
+ * Description flash formatting is failing in DARWIN_SKYDRX595_BCM97350_LNUX_01 with 
+ * flash_eraseall file not found error
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.15
+ * CQ 694527, 694516
+ * Date 09-Sep-10
+ * Description Add support for SCSI passthru in storage helper to support 
+ * USB HDD operations.
+ * Page_start field of nvram superblock should be set 2049 for 
+ * UPCH_SAMVGW_INTELGRV_LINUX_01 platform
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.14
+ * CQ 693441
+ * Date 07-Sep-10
+ * Description Add code to discover the priorities and scheduling methods of all threads in 
+ * all processes running on a system. xproc is added to utilities.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.13
+ * CQ 689403
+ * Date 02-Sep-10
+ * Description Storage helper using MTD3 for jffs2 instead of MTD1 for 
+ * DARWIN_SKYDRX595_BCM97350_LNUX_01 platform. With this change, this platform 
+ * uses mtd1 for jffs2.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.12
+ * CQ 690619
+ * Date 31-Aug-10
+ * Description Adding new platform SKIT_SAM990V_BCM7401_LNUX_01 to storage helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.11
+ * CQ 687673
+ * Date 24-Aug-10
+ * Description Added new nvram superblock content file for platform
+ * UPCH_SAMVGW_INTELGRV_LNUX_01. In this, both nvram superblock page_start and
+ * superblock start offset are changed to 2049. 
+ * Added this BaselineHistory.txt file which gives description of all baselines.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.10
+ * CQ 682270
+ * Date 11-Aug-10
+ * Description Adding comments in storage helper. Adding doxygen style comments 
+ * in storage helper.If device is opened and we dont have sysfs entry for it, we 
+ * dont add this device into global device list and continue processing next 
+ * device. Earlier we are existing from library itself when there is no sysfs 
+ * entry.All opened file descriptors are closed when fork() is called in 
+ * xstore_check_partition."
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.9
+ * CQ 
+ * Date 4-Aug-10
+ * Description Porting WP379 changes from Development branch to integration stream.
+ * Also added new platform SUNRISE_PACE865_BCM7335_LNUX_01 to storage helper.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.8
+ * CQ 552441
+ * Date 27-Jul-10
+ * Description Update Storage Helper for platform DARWIN_SKYDRX595_BCM97350_LNUX_01
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.7
+ * CQ 674895
+ * Date  July 22, 2010
+ * Description Adding support for Evolution projects in Storage Helper 
+ * Integration stream
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.6
+ * CQ 673479
+ * Date  July 19, 2010
+ * Description Fork failing during mtd format for 
+ * KAON_BCM_MIPS4K_LNUX_TELECOLUMBUS_03 platform.
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.5
+ * CQ 669398
+ * Date 9-Jul-10
+ * Description  Adding new nvram file system support to PACE_BCM_MIPS4K_LNUX_F2_01 
+ * platform in storage helper
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.4
+ * CQ 551295, 668283, 668522
+ * Date 7/7/2010
+ * Description MSCQ551295:Cannot build STORAGE_HELPER for product platform 
+ * FUSION_PACE865_BCM7335_LNUX_01MS
+ * CQ668283:adding new platform UPCH_PACE_BCM7335_LNUX_01 to storage helper
+ * MSCQ668522:adding KAON_BCM_MIPS4K_LNUX_TELECOLUMBUS_03 platform to Storage Helper
+ * Code accessing MTD devices is restructered.
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.3
+ * CQ 665853
+ * Date 29-06-10
+ * Description Added a workaround for UPCH_SAMVGW_INTELGRV_LNUX_01 platform.
+ * Adding UPCH_SAMVGW_INTELGRV_LNUX_01 platform to storage helper.Added a 
+ * workaround for UPCH_SAMVGW_INTELGRV_LNUX_01 platform.Description of 
+ * Workaround - glibc defines these values(st_ctime,st_atime,st_mtime) in bits/
+ * stat.h header file for Nano seconds granularity support.This is causing 
+ * compilation errors. Hence this work around as we are currently not supporting 
+ * nano seconds in stat.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.2
+ * CQ 657269
+ * Date 4-Jun-10
+ * Description Support for SAM_BCM_MIPS4K_LNUX_VIASAT_03 [Viasat HD Samsung 
+ * Zapper 7325] platform._STANDARD_FLAGS_FOR_MIPS_LINUX flag added.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.1.1
+ * CQ 650640
+ * Date 18-05-10
+ * Description CQ639933 Checking for port number code is disabled for eSATA. Removable
+ * flag is set if _ESATA_SUPPORT is defined in the project.
+ * MSCQ00650640: Adding support for KAON_BCM_MIPS4K_LNUX_SBB_02 platform.
+ * Makefile changes - Some projects use build_options.mk for project defines
+ * and some use defines.mk. In makefile, we look for the file avialability
+ * and pick up the correct file.
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.100
+ * CQ 639933
+ * Date 19-Apr-10
+ * Description SH is not able to read boot sector correctly on AMS 780 platform(
+ * no issue on other platforms). Behavior is intermittent.This is specific to 
+ * ARM platform. When disk is opened in O_DIRECT mode for reading, read data is 
+ * inconsistent. In mips platform, cacheflush system call  helps to read 
+ * consistent data in O_DIRCT mode. But no equivalent API in ARM platform. To 
+ * resolve this issue, device is opened in normal mode for reading."
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.99
+ * CQ 29-Mar-10
+ * Date 
+ * Description Reverting changes done in xstore_partition_management.c. These 
+ * changes are not needed for sector 0 recovery. The changes done in this file 
+ * is causing some issues( ex. finish partition session failing) which are
+ * inconsistent.
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.98
+ * CQ 629672
+ * Date 19-Mar-10
+ * Description Port the changes done on GPVR for CQ fix 517666 onto the Darwin 
+ * Stream of Storage Helper.
+ * ESATA support is also added but is under a macro which is disabled
+ *******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.97
+ * CQ 
+ * Date 
+ * Description 
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.96
+ * CQ 618028
+ * Date 2-Mar-10
+ * Description Secondary SB offset is calucaluted based on nvram size. 
+ * Earlier this is fixed at 14k. nvramfs_pagestart and nvramfs_pagesize added
+ * for all Darwin platforms.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.95
+ * CQ 606952
+ * Date 25-Feb-10
+ * Description Analyse the GCOV test failiure in CI.
+ * Debug prints in storage_common.c
+ * Replacing %d with %x in storage_partition_format_usage_lnx.c for in debug 
+ * prints for readability.
+ * O_DIRECT for XSTORE_ATA_READ_SECTOR  in storage_passthrough.c.
+ * Skip GCOV added in src.mk
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.94
+ * CQ 618028
+ * Date 24-Feb-10
+ * Description CR 1070 for Darwin - changing SB structure for NVRAM and adding 
+ * support for secondary SB in storage helper
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.93
+ * CQ 618028
+ * Date 24-Feb-10
+ * Description CR 1070 for Darwin - changing SB structure for NVRAM
+ * and adding support for secondary SB in storage helper
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.92
+ * CQ 618973
+ * Date 13-Feb-10
+ * Description removing warnings in storage helper.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.91
+ * CQ 619296
+ * Date 11-Feb-10
+ * Description Storage Helper to handle the I/O errors properly and 
+ * return appropriate errors to clients.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.90
+ * CQ 619296
+ * Date 11-Feb-10
+ * Description Storage Helper to handle the I/O errors properly and return 
+ * appropriate errors to clients.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.89
+ * CQ 618973
+ * Date 10-Feb-10
+ * Description warings removed from storage helper.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.88
+ * CQ 517666
+ * Date 8-Feb-10
+ * Description PDM fail to init if HDD sector 0 is marked as bad. (see system CQ 
+ * 207916). If partition_management_update() api fails during xstore_initialise, 
+ * xstore_init is marked as fail. This behvaviour is corrected."
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.87
+ * CQ 607817
+ * Date 27-Jan-10
+ * Description Support for CR 1046. NVRAMFS reset to 0xFF during the NVRAM 
+ * format operation. 
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.86
+ * CQ 613460
+ * Date 
+ * Description After Fork , close all the open fd inherited from the parent
+ * process( in child process) before exec in storage helper.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.85
+ * CQ 606299
+ * Date 23-Dec-09
+ * Description Updating the version information alone to fix the inconsistency 
+ * in baseline versions.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.84
+ * CQ 
+ * Date 
+ * Description There is no baseline with this number - Some problem happened 
+ * during the baseline.
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.83
+ * CQ 606299
+ * Date 22-Dec-09
+ * Description Updated version information after rebasing BUILD_KOS
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.82
+ * CQ 494636
+ * Date 18-Dec-09
+ * Description Some portion of storage helper which is under _STORAGE_LINUX_STB 
+ * is taken from Busybox, this needs to be removed.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.81
+ * CQ 494638
+ * Date 18-Dec-09
+ * Description  Storage Helper uses some code from libsysfs which is under GNU LGPL
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.80
+ * CQ 601221
+ * Date 16-Dec-09
+ * Description  Force unmount should be supported by storage helper
+  ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline OS4.0.79
+ * CQ 203223
+ * Date 2-Dec-09
+ * Description  Support in Storage Helper for STBS to use HD Device.
+  ******************************************************************************
+*/
+
+@endverbatim
+*/
+

@@ -1,0 +1,38 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "avcu", "avcu\avcu.vcproj", "{969FF0A8-D9CF-49A9-9096-96217E91A21B}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ffmpeg", "ffmpeg\ffmpeg.vcproj", "{362891EF-3AF0-4F94-9476-1E7A7D66CBF3}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "system", "system\system.vcproj", "{1529CA29-FF9D-48F8-8395-24FDFC7FD603}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ffextract_test", "ffextract_test\ffextract_test.vcproj", "{1F897B70-6AA1-4167-B343-6D11BA36290C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{969FF0A8-D9CF-49A9-9096-96217E91A21B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{969FF0A8-D9CF-49A9-9096-96217E91A21B}.Debug|Win32.Build.0 = Debug|Win32
+		{969FF0A8-D9CF-49A9-9096-96217E91A21B}.Release|Win32.ActiveCfg = Release|Win32
+		{969FF0A8-D9CF-49A9-9096-96217E91A21B}.Release|Win32.Build.0 = Release|Win32
+		{362891EF-3AF0-4F94-9476-1E7A7D66CBF3}.Debug|Win32.ActiveCfg = Debug|Win32
+		{362891EF-3AF0-4F94-9476-1E7A7D66CBF3}.Debug|Win32.Build.0 = Debug|Win32
+		{362891EF-3AF0-4F94-9476-1E7A7D66CBF3}.Release|Win32.ActiveCfg = Release|Win32
+		{362891EF-3AF0-4F94-9476-1E7A7D66CBF3}.Release|Win32.Build.0 = Release|Win32
+		{1529CA29-FF9D-48F8-8395-24FDFC7FD603}.Debug|Win32.ActiveCfg = Debug|Win32
+		{1529CA29-FF9D-48F8-8395-24FDFC7FD603}.Debug|Win32.Build.0 = Debug|Win32
+		{1529CA29-FF9D-48F8-8395-24FDFC7FD603}.Release|Win32.ActiveCfg = Release|Win32
+		{1529CA29-FF9D-48F8-8395-24FDFC7FD603}.Release|Win32.Build.0 = Release|Win32
+		{1F897B70-6AA1-4167-B343-6D11BA36290C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{1F897B70-6AA1-4167-B343-6D11BA36290C}.Debug|Win32.Build.0 = Debug|Win32
+		{1F897B70-6AA1-4167-B343-6D11BA36290C}.Release|Win32.ActiveCfg = Release|Win32
+		{1F897B70-6AA1-4167-B343-6D11BA36290C}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

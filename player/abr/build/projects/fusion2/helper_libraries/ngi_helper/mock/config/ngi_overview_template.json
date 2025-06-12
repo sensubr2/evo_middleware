@@ -1,0 +1,148 @@
+{
+	"ngi_initialise":{
+		"NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY"
+	},
+	"ngi_connect":{
+		"NGI_STATUS":"NGI_STATUS_OK" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_CONNECTION_ERROR"
+	},
+	"ngi_terminate":{
+		"NGI_STATUS": "NGI_STATUS_OK"
+	},
+	"ngi_disconnect":{
+		"NGI_STATUS":"NGI_STATUS_OK"
+	},
+	"ngi_get_num_devices":{
+		"NGI_STATUS":"NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY",
+		"Value":{
+				"nbDev":(any number(uint32_t))
+		}
+	},
+	"ngi_get_device" :{
+		"NGI_STATUS":"NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY",
+		"Value":{
+				"devs":[
+							{	"idx":(uint32_t),
+								"dev":handle1(uint32_t)
+							},
+							{	"idx":(uint32_t),
+								"dev":handle1(uint32_t)
+							},
+							{	"idx":(uint32_t),
+								"dev":handle1(uint32_t)
+							}
+				]
+
+		}
+	},
+	"ngi_get_device_num_services":{
+		"NGI_STATUS":	"NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY",
+		"Value":{
+			"nbServs":[
+						   {
+							"dev":handle1(uint32_t),
+							"nbServ":(any number(uint32_t))
+						   },
+		  			   	  {
+							"dev":handle2(uint32_t),,
+							"nbServ":(any number(uint32_t))
+						   },
+						   {				
+							"dev":handle3(uint32_t),,
+							"nbServ":(any number(uint32_t))
+						  }	  
+				]
+		}
+	},
+	"ngi_get_device_services": {
+		"NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY",
+		"Value":{
+				"services":[
+							{
+								"dev":handle1,
+								"services":[ (one or more of them)
+											"NGI_SERVICE_UNDEF",
+											"NGI_SERVICE_DEVICE_INFO",
+											"NGI_SERVICE_WAN_IP_CONNECTION",
+											"NGI_SERVICE_CABLE_LINK_CONFIG",
+											"NGI_SERVICE_LAN_HOST_CONFIG",
+											"NGI_SERVICE_WIFI_CONFIGURATION",
+											"NGI_SERVICE_POWER_MANAGEMENT",
+											"NGI_SERVICE_QOS_MANAGEMENT",
+											"NGI_SERVICE_LAYER_3_FORWARDING",
+											"NGI_SERVICE_LAN_ETH_CONFIG",
+											"NGI_SERVICE_BRIDGE_CONFIG
+								]	
+							},
+							{
+								"dev":handle2,
+								"services":[(one or more of them)
+											"NGI_SERVICE_UNDEF",
+											"NGI_SERVICE_DEVICE_INFO",
+											"NGI_SERVICE_WAN_IP_CONNECTION",
+											"NGI_SERVICE_CABLE_LINK_CONFIG",
+											"NGI_SERVICE_LAN_HOST_CONFIG",
+											"NGI_SERVICE_WIFI_CONFIGURATION",
+											"NGI_SERVICE_POWER_MANAGEMENT",
+											"NGI_SERVICE_QOS_MANAGEMENT",
+											"NGI_SERVICE_LAYER_3_FORWARDING",
+											"NGI_SERVICE_LAN_ETH_CONFIG",
+											"NGI_SERVICE_BRIDGE_CONFIG
+								]	
+							},
+							{
+								"dev":handle3,
+								"services":[(one or more of them)
+											"NGI_SERVICE_DEVICE_INFO",
+											"NGI_SERVICE_WAN_IP_CONNECTION",
+											"NGI_SERVICE_CABLE_LINK_CONFIG",
+											"NGI_SERVICE_LAN_HOST_CONFIG",
+											"NGI_SERVICE_WIFI_CONFIGURATION",
+											"NGI_SERVICE_POWER_MANAGEMENT",
+											"NGI_SERVICE_QOS_MANAGEMENT",
+											"NGI_SERVICE_LAYER_3_FORWARDING",
+											"NGI_SERVICE_LAN_ETH_CONFIG",
+											"NGI_SERVICE_BRIDGE_CONFIG
+								]	
+							}
+				]
+		}
+	},
+	"ngi_get_service_version":{
+		"NGI_STATUS":	"NGI_STATUS_OK" or "" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED",
+		"Value":{
+				"versions" :[
+							{"service": service name,
+							  "version": any unit32 number
+							 },
+							{"service": service name,
+							  "version": any unit32 number
+							 },
+
+							{"service": service name,
+							  "version": any unit32 number
+							 }				
+				]
+		}
+	},
+	"ngi_get_service_vt":{
+		"NGI_STATUS":	"NGI_STATUS_OK" or "" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED",
+		"Value":{
+				"vts":[
+							{
+								"version":version  no (any unit32 number),
+								"service": "Service Name" 
+							},
+							{
+								"version":version  no (any unit32 number),
+								"service": "Service Name" 
+							},
+							{
+								"version":version  no (any unit32 number),
+								"service": "Service Name"
+							}
+
+				]
+		}
+	
+	}
+}

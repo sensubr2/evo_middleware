@@ -1,0 +1,39 @@
+#*****************************************************************
+#
+# Copyright (C) Microsoft Corporation. All rights reserved.
+#
+#*****************************************************************
+
+MSPK_TARGETNAME=XDrm
+MSPK_TARGETPATH=Platform/$(MSPK_PLATFORM)/DRMimpl/$(MSPK_TARGETNAME)
+
+MSPK_CDEFINES = \
+	$(ENV_COMPILE_FLAGS) \
+	-DMSPK_USING_STD_TEMPLATE_LIBS 
+
+
+MSPK_DBG_CDEFINES= 
+
+# if DRM_MS_PLAYREADY is defined in the ENV_COMPILE_FLAGS: build with 
+# the CXDrm.cpp source, otherwise build with the CXDrmNoPR.cpp source
+
+ifneq (,$(findstring DRM_MS_PLAYREADY,$(ENV_COMPILE_FLAGS)))
+MSPK_CXDRM_SOURCE= CXDrm.cpp
+else
+MSPK_CXDRM_SOURCE= CXDrmNoPR.cpp
+endif
+
+MSPK_SOURCES= \
+    $(MSPK_CXDRM_SOURCE) \
+	CXHttp.cpp 
+
+
+MSPK_INCLUDES= \
+	$(MSPK_PAL_INCLUDES); \
+	$(ABR_DIR)/inc; \
+	$(ABR_DIR)/src/inc; \
+	$(SSPK_WRAPPER_DIR)/inc; \
+    $(SYSTEMCOMMON_DIR); \
+    $(VGCDRM_DIR);
+
+# not IN_PAL_IMPL because IXDrm is C++

@@ -1,0 +1,12 @@
+
+
+--leading-new-line
+-cc gnu --another option
+--encoding UTF-8
+--nostdinc
+--and trailing new line
+-cc gnu
+--anotherline
+
+
+

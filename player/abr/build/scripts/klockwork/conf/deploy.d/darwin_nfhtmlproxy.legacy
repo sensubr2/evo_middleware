@@ -1,0 +1,5 @@
+# These are exclusions for DARWIN_NFHTMLPROXY (ref MANTIS 0029488)
+DARWIN_NFHTMLPROXY/src/browser/ezutil_focushandler.c
+DARWIN_NFHTMLPROXY/src/libplate
+DARWIN_NFHTMLPROXY/src/netfront
+DARWIN_NFHTMLPROXY/src/xsb/src/crc32.c 

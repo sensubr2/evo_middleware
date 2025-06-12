@@ -1,0 +1,5 @@
+History of staticStats.pl:
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1.0.0:
+  - Initial version in Clearcase.

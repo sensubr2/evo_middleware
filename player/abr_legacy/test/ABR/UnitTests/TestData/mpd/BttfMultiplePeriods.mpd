@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<MPD xmlns:xsi="true" xmlns="true" xsi:schemaLocation="true" type="static" profiles="urn:mpeg:profile:dash:m2ts-simple" minBufferTime="PT2S">
+	<Period id="SegmentList and Timeline">
+		<AdaptationSet mimeType="video/mp2t" segmentAlignment="true" subsegmentAlignment="false" bitstreamSwitching="true">
+			<SegmentList timescale="1000">
+				<SegmentTimeline>
+					<S t="10" d="6227" />
+					<S t="6238" d="4719" />
+					<S t="10957" d="4548" />
+					<S t="15505" d="4694" />
+					<S t="20199" d="4800" />
+					<S t="25000" d="4799" />
+				</SegmentTimeline>
+			</SegmentList>
+			<Representation id="/1000" bandwidth="1000000">
+				<SegmentList>
+ 					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000000.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000001.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000002.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000003.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000004.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000005.ts" />
+				</SegmentList>
+			</Representation>
+		</AdaptationSet>
+	</Period>
+	<Period id="Template and Timeline">
+		<AdaptationSet mimeType="video/mp2t" segmentAlignment="true" subsegmentAlignment="false" bitstreamSwitching="true">
+			<SegmentTemplate timescale="1000" startNumber="100" media="file://C:\Temp\DASH\multiple_periods\content\$Bandwidth$\$Number$.ts">
+				<SegmentTimeline>
+					<S t="2152133" d="3947" />
+					<S t="2156081" d="5287" />
+					<S t="2161368" d="4253" />
+					<S t="2165621" d="5886" />
+					<S t="2171508" d="3551" />
+					<S t="2175060" d="5784" />
+					<S t="2180844" d="6341" />
+					<S t="2187186" d="4750" />
+					<S t="2191936" d="4774" />/
+					<S t="2196711" d="3408" />
+				</SegmentTimeline>
+			</SegmentTemplate>
+			<Representation id="/1000" bandwidth="1000000">
+			</Representation>
+		</AdaptationSet>
+	</Period>
+	<Period id="Template only" duration="PT50S">
+		<AdaptationSet mimeType="video/mp2t" segmentAlignment="true" subsegmentAlignment="false" bitstreamSwitching="true">
+			<SegmentTemplate timescale="1000" duration="5000" startNumber="200" media="file://C:\Temp\DASH\multiple_periods\content\$Bandwidth$\$Number$.ts" />
+			<Representation id="/1000" bandwidth="1000000" />
+		</AdaptationSet>
+	</Period>
+	<Period id="SegmentList only" duration="PT35S">
+		<SegmentList timescale="1000" />
+		<AdaptationSet mimeType="video/mp2t" segmentAlignment="true" subsegmentAlignment="false" bitstreamSwitching="true">
+			<Representation id="/1000" bandwidth="1000000">
+				<SegmentList duration="5000" >
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000530.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000531.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000532.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000533.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000534.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000535.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000536.ts" />
+				</SegmentList>
+			</Representation>
+		</AdaptationSet>
+	</Period>
+</MPD>

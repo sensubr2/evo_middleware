@@ -1,0 +1,31 @@
+{
+	"ngi_deviceinfo_get_info":{
+		"NGI_STATUS":"NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY",
+		"Value":{
+				"deviceInfo":{
+							"manufacturer": (uint8_t) x 64,(string)
+							"manufacturerOUI": (uint8_t) x 3,(24 bit number)
+							"modelName" : uint8_t x 64, (string)
+							"description": uint8_t x 256,(string)
+							"serialNumber" : uint8_t x 64,(string)
+							"hardwareVersion": uint8_t x 64,(string)
+							"softwareVersion": uint8_t x 64(string)
+			}
+		}
+	},
+	"ngi_deviceinfo_get_uptime":{
+		"NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" 
+						or "NGI_STATUS_NOT_SUPPORTED",
+		"Value":{
+			"uptime": uint32_t		
+		}
+	},
+	"ngi_deviceinfo_get_use_status":{
+		"NGI_STATUS" :"NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" 
+						or "NGI_STATUS_NOT_SUPPORTED",
+		"Value":{
+			"useStatus": "NGI_DEVICEINFO_USE_STATUS_IDLE"	or "NGI_DEVICEINFO_USE_STATUS_LAN_TRAFFIC" or
+						"NGI_DEVICEINFO_USE_STATUS_WAN_TRAFFIC" or NGI_DEVICEINFO_USE_STATUS_VOICE_CALL
+		}	
+	}
+}

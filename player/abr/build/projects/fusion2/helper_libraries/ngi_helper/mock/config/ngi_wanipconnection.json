@@ -1,0 +1,197 @@
+{
+    "ngi_wanipconnection_get_capabilities": {
+        "NGI_STATUS": "NGI_STATUS_OK",
+        "Value": {
+            "capabilities": [
+                {
+                    "dev" : 12345,
+                    "capabilities": {
+                        "features": [
+                            "NGI_WANIPCONNECTION_FEATURE_EVENTS",
+                            "NGI_WANIPCONNECTION_FEATURE_CONTROL",
+                            "NGI_WANIPCONNECTION_FEATURE_PORT_MAPPING",
+                            "NGI_WANIPCONNECTION_FEATURE_PORT_MAPPING_SPEC_REMOTE_HOST" 
+                        ] 
+                    } 
+                } 
+            ] 
+        } 
+    },
+    "ngi_wanipconnection_get_config":{
+	"NGI_STATUS": "NGI_STATUS_OK", 
+        "Value":{
+				"configs":[
+							{
+							"dev" : 12345,
+							"config":{
+								"enable": 1,
+								"connectionType":"NGI_WANIPCONNECTION_TYPE_UNCONFIGURED",
+								"NATEnabled": 1,
+								"addressingType": "NGI_ADDRESSING_TYPE_STATIC",
+								"externalIPAddress":{
+													"ss_family": "AF_INET",
+													"port_number":6500,
+													"IP_address":"10.201.76.198"
+													},								
+								"prefixLength" : 8,
+								"defaultGateway":{
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+													},
+								"DNSEnabled": 13,
+								"nbDNSServers": 1,
+								"DNSServers": [
+											   {
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											   },
+											  {
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											   },
+											   {				
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											  }	  
+											],
+								"MACAddress": "10:1C:C3:07:8D:CA"								
+							}
+						},
+						{
+							"dev" : 34567,
+							"config":{
+								"enable": 1,
+								"connectionType":"NGI_WANIPCONNECTION_TYPE_UNCONFIGURED",
+								"NATEnabled": 1,
+								"addressingType": "NGI_ADDRESSING_TYPE_DHCP",
+								"externalIPAddress":{
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+													},
+								"prefixLength" : 8,																					
+								"defaultGateway":{
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+													},
+								"DNSEnabled": 1,
+								"nbDNSServers": 1,
+								"DNSServers": [
+											   {
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											   },
+											  {
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											   },
+											   {				
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											  }	  
+											],
+								"MACAddress": "00:1C:C3:07:8D:CA"
+							}
+						},	
+						{
+							"dev" : 23456,
+							"config":{
+								"enable": 1,
+								"connectionType":"NGI_WANIPCONNECTION_TYPE_UNCONFIGURED",
+								"NATEnabled": 1,
+								"addressingType": "NGI_ADDRESSING_TYPE_DHCP",
+								"externalIPAddress":{
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+													},
+								"prefixLength" : 8,								
+								"defaultGateway":{
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+													},
+								"DNSEnabled": 1,
+								"nbDNSServers": 1,
+								"DNSServers": [
+											   {
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											   },
+											  {
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											   },
+											   {				
+													"ss_family": "AF_INET",
+													"port_number":24,
+													"IP_address":"10.201.77.86"
+											  }	  
+											],
+								"MACAddress": "00:1C:C3:07:8D:CA"
+							}
+						}
+				]
+                }
+    },
+    "ngi_wanipconnection_control":{
+	"NGI_STATUS": "NGI_STATUS_OK" 
+    },
+    "ngi_wanipconnection_get_status_info": {
+        "NGI_STATUS": "NGI_STATUS_OK",
+        "Value": {
+            "statusInfo": [
+                {
+                    "dev" : 12345,
+                    "statusInfo" : {
+                        "connectionStatus" : "NGI_WANIPCONNECTION_STATUS_CONNECTED",
+                        "uptime" : 1100,
+                        "lastConnectionError": "NGI_WANIPCONNECTION_ERROR_NONE" 
+                    } 
+                } 
+            ] 
+        } 
+    },
+    "ngi_wanipconnection_get_port_mapping_num_entries": {
+        "NGI_STATUS": "NGI_STATUS_OK",
+        "Value": {
+            "nbEntries": [
+                {
+                    "dev" : 12345,
+                    "nbEntries": 3 
+                } 
+            ] 
+        } 
+    },
+    "ngi_wanipconnection_add_port_mapping": {
+        "NGI_STATUS": "NGI_STATUS_OK"
+    },
+    "ngi_wanipconnection_del_port_mapping": {
+        "NGI_STATUS": "NGI_STATUS_OK"
+    },
+    "ngi_wanipconnection_get_port_mapping_table": {
+        "NGI_STATUS": "NGI_STATUS_OK"
+    },
+	"ngi_wanipconnection_open_event_queue": {
+        "NGI_STATUS": "NGI_STATUS_OK"
+    },    
+	"ngi_wanipconnection_close_event_queue": {
+        "NGI_STATUS": "NGI_STATUS_OK"
+    },
+    "ngi_wanipconnection_subscribe_events": {
+        "NGI_STATUS": "NGI_STATUS_OK"
+    },
+    "ngi_wanipconnection_get_event": {
+        "NGI_STATUS": "NGI_STATUS_OK"
+    }
+}

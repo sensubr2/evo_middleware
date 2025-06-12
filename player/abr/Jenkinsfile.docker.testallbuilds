@@ -1,0 +1,109 @@
+#!/usr/bin/env groovy
+
+// build script for testallbuilds job
+
+String getEmailList(String defaultEmailRecipients, String gitCommitter) {
+  // use default
+  return defaultEmailRecipients
+}
+
+// called by main Jenkinsfile
+// called after code checkout, in docker image
+def build(def gitHash, def centos) {
+  // start build stages, with timeout
+  timeout(time: 180, unit: 'MINUTES') {
+    centos.inside('--ulimit core=0') {  // sh commands here are executed within docker image!
+      stage('Compile default') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_default_opts'
+      }
+      // todo - build and test variants in parallel (needs different main script)
+      stage('Compile all') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_all_opts'
+      }
+      stage('Compile all 32bit') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_all32_opts'
+      }
+      stage('Compile all internal_drm') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_all_internal_drm_opts'
+      }
+      stage('Compile release') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_release_opts'
+      }
+      stage('Compile pcshow') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_pcshow_opts'
+      }
+
+      // if there are any older builds still compiling then abort them here
+      milestone label: 'tests'
+
+      stage('Run default Tests') {
+        // run unit and component tests, report test results
+        // direct logging to file
+        sh 'cd ABR && make testDefaultCI > ../buildLogs/testDefaultCI.log  2> ../buildLogs/testDefaultCI.stderr.log'
+        junit 'ABR/target/surefire-reports/*.xml'
+      }
+      stage('Run Variant Tests') {
+        // run unit tests, report test results
+        // direct logging to file
+        sh 'cd ABR && make testAllCI > ../buildLogs/testAllCI.log  2> ../buildLogs/testAllCI.stderr.log'
+        junit 'ABR/target/failsafe-reports/*.xml'
+      }
+    } // end of docker
+
+    milestone label: 'release'
+    stage('Tag release') {
+      final def RESULT = currentBuild.result ?: 'SUCCESSFUL'
+      if(RESULT == 'SUCCESSFUL') {
+        // ensure git is installed, and get path
+        final def gitInstall = tool name: 'Default', type: 'git'
+        dir('ABR') {
+          final def prevTag = sh(returnStdout: true, script: "${gitInstall} describe --abbrev=0 --match 'master/ci_*'").trim()
+          // can't use "git log -1 --format='%cd' --date=format:%Y" with old git installs
+          // use short for YYYY-MM-DD format
+          final def commitDate = sh(returnStdout: true, script: "${gitInstall} log -1 --format='%cd' --date=short").trim()
+          // extract year from YYYY-MM-DD format
+          final def commitYear = Integer.parseInt(commitDate.split('-')[0])
+          final def prevTagVersion = prevTag.minus('master/ci_')
+          final def prevTagSepPos = prevTagVersion.indexOf('.')
+          final def prevTagYear = Integer.parseInt(prevTagVersion[0..(prevTagSepPos-1)])
+          final def prevTagNum = Integer.parseInt(prevTagVersion[(prevTagSepPos+1)..-1])
+          def tagName = ''
+          if(commitYear > prevTagYear) {
+              tagName = "master/ci_${commitYear}.1"
+          } else if(commitYear == prevTagYear) {
+              tagName = "master/ci_${commitYear}.${prevTagNum + 1}"
+          } else {
+              error "Commit year going backwards: prev tag '${prevTag}' has year '${prevTagYear}' and commit year is '${commitYear}'"
+          }
+          echo "Previous tag was '${prevTag}' using new tag '${tagName}'"
+          dir('tag') {
+            final def messageText = """\
+Successfully built on Synamedia Jenkins CI ${env.NODE_NAME}.
+
+Default unit and component tests passed.
+Variant unit tests passed.
+
+Full results at: ${env.BUILD_URL}"""
+            writeFile(file: "tagMessage_${env.BUILD_ID}", text: messageText)
+            echo "Using tag name ${tagName} with message '${messageText}' with git install ${gitInstall}"
+            // update description in build history
+            currentBuild.description = "Tag ${tagName} : Commit ${gitHash.substring(0,7)}"
+          }
+          // Use right SSH key for the git push
+          sshagent(['462290a2-4c28-4723-a322-e137533be332']) {
+            sh "${gitInstall} -c 'user.name=spvss-uhe-gerrit.gen' -c 'user.email=1cabc2a4.synamedia.com@uk.teams.ms' tag -a ${tagName} -F tag/tagMessage_${env.BUILD_ID} && ${gitInstall} push ssh://spvss-uhe-gerrit.gen@gerrit-chf01.synamedia.com:29418/ABR.git --tags"
+          }
+        }
+      }
+    }
+  } // timeout
+}
+
+// needed to allow this script to be loaded and functions called
+return this

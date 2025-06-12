@@ -1,0 +1,35 @@
+# This is an instruction file for the HttpClientTester, allowing multiple requests to be made in parallel
+# Up to 3 transfers can be performed in parallel, requests will be taken one at a time from a set of 3 lists
+# Format is:
+# 1. Starting a line with '#' starts a comment, otherwise line describes a download request
+# 2. a) url, poolType, objectType, offset, length
+# 2. b) url, poolType, objectType
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000000.ts, 0, 0, 0, 1880
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000000.ts, 0, 0, 1880, 1880
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000000.ts, 0, 0, 3760, 1880
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000000.ts, 0, 0, 5640, 1880
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000001.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000002.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000003.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000004.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000005.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000006.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000007.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000008.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/00000009.ts, 0, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/2000/0000000A.ts, 0, 0, 0, 0
+# second pool, in parallel
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1500/00000004.ts, 1, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1500/00000005.ts, 1, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1500/00000006.ts, 1, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1500/00000007.ts, 1, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1500/00000008.ts, 1, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1500/00000009.ts, 1, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1500/0000000A.ts, 1, 0, 0, 0
+# third pool, in parallel
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1000/00000005.ts, 2, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1000/00000006.ts, 2, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1000/00000007.ts, 2, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1000/00000008.ts, 2, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1000/00000009.ts, 2, 0, 0, 0
+http://hex.uk.nds.com/ABR/ABR_Test_Source/backtothefuture/1000/0000000A.ts, 2, 0, 0, 0

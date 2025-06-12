@@ -1,0 +1,60 @@
+#EXTM3U
+#EXT-X-VERSION:4
+#EXT-X-TARGETDURATION:5
+#EXT-X-MEDIA-SEQUENCE:12
+#EXT-X-I-FRAMES-ONLY
+# single I-frame in chunk
+#EXTINF:4.80,
+#EXT-X-BYTERANGE:18800@0
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_0000000C.ts
+# two I-frames in chunk
+#EXT-X-BYTERANGE:18800@0
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_0000000D.ts
+#EXT-X-BYTERANGE:18800@225600
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_0000000D.ts
+# single I-frame in chunk
+#EXTINF:4.80,
+#EXT-X-BYTERANGE:18800@0
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_0000000E.ts
+# two I-frames in chunk
+#EXT-X-BYTERANGE:18800@0
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_0000000F.ts
+#EXT-X-BYTERANGE:18800@225600
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_0000000F.ts
+# single I-frame in chunk
+#EXTINF:4.80,
+#EXT-X-BYTERANGE:18800@0
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000010.ts
+# two I-frames in chunk
+#EXT-X-BYTERANGE:18800@0
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000011.ts
+#EXT-X-BYTERANGE:18800@225600
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000011.ts
+# single I-frame in chunk
+#EXTINF:4.80,
+#EXT-X-BYTERANGE:18800@0
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000012.ts
+# two I-frames in chunk
+#EXT-X-BYTERANGE:18800@0
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000013.ts
+#EXT-X-BYTERANGE:18800@225600
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000013.ts
+# single I-frame in chunk
+#EXTINF:4.80,
+#EXT-X-BYTERANGE:18800@0
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000014.ts
+# two I-frames in chunk
+#EXT-X-BYTERANGE:18800@0
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000015.ts
+#EXT-X-BYTERANGE:18800@225600
+#EXTINF:2.40,
+http://172.20.102.1/~gpitt/abr/backtothefuture/2000/2000_00000015.ts

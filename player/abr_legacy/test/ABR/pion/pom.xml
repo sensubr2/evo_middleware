@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.nds.cab.build</groupId>
+		<artifactId>base</artifactId>
+		<version>2.1.0-1</version>
+	</parent>
+	<groupId>com.nds.cab.abr</groupId>
+	<artifactId>pion</artifactId>
+	<version>4.0.9-3-SNAPSHOT</version>
+	<packaging>pom</packaging>
+
+	<name>Pion</name>
+	<description>C++ development library for implementing lightweight HTTP interfaces</description>
+	<url>http://maven-doc.nds.com/maven_sites/${project.groupId}/${project.artifactId}/${project.version}</url>
+	<inceptionYear>2012</inceptionYear>
+	
+	<properties>
+		<year>2012</year>
+		<log4cplus-version>1.0.4-1</log4cplus-version>
+		<boost-version>1.48.0-1</boost-version>
+	</properties>
+
+	<developers>
+		<developer>
+			<id>rutlandp</id>
+			<name>Paul Rutland</name>
+			<email>prutland@nds.com</email>
+			<organization>NDS</organization>
+			<timezone>0</timezone>
+		</developer>
+		<developer>
+			<id>boweng</id>
+			<name>Gareth Bowen</name>
+			<email>gbowen@nds.com</email>
+			<organization>NDS</organization>
+			<timezone>0</timezone>
+		</developer>
+		<developer>
+			<id>parki</id>
+			<name>Ian Park</name>
+			<email>ipark@nds.com</email>
+			<organization>NDS</organization>
+			<timezone>0</timezone>
+		</developer>
+	</developers>
+
+	<mailingLists>
+		<!-- use the following if you have no mailing lists -->
+		<mailingList />
+	</mailingLists>
+
+	<issueManagement />
+
+	<scm>
+		<connection>scm:svn:svn://ukbt-svn.uk.nds.com/abr-encryptor/3rdparty/pion/trunk/</connection>
+		<developerConnection>scm:svn:svn+ssh://ukbt-svn.uk.nds.com/abr-encryptor/3rdparty/pion/trunk/</developerConnection>
+		<url>http://ukbt-svn.uk.nds.com/viewvc/abr-encryptor/3rdparty/pion/trunk/</url>
+	</scm>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.nds.cab.abr</groupId>
+				<artifactId>log4cplus</artifactId>
+				<version>${log4cplus-version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.nds.cab.abr</groupId>
+				<artifactId>boost</artifactId>
+				<version>${boost-version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+	
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>2.4</version>
+				<configuration>
+					<artifactItems>
+						<artifactItem>
+							<groupId>com.nds.cab.abr</groupId>
+							<artifactId>log4cplus</artifactId>
+							<version>${log4cplus-version}</version>
+							<type>tar.gz</type>
+							<classifier>bin</classifier>
+							<outputDirectory>${basedir}/stage</outputDirectory>
+						</artifactItem>
+						<artifactItem>
+							<groupId>com.nds.cab.abr</groupId>
+							<artifactId>boost</artifactId>
+							<version>${boost-version}</version>
+							<type>tar.gz</type>
+							<classifier>bin</classifier>
+							<outputDirectory>${basedir}/stage</outputDirectory>
+						</artifactItem>
+					</artifactItems>
+				</configuration>
+				<executions>
+					<execution>
+						<id>download-cares</id>
+						<phase>initialize</phase>
+						<goals>
+							<goal>copy</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>1.2.1</version>
+				<executions>
+					<execution>
+						<id>untar-log4cplus</id>
+						<phase>initialize</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<workingDirectory>${basedir}/stage/log4cplus</workingDirectory>
+							<executable>tar</executable>
+							<commandlineArgs>--extract --verbose --gzip --file=../log4cplus-${log4cplus-version}-bin.tar.gz</commandlineArgs>
+						</configuration>
+					</execution>
+					<execution>
+						<id>untar-boost</id>
+						<phase>initialize</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<workingDirectory>${basedir}/stage/boost</workingDirectory>
+							<executable>tar</executable>
+							<commandlineArgs>--extract --verbose --gzip --file=../boost-${boost-version}-bin.tar.gz</commandlineArgs>
+						</configuration>
+					</execution>
+
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>1.2.1</version>
+				<executions>
+					<execution>
+						<id>make-dirs</id>
+						<phase>initialize</phase>
+						<configuration>
+							<executable>mkdir</executable>
+							<commandlineArgs>-p ${project.build.directory}/licenses</commandlineArgs>
+						</configuration>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>create-stage</id>
+						<phase>generate-sources</phase>
+						<configuration>
+							<workingDirectory>${basedir}</workingDirectory>
+							<executable>svn</executable>
+							<commandlineArgs>export --force . stage</commandlineArgs>
+						</configuration>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>configure</id>
+						<phase>generate-sources</phase>
+						<configuration>
+							<workingDirectory>${basedir}/stage</workingDirectory>
+							<executable>${basedir}/stage/configure</executable>
+							<commandlineArgs>--with-cpu=i686 CFLAGS="-m32" CPPFLAGS="-m32" LDFLAGS="-m32" --prefix=${project.build.directory} --with-pic --without-plugins --with-boost=${basedir}/stage/boost --with-log4cplus=${basedir}/stage/log4cplus --without-zlib --without-bzlib --without-openssl</commandlineArgs>
+						</configuration>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>make</id>
+						<phase>compile</phase>
+						<configuration>
+							<workingDirectory>${basedir}/stage</workingDirectory>
+							<executable>make</executable>
+							<commandlineArgs>--stop</commandlineArgs>
+						</configuration>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>make-install</id>
+						<phase>process-classes</phase>
+						<configuration>
+							<workingDirectory>${basedir}/stage</workingDirectory>
+							<executable>make</executable>
+							<commandlineArgs>install</commandlineArgs>
+						</configuration>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>copy-license</id>
+						<phase>prepare-package</phase>
+						<configuration>
+							<workingDirectory>${basedir}</workingDirectory>
+							<executable>cp</executable>
+							<commandlineArgs>-f COPYING ${project.build.directory}/licenses/pion_LICENSE.txt</commandlineArgs>
+						</configuration>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>tar</id>
+						<phase>prepare-package</phase>
+						<configuration>
+							<workingDirectory>${project.build.directory}</workingDirectory>
+							<executable>tar</executable>
+							<commandlineArgs>--create --verbose --gzip --files-from=../target-files.txt --ignore-failed-read --file=${project.build.finalName}-bin.tar.gz</commandlineArgs>
+						</configuration>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+				<version>1.7</version>
+				<executions>
+					<execution>
+						<id>attach-artifacts</id>
+						<phase>package</phase>
+						<goals>
+							<goal>attach-artifact</goal>
+						</goals>
+						<configuration>
+							<artifacts>
+								<artifact>
+									<file>${project.build.directory}/${project.build.finalName}-bin.tar.gz</file>
+									<type>tar.gz</type>
+									<classifier>bin</classifier>
+								</artifact>
+							</artifacts>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>com.atlassian.maven.plugins</groupId> 
+				<artifactId>maven-clover2-plugin</artifactId>
+				<executions>
+					<execution>
+						<phase>none</phase> 
+						<goals />
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+	<distributionManagement>
+		<site>
+			<!-- Site inheritance is slightly unusual and needs copying to all subprojects. http://jira.codehaus.org/browse/MNG-3244 -->
+			<id>NDS Site</id>
+			<url>scp://maven-doc.nds.com/cifs/maven_sites/${project.groupId}/${project.artifactId}/${project.version}</url>
+		</site>
+	</distributionManagement>
+
+</project>

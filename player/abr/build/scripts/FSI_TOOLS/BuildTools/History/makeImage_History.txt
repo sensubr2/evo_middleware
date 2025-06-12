@@ -1,0 +1,21 @@
+History of makeImage.pl:
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+1.2.1 (27/09/2012):
+  - Fix startup and post script cleanup: exit the tmp working directory before
+    deleting it and simplify/improve cleanup code.
+  - Improve error management and diagnostic. Tell the user how to get help when
+    arguments or environment are not good.
+
+1.2.0 (22/08/2012):
+  - Add the option '-vobroot' to force the VOB root path for some non standard
+    environment.
+
+1.1.0 (10/08/2012):
+  - Fix CQ 01294181: CI systems have no Clearcase installed.
+    Make the script independent to cleartool, however with less reliability
+    when determining the VOB root. If cleartool is available, the script wotks
+    as before with the same reliability.
+  - Remove old legacy: do not modify config files on the fly anymore (an old
+    legacy from SkyD that was not used anymore).
+  - Simplify overall script.

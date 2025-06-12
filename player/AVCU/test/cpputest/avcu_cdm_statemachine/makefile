@@ -1,0 +1,146 @@
+#Set this to @ to keep the makefile quiet
+SILENCE = @
+
+#---- Outputs ----#
+COMPONENT_NAME = avcu_cdm_statemachine_micro_test
+
+#--- Inputs ----#
+include ../common_header.mk
+
+#*********************************************************
+# Compiler defines for this component
+#*********************************************************
+
+MODULE_ROOT=../../..
+
+
+# --- SRC_FILES ---
+# Use SRC_FILES to specifiy individual production
+# code files.
+# These files are compiled and put into the
+# ProductionCode library and links with the test runner
+SRC_FILES = \
+	${MODULE_ROOT}/test/cpputest/avcu_cdm_statemachine/adapters/avcu_cdm_statemachine_adapter.cpp \
+  ${MODULE_ROOT}/src/server/cdm_server/avcu_cdm_mem.c \
+  ${MODULE_ROOT}/src/server/cdm_server/avcu_cdm_server_ipc.c \
+  ${MODULE_ROOT}/src/common/cdm/avcu_cdm_ipc_common.c \
+  ${MODULE_ROOT}/src/server/abr_wrapper/src/abr_wrapper_dummy_cache_file_system_accessor.cpp \
+
+# --- SRC_DIRS ---
+# Use SRC_DIRS to specifiy production directories
+# code files.
+# These files are compiled and put into a the
+# ProductionCode library and links with the test runner
+SRC_DIRS = \
+
+# --- TEST_SRC_FILES ---
+# TEST_SRC_FILES specifies individual test files to build.  Test
+# files are always included in the build and they
+# pull in production code from the library
+TEST_SRC_FILES = \
+
+# --- TEST_SRC_DIRS ---
+# Like TEST_SRC_FILES, but biulds everyting in the directory
+TEST_SRC_DIRS = \
+	tests \
+	../fff \
+	fakes \
+	../fakes \
+	adapters \
+	../adapters \
+	mocks \
+	exploding_fakes \
+
+# --- MOCKS_SRC_DIRS ---
+# MOCKS_SRC_DIRS specifies a directories where you can put your
+# mocks, stubs and fakes.  You can also just put them
+# in TEST_SRC_DIRS
+MOCKS_SRC_DIRS = \
+
+# Turn on CppUMock
+CPPUTEST_USE_EXTENSIONS = Y
+INCLUDE_DIRS =\
+  . \
+  $(CPPUTEST_HOME)/include/ \
+  $(CPPUTEST_HOME)/include/Platforms/Gcc \
+  ${MODULE_ROOT}/../cmcf_evolution/inc \
+  ${MODULE_ROOT}/../nds_include/mor \
+  ${MODULE_ROOT}/../logging_client/ \
+  ${MODULE_ROOT}/../abr/inc \
+  ${MODULE_ROOT}/../hdi4/INC \
+  ${MODULE_ROOT}/../api_4_0/inc \
+  ${MODULE_ROOT}/../core_4_0/include \
+  ${MODULE_ROOT}/../VGV/inc \
+  ${MODULE_ROOT}/../VGV/include \
+  ${MODULE_ROOT}/../MHC_SSL/openssl/include/openssl \
+  ${MODULE_ROOT}/../ssl_api/inc \
+  ${MODULE_ROOT}/../DRMA/include/ \
+  ${MODULE_ROOT}/../ucos_wrap/inc \
+  ${MODULE_ROOT}/../interactiveheaders \
+  ${MODULE_ROOT}/../ipc_fw/ipc/inc \
+  ${MODULE_ROOT}/../mhc_http_wrapper/inc \
+  ${MODULE_ROOT}/../MHC_SSL/openssl/include \
+  ${MODULE_ROOT}/../ciscosafec/include \
+  ${MODULE_ROOT}/../xtv/include \
+  ${MODULE_ROOT}/../xtv/xtvser/inc \
+  ${MODULE_ROOT}/../FOS_INC \
+  ${MODULE_ROOT}/../CDI/include \
+  ${MODULE_ROOT}/inc \
+  ${MODULE_ROOT}/src/server/inc \
+  ${MODULE_ROOT}/src/server/inc/cdm \
+  ${MODULE_ROOT}/src/server \
+  ${MODULE_ROOT}/src/common/inc \
+  ${MODULE_ROOT}/src/common/ \
+  ${MODULE_ROOT}/src/common/cdm \
+  ${MODULE_ROOT}/src/server/cdm_server \
+  ${MODULE_ROOT}/src/server/abr_wrapper/src/inc \
+  ${MODULE_ROOT}/src/server/ffmpeg-0.11.1/libavutil/ \
+  ${MODULE_ROOT}/src/server/ffmpeg-0.11.1/libavformat \
+  ${MODULE_ROOT}/src/server/ffmpeg-0.11.1/libavcodec \
+  ${MODULE_ROOT}/src/server/ffmpeg-0.11.1/ \
+  ../fff \
+  fakes \
+  ../fakes \
+  adapters \
+  mocks \
+  ../exploding_fakes \
+
+
+# --- CPPUTEST_OBJS_DIR ---
+# if you have to use "../" to get to your source path
+# the makefile will put the .o and .d files in surprising
+# places.
+# To make up for each level of "../", add place holder
+# sub directories in CPPUTEST_OBJS_DIR
+# each "../".  It is kind of a kludge, but it causes the
+# .o and .d files to be put under objs.
+# e.g. if you have "../../src", set to "test-objs/1/2"
+# This is set no "../" in the source path.
+CPPUTEST_OBJS_DIR = test-obj/1/2
+
+CPPUTEST_USE_GCOV = Y
+CPPUTEST_USE_VPATH = Y
+
+CPPUTEST_LIB_DIR = test-lib
+CPPUTEST_WARNINGFLAGS += -Wall
+CPPUTEST_WARNINGFLAGS += #-Werror
+CPPUTEST_WARNINGFLAGS += -Wswitch-default
+CPPUTEST_WARNINGFLAGS += -Wfatal-errors
+CPPUTEST_CXXFLAGS = -DABR_HTTP_CLIENT_ASYNC_SUPPORT -DLINT_ERRORS_ONLY= -DLINT_RESTORE= -DCPPUTEST_USE_STD_CPP_LIB -DCACHE_FILE_SYSTEM_IMPL_H=\"abr_wrapper_dummy_cache_file_system_accessor.hpp\"
+CPPUTEST_CFLAGS = -std=c99 -DABR_HTTP_CLIENT_ASYNC_SUPPORT -DLINT_ERRORS_ONLY= -DLINT_RESTORE=
+CPPUTEST_CPPFLAGS += -DCDI_IOCTL_DEFINITIONS=\"fakes/ioctl_magic.h\"
+# Turn off memory leak detection as I can't get placement new to compile
+# with it enabled (even following the instructions in the manual :) )
+CPPUTEST_USE_MEM_LEAK_DETECTION = N
+# Uncomment for debug prints
+#CPPUTEST_CPPFLAGS += -DDIAG_USE_PRINTF -DDIAG_DEBUG
+CPPUTEST_CFLAGS += -Wno-documentation -Wno-documentation-unknown-command -Wno-documentation-pedantic -Wno-missing-prototypes 
+CPPUTEST_CXXFLAGS += -Wno-documentation -Wno-documentation-unknown-command -Wno-documentation-pedantic -Wno-missing-variable-declarations -Wno-c++98-compat-pedantic -DCACHE_FILE_SYSTEM_IMPL_H=\"abr_wrapper_dummy_cache_file_system_accessor.hpp\"
+CPPUTEST_CXXFLAGS += $(CPPUTEST_PLATFORM_CXXFLAGS)
+# --- LD_LIBRARIES -- Additional needed libraries can be added here.
+# commented out example specifies math library
+#LD_LIBRARIES += -lm
+# lrt needed for semaphores
+LD_LIBRARIES += -lpthread
+
+include ../common_footer.mk

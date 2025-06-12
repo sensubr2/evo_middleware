@@ -1,0 +1,10 @@
+#!/bin/bash
+HOOK_DIR=$(git rev-parse --show-toplevel)/.git/hooks
+SCRIPTS_DIR=$(git rev-parse --show-toplevel)/utils/githooks
+echo Installing ABR Hooks to $HOOK_DIR
+mv $HOOK_DIR ${HOOK_DIR}.old.`date +%s`
+mkdir -p "$HOOK_DIR"
+scp -p -P 29418 gerrit-chf01.synamedia.com:hooks/commit-msg "$HOOK_DIR/"
+cp "${SCRIPTS_DIR}"/* "$HOOK_DIR/"
+echo Installed ABR Hooks, now run Resolve_Deps
+echo Resolve_Deps will be automatically run next time you checkout or branch

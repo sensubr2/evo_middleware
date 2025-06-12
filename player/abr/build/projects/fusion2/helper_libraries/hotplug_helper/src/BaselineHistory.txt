@@ -1,0 +1,170 @@
+/** @page Baseline Historycqlist List of CQs
+ * This page provides information about all the Baselines. Baseline
+ * information contains -
+ * Baseline Name, 
+ * CQs fixed in this baseline,
+ * Date on  which Baseline is created,
+ * Description of the Baseline.
+ *
+ *
+@verbatim
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.18
+ * CQ 901806
+ * Date 06-July-11
+ * Description : MSCQ901806:USB2.0 not working on SD PVR(pthread_attr_setschedparam failing on 2.6.12 kernel).
+ * One of the Bharathi projects is using 2.6.12 kernel in which linux threads are used instead of nptl threads.
+ * In Linux threads, pthread_attr_setschedparam is failing because SCHED_POLICY is set to SCHED_OTHER 
+ * during pthread_attr_init.
+ * Added support for printing Error number for pthread api failure.
+  *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.17
+ * CQ 877118/885722
+ * Date 16-May-11
+ * Description : MSCQ885499: Hotplug Helper is not firing cold Plugged E-Sata device removal event when the e-Sata device is plugged out.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.16
+ * CQ 877118 
+ * Date 04-May-11
+ * Description : MSCQ877118:Adding new states(HOTPLUG_STATE_CLIENT_BINDED and HOTPLUG_STATE_CLIENT_UNBINDED) to hotplug helper.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.15
+ * CQ 870798 
+ * Date 07-Apr-11
+ * Description : MSCQ870798: Hotplug Helper is not handling multiple SUBSYSTEM=usb-dtt netlink messages properly 
+ * for USB tuner device
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.14
+ * CQ 861695 
+ * Date 15-Mar-11
+ * Description : Support of Y-Cable HDD from PACE on integration stream. Earlier projects were using the 
+ * 				 development stream HOTPLUG_HELPER_BLD_F26.1.3.4_HOTPLUG_HELPER_Dev_Branch_MNT@\FUSIONOS_2_PROJECTS
+ *******************************************************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.13
+ * CQ 861317 
+ * Date 11-Mar-11
+ * Description : Adding FOS_INC/xhotplug.h symbolic link  in Hotplug Helper inc/nds
+ ******************************************************************************
+*/
+
+/**
+ *******************************************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.12
+ * CQ 789677 
+ * Date 20-Jan-11
+ * Description : pthread_attr_setinheritsched function is not being called in Hotplug Helper while creating the thread using pthread_create. 
+ *	         Because of this, the priority provided by the client for the hotplug helper thread might not take affect.  
+ *		 In this release, pthread_attr_setinheritsched function is called before creating the thread.
+ ********************************************************************************************************************************************
+*/
+
+/**
+ *******************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.11
+ * CQ 776529 
+ * Date 7-Dec-10
+ * Description : cold plugged USB network device not reporting unplug status when unplugged 
+ *				 after STB comes up 
+ ******************************************************************************************
+*/
+
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.10
+ * CQ 767675
+ * Date 10-Nov-10
+ * Description : Hotplug support for USB DTT devices 
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.9
+ * Date 10-Nov-10
+ * CQ 767683
+ * Description : Hotplug helper does not fire STORAGE event for a cold plugged eSata device
+ *
+ * CQ 767689
+ * Description : In the debug build, Hotplug helper is asserting when a USB Hub is plugged in
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.8
+ * CQ 759680
+ * Date 18-Oct-10
+ * Description : Adding Serial Device support in Hotplug Helper
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.7
+ * CQ 759230
+ * Date 15-Oct-10
+ * Description : Addition of SERIAL, TUNER events to Hotplug helper public header file 
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.6
+ * CQ 224505
+ * Date 17-Aug-10
+ * Description : After USB disconnection, HOTPLUG_HELPER dispatch 
+ * an empty string for the device name in the message sent to client (PDM)
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.5
+ * CQ 681414
+ * Date 11-Aug-10
+ * Description : To add comments in the doxygen format to the hotplug helper
+ ******************************************************************************
+*/
+
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.4
+ * CQ 677572
+ * Date 05-Aug-10
+ * Description : Enhance hotplug helper to separate the os specific code from the 
+ * the core code
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.3
+ * CQ 650609
+ * Date 17-May-10
+ * Description : changes required to send device plugged-in event to client for 
+ * USB network devices, ignoring plugged-in events for hub
+ ******************************************************************************
+*/
+
+@endverbatim
+*/
+

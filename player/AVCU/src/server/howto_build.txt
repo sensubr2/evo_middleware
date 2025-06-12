@@ -1,0 +1,35 @@
+IMPORTANT: in order to compile ffmpeg, make version 3.81 or higher is required.
+This version exists on Panda but not on avery and homenet.
+
+Make sure to have the following files in your directory:
+1. ffmpeg.tz
+2. ffextract.patch
+3. remove_O3.patch
+
+> tar -xzvf ffmpeg.tz
+A folder named ffmpeg will be created
+> cd ffmpeg
+> patch -p1 < ../ffextract.patch
+> ./configure
+> make
+
+This creates all ffmpeg executables (fmpeg, ffplay etc) + ffextract.
+ffextract comes in two flavors: ffextract_g and ffextract. 
+The first one includes debug symbols.
+
+Debugging:
+The default compilation has optimization level of O3. This level is very confusing for debugging. However, removing the optimization all together generates compilation errors in some ffmpeg files. I didn't bother in trying to fix these issues. Instead, if you wish to compile ffextract with no optimization, do the following after everything is already compiled:
+
+> rm ffextract.o ffextreact.d ffextract_g [-f]
+> patch < ../remove_o3.patch
+> make
+
+
+NOTE: The content of the tar file includes the content retrived by git on July 27th as follows:
+git clone git://git.ffmpeg.org/ffmpeg/
+cd ffmpeg
+git clone git://git.ffmpeg.org/libswscale/
+
+The reason it is worthwhile to have this tar file (rather than get it using git) is twofold:
+1. This way we are sure that everything compiles (indeed when moving between ffmpeg versions there were changes in ffmpeg that required changes in ffextract).
+2. Using git requires some changes in NDS firewall.

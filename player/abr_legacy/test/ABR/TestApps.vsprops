@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioPropertySheet
+	ProjectType="Visual C++"
+	Version="8.00"
+	Name="TestApps"
+	>
+	<Tool
+		Name="VCCLCompilerTool"
+		AdditionalIncludeDirectories="../Mocks/vgcdrm;../Tester;../HttpClient/src/inc;&quot;../curl-7.22.0/include&quot;;../cryptopp561;&quot;../gtest-1.6.0/include&quot;"
+		PreprocessorDefinitions="TESTER_ENABLE_RECEIVE_PROXY;"
+	/>
+	<Tool
+		Name="VCLinkerTool"
+		AdditionalDependencies="winmm.lib ws2_32.lib"
+	/>
+</VisualStudioPropertySheet>

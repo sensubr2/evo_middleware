@@ -1,0 +1,57 @@
+History of makeBaseline.pl:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1.2.6 (26/12/2012):
+  - Uppercase letter accepted as a version suffix in addition to the already
+    accepted lowercase letter.
+  - CQ 01618132: Reading a version containing a letter suffix from a version.cfg
+    file was not recognized, leading to an unupdated NDS_SW_VERSION.
+
+1.2.5 (08/11/2012):
+  - Introduce a new way to get the baseline name prefix: from the configuration
+    file (key: CC_BASELINE_PREFIX of section "PROJECT DEFINITION"). If this key
+    is present in the configuration file, this prefix is taken in priority. If
+    the user set a different prefix in the command line, a warning is displayed
+    and the prefix of the configuration file is taken.
+  - Now the last argument of the command line is a baseline version instead of
+    a baseline name. The prefix of the configuration file will be concatenated
+    to it. However, for compatibility reason, full baseline name with prefix and
+    version remain accepted. It is taken into account if there is no prefix in
+    the configuration file. Otherwise the prefix in the configuration file is
+    taken in priority (a warning is displayed if the one in the configuration
+    file and the one in the command line differs).
+  - Introduce a test mode (option -test) to facilitate debugging of the script,
+    as it is a script very hard to test for real because it makes Clearcase
+    modification (activities, check out/check in, baseline creation). In test
+    mode, everything is written to stdout but no modifications are done. Only
+    read clearcase command are launched. Commands that modify the stream are
+    written to stdout but not executed.
+
+1.2.4 (06/11/2012):
+  - A mistake existed in 1.2.3: it was forbidden to have a non numerical HW in
+    the version.cfg files. Now these forms are also legal:
+      1b-1-57.06.0
+      1b-157.06.0
+
+1.2.3 (05/11/2012):
+  - Autorize concatenated prefixes in version.cfg. This means that phase and DMS
+    Major version can now be concatenated. Both this examples are valid:
+      1-1-57.06.0  (Prefix is "1-1-", DMS major is 57, minor is 06 and micro 0)
+      1-157.06.0   (Prefix is "1-1", DMS major is 57, minor is 06 and micro 0)
+    This is to match a middleware evolution to be able to identify the phase
+    from the EPG and for applications download acceptance.
+
+1.2.2 (17/09/2012):
+  - Relax Baseline name prefix format. Now can be any suite of alphanum, '.',
+    '-' and '_' characters, and not only a unique character. This let to set a
+    baseline with name: "HZ_001.56.0.99.1" for example.
+
+1.2.1 (22/08/2012):
+  - When creating the Clearcase activity, take the current user stream for the
+    activity name instead of the config file stream (which is the same for all
+    sub stream). This guaranty a unique activity name if the same versions are
+    created in a stream and one of its sub stream.
+  - Create the Clearcase activity (and check it in) only if a file is changed.
+    Otherwise do nothing. Clearcase refuse to check-in unmodified files. This
+    can occurs if the same versions are created in a stream and one of its
+    sub stream.
