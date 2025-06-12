@@ -106,7 +106,7 @@ COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/PANORAMA_AGENT/src/server/evo
 endif
 
 ifeq ($(FEATURE_USE_AVCU_WITH_LIBCURL),used)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/AVCU/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_avcu)
 endif
 
 #************************************************************************
