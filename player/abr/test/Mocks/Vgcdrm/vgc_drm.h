@@ -1,0 +1,1743 @@
+/*
+Copyright (c) NDS Limited 2011
+
+  P R O P R I E T A R Y  & C O N F I D E N T I A L
+
+    The copyright of this code and related documentation together with
+    any other associated intellectual property rights are vested in
+    NDS Limited and may not be used except in accordance with the terms
+    of the license that you have entered into with NDS Limited.
+    Use of this material without an express license from NDS Limited
+    shall be an infringement of copyright and any other intellectual
+    property rights that may be incorporated with this material.
+*/
+
+#ifndef VGC_DRM_H_
+#define VGC_DRM_H_
+
+/**
+* @mainpage VGC DRM API - VideoGuard DRM API
+*
+*
+* @author Moti Glick
+* @date 20/01/2011
+* @version 1.0.0
+*
+*
+* @file vgc_drm.h
+
+* @brief VideoGuard DRM Client API
+
+*
+* This file contains the definitions and functions of the VideoGuard DRM Client
+*
+*/
+#ifdef WIN32
+#define __intptr_t_defined
+#define __uintptr_t_defined
+#endif
+
+//#include "systemtime.h"
+#include "system_common.h"
+
+#include "vgc_common.h"
+#include "vgc_drm_status.h"
+#include "vgc_in.h"
+
+#define IN
+#define OUT
+#define IN_OUT
+#define IN_ARRAY
+#define OUT_ARRAY
+
+/**
+* @addtogroup VGC_DRM_DECLARATION VGC DRM Definitions
+* @{
+**/
+
+/** @addtogroup VGC_DRM_CONST Constants
+*  @{
+*/
+
+#define VGC_DRM_ID_LEN              8U /*!< @brief Length of the IDs in the DRM system*/
+#define VGC_DRM_KEY_SIZE            16U /*!< @brief Maximum Key size*/
+#define VGC_DRM_MAX_CONTENT_KEYS    2U /*!< @brief Maximum number of content keys in single license*/
+
+#define VGC_DRM_INVALID_OBJECT_HANDLE  0U /*!< @brief Invalid object handle*/
+
+#define DEVICE_PROPERTIES_STR_MAX_LEN    128		/*!< @brief maximum length of the device properties string.*/
+/*
+#define USERNAME_MAX_LENGTH     50
+#define PASSWORD_MAX_LENGTH     50
+#define FS_PATH_MAX_LENGTH      256
+*/
+#define VGC_DRM_LICENSE_IDENTIFIER_LEN      32U /*!< @brief Length of license identifier*/
+#define VGC_DRM_LICENSE_INFO_LEN			32U /*!< @brief Length of license info blob*/
+#define VGC_DRM_SUBLICENSE_INDEX_LEN		32U /*!< @brief Length of sub-license index blob*/
+#define VGC_DRM_TM_INFO_LEN					2U  /*!< @brief Length of trick mode info */
+
+#define VGC_DRM_MAX_STATUS_INFO_LEN			512U /*!< @brief Maximum length of drm blob for status object */
+
+/** @}
+* End of  VGC_DRM_CONST group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_MAINTENANCE_OPERATION status blob types
+* @{
+*/
+
+#define VGC_DRM_MAINTENANCE_OPERATION_REFRESH_TIERS               1U  /*!< @brief refresh the tier list*/
+#define VGC_DRM_MAINTENANCE_OPERATION_PARTIAL_DEACTIVATION	  2U  /*!< @brief remove all security data from DRM NV memory */
+#define VGC_DRM_MAINTENANCE_OPERATION_FULL_DEACTIVATION           3U  /*!< @brief remove all data from DRM NV memory */
+/** @}
+* End of VGC_DRM_MAINTENANCE_OPERATION group belonging
+*/
+
+/** @addtogroup VGC_DRM_TDEFS  Type Definitions
+*  @{
+*/
+
+/** @brief VGC DRM object handle*/
+typedef uint32_t VGC_DRM_HANDLE;
+
+/** @brief VGC DRM function return status */
+typedef uint32_t VGC_DRM_STATUS;
+
+/** @}
+* End of  VGC_DRM_TDEFS group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_STATUS Return values
+* @{
+*/
+
+#define VGC_DRM_STATUS_OK							(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_NONE,0))       /*!< @brief Success status*/
+#define VGC_DRM_STATUS_FAIL							(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE,100))   /*!< @brief Failure status */
+#define VGC_DRM_STATUS_NOT_SUPPORTED				(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 1))   /*!< @brief @brief Interface is not supported on this platform */
+#define VGC_DRM_STATUS_NOT_AVAILABLE				(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE,2))   /*!< @brief Failure status */
+#define VGC_DRM_STATUS_NOT_RUNNING					(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE,3))   /*!< @brief Failure status */
+#define VGC_DRM_STATUS_NOT_IMPLEMENTED				(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 4))  /*!< @brief Function not yet implemented */
+#define VGC_DRM_STATUS_OBJECT_NOT_FOUND				(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 5)) /*!< @brief Object was not found */
+#define VGC_DRM_STATUS_OUT_OF_RESOURCES				(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 30))   /*!< @brief No more resources are available */
+#define VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE		(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE,6))     /*!< @brief Provided buffer is too small */
+#define VGC_DRM_STATUS_INVALID_REQUEST				(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 7))   /*!< @brief One or more request parameters is invalid */
+#define VGC_DRM_STATUS_PROPERTY_NOT_AVAILABLE		(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 8))   /*!< @brief Object Property is not available */
+#define VGC_DRM_STATUS_NOT_ALLOWED					(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 9))   /*!< @brief operation is not allowed by DRM */
+#define VGC_DRM_STATUS_INVALID_CONFIGURATION		(SYSTEM_MAKE_COMPONENT_STATUS(VGC_COMP_ID,VGC_IF_DRM,SEVERITY_SEVERE, 10))   /*!< @brief configuration is invalid for the current request */
+
+/** @}
+* End of VGC_DRM_STATUS group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_OPERATION Operation Types
+* @{
+*/
+
+#define VGC_DRM_OPERATION_DOWNLOAD           1U /*!< @brief Non real-time file download */
+#define VGC_DRM_OPERATION_STREAMING          2U /*!< @brief Real-time streaming (with immediate viewing) */
+#define VGC_DRM_OPERATION_PLAYBACK           3U /*!< @brief Playback of locally stored content */
+#define VGC_DRM_OPERATION_RECORDING          4U /*!< @brief streaming with simultaneous recording or progressive download */
+#define VGC_DRM_OPERATION_MCAST_LOCALIZATION 5U /*!< @brief use to support multi-cast localization */
+#define VGC_DRM_OPERATION_MCAST_PLAY_LIVE    6U /*!< @brief use to support multi-cast play (play live) */
+#define VGC_DRM_OPERATION_LINEAR				7U /*!< @brief use to support linear localization */
+#define VGC_DRM_OPERATION_NET_PLAYBACK       8U /*!< @brief Playback of locally stored content to network device */
+#define VGC_DRM_OPERATION_CHECK_PLAYBACK     9U /*!< @brief Check whether playback of locally stored content to network device is allowed*/
+#define VGC_DRM_OPERATION_NET_LIVE           10U /*!< @brief streaming of live content to network device */
+#define VGC_DRM_OPERATION_CHECK_LIVE         11U /*!< @brief Check whether streaming of live content to network device is allowed*/
+#define VGC_DRM_OPERATION_CHECK_RECORD       12U /*!< @brief Check whether recording of live content is allowed*/
+#define VGC_DRM_OPERATION_DOMAIN_EXPORT      13U /*!< @brief exporting of content to a domain member*/
+#define VGC_DRM_OPERATION_RESUME_RECORDING   14U /*!< @brief append*/
+#define VGC_DRM_OPERATION_DOMAIN_IMPORT      15U /*!< @brief importing of content from a domain member*/
+#define VGC_DRM_OPERATION_RB_PLAYBACK        16U /*!< @brief playback of review buffer*/
+#define VGC_DRM_OPERATION_LEGACY_IMPORT			17U /* !< @brief importing of 3rd party legacy content into NDS domain*/
+#define VGC_DRM_OPERATION_RB_NET_PLAYBACK   	18U /* !< @brief playback of review buffer to the network */
+#define VGC_DRM_OPERATION_LIVE					19U /* !< @brief local live */
+#define VGC_DRM_OPERATION_LIVE_FROM_GW			20U /* !< @brief Client device live played from another Home Network device */
+#define VGC_DRM_OPERATION_DTCPIP_EXPORT     	100U /*!< @brief DTCPIP export */
+#define VGC_DRM_OPERATION_DTCPIP_IMPORT     	101U /*!< @brief playback of review buffer*/
+
+/** @}
+* End of VGC_DRM_OPERATION group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_DEVICE_LINK_TYPE Link types
+* @{
+*/
+#define VGC_DRM_DEVICE_LINK_TYPE_UNKNOWN        0xFFFFFFFFU /*!< @brief Link Type for this client is unknown*/
+#define VGC_DRM_DEVICE_LINK_TYPE_CLEAR          0U /*!< @brief video can be send to this client in clear*/
+#define VGC_DRM_DEVICE_LINK_TYPE_DRM            1U /*!< @brief video must be send to this client protected by NDS DRM*/
+#define VGC_DRM_DEVICE_LINK_TYPE_DTCP           2U /*!< @brief video must be send to this client protected DTCP */
+/** @}
+* End of VGC_DRM_DEVICE_LINK_TYPE group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_TEMPLATE_ID_TYPE Template Id types
+* @{
+*/
+
+#define VGC_DRM_TEMPLATE_ID_TYPE_TEMPLATE     0U /*!< @brief caller pass the template ID itself to create license */
+#define VGC_DRM_TEMPLATE_ID_TYPE_CHANNEL      1U /*!< @brief caller pass the channel service ID in order to create license. DRM should have mapping table between channel and template ID*/
+#define VGC_DRM_TEMPLATE_ID_TYPE_DVB_TRIPLET  2U /*!< @brief caller pass DVB triplet in order to create license. DRM should have mapping table between DVB triplet and template */
+/** @}
+* End of VGC_DRM_TEMPLATE_ID_TYPE group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_LICENSE_POLARITY Polarity types
+* @{
+*/
+
+#define VGC_DRM_LICENSE_POLARITY_EVEN     1U /*!< @brief Key for even polarity */
+#define VGC_DRM_LICENSE_POLARITY_ODD      2U /*!< @brief Key for odd polarity */
+/** @}
+* End of VGC_DRM_LICENSE_POLARITY group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_LOCAL_KEY_TYPE Local Key  types
+* @{
+*/
+
+#define VGC_DRM_LOCAL_KEY_TYPE_PLAIN      1U  /*!< @brief Local key is 16 bytes of actual CW */
+#define VGC_DRM_LOCAL_KEY_TYPE_3RD_PARTY  2U  /*!< @brief Local key blob used by 3rd party security */
+#define VGC_DRM_LOCAL_KEY_TYPE_VGS        3U  /*!< @brief Local key is blob contain VGS ECM/EMM to be used by NDS verifier */
+/** @}
+* End of VGC_DRM_LOCAL_KEY_TYPE group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_LICENSE_PROTECTION Protection flags
+* Note: the protection flag is bitmap.
+* @{
+*/
+
+#define VGC_DRM_MACROVISION_REQUIRED        0x01U /*!< @brief specify that macrovision is required */
+#define VGC_DRM_HDCP_REQUIRED               0x02U /*!< @brief specify that HDCP/HDMI protection is required */
+#define VGC_DRM_CGMSA_REQUIRED              0x04U /*!< @brief specify that CGMS-A is required */
+
+/** @}
+* End of VGC_DRM_LICENSE_PROTECTION group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_CGMSA CGMS-A values
+* @{
+*/
+
+#define VGC_DRM_CGMSA_FREE     0x00U /*!< @brief CCI bits copy freely */
+#define VGC_DRM_CGMSA_NOMORE   0x01U /*!< @brief CCI bits copy no more */
+#define VGC_DRM_CGMSA_ONCE     0x02U /*!< @brief CCI bits copy once */
+#define VGC_DRM_CGMSA_NEVER    0x03U /*!< @brief CCI bits copy never */
+#define VGC_DRM_CGMSA_VALID    0x04U /*!< @brief CGMS-A value is valid */
+/** @}
+* End of VGC_DRM_CGMSA group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_PACKAGE_TYPE Package types
+* @{
+*/
+
+#define VGC_DRM_PACKAGE_TYPE_NSA          1U /*!< @brief content encryption is done using NSA*/
+#define VGC_DRM_PACKAGE_TYPE_DES_ECB      2U /*!< @brief content encryption is done using DES in ECB mode on TS level*/
+#define VGC_DRM_PACKAGE_TYPE_AES_ECB      3U /*!< @brief content encryption is done using AES in ECB mode on TS level*/
+#define VGC_DRM_PACKAGE_TYPE_AES_CBC      4U /*!< @brief content encryption is done using AES in CBC mode on TS level*/
+#define VGC_DRM_PACKAGE_TYPE_AES_CBC_BULK 5U /*!< @brief content encryption is done using AES in CBC mode on bulk level*/
+#define VGC_DRM_PACKAGE_TYPE_AES_ECB_BULK 6U /*!< @brief content encryption is done using AES in ECB mode on bulk level*/
+/** @}
+* End of VGC_DRM_PACKAGE_TYPE group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_DEVICE_TYPE Device types
+* @{
+*/
+
+#define VGC_DRM_DEVICE_TYPE_VGS_GATEWAY     0x00000100U /*!< @brief device type is NDS gateway with VGS H/W support*/
+#define VGC_DRM_DEVICE_TYPE_NSK_GATEWAY     0x00000101U /*!< @brief device type is NDS gateway with NSK2 H/W support*/
+#define VGC_DRM_DEVICE_TYPE_SC_GATEWAY      0x00000102U /*!< @brief device type is NDS gateway with smart-card support*/
+#define VGC_DRM_DEVICE_TYPE_AV_GATEWAY      0x00000110U /*!< @brief device type is NDS gateway with AV chip support*/
+#define VGC_DRM_DEVICE_TYPE_NAGRA_GATEWAY   0x00000111U /*!< @brief device type is NDS gateway with Nagra H/W support*/
+#define VGC_DRM_DEVICE_TYPE_VGS_STB         0x00000140U /*!< @brief device type is NDS client STB with VGS H/W support*/
+#define VGC_DRM_DEVICE_TYPE_NSK_STB         0x00000141U /*!< @brief device type is NDS client STB with NSK2 support*/
+#define VGC_DRM_DEVICE_TYPE_SC_STB          0x00000142U /*!< @brief device type is NDS client STB with smart-card support*/
+#define VGC_DRM_DEVICE_TYPE_AV_STB          0x00000160U /*!< @brief device type is NDS client STB with AV chip support*/
+#define VGC_DRM_DEVICE_TYPE_NAGRA_STB       0x00000161U /*!< @brief device type is NDS client STB with Nagra H/W support*/
+/** @}
+* End of VGC_DRM_DEVICE_TYPE group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_STATUS_BLOB_TYPE status blob types
+* @{
+*/
+#define VGC_DRM_STATUS_BLOB_TYPE_UNDEFINED	0U  /*!< @brief undefined status blob type */
+#define VGC_DRM_STATUS_BLOB_TYPE_BIN		1U  /*!< @brief status blob is binary data */
+#define VGC_DRM_STATUS_BLOB_TYPE_XML		2U  /*!< @brief status blob is build as an XML */
+/** @}
+* End of VGC_DRM_STATUS_BLOB_TYPE group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_STATUS_INFO_TYPE status blob types
+* @{
+*/
+#define VGC_DRM_STATUS_INFO_TYPE_UNDEFINED	0U  /*!< @brief undefined status info type */
+#define VGC_DRM_STATUS_INFO_TYPE_OSD_TEXT	1U  /*!< @brief status info is null terminated OSD text */
+#define VGC_DRM_STATUS_INFO_TYPE_CA_BLOB	2U  /*!< @brief status info is CA BLOB */
+/** @}
+* End of VGC_DRM_STATUS_INFO_TYPE group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_LICENSE_TM_INFO trick mode info declarations
+* @{
+*/
+/*the folowing definitions are bitmap*/
+#define VGC_DRM_LICENSE_TM_INFO_FF_INFO_VALID				0x01U  /*!< @brief fast forward information is valid and applied for whole event */
+#define VGC_DRM_LICENSE_TM_INFO_FR_INFO_VALID				0x02U  /*!< @brief fast rewind information is valid and applied for whole event */
+#define VGC_DRM_LICENSE_TM_INFO_FF_INFO_VALID_FOR_AD_ONLY   0x04U  /*!< @brief fast forward information is valid and applied for advertisement only */
+#define VGC_DRM_LICENSE_TM_INFO_FR_INFO_VALID_FOR_AD_ONLY   0x08U  /*!< @brief fast rewind information is valid and applied for advertisement only  */
+/** @}
+* End of VGC_DRM_LICENSE_TM_INFO group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_LICENSE_TM_RESTRICTIONS_INFO_INDEX trick mode restrictions mask
+* @{
+*/
+
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_INFO_INDEX_SPEED_BYTE	0U  /*!< @brief index of the speed limitation byte  */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_INFO_INDEX_SEEK_BYTE	1U  /*!< @brief index of the seek limitation byte  */
+/** @}
+* End of VGC_DRM_LICENSE_TM_RESTRICTIONS_INFO_INDEX group belonging
+*/
+
+/**
+* @addtogroup VGC_DRM_LICENSE_TM_RESTRICTIONS trick mode restrictions
+* @{
+*/
+/*speed byte definitions*/
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_ALLOWED					0U  /*!< @brief fast forward/rewind is allowed */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_LIMITED_SPEED_2			1U  /*!< @brief fast forward/rewind is limited to 2x speed  */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_LIMITED_SPEED_4			2U  /*!< @brief fast forward/rewind is limited to 4x speed  */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_LIMITED_SPEED_6			3U  /*!< @brief fast forward/rewind is limited to 6x speed  */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_LIMITED_SPEED_8			4U  /*!< @brief fast forward/rewind is limited to 8x speed  */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_LIMITED_SPEED_12		5U  /*!< @brief fast forward/rewind is limited to 12x speed  */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_LIMITED_SPEED_30		6U  /*!< @brief fast forward/rewind is limited to 30x speed  */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_NOT_ALLOWED				7U  /*!< @brief fast forward/rewind is not allowed */
+
+/*seek byte definitions*/
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_SEEK_ALLOWED			0U  /*!< @brief forward/rewind skipping is allowed */
+#define VGC_DRM_LICENSE_TM_RESTRICTIONS_SEEK_NOT_ALLOWED		1U  /*!< @brief forward/rewind skipping is not allowed */
+/** @}
+* End of VGC_DRM_LICENSE_TM_RESTRICTIONS group belonging
+*/
+
+/** @}
+* End of VGC_DRM_DECLARATION group belonging
+**/
+
+/** @addtogroup VGC_DRM_FUNCTIONS Functions
+*@{
+*/
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+/*****************************************************************************\
+Functions prototypes
+The following functions divided into logical groups represented by classes.
+\*****************************************************************************/
+
+/** @addtogroup VGC_DRM_InterfaceControl InterfaceControl Class
+*@{
+*/
+
+/*===========================================================================*/
+/**  @brief Init method of the VGC_DRM Interface_Control class.
+This method initializes the VGC_DRM interface of the VGC.
+@retval #VGC_DRM_STATUS_OK if the initialization was done successfully, or
+@retval #VGC_DRM_STATUS_FAIL if the initialization failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Init ( void );
+/*===========================================================================*/
+/**  @brief Term method of the VGC_DRM Interface_Control class.
+This method terminates the VGC_DRM interface of the VGC.
+@retval #VGC_DRM_STATUS_OK
+*/
+VGC_DRM_STATUS VGC_DRM_Term ( void );
+
+/*===========================================================================*/
+/**  @brief VGC DRM generic prototype for Client Notification Callback.
+This callback is called by the VGC_DRM in order to notify its
+client about any object status change. Client receiving this callback
+must switch the context and call corresponding status/data retrieval
+methods of the specified object.
+The client is not allowed to the context of this callback for calling
+any VGC DRM functions or its own functions that may take significant
+time to process or block. The callback must return immediately.
+*/
+typedef VGC_DRM_STATUS VGC_DRM_ClientNotify ( VGC_DRM_HANDLE obj_handle );
+
+/*===========================================================================*/
+/**  @brief SetObjectClientNotify  method
+This method sets the ObjectClientNotify  property
+
+@param[in] obj_handle - handle of the object to which the notification function has to be set.
+@param[in] pNotify - pointer to the VGC_DRM_ClientNotify function; a NULL pointer removes the notification function.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_NOT_SUPPORTED if requested object type does not support client notifications, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_SetObjectClientNotify (VGC_DRM_HANDLE obj_handle, VGC_DRM_ClientNotify *pNotify );
+
+/*===========================================================================*/
+/**  @brief SetObjectClientData  method
+This method Associates client specific data with requested object instance
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] value - contains the client specific data.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_SetObjectClientData ( VGC_DRM_HANDLE obj_handle, uint32_t value );
+
+/*===========================================================================*/
+/**  @brief GetObjectClientData  method
+This method Retrieve client specific data from requested object instance.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] value - pointer to the "uint32_t" variable that receives the client specific data.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_GetObjectClientData ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *value );
+
+/** @}
+* End of VGC_DRM_InterfaceControl group belonging
+*/
+
+
+/** @addtogroup VGC_DRM_License License Class
+*@{
+*/
+
+/*===========================================================================*/
+/**  @brief Creates an instance of the License object and returns its handle to the client.
+VGC allocates and owns the memory for this object. The client must destroy the object
+when it is no longer needed.
+
+@param[out] obj_handle - pointer to the object handle to be returned to a client.
+
+@retval #VGC_DRM_STATUS_OK if the object is created successfully, or
+@retval #VGC_DRM_STATUS_OUT_OF_RESOURCES if there were not enough resources to create the requested object.
+*/
+VGC_DRM_STATUS VGC_DRM_License_CreateObject ( OUT VGC_DRM_HANDLE *obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief Destroys the specified instance of the License object.
+VGC_DRM releases all the resources used by this object.
+
+@param[in] obj_handle - handle of the object to be destroyed.
+
+@retval #VGC_DRM_STATUS_OK if the object was destroyed or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_DestroyObject ( VGC_DRM_HANDLE obj_handle );
+
+/*===========================================================================*/
+/**  @brief This method is used to request a maintenance operation to be done by DRMA.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed. Can be #VGC_DRM_INVALID_OBJECT_HANDLE
+@param[in] operation - required operation to be performed. See \ref VGC_DRM_MAINTENANCE_OPERATION for possible values
+@param[in/out] reserved - pointer to the "uint32_t" variable that receives the reserved value.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_RequestOperation(uint32_t obj_handle, uint32_t operation, uint32_t *reserved);
+
+/*===========================================================================*/
+/**  @brief This method retrieves the Status property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] status_flags - pointer to the "uint32_t" variable that receives the status_flags value. See \ref VGC_DRM_LICENSE_STATUS for possible values
+@param[out] reserved - pointer to the "uint32_t" variable that receives the reserved value.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetStatus ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *status_flags, OUT uint32_t *reserved );
+
+
+/*===========================================================================*/
+/**  @brief AssignSessionObject method of the License class.
+This method assigns session object to this license object for the cases where
+the license object requires communication with the VG DRM Server.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] session_obj_handle - contains the session object handle value for this request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_AssignSessionObject ( VGC_DRM_HANDLE obj_handle, VGC_DRM_HANDLE session_obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief AssignDeviceObject method of the License class.
+This method assigns device object to this license object for the cases where
+the license object processing requires reference to specific device.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] device_obj_handle - contains the device object handle value for this request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_AssignDeviceObject ( VGC_DRM_HANDLE obj_handle, VGC_DRM_HANDLE device_obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief Prepare method of the License class.
+This method causes VGC DRM to process the license. This is done according to the
+operation set via VGC_DRM_License_SetOperation. This call is non-blocking and the
+processing is performed asynchronously. When processing is finished, VGC DRM will
+call the object notification routine set via VGC_DRM_SetObjectClientNotify.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_Prepare ( VGC_DRM_HANDLE obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the AssetId property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] asset_id - array that contains the asset_id value.
+                      The format of the asset ID is ASCII NULL terminated string.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetAssetId ( VGC_DRM_HANDLE obj_handle, IN uint8_t *asset_id );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the Operation property of the License object.
+defines operation for which the license will be prepared. This call is mandatory.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] operation - contains the operation value for this request. See \ref VGC_DRM_OPERATION for possible values
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetOperation ( VGC_DRM_HANDLE obj_handle, int32_t operation );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the TemplateId property of the License object.
+TemplateId used to decide which license template to use when creating new license.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] id_type - contains the template_id type value for this request. See \ref VGC_DRM_TEMPLATE_ID_TYPE for possible values
+@param[in] template_id - contains the template_id value for this request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetTemplateId ( VGC_DRM_HANDLE obj_handle, uint32_t id_type, uint32_t template_id );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the Expiration Date property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] exp_date - contains the expiration date for this license. Time should be in SVP time format.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetExpirationDate ( VGC_DRM_HANDLE obj_handle, uint32_t exp_date );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the PackageType property of the License object.
+this property define the scrambling type of the content.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] pack_type - contains the pack_type value for this request. See \ref VGC_DRM_PACKAGE_TYPE for for possible values
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetPackageType ( VGC_DRM_HANDLE obj_handle, uint8_t pack_type );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the LocalKey property of the License object.
+This method set the local encryption key when generating local license. This routine
+can be called VGC_DRM_MAX_CONTENT_KEYS times
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] polarity_flags - contains the polarity_flags value for this request. See \ref VGC_DRM_LICENSE_POLARITY for possible values.
+@param[in] type - type of the key. See \ref VGC_DRM_LOCAL_KEY_TYPE for possible values.
+@param[in] key - array containing the key (CW).
+@param[in] length - contains the size of the key array.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetLocalKey ( VGC_DRM_HANDLE obj_handle, uint8_t polarity_flags, uint8_t type, IN uint8_t* key, uint32_t length );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the DisplayProtectionInfo property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] protection_flags - contains the protection_flags value for this request. See \ref VGC_DRM_LICENSE_PROTECTION for possible values.
+@param[in] cgmsa_value - contains the cgmsa_value value for this request. See \ref VGC_DRM_CGMSA for possible values.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetDisplayProtectionInfo    ( VGC_DRM_HANDLE obj_handle, uint8_t protection_flags, uint8_t cgmsa_value );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the BusinessRules property of the License object.
+this method used to set the application business rules in the license.
+this is not instead of setting all other license attributes. In case of conflict
+between the BR and the other license parameters, the license parameters override the BR.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] buf - array with business rules.
+@param[in] length - contains the size of the business rules array.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetBusinessRules ( VGC_DRM_HANDLE obj_handle, IN_ARRAY uint8_t *buf, uint32_t length );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the OfferInfo property of the License object.
+supplies offer specific information for required asset. The offer info is not always required,
+but if offer info is required it must be set before VGC_DRM_License_Prepare call.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] offer_packet - array with offer info value (I.e. FECM, HFECM).
+@param[in] pack_length - contains the size of the offer_packet.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetOfferInfo ( VGC_DRM_HANDLE obj_handle, IN_ARRAY uint8_t *offer_packet, uint32_t pack_length );
+
+/*===========================================================================*/
+/**  @brief This method sets the LocalLicense property of the License object.
+It supplies the content license that was locally stored after last recording/localization.
+Usually this function is used when using license for playback
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] local_license - array with local DRM license.
+@param[in] length - contains the size of the DRM license.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetLocalLicense ( VGC_DRM_HANDLE obj_handle, IN_ARRAY uint8_t *local_license, uint32_t length );
+
+
+/*===========================================================================*/
+/*						DEPRECATED											 */
+/*===========================================================================*/
+/**  @brief This method updates the LocalLicense property of the License object.
+It supplies the content license that was recently updated from the concurrent recording
+(the case is playback of active recording).
+Usually this function is used when using license for playback
+This may not be called if VGC_DRM_License_SetLocalLicense has not yet been called.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] local_license - array with local DRM license.
+@param[in] length - contains the size of the DRM license.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+
+===========================================================================
+						DEPRECATED
+===========================================================================
+*/
+
+VGC_DRM_STATUS VGC_DRM_License_UpdateLocalLicense ( VGC_DRM_HANDLE obj_handle, IN_ARRAY uint8_t *local_license, uint32_t length );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the CaInfo property of the License object.
+This method is used to set any CA related information blob that should be used on license processing
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] ca_info - array with CA info blob.
+@param[in] length - contains the size of the ca blob.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetCaInfo ( VGC_DRM_HANDLE obj_handle, IN_ARRAY uint8_t *ca_info, uint32_t length );
+
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the LocalLicenseLength property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] length - length of the local license associated with the license object.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetLocalLicenseLength ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *length );
+
+/*===========================================================================*/
+/**  @brief This method retrieves the ClientLicenseLength property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] length - length of the client license associated with the license object.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetClientLicenseLength ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the LocalLicense property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] license - buffer receiving the local license associated with this license object.
+@param[in] length - specifies the size of the license allocated by the caller on entrance.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE if the supplied license is too small, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetLocalLicense ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t *license, uint32_t length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the ClientLicense property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] license - buffer receiving the client license associated with this license object.
+@param[in] length - specifies the size of the license allocated by the caller on entrance.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE if the supplied license is too small, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetClientLicense ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t *license, uint32_t length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the ContentRequestTicketLength property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] length - length of the Request Ticket associated with the license object.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetContentRequestTicketLength ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the ContentRequestTicket property of the License object.
+this method returns content request ticket needed by the client in order to request
+the content (or content access info such as URL) from content delivery system
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] buf - buffer receiving the local request ticket associated with this license object.
+@param[in] length - specifies the size of the request ticket allocated by the caller on entrance.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE if the supplied request ticket buffer is too small, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetContentRequestTicket ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t *buf, uint32_t length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the BusinessRulesLength property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] length - length of the application business rules associated with the license object.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetBusinessRulesLength ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the BusinessRules property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] buf - buffer receiving the application business rules associated with this license object.
+@param[in] length - specifies the size of the application business rules allocated by the caller on entrance.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE if the supplied BR buffer is too small, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetBusinessRules ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t *buf, uint32_t length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the ExpirationDate property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] exp_date - contains the exp_date of the license associated with this license object. The time is in SVP format.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetExpirationDate ( VGC_DRM_HANDLE obj_handle, OUT uint32_t* exp_date );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the PackageType property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] pack_type - pointer to the pack_type value associated with this license object. See \ref VGC_DRM_PACKAGE_TYPE for for possible values.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetPackageType ( VGC_DRM_HANDLE obj_handle, OUT uint8_t *pack_type );
+
+/*===========================================================================*/
+/**  @brief This method retrieves the properties of the LocalKey property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] count - contains the number of available keys (i.e. odd/even).
+@param[out] type - type of the key. See \ref VGC_DRM_LOCAL_KEY_TYPE for possible values.
+@param[out] length - length of the local key associated with the license object.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetLocalKeyProperties ( VGC_DRM_HANDLE obj_handle, OUT uint32_t* count, OUT uint8_t* type, OUT uint32_t* length);
+
+/*===========================================================================*/
+/**  @brief This method retrieves the LocalKey property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] key_index - contains the index of the key to obtain.
+@param[out] polarity_flags - buffer that receives the polarity_flags value. See \ref VGC_DRM_LICENSE_POLARITY for possible values.
+@param[out] key - buffer that receives the key (CW) associated with this index in this license.
+@param[in,out] length - specifies the allocated size for the key array on entrance and the actual returned data size upon return.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetLocalKey ( VGC_DRM_HANDLE obj_handle, uint32_t key_index, OUT uint8_t *polarity_flags, OUT_ARRAY uint8_t* key, IN_OUT uint32_t length);
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the DisplayProtectionInfo property of the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] protection_flags - pointer to the "uint8_t" variable that receives the protection_flags value. See \ref VGC_DRM_LICENSE_PROTECTION for possible values.
+@param[out] cgmsa_value - pointer to the "uint8_t" variable that receives the cgmsa_value value. See \ref VGC_DRM_CGMSA for possible values.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetDisplayProtectionInfo ( VGC_DRM_HANDLE obj_handle, OUT uint8_t *protection_flags, OUT uint8_t *cgmsa_value );
+
+/*===========================================================================*/
+/**  @brief This method retrieves trick mode information from the License object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] trick_play_info - pointer to the "uint8_t" variable that receives the trick mode information value. See \ref VGC_DRM_LICENSE_TM_INFO for possible values.
+@param[out] info_length - length of the fast_forward_info and fast_rewind_info arrays.
+@param[out] fast_forward_info  - pointer to a "uint8_t" array in the length of #VGC_DRM_TM_INFO_LEN that receives the fast forward restriction information value. See \ref VGC_DRM_LICENSE_TM_RESTRICTIONS for possible values.
+@param[out] fast_rewind_info - pointer to a "uint8_t" array in the length of #VGC_DRM_TM_INFO_LEN that receives the fast backward restriction information value. See \ref VGC_DRM_LICENSE_TM_RESTRICTIONS for possible values.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetTrickPlayInfo(VGC_DRM_HANDLE obj_handle, OUT uint8_t* trick_play_info, OUT uint8_t fast_forward_info[VGC_DRM_TM_INFO_LEN], OUT uint8_t fast_rewind_info[VGC_DRM_TM_INFO_LEN]);
+
+/*===========================================================================*/
+/**  @brief This method retrieves the Identifier property of the License object.
+this method is used to get a license object Identifier that can be used to create copy of
+this license object in other VGC/VGV
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] identifier - buffer that receives the identifier value.
+@param[in/out] length - specifies the allocated size for the identifier array on entrance and the actual returned data size upon return..
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE if the supplied response buffer is too small, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetIdentifier ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t *identifier, IN_OUT uint32_t* length);
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the CaInfoLength property of the License object.
+This method is used to get the length of the CA related information blob that is associated with this license object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] length - contains the length value of the CA blob.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetCaInfoLength ( VGC_DRM_HANDLE obj_handle, OUT uint32_t* length );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the CaInfo property of the License object.
+This method is used to get the CA related information blob that is associated with this license object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] ca_info - buffer that receives the ca_info value.
+@param[in] length - specifies the size of the application business rules allocated by the caller on entrance.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE if the supplied CA blob buffer is too small, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetCaInfo ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t *ca_info, uint32_t length );
+
+/*===========================================================================*/
+/**  @brief This method sets the TokenRef property of the License object.
+This routine is used to associate between license token (received via the routine VGC_DRM_License_GetIdentifier)
+and player connection handle as passed to the application by the player. This is done in order make the
+application use only one handler for all MW related requests. When the application want to get the license,
+it call VGC_DRM_License_CreateObjectByRef to create license object.
+
+@param[in] ref_handle - contains the player connection handle to be associated with license token.
+@param[in] token - contains the license token received via the routine VGC_DRM_License_GetIdentifier.
+@param[in] token_len - contains the token length for this request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetIdentifierRef(uint32_t ref_handle, IN_ARRAY uint8_t* identifier, uint32_t identifier_len);
+
+/*===========================================================================*/
+/**  @brief RemoveIdentifierRef method of the License class.
+This routine is used to remove the associate between license token and release the related resources.
+
+@param[in] ref_handle - contains a player connection handle that was associated with license token.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_RemoveIdentifierRef(uint32_t ref_handle);
+
+/*===========================================================================*/
+/**  @brief CreateObjectByRef method of the License class.
+This method creates License object (same as VGC_DRM_License_CreateObject) based on player reference.
+It intended to be used by the application. The new object will be copy of the license object which
+the token was created from. The ref_handle should be associated with a license token before calling
+this routing and the license the token was created from should be still valid when calling this API.
+
+@param[in] ref_handle - contains the player connection handle previously associated with license token.
+@param[in] obj_handle - pointer to the license object handle to be returned to a client.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid ref handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_CreateObjectByRef(uint32_t ref_handle, OUT VGC_DRM_HANDLE* obj_handle);
+
+/*===========================================================================*/
+/**  @brief CreateObjectByToken method of the License class.
+This method creates License object (same as VGC_DRM_License_CreateObject) based on license token.
+It intended to be used by the MW components (I.e. PCAT). The new object will be copy of the
+license object which the token was created from. The license the token was created from should
+be still valid when calling this API.
+
+@param[in] identifier - contains the license token received via VGC_DRM_License_GetIdentifier.
+@param[in] identifier_len - contains the token length.
+@param[out] obj_handle - pointer to the license object handle to be returned to a client.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid token was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_CreateObjectByIdentifier(uint8_t* identifier, uint32_t identifier_len, VGC_DRM_HANDLE* obj_handle);
+
+/*===========================================================================*/
+/**  @brief GetSublicenseIndex method of the License class.
+This method gets the index of the current sublicense that is being recorded.
+
+@param[in] obj_handle - license handle for which the sublicense index is to be retrieved
+@param[out] sublicense_index - buffer receiving the index of the current sublicense. Maximium length is #VGC_DRM_SUBLICENSE_INDEX_LEN.
+@param[in/out] length - length of buffer for index
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_GetSublicenseIndex(VGC_DRM_HANDLE obj_handle, uint8_t *sublicense_index, uint32_t* length);
+
+/*===========================================================================*/
+/**  @brief SetSublicenseIndex method of the License class.
+This method sets the index of the current sublicense that is being played back.
+
+@param[in] obj_handle - license handle for which the sublicense index is to be retrieved
+@param[in] sublicense_index - index of the current sublicense
+@param[in] length - length of the index blob.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_SetSublicenseIndex(VGC_DRM_HANDLE obj_handle, uint8_t *sublicense_index, uint32_t length);
+
+
+/*===========================================================================*/
+/**  @brief VGC_DRM_License_PRSetProperty method of the License class.
+This method sets and retrieves PlayReady specific properties from a licence object.
+
+@param[in] obj_handle - license handle for which the sublicense index is to be retrieved
+@param[in] header
+@param[in] header_len
+@param[in] key_id
+@param[in] key_id_len
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_PRSetProperty (VGC_DRM_HANDLE obj_handle, const uint8_t * header, uint32_t header_len, const uint8_t * key_id, uint32_t key_id_len);
+
+typedef enum eVGC_DRM_PR_GET_PROPERTY
+    {
+        DRM_PR_CGP_DECRYPTORSETUP
+    } VGC_DRM_PR_GET_PROPERTY;
+
+/*===========================================================================*/
+/**  @brief VGC_DRM_License_PRSetProperty method of the License class.
+This method sets and retrieves PlayReady specific properties from a licence object.
+
+@param[in] obj_handle - license handle for which the sublicense index is to be retrieved
+@param[in] property
+@param[out] value
+@param[in/out] len
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_License_PRGetProperty (VGC_DRM_HANDLE obj_handle, VGC_DRM_PR_GET_PROPERTY property, uint8_t * value, uint32_t *len);
+
+/** @}
+    * End of VGC_DRM_License group belonging
+    */
+
+/** @addtogroup VGC_DRM_Session Session Class
+*@{
+*/
+
+
+
+/*===========================================================================*/
+/**  @brief Creates an instance of the Session object and returns its handle to the client.
+VGC allocates and owns the memory for this object. The client must destroy the object
+when it is no longer needed.
+
+@param[out] obj_handle - pointer to the object handle to be returned to a client.
+
+@retval #VGC_DRM_STATUS_OK if the object is created successfully, or
+@retval #VGC_DRM_STATUS_OUT_OF_RESOURCES if there were not enough resources to create the requested object.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_CreateObject ( OUT VGC_DRM_HANDLE *obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief Destroys the specified instance of the Session object.
+VGC_DRM releases all the resources used by this object.
+
+@param[in] obj_handle - handle of the object to be destroyed.
+
+@retval #VGC_DRM_STATUS_OK if the object was destroyed or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_DestroyObject ( VGC_DRM_HANDLE obj_handle );
+
+/*===========================================================================*/
+/**  @brief SetConnectionProperties method of the Session class.
+This method sets the connection properties for a specific session object.
+Those properties will be used when any communication is done using this object.
+
+@param[in] obj_handle - handle of the object to assign the parameter to.
+@param[in] url_type - contains the url_type value for this request. See \ref VGC_URL_TYPE for list of possible values
+@param[in] server_host - NULL terminated ASCII string representing the server host name.
+@param[in] server_port - contains the port value for this request.
+@param[in] server_target - NULL terminated ASCII string representing the server target application.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_SetConnectionProperties (VGC_DRM_HANDLE obj_handle,
+														uint32_t  url_type,
+														IN_ARRAY uint8_t   *server_host,
+														uint16_t  server_port,
+														IN_ARRAY uint8_t   *server_target);
+
+/*===========================================================================*/
+/**  @brief ConnectToServer method of the Session class.
+This method instruct the VGC DRM to connect to the DRMS. This should be called after
+SGW/AUTH IP was configured and physical connection is available. This call is non-blocking
+and the connection is made asynchronously. When processing is finished, VGC DRM will call
+the object notification routine set via VGC_DRM_SetObjectClientNotify.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_ConnectToServer ( VGC_DRM_HANDLE obj_handle );
+
+/*===========================================================================*/
+/**  @brief PerformProximityCheck method of the Session class.
+This method instruct the VGC DRM to perform proximity check. This should be called after
+server IP was configured (via VGC_DRM_Session_SetConnectionProperties) and physical connection
+is available. This call is non-blocking and the check is made asynchronously. When processing
+is finished, VGC DRM will call the object notification routine set via VGC_DRM_SetObjectClientNotify.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_PerformProximityCheck ( VGC_DRM_HANDLE obj_handle );
+
+/*===========================================================================*/
+/**  @brief This method retrieves the Status property of the Session object.
+After Client Notification callback is called, client is expected to call this function
+(only from its own context) in order to retrieve the latest session object status.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] status_flags - pointer to the "uint32_t" variable that receives the status_flags value. See \ref VGC_DRM_SESSION_STATUS for possible values
+@param[out] reserved - pointer to the "uint32_t" variable that receives the reserved value.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_GetStatus ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *status_flags, OUT uint32_t *reserved );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the unique Id property of the Session object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] session_id - buffer that receives the session_id value.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_GetId ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *session_id );
+
+/*===========================================================================*/
+/**  @brief This method used to join a session with specific ID. mainly used with HN session that was created by other side.
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in] connection_type - type of the connection this session should use. See \ref VGC_URL_TYPE for list of possible values
+@param[in] session_id - id of an existing session this object should join.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_JoinRunningSessionById(VGC_DRM_HANDLE obj_handle, uint8_t connection_type, uint32_t session_id);
+/*===========================================================================*/
+/**  @brief This method used to join a running session.
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in] connection_type - type of the connection of thesession this session should join. See \ref VGC_URL_TYPE for list of possible values
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_JoinRunningSession ( VGC_DRM_HANDLE obj_handle, uint8_t connection_type );
+
+/*===========================================================================*/
+/**  @brief This method gets the length of the additional T051 headers that will be generated on message protection. client should call this before calling
+       VGC_DRM_Session_ProtectHttpForwardRequest in order to know how much to allocate for the header parameter.
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in] body_len - length of the request body.
+@param[in] url_len - length of the target (I.e. application server) URL.
+@param[out] headers_len - length of DRM HTTP headers required to be added to the HTTP request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_GetHttpForwardRequestHeaderLen(VGC_DRM_HANDLE obj_handle, uint32_t body_len, uint32_t url_len, OUT uint32_t* headers_len);
+
+/*===========================================================================*/
+/**  @brief This method Protect (Encrypt or sign) message using DRM SAC keys. Message will be encrypted unless there is no body.
+			In such case the target_url will be signed along with other headers. Current assumption: After each call to NDS_ProtectHttpForwardRequest
+			there should be the corresponding call to NDS_RecoverHttpForwardRequest, without another call to NDS_ProtectHttpForwardRequest in between!!.
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in] num_data_items - number of data items required to be protected. All items will be concatenate one after the other and be protected as one buffer.
+@param[in,out] data_items - array of data items to be protected. Number of items in this list is "num_data_items". each item is in the length of corresponding data_item_len.
+@param[in] data_item_len - array data items length in the length of "num_data_items".
+@param[in] target_url - NULL terminated string containing the application server URL.
+@param[out] headers - NULL terminated string in the HTTP headers structure (I.e. \r\n between headers) including T051 additional headers.
+					  Client should add those headers to the request on send.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_ProtectHttpForwardRequest(VGC_DRM_HANDLE obj_handle, uint32_t num_data_items, IN_OUT uint8_t** data_items, uint32_t* data_item_len,
+														 uint8_t* target_url, OUT uint8_t* headers);
+/*===========================================================================*/
+/**  @brief This method recover (decrypt or check signature) message using DRM SAC keys.
+			Current assumption: After each call to NDS_ProtectHttpForwardRequest there should be the corresponding call to NDS_RecoverHttpForwardRequest,
+					without another call to NDS_ProtectHttpForwardRequest in between!!
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in] num_data_items - number of data items required to be recovered. All items will be concatenate one after he other and be recovered as one buffer.
+@param[in,out] data_items - array of data items to be recovered. Number of items in this list is "num_data_items". each item is in the length of coresponding data_item_len.
+@param[in,out] data_item_len - array data items length in the length of "num_data_items". item length may be shortened by DRMA
+@param[in] headers - NULL terminated string in the HTTP headers structure (I.e. \r\n between headers) it should include all received headers,
+					  including status and other standard headers.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+
+Note:
+    NDS_RecoverHttpForwardRequest should be called even if response status is other then HTTP 200.
+    If status is HTTP 401, DRMA will try to renew the SAC.
+*/
+
+VGC_DRM_STATUS VGC_DRM_Session_RecoverHttpForwardRequest(VGC_DRM_HANDLE obj_handle, uint32_t num_data_items, IN_OUT uint8_t** data_items, IN_OUT uint32_t* data_item_len,
+														 uint8_t* headers);
+
+/*===========================================================================*/
+/**  @brief This method gets the length of the protected message that will be generated on message protection. The client should call this before calling
+       VGC_DRM_Session_ProtectHomeNetworkMessage in order to know how much memory to allocate for the message buffer.
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in,out] msg_len - length of the message as input. the output will be the required buffer size for the protected message.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_GetHomeNetworkMessageLength(VGC_DRM_HANDLE obj_handle, IN_OUT uint32_t* msg_len);
+
+/*===========================================================================*/
+/**  @brief This method protects (Encrypt and sign) a message using DRM SAC4 keys.
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in] clear_msg - message to be protected.
+@param[out] protected_msg - protected message. length of message can be longer after protection then the original length. Client must allocate the buffer.
+						Length of this buffer can be retrived through call to VGC_DRM_Session_GetHomeNetworkMessageLength.
+@param[in,out] msg_len - length of the message to be protected as input. will be updated to reflect the actual length after protection.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_ProtectHomeNetworkMessage(VGC_DRM_HANDLE obj_handle, IN const uint8_t* clear_msg, OUT uint8_t* protected_msg, IN_OUT uint32_t* msg_len);
+/*===========================================================================*/
+/**  @brief This method recovers (decrypt and check signature) a message using DRM SAC4 keys.
+
+@param[in] obj_handle - handle of the session object on which this operation has to be performed.
+@param[in] protected_msg - message to be recovered.
+@param[out] clear_msg - recovered message. length of message can be shorter after recover then the original length.
+@param[in,out] msg_len - length of the message to be recovered as input. will be updated to reflect the actual length after recovering.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+
+VGC_DRM_STATUS VGC_DRM_Session_RecoverHomeNetworkMessage(VGC_DRM_HANDLE obj_handle, IN const uint8_t* protected_msg, OUT uint8_t* clear_msg, IN_OUT uint32_t* msg_len);
+
+/*===========================================================================*/
+/**  @brief This method retrieves the properties string of the device at the other side of the session. used with HN sessions only.
+
+@param[in] obj_handle - handle of the session object, must be of type #VGC_HOME_NETWORK_URL_TYPE.
+@param[out] properties_str - null-terminated ASCII or ASCIIZ containing the device properties string of the peer on the other side of the session.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Session_GetPeerPropertiesStr(uint32_t obj_handle, OUT uint8_t* properties_str);
+
+/** @}
+    * End of VGC_DRM_Session group belonging
+    */
+
+/** @addtogroup VGC_DRM_Device Device Class
+*@{
+*/
+
+/*===========================================================================*/
+/**  @brief Creates an instance of the Device object and returns its handle to the client.
+VGC allocates and owns the memory for this object. The client must destroy the object
+when it is no longer needed.
+Device object is used to represent a client device in the HN who wants to consume content from the server.
+
+@param[out] obj_handle - pointer to the object handle to be returned to a client.
+
+@retval #VGC_DRM_STATUS_OK if the object is created successfully, or
+@retval #VGC_DRM_STATUS_OUT_OF_RESOURCES if there were not enough resources to create the requested object.
+*/
+VGC_DRM_STATUS VGC_DRM_Device_CreateObject (  VGC_DRM_HANDLE *obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief Destroys the specified instance of the Device object.
+VGC_DRM releases all the resources used by this object.
+
+@param[in] obj_handle - handle of the object to be destroyed.
+
+@retval #VGC_DRM_STATUS_OK if the object was destroyed or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed.
+*/
+VGC_DRM_STATUS VGC_DRM_Device_DestroyObject ( VGC_DRM_HANDLE obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the DeviceId property of the Device object.
+This call causes an asynchronous check of whether this device is a member of the domain.
+When processing finished, VGC DRM will call the object notification routine set via
+VGC_DRM_SetObjectClientNotify
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] device_id - array of size #VGC_DRM_ID_LEN contains the device ID this object is representing.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Device_SetDeviceId ( VGC_DRM_HANDLE obj_handle, IN_ARRAY uint8_t device_id[VGC_DRM_ID_LEN] );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the Status property of the Device object.
+After Client Notification callback is called, client is expected to call this function
+(only from its own context) in order to retrieve the latest device object status.
+This function returns status bit flags indicating whether or not the device is part of
+the domain as well as some additional error conditions.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] status_flags - pointer to the "uint32_t" variable that receives the status_flags value. See \ref VGC_DRM_DEVICE_STATUS for possible values
+@param[out] reserved - pointer to the "uint32_t" variable that receives the reserved value.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Device_GetStatus ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *status_flags, OUT uint32_t *reserved );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the LinkType property of the Device object.
+This method is used by the MW application in order to know how should the content
+be protected when sending it to the HN client
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] link_type - pointer to the "uint32_t" variable that receives the link_type value. See \ref VGC_DRM_DEVICE_LINK_TYPE for possible values
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Device_GetLinkType( VGC_DRM_HANDLE obj_handle, OUT uint32_t *link_type);
+
+/** @}
+    * End of VGC_DRM_Device group belonging
+    */
+
+
+/** @addtogroup VGC_DRM_Maintenance Maintenance Class
+*@{
+*/
+
+/*===========================================================================*/
+/**  @brief Creates an instance of the Maintenance object and returns its handle to the client.
+VGC allocates and owns the memory for this object. The client must destroy the object
+when it is no longer needed.
+Maintenance object is used to control the DRM  component and get information on it (I.e. status)
+
+@param[out] obj_handle - pointer to the object handle to be returned to a client.
+
+@retval #VGC_DRM_STATUS_OK if the object is created successfully, or
+@retval #VGC_DRM_STATUS_OUT_OF_RESOURCES if there were not enough resources to create the requested object.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_CreateObject ( OUT VGC_DRM_HANDLE *obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief Destroys the specified instance of the Maintenance object.
+VGC_DRM releases all the resources used by this object.
+
+@param[in] obj_handle - handle of the object to be destroyed.
+
+@retval #VGC_DRM_STATUS_OK if the object was destroyed or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_DestroyObject ( VGC_DRM_HANDLE obj_handle );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the Status property of the Maintenance object.
+After Client Notification callback is called, client is expected to call this function
+(only from its own context) in order to retrieve the latest maintenance object status.
+This function returns status bit flags indicating the DRM component status.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[out] status_flags - pointer to the "uint32_t" variable that receives the status_flags value. See \ref VGC_DRM_MAINTENANCE_STATUS for possible values
+@param[out] reserved - pointer to the "uint32_t" variable that receives the reserved value. This value is valid only if status flag is #VGC_DRM_MAINTENANCE_STATUS_FLAGS_SERVER_ERROR
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+
+VGC_DRM_STATUS VGC_DRM_Maintenance_GetStatus ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *status_flags, OUT uint32_t *reserved );
+
+/*===========================================================================*/
+/**  @brief This method retrieves the unique Device Id of this STB.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed. Can be #VGC_DRM_INVALID_OBJECT_HANDLE
+@param[out] device_id - array of size #VGC_DRM_ID_LEN contains the device_id for this request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_GetDeviceId ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t device_id[VGC_DRM_ID_LEN] );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the Domain Id of the domain this device belongs to.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed. Can be #VGC_DRM_INVALID_OBJECT_HANDLE
+@param[in] domain_id - array of size #VGC_DRM_ID_LEN contains the domain_id for this request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_GetDomainId ( VGC_DRM_HANDLE obj_handle, OUT_ARRAY uint8_t domain_id[VGC_DRM_ID_LEN] );
+
+
+/*===========================================================================*/
+/**  @brief This method retrieves the applicative device Type of the device.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed. Can be #VGC_DRM_INVALID_OBJECT_HANDLE
+@param[out] device_type - pointer to the "uint32_t" variable that receives the device_type value. See \ref VGC_DRM_DEVICE_TYPE for possible values.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_GetDeviceType ( VGC_DRM_HANDLE obj_handle, OUT uint32_t *device_type );
+
+
+/*===========================================================================*/
+/**  @brief This method sets the domain Id for the device.
+Setting the domain ID doesn't make a device part of this domain.
+This is used by the VGC_DRM to specify the domain it want to be belong to when connecting with H/E.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed. Can be #VGC_DRM_INVALID_OBJECT_HANDLE
+@param[in] domain_id - array of size #VGC_DRM_ID_LEN contains the domain_id for this request.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_SetDomainId ( VGC_DRM_HANDLE obj_handle, IN_ARRAY uint8_t domain_id[VGC_DRM_ID_LEN] );
+
+/*===========================================================================*/
+/**  @brief This method retrieves the unique Device properties string.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed. Can be #VGC_DRM_INVALID_OBJECT_HANDLE
+@param[out] properties_str - null-terminated ASCII or ASCIIZ containing the device properties string. called should allocate this buffer. Max length is #DEVICE_PROPERTIES_STR_MAX_LEN
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+
+VGC_DRM_STATUS VGC_DRM_Maintenance_GetDevicePropertiesStr(uint32_t obj_handle, OUT uint8_t* properties_str);
+/*===========================================================================*/
+/**  @brief This method use to validate the properties string of an other device.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed. Can be #VGC_DRM_INVALID_OBJECT_HANDLE
+@param[in] properties_str - null-terminated ASCII or ASCIIZ containing the other device properties string.
+@param[out] status_flags - pointer to the "uint32_t" variable that receives the status_flags value. See \ref VGC_DRM_DEVICE_STATUS for possible values
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Maintenance_CheckDevicePropertiesStr(uint32_t obj_handle, uint8_t* properties_str, OUT uint32_t* status_flags);
+/** @}
+    * End of VGC_DRM_Maintenance group belonging
+    */
+
+/** @addtogroup VGC_DRM_Status status Class
+*@{
+*/
+
+/*===========================================================================*/
+/**  @brief Creates an instance of the Status object and returns its handle to the client.
+VGC allocates and owns the memory for this object. The client must destroy the object
+when it is no longer needed.
+
+@param[out] obj_handle - pointer to the object handle to be returned to a client.
+
+@retval #VGC_DRM_STATUS_OK if the object is created successfully, or
+@retval #VGC_DRM_STATUS_OUT_OF_RESOURCES if there were not enough resources to create the requested object.
+*/
+VGC_DRM_STATUS VGC_DRM_Status_CreateObject ( OUT VGC_DRM_HANDLE *obj_handle );
+
+/*===========================================================================*/
+/**  @brief Destroys the specified instance of the Status object.
+VGC_DRM releases all the resources used by this object.
+
+@param[in] obj_handle - handle of the object to be destroyed.
+
+@retval #VGC_DRM_STATUS_OK if the object was destroyed or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed.
+*/
+VGC_DRM_STATUS VGC_DRM_Status_DestroyObject ( IN VGC_DRM_HANDLE obj_handle );
+
+/*===========================================================================*/
+/**  @brief This method passes the drm blob.  VGC_DRM parses it and sets the
+relevant properties of the status object. The EPG will later query to get those
+properties. This blob was generated originally in DRMA and received via the CASI.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] blob_type - type of the blob. See \ref VGC_DRM_STATUS_BLOB_TYPE for possible values
+@param[in] status_blob - array with status blob.
+@param[in] length - contains the size of the status blob, can be any size up to \ref VGC_DRM_MAX_STATUS_INFO_LEN.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_OUT_OF_RESOURCES if there is not enough memory to allocate to save the status info
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Status_SetStatusBlob ( IN VGC_DRM_HANDLE obj_handle, IN uint8_t blob_type, IN_ARRAY uint8_t *status_blob, IN uint32_t length );
+
+/*===========================================================================*/
+/**  @brief This method sets the reference handle property of the Status object.
+This routine is used to associate between status blob (received via the routine VGC_DRM_Status_SetStatusBlob)
+and player connection handle as passed to the application by the player. This is done in order make the
+application use only one handler for all MW related requests. When the application want to get the specific error,
+it call ****** to create license object.
+
+@param[in] obj_handle - handle of the object on which this operation has to be performed.
+@param[in] ref_handle - contains the player connection handle to be associated with status blob.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Status_SetRefHandle(IN VGC_DRM_HANDLE obj_handle, IN uint32_t ref_handle);
+
+/*===========================================================================*/
+/**  @brief GetStatus method of the status class.
+This method retrieves the specific license status, the type of the status info
+and the length of the status info (all originally received from VGV in CASI).
+In some cases (according to the specific status_flags) additional information is available.
+In such case the status_info_len parameter will indicate the length of the status info to be used by the application.
+The specific info is dependent on the status_flags and can be retrieved by calling #VGC_DRM_Status_GetStatusInfoByRef.
+
+@param[in] ref_handle - contains the player connection handle.
+@param[out] status_flags - pointer to the "uint32_t" variable that receives the status_flags value. See \ref VGC_DRM_LICENSE_STATUS for possible values
+@param[out] status_info_type - pointer to the "uint32_t" variable that receives the status_info_type value. See \ref VGC_DRM_STATUS_INFO_TYPE for possible values
+@param[out] status_info_len - length of the status_info.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Status_GetStatusByRef(IN uint32_t ref_handle, OUT uint32_t* status_flags, OUT uint32_t* status_info_type, uint32_t* status_info_len);
+
+/*===========================================================================*/
+/**  @brief GetStatusInfo method of the status class.
+This method returns the additional status information to be used by the application.
+The specific info depends on the status_flags.  Should be called if
+VGC_DRM_Status_SetRefHandle returns a non-zero value for status_info_len.
+
+@param[in] ref_handle - contains the player connection handle.
+@param[out] status_info - buffer allocated by the caller to contain the extended license info. Buffer size can be determined by calling #VGC_DRM_Status_GetStatus
+@param[in] status_info_len - length of the status_info buffer.
+
+@retval #VGC_DRM_STATUS_OK if the operation completed successfully, or
+@retval #VGC_DRM_STATUS_OBJECT_NOT_FOUND if an invalid object handle was passed, or
+@retval #VGC_DRM_STATUS_INVALID_REQUEST if one or more parameters are invalid, or
+@retval #VGC_DRM_STATUS_INSUFFICIENT_BUFFER_SIZE if the supplied status info is too small, or
+@retval #VGC_DRM_STATUS_FAIL if the operation failed.
+*/
+VGC_DRM_STATUS VGC_DRM_Status_GetStatusInfoByRef(IN uint32_t ref_handle, OUT_ARRAY void* status_info, IN uint32_t status_info_len);
+
+/** @}
+* End of VGC_DRM_Status group belonging
+*/
+
+VGC_DRM_STATUS VGC_DRM_PLAYREADY_CreateObject(VGC_DRM_HANDLE *m_objHandle);
+VGC_DRM_STATUS VGC_DRM_PLAYREADY_AssignLicenceByIdentifier(VGC_DRM_HANDLE m_objHandle, uint8_t *identifier, uint32_t identifier_len);
+VGC_DRM_STATUS VGC_DRM_PLAYREADY_SetCustomData(VGC_DRM_HANDLE obj_handle, const uint8_t *custom_data, uint32_t custom_data_len);
+VGC_DRM_STATUS VGC_DRM_PLAYREADY_SetProperty(VGC_DRM_HANDLE obj_handle, const uint8_t * header, uint32_t header_len, const uint8_t * key_id, uint32_t key_id_len);
+VGC_DRM_STATUS VGC_DRM_PLAYREADY_GetProperty (VGC_DRM_HANDLE obj_handle, VGC_DRM_PR_GET_PROPERTY property, uint8_t * value, uint32_t *len);
+VGC_DRM_STATUS VGC_DRM_PLAYREADY_GetStatus ( VGC_DRM_HANDLE obj_handle, uint32_t *status_flags, uint32_t *reserved );
+VGC_DRM_STATUS VGC_DRM_PLAYREADY_Prepare ( VGC_DRM_HANDLE obj_handle );
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @}
+* End of VGC_DRM_FUNCTIONS group belonging
+**/
+
+#include  "vgc_out.h"
+#endif
+

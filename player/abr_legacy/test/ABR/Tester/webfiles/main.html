@@ -1,0 +1,49 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+
+<title>ABR tester web user interface</title> 
+
+<meta http-equiv=Content-Type content="text/html; charset=UTF-8" />
+<link type="text/css" rel="stylesheet" href="view/style.css" />
+<link type="text/css" rel="stylesheet" href="view/logstyle.css" />
+<link type="text/css" rel="stylesheet" href="view/rickshaw/src/css/graph.css" />
+<link type="text/css" rel="stylesheet" href="view/rickshaw/src/css/detail.css" />
+<link type="text/css" rel="stylesheet" href="view/rickshaw/src/css/legend.css" />
+<script language='javascript' src='view/jquery-1.8.2.js'></script>
+<script language='javascript' src='view/jquery.transform.js'></script>
+<script language='javascript' src='view/rickshaw/vendor/d3.v2.js'></script>
+<script language='javascript' src='view/rickshaw/rickshaw.js'></script>
+<script language='javascript' src='view/tabs.js'></script>
+<script language='javascript' src='view/sessionmanagement.js'></script>
+</head>
+
+<body onload='load_session_list(); retrieve_log_data(); retrieve_session_data();'>
+
+<div id='dynamiccontent'><center>Loading...</center></div>
+<div id='logconfig'>
+  <span id='logautoscrollspan'>
+    Autoscroll:
+    <select id='autoscroll'>
+	  <option value='1'>Yes</option>
+	  <option value='0'>No</option>
+	</select>
+  </span>
+  <span id='loglevelfilterspan'>
+    Minimum log level:
+    <select id='logfilter' onchange='retrieve_log_data();'>
+	  <option value='4'>Trace</option>
+	  <option value='3' selected='selected'>Message</option>
+	  <option value='2'>Milestone</option>
+	  <option value='1'>Warning</option>
+	  <option value='0'>Error</option>
+	</select>
+  </span>
+</div>
+<div id='logcontent'><center>Loading...</center></div>
+<div id='chartdiv'><span id='charttitle'></span><img id='chartdivclose' src='view/close.png' alt='Close' onclick='hide_chart();'/><div id="chart"></div></div>
+
+</body>
+
+</html>

@@ -1,0 +1,29 @@
+AVCU_COMPONENT_PATH:=AVCU
+ifeq($(NDS_BUILD_SYSTEM),FUSION)
+FFMPEG_OUTPUT_PATH=$(NDS_BUILD_ROOT)/components/$(AVCU_COMPONENT_PATH)/src/ffmpeg_libs
+else
+FFMPEG_OUTPUT_PATH=$(NDS_BUILD_ROOT)/components/$(AVCU_COMPONENT_PATH)/src/server/ffmpeg_libs
+endif
+ifeq ($(FEATURE_THUMBNAIL_SCRUBBING),used)
+FFMPEG_SOURCE_LIB:=ffmpeg-4.2.2
+else
+FFMPEG_SOURCE_LIB:=ffmpeg-0.11.1
+endif
+ifneq ($(LINK_TYPE), static)
+ifeq ($(FFMPEG_SOURCE_LIB), ffmpeg)
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavcore/libavcore.so
+endif
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavcodec/libavcodec.so
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavutil/libavutil.so
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavformat/libavformat.so
+ifeq ($(FEATURE_THUMBNAIL_SCRUBBING),used)
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libswscale/libswscale.so
+endif
+else
+ifeq ($(FFMPEG_SOURCE_LIB), ffmpeg)
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavcore/libavcore.a
+endif
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavcodec/libavcodec.a
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavutil/libavutil.a
+COMPONENT_SHARED_LIBRARIES += $(FFMPEG_OUTPUT_PATH)/libavformat/libavformat.a
+endif

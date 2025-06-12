@@ -1,0 +1,224 @@
+{
+	/*Please give default values for dhcp server and NGIDHCPAlgInfo . If client calls get functions
+	before set functions, default values will be returned.*/
+    "ngi_lanhost_get_default_params": {
+        "default_DHCPServer_configuration": {
+            "enable": 1,
+            "prefixLength" : 8,
+            "DNSServers": [
+                {
+                    "ss_family": "AF_INET",
+                    "port_number": 53,
+                    "IP_address": "10.201.88.199" 
+                },
+                {
+                    "ss_family": "AF_INET",
+                    "port_number": 53,
+                    "IP_address": "10.201.88.198" 
+                },
+                {
+                    "ss_family": "AF_INET",
+                    "port_number": 53,
+                    "IP_address": "10.201.88.197" 
+                } 
+            ],
+            "domainName": "ngiLanHostDomain",
+            "minAddress": {
+                "ss_family": "AF_INET",
+                "port_number": 6500,
+                "IP_address": "10.201.88.101" 
+            },
+            "maxAddress": {
+                "ss_family": "AF_INET",
+                "port_number": 6500,
+                "IP_address": "10.201.88.190" 
+            },
+            "IPRouters": [
+                {
+                    "ss_family": "AF_INET",
+                    "port_number": 7000,
+                    "IP_address": "10.201.88.196" 
+                },
+                {
+                    "ss_family": "AF_INET",
+                    "port_number": 7000,
+                    "IP_address": "10.201.77.195" 
+                },
+                {
+                    "ss_family": "AF_INET",
+                    "port_number": 7000,
+                    "IP_address": "10.201.77.194" 
+                } 
+            ],
+            "DHCPLeaseTime": 60 
+        } ,
+        "NGIDHCPAlgInfo" : {
+            "status" : "NGI_DHCP_ALG_STATUS_UNDEF" or "NGI_DHCP_ALG_STATUS_DISABLED" or "NGI_DHCP_ALG_STATUS_SUCCESS" or "NGI_DHCP_ALG_STATUS_FAILURE" or
+			"NGI_DHCP_ALG_STATUS_CONFLICT" or "NGI_DHCP_ALG_STATUS_DISCONNECTED" or "NGI_DHCP_ALG_STATUS_SEARCHING" or "NGI_DHCP_ALG_STATUS_WIFI_PIN_PAIRING" 
+			or "NGI_DHCP_ALG_STATUS_WIFI_PBC_PAIRING" or "NGI_DHCP_ALG_STATUS_WIFI_ASSOCIATING" or "NGI_DHCP_ALG_STATUS_LINK_ERROR" or "NGI_DHCP_ALG_STATUS_LASTVALUE" 
+            "dhcpServerAddr": {
+                "ss_family": "AF_INET" or "AF_INET6",
+                "port_number": (uint32_t),
+                "IP_address": IPv4 ADDRESS (e.g."10.0.0.1")	or IPv6 ADDRESS (e.g."2001:db8:8714:3a90::12")  
+            },
+            "isEnabled": (uint32_t),            
+            "currentActiveDevice": (uint32_t),
+            "numConfiguredDevices": (uint32_t), /*This number and below array size must be same*/
+            "configuredDevices":[
+                {
+                    "dev": (uint32_t),
+                    "configMethod": "NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_NONE" or "NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_WIFI_PIN" 
+					or "NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_WIFI_PBC"
+                },
+                {
+                    "dev": (uint32_t),
+                    "configMethod": "NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_NONE" or "NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_WIFI_PIN" 
+					or "NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_WIFI_PBC"
+                }
+            ]
+        } 		
+		
+    },
+
+    "ngi_lanhost_get_capabilities": {
+        "NGI_STATUS": "NGI_STATUS_OK",
+        "Value": {
+            "capabilities": [
+                {
+                    "dev" : (uint32_t),
+                    "capabilities": {
+                        "features": [
+						(one of these values)
+                            "NGI_LANHOST_FEATURE_IP_ADDRESS_CONFIGURATION",
+                            "NGI_LANHOST_FEATURE_DHCPS_CONFIGURATION",
+                            "NGI_LANHOST_FEATURE_DHCPS_PREASSIGNED_ADDRESSES",
+                            "NGI_LANHOST_FEATURE_HNCLIENT_METHODS",
+							"NGI_LANHOST_FEATURE_HNCLIENT_SEARCH_METHODS"							
+                        ],
+						"ipConfigurationMaxNb": (uint32_t), /*minimum is 1, if it is grater than 1, then multiple ip addresses are supported,
+						means add_ip_interface,del_ip_interface functions are supported(they add/del additional interfaces to the input device.)*/
+						"maxHNClientDevicesINConfig": (uint32_t), /*It should not be more than numSupportedHNClientDevcies*/
+						/*Note: Client should not give "numSupportedHNClientDevcies" value, as this is calcaulated from 
+						  supportedHNClientDevices[] array size. */
+						"supportedHNClientDevices": [ 
+						{
+							"dev": (uint32_t),
+							"configMethod": NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_NONE or "NGI_LANHOST_HNCLIENT_DEVICE_CONFIG_METHOD_WIFI_PBC" or "NGI_LANHOST_HNCLIENT_DEVICE_CONFIG_METHOD_WIFI_PIN"
+						},
+						{
+							"dev": (uint32_t),
+							"configMethod": NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_NONE or "NGI_LANHOST_HNCLIENT_DEVICE_CONFIG_METHOD_WIFI_PBC" or "NGI_LANHOST_HNCLIENT_DEVICE_CONFIG_METHOD_WIFI_PIN"
+						}
+						]
+                    } 
+                } 
+            ] 
+        } 
+    },
+    "ngi_lanhost_get_dhcp_server_config": {
+        "NGI_STATUS": "NGI_STATUS_OK", or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY"
+    },
+    "ngi_lanhost_set_dhcp_server_config":{ 
+	"NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" 
+    },	
+    "ngi_lanhost_get_preassigned_addr_num_entries": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED"
+    },	
+    "ngi_lanhost_get_preassigned_addr_entries": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED"
+    },	
+    "ngi_lanhost_add_preassigned_addr": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED"
+    },
+    "ngi_lanhost_del_preassigned_addr": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED" 
+    },	
+    
+    /*Note: If multiple IP interfaces are supported, then the device will have MAIN IP interface and other interfaces,
+            Otherwise(multiple IP not supported), device will have only MAIN IP interface.*/    
+    "ngi_lanhost_get_ip_interfaces_num_entries": { /*returns main + additional ip inerfaces*/
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED"
+    },	
+    "ngi_lanhost_get_ip_interfaces": { /*returns main + additional ip inerfaces values*/
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED"
+    },	
+    "ngi_lanhost_add_ip_interface": { /*add additional IP interface*/
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED" 
+    },	
+    "ngi_lanhost_del_ip_interface": { /*delete additional IP interface*/
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED" 
+    },	
+    "ngi_lanhost_dhcp_alg_get_info": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED" 
+        /*Note: status,dhcpServerAddr and currentActiveDevice field values of NGIDHCPAlgInfo strcute are pickedup from NGIDHCPAlgSearchStatus structure,
+        which is set using ngi_lanhost_dhcp_alg_get_search_status API. If you want to provide default values for these fields, please update
+		"NGIDHCPAlgInfo" declared in "ngi_lanhost_get_default_params" section above*/
+        /*Note: isEnabled,numConfiguredDevices and configuredDevices field values of NGIDHCPAlgInfo strcute are pickedup from NGIDHCPAlgConfig structure,
+        which is set using ngi_lanhost_dhcp_alg_set_config API.If you want to provide default values for these fields, please update
+		"NGIDHCPAlgInfo" declared in "ngi_lanhost_get_default_params" section above*/
+		/*Other fields are set below. Default values for the below fields can be also updated through "NGIDHCPAlgInfo" declared in
+		"ngi_lanhost_get_default_params" section above*/
+        "Value": {
+            "clientInfo": [
+                {
+                    "dev" : (uint32_t),
+                    "clientInfo" : {
+                        "status" : "NGI_DHCP_ALG_STATUS_SUCCESS",
+                        "dhcpServerAddr": {
+                            "ss_family": "AF_INET" or "AF_INET6",
+                            "port_number": (uint32_t),
+                            "IP_address": IPv4 ADDRESS (e.g."10.0.0.1")	or IPv6 ADDRESS (e.g."2001:db8:8714:3a90::12") 
+                        },
+                        "currentActiveDevice": (uint32_t) 
+                    } 
+                } 
+            ] 
+        } 
+    },		
+    "ngi_lanhost_dhcp_alg_set_config": { /*Provided configuration should be part of(sub-set) supported devices array(supportedHNClientDevices)*/
+        "NGI_STATUS": "NGI_STATUS_OK", or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED" or
+					"NGI_STATUS_LANHOST_HNCLIENT_UNSUPPORTED_CONFIG"
+    },     	
+    "ngi_lanhost_dhcp_alg_initiate_search": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED" or
+					"NGI_STATUS_LANHOST_HNCLIENT_UNSUPPORTED_CONFIG" or "NGI_STATUS_LANHOST_HNCLIENT_BUSY"
+    },	
+    "ngi_lanhost_dhcp_alg_cancel_search": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED"
+    },
+   "ngi_lanhost_dhcp_alg_get_search_status": {
+        "NGI_STATUS": "NGI_STATUS_OK" or "NGI_STATUS_CONNECTION_ERROR" or or "NGI_STATUS_NO_MEMORY" or "NGI_STATUS_NOT_SUPPORTED"
+        "Value": {
+            "searchStatus": [
+                {
+                    "dev" : (uint32_t), /*Home network client device.*/
+                    "searchStatus" : {
+						"device" : /*This device should be one of the devices in the configuredDevices list*/
+						{
+							"dev": (uint32_t),
+							"configMethod" : NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_NONE or "NGI_LANHOST_HNCLIENT_DEVICE_CONFIG_METHOD_WIFI_PBC" or "NGI_LANHOST_HNCLIENT_DEVICE_CONFIG_METHOD_WIFI_PIN"						
+						},
+						"status": (one of these values)
+                            "NGI_HN_CLIENT_STATUS_UNDEF",
+                            "NGI_HN_CLIENT_STATUS_DISABLED",
+                            "NGI_HN_CLIENT_STATUS_SUCCESS",
+                            "NGI_HN_CLIENT_STATUS_FAILURE",
+							"NGI_HN_CLIENT_STATUS_CONFLICT"							
+							"NGI_HN_CLIENT_STATUS_DISCONNECTED"	
+							"NGI_HN_CLIENT_STATUS_SEARCHING"	
+							"NGI_HN_CLIENT_STATUS_WIFI_PIN_PAIRING"	
+							"NGI_HN_CLIENT_STATUS_WIFI_PBC_PAIRING"	
+							"NGI_HN_CLIENT_STATUS_WIFI_ASSOCIATING"	
+							"NGI_HN_CLIENT_STATUS_LINK_ERROR"	
+							"NGI_HN_CLIENT_STATUS_LASTVALUE",												
+						"dhcpServerAddr": {
+                                "ss_family": "AF_INET" or "AF_INET6",
+                                "port_number": (uint16_t),
+                                "IP_address": IPv4 ADDRESS (e.g."10.0.0.1")	or IPv6 ADDRESS (e.g."2001:db8:8714:3a90::12")							
+                            }                        
+                    } 
+                } 
+            ] 
+        } 
+    } 	    
+}

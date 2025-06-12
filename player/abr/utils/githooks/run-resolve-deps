@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -e
+
+# Runs the resolve_deps.sh script to update library and test dependencies
+# Failing to update dependencies can cause build and test failures
+
+RESOLVE_DEPS=$(Resolve_Deps/scripts/resolve_deps.sh | tee lastResolveDepsRun.log)
+RC=$?
+if [[ $RC != 0 ]]; then
+    echo "Resolve deps failed"
+    echo "$RESOLVE_DEPS"
+    exit 1
+fi
+echo "Resolved"

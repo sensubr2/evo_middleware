@@ -1,0 +1,6 @@
+dirs = \
+  Compatibility \
+  DRMimpl \
+  HALimpl \
+  PALimpl \
+  TestFramework

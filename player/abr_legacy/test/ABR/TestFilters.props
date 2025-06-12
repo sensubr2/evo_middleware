@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros">
+    <UnitTestFilter>*</UnitTestFilter>
+    <ComponentTestFilter>*</ComponentTestFilter>
+    <MakeTestRunner>$(SolutionDir)\MakeTestRunner.bat</MakeTestRunner>
+    <TestRunner>Runner\runner.bat</TestRunner>
+    <GtestDebug>--gtest_break_on_failure</GtestDebug>
+  </PropertyGroup>
+  <PropertyGroup>
+    <_PropertySheetDisplayName>TestFilter</_PropertySheetDisplayName>
+  </PropertyGroup>
+  <ItemDefinitionGroup />
+  <ItemGroup>
+    <BuildMacro Include="UnitTestFilter">
+      <Value>$(UnitTestFilter)</Value>
+    </BuildMacro>
+    <BuildMacro Include="ComponentTestFilter">
+      <Value>$(ComponentTestFilter)</Value>
+    </BuildMacro>
+    <BuildMacro Include="MakeTestRunner">
+      <Value>$(MakeTestRunner)</Value>
+    </BuildMacro>
+    <BuildMacro Include="TestRunner">
+      <Value>$(TestRunner)</Value>
+    </BuildMacro>
+    <BuildMacro Include="GtestDebug">
+      <Value>$(GtestDebug)</Value>
+    </BuildMacro>
+  </ItemGroup>
+</Project>

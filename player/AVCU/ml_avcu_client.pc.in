@@ -1,0 +1,19 @@
+package=@PACKAGE@
+package_version=@PACKAGE_VERSION@
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+libdir=@libdir@
+includedir=@includedir@
+is_endian_cflag=@is_endian_cflag@
+
+pkgincludedir=${includedir}/${package}
+
+
+Name: ${package}_client
+Version: ${package_version}
+Description: @PACKAGE@ client library
+URL: http://www.cisco.com
+Libs: -L${libdir} -l${package}_client
+Cflags: -I${pkgincludedir}
+Requires: @AX_PACKAGE_REQUIRES@
+Requires.private: @AX_PACKAGE_REQUIRES_PRIVATE@

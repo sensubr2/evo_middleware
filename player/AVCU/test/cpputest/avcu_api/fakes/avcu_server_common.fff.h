@@ -1,0 +1,8 @@
+#include "fff.h"
+
+#include "avcu_server_common.h"
+
+FAKE_VALUE_FUNCTION(SYSTEM_STATUS, AVCU_SERVER_COMMON_RestoreStoredAbrSession, AVCU_ABR_WRAPPER_Handle)
+FAKE_VALUE_FUNCTION(SYSTEM_STATUS, AVCU_SERVER_COMMON_StoreAbrSession, AVCU_ABR_WRAPPER_Handle)
+
+

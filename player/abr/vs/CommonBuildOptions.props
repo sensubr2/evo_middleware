@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros">
+    <UseAllPorting>ABR_NO_BOOST</UseAllPorting>
+    <KitchenSink>ABR_ENABLE_HLS_M3U8_SUPPORT;ABR_ENABLE_DASH_MPD_SUPPORT;ABR_USE_PUGI_XML;WRITE_STREAM_STATISTICS;ABR_USE_STREAM_FLAGS;ABR_THREAD_LOCAL_SUPPORTED</KitchenSink>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)$(Configuration)\$(CrtSDKReferenceVersion)\</OutDir>
+    <IntDir>$(Configuration)\$(CrtSDKReferenceVersion)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;ABR_STANDARD_MALLOC;WINDOWS_SPECIFIC_BUILD;_VARIADIC_MAX=10;CURL_STATICLIB;WIN32_LEAN_AND_MEAN;NOMINMAX</PreprocessorDefinitions>
+      <TreatSpecificWarningsAsErrors>4189;4239</TreatSpecificWarningsAsErrors>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <BuildMacro Include="UseAllPorting">
+      <Value>$(UseAllPorting)</Value>
+    </BuildMacro>
+    <BuildMacro Include="KitchenSink">
+      <Value>$(KitchenSink)</Value>
+    </BuildMacro>
+  </ItemGroup>
+</Project>

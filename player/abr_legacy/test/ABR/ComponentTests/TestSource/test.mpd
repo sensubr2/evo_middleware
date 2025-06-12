@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MPD xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="urn:mpeg:DASH:schema:MPD:2011" xsi:schemaLocation="urn:mpeg:DASH:schema:MPD:2011" type="static" profiles="urn:mpeg:profile:dash:m2ts-simple" maxSegmentDuration="PT10.28S" mediaPresentationDuration="PT0H1M00.000000000000S" minBufferTime="PT3.64S">
+    <Period>
+        <AdaptationSet mimeType="video/mp2t" segmentAlignment="true" subsegmentAlignment="false" bitstreamSwitching="true">
+			<SegmentList timescale="1000">
+				<SegmentTimeline>
+				    <S t="0" d="10000" />
+				    <S t="10000" d="10000" />
+				    <S t="20000" d="10000" />
+				    <S t="30000" d="10000" />
+				    <S t="40000" d="10000" />
+				    <S t="50000" d="10000" />
+				</SegmentTimeline>
+			</SegmentList>
+            <Representation id="/128" bandwidth="128000">
+                <SegmentList>
+                    <SegmentURL media="128/00000000.ts"/>
+                    <SegmentURL media="128/00000001.ts"/>
+                    <SegmentURL media="128/00000002.ts"/>
+                    <SegmentURL media="128/00000003.ts"/>
+                    <SegmentURL media="128/00000004.ts"/>
+                    <SegmentURL media="128/00000005.ts"/>
+                </SegmentList>
+            </Representation>
+            <Representation id="/256" bandwidth="256000">
+                <SegmentList>
+                    <SegmentURL media="256/00000000.ts"/>
+                    <SegmentURL media="256/00000001.ts"/>
+                    <SegmentURL media="256/00000002.ts"/>
+                    <SegmentURL media="256/00000003.ts"/>
+                    <SegmentURL media="256/00000004.ts"/>
+                    <SegmentURL media="256/00000005.ts"/>
+                </SegmentList>
+            </Representation>
+            <Representation id="/512" bandwidth="512000">
+                <SegmentList>
+                    <SegmentURL media="512/00000000.ts"/>
+                    <SegmentURL media="512/00000001.ts"/>
+                    <SegmentURL media="512/00000002.ts"/>
+                    <SegmentURL media="512/00000003.ts"/>
+                    <SegmentURL media="512/00000004.ts"/>
+                    <SegmentURL media="512/00000005.ts"/>
+                </SegmentList>
+            </Representation>
+            <Representation id="/1000" bandwidth="1000000">
+                <SegmentList>
+                    <SegmentURL media="1000/00000000.ts"/>
+                    <SegmentURL media="1000/00000001.ts"/>
+                    <SegmentURL media="1000/00000002.ts"/>
+                    <SegmentURL media="1000/00000003.ts"/>
+                    <SegmentURL media="1000/00000004.ts"/>
+                    <SegmentURL media="1000/00000005.ts"/>
+                </SegmentList>
+            </Representation>
+            <Representation id="/2000" bandwidth="2000000">
+                <SegmentList>
+                    <SegmentURL media="2000/00000000.ts"/>
+                    <SegmentURL media="2000/00000001.ts"/>
+                    <SegmentURL media="2000/00000002.ts"/>
+                    <SegmentURL media="2000/00000003.ts"/>
+                    <SegmentURL media="2000/00000004.ts"/>
+                    <SegmentURL media="2000/00000005.ts"/>
+                </SegmentList>
+            </Representation>
+        </AdaptationSet>
+    </Period>
+</MPD>

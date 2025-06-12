@@ -1,0 +1,43 @@
+History of parseUserAgent.pl:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1.5.1 (06/05/2013):
+  - Add an option -version that prints the script version.
+
+1.5.0 (30/04/2013):
+  - Adapt the script to new thread stacks statistics.
+    Stats added to CSV outputs, not yet HTML report.
+  - Add option -threads for mapping threads name to components.
+  - Add support for User Agent CSV V2 input.
+
+1.4.0 (06/11/2012):
+  - Full compatibility with User Agent V2. This version can parse V1 traces as
+    well as V2 traces. V2 traces are more compact and more complete (High
+    Watermark and Block Header sizes).
+
+1.3.0 (25/11/2011):
+  - Add the ability to export reports in several CSV files, each one with a
+    data specialty:
+      - Per pool data,
+      - Per process data,
+      - Per feature data,
+      - Per Component data.
+  - Add a dictionnary for Pool to Component mapping like was done for
+    Process/Pool to Feature in the preceding version.
+  - Add Linux Kernel Memory parsing from logs and export to CSV.
+  - Add the ability to read User Agent CSV files as input in addition to the
+    DIAG logs.
+  - Slightly changes the internal structure and add the Block Header size
+    information.
+  - Fix some minor bugs.
+
+1.2.0 (13/10/2011):
+  - Can produce SVG graphs (option -svg).
+    This option generate a one file report (SVG graphs are inline in the HTML
+    document).
+  - Generate per features statistics if a dictionnay is given (HTML only).
+  - Makes it compatible with the new User Agent traces (remains compatible with
+    the old ones).
+
+1.1.1:
+  - Initial version in Clearcase.

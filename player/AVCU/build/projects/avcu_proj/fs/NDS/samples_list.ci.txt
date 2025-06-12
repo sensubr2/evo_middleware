@@ -1,0 +1,55 @@
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/avi/filedoesitbetter.avi         				--seek 0  --nuldev  --exp-result FAILURE
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/VOB/dolbycity.vob                                 				--seek 0  --nuldev  --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/WMA/BeethovensSymphonyNo.9Scherzo.wma         					--seek 0  --nuldev  --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/WMV_ASF_ASX/Carish_Tamnon.wmv 				    	    		--seek 0  --nuldev  --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/WMV_ASF_ASX/sample.wmv											--seek 5  --nuldev  --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/WMV_ASF_ASX/intro.wmv												--nuldev  --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/WMV_ASF_ASX/mdlib.wmv												--nuldev  --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/WMV_ASF_ASX/ist-wmv2_15Mbps-wma_160kbps-720p.wmv					--header-only  --nuldev  --exp-result FAILURE
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/DLNAVideoReferenceContent/MPEG_PS_PAL/B-MP2PS_P-94.mpg			--seek 9  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/DLNAVideoReferenceContent/MPEG_PS_PAL/B-MP2PS_P-98.mpg			--seek 0  --cmd-file /NDS/SingleGet.cmd	--nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/DLNAVideoReferenceContent/MPEG_PS_PAL/B-MP2PS_P-108.mpg			--seek 0  --cmd-file /NDS/StallAndHaltContext.cmd	--nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/DLNAVideoReferenceContent/MPEG_TS_SD_EU/O-MP2TS_SE-1.mpg			--seek 50  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Tests_Suites/DLNAVideoReferenceContent/Profile/Sony_HDC-730/00011_1080p50.MTS				--seek 19  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/Matroska/mkv_no_stream_found.mkv              	--seek 0  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/sub/usf/usf.mkv                               	--seek 5  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/archive/all/matroska+mpeg4+mp2++audiotest.mkv 	--seek 0  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/Matroska/compressed/atlantis405-test.mkv			--header-only  --nuldev  --exp-result FAILURE
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/mov/mp4/mpeg2_in_mp4.mp4                      	--seek 0  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/DivXTestCDv2.0.by.bbdoc_forum.surdvd.com/I_CONTAINERS/CONT-3F.mp4  	--seek 5  --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/LeapYear2010BRRipH264AACSecretMythKingdomRelease/LeapYear.mp4  --cmd-file /NDS/LeapYear.cmd       --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/m1fzd06smqui_@p.mp4											--seek 0   --cmd-file /NDS/SingleGet.cmd	--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/RorySutherland_2009G_480.mp4									--seek 1145  --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MOV/Discovery_Boom_Deyada.mov										--seek 55  --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MOV/coals.mov														--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MOV/wmv3_wma2_in_mov.mov											--seek 54  --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MOV/5min_libxvid_libmp3lame_S202_1000000.mov						--seek 294  --nuldev   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MOV/5min_libx264_ac3_S202_1000000.mov								--seek 294  --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MOV/IMG_0001_V.MOV												--seek 0	--cmd-file /NDS/IMG_0001_V.cmd    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/weirdedl.mp4													--seek 32  --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/file_works.m4a												--seek 85  --nuldev     --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MKV/In.The.Name.Of.The.King.A.Dungeon.Siege.Tale.720p.BluRay.x264-REFiNED/refined-dsiege.mkv --cmd-file /NDS/refined-dsiege.cmd --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/A-codecs/twos/maids.pcm_audio_breaks_up.mov   	--seek 0  --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Samples/samples.mplayerhq.hu/A-codecs/twos/5512hz_pcm.mov                  	--seek 0  --nuldev     --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test_sub01.srt   --exp-result FAILURE
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/no_file.avi  --exp-result FAILURE
+/NDS/empty.avi     --exp-result FAILURE
+/NDS/test																														--nuldev     --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test_no_audio_codec.wmv 										--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test_audio_only.mp4     										--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test.mov                										--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test.asf                										--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test.mp4                										--nuldev --seek 0    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test.flv                										--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test.mkv              											--nuldev --seek 0    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test.avi                										--nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test_sub00.wmv          										--nuldev --cmd-file /NDS/submodules.cmd   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test_sub01.wmv          										--nuldev --cmd-file /NDS/test_sub01.cmd    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test_sub02.mkv        										    --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test.mp3                									    --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/temp_avcu_test/test_pcm.pcm                                                   --nuldev --cmd-file /NDS/test_pcm.cmd   --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/Kiran_Samples/franhofer.mp4                                   --nuldev    --exp-result SUCCESS
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/Babys_day_out.mp4 											--nuldev --cmd-file /NDS/seek_back.cmd    --exp-result ABORTED
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MKV/matroska_test_w1_1/test2.mkv                                  --nuldev --header-only    --exp-result FAILURE
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/Full_Movies/MP4/LifeInTheNature.mp4                                           --nuldev --cmd-file /NDS/test_exit.cmd    --exp-result ABORTED
+http://64.103.77.42/artifactory/STB_BIN-repo/component_tests/AVCU/Media_Files/Free_Samples/mp4/Ramayana_TheEpic.mp4                                                      --nuldev --seek 5700    --exp-result SUCCESS

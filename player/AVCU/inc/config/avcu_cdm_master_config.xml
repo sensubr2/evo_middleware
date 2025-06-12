@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="avcu_cdm.cfg">
+   <section name="AVCU_CDM_MEM_POOL">
+    <key name="AVCU_CDM_POOL_NAME" type="STRING" value="AVCU_CDM_POOL">
+    </key>
+    <key name="AVCU_CDM_POOL_SIZE" type="INTEGER" value="4096">
+    </key>
+    <key name="AVCU_CDM_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="IPC_TL">
+    <key name="IPC_TL_SERVER_BUF_SIZE" type="INTEGER" value="4096">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="AVCU_CDM_SERVER_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="AVCU_CDM_SERVER_THREAD_STACKSIZE" type="INTEGER" value="20480">
+    </key>
+    <key name="AVCU_CDM_CLIENT_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="AVCU_CDM_CLIENT_THREAD_STACKSIZE" type="INTEGER" value="20480">
+    </key>
+   </section>
+   <section name="AVCU_CDM_CLIENT_MEM_POOL">
+    <key name="AVCU_CDM_CLIENT_POOL_NAME" type="STRING" value="AVCU_CDM_CLIENT_MEMORY">
+    </key>
+    <key name="AVCU_CDM_CLIENT_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+    <key name="AVCU_CDM_CLIENT_POOL_SIZE" type="INTEGER" value="4096">
+    </key>
+   </section>
+   <section name="AVCU_CDM_KEY_SYSTEM_SUPPORTED">
+    <key name="KEY_SYSTEM_SUPPORTED_COUNT" type="INTEGER" value="0">
+    </key>
+   </section>
+  </file>
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_AVCU_CDM_S" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_AVCU_CDM_C" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_AVCU_CDM_IPC_S" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_AVCU_CDM_IPC_C" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="EE_GATEWAY">
+  <file name="avcu_cdm.cfg">
+   <section name="AVCU_CDM_MEM_POOL">
+    <key name="AVCU_CDM_POOL_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="AVCU_CDM_CLIENT_POOL_SIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_GATEWAY">
+  <file name="avcu_cdm.cfg">
+   <section name="AVCU_CDM_MEM_POOL">
+    <key name="AVCU_CDM_POOL_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="AVCU_CDM_CLIENT_POOL_SIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   <section name="AVCU_CDM_KEY_SYSTEM_SUPPORTED">
+    <key name="KEY_SYSTEM_SUPPORTED_COUNT" type="INTEGER" value="1">
+    </key>
+    <key name="KEY_SYSTEM_SUPPORTED_0" type="STRING" value="org.w3.clearkey">
+    </key>
+   </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_IPCLIENT">
+  <file name="avcu_cdm.cfg">
+   <section name="AVCU_CDM_MEM_POOL">
+    <key name="AVCU_CDM_POOL_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="AVCU_CDM_CLIENT_POOL_SIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   <section name="AVCU_CDM_KEY_SYSTEM_SUPPORTED">
+    <key name="KEY_SYSTEM_SUPPORTED_COUNT" type="INTEGER" value="1">
+    </key>
+    <key name="KEY_SYSTEM_SUPPORTED_0" type="STRING" value="org.w3.clearkey">
+    </key>
+   </section>
+   </file>
+  </profile>
+ </profiles>
+</fusion_config_database>

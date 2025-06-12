@@ -1,0 +1,1 @@
+COMPONENT_C_FILES := main.c

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-settings>
+  <settings defaultResolver="main" />
+  <!--Authentication required for publishing (deployment).-->
+  <!--Use stbbindpl.gen user and upload to STB_BIN-release-repo -->
+  <resolvers>
+    <chain name="main">
+      <url name="public" m2compatible="false">
+          <artifact pattern="https://artifactory01.engit.synamedia.com/artifactory/STB_BIN-release-repo-group/[organization]/[module]/[revision]/[artifact]-[revision].tar.[ext]" />
+          <ivy pattern="https://artifactory01.engit.synamedia.com/artifactory/STB_BIN-release-repo-group/[organization]/[module]/[revision]/ivy-[revision].xml" />
+      </url>
+    </chain>
+  </resolvers>
+       <triggers>
+           <log
+           message='uploaded "${origin}" to "${file}" (${duration}ms - ${size}B)'
+           event="post-download-artifact" filter="status=successful"/>
+        </triggers>
+</ivy-settings>

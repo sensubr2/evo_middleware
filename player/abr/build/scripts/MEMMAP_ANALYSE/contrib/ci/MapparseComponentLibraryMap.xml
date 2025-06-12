@@ -1,0 +1,875 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<MemoryAnalysis SessionId="xxxxxx" Date="2011-10-19 12:19:24" BoxType="yyyyyy">
+	<!--Path: Required for input: OPTIONAL-->
+	<!--Use this to define shorthand path locations of objects-->
+	<!--Typically COMPONENTS, TOOLS and LIBS-->
+
+<Component Name="AEM">
+<Object Name="libaem.a">
+<PathFilter>/components/platform_management/aem/src/libaem.a</PathFilter>
+</Object>
+</Component>
+<Component Name="AFL">
+<Object Name="libafl.a">
+<PathFilter>libafl.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="ASM">
+<Object Name="libasm.a">
+<PathFilter>libasm.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="ATM">
+<Object Name="libatm.a">
+<PathFilter>libatm.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="AVCU">
+<Object Name="libavcu.a">
+<PathFilter>libavcu.a</PathFilter>
+</Object>
+</Component>
+<Component Name="BEM">
+<Object Name="libms_bem_client_src.a">
+<PathFilter>/components/media_services/bem/src/client/libms_bem_client_src.a</PathFilter>
+</Object>
+<Object Name="libms_bem_server_src.a">
+<PathFilter>/components/media_services/bem/src/server/libms_bem_server_src.a</PathFilter>
+</Object>
+</Component>     
+
+<Component Name="BINXML">
+<Object Name="libbinxml.a">
+<PathFilter>libbinxml.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="CAKERNEL">
+<Object Name="libcakernel.a">
+<PathFilter>libcakernel.a</PathFilter>
+</Object>
+</Component>
+<Component Name="CAMM">
+<Object Name="libcamm.a">
+<PathFilter>/components/media_services/camm/src/libcamm.a</PathFilter>
+</Object>
+<Object Name="libcamm_ipc_client.a">
+<PathFilter>/components/media_services/camm/src/core/mci/ipc/client/src/libcamm_ipc_client.a</PathFilter>
+</Object>
+<Object Name="libcamm_ipc_server.a">
+<PathFilter>/components/media_services/camm/src/core/mci/ipc/server/src/libcamm_ipc_server.a</PathFilter>
+</Object>
+<Object Name="libcamm_rpc_client.a">
+<PathFilter>libcamm_rpc_client.a</PathFilter>
+</Object>
+<Object Name="libcamm_rpc_server.a">
+<PathFilter>/components/media_services/camm/src/rpc/server/src/libcamm_rpc_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="CAPPRES">
+<Object Name="libcappres.a">
+<PathFilter>/components/presentation_services/cappres/src/libcappres.a</PathFilter>
+</Object>
+</Component>
+<Component Name="CAPPROC">
+<Object Name="libms_capproc_client_src.a">
+<PathFilter>/components/media_services/capproc/src/client/libms_capproc_client_src.a</PathFilter>
+</Object>
+<Object Name="libms_capproc_server_src.a">
+<PathFilter>/components/media_services/capproc/src/server/libms_capproc_server_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="CMDC">
+<Object Name="libcmdc.a">
+<PathFilter>libcmdc.a</PathFilter>
+</Object>
+</Component>
+<Component Name="CTM">
+<Object Name="libctm_client.a">
+<PathFilter>/components/media_services/ctm/src/client/libctm_client.a</PathFilter>
+</Object>
+<Object Name="libctm_server.a">
+<PathFilter>/components/media_services/ctm/src/server/libctm_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_AFLPROXY">
+<Object Name="libdarwin_aflproxy.a">
+<PathFilter>libdarwin_aflproxy.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_ATG">
+<Object Name="libdarwin_atg.a">
+<PathFilter>/components/darwin_platform_components/darwin_atg/src/libdarwin_atg.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_DLM">
+<Object Name="libdarwin_dlm.a">
+<PathFilter>libdarwin_dlm.a</PathFilter>
+</Object>
+<Object Name="libdarwin_dlm_client.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_dlm/src/dlm_client/libdarwin_dlm_client.a</PathFilter>
+</Object>
+<Object Name="libdarwin_dlm_server.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_dlm/src/dlm_server/libdarwin_dlm_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_FAS">
+<Object Name="libdarwin_fas.a">
+<PathFilter>libdarwin_fas.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_GUIDE">
+<Object Name="libdarwin_guide_src.a">
+<PathFilter>/components/darwin_platform_components/darwin_guide/src/libdarwin_guide_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_NFHTMLPROXY">
+<Object Name="libhtmlproxy.a">
+<PathFilter>libhtmlproxy.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_OFS">
+<Object Name="libOFS.a">
+<PathFilter>/components/darwin_platform_components/darwin_ofs/src/libOFS.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_PCATP">
+<Object Name="libdarwin_pcatp.a">
+<PathFilter>/components/darwin_platform_components/darwin_pcatp/src/common/libdarwin_pcatp.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_PLANNER">
+<Object Name="libdarwin_planner_src.a">
+<PathFilter>/components/darwin_platform_components/darwin_planner/src/libdarwin_planner_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_PLAYER">
+<Object Name="libcms_stb_config_player_ProfileXSI.a">
+<PathFilter>libcms_stb_config_player_ProfileXSI.a</PathFilter>
+</Object>
+<Object Name="libcms_stb_config_player_common.a">
+<PathFilter>libcms_stb_config_player_common.a</PathFilter>
+</Object>
+<Object Name="libdarwin_player_src.a">
+<PathFilter>/components/darwin_platform_components/darwin_player/src/libdarwin_player_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_PREFS">
+<Object Name="libdarwin_prefs_cli.a">
+<PathFilter>/components/darwin_platform_components/darwin_prefs/src/client/libdarwin_prefs_cli.a</PathFilter>
+</Object>
+<Object Name="libdarwin_prefs_srv.a">
+<PathFilter>/components/darwin_platform_components/darwin_prefs/src/server/libdarwin_prefs_srv.a</PathFilter>
+</Object>
+<Object Name="libdms_prefs.a">
+<PathFilter>libdms_prefs.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_REMBOOK">
+<Object Name="libdarwin_rembook.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_rembook/src/libdarwin_rembook.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_RMFPLUGIN">
+<Object Name="librmfplugin.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_rmfplugin/src/librmfplugin.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_SBM">
+<Object Name="libdarwin_sbm_client.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_sbm/src/client/libdarwin_sbm_client.a</PathFilter>
+</Object>
+<Object Name="libdarwin_sbm_server.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_sbm/src/server/libdarwin_sbm_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_SCM">
+<Object Name="libSCM_COMMON.a">
+<PathFilter>libSCM_COMMON.a</PathFilter>
+</Object>
+<Object Name="libSCM_SERVER.a">
+<PathFilter>libSCM_SERVER.a</PathFilter>
+</Object>
+<Object Name="libdarwin_scm_mscp.a">
+<PathFilter>libdarwin_scm_mscp.a</PathFilter>
+</Object>
+<Object Name="libdarwin_scm_server.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_scm/src/server/libdarwin_scm_server.a</PathFilter>
+</Object>
+</Component>
+
+<Object Name="libdarwin_scm_client.a">
+<PathFilter>libdarwin_scm_client.a</PathFilter>
+</Object>
+
+<Component Name="DARWIN_SEARCH">
+<Object Name="libdarwin_search.a">
+<PathFilter>libdarwin_search.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_SPM">
+<Object Name="libcms_stb_config_spm_ProfileXSI.a">
+<PathFilter>libcms_stb_config_spm_ProfileXSI.a</PathFilter>
+</Object>
+<Object Name="libspm_client.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_spm/src/client/libspm_client.a</PathFilter>
+</Object>
+<Object Name="libspm_server.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_spm/src/server/libspm_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_SRM">
+<Object Name="libdarwin_srm.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_srm/src/libdarwin_srm.a</PathFilter>
+</Object>
+<Object Name="libdarwin_srm_ei.a">
+<PathFilter>libdarwin_srm_ei.a</PathFilter>
+</Object>
+<Object Name="libdarwin_srm_expiry.a">
+<PathFilter>libdarwin_srm_expiry.a</PathFilter>
+</Object>
+<Object Name="libdarwin_srm_history.a">
+<PathFilter>libdarwin_srm_history.a</PathFilter>
+</Object>
+<Object Name="libdarwin_srm_job.a">
+<PathFilter>libdarwin_srm_job.a</PathFilter>
+</Object>
+<Object Name="libdarwin_srm_main.a">
+<PathFilter>libdarwin_srm_main.a</PathFilter>
+</Object>
+<Object Name="libdarwin_srm_purchase.a">
+<PathFilter>libdarwin_srm_purchase.a</PathFilter>
+</Object>
+<Object Name="libdarwin_srm_utils.a">
+<PathFilter>libdarwin_srm_utils.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_TXTPROXY">
+<Object Name="libdarwin_txtproxy.a">
+<PathFilter>libdarwin_txtproxy.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_UAM">
+<Object Name="libdarwin_uam.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_uam/src/libdarwin_uam.a</PathFilter>
+</Object>
+<Object Name="libdarwin_uam_client.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_uam/src/client/src/libdarwin_uam_client.a</PathFilter>
+</Object>
+<Object Name="libdarwin_uam_dcm.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_uam/src/dcm/src/libdarwin_uam_dcm.a</PathFilter>
+</Object>
+<Object Name="libdarwin_uam_server.a">
+<PathFilter>/components/darwin_system_platform_components/darwin_uam/src/server/src/libdarwin_uam_server.a</PathFilter>
+</Object>
+<Object Name="libdarwin_uam_utils.a">
+<PathFilter>libdarwin_uam_utils.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DARWIN_VGC">
+<Object Name="libvgclient_ai.a">
+<PathFilter>libvgclient_ai.a</PathFilter>
+</Object>
+<Object Name="libvgclient_api.a">
+<PathFilter>libvgclient_api.a</PathFilter>
+</Object>
+<Object Name="libvgclient_hlp.a">
+<PathFilter>libvgclient_hlp.a</PathFilter>
+</Object>
+<Object Name="libvgclient_ntf.a">
+<PathFilter>libvgclient_ntf.a</PathFilter>
+</Object>
+<Object Name="libvgclient_pec.a">
+<PathFilter>libvgclient_pec.a</PathFilter>
+</Object>
+<Object Name="libvgclient_rp.a">
+<PathFilter>libvgclient_rp.a</PathFilter>
+</Object>
+<Object Name="libvgclient_rp_int.a">
+<PathFilter>libvgclient_rp_int.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DBENGINE">
+<Object Name="libdbengine.a">
+<PathFilter>/components/information_services/dbengine/src/Interface/libdbengine.a</PathFilter>
+</Object>
+<Object Name="libdbengine_misc.a">
+<PathFilter>libdbengine_misc.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DHCP">
+<Object Name="libdhcp.a">
+<PathFilter>/components/comms_services/dhcp/src/dhcp_engine/libdhcp.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DIAG">
+<Object Name="libdiag_log.a">
+<PathFilter>libdiag_log.a</PathFilter>
+</Object>
+<Object Name="libdiag_svr.a">
+<PathFilter>libdiag_svr.a</PathFilter>
+</Object>
+</Component>
+<Component Name="DMS_TEST">
+<Object Name="FusionConfigExport.o">
+<PathFilter>FusionConfigExport.o</PathFilter>
+</Object>
+<Object Name="FusionConfigImport.o">
+<PathFilter>FusionConfigImport.o</PathFilter>
+</Object>
+<Object Name="libDMS_Performance_Suite.a">
+<PathFilter>libDMS_Performance_Suite.a</PathFilter>
+</Object>
+<Object Name="libbuilding_blocks.a">
+<PathFilter>libbuilding_blocks.a</PathFilter>
+</Object>
+<Object Name="libdms_aem.a">
+<PathFilter>libdms_aem.a</PathFilter>
+</Object>
+<Object Name="libdms_applications.a">
+<PathFilter>libdms_applications.a</PathFilter>
+</Object>
+<Object Name="libdms_atg.a">
+<PathFilter>libdms_atg.a</PathFilter>
+</Object>
+<Object Name="libdms_graphics.a">
+<PathFilter>libdms_graphics.a</PathFilter>
+</Object>
+<Object Name="libdms_guide.a">
+<PathFilter>libdms_guide.a</PathFilter>
+</Object>
+<Object Name="libdms_guideapi.a">
+<PathFilter>libdms_guideapi.a</PathFilter>
+</Object>
+<Object Name="libdms_lae.a">
+<PathFilter>libdms_lae.a</PathFilter>
+</Object>
+<Object Name="libdms_mae.a">
+<PathFilter>libdms_mae.a</PathFilter>
+</Object>
+<Object Name="libdms_planner.a">
+<PathFilter>libdms_planner.a</PathFilter>
+</Object>
+<Object Name="libdms_player.a">
+<PathFilter>libdms_player.a</PathFilter>
+</Object>
+<Object Name="libdms_soap.a">
+<PathFilter>libdms_soap.a</PathFilter>
+</Object>
+<Object Name="libdms_spm.a">
+<PathFilter>libdms_spm.a</PathFilter>
+</Object>
+<Object Name="libdms_toolbox.a">
+<PathFilter>libdms_toolbox.a</PathFilter>
+</Object>
+<Object Name="libdms_vgc.a">
+<PathFilter>libdms_vgc.a</PathFilter>
+</Object>
+<Object Name="libpvr_tests.a">
+<PathFilter>libpvr_tests.a</PathFilter>
+</Object>
+<Object Name="libtools_cunit.a">
+<PathFilter>libtools_cunit.a</PathFilter>
+</Object>
+</Component>
+<Component Name="EXPAT">
+<Object Name="libexpat.a">
+<PathFilter>libexpat.a</PathFilter>
+</Object>
+<Object Name="xmlparse.o">
+<PathFilter>xmlparse.o</PathFilter>
+</Object>
+<Object Name="xmlrole.o">
+<PathFilter>xmlrole.o</PathFilter>
+</Object>
+<Object Name="xmltok.o">
+<PathFilter>xmltok.o</PathFilter>
+</Object>
+</Component>
+<Component Name="FDM">
+<Object Name="libfdm_api_optv.a">
+<PathFilter>libfdm_api_optv.a</PathFilter>
+</Object>
+<Object Name="libfdm_fs.a">
+<PathFilter>/components/information_services/fdm/src/fdm_fs/src/libfdm_fs.a</PathFilter>
+</Object>
+<Object Name="libfdm_svr.a">
+<PathFilter>/components/information_services/fdm/src/fdm_svr/src/libfdm_svr.a</PathFilter>
+</Object>
+
+<Object Name="libmhc.a">
+<PathFilter>libmhc.a</PathFilter>
+</Object>
+
+</Component>
+<Component Name="FEM">
+<Object Name="libms_fem_src.a">
+<PathFilter>/components/media_services/fem/src/libms_fem_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="FOS">
+<Object Name="crt1.o">
+<PathFilter>crt1.o</PathFilter>
+</Object>
+<Object Name="crtbegin.o">
+<PathFilter>crtbegin.o</PathFilter>
+</Object>
+<Object Name="crtend.o">
+<PathFilter>crtend.o</PathFilter>
+</Object>
+<Object Name="crti.o">
+<PathFilter>crti.o</PathFilter>
+</Object>
+<Object Name="crtn.o">
+<PathFilter>crtn.o</PathFilter>
+</Object>
+<Object Name="libc_nonshared.a">
+<PathFilter>libc_nonshared.a</PathFilter>
+</Object>
+<Object Name="libclocks.a">
+<PathFilter>libclocks.a</PathFilter>
+</Object>
+<Object Name="libgcc.a">
+<PathFilter>libgcc.a</PathFilter>
+</Object>
+<Object Name="libshmem.a">
+<PathFilter>libshmem.a</PathFilter>
+</Object>
+<Object Name="libstdc++.a">
+<PathFilter>libstdc++.a</PathFilter>
+</Object>
+<Object Name="linker">
+<PathFilter>linker</PathFilter>
+</Object>
+<Object Name="uclibc_nonshared.a">
+<PathFilter>uclibc_nonshared.a</PathFilter>
+</Object>
+
+<Object Name="libposix_spawn.a">
+<PathFilter>libposix_spawn.a</PathFilter>
+</Object>
+
+</Component>
+
+<Component Name="FSI_TOOLS">
+<Object Name="libfsi_ua.a">
+<PathFilter>libfsi_ua.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="GFX">
+<Object Name="libfreetype2.a">
+<PathFilter>/components/misc_libraries/freetype2/src/libfreetype2.a</PathFilter>
+</Object>
+<Object Name="libgfx.a">
+<PathFilter>/components/presentation_services/gfx/src/libgfx.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="HOTPLUG_HELPER">
+<Object Name="libhotplug_helper.a">
+<PathFilter>libhotplug_helper.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="HTML_NETFRONT">
+<Object Name="libhtml_netfront.a">
+<PathFilter>libhtml_netfront.a</PathFilter>
+</Object>
+</Component>
+<Component Name="HTTP">
+<Object Name="libhttp.a">
+<PathFilter>/components/misc_libraries/http/src/libhttp.a</PathFilter>
+</Object>
+<Object Name="libhttp_api.a">
+<PathFilter>libhttp_api.a</PathFilter>
+</Object>
+<Object Name="libhttpserver.a">
+<PathFilter>libhttpserver.a</PathFilter>
+</Object>
+</Component>
+<Component Name="IPC">
+<Object Name="libIPC_CLIENT.a">
+<PathFilter>/components/system_libraries/ipc/src/client/libIPC_CLIENT.a</PathFilter>
+</Object>
+<Object Name="libIPC_SERVER.a">
+<PathFilter>/components/system_libraries/ipc/src/server/libIPC_SERVER.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="MAIN">
+<Object Name="main.o">
+<PathFilter>main.o</PathFilter>
+</Object>
+</Component>
+
+<Component Name="MCM">
+<Object Name="libms_mcm_src.a">
+<PathFilter>/components/media_services/mcm/src/libms_mcm_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="MDM">
+<Object Name="libms_mdm_src.a">
+<PathFilter>/components/media_services/mdm/src/libms_mdm_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="MEMLOG">
+<Object Name="libmemlog.a">
+<PathFilter>libmemlog.a</PathFilter>
+</Object>
+</Component>
+<Component Name="MEMMAN">
+<Object Name="libmemman.a">
+<PathFilter>/components/system_libraries/memman/src/libmemman.a</PathFilter>
+</Object>
+</Component>
+<Component Name="MODEM">
+<Object Name="libcomms_modem_client.a">
+<PathFilter>libcomms_modem_client.a</PathFilter>
+</Object>
+<Object Name="libcomms_modem_mock_client.a">
+<PathFilter>libcomms_modem_mock_client.a</PathFilter>
+</Object>
+<Object Name="libcomms_modem_server.a">
+<PathFilter>libcomms_modem_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="MPM">
+<Object Name="libms_mpm_client_src.a">
+<PathFilter>/components/media_services/mpm/src/client/libms_mpm_client_src.a</PathFilter>
+</Object>
+<Object Name="libms_mpm_src.a">
+<PathFilter>/components/media_services/mpm/src/libms_mpm_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="MSM">
+<Object Name="libcarange.a">
+<PathFilter>/components/media_services/msm/src/carange/src/libcarange.a</PathFilter>
+</Object>
+<Object Name="libmsm.a">
+<PathFilter>/components/media_services/msm/src/libmsm.a</PathFilter>
+</Object>
+</Component>
+<Component Name="NAGRA_CA_KERNEL">
+<Object Name="libidl_smartcard.a">
+<PathFilter>libidl_smartcard.a</PathFilter>
+</Object>
+<Object Name="libnck.a">
+<PathFilter>libnck.a</PathFilter>
+</Object>
+<Object Name="libngc.a">
+<PathFilter>libngc.a</PathFilter>
+</Object>
+<Object Name="upc_dal_fusion_os.a">
+<PathFilter>upc_dal_fusion_os.a</PathFilter>
+</Object>
+</Component>
+<Component Name="NCM">
+<Object Name="libdarwin_systemconfig_native.a">
+<PathFilter>libdarwin_systemconfig_native.a</PathFilter>
+</Object>
+<Object Name="libncm_client.a">
+<PathFilter>/components/comms_services/ncm/src/client/libncm_client.a</PathFilter>
+</Object>
+<Object Name="libncm_server.a">
+<PathFilter>/components/comms_services/ncm/src/server/libncm_server.a</PathFilter>
+</Object>
+<Object Name="systemconfig.lib">
+<PathFilter>systemconfig.lib</PathFilter>
+</Object>
+</Component>
+<Component Name="NETWORK_HELPER">
+<Object Name="libnetwork_helper_api.a">
+<PathFilter>libnetwork_helper_api.a</PathFilter>
+</Object>
+<Object Name="libnetwork_osi_utilities_api.a">
+<PathFilter>libnetwork_osi_utilities_api.a</PathFilter>
+</Object>
+</Component>
+<Component Name="NGI">
+<Object Name="libngi_helper_mock.a">
+<PathFilter>libngi_helper_mock.a</PathFilter>
+</Object>
+</Component>
+<Component Name="OIGC">
+<Object Name="liboigc.a">
+<PathFilter>liboigc.a</PathFilter>
+</Object>
+</Component>
+<Component Name="PANORAMA_AGENT">
+<Object Name="libpanorama_agent.a">
+<PathFilter>libpanorama_agent.a</PathFilter>
+</Object>
+<Object Name="libpanorama_agent_server.a">
+<PathFilter>libpanorama_agent_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="PCAT">
+<Object Name="libpcat_client.a">
+<PathFilter>/components/information_services/pcat/src/client/libpcat_client.a</PathFilter>
+</Object>
+<Object Name="libpcat_client_rpc.a">
+<PathFilter>libpcat_client_rpc.a</PathFilter>
+</Object>
+<Object Name="libpcat_common.a">
+<PathFilter>/components/information_services/pcat/src/common/libpcat_common.a</PathFilter>
+</Object>
+<Object Name="libpcat_common_interface.a">
+<PathFilter>libpcat_common_interface.a</PathFilter>
+</Object>
+<Object Name="libpcat_common_misc.a">
+<PathFilter>libpcat_common_misc.a</PathFilter>
+</Object>
+<Object Name="libpcat_common_rpc.a">
+<PathFilter>libpcat_common_rpc.a</PathFilter>
+</Object>
+<Object Name="libpcat_server.a">
+<PathFilter>/components/information_services/pcat/src/server/libpcat_server.a</PathFilter>
+</Object>
+<Object Name="libpcat_server_dbview.a">
+<PathFilter>libpcat_server_dbview.a</PathFilter>
+</Object>
+<Object Name="libpcat_server_manager.a">
+<PathFilter>libpcat_server_manager.a</PathFilter>
+</Object>
+<Object Name="libpcat_server_rpc.a">
+<PathFilter>libpcat_server_rpc.a</PathFilter>
+</Object>
+</Component>
+<Component Name="PDM">
+<Object Name="libpdm_cli.a">
+<PathFilter>/components/system_resource_management/pdm/src/client/libpdm_cli.a</PathFilter>
+</Object>
+<Object Name="libpdm_srv.a">
+<PathFilter>/components/system_resource_management/pdm/src/server/libpdm_srv.a</PathFilter>
+</Object>
+</Component>
+<Component Name="POWER_HELPER">
+<Object Name="libpower_helper.a">
+<PathFilter>libpower_helper.a</PathFilter>
+</Object>
+</Component>
+<Component Name="PPPD">
+<Object Name="libmock_pppd.a">
+<PathFilter>libmock_pppd.a</PathFilter>
+</Object>
+<Object Name="libpppd_client.a">
+<PathFilter>libpppd_client.a</PathFilter>
+</Object>
+<Object Name="libpppd_server.a">
+<PathFilter>libpppd_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="PSCHED">
+<Object Name="libpsched.a">
+<PathFilter>/components/information_services/psched/src/libpsched.a</PathFilter>
+</Object>
+</Component>
+<Component Name="RMF">
+<Object Name="librmf_client.a">
+<PathFilter>/components/system_resource_management/rmf/src/client/librmf_client.a</PathFilter>
+</Object>
+<Object Name="librmf_server.a">
+<PathFilter>/components/system_resource_management/rmf/src/server/librmf_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="RNC">
+<Object Name="librnc_server.a">
+<PathFilter>librnc_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="RTSP">
+<Object Name="librtsp_api.a">
+<PathFilter>/components/misc_libraries/rtsp/src/rtsp/librtsp_api.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SDM">
+<Object Name="libis_sdm.a">
+<PathFilter>/components/information_services/sdm/src/libis_sdm.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SERIAL">
+<Object Name="libspc_client.a">
+<PathFilter>libspc_client.a</PathFilter>
+</Object>
+<Object Name="libspc_library.a">
+<PathFilter>libspc_library.a</PathFilter>
+</Object>
+<Object Name="libspc_server.a">
+<PathFilter>libspc_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SFM">
+<Object Name="libsfm.a">
+<PathFilter>/components/information_services/sfm/src/libsfm.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SIM_SQL_XSI">
+<Object Name="libsim_client_fecm.a">
+<PathFilter>libsim_client_fecm.a</PathFilter>
+</Object>
+<Object Name="libsim_client_si.a">
+<PathFilter>/components/information_services/sim/src/client/si/libsim_client_si.a</PathFilter>
+</Object>
+<Object Name="libsim_ipc_comms.a">
+<PathFilter>libsim_ipc_comms.a</PathFilter>
+</Object>
+<Object Name="libsim_rrp_src.a">
+<PathFilter>libsim_rrp_src.a</PathFilter>
+</Object>
+<Object Name="libsim_sql_lifecycle_controller.a">
+<PathFilter>/components/information_services/sim/src/server/sql/lifecycle-ctrl/libsim_sql_lifecycle_controller.a</PathFilter>
+</Object>
+<Object Name="libsim_toolbox_src.a">
+<PathFilter>libsim_toolbox_src.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SSL_old">
+<Object Name="libssl.a">
+<PathFilter>/components/misc_libraries/ssl/src/libssl.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SSM">
+<Object Name="libSSM_CLIENT.a">
+<PathFilter>/components/system_resource_management/ssm/src/ssm_client/libSSM_CLIENT.a</PathFilter>
+</Object>
+<Object Name="libSSM_CLIENT_UPNP.a">
+<PathFilter>/components/system_resource_management/ssm/src/ssm_client/ssm_client_upnp/libSSM_CLIENT_UPNP.a</PathFilter>
+</Object>
+<Object Name="libSSM_COMMON.a">
+<PathFilter>/components/system_resource_management/ssm/src/ssm_common/libSSM_COMMON.a</PathFilter>
+</Object>
+<Object Name="libSSM_SERVER.a">
+<PathFilter>/components/system_resource_management/ssm/src/ssm_server/libSSM_SERVER.a</PathFilter>
+</Object>
+</Component>
+<Component Name="STACK_PROFILING">
+<Object Name="libstack_profiling.a">
+<PathFilter>libstack_profiling.a</PathFilter>
+</Object>
+</Component>
+<Component Name="STORAGE_HELPER">
+<Object Name="libstorage_helper_api.a">
+<PathFilter>libstorage_helper_api.a</PathFilter>
+</Object>
+<Object Name="libstorage_osi_utilities_api.a">
+<PathFilter>libstorage_osi_utilities_api.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSINIT">
+<Object Name="libSYSINIT_CLIENT.a">
+<PathFilter>/components/system_control_and_diagnostics/sysinit/src/client/libSYSINIT_CLIENT.a</PathFilter>
+</Object>
+<Object Name="libSYSINIT_SERVER.a">
+<PathFilter>/components/system_control_and_diagnostics/sysinit/src/server/libSYSINIT_SERVER.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMALARM">
+<Object Name="libsystemalarm.a">
+<PathFilter>/components/system_libraries/systemalarm/src/libsystemalarm.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMCONFIG">
+<Object Name="libsystemconfig.a">
+<PathFilter>/components/system_libraries/systemconfig/src/libsystemconfig.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMITC">
+<Object Name="libsystemitc.a">
+<PathFilter>/components/system_libraries/systemitc/src/libsystemitc.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMLANG">
+<Object Name="libsystemlang.a">
+<PathFilter>/components/system_libraries/systemlang/src/libsystemlang.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMLOCATOR">
+<Object Name="libsystemlocator.a">
+<PathFilter>/components/system_libraries/systemlocator/src/libsystemlocator.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMOBJECT">
+<Object Name="libsystemobject.a">
+<PathFilter>/components/system_libraries/systemobject/src/libsystemobject.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMSTRING">
+<Object Name="libsystemstring.a">
+<PathFilter>/components/system_libraries/systemstring/src/libsystemstring.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMTIME">
+<Object Name="libsystemtime.a">
+<PathFilter>libsystemtime.a</PathFilter>
+</Object>
+</Component>
+<Component Name="SYSTEMUTIL">
+<Object Name="libsystemutil.a">
+<PathFilter>/components/system_libraries/systemutil/src/libsystemutil.a</PathFilter>
+</Object>
+</Component>
+<Component Name="UPNP">
+<Object Name="libupnp.a">
+<PathFilter>/components/misc_libraries/upnp/src/libupnp.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="USB_HELPER">
+<Object Name="libusb_helper.a">
+<PathFilter>libusb_helper.a</PathFilter>
+</Object>
+</Component>
+
+<Component Name="VGV">
+<Object Name="libvgc_ae.a">
+<PathFilter>libvgc_ae.a</PathFilter>
+</Object>
+<Object Name="libvgc_mw.a">
+<PathFilter>libvgc_mw.a</PathFilter>
+</Object>
+<Object Name="libvgc_scid.a">
+<PathFilter>libvgc_scid.a</PathFilter>
+</Object>
+<Object Name="libvgcdrm.a">
+<PathFilter>libvgcdrm.a</PathFilter>
+</Object>
+<Object Name="libvgcdrm_ca.a">
+<PathFilter>libvgcdrm_ca.a</PathFilter>
+</Object>
+<Object Name="libvgv.a">
+<PathFilter>libvgv.a</PathFilter>
+</Object>
+<Object Name="libvgvdrm.a">
+<PathFilter>libvgvdrm.a</PathFilter>
+</Object>
+</Component>
+<Component Name="VRM">
+<Object Name="controlled_vrm_zapping_tst.o">
+<PathFilter>controlled_vrm_zapping_tst.o</PathFilter>
+</Object>
+<Object Name="libvrm_client.a">
+<PathFilter>/components/media_services/vrm/src/client/libvrm_client.a</PathFilter>
+</Object>
+<Object Name="libvrm_server.a">
+<PathFilter>/components/media_services/vrm/src/server/libvrm_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="WLM">
+<Object Name="libwlm_common.a">
+<PathFilter>libwlm_common.a</PathFilter>
+</Object>
+<Object Name="libwlm_server.a">
+<PathFilter>libwlm_server.a</PathFilter>
+</Object>
+</Component>
+<Component Name="ZLIB">
+<Object Name="libzlib.a">
+<PathFilter>/components/misc_libraries/zlib/src/libzlib.a</PathFilter>
+</Object>
+</Component>
+
+</MemoryAnalysis>

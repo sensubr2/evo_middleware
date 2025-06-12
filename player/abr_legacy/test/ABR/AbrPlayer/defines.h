@@ -1,0 +1,18 @@
+#ifndef __DEFINES_H__
+#define __DEFINES_H__
+
+
+#define ABR_NO_BOOST 
+#define ABR_STANDARD_MALLOC 
+#define ABR_DISABLE_DEMUX 
+#define ABR_ENABLE_DASH_MPD_SUPPORT 
+#define ABR_USE_PUGI_XML 
+#define ABR_ENABLE_HLS_M3U8_SUPPORT 
+#define HOME_NETWORK_MS_SMOOTH_STREAMING 
+#define DRM_MS_PLAYREADY
+#define ABR_BYTE_RANGE_SUPPORTED
+
+
+
+
+#endif

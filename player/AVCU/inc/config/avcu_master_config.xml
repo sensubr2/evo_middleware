@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="avcu.cfg">
+   <section name="AVCU_MEM_POOL">
+    <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+    </key>
+    <key name="AVCU_POOL_SIZE" type="INTEGER" value="2097152">
+    </key>
+    <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="IPC_TL">
+    <key name="IPC_TL_SERVER_BUF_SIZE" type="INTEGER" value="4096">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="AVCU_SERVER_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="AVCU_SERVER_THREAD_STACKSIZE" type="INTEGER" value="28672">
+    </key>
+    <key name="AVCU_CLIENT_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="AVCU_CLIENT_THREAD_STACKSIZE" type="INTEGER" value="20480">
+    </key>
+    <key name="AVCU_ABR_WRAPPER_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="AVCU_ABR_WRAPPER_THREAD_STACKSIZE" type="INTEGER" value="20480">
+    </key>
+    <key name="AVCU_EVP_DECRYPTER_WORKER_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="AVCU_EVP_DECRYPTER_WORKER_THREAD_STACKSIZE" type="INTEGER" value="20480">
+    </key>
+   </section>
+   <section name="AVCU_CLIENT_MEM_POOL">
+    <key name="AVCU_CLIENT_POOL_NAME" type="STRING" value="AVCU_CLIENT_MEMORY">
+    </key>
+    <key name="AVCU_CLIENT_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+    <key name="AVCU_CLIENT_POOL_SIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   <section name="AVCU_GENERAL">
+    <key name="AVCU_EOF_THRESHOLD" type="INTEGER" value="5000">
+    </key>
+    <key name="AVCU_HTTP_MAIN_CONTEXT_CHUNK_SIZE" type="INTEGER" value="66560">
+    </key>
+	<key name="AVCU_HTTP_MAIN_AUDIO_ONLY_CONTEXT_CHUNK_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="AVCU_HTTP_SECONDARY_CONTEXT_CHUNK_SIZE" type="INTEGER" value="32768">
+    </key>
+	<key name="AVCU_HTTP_THREAD_PRIORITY" type="INTEGER" value="14">
+    </key>
+	<key name="AVCU_MAX_URL_LENGTH" type="INTEGER" value="1024">
+    </key>
+    <key name="AVCU_FI_CM_SIZE" type="INTEGER" value="2097152">
+    </key>
+    <key name="AVCU_FI_CM_DEVICE_NAME" type="STRING" value="/dev/nds/contiguousmemory1">
+    </key>	     
+    <key name="AVCU_FI_CM_NUM_BUFFERS" type="INTEGER" value="2">
+    </key>
+    <key name="AVCU_FI_CM_NUM_SAMPLES_PER_BUFFER" type="INTEGER" value="24">
+    </key>
+     <key name="AVCU_ENCRYPTED_CM_SIZE" type="INTEGER" value="2097152">
+    </key>
+     <key name="AVCU_ENCRYPTED_CM_DEVICE_NAME" type="STRING" value="/dev/nds/contiguousmemory2">
+    </key>	    
+    <key name="AVCU_ABR_SESSION_DATA_PARTITION_NAME" type="STRING" value="">
+    </key>
+   </section>
+  </file>
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_AVCU" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_AVCU_C" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_AVCU_IPC" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="systemstring.cfg">
+    <section name="SYSTEMUTIL_MEMORY_MW_Process">
+     <key name="SYSTEMSTRING_SIZE" type="INTEGER" value="53248">
+     </key>
+    </section>
+    <section name="SYSTEMUTIL_MEMORY_APP_Process">
+     <key name="SYSTEMSTRING_SIZE" type="INTEGER" value="61440">
+     </key>
+    </section>
+    <section name="ENCODING_CONFIGURATION">
+    <key name="DEFAULT_TABLE" type="STRING" value="ISO_8859_15">
+    </key>
+   </section>
+   </file>
+   <file name="http.cfg">
+     <section name="Memory_Config">
+     <key name="BufferSize" type="INTEGER" value="4096">
+     </key>
+     <key name="MaxHeaderSize" type="INTEGER" value="102400">
+     </key>
+     </section>
+   </file>
+ </baseset>
+ <profiles>
+  <profile name="EE_GATEWAY">
+    <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+      <key name="AVCU_POOL_SIZE" type="INTEGER" value="5169950">
+      </key>
+     </section>
+     <section name="AVCU_GENERAL">
+      <key name="AVCU_EOF_THRESHOLD" type="INTEGER" value="5000">
+      </key>
+      <key name="AVCU_ABR_SESSION_DATA_PARTITION_NAME" type="STRING" value="DATA">
+      </key>
+      <key name="AVCU_ENCRYPTED_CM_DEVICE_NAME" type="STRING" value="/dev/nds/contiguousmemory1">
+      </key>
+     </section>
+    </file>
+  </profile>
+  <profile name="BSKYB_HD_PVR">
+  </profile>
+  <profile name="BSKYB_GATEWAY">
+    <file name="avcu.cfg">
+	 <section name="AVCU_MEM_POOL">
+      <key name="AVCU_POOL_SIZE" type="INTEGER" value="5169950">
+      </key>
+     </section>
+	 <section name="AVCU_GENERAL">
+	 <key name="AVCU_EOF_THRESHOLD" type="INTEGER" value="5000">
+	 </key>
+	 <key name="AVCU_ABR_SESSION_DATA_PARTITION_NAME" type="STRING" value="DATA">
+     </key>
+	 </section>
+    </file>
+  </profile>
+  <profile name="BSKYB_IPCLIENT">
+   <file name="avcu.cfg">
+     <section name="AVCU_MEM_POOL">
+      <key name="AVCU_POOL_SIZE" type="INTEGER" value="5169950">
+      </key>
+     </section>
+    <section name="AVCU_GENERAL">
+     <key name="AVCU_ABR_SESSION_DATA_PARTITION_NAME" type="STRING" value="DATA">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_IPMR">
+   <file name="avcu.cfg">
+    <section name="AVCU_GENERAL">
+     <key name="AVCU_ABR_SESSION_DATA_PARTITION_NAME" type="STRING" value="DATA">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKIT_HD_PVR">
+  </profile>
+  <profile name="SKYD_HD_PVR">
+  </profile>
+  <profile name="STAR">
+  </profile>
+  <profile name="UPC_GATEWAY">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_IPCLIENT">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_IPCLIENT">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VGW_GATEWAY">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+   <profile name="VGW_IPCLIENT">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY_REF_PLATFORM">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ROGERS_GATEWAY">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ROGERS_IPCLIENT">
+   <file name="avcu.cfg">
+    <section name="AVCU_MEM_POOL">
+     <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+     </key>
+     <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+     </key>
+     <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VOO_HD_PVR">
+	<file name="avcu.cfg">
+	 <section name="AVCU_MEM_POOL">
+	  <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+	  </key>
+	  <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+	  </key>
+	  <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+	  </key>
+	 </section>
+	</file>
+  </profile>
+  <profile name="TNC_HD_PVR">
+    <file name="avcu.cfg">
+	 <section name="AVCU_MEM_POOL">
+	  <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+	  </key>
+	  <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+	  </key>
+	  <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+	  </key>
+	 </section>
+	</file>
+  </profile>
+  <profile name="CANAL_D_IPCLIENT">
+    <file name="avcu.cfg">
+     <section name="AVCU_MEM_POOL">
+      <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+      </key>
+      <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+      </key>
+      <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+      </key>
+     </section>
+    </file>
+  </profile>
+  <profile name="GET_IPCLIENT">
+    <file name="avcu.cfg">
+     <section name="AVCU_MEM_POOL">
+      <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+      </key>
+      <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+      </key>
+      <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+      </key>
+     </section>
+    </file>
+  </profile>
+  <profile name="ZIGGO_GATEWAY">
+	<file name="avcu.cfg">
+	 <section name="AVCU_MEM_POOL">
+	  <key name="AVCU_POOL_NAME" type="STRING" value="AVCU_POOL">
+	  </key>
+	  <key name="AVCU_POOL_SIZE" type="INTEGER" value="3145728">
+	  </key>
+	  <key name="AVCU_POOL_FLAGS" type="INTEGER" value="0">
+	  </key>
+	 </section>
+	</file>
+  </profile>
+  <profile name="SKYD_HD_PVR">
+    <file name="avcu.cfg">
+      <section name="AVCU_GENERAL">
+        <key name="AVCU_FI_CM_SIZE" type="INTEGER" value="3145728">
+        </key>
+        <key name="AVCU_FI_CM_DEVICE_NAME" type="STRING" value="/dev/nds/contiguousmemory2">
+        </key>
+        <key name="AVCU_ABR_SESSION_DATA_PARTITION_NAME" type="STRING" value="DATA">
+        </key>
+      </section>
+      <section name="SYSTEMUTIL_THREAD">
+        <key name="AVCU_SERVER_THREAD_STACKSIZE" type="INTEGER" value="40960">
+        </key>
+      </section>
+    </file>
+  </profile>
+ </profiles>
+</fusion_config_database>

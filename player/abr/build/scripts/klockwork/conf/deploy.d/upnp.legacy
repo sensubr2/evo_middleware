@@ -1,0 +1,2 @@
+# These are exclusions for UPNP (ref MANTIS 0029488)
+CMS_SYSTEM_INFRASTRUCTURE/UPNP/src/upnp

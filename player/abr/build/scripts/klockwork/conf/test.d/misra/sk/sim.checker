@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<errors version="1.3">
+	<error enabled="false" id="MISRA.SK.SIM.CHECKER"/>
+    <error enabled="false" id="JD.BITMASK"/>
+    <error enabled="false" id="JD.BITR"/>
+    <error enabled="false" id="JD.CALL.WRONGSTATIC"/>
+    <error enabled="false" id="JD.CAST.COL"/>
+    <error enabled="false" id="JD.CAST.KEY"/>
+    <error enabled="false" id="JD.CAST.SUSP"/>
+    <error enabled="false" id="JD.CAST.UPCAST"/>
+    <error enabled="false" id="JD.CATCH"/>
+    <error enabled="false" id="JD.CONCUR"/>
+</errors>    

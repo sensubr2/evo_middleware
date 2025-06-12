@@ -1,0 +1,46 @@
+// MANTIS 11370
+/**
+ * Bitshifts are typed explicitly to compensate for KW CSR
+ */
+#kw_override SYSTEM_MAKE_COMPONENT_STATUS(COMP_COMP_ID, COMP_IF_ID, SEVERITY, STATUS) \
+              ((SYSTEM_STATUS)(((uint32_t)(COMP_COMP_ID) & (uint32_t)0x3FF) << 22U) | \
+              (SYSTEM_STATUS)(((uint32_t)(SEVERITY) & (uint32_t)0x3) << 16U) | \
+              (SYSTEM_STATUS)(((uint32_t)(COMP_IF_ID) & (uint32_t)0xF) << 12U) | \
+              (SYSTEM_STATUS)((uint32_t)(STATUS) & (uint32_t)0xFFF))
+
+// MANTIS 11372
+/**
+ * Override the (magical) PRINTF use define that makes its way into the build somehow!
+ */
+#kw_nodef   DIAG_USE_PRINTF
+#kw_nodef   __DIAG_USE_PRINTF
+
+// MANTIS 11393
+/**
+ * Fix cast and unnecessary parenthesis issues
+ */
+#kw_override    DIAG_LOG_F2S_PRINT(id, level, detail, buf)     do {       \
+        uint32_t uiBufferIndex = DIAG_LOG_GetExpandedTraceBufferIdx(buf);                        \
+        DIAG_LOG_FormatAndLogTraceBuffer(id, __FILE__, __DIAG_FUNCTION, (uint32_t) __LINE__, (detail | level), uiBufferIndex); \
+} while(0 > 1)
+
+// MANTIS 23333 REMOVED DIAG_LOG_FN_ENTRY and __DIAG_LOG_FN_ENTRY overrides
+
+// MANTIS 11373
+/**
+ *  RMF uses THROW_EXCEPTION which includes a GOTO, this then results in MISRA.SWITCH.NO_BREAK in several
+ *  areas of code.  These are manually "ignored" per the GP projects
+ */
+#kw_override   THROW_EXCEPTION (void)0
+
+// MANTIS 11378
+/**
+ * This is the NDS root macro located in the CDI platform headers that performs the painful shift
+ */
+#kw_override _IOC(dir,type,nr,size) (void)0
+
+// MSCQ#596100
+/**
+ * The stddef.h definition of NULL ((void*)0) throws up a lot of noise in the INT to PTR assignment checkers.
+ */
+#kw_override NULL 0

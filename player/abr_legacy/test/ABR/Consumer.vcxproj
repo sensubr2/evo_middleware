@@ -1,0 +1,695 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="DebugBoostDC|Win32">
+      <Configuration>DebugBoostDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugBoost|Win32">
+      <Configuration>DebugBoost</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugStl|Win32">
+      <Configuration>DebugStl</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseBoost|Win32">
+      <Configuration>ReleaseBoost</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseStl|Win32">
+      <Configuration>ReleaseStl</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{021EB793-E0EE-4CCB-A2F3-00276503893D}</ProjectGuid>
+    <RootNamespace>Consumer</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="CommonBuildOptions.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="CommonBuildOptions.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="CommonBuildOptions.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="CommonBuildOptions.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="CommonBuildOptions.props" />
+    <Import Project="Boost.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="CommonBuildOptions.props" />
+    <Import Project="Boost.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="CommonBuildOptions.props" />
+    <Import Project="Boost.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>11.0.50727.1</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;_LIB;$(KitchenSink);$(UseAllPorting);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>./inc;./src/inc</AdditionalIncludeDirectories>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <ExceptionHandling>false</ExceptionHandling>
+      <DisableLanguageExtensions>true</DisableLanguageExtensions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <Optimization>Full</Optimization>
+      <PreprocessorDefinitions>NDEBUG;_LIB;$(KitchenSink);$(UseAllPorting);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>./inc;./src/inc</AdditionalIncludeDirectories>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <ExceptionHandling>false</ExceptionHandling>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;_LIB;ABR_NO_BOOST;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>./inc;./src/inc</AdditionalIncludeDirectories>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">
+    <ClCompile>
+      <Optimization>Full</Optimization>
+      <PreprocessorDefinitions>NDEBUG;_LIB;ABR_NO_BOOST;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>./inc;./src/inc</AdditionalIncludeDirectories>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;_LIB;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>./inc;./src/inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <AdditionalOptions>/Zm128 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <PreBuildEvent>
+      <Command>boostbuildminimal.bat $(BoostPath) $(VisualStudioVersion) debug</Command>
+    </PreBuildEvent>
+    <PreBuildEvent>
+      <Message>Compiling boost libraries</Message>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;ABR_USE_DECODER_CLOCK;_LIB;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>./inc;./src/inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <AdditionalOptions>/Zm128 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <PreBuildEvent>
+      <Command>boostbuildminimal.bat $(BoostPath) $(VisualStudioVersion) debug</Command>
+    </PreBuildEvent>
+    <PreBuildEvent>
+      <Message>Compiling boost libraries</Message>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">
+    <ClCompile>
+      <Optimization>Full</Optimization>
+      <PreprocessorDefinitions>NDEBUG;_LIB;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>./inc;./src/inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <AdditionalOptions>/Zm128 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <PreBuildEvent>
+      <Command>boostbuildminimal.bat $(BoostPath) $(VisualStudioVersion) release</Command>
+    </PreBuildEvent>
+    <PreBuildEvent>
+      <Message>Compiling boost libraries</Message>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="inc\ABR.h" />
+    <ClInclude Include="inc\HttpAsyncContentDownload.h" />
+    <ClInclude Include="src\inc\AbandonChunk.h" />
+    <ClInclude Include="src\inc\ABRBridgeBase.h" />
+    <ClInclude Include="src\inc\ABRBridgeFactory.h" />
+    <ClInclude Include="src\inc\ABRBridgeInline.h" />
+    <ClInclude Include="src\inc\ABRBridgeNDS.h" />
+    <ClInclude Include="src\inc\AbrCommon.h" />
+    <ClInclude Include="src\inc\AbrSessionType.h" />
+    <ClInclude Include="src\inc\AbrSessionTypeInline.h" />
+    <ClInclude Include="src\inc\AbrVersion.h" />
+    <ClInclude Include="src\inc\AccessLockedResource.h" />
+    <ClInclude Include="src\inc\AccessLockedResourceInline.h" />
+    <ClInclude Include="src\inc\AccessUnitDeliverer.h" />
+    <ClInclude Include="src\inc\AccessUnitFifo.h" />
+    <ClInclude Include="src\inc\AccessUnitSegment.h" />
+    <ClInclude Include="src\inc\AdtsFinder.h" />
+    <ClInclude Include="src\inc\AssetDetail.h" />
+    <ClInclude Include="src\inc\AssetDetailTypes.h" />
+    <ClInclude Include="src\inc\AssetTimeline.h" />
+    <ClInclude Include="src\inc\AssetTimelineResolver.h" />
+    <ClInclude Include="src\inc\AudioFrameHeaderParser.h" />
+    <ClInclude Include="src\inc\AudioSegment.h" />
+    <ClInclude Include="src\inc\AudioSegmentParser.h" />
+    <ClInclude Include="src\inc\AudioSegmentSplitter.h" />
+    <ClInclude Include="src\inc\BandwidthPolicy.h" />
+    <ClInclude Include="src\inc\BandwidthPolicyState.h" />
+    <ClInclude Include="src\inc\BasePCRSegmenter.h" />
+    <ClInclude Include="src\inc\BinaryPointerFileAssetDetail.h" />
+    <ClInclude Include="src\inc\BinaryPointerFileDecodingProfile.h" />
+    <ClInclude Include="src\inc\BinaryPointerFileParser.h" />
+    <ClInclude Include="src\inc\Bind.h" />
+    <ClInclude Include="src\inc\BitLengthPredicate.h" />
+    <ClInclude Include="src\inc\BitLengthPredicateInline.h" />
+    <ClInclude Include="src\inc\BitstreamBuffer.h" />
+    <ClInclude Include="src\inc\BitstreamBufferInline.h" />
+    <ClInclude Include="src\inc\BitstreamCommon.h" />
+    <ClInclude Include="src\inc\BitstreamLocalStorage.h" />
+    <ClInclude Include="src\inc\BitstreamOptionalValue.h" />
+    <ClInclude Include="src\inc\BitstreamOptionalValueInline.h" />
+    <ClInclude Include="src\inc\BitstreamOverlayStorage.h" />
+    <ClInclude Include="src\inc\BitstreamParser.h" />
+    <ClInclude Include="src\inc\BitstreamParserInline.h" />
+    <ClInclude Include="src\inc\BitstreamRandomAccessor.h" />
+    <ClInclude Include="src\inc\BitstreamRead.h" />
+    <ClInclude Include="src\inc\BitstreamStructures.h" />
+    <ClInclude Include="src\inc\BitstreamStructuresDetail.h" />
+    <ClInclude Include="src\inc\BitstreamTypes.h" />
+    <ClInclude Include="src\inc\BpfStructures.h" />
+    <ClInclude Include="src\inc\BufferDeliverer.h" />
+    <ClInclude Include="src\inc\BufferDiscarder.h" />
+    <ClInclude Include="src\inc\BufferDiscarderInline.h" />
+    <ClInclude Include="src\inc\BufferReceiver.h" />
+    <ClInclude Include="src\inc\ByteRangeUri.h" />
+    <ClInclude Include="src\inc\CallbackDebugger.h" />
+    <ClInclude Include="src\inc\CallbackInstance.h" />
+    <ClInclude Include="src\inc\CallIf.h" />
+    <ClInclude Include="src\inc\casts.h" />
+    <ClInclude Include="src\inc\Chunk.h" />
+    <ClInclude Include="src\inc\ChunkDownloadInitialiser.h" />
+    <ClInclude Include="src\inc\ChunkFlushTrigger.h" />
+    <ClInclude Include="src\inc\ChunkInline.h" />
+    <ClInclude Include="src\inc\ChunkPreprocessor.h" />
+    <ClInclude Include="src\inc\ChunkSegmenter.h" />
+    <ClInclude Include="src\inc\ChunkSendInfo.h" />
+    <ClInclude Include="src\inc\ChunkTsDemux.h" />
+    <ClInclude Include="src\inc\CodecNumbers.h" />
+    <ClInclude Include="src\inc\CompilerAssertion.h" />
+    <ClInclude Include="src\inc\ConsumerCallback.h" />
+    <ClInclude Include="src\inc\ContentDownloader.h" />
+    <ClInclude Include="src\inc\ContiguousBuffer.h" />
+    <ClInclude Include="src\inc\DashAdaptationSet.h" />
+    <ClInclude Include="src\inc\DashAdaptationSetID.h" />
+    <ClInclude Include="src\inc\DashCommon.h" />
+    <ClInclude Include="src\inc\DashCommonInline.h" />
+    <ClInclude Include="src\inc\DashConstants.h" />
+    <ClInclude Include="src\inc\DashFileAssetDetail.h" />
+    <ClInclude Include="src\inc\DashFileParser.h" />
+    <ClInclude Include="src\inc\DashInitSegment.h" />
+    <ClInclude Include="src\inc\DashMPD.h" />
+    <ClInclude Include="src\inc\DashPeriod.h" />
+    <ClInclude Include="src\inc\DashRepresentation.h" />
+    <ClInclude Include="src\inc\DashSegmentInfo.h" />
+    <ClInclude Include="src\inc\DashSegmentList.h" />
+    <ClInclude Include="src\inc\DashSegmentTemplate.h" />
+    <ClInclude Include="src\inc\Decoder.h" />
+    <ClInclude Include="src\inc\DecryptionKey.h" />
+    <ClInclude Include="src\inc\DelivererContextLoop.h" />
+    <ClInclude Include="src\inc\DeliveryClock.h" />
+    <ClInclude Include="src\inc\DeliveryDrivenFeedback.h" />
+    <ClInclude Include="src\inc\DeliveryMode.h" />
+    <ClInclude Include="src\inc\DeliveryModeChangeListener.h" />
+    <ClInclude Include="src\inc\DeliveryPointAcquirer.h" />
+    <ClInclude Include="src\inc\DeliveryPointAcquirerInline.h" />
+    <ClInclude Include="src\inc\DeliveryQueue.h" />
+    <ClInclude Include="src\inc\DownloadableSegment.h" />
+    <ClInclude Include="src\inc\DownloadCommon.h" />
+    <ClInclude Include="src\inc\DownloadDeliverer.h" />
+    <ClInclude Include="src\inc\DownloadDelivererRole.h" />
+    <ClInclude Include="src\inc\DownloadDelivererRoleInline.h" />
+    <ClInclude Include="src\inc\DownloadM3u8FileParser.h" />
+    <ClInclude Include="src\inc\DownloadProgress.h" />
+    <ClInclude Include="src\inc\DownloadReceiver.h" />
+    <ClInclude Include="src\inc\DvbNumbers.h" />
+    <ClInclude Include="src\inc\EcmDetails.h" />
+    <ClInclude Include="src\inc\EmptyDecodingProfile.h" />
+    <ClInclude Include="src\inc\EnableSupportedFormats.h" />
+    <ClInclude Include="src\inc\EncryptionMethod.h" />
+    <ClInclude Include="src\inc\EncryptionState.h" />
+    <ClInclude Include="src\inc\Endianness.h" />
+    <ClInclude Include="src\inc\EventListenable.h" />
+    <ClInclude Include="src\inc\EventListenableInline.h" />
+    <ClInclude Include="src\inc\ExtMediaStreamData.h" />
+    <ClInclude Include="src\inc\FileParserBase.h" />
+    <ClInclude Include="src\inc\ForEachCircularBufferEntry.h" />
+    <ClInclude Include="src\inc\GroupedSegmentList.h" />
+    <ClInclude Include="src\inc\GroupedSegmentListInline.h" />
+    <ClInclude Include="src\inc\H264Parser.h" />
+    <ClInclude Include="src\inc\H264PictureFinder.h" />
+    <ClInclude Include="inc\HttpContentDownload.h" />
+    <ClInclude Include="src\inc\ID3TagParser.h" />
+    <ClInclude Include="src\inc\ID3TagParserDetail.h" />
+    <ClInclude Include="src\inc\IFrameSegmenter.h" />
+    <ClInclude Include="src\inc\IFrameTrickModeFilter.h" />
+    <ClInclude Include="src\inc\IndexManager.h" />
+    <ClInclude Include="src\inc\IndexManagerInline.h" />
+    <ClInclude Include="src\inc\IndexManagerStructures.h" />
+    <ClInclude Include="src\inc\IndexReadingManager.h" />
+    <ClInclude Include="src\inc\IndexReadingManagerInline.h" />
+    <ClInclude Include="src\inc\InitializationVector.h" />
+    <ClInclude Include="src\inc\InitializationVectorInline.h" />
+    <ClInclude Include="src\inc\InterruptibleSleep.h" />
+    <ClInclude Include="src\inc\IntType.h" />
+    <ClInclude Include="src\inc\IsDerivative.h" />
+    <ClInclude Include="src\inc\IsoBmffBox.h" />
+    <ClInclude Include="src\inc\IsoBmffBoxDefs.h" />
+    <ClInclude Include="src\inc\IsoBmffFileChunk.h" />
+    <ClInclude Include="src\inc\IsoBmffFileDeliverer.h" />
+    <ClInclude Include="src\inc\IsoBmffFileSegmenter.h" />
+    <ClInclude Include="src\inc\IsoBmffFragment.h" />
+    <ClInclude Include="src\inc\IsoBmffSegmentParser.h" />
+    <ClInclude Include="src\inc\IsPointer.h" />
+    <ClInclude Include="src\inc\IsSigned.h" />
+    <ClInclude Include="src\inc\LabelStreams.h" />
+    <ClInclude Include="src\inc\ListPopulationProxy.h" />
+    <ClInclude Include="src\inc\ListPopulationProxyInline.h" />
+    <ClInclude Include="src\inc\M3u8Common.h" />
+    <ClInclude Include="src\inc\M3u8ContentLoader.h" />
+    <ClInclude Include="src\inc\M3u8DocumentScope.h" />
+    <ClInclude Include="src\inc\M3u8ExtIFrameStreamInfRepresentation.h" />
+    <ClInclude Include="src\inc\M3u8ExtMediaRepresentation.h" />
+    <ClInclude Include="src\inc\M3u8FileAssetDetail.h" />
+    <ClInclude Include="src\inc\M3u8FileParser.h" />
+    <ClInclude Include="src\inc\M3u8MediaSource.h" />
+    <ClInclude Include="src\inc\M3u8MediaSourceSet.h" />
+    <ClInclude Include="src\inc\M3u8MediaSourceUriTagData.h" />
+    <ClInclude Include="src\inc\M3u8ParserErrorHandler.h" />
+    <ClInclude Include="src\inc\M3u8PlaylistUriTagData.h" />
+    <ClInclude Include="src\inc\M3u8Representation.h" />
+    <ClInclude Include="src\inc\M3u8RepresentationSet.h" />
+    <ClInclude Include="src\inc\M3u8ExtStreamInfRepresentation.h" />
+    <ClInclude Include="src\inc\M3u8Tag.h" />
+    <ClInclude Include="src\inc\M3u8TagDetails.h" />
+    <ClInclude Include="src\inc\M3u8TagInline.h" />
+    <ClInclude Include="src\inc\M3u8Types.h" />
+    <ClInclude Include="src\inc\M3u8UriBuilder.h" />
+    <ClInclude Include="src\inc\MakeType.h" />
+    <ClInclude Include="src\inc\MallocImpl.h" />
+    <ClInclude Include="src\inc\MemoryManagement.h" />
+    <ClInclude Include="src\inc\MpegNumbers.h" />
+    <ClInclude Include="src\inc\NonAssignable.h" />
+    <ClInclude Include="src\inc\NumericLimits.h" />
+    <ClInclude Include="src\inc\PacedDeliverer.h" />
+    <ClInclude Include="src\inc\PacedDelivererInline.h" />
+    <ClInclude Include="src\inc\PairOf.h" />
+    <ClInclude Include="src\inc\PandaAlgorithm.h" />
+    <ClInclude Include="src\inc\ParserRegister.h" />
+    <ClInclude Include="src\inc\Pat.h" />
+    <ClInclude Include="src\inc\PatDecodingProfile.h" />
+    <ClInclude Include="src\inc\pch.h" />
+    <ClInclude Include="src\inc\PCR.h" />
+    <ClInclude Include="src\inc\PcrSegmenter.h" />
+    <ClInclude Include="src\inc\PesFinder.h" />
+    <ClInclude Include="src\inc\PesHeaderTypes.h" />
+    <ClInclude Include="src\inc\PidFinder.h" />
+    <ClInclude Include="src\inc\PidFinderInline.h" />
+    <ClInclude Include="src\inc\PMT.h" />
+    <ClInclude Include="src\inc\PointerFileAssetDetail.h" />
+    <ClInclude Include="src\inc\PointerFileParser.h" />
+    <ClInclude Include="src\inc\PortableObjects.h" />
+    <ClInclude Include="src\inc\PortableObjectsBoost.h" />
+    <ClInclude Include="src\inc\PortableObjectsNoBoost.h" />
+    <ClInclude Include="src\inc\PortableObjectsNoStl.h" />
+    <ClInclude Include="src\inc\PortableObjectsStl.h" />
+    <ClInclude Include="src\inc\PortableObjectsXML.h" />
+    <ClInclude Include="src\inc\PortableObjectsXMLImplPugi.h" />
+    <ClInclude Include="src\inc\PositionResolutionData.h" />
+    <ClInclude Include="src\inc\PreprocessInfo.h" />
+    <ClInclude Include="src\inc\Primitive.h" />
+    <ClInclude Include="src\inc\PrimitiveInline.h" />
+    <ClInclude Include="src\inc\PublicationInterface.h" />
+    <ClInclude Include="src\inc\pugiconfig.hpp" />
+    <ClInclude Include="src\inc\pugixml.hpp" />
+    <ClInclude Include="src\inc\RegisterParser.h" />
+    <ClInclude Include="src\inc\RegisterParserBase.h" />
+    <ClInclude Include="src\inc\RegisterParserInline.h" />
+    <ClInclude Include="src\inc\RemoveCopy.h" />
+    <ClInclude Include="src\inc\RoughDurationSegmenter.h" />
+    <ClInclude Include="src\inc\ScatterCursor.h" />
+    <ClInclude Include="src\inc\ScopedEventListenerRegistration.h" />
+    <ClInclude Include="src\inc\ScopedEventListenerRegistrationInline.h" />
+    <ClInclude Include="src\inc\SeekRequest.h" />
+    <ClInclude Include="src\inc\SeekResponse.h" />
+    <ClInclude Include="src\inc\Segment.h" />
+    <ClInclude Include="src\inc\SegmentCount.h" />
+    <ClInclude Include="src\inc\SegmentDeliverer.h" />
+    <ClInclude Include="src\inc\Segmenter.h" />
+    <ClInclude Include="src\inc\SegmentIdAndOffsetMs.h" />
+    <ClInclude Include="src\inc\SegmentIdAndOffsetMsDetail.h" />
+    <ClInclude Include="src\inc\SegmentIdAndOffsetMsDetailInline.h" />
+    <ClInclude Include="src\inc\SegmentParserBase.h" />
+    <ClInclude Include="src\inc\SegmentRange.h" />
+    <ClInclude Include="src\inc\SelectedStreamPublishingInterface.h" />
+    <ClInclude Include="src\inc\SimpleFlowController.h" />
+    <ClInclude Include="src\inc\SimpleTsDemux.h" />
+    <ClInclude Include="src\inc\SmoothTrickModeFilter.h" />
+    <ClInclude Include="src\inc\SoftwarePCR.h" />
+    <ClInclude Include="src\inc\StartCodeFinder.h" />
+    <ClInclude Include="src\inc\StaticPolicy.h" />
+    <ClInclude Include="src\inc\StatusChangePublisher.h" />
+    <ClInclude Include="src\inc\StreamAnalysisData.h" />
+    <ClInclude Include="src\inc\StreamReferencePoint.h" />
+    <ClInclude Include="src\inc\StreamStatistics.h" />
+    <ClInclude Include="src\inc\StringOverlay.h" />
+    <ClInclude Include="src\inc\SubChannel.h" />
+    <ClInclude Include="src\inc\SubtitleSegmentParser.h" />
+    <ClInclude Include="src\inc\SubtitleSegmentSplitter.h" />
+    <ClInclude Include="src\inc\SyncContext.h" />
+    <ClInclude Include="src\inc\SyncContextFactory.h" />
+    <ClInclude Include="src\inc\SystemCounter.h" />
+    <ClInclude Include="src\inc\SystemCounterCallback.h" />
+    <ClInclude Include="src\inc\TextParser.h" />
+    <ClInclude Include="src\inc\ThreadObject.h" />
+    <ClInclude Include="src\inc\ThreadObjectInline.h" />
+    <ClInclude Include="src\inc\TimeoutPolicy.h" />
+    <ClInclude Include="src\inc\TSSegmentParser.h" />
+    <ClInclude Include="src\inc\VectorMap.h" />
+    <ClInclude Include="src\inc\TrickModeConfiguration.h" />
+    <ClInclude Include="src\inc\TrickModeFilter.h" />
+    <ClInclude Include="src\inc\TrickModeFilterDispatcher.h" />
+    <ClInclude Include="src\inc\TrickModeFilterDispatcherInline.h" />
+    <ClInclude Include="src\inc\TSFlowController.h" />
+    <ClInclude Include="src\inc\TSPacket.h" />
+    <ClInclude Include="src\inc\TsPacketHeaderTypes.h" />
+    <ClInclude Include="src\inc\TSPacketNonModifiable.h" />
+    <ClInclude Include="src\inc\TsSegment.h" />
+    <ClInclude Include="src\inc\TypeSelect.h" />
+    <ClInclude Include="src\inc\UnsegmentedChunk.h" />
+    <ClInclude Include="src\inc\UnsegmentedChunkSegmenter.h" />
+    <ClInclude Include="src\inc\URI.h" />
+    <ClInclude Include="src\inc\UrlBuilder.h" />
+    <ClInclude Include="src\inc\UserCallLogger.h" />
+    <ClInclude Include="src\inc\ValueHistory.h" />
+    <ClInclude Include="src\inc\ValueHistoryInline.h" />
+    <ClInclude Include="src\inc\WebVTTSegment.h" />
+    <ClInclude Include="src\inc\WebVTTSubtitleParser.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\AbandonChunk.cpp" />
+    <ClCompile Include="src\ABR.cpp" />
+    <ClCompile Include="src\ABRBridgeBase.cpp" />
+    <ClCompile Include="src\ABRBridgeFactory.cpp" />
+    <ClCompile Include="src\ABRBridgeNDS.cpp" />
+    <ClCompile Include="src\AccessUnitDeliverer.cpp" />
+    <ClCompile Include="src\AdtsFinder.cpp" />
+    <ClCompile Include="src\AssetDetail.cpp" />
+    <ClCompile Include="src\AssetTimeline.cpp" />
+    <ClCompile Include="src\AssetTimelineResolver.cpp" />
+    <ClCompile Include="src\AudioFrameHeaderParser.cpp" />
+    <ClCompile Include="src\AudioSegmentParser.cpp" />
+    <ClCompile Include="src\AudioSegmentSplitter.cpp" />
+    <ClCompile Include="src\BandwidthPolicy.cpp" />
+    <ClCompile Include="src\BandwidthPolicyState.cpp" />
+    <ClCompile Include="src\BinaryPointerFileAssetDetail.cpp" />
+    <ClCompile Include="src\BinaryPointerFileParser.cpp" />
+    <ClCompile Include="src\BitstreamCommon.cpp" />
+    <ClCompile Include="src\BufferDeliverer.cpp" />
+    <ClCompile Include="src\BufferReceiver.cpp" />
+    <ClCompile Include="src\CallbackDebugger.cpp" />
+    <ClCompile Include="src\CallbackInstance.cpp" />
+    <ClCompile Include="src\Chunk.cpp" />
+    <ClCompile Include="src\ChunkDownloadInitialiser.cpp" />
+    <ClCompile Include="src\ChunkFlushTrigger.cpp" />
+    <ClCompile Include="src\ChunkPreprocessor.cpp" />
+    <ClCompile Include="src\ChunkSendInfo.cpp" />
+    <ClCompile Include="src\ChunkTsDemux.cpp" />
+    <ClCompile Include="src\ContentDownloader.cpp" />
+    <ClCompile Include="src\ContiguousBuffer.cpp" />
+    <ClCompile Include="src\DashAdaptationSet.cpp" />
+    <ClCompile Include="src\DashCommon.cpp" />
+    <ClCompile Include="src\DashFileAssetDetail.cpp" />
+    <ClCompile Include="src\DashFileParser.cpp" />
+    <ClCompile Include="src\DashInitSegment.cpp" />
+    <ClCompile Include="src\DashMPD.cpp" />
+    <ClCompile Include="src\DashPeriod.cpp" />
+    <ClCompile Include="src\DashRepresentation.cpp" />
+    <ClCompile Include="src\DashSegmentInfo.cpp" />
+    <ClCompile Include="src\DashSegmentList.cpp" />
+    <ClCompile Include="src\DashSegmentTemplate.cpp" />
+    <ClCompile Include="src\DecryptionKey.cpp" />
+    <ClCompile Include="src\DelivererContextLoop.cpp" />
+    <ClCompile Include="src\DeliveryClock.cpp" />
+    <ClCompile Include="src\DeliveryMode.cpp" />
+    <ClCompile Include="src\DeliveryQueue.cpp" />
+    <ClCompile Include="src\DownloadableSegment.cpp" />
+    <ClCompile Include="src\DownloadDeliverer.cpp" />
+    <ClCompile Include="src\DownloadM3u8FileParser.cpp" />
+    <ClCompile Include="src\DownloadProgress.cpp" />
+    <ClCompile Include="src\DownloadReceiver.cpp" />
+    <ClCompile Include="src\EcmDetails.cpp" />
+    <ClCompile Include="src\EnableSupportedFormats.cpp" />
+    <ClCompile Include="src\ExtMediaStreamData.cpp" />
+    <ClCompile Include="src\FileParserBase.cpp" />
+    <ClCompile Include="src\H264PictureFinder.cpp" />
+    <ClCompile Include="src\ID3TagParser.cpp" />
+    <ClCompile Include="src\IFrameSegmenter.cpp" />
+    <ClCompile Include="src\IFrameTrickModeFilter.cpp" />
+    <ClCompile Include="src\IndexManager.cpp" />
+    <ClCompile Include="src\InitializationVector.cpp" />
+    <ClCompile Include="src\InterruptibleSleep.cpp" />
+    <ClCompile Include="src\IsoBmffBox.cpp" />
+    <ClCompile Include="src\IsoBmffBoxDefs.cpp" />
+    <ClCompile Include="src\IsoBmffFileDeliverer.cpp" />
+    <ClCompile Include="src\IsoBmffFileSegmenter.cpp" />
+    <ClCompile Include="src\IsoBmffFragment.cpp" />
+    <ClCompile Include="src\IsoBmffSegmentParser.cpp" />
+    <ClCompile Include="src\LabelStreams.cpp" />
+    <ClCompile Include="src\M3u8Common.cpp" />
+    <ClCompile Include="src\M3u8ContentLoader.cpp" />
+    <ClCompile Include="src\M3u8DocumentScope.cpp" />
+    <ClCompile Include="src\M3u8ExtIFrameStreamInfRepresentation.cpp" />
+    <ClCompile Include="src\M3u8ExtMediaRepresentation.cpp" />
+    <ClCompile Include="src\M3u8FileAssetDetail.cpp" />
+    <ClCompile Include="src\M3u8FileParser.cpp" />
+    <ClCompile Include="src\M3u8MediaSource.cpp" />
+    <ClCompile Include="src\M3u8MediaSourceSet.cpp" />
+    <ClCompile Include="src\M3u8MediaSourceUriTagData.cpp" />
+    <ClCompile Include="src\M3u8ParserErrorHandler.cpp" />
+    <ClCompile Include="src\M3u8PlaylistUriTagData.cpp" />
+    <ClCompile Include="src\M3u8Representation.cpp" />
+    <ClCompile Include="src\M3u8RepresentationSet.cpp" />
+    <ClCompile Include="src\M3u8ExtStreamInfRepresentation.cpp" />
+    <ClCompile Include="src\M3u8Tag.cpp" />
+    <ClCompile Include="src\M3u8TagDetails.cpp" />
+    <ClCompile Include="src\M3u8UriBuilder.cpp" />
+    <ClCompile Include="src\MemoryManagement.cpp" />
+    <ClCompile Include="src\ParserRegister.cpp" />
+    <ClCompile Include="src\pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\PCR.cpp" />
+    <ClCompile Include="src\PcrSegmenter.cpp" />
+    <ClCompile Include="src\PesFinder.cpp" />
+    <ClCompile Include="src\PMT.cpp" />
+    <ClCompile Include="src\PointerFileAssetDetail.cpp" />
+    <ClCompile Include="src\PointerFileParser.cpp" />
+    <ClCompile Include="src\PortableObjects.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeaderFile>
+      <DisableLanguageExtensions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</DisableLanguageExtensions>
+    </ClCompile>
+    <ClCompile Include="src\PortableObjectsNoBoost.cpp">
+      <DisableLanguageExtensions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</DisableLanguageExtensions>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeaderFile>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="src\PortableObjectsNoStl.cpp" />
+    <ClCompile Include="src\PortableObjectsXML.cpp" />
+    <ClCompile Include="src\PortableObjectsXMLImplPugi.cpp" />
+    <ClCompile Include="src\PositionResolutionData.cpp" />
+    <ClCompile Include="src\PreprocessInfo.cpp" />
+    <ClCompile Include="src\pugixml.cpp">
+      <DisableLanguageExtensions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</DisableLanguageExtensions>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ForcedIncludeFiles>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="src\RegisterParserBase.cpp" />
+    <ClCompile Include="src\RoughDurationSegmenter.cpp" />
+    <ClCompile Include="src\ScatterCursor.cpp" />
+    <ClCompile Include="src\SeekRequest.cpp" />
+    <ClCompile Include="src\SeekResponse.cpp" />
+    <ClCompile Include="src\Segment.cpp" />
+    <ClCompile Include="src\SegmentCount.cpp" />
+    <ClCompile Include="src\SegmentDeliverer.cpp" />
+    <ClCompile Include="src\Segmenter.cpp" />
+    <ClCompile Include="src\SegmentIdAndOffsetMs.cpp" />
+    <ClCompile Include="src\SegmentParserBase.cpp" />
+    <ClCompile Include="src\SegmentRange.cpp" />
+    <ClCompile Include="src\SimpleTsDemux.cpp" />
+    <ClCompile Include="src\SmoothTrickModeFilter.cpp" />
+    <ClCompile Include="src\SoftwarePCR.cpp" />
+    <ClCompile Include="src\StandardMalloc.cpp" />
+    <ClCompile Include="src\StartCodeFinder.cpp" />
+    <ClCompile Include="src\StatusChangePublisher.cpp" />
+    <ClCompile Include="src\StreamAnalysisData.cpp" />
+    <ClCompile Include="src\StreamReferencePoint.cpp" />
+    <ClCompile Include="src\StreamStatistics.cpp" />
+    <ClCompile Include="src\StringOverlay.cpp" />
+    <ClCompile Include="src\SubChannel.cpp" />
+    <ClCompile Include="src\SubtitleSegmentParser.cpp" />
+    <ClCompile Include="src\SubtitleSegmentSplitter.cpp" />
+    <ClCompile Include="src\SyncContext.cpp" />
+    <ClCompile Include="src\SyncContextFactory.cpp" />
+    <ClCompile Include="src\SystemCounter.cpp">
+      <DisableLanguageExtensions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</DisableLanguageExtensions>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ForcedIncludeFiles>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="src\TextParser.cpp" />
+    <ClCompile Include="src\TSFlowController.cpp" />
+    <ClCompile Include="src\TSPacket.cpp" />
+    <ClCompile Include="src\TSSegmentParser.cpp" />
+    <ClCompile Include="src\UnsegmentedChunk.cpp" />
+    <ClCompile Include="src\UnsegmentedChunkSegmenter.cpp" />
+    <ClCompile Include="src\URI.cpp" />
+    <ClCompile Include="src\UrlBuilder.cpp" />
+    <ClCompile Include="src\UrlBuilderFactory.cpp" />
+    <ClCompile Include="src\UserCallLogger.cpp" />
+    <ClCompile Include="src\UtcTimeInstant.cpp" />
+    <ClCompile Include="src\WebVTTSubtitleParser.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="consumer.dir\debug\BuildLog.htm" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

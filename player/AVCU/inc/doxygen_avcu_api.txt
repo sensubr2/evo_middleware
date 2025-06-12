@@ -1,0 +1,19 @@
+# Doxyfile 1.4.3
+
+# This file describes the settings to be used by the documentation system
+# doxygen (www.doxygen.org) for a component
+
+@INCLUDE_PATH = ../../../../tools/cots/doxygen_win32/config
+@INCLUDE = $(DOXY_CONF)
+
+ENABLED_SECTIONS = STANDALONE_ICD \
+		   PUBLIC_API
+		   
+HTML_OUTPUT = avcu_api_html
+
+# This is where you have stored any images for use in the docs (e.g. state machine diagrams)
+# IMAGE_PATH = ./images
+
+# you'll need a copy of this file per interface held within the component/inc directory. 
+# Ensure you explicitly include any common header files!
+INPUT = avcu_api.h

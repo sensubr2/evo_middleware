@@ -1,0 +1,30 @@
+#*****************************************************************
+#
+# Copyright (C) Microsoft Corporation. All rights reserved.
+#
+#*****************************************************************
+
+MSPK_TARGETNAME=Executive
+MSPK_TARGETPATH=Platform/$(MSPK_PLATFORM)/PALimpl/$(MSPK_TARGETNAME)
+
+
+MSPK_CDEFINES= 
+
+
+MSPK_DBG_CDEFINES= 
+
+
+MSPK_SOURCES= \
+    pkExecutive.c \
+	pkExtra.c	 \
+	pkGUIDs.c \
+	pkMem.cpp 
+
+
+MSPK_INCLUDES= \
+	$(MSPK_PAL_INCLUDES); \
+    $(ABR_DIR)/src/inc; \
+    $(ABR_DIR)/inc;
+
+IN_PAL_IMPL=1
+

@@ -1,0 +1,9 @@
+/NDS/test.mov        --output-path /NDS
+/NDS/test.asf        --output-path /NDS
+/NDS/test.mp4        --output-path /NDS
+/NDS/test.flv        --output-path /NDS
+/NDS/test.mkv        --output-path /NDS
+/NDS/test.avi        --output-path /NDS
+/NDS/test_sub01.wmv  --output-path /NDS --cmd-file /NDS/test_sub01.cmd
+/NDS/test_sub02.mkv  --output-path /NDS
+/NDS/test.mp3        --output-path /NDS

@@ -1,0 +1,222 @@
+version 1.07
+        1.Framework
+            Changes are done in function parser_ffmpeg_read_packet to return the error that was raised by internal levels
+            
+version 1.06
+        1.mp4
+           Changes are done to reduce the number of seeks in files which have large frames
+           
+version 1.05
+        1.mp4
+           Changes done to fix out-of-bounds access of stts array
+           
+version 1.04
+        1.mp4
+           Changes are done to fix fastforward issues (seek)
+
+version 1.03
+        1.ASF
+           Changes are done to fix MISRA warnings
+        2.Framework
+           Changes are done to fix the compiler warning
+
+version 1.02
+        1.MP4,ASF,MKV
+           Changes are done in mp4,mkv and asf parsers to remove the MISRA warnings
+
+version 1.01
+        1.MP4
+           Changes are done in mp4 parser to handle the new version 2 of stsd box/atom
+
+version 1.00
+        1.MP4,ASF,MKV
+           Changes are done in mp4,asf and mkv parsers to improve the seek functionality
+
+version 0.99
+        1.MP4
+           Changes are done to fix the out of bound memory access happening in CTTS parsing
+
+version 0.98
+        1.MP4
+           Changes are done in function parse_av_config to initialize the offset to proper value
+
+version 0.97
+        1.MP4
+           Changes are done in function parse_av_config to initialize the offset to proper value
+
+version 0.96
+        1.ASF
+           Changes are done in asf parser to provide support to play files from servers which do not support range requests
+
+version 0.95
+        1. MP4
+           Changes are done in mp4 parser to provide windowing support for STTS box
+
+version 0.94
+        1. Framework
+            Change are done to reset the priv_data[release 2] to zero
+
+version 0.93
+        1. Framework
+            Changes are done in function parser_ffmpeg_shutdown to reset the priv_data of AVFormatContext to zero
+
+version 0.92
+        1. Framework
+            Changes are done in parser_ffmpeg_read_header error scenaio to avoid calling av_parser_shutdown
+
+version 0.91
+        1. Framework
+            Error handling done in av_parser_shutdown to avoid NULL pointer access
+
+version 0.90
+        1. MP4
+            Added code to handle the parsing of 'glbl' atom. New function parse_glbl added
+
+version 0.89
+        1. MP4
+            Fixed KW Misra Warnings
+
+version 0.88
+        1. ASF
+            Freed up the packet list while seeking to 0th position
+version 0.87
+        1. MP4
+            The language information is interpretted and parsed in parse_mdhd()
+version 0.86
+        1. Replaced the lable ERROR with ERROR_HANDLING in mp4 and matroska files 
+           due to compilation issues.
+
+version 0.85
+        1. Support for wave box inside stsd.
+
+version 0.84
+        1. Changes done in framework, asf and mp4 parsers to remove KW MISRA warnings
+
+version 0.83
+        1. Changes done in framework, asf, mkv and mp4 parsers for remove KW MISRA warnings
+
+version 0.82
+        1. WAVEFORMATEX creation in asf container
+
+version 0.81
+        1. KW MISRA warnings removed in framework,asf,mkv and mp4 parsers [7th release]
+
+version 0.80
+        1. Changes are done in mp4 parser to avoid the out-of-bounds access of ctts.data
+
+version 0.79
+        1. In cse of codec tag being "V_MS/VFW/FOURCC" only the last 4 bytes of extra data needs to be added and passed by parser
+        2. Added missing mapping of 'vc1'
+
+version 0.78
+        1. WP2611 - Exporting container seek capabilities by AV PARSER
+
+version 0.77
+        1. KW MISRA warnings removed in framework and Matroska parser [ 6th release]
+
+version 0.76
+        1. KW MISRA warnings removed in framewrok & Matroska parser [5th release]
+
+version 0.75
+        1. KW MISRA warnings removed in framewrok & Matroska parser [4th release]
+
+version 0.74
+        1. KW MISRA warnings removed in framewrok,mp4 and mkv [3rd release]
+        2. Fix for MP4 crash issue.
+
+version 0.73
+        1. KW MISRA warnings removed in framework, mp4, mkv and asf parsers [ 2nd release ]
+        
+version 0.72
+        1. Klockwork MISRA warnings removed in framework, mp4 and mkv 
+        
+version 0.71
+    [asf]
+        1. Changes to add STRUCT_B & avg_time_per_frame to the extra-data
+    [mp4]
+        1. Changes to handle non-interleaved files.
+
+version 0.70
+    [mp4]
+        1. Support CO64 windowing mechanism in the new parsers.
+        2. Changes in mp4 seek to return the first frame equal or next to the given time.
+    [framework]
+        1. Changing the return type of function 'mem_get_be64'.
+        2. Changes in parser_ffmpeg_seek function to rescale the time to milliseconds.
+
+version 0.69
+    [asf]
+        1. As per spec we should use play_duration by subtracting the preroll
+        as default, and only if its not set we need to use send_duration without 
+        subtracting the preroll
+    [framework]
+        1. Changed the error log to warning message
+        2. Avoiding the assignment of pkt data in case we are skipping the track
+        
+version 0.68
+    [mkv]
+        1. Addition of missing break statement in function matroska_parser_track_encoding_data for
+           case MATROSKA_ID_ENCODINGCOMPRESSION
+version 0.67
+    [mkv]
+        1. The specific sample has track entry before the TimecodeScale. 
+           Hence the calucation of defaultDuration is done after the complete header information is parsed
+
+version 0.66
+    [mkv]
+	    1. TimeCode Scaling of MKV files.
+	[asf]
+	    1. Handling of preroll time in ASF parser. Changes are done to calculate the file duration 
+		   and pts values. Also handled asf_seek.
+
+version 0.65
+    [framework]
+	    1. Updating the file duration to ffmpeg data structures
+    [mp4]
+	    1. Increased the threshold for switching between the tracks from 1.5 seconds to 3 seconds
+		2. Implemented CTTS windowing to reduce the memory usage 
+
+version 0.64
+    [framework]
+	    1. Mapped all the codec ids that was mapped in the old parser
+		2. If the codec id is not identified then we do not add such streams to ffmpeg's context
+	[mp4]
+	    1. Added the change to parse strf box. [i.e to extract the extra data]
+
+version 0.63:
+	[framework] 
+		1. Mapped vorbis and theora codec id's in ffmpeg_wrap
+		2. If the codec id is not set, then set  st->discard = AVDISCARD_ALL;
+	[mkv]
+		1. Supports streaming clusters, that is cluster size is 0xff which means infinite.
+		2. Handle the track timescale correctly.
+		3. Handle cases where the duration is given first and then the timescale is given
+	[mp4]
+		1. fixed the problem where when we seek behind and from then onwards the keyframe
+		   where not identified correctly.
+
+version 0.62:
+	[mkv] bug fixes in MKV.
+    Seek to the correct offset when there is  handled  EBML in function
+    Matroska_parse_seek_information.
+
+version 0.61:
+	Fixed issues when compiling with ffmpeg-0.11.1
+
+version 0.6:
+	works with ffmpeg 0.10.2 and above.
+	removed all misra warnings
+
+version 0.4:
+	implemented mkv parsers and tested it. See final results attached with it.
+	also implemented proper PCM handling with MP4. (some PCM codecs are not mapped yet).
+
+version 0.3:
+	implemented asf parsers and tested it. See final results attached with it
+
+version 0.2:
+	insert the vui information if necessary
+
+version 0.1:
+	first version code
+	first code drop of the new parser

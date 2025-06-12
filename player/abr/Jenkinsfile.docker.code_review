@@ -1,0 +1,38 @@
+#!/usr/bin/env groovy
+
+// build script for code review job
+
+String getEmailList(String defaultEmailRecipients, String gitCommitter) {
+  // send to commit author only
+  return gitCommitter
+}
+
+// called by main Jenkinsfile
+// called after code checkout, in docker image
+def build(def gitHash, def centos) {
+  // start build stages, with timeout
+  timeout(time: 50, unit: 'MINUTES') {
+    centos.inside('--ulimit core=0') { // sh commands here are executed within docker image!
+      // 64-bit build by default!
+      stage('Compile') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_default_opts'
+      }
+      // 32-bit build can flag different -Wconversion errors to 64-bit build
+      stage('Compile 32bit') {
+        // build separately from tests, so that failures are properly reported as test or compile issues and to allow compiler warnings to be reported (only show up in build results, not top-level)
+        sh 'cd ABR && make -j6 build_all32_opts'
+      }
+
+      stage('Run Tests') {
+        // run unit and component tests, report test results
+        sh 'cd ABR && make testDefaultCI > ../buildLogs/testDefaultCI.log  2> ../buildLogs/testDefaultCI.stderr.log'
+        junit 'ABR/target/surefire-reports/*.xml'
+      }
+
+    } // end of docker
+  } // timeout
+}
+
+// needed to allow this script to be loaded and functions called
+return this

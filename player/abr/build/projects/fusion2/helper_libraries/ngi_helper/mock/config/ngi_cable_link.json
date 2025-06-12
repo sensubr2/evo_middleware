@@ -1,0 +1,88 @@
+{
+    "ngi_cablelink_get_capabilities":{
+	"NGI_STATUS": "NGI_STATUS_OK", 
+        "Value":{
+				"Capabilities":[
+							{
+							"dev" : 12345,
+							"Capabilities":1
+						},
+						{
+							"dev" : 34567,
+							"Capabilities":1
+						},	
+						{
+							"dev" : 23456,
+							"Capabilities":1
+						}
+				]
+                }
+    },
+    "ngi_cablelink_get_info":{
+	"NGI_STATUS": "NGI_STATUS_OK", 
+        "Value":{
+				"CableLinkInfos":[
+							{
+							"dev" : 12345,
+							"CableLinkInfo":{
+								"state":"NGI_CABLELINK_STATE_OPERATIONAL",
+								"scanStatus":"NGI_CABLELINK_SCAN_STATUS_RUNNING",
+								"annex":"NGI_CABLELINK_ANNEX_A",
+								"downstreamSNR":105,
+								"downstreamFrequency":10000,
+								"downstreamModulation":"NGI_CABLELINK_MODULATION_16QAM",
+								"downstreamChannelID":0,
+								"downstreamPowerLevel":105,
+								"downstreamSymbolRate":103,
+								"upstreamFrequency":1000,
+								"upstreamModulation":"NGI_CABLELINK_MODULATION_16QAM",
+								"upstreamChannelID":0,
+								"upstreamSymbolRate":10,
+								"upstreamPowerLevel":105
+							}
+						},
+						{
+							"dev" : 34567,
+							"CableLinkInfo":{
+								"state":"NGI_CABLELINK_STATE_OPERATIONAL",
+								"scanStatus":"NGI_CABLELINK_SCANLIST_STATUS_NOT_SET",
+								"annex":"NGI_CABLELINK_ANNEX_A",
+								"downstreamSNR":105,
+								"downstreamFrequency":10000,
+								"downstreamModulation":"NGI_CABLELINK_MODULATION_16QAM",
+								"downstreamChannelID":0,
+								"downstreamPowerLevel":105,
+								"downstreamSymbolRate":103,
+								"upstreamFrequency":1000,
+								"upstreamModulation":"NGI_CABLELINK_MODULATION_16QAM",
+								"upstreamChannelID":0,
+								"upstreamSymbolRate":10,
+								"upstreamPowerLevel":105
+							}
+						},	
+						{
+							"dev" : 23456,
+							"CableLinkInfo":{
+								"state":"NGI_CABLELINK_STATE_OPERATIONAL",
+								"scanStatus":"NGI_CABLELINK_SCAN_STATUS_RUNNING_LIST",
+								"annex":"NGI_CABLELINK_ANNEX_B",
+								"downstreamSNR":105,
+								"downstreamFrequency":10000,
+								"downstreamModulation":"NGI_CABLELINK_MODULATION_8QAM",
+								"downstreamChannelID":123,
+								"downstreamPowerLevel":106,
+								"downstreamSymbolRate":153,
+								"upstreamFrequency":1000,
+								"upstreamModulation":"NGI_CABLELINK_MODULATION_256QAM",
+								"upstreamChannelID":23,
+								"upstreamSymbolRate":19,
+								"upstreamPowerLevel":107
+							}
+						}
+				]
+                }
+    },
+    "ngi_cablelink_set_scanlist":{
+	"NGI_STATUS": "NGI_STATUS_OK" 
+    }
+}

@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<MPD xmlns:xsi="true" xmlns="true" xsi:schemaLocation="true" type="static" profiles="urn:mpeg:profile:dash:m2ts-simple" minBufferTime="PT2S">
+	<Period id="SegmentList only" duration="PT1M45S">
+		<SegmentList timescale="1000" />
+		<AdaptationSet mimeType="video/mp2t">
+			<Representation id="/1000" bandwidth="1000000">
+				<SegmentList duration="5000" >
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000500.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000501.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000502.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000503.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000504.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000505.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000506x.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000507.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000508.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000509.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/0000050A.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/0000050B.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/0000050C.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/0000050D.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/0000050E.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/0000050F.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000510.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000511.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000512.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000513.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1000/00000514.ts" />
+				</SegmentList>
+			</Representation>
+			<Representation id="/1500" bandwidth="1500000">
+				<SegmentList duration="5000" >
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000500.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000501.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000502.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000503.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000504.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000505.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000506x.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000507.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000508.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000509.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/0000050A.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/0000050B.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/0000050C.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/0000050D.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/0000050E.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/0000050F.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000510.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000511.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000512.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000513.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/1500/00000514.ts" />
+				</SegmentList>
+			</Representation>
+			<Representation id="/2000" bandwidth="2000000">
+				<SegmentList duration="5000" >
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000500.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000501.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000502.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000503.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000504.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000505.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000506x.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000507.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000508.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000509.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/0000050A.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/0000050B.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/0000050C.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/0000050D.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/0000050E.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/0000050F.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000510.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000511.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000512.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000513.ts" />
+					<SegmentURL media="http://172.20.102.1/~gpitt/abr/backtothefuture/2000/00000514.ts" />
+				</SegmentList>
+			</Representation>
+		</AdaptationSet>
+	</Period>
+</MPD>

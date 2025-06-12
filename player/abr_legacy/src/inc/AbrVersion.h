@@ -1,0 +1,6 @@
+#ifndef ABRVERSION_H
+#define ABRVERSION_H
+
+#define ABR_VERSION_BRANCH trunk
+#define ABR_VERSION_REVISION 9995
+#endif

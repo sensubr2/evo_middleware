@@ -1,0 +1,4 @@
+# force shell scripts to have unix line endings
+*.sh	eol=lf
+Vagrantfile eol=lf
+

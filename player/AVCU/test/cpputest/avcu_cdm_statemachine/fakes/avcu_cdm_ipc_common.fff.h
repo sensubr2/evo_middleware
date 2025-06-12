@@ -1,0 +1,8 @@
+#include "fff.h"
+#include "avcu_cdm_ipc_common.h"
+
+/*
+FAKE_VOID_FUNCTION2(AVCU_CDM_IpcInitVarData, AVCU_CDM_VAR_LEN_BUF *, uint32_t);
+FAKE_VALUE_FUNCTION4(SYSTEM_STATUS, AVCU_CDM_IpcStoreVarData, const void *, uint32_t, AVCU_CDM_VAR_SZ_DATA_ELEMENT *, AVCU_CDM_VAR_LEN_BUF *);
+FAKE_VALUE_FUNCTION1(SYSTEM_STATUS, AVCU_CDM_IpcMarkClosedVarData, AVCU_CDM_VAR_LEN_BUF *);
+*/

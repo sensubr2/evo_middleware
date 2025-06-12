@@ -1,0 +1,535 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="DebugBoostDC|Win32">
+      <Configuration>DebugBoostDC</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugBoost|Win32">
+      <Configuration>DebugBoost</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugStl|Win32">
+      <Configuration>DebugStl</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseBoost|Win32">
+      <Configuration>ReleaseBoost</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseStl|Win32">
+      <Configuration>ReleaseStl</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3B0CCD3D-8109-4608-BFDE-5BDA7699A4C3}</ProjectGuid>
+    <RootNamespace>UnitTests</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v110</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\TestFilters.props" />
+    <Import Project="..\CommonBuildOptions.props" />
+    <Import Project="..\TestApps.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\TestFilters.props" />
+    <Import Project="..\CommonBuildOptions.props" />
+    <Import Project="..\TestApps.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\TestFilters.props" />
+    <Import Project="..\CommonBuildOptions.props" />
+    <Import Project="..\TestApps.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\TestFilters.props" />
+    <Import Project="..\CommonBuildOptions.props" />
+    <Import Project="..\TestApps.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\TestFilters.props" />
+    <Import Project="..\CommonBuildOptions.props" />
+    <Import Project="..\TestApps.props" />
+    <Import Project="..\Boost.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\TestFilters.props" />
+    <Import Project="..\CommonBuildOptions.props" />
+    <Import Project="..\TestApps.props" />
+    <Import Project="..\Boost.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\TestFilters.props" />
+    <Import Project="..\CommonBuildOptions.props" />
+    <Import Project="..\TestApps.props" />
+    <Import Project="..\Boost.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>11.0.50727.1</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;$(KitchenSink);$(UseAllPorting);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <ForceSymbolReferences>
+      </ForceSymbolReferences>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(MakeTestRunner)" "$(ProjectDir)" "$(TargetPath)" &gt;"$(TestRunner)"</Command>
+      <Message>Making test runner</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <Optimization>Full</Optimization>
+      <PreprocessorDefinitions>NDEBUG;$(KitchenSink);$(UseAllPorting);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <ForceSymbolReferences>
+      </ForceSymbolReferences>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(MakeTestRunner)" "$(ProjectDir)" "$(TargetPath)" &gt;"$(TestRunner)"</Command>
+      <Message>Making test runner</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>ABR_NO_BOOST;_DEBUG;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <ForceSymbolReferences>
+      </ForceSymbolReferences>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(MakeTestRunner)" "$(ProjectDir)" "$(TargetPath)" &gt;"$(TestRunner)"</Command>
+      <Message>Making test runner</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">
+    <ClCompile>
+      <Optimization>Full</Optimization>
+      <PreprocessorDefinitions>ABR_NO_BOOST;NDEBUG;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <ForceSymbolReferences>
+      </ForceSymbolReferences>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(MakeTestRunner)" "$(ProjectDir)" "$(TargetPath)" &gt;"$(TestRunner)"</Command>
+      <Message>Making test runner</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <AdditionalOptions>/Zm128 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <ForceSymbolReferences>
+      </ForceSymbolReferences>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(MakeTestRunner)" "$(ProjectDir)" "$(TargetPath)" &gt;"$(TestRunner)"</Command>
+      <Message>Making test runner</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;ABR_USE_DECODER_CLOCK;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <AdditionalOptions>/Zm128 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <ForceSymbolReferences>
+      </ForceSymbolReferences>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(MakeTestRunner)" "$(ProjectDir)" "$(TargetPath)" &gt;"$(TestRunner)"</Command>
+      <Message>Making test runner</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">
+    <ClCompile>
+      <Optimization>Full</Optimization>
+      <PreprocessorDefinitions>NDEBUG;$(KitchenSink);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <AdditionalOptions>/Zm128 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <ForceSymbolReferences>
+      </ForceSymbolReferences>
+    </Link>
+    <PostBuildEvent>
+      <Command>"$(MakeTestRunner)" "$(ProjectDir)" "$(TargetPath)" &gt;"$(TestRunner)"</Command>
+      <Message>Making test runner</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AccessUnitDelivererTest.cpp" />
+    <ClCompile Include="AlignmentTest.cpp" />
+    <ClCompile Include="AssetDetailTest.cpp" />
+    <ClCompile Include="AssetTimelineResolverTest.cpp" />
+    <ClCompile Include="AssetTimelineTest.cpp" />
+    <ClCompile Include="AudioFrameHeaderParserTest.cpp" />
+    <ClCompile Include="BandwidthPolicySnooper.cpp" />
+    <ClCompile Include="BandwidthPolicyTest.cpp" />
+    <ClCompile Include="BaseStructorCounterStats.cpp" />
+    <ClCompile Include="BinaryPointerFileParserTest.cpp" />
+    <ClCompile Include="BinaryPointerFileTest.cpp" />
+    <ClCompile Include="BitrateSelectionRequirements.cpp" />
+    <ClCompile Include="BufferReceiverCallbackHandler.cpp" />
+    <ClCompile Include="BufferReceiverTest.cpp" />
+    <ClCompile Include="BufferReceiverUTCNavigationEventTest.cpp" />
+    <ClCompile Include="CastsTest.cpp" />
+    <ClCompile Include="ChunkPreprocessorStub.cpp" />
+    <ClCompile Include="ChunkTsDemuxTest.cpp" />
+    <ClCompile Include="DashFileParserTest.cpp" />
+    <ClCompile Include="DashSegmentTemplateTest.cpp" />
+    <ClCompile Include="DeliveryPointAcquirerTest.cpp" />
+    <ClCompile Include="DeliveryQueueStub.cpp" />
+    <ClCompile Include="DownloadDelivererTest.cpp" />
+    <ClCompile Include="DownloadFromExpectations.cpp" />
+    <ClCompile Include="DownloadM3u8FileParserTest.cpp" />
+    <ClCompile Include="DownloadReceiverTest.cpp" />
+    <ClCompile Include="GroupedSegmentListTest.cpp" />
+    <ClCompile Include="GuardedMemoryAllocator.cpp" />
+    <ClCompile Include="HlsLivePositioningTests.cpp" />
+    <ClCompile Include="HlsVodPositioningTests.cpp" />
+    <ClCompile Include="HttpContentDownload.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">
+      </PrecompiledHeaderFile>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">
+      </PrecompiledHeaderFile>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">
+      </PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeaderFile>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+      </PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">
+      </PrecompiledHeaderFile>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">
+      </PrecompiledHeaderFile>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">
+      </ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">
+      </ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">
+      </ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+      </ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">
+      </ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">
+      </ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="ID3ParserTest.cpp" />
+    <ClCompile Include="IsoBmffBoxParserTest.cpp" />
+    <ClCompile Include="IsoBmffFileDelivererTest.cpp" />
+    <ClCompile Include="M3u8ContentLoaderTest.cpp" />
+    <ClCompile Include="M3u8FileParserTest.cpp" />
+    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="PacedDelivererTest.cpp" />
+    <ClCompile Include="PandaBandwidthPolicyTest.cpp" />
+    <ClCompile Include="PandaBufferReceiverTest.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="PidFinderTest.cpp" />
+    <ClCompile Include="PmtParserTest.cpp" />
+    <ClCompile Include="PointerFileAssetDetailTest.cpp" />
+    <ClCompile Include="PointerFileParserTest.cpp" />
+    <ClCompile Include="PortableObjectsNoBoostTest.cpp" />
+    <ClCompile Include="PortableObjectsNoStlTest.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='DebugStl|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='ReleaseStl|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='DebugBoost|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='DebugBoostDC|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='ReleaseBoost|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="PortableObjectsTest.cpp" />
+    <ClCompile Include="SegmentDelivererTest.cpp" />
+    <ClCompile Include="SegmenterTest.cpp" />
+    <ClCompile Include="SegmentIdAndOffsetMsTest.cpp" />
+    <ClCompile Include="SegmentRangeTest.cpp" />
+    <ClCompile Include="SoftwarePCRTest.cpp" />
+    <ClCompile Include="StringOverlayTest.cpp" />
+    <ClCompile Include="SubtitleTest.cpp" />
+    <ClCompile Include="SystemCounterMock.cpp" />
+    <ClCompile Include="TestUrlBuilderFactory.cpp" />
+    <ClCompile Include="TrivialPreprocessor.cpp" />
+    <ClCompile Include="TSPacketTest.cpp" />
+    <ClCompile Include="TSSegmentParserTest.cpp" />
+    <ClCompile Include="URITest.cpp" />
+    <ClCompile Include="UrlBuilderTest.cpp" />
+    <ClCompile Include="UserCallLoggerTest.cpp" />
+    <ClCompile Include="UtcTimeInstantTest.cpp" />
+    <ClCompile Include="ValueHistoryTest.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\bxbIsoBmffSupport.testMerge\ABR\UnitTests\IsoBmffBoxParserTestInfraVerifier.h" />
+    <ClInclude Include="AccessUnitDelivererTest.h" />
+    <ClInclude Include="AlignmentTest.h" />
+    <ClInclude Include="AssetDetailTest.h" />
+    <ClInclude Include="AssetTimelineResolverTest.h" />
+    <ClInclude Include="AssetTimelineTest.h" />
+    <ClInclude Include="AudioFrameHeaderParserTest.h" />
+    <ClInclude Include="BandwidthPolicySnooper.h" />
+    <ClInclude Include="BandwidthPolicyTest.h" />
+    <ClInclude Include="BaseStructorCounterStats.h" />
+    <ClInclude Include="BinaryPointerFileParserTest.h" />
+    <ClInclude Include="BinaryPointerFileTest.h" />
+    <ClInclude Include="BitrateSelectionRequirements.h" />
+    <ClInclude Include="BufferReceiverCallbackHandler.h" />
+    <ClInclude Include="BufferReceiverTest.h" />
+    <ClInclude Include="BufferReceiverUTCNavigationEventTest.h" />
+    <ClInclude Include="ChunkPreprocessorStub.h" />
+    <ClInclude Include="ChunkTsDemuxTest.h" />
+    <ClInclude Include="ContentDownloaderStub.h" />
+    <ClInclude Include="DashFileParserTest.h" />
+    <ClInclude Include="DashSegmentTemplateTest.h" />
+    <ClInclude Include="DeliveryPointAcquirerTest.h" />
+    <ClInclude Include="DeliveryQueueStub.h" />
+    <ClInclude Include="DownloadDelivererTest.h" />
+    <ClInclude Include="DownloadFromExpectations.h" />
+    <ClInclude Include="DownloadM3u8FileParserTest.h" />
+    <ClInclude Include="DownloadReceiverTest.h" />
+    <ClInclude Include="DummyDownloadCallback.h" />
+    <ClInclude Include="GroupedSegmentListTest.h" />
+    <ClInclude Include="DummyTimeoutPolicy.h" />
+    <ClInclude Include="GtestHelper.h" />
+    <ClInclude Include="GuardedMemoryAllocator.h" />
+    <ClInclude Include="HlsLivePositioningTests.h" />
+    <ClInclude Include="HlsVodPositioningTests.h" />
+    <ClInclude Include="ID3ParserTest.h" />
+    <ClInclude Include="IsoBmffBoxParserTest.h" />
+    <ClInclude Include="IsoBmffFileDelivererTest.h" />
+    <ClInclude Include="M3u8ContentLoaderTest.h" />
+    <ClInclude Include="M3u8FileParserTest.h" />
+    <ClInclude Include="PacedDelivererTest.h" />
+    <ClInclude Include="PandaBandwidthPolicyTest.h" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="PidFinderTest.h" />
+    <ClInclude Include="PmtParserTest.h" />
+    <ClInclude Include="PointerFileAssetDetailTest.h" />
+    <ClInclude Include="PointerFileParserTest.h" />
+    <ClInclude Include="PortableObjectsNoBoostTest.h" />
+    <ClInclude Include="PortableObjectsNoStlTest.h" />
+    <ClInclude Include="PortableObjectsTest.h" />
+    <ClInclude Include="SegmentDelivererTest.h" />
+    <ClInclude Include="SegmentDelivererTestFramework.h" />
+    <ClInclude Include="SegmenterTest.h" />
+    <ClInclude Include="SegmentIdAndOffsetMsTest.h" />
+    <ClInclude Include="SegmentRangeTest.h" />
+    <ClInclude Include="SoftwarePCRTest.h" />
+    <ClInclude Include="StringOverlayTest.h" />
+    <ClInclude Include="StructorCounter.h" />
+    <ClInclude Include="StructorCounterInline.h" />
+    <ClInclude Include="StructorCounterStats.h" />
+    <ClInclude Include="StructorCounterStatsInline.h" />
+    <ClInclude Include="StructorStatsChecks.h" />
+    <ClInclude Include="SubtitleTest.h" />
+    <ClInclude Include="SystemCounterMock.h" />
+    <ClInclude Include="SystemCounterTest.h" />
+    <ClInclude Include="Tester.h" />
+    <ClInclude Include="TesterInline.h" />
+    <ClInclude Include="TestHelper.h" />
+    <ClInclude Include="TestUrlBuilder.h" />
+    <ClInclude Include="TrivialPreprocessor.h" />
+    <ClInclude Include="TSPacketTest.h" />
+    <ClInclude Include="TSSegmentParserTest.h" />
+    <ClInclude Include="URITest.h" />
+    <ClInclude Include="UrlBuilderTest.h" />
+    <ClInclude Include="UsefulAssert.h" />
+    <ClInclude Include="UserCallLoggerTest.h" />
+    <ClInclude Include="UtcTimeInstantTest.h" />
+    <ClInclude Include="ValueHistoryTest.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Consumer.vcxproj">
+      <Project>{021eb793-e0ee-4ccb-a2f3-00276503893d}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\gtest-1.6.0\msvc\gtest.vcxproj">
+      <Project>{c8f6c172-56f2-4e76-b5fa-c3b423b31be7}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\gtest-1.6.0\msvc\gtest_main.vcxproj">
+      <Project>{3af54c8a-10bf-4332-9147-f68ed9862032}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

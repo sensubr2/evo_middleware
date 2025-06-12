@@ -1,0 +1,154 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body, html {
+  height: 100%;
+  background-color: #aaaaff;
+}
+
+ul.tabs {
+  margin: 0 0 15px 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size:12px
+}
+
+h1 { font-size: 18pt; padding: 10px 0 10px 0 }
+h2 { font-size: 14pt; padding: 5px 0 10px 0 }
+
+ul.tabs ul, ul.tabs ul li {
+  list-style: none;
+  margin: 0;
+  padding: 0
+}
+ 
+ul.tabs ul.jxtabs-nav {
+  border-bottom: solid 1px #cccccc;
+  height: 25px;
+  width: 100%
+}
+
+ul.tabs ul.jxtabs-nav li {
+  float:left;
+  margin-right:3px;
+  border-top:solid 1px #ccc;
+  border-left:solid 1px #cccccc;
+  border-right:solid 1px #cccccc
+}
+
+ul.tabs ul.jxtabs-nav li a {
+  height:25px;
+  line-height:25px;
+  padding:0 20px 0 5px;
+  display:block;
+  text-decoration:none;
+  background:#ffffff;
+  color:#000000
+}
+
+ul.tabs ul.jxtabs-nav li a:hover {
+  background-color:#eeeeff;
+  color:#333
+}
+
+ul.tabs ul.jxtabs-nav li img {
+  display: none;
+  float: right;
+  padding-top: 4px;
+  cursor: pointer;
+  cursor: hand;
+}
+
+.playbackcontrol {
+  cursor: pointer;
+  cursor: hand;
+}
+
+ul.tabs ul.jxtabs-nav li.active-tab img {
+  display: block
+}
+
+ul.tabs ul.jxtabs-nav li:first.active-tab img {
+  display: none
+}
+
+ul.tabs ul.jxtabs-nav li.active-tab a {
+  background-color:#ddddff;
+  color:#333
+}
+
+ul.tabs ul.jxtabs-nav li.active-tab a :hover {
+  background-color:#ddddff;
+  color:#333
+}
+ 
+ul.tabs ul.jxtabs-pages {
+  background-color: #ddddff;
+  border-bottom:solid 1px #ccc;
+  border-left:solid 1px #ccc;
+  border-right:solid 1px #ccc
+}
+
+ul.tabs ul.jxtabs-pages li {
+  padding:10px
+}
+
+.formlabel {
+  text-align:right;
+  padding-right: 20px
+}
+
+.formheader {
+  margin-top: 5px;
+  margin-bottom: 5px;
+  padding: 3px 4px 3px 4px;
+  background-color: #eeeeff;
+  font-weight: bold;
+}
+
+.chartimg {
+  height: 10px;
+  width: 10px;
+  cursor: pointer;
+  cursor: hand;
+}
+
+#chartdiv {
+  background: white;
+  border: black 1px solid;
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  margin-left: -410px;
+  width: 820px;
+  height: 540px;
+  z-index: 1;
+  display: none;
+  opacity: 0.9;
+}
+
+#chartdivclose {
+  float: right;
+  cursor: pointer;
+  cursor: hand;
+}
+
+#chart {
+  margin: 10px;
+  border: 1px #aaaaaa solid;
+  background: white;
+  width: 800px;
+  height: 500px;
+  clear: both;
+}
+
+#charttitle {
+  padding-left: 10px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size:12px;
+  font-weight: bold;
+}
+
+#createsessiontable { margin: 20px auto }

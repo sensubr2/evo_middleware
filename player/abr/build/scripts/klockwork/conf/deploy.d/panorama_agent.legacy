@@ -1,0 +1,2 @@
+# These are exclusions for PANORAMA AGENT (cf MANTIS 0013111)
+STB_CONNECTIVITY/PANORAMA_AGENT/src/server/gen/rpa/tr-069/protocol

@@ -1,0 +1,117 @@
+--------------------------START OF GLOBAL METADATA
+Version                       01
+MetaData Length               00000048
+first Chunk Number            00000000
+Last Chunk Number             00000010
+Subchannel Structure          00000000
+Duration                      000105b7
+Frame Count                   00000ca9
+Pre-roll                      00000000
+In-point                      00000000
+Post-roll                     00000000
+Out-point                     00000000
+Loop Size                     00000020
+Size of this entry            000e
+Size of subchan Loc           0004
+subchan Loc                   01000
+Subchannel Bitrate            000003e8
+Horizontal Resolution         02d0
+Vertical Resolution           01e0
+Size of this entry            000e
+Size of subchan Loc           0004
+subchan Loc                   01500
+Subchannel Bitrate            000005dc
+Horizontal Resolution         02d0
+Vertical Resolution           01e0
+----------------------------END OF GLOBAL METADATA
+Index Length                  00000105
+Press any key to continue . . . 
+---------------------START OF A CHUNKS METADATA   0
+Timestamp                     00000000
+Entry Data Length             00003d
+PSI data Length               0032
+PSI data                      003000b00d0000c300000001e1e0e85f74ec02b01d0001c30000e810f0001be810f0000fe814f0060a04656e67004bee7603
+Absolute Video PTS Val        000002cd30
+PTS (I-frame)                 00000000
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   1
+Timestamp                     000012c0
+Entry Data Length             000004
+PTS (I-frame)                 00069780
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   2
+Timestamp                     00001c20
+Entry Data Length             000004
+PTS (I-frame)                 0009e340
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   3
+Timestamp                     00002ee0
+Entry Data Length             000004
+PTS (I-frame)                 00107ac0
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   4
+Timestamp                     000041a0
+Entry Data Length             000004
+PTS (I-frame)                 00171240
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   5
+Timestamp                     00004b00
+Entry Data Length             000004
+PTS (I-frame)                 001a5e00
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   6
+Timestamp                     00005dc0
+Entry Data Length             000004
+PTS (I-frame)                 0020f580
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   7
+Timestamp                     00007080
+Entry Data Length             000004
+PTS (I-frame)                 00278d00
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   8
+Timestamp                     000079e0
+Entry Data Length             000004
+PTS (I-frame)                 002ad8c0
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   9
+Timestamp                     00008ca0
+Entry Data Length             000004
+PTS (I-frame)                 00317040
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   a
+Timestamp                     00009f60
+Entry Data Length             000004
+PTS (I-frame)                 003807c0
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   b
+Timestamp                     0000a8c0
+Entry Data Length             000004
+PTS (I-frame)                 003b5380
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   c
+Timestamp                     0000bb80
+Entry Data Length             000004
+PTS (I-frame)                 0041eb00
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   d
+Timestamp                     0000ce40
+Entry Data Length             000004
+PTS (I-frame)                 00488280
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   e
+Timestamp                     0000d7a0
+Entry Data Length             000004
+PTS (I-frame)                 004bce40
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   f
+Timestamp                     0000ea60
+Entry Data Length             000004
+PTS (I-frame)                 005265c0
+--------------------------END OF A CHUNKS METADATA
+---------------------START OF A CHUNKS METADATA   10
+Timestamp                     0000fd20
+Entry Data Length             000004
+PTS (I-frame)                 0058fd40
+--------------------------END OF A CHUNKS METADATA
+Press any key to continue . . . 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0">
+  <info organisation="tests" module="bin_abr_test"/>
+  <dependencies>
+    <dependency org="tests" name="abr_test" rev="20240813">
+      <artifact name="abr_test" ext="gz" type="gz"/>
+    </dependency>
+  </dependencies>
+</ivy-module>

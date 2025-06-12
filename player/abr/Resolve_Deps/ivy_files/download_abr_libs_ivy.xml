@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0">
+  <info organisation="libs" module="bin_abr_libs"/>
+  <dependencies>
+    <dependency org="libs" name="abr_libs/source/boost" rev="1_50_0">
+      <artifact name="boost" ext="gz" type="source"/>
+    </dependency>
+    <dependency org="libs" name="abr_libs/source/curl" rev="7.47.1">
+      <artifact name="curl" ext="gz" type="source"/>
+    </dependency>
+    <dependency org="libs" name="abr_libs/source/cryptopp" rev="5.6.3">
+      <artifact name="cryptopp-new-layout" ext="gz" type="source"/>
+    </dependency>
+    <dependency org="libs" name="abr_libs/source/googletest" rev="1.7.0">
+      <artifact name="googletest" ext="gz" type="source"/>
+    </dependency>
+    <dependency org="libs" name="abr_libs/source/googlemock" rev="1.7.0">
+      <artifact name="googlemock" ext="gz" type="source"/>
+    </dependency>
+    <dependency org="libs" name="abr_libs/source/zlib" rev="1.2.8">
+      <artifact name="zlib" ext="gz" type="source"/>
+    </dependency>
+    <dependency org="libs" name="abr_libs/source/openssl" rev="1.0.1u">
+      <artifact name="openssl" ext="gz" type="source"/>
+    </dependency>
+  </dependencies>
+</ivy-module>

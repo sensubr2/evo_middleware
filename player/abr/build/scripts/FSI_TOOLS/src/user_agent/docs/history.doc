@@ -1,0 +1,29 @@
+/*! \page UAHistory User Agent History
+
+- 2.2.0 (04/06/2013):
+  - Add internal command FSI_UA_CMD_CLIENT_REGISTER command to register clients to server 
+    before first command is sent by server to clients - allows to identify non-running clients
+    as part of [WP2626].
+
+- 2.1.0 (30/04/2013):
+  - Add thread stack info statistics (rewriting of FSI_UA_CMD_THREAD_INFO) [WP2471].
+  - Add WebKit Qt memory statistics (FSI_UA_CMD_WEBKITQT_MEMORY_USAGE).
+
+- 2.0.1 (13/09/2012):
+  - User Agent now documented from sources with Doxygen.
+  - Add: CSV V2 output and Traces V2 output for \ref cmdDocPOOLS_USAGE "FSI_UA_CMD_POOLS_USAGE".
+  - Fix: Plugin commands from the interactive menu was not transmitted to the clients.
+  - Fix: Crash command client index from the interactive menu was wrong. Now the list of
+    clients with the correct indexes are printed when pressing the Red RCU key, to help
+    the user to identify the client it wants to crash.
+  - Improvement: Index now well managed and auto-incremented. In FSI_UA_CommandContext
+    index is now an output parameter telling the caller which index the executed command
+    had.
+
+- 2.0.0 (26/07/2012):
+  - Complete refactoring (almost entirely rewritten) of User Agent.
+  - New interface to send commands.
+  - Introduction of RProf as an output channels for some commands (currently, only
+    \ref cmdDocPOOLS_USAGE "FSI_UA_CMD_POOLS_USAGE").
+  
+*/

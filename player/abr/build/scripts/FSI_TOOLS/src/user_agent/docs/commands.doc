@@ -1,0 +1,644 @@
+/*! \page UACommands User Agent built-in commands
+
+Here is the list of User Agent built-in commands.
+
+  | Command                          | Brief                                               |
+  |----------------------------------|-----------------------------------------------------|
+  | \subpage cmdDocSHUTDOWN          | Shutdown User Agent.                                |
+  | \subpage cmdDocTEST_FIFO         | Test all clients FIFOs.                             |
+  | \subpage cmdDocPOOLS_USAGE       | Pools usage, with filling data, fragmentation, ...  |
+  | \subpage cmdDocTAG_MEMORY_MARKER | Add a landmark in traces for memory investigations. |
+  | \subpage cmdDocSWITCH_PROFILING  | Activate/Deactivate MEMMAN Memory Profiling.        |
+  | \subpage cmdDocTHREAD_INFO       | Get the threads list and info of all clients.       |
+  | \subpage cmdDocCRASH             | Voluntarily crash a given client.                   |
+  | \subpage cmdDocTRIGGER_FILE      | Write an empty file in the FS.                      |
+
+
+##########################################################################################
+\page cmdDocSHUTDOWN FSI_UA_CMD_SHUTDOWN
+\brief Shutdown User Agent.
+
+\tableofcontents
+
+\section cmdDocSHUTDOWN_Intro Introduction
+
+Shutdown User Agent. After this command, all clients are shut down, and User Agent is
+no more usable.
+
+This is useful during STB shutdown process, to shutdown User Agent properly.
+
+
+\section cmdDocSHUTDOWN_OC Supported output channels
+
+Not applicable, this command output nothing. Set FSI_UA_CommandContext.output to
+\ref FSI_UA_CMD_OUTPUT_NONE.
+
+
+\section cmdDocSHUTDOWN_Data Command data
+
+None. Set FSI_UA_CommandContext.cmdData to `NULL`.
+
+
+##########################################################################################
+\page cmdDocTEST_FIFO FSI_UA_CMD_TEST_FIFO
+\brief Test all clients FIFOs.
+
+\tableofcontents
+
+\section cmdDocTEST_FIFO_Intro Introduction
+
+Internal test. Mainly for debug purpose, but can also be used to check that User Agent is
+up and running, as well as all the clients.
+
+
+\section cmdDocTEST_FIFO_OC Supported output channels
+
+Not applicable, this command output nothing. Set FSI_UA_CommandContext.output to
+\ref FSI_UA_CMD_OUTPUT_NONE.
+
+
+\section cmdDocTEST_FIFO_Data Command data
+
+None. Set FSI_UA_CommandContext.cmdData to `NULL`.
+
+
+\section cmdDocTEST_FIFO_Exemples Exemple
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_TEST_FIFO;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_NONE;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = NULL;
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        // ... the command failed ...
+}
+\endcode
+
+
+##########################################################################################
+\page cmdDocPOOLS_USAGE FSI_UA_CMD_POOLS_USAGE
+\brief Pools usage, with filling data, fragmentation, ...
+
+\tableofcontents
+
+\section cmdDocPOOLS_USAGE_Intro Introduction
+
+Retrieve the Pools usage of all pools of all clients.
+
+For each pool, this information data are reported:
+ - The pool name and the client name it belongs to.
+ - The status of the pool, which indicate if its internal structure is damaged or the
+   state of the pool is not the one expected.
+ - The size of the pool.
+ - The current usage of the pool. Some output channels will report the free size in the
+   pool (the part of the pool that is not used at the time of the command call), and some
+   others will report the used size (the part of the pool that is in use at the time of
+   the command call). Both values can be deducted of the other, because they are linked
+   by the relation:
+  
+     `pool size = pool use + pool free`
+
+ - The peak usage of the pool. This is the peak size used in the pool since its creation.
+   Note that the middleware memory manager maintain this value for each pool on any
+   allocation and deallocation. So there is no polling issue here: its impossible to miss
+   a peak value. The value returned here is really the peak that ever occurred since the
+   pool existence. This value can not back down.
+ - The pool high watermark. This is the offset from the base address of the pool ever
+   reached since the pool creation. This indicator is different than the peak value:
+   the peak value is the maximum sum of all allocations sizes used at the same time.
+   If there is some fragmentation, the peak value don't tell the whole story. The
+   high watermark is complementary: if there was holes due to fragmentation in the
+   pool, and this lead the memory manager to allocate farther inside the pool, the
+   high watermark is an indication, because its value is the farthest offset reached by
+   the end of an allocation.
+ - The pool fragments number and the biggest free block. These are fragmentation
+   indicators. The fragments number is the number of free blocks existing in the pool
+   at the time of the command call. The biggest free block is the size of the biggest
+   fragment.
+ - The pool block header size, which is the size of the internal header of each allocated
+   block. This correspond to the overhead of the memory manager. This header exists for
+   each block, so this value must be multiplied by the number of active allocations in
+   the pool to get the whole overhead. This value remains constant for each pool, because
+   it depends on compilation options.
+
+
+\section cmdDocPOOLS_USAGE_OC Supported output channels
+
+All output channels are supported:
+ - \ref FSI_UA_CMD_OUTPUT_TRACES<br>
+   Output example (Diag decoration expunged for readability):
+   \verbatim
+   ...
+   Memory size 0   APP Process systemlocator   OK  8684    12756   983040
+   Memory free blocks 0   APP Process systemlocator   974324  2
+   Memory size    0   APP Process systemobject    OK  18508   35892   614400
+   Memory free blocks 0   APP Process systemobject    581580  3
+   Memory size    0   APP Process systemstring    OK  133688  142708  491520
+   Memory free blocks 0   APP Process systemstring    357260  8
+   Memory size    0   APP Process Total   OK  47877732    48742820    145417736
+   Memory size    0   CAK Process ALARM_MEMORY_POOL   OK  28016   28016   30720
+   Memory free blocks 0   CAK Process ALARM_MEMORY_POOL   2704    1
+   Memory size    0   CAK Process CAMM_MCI_POOL   OK  0   1120    27240
+   Memory free blocks 0   CAK Process CAMM_MCI_POOL   27240   1
+   ...
+   \endverbatim
+ - \ref FSI_UA_CMD_OUTPUT_TRACES_V2<br>
+   Output example (Diag decoration expunged for readability):
+   \verbatim
+   ...
+   [0] Pool APP/systemlocator: status=OK, size=983040, current_use=8684, peak=12756, high_watermark=12848, fragments=2, biggest_block=974324, block_header_size=20
+   [0] Pool APP/systemobject: status=OK, size=614400, current_use=18508, peak=35892, high_watermark=614400, fragments=6, biggest_block=581580, block_header_size=20
+   [0] Pool APP/systemstring: status=OK, size=491520, current_use=133972, peak=142708, high_watermark=142820, fragments=13, biggest_block=355184, block_header_size=20
+   [0] Process APP total: status=OK, size=145417736, current_use=47875392, peak=48767720
+   [0] Pool CAK/ALARM_MEMORY_POOL: status=OK, size=30720, current_use=28016, peak=28016, high_watermark=28016, fragments=1, biggest_block=2704, block_header_size=20
+   [0] Pool CAK/CAMM_MCI_POOL: status=OK, size=27240, current_use=0, peak=1120, high_watermark=1120, fragments=1, biggest_block=27240, block_header_size=20
+   ...
+   \endverbatim
+ - \ref FSI_UA_CMD_OUTPUT_CSV<br>
+   CSV File content example:
+   \verbatim
+   Memory_pool_name,free_size_in_bytes,total_size_in_bytes,block_header_size_in_bytes,max_allocated_in_bytes
+   ALARM_MEMORY_POOL,2704,30720,20,28016
+   AVCU_POOL,3145728,3145728,20,0
+   BEM_SERVER_POOL,2212,52000,20,49920
+   CAMM_CLIENT_POOL,19984,36480,20,16716
+   CAMM_SERVER_POOL,73900,143360,20,69892
+   CAPPROC_SVR,37448,99124,20,61676
+   ...
+   \endverbatim
+   While loaded into a spread sheet software, this will give a table like this:
+   Memory_pool_name  | free_size_in_bytes | total_size_in_bytes | block_header_size_in_bytes | max_allocated_in_bytes
+   ------------------|-------------------:|--------------------:|---------------------------:|----------------------:
+   ALARM_MEMORY_POOL |               2704 |               30720 |                         20 |                  28016
+   AVCU_POOL         |            3145728 |             3145728 |                         20 |                      0
+   BEM_SERVER_POOL   |               2212 |               52000 |                         20 |                  49920
+   CAMM_CLIENT_POOL  |              19984 |               36480 |                         20 |                  16716
+   CAMM_SERVER_POOL  |              73900 |              143360 |                         20 |                  69892
+   CAPPROC_SVR       |              37448 |               99124 |                         20 |                  61676
+ - \ref FSI_UA_CMD_OUTPUT_CSV_V2<br>
+   CSV File content example:
+   \verbatim
+   Pool name,Status,Pool size,Peak filling,Current filling,High watermark,Biggest block,Fragments,Block header size
+   ALARM_MEMORY_POOL,OK,30720,28016,28016,28016,2704,1,20
+   AVCU_POOL,OK,3145728,0,0,1,3145728,1,20
+   BEM_SERVER_POOL,OK,52000,49920,49788,49968,2032,2,20
+   CAMM_CLIENT_POOL,OK,36480,16716,16496,16716,19984,1,20
+   CAMM_SERVER_POOL,OK,143360,69940,69460,70128,73532,4,20
+   CAPPROC_SVR,OK,99124,61676,61676,61676,37448,1,20
+   ...
+   \endverbatim
+   While loaded into a spread sheet software, this will give a table like this:
+   Pool name         | Status | Pool size | Peak filling | Current filling | High watermark | Biggest block | Fragments | Block header size
+   ------------------|:------:|----------:|-------------:|----------------:|---------------:|--------------:|----------:|-----------------:
+   ALARM_MEMORY_POOL |     OK |     30720 |        28016 |           28016 |          28016 |          2704 |         1 |                20
+   AVCU_POOL         |     OK |   3145728 |            0 |               0 |              1 |       3145728 |         1 |                20
+   BEM_SERVER_POOL   |     OK |     52000 |        49920 |           49788 |          49968 |          2032 |         2 |                20
+   CAMM_CLIENT_POOL  |     OK |     36480 |        16716 |           16496 |          16716 |         19984 |         1 |                20
+   CAMM_SERVER_POOL  |     OK |    143360 |        69940 |           69460 |          70128 |         73532 |         4 |                20
+   CAPPROC_SVR       |     OK |     99124 |        61676 |           61676 |          61676 |         37448 |         1 |                20
+ - \ref FSI_UA_CMD_OUTPUT_RPROF
+   This send all the data to RProf through TCP/IP.
+
+
+\section cmdDocPOOLS_USAGE_Data Command data
+
+A pointer to a FSI_UA_CMD_DATA_PoolsUsage structure, where all fields are output ones
+(values returned by the command).
+
+
+\section cmdDocPOOLS_USAGE_Examples Examples
+
+This example get the pools usage in version 2 traces. Note that there is no configuration
+for traces output channels.
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+    FSI_UA_CMD_DATA_PoolUsage cmdData;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_POOLS_USAGE;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_TRACES_V2;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = &cmdData;
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        cmdReturn = 1;
+
+    // Print a summary of all pools usage.
+    prinf( "Pools summary for all clients: status=%s, pools size=%u, pools usage=%u, pools peak=%u",
+             (cmdReturn == 0 ? "OK" : "KO"),
+             cmdData.size, cmdData.size-cmdData.free, cmdData.peak );
+}
+\endcode
+
+
+This other example get the pools usage in version 2 CSV files. The CSV files names are
+hard coded in User Agent, but the directory where they are created are given as a
+parameter. In this example, we set it to "/tmp".
+
+Note that two consecutive executions of this code will overwrite the CSV files of the
+first command by the one of the second command.
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+    FSI_UA_CMD_DATA_PoolUsage cmdData;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_POOLS_USAGE;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_CSV_V2;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = &cmdData;
+
+    cmdCtxt.outputParams.csv.pathName = "/tmp";
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        // ... the command failed ...
+}
+\endcode
+
+
+##########################################################################################
+\page cmdDocTAG_MEMORY_MARKER FSI_UA_CMD_TAG_MEMORY_MARKER
+\brief Add a landmark in traces for memory investigations.
+
+\tableofcontents
+
+\section cmdDocTAG_MEMORY_MARKER_Intro Introduction
+
+Set a marker to let the user to set landmarks in its memory investigations. Currently, the
+mark appears only in traces (this will change in the future) and can be parsed with the
+other memory traces. This let the user to know where it is in the data.
+
+For example, if you set a marker at the beginning of a zapping and another one at the end,
+you will be able to see the memory movements that are out of zapping and the ones that
+occurs during it. A tool (like parseUserAgent.pl) can produce charts with these markers
+visible.
+
+This command has two aspects: basically, User Agent with throw a trace when this command
+is launched. This can be enough for a simple mark. But this command also call a MEMMAN
+API with the given mark. Then, MEMMAN will also send a trace for each pool (which is a
+little verbose...). For this feature to work, you have to compile your binary with these:
+
+  - Define `MEMMAN_MONITOR_SIZE` or `MEMMAN_MONITOR_SIZE_FILTER` or
+    `MEMMAN_MONITOR_SIZE_FILTER_OUT`.
+  - In the diag.cfg config file, add an entry for the `MEMSIZE` segment with Info traces
+    activated:
+    \verbatim
+    TRACE_LEVEL_MEMSIZE="AFEWMI"
+    \endverbatim
+  - Be sure that the Info traces can be printed. This is not the case by default with
+    `release` or `release_dbg` modes. Perhaps you will have to activate `diag_all_levels`
+    (on some project, this can be achieved by giving the option `--diag_all_levels` to
+    the `make.sh` script.
+
+With that, MEMMAN will give traces like these (on trace for each pool, Diag decoration
+expunged for readability):
+
+\verbatim
+MONITORMEM: p0x1589 (pool=ALARM_MEMORY_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=DHCP_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=NCM_SERVER_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=NCM_S_THR_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=NCM_S_UTIL_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=SSM_CLIENT_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=SYSINIT_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=SYSTEMTIME_MEMORY) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=ipcclient) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=ipcserver) <MARKER>0000</MARKER>
+MONITORMEM: p0x1589 (pool=systemstring) <MARKER>0000</MARKER>
+MONITORMEM: p0x159b (pool=ALARM_MEMORY_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x159b (pool=AVCU_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x159b (pool=BEM_SERVER_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x159b (pool=CAMM_CLIENT_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x159b (pool=CAMM_SERVER_POOL) <MARKER>0000</MARKER>
+MONITORMEM: p0x159b (pool=CAPPROC_SVR) <MARKER>0000</MARKER>
+\endverbatim
+
+\note These traces will appear only if the memory profiling is active (see
+      \ref cmdDocSWITCH_PROFILING).
+
+
+\section cmdDocTAG_MEMORY_MARKER_OC Supported output channels
+
+Not applicable, this command will output only on hard coded traces. Set
+FSI_UA_CommandContext.output to \ref FSI_UA_CMD_OUTPUT_NONE.
+
+
+\section cmdDocTAG_MEMORY_MARKER_Data Command data
+
+None. Set FSI_UA_CommandContext.cmdData to `NULL`.
+
+
+\section cmdDocTAG_MEMORY_MARKER_Examples Example
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_TAG_MEMORY_MARKER;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_NONE;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = NULL;
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        // ... the command failed ...
+}
+\endcode
+
+
+##########################################################################################
+\page cmdDocSWITCH_PROFILING FSI_UA_CMD_SWITCH_PROFILING
+\brief Activate/Deactivate MEMMAN Memory Profiling.
+
+\tableofcontents
+
+\section cmdDocSWITCH_PROFILING_Intro Introduction
+
+This command works like a switch: it activate/deactivate the MEMMAN memory profiling. You
+have no choice to activate or deactivate it: this is a toggle. If the profiling was
+active, the command deactivate it, and vice versa.
+
+The MEMMAN memory profiling is a mode where MEMMAN print a trace for each allocation or
+deallocation made. It print it at the moment where they occur, so this can be a lot
+verbose. This is very different than \ref cmdDocPOOLS_USAGE for which you get stats at
+the moment of the command call.
+
+For this to works, you need to compile your binary with these:
+  - Define `MEMMAN_MONITOR_SIZE` or `MEMMAN_MONITOR_SIZE_FILTER` or
+    `MEMMAN_MONITOR_SIZE_FILTER_OUT`.
+  - In the diag.cfg config file, add an entry for the `MEMSIZE` segment with Info traces
+    activated:
+    \verbatim TRACE_LEVEL_MEMSIZE="AFEWMI" \endverbatim
+  - Be sure that the Info traces can be printed. This is not the case by default with
+    `release` or `release_dbg` modes. Perhaps you will have to activate `diag_all_levels`
+    (on some project, this can be achieved by giving the option `--diag_all_levels` to
+    the `make.sh` script.
+
+To reduce verbosity, MEMMAN has three possible compilation flags. Define one of them when
+compiling depending on your needs:
+  - `MEMMAN_MONITOR_SIZE` will print a trace for any allocation/deallocation for any pool.
+    This is so verbose that its likely that you will not be able to boot your STB.
+  - `MEMMAN_MONITOR_SIZE_FILTER` will print a trace for any allocation/deallocation for
+    pools where `POOL_FLAGS` has `MMFLAG_POOL_FILTERED` flag set (0x00010000). Each
+    component configure this for its pools in the memory configuration of the config
+    file. Each pool has a `POOLS_FLAGS` that should be 0 by default. This mean that by
+    default, no trace will print. This is the less verbose option. Then, in the
+    configuration files of the components you are interested to monitor, change the
+    `POOL_FLAGS` to 0x00010000 and this component will appear in the profiling traces.
+  - `MEMMAN_MONITOR_SIZE_FILTER_OUT` will print a trace for any allocation/deallocation
+    for pools where `POOL_FLAGS` has `MMFLAG_POOL_FILTERED` **not** set (i.e.: 0). This
+    is not very interesting, because by default the components should not set this flag,
+    so `MEMMAN_MONITOR_SIZE_FILTER_OUT` will be as verbose than `MEMMAN_MONITOR_SIZE`.
+    However you will be able to set the flag component by component to remove them from
+    the traces, which is impossible with `MEMMAN_MONITOR_SIZE`.
+
+\note We strongly suggest to use `MEMMAN_MONITOR_SIZE_FILTER`.
+
+After that, each time MEMMAN allocate or deallocate memory, you will get an instant trace
+for relevant pools. Here is some traces examples (some Diag decoration kept, because the
+traces messages doesn't let to distinguish allocation and deallocation, you need to
+consider the emitting function to know):
+
+\verbatim
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82460 bytes allocated, 38372 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82544 bytes allocated, 38288 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82588 bytes allocated, 38244 remaining
+F:MEMMAN_API_FreeStaticP L:00592 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82544 bytes allocated, 38288 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82588 bytes allocated, 38244 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82648 bytes allocated, 38184 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82928 bytes allocated, 37904 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 83012 bytes allocated, 37820 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 83056 bytes allocated, 37776 remaining
+F:MEMMAN_API_FreeStaticP L:00592 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 83012 bytes allocated, 37820 remaining
+F:MEMMAN_API_FreeStaticP L:00592 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82732 bytes allocated, 38100 remaining
+F:MEMMAN_API_FreeStaticP L:00592 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82648 bytes allocated, 38184 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 82928 bytes allocated, 37904 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 83012 bytes allocated, 37820 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 83056 bytes allocated, 37776 remaining
+F:MEMMAN_API_FreeStaticP L:00592 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 83012 bytes allocated, 37820 remaining
+F:MEMMAN_API_AllocStaticP L:00352 > MONITORMEM: p0x159c (pool=SEARCH_POOL) 83068 bytes allocated, 37764 remaining
+\endverbatim
+
+
+\section cmdDocSWITCH_PROFILING_OC Supported output channels
+
+Not applicable, this command will output only on hard coded traces. Set
+FSI_UA_CommandContext.output to \ref FSI_UA_CMD_OUTPUT_NONE.
+
+
+\section cmdDocSWITCH_PROFILING_Data Command data
+
+None. Set FSI_UA_CommandContext.cmdData to `NULL`.
+
+
+\section cmdDocSWITCH_PROFILING_Examples Example
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_SWITCH_PROFILING;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_NONE;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = NULL;
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        // ... the command failed ...
+}
+\endcode
+
+
+##########################################################################################
+\page cmdDocTHREAD_INFO FSI_UA_CMD_THREAD_INFO
+\brief Get the threads list and info of all clients.
+
+\tableofcontents
+
+\section cmdDocTHREAD_INFO_Intro Introduction
+
+Retrieve the thread list of all clients. For each thread, display some information, like
+the thread priority, its stack base address and size, and the stack peak usage.
+
+Here is an example of this command output:
+
+\verbatim
+###################################################################################
+Threads running in process MW_Process :
+                name                 | prio | stack base | stack size | peak usage
+-----------------------------------------------------------------------------------
+  1 DIAG_IPC_CLIENT                  |   2  | 0x09074f40 |    16384   |     1256
+  2 DIAG_LOG_REQ_HANDLER             |   2  | 0x090790c0 |    16384   |     1256
+  3 IPC_IPCP_THREAD                  |   5  | 0x772b9960 |    16384   |     6712
+  4 SSM_SERVER                       |   5  | 0x7728b000 |    16384   |     6712
+  5 IPC_SERVER_THREAD                |   5  | 0x77262540 |    16384   |     1256
+  6 PDM_SRV                          |   5  | 0x0908eea0 |    16384   |     6712
+  7 IPC_IPCP_THREAD                  |   5  | 0x772b5840 |    16384   |     5224
+  8 PDM_VFD                          |   5  | 0x0908acc0 |    16384   |     1256
+  9 SFM_RUN_LEVEL_REQUEST            |   5  | 0x77206000 |    16384   |     5720
+ 10 SFM_SCHEDULER                    |   9  | 0x772006e0 |    16384   |     1256
+...
+\endverbatim
+
+
+\section cmdDocTHREAD_INFO_OC Supported output channels
+
+Not applicable, this command will output only on hard coded traces. Set
+FSI_UA_CommandContext.output to \ref FSI_UA_CMD_OUTPUT_NONE.
+\note These traces are sent directly by SYSTEMUTIL, and use `printf()`, not Diag. This
+mean you will not see them in tools like EasyLog through TCP/IP.
+
+
+\section cmdDocTHREAD_INFO_Data Command data
+
+None. Set FSI_UA_CommandContext.cmdData to `NULL`.
+
+
+\section cmdDocTHREAD_INFO_Examples Example
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_THREAD_INFO;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_NONE;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = NULL;
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        // ... the command failed ...
+}
+\endcode
+
+
+##########################################################################################
+\page cmdDocCRASH FSI_UA_CMD_CRASH
+\brief Voluntarily crash a given client.
+
+\tableofcontents
+
+\section cmdDocCRASH_Intro Introduction
+
+Crash a specific client, with an illegal address 0 access.
+
+
+\section cmdDocCRASH_OC Supported output channels
+
+Not applicable, this command output nothing. Set FSI_UA_CommandContext.output to
+\ref FSI_UA_CMD_OUTPUT_NONE.
+
+
+\section cmdDocCRASH_Data Command data
+
+A pointer to a FSI_UA_CMD_DATA_Crash structure, which contains the client id to crash.
+
+
+\section cmdDocCRASH_Exemples Exemple
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+    FSI_UA_CMD_DATA_Crash cmdData;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_CRASH;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_NONE;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = &cmdData;
+
+    cmdData.clientId = 2;  // Client Id set to an arbitrary value for example.
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        // ... the command failed ...
+}
+\endcode
+
+
+##########################################################################################
+\page cmdDocTRIGGER_FILE FSI_UA_CMD_TRIGGER_FILE
+\brief Write an empty file in the FS.
+
+\tableofcontents
+
+\section cmdDocTRIGGER_FILE_Intro Introduction
+
+This command is not a multi-clients command. It is a server side command that simply
+create an empty file somewhere on the STB File System. This file can be monitored by
+somebody else to trigger an action, hence its name.
+
+Currently, the file is hard coded and is: `/tmp/UATriggerFile`. This will change in the
+future and the path and name will be configurable with a command data input parameter.
+
+
+\section cmdDocTRIGGER_FILE_OC Supported output channels
+
+Not applicable, this command output nothing. Set FSI_UA_CommandContext.output to
+\ref FSI_UA_CMD_OUTPUT_NONE.
+
+
+\section cmdDocTRIGGER_FILE_Data Command data
+
+None. Set FSI_UA_CommandContext.cmdData to `NULL`. Note that this will change in the future,
+the trigger file path and name will become an input parameter in a structure pointed here.
+
+
+\section cmdDocTRIGGER_FILE_Examples Example
+
+\code{.c}
+{
+    // Instantiate command structures.
+    FSI_UA_CommandContext cmdCtxt;
+
+    // Initialize the command context structure.
+    cmdCtxt.command = FSI_UA_CMD_TRIGGER_FILE;
+    cmdCtxt.output  = FSI_UA_CMD_OUTPUT_NONE;
+    cmdCtxt.index   = 0;
+    cmdCtxt.status  = FSI_TEST_OK;
+    cmdCtxt.cmdData = NULL;
+
+    // Send the command to User Agent for execution.
+    FSI_UA_ServerProcessCommand( &cmdCtxt );
+    if ( FSI_TEST_OK != cmdCtxt.status )
+        // ... the command failed ...
+}
+\endcode
+
+
+*/

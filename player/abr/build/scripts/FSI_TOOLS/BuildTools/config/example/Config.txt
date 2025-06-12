@@ -1,0 +1,104 @@
+[PROJECT DEFINITION]
+CC_VOB                 = "FUSION_SYSTEM_INTEGRATION_PROJECTS"
+CC_STREAM              = "UPC_INTEGRATION_MAIN_Int"
+CC_PROJECT_BLD         = "UPC_INTEGRATION_BLD"
+CC_BASELINE_PREFIX     = "U"
+VOB_BUILD_ROOT         = "FUSION_SYSTEM_INTEGRATION/UPC_INTEGRATION/build"
+CLEARQUEST_DATABASE    = "ULive"
+PROJECT_CQ             = "00222049"
+VERSION_ROOT_PATH      = "projects/horizon/fs/config_version.epg"
+VERSION_FILENAME       = "version.cfg"
+PATCHES_TO_APPLY       = "patches"
+PATCH_COMMAND          = "patch.sh"
+
+
+# FLASHABLE IMAGE DEFINITION
+#
+# Define a platform with data necessary to build a flashable image. This section is
+# used by makeImage.pl. All these variables depend on FOS, and let the script to
+# produce the image and find the result.
+#
+# PLATFORM:
+#   The name of the platform as defined by FOS.
+#
+# BUILD_PLATFORM_PATH
+#   A relative path to the FOS directory to build the platform (relative to the VOB root).
+#   This path is defined by the FOS team, ask to them is you are not sure.
+#
+# WORK_PATH
+#   An absolute path where the FOS build will be prepared and performed. The result files
+#   will also be produced in this path. This key can contain variables that will be
+#   substituted before use by the script:
+#     {UUID}  A unique id used during the whole life of the script. This avoid the risk
+#             that several simultaneous image generation write on the same output.
+#     {USER}  The user login, as defined by the USER environment variable.
+#
+# RESULT_FILES
+#   A list of file names (WITHOUT ANY PATH !) separated by spaces. This are the files
+#   produced by FOS in the output directory that we want to retrieve. These files will
+#   be copied by makeImage.pl to its output directory.
+
+[FLASHABLE IMAGE DEFINITION]
+PLATFORM               = "UPCH_SAMVGW_INTELGRV_LNUX_01"
+BUILD_PLATFORM_PATH    = "FUSIONOS_INPUT_DEL_5/DEL_UPCH_SAMVGW_INTELGRV_LNUX_01/build_platform"
+WORK_PATH              = "/tmp/UPCH_SAMVGW_INTELGRV_LNUX_01_{UUID}_{USER}"
+RESULT_FILES           = "UPC_SAM_VGW.bin"
+
+[FLASHABLE IMAGE DEFINITION]
+PLATFORM               = "UPCH_PACE_BCM7335_LNUX_01"
+BUILD_PLATFORM_PATH    = "FUSIONOS_INPUT_DEL_5/DEL_UPCH_PACE_BCM7335_LNUX_01/build_platform"
+WORK_PATH              = "/tmp/PACE_BCM_MIPS4K_LNUX_GPVR_02_{UUID}_{USER}"
+RESULT_FILES           = "tds865np.img"
+
+
+
+[AUTO BASELINE]
+VERSION_REFERENCE_COMPONENT = "darwin_middleware_services"
+MONITORED_STREAM_1          = "BSFLASH, BS_MACHBLUE_MAIN_Int, /vobs/APPLICATION_ENGINES_PROJECTS"
+MONITORED_STREAM_2          = "DARWIN_BSFLASHPROXY, DARWIN_BSFLASHPROXY_CPC_Int, /vobs/DARWIN_PLATFORM_PROJECTS"
+MONITORED_STREAM_3          = "DARWIN_FAS, DARWIN_FAS_GPVR_int, /vobs/DARWIN_PLATFORM_PROJECTS"
+MONITORED_STREAM_4          = "DARWIN_NFHTMLPROXY, DARWIN_NFHTMLPROXY_CPC_Int, /vobs/DARWIN_PLATFORM_PROJECTS"
+MONITORED_STREAM_5          = "DARWIN_TXTPROXY, DARWIN_TXTPROXY_CPC_Int, /vobs/DARWIN_PLATFORM_PROJECTS"
+MONITORED_STREAM_6          = "UPC_FLASH_EPG, UPC_FLASH_EPG_MAIN_Int, /vobs/FUSION_APPLICATION_PROJECTS"
+MONITORED_STREAM_7          = "FUAPI_TEST, FUAPI_TEST_MAIN_Int, /vobs/FUAPI_PROJECTS"
+MONITORED_STREAM_8          = "darwin_middleware_services, VENUSP_INTEGRATION_MAIN_Int, /vobs/DARWIN_INTEGRATION_PROJECTS"
+
+
+[MAIL SETTINGS]
+MAILING_LISTS_FILENAME      = "MailingLists.txt"
+MAILING_REPLYTO             = "UPC-STB-Integ-TF@nds.com"
+SUBJECT_STANDARD_RELEASE    = "[UPC Horizon Official Release] : UPC_INTEGRATION_BLD_{VERSION}."
+SUBJECT_MAINTENANCE_RELEASE = "[UPC Horizon Official Release] : UPC_INTEGRATION_BLD_{VERSION}."
+SUBJECT_DAILY_BUILD_ERROR   = "[UPC Horizon Daily Build Maintenance] {VERSION} build failed !"
+SUBJECT_TEST_BUILD_INFO     = "[UPC Horizon Auto Baseline] New baseline {VERSION} recommended."
+SUBJECT_TEST_BUILD_ERROR    = "[UPC Horizon Auto Baseline] Baseline {VERSION} build failed !"
+
+
+# REMOTE BUILD
+#
+# This optional section is used by remoteBuild*.pl scripts. It configure the remote build feature.
+# The client part (remoteBuild.pl) need all these entries. The server part (remoteBuildMonitor.pl)
+# only need the REMOTE_PATH entry.
+#
+# REMOTE_PROJECT
+#   This is a project identifier that let the remote server to map the request to a command
+#   to launch. This is very different than the -project option of other scripts. To know
+#   what to set here, you have to ask to the server maintainer, which is the only person that
+#   known it, because the mapping is of its responsibility.
+#
+# REMOTE_USER
+#   The Unix user used to communicate with the server.
+#
+# REMOTE_HOST
+#   The symbolic internet address of the server used for communication.
+#
+# REMOTE_PATH
+#   The path on the remote host where the trigger file, that is used by the client to communicate
+#   with the server, will be stored. This is the only entry needed by the server side
+#  (remoteBuildMonitor.pl) and is where it scan the client requests.
+
+[REMOTE BUILD]
+REMOTE_PROJECT = "horizon"
+REMOTE_USER    = "ccuserin"
+REMOTE_HOST    = "nuxupc.fr.nds.com"
+REMOTE_PATH    = "/deliveries/Fusion/remoteBuild"
