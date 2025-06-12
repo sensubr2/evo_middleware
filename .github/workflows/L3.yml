@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  trigger-and-monitor-L3:
+  L3:
     runs-on: EngIT
     permissions:
       contents: read    # Required to checkout the repository

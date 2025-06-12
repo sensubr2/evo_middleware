@@ -1,24 +1,24 @@
 name: L4_Tataplay
 
 on:
-  workflow_run:
-    workflows: ["L4_IVP_Astro_Bein"] # This MUST match the 'name' field in l2.yml
-    types:
-      - completed
+  pull_request:
     branches:
       - master  # Adjust to your main branch or other branches as needed
       # - develop
       # - 'feature/**'
-  #Sworkflow_dispatch: # Allows manual triggering
+  #workflow_dispatch: # Allows manual triggering
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  trigger-and-monitor-L4_Tataplay:
+  L4_EVO_TataPlay:
     runs-on: EngIT
     permissions:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses
 
-    if: github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
