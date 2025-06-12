@@ -5050,8 +5050,8 @@ TEST_P(HttpAsyncNotificationCallbackTest, HttpAsyncNotificationCallbackAfterDisa
      * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+    VCVSKDisableSkill();
 
-    VCVSKDisableSkill()
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_IN_PROGRESS, VCVSK_GetState());
     ASSERT_NE(captured_callback, nullptr);
 
