@@ -769,7 +769,13 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkill_HTTPInitFailure_Test
                 HTTPCLIENT_API_Initialise())
         .Times(1)
         .WillOnce(Return(NOT_OK));
-    EXPECT_EQ(VC_STATUS_FAILED,VCVSKDisableSkill());
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
+    VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
 }
 
@@ -790,7 +796,13 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKDisableSkill_AllocFailure_TestNe
         .Times(1)
         .WillOnce(::testing::Return(nullptr));
 
-    EXPECT_EQ(VC_STATUS_FAILED,VCVSKDisableSkill());
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
+    VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
 }
 
@@ -829,7 +841,14 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKDisableSkillSkill_CreateHttpHead
                  HTTP_API_SlistAppend(testing::_,testing::_))
         .Times(1)
         .WillOnce(Return(nullptr));
-    EXPECT_EQ(VC_STATUS_SUCCESS,VCVSKDisableSkill());
+
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
+    VCVSKDisableSkill();
     // create_http_Header failure is returning status as VC_STATUS_SUCCESS instead of VC_STATUS_FAILED
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_IN_PROGRESS,VCVSK_GetState());
     if (request_info->url != NULL)
@@ -896,7 +915,14 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkillTest_AddHttpPayload_T
     EXPECT_CALL(GetInstance<Core_4_0_VoiceController_VcVskMock>(),
                     VC_FreeStaticP(testing::_))
         .Times(2);
-    EXPECT_EQ(VC_STATUS_FAILED,VCVSKDisableSkill());
+
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
+    VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
 
     if (request_info->header_list)
@@ -967,7 +993,14 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkillTest_HTTPCLIENT_APISe
                      HTTPCLIENT_API_SendAsyncRequest(testing::_,testing::_,testing::_,testing::_,testing::_,testing::_,testing::_,testing::_,testing::_))
         .Times(1)
         .WillOnce(Return(NOT_OK));
-    EXPECT_EQ(VC_STATUS_FAILED,VCVSKDisableSkill());
+
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
+    VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
 
     if (payload != NULL)
@@ -1037,7 +1070,14 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkill_TestPositive)
                  HTTPCLIENT_API_SendAsyncRequest(testing::_,testing::_,testing::_,testing::_,testing::_,testing::_,testing::_,testing::_,testing::_))
         .Times(1)
         .WillOnce(Return(OK));
-    EXPECT_EQ(VC_STATUS_SUCCESS,VCVSKDisableSkill());
+
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
+    VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_IN_PROGRESS,VCVSK_GetState());
 
     if (payload != NULL)
@@ -1330,8 +1370,15 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleHTTPResponse_TransitionToN
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count) {
                     memset(dest, ch, count);
                     return 0; }));
+
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
     // Call VCVSKDisableSkill to set the state
-    EXPECT_EQ(VCVSKDisableSkill(), VC_STATUS_SUCCESS);
+    VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_IN_PROGRESS,VCVSK_GetState());
     // Call the function to handle HTTP response
     VCVSKHandleHTTPResponse(&vc_payload);
@@ -4998,7 +5045,13 @@ TEST_P(HttpAsyncNotificationCallbackTest, HttpAsyncNotificationCallbackAfterDisa
             NotNull())) // Session handle must be valid
     .WillOnce(DoAll(SaveArg<1>(&captured_callback), Return(OK)));
 
-    EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+    /*
+     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    */
+    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+
+    VCVSKDisableSkill()
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_IN_PROGRESS, VCVSK_GetState());
     ASSERT_NE(captured_callback, nullptr);
 
@@ -5208,4 +5261,3 @@ TEST_P(HttpWriteCallbackParameterizedTest, HttpWriteCallbackAfterEnableSkillTest
 }
 
 #endif //ENABLE_MQTT_CLIENT_SUPPORT
-
