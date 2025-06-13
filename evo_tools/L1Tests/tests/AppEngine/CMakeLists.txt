@@ -1,4 +1,4 @@
-#############################################################################
+############################################################################# 
 #Copyright (c) Synamedia Limited 2025
 #
 #  P R O P R I E T A R Y    &    C O N F I D E N T I A L
@@ -61,7 +61,9 @@ cmake_minimum_required(VERSION 3.8)
         -DENABLE_REF_API_SUPPORT
         -DSAFEC_LIB_SUPPORT
         -DFEATURE_HDSUPPORT
-        -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10)
+        -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10
+        -DFEATURE_OPTIMIZED_SERVICE_LIST
+        -DEPGENGINE_CONFIG_STATISTIC_ENGINE)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
@@ -71,7 +73,6 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/interactiveheaders/
-        ${INC_FILE_OFFSET}/AppEngine/code/storage/include/
         ${INC_FILE_OFFSET}/sdbm/include/
         ${INC_FILE_OFFSET}/LPS/include/
         ${INC_FILE_OFFSET}/nds_include/mor/
@@ -97,33 +98,41 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/data_provider/db/inc/
         ${INC_FILE_OFFSET}/data_provider/db/service/inc/
         ${INC_FILE_OFFSET}/ciscosafec/include/
+        ${INC_FILE_OFFSET}/AppEngine/code/storage/include/
         ${INC_FILE_OFFSET}/AppEngine/code/channelsegmentation/include/
         ${INC_FILE_OFFSET}/AppEngine/code/recommendations/include/
         ${INC_FILE_OFFSET}/StatEngine/inc/
         ${INC_FILE_OFFSET}/StatEngine/code/hp/inc/
         ${INC_FILE_OFFSET}/StatEngine/code/seservices/inc/
+        ${INC_FILE_OFFSET}/navigator/inc
+        ${INC_FILE_OFFSET}/parambag/inc
+        ${INC_FILE_OFFSET}/GIRGIT_MANAGER/inc
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/
+        ${MOCK_FILE_OFFSET}/AppEngine/si/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         periodicrebootTest.cpp
         commercialiconTest.cpp
         channelsegmentation/csprofileTest.cpp
-        recommendations/owrparserTest.cpp)
+        recommendations/owrparserTest.cpp
+        si/dvbsimTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/code/AppEngine/code/periodicreboot.c
         ${SRC_FILE_OFFSET}/code/AppEngine/code/commercialicon.c
         ${SRC_FILE_OFFSET}/code/AppEngine/code/channelsegmentation/code/csprofile.c
-        ${SRC_FILE_OFFSET}/code/AppEngine/code/recommendations/code/owrparser.c)
+        ${SRC_FILE_OFFSET}/code/AppEngine/code/recommendations/code/owrparser.c
+        ${SRC_FILE_OFFSET}/code/AppEngine/code/si/dvbsim.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/AppEngine/periodicreboot.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/commercialicon.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
-        ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp)
+        ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/si/dvbsim.cpp)
 
     include(FetchContent)
 

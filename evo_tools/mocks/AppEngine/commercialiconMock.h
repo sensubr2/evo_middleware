@@ -177,7 +177,6 @@ public:
     MOCK_METHOD(void, APIFree, (void *p), ());
     MOCK_METHOD(int, mkdir, (const char* path, mode_t mode), ());
     MOCK_METHOD(DEPLOYMENT_MODE, ENGAPIStorageGetDeploymentMode, (), ());
-    MOCK_METHOD(STATUS, DVBSIM_GetReplacementServiceBATLinkage, (UBYTE linkageType, UBYTE* buffer, USHORT* length, SERVICE_REF* service_ref), ());
     MOCK_METHOD(UBYTE, RetrieveByteFromSection, (UBYTE *inbytes, USHORT *bits_processed), ());
     MOCK_METHOD(USHORT, RetrieveShortFromSection, (UBYTE *inbytes, USHORT *bits_processed), ());
     MOCK_METHOD(SYSTEM_STATUS, DBS_API_GetLogoFilePathUsingServiceRef, (DBS_GET_LOGO_FILE_PATH_SERVICE_FILTER *logo_file), ());

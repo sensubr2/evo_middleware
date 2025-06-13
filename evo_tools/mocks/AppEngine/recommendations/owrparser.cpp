@@ -208,21 +208,6 @@ STATUS CASERVICEMAPPING_GetServiceCAStatus(LOCATOR *service_locator, SERVICE_SUB
     return GetInstance<AppEngine_OwrParserMock>().CASERVICEMAPPING_GetServiceCAStatus(service_locator, subscription_status);
 }
 
-STATUS DVBSIM_CheckIfServRefIsInTable(LOCATOR *locator, BOOLEAN *is_found, USHORT *service_index)
-{
-    return GetInstance<AppEngine_OwrParserMock>().DVBSIM_CheckIfServRefIsInTable(locator, is_found, service_index);
-}
-
-STATUS ENGAPIDvbSimGetServiceType(LOCATOR *locator, SERVICE_TYPE *service_type)
-{
-    return GetInstance<AppEngine_OwrParserMock>().ENGAPIDvbSimGetServiceType(locator, service_type);
-}
-
-ULONG DVBSIM_ServTypeMaskFromServType(SERVICE_TYPE service_type)
-{
-    return GetInstance<AppEngine_OwrParserMock>().DVBSIM_ServTypeMaskFromServType(service_type);
-}
-
 STATUS APIStrLen(const UBYTE *str, USHORT *len)
 {
     return GetInstance<AppEngine_OwrParserMock>().APIStrLen(str, len);
