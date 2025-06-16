@@ -1,0 +1,5 @@
+<project name="AppEngine Droid">
+        <link name="config/L1/ChannelZapping.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        <link name="config/L1/AppEngineDroid.xml"  desc="List of test cases to be enabled on AppEngine" enable="true"/>
+        
+</project>
