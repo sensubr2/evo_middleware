@@ -83,6 +83,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/MHC_PARAMBAG/inc/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/FOS_INC/
         ${INC_FILE_OFFSET}/FOS_INC/nds/
