@@ -770,8 +770,8 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkill_HTTPInitFailure_Test
         .Times(1)
         .WillOnce(Return(NOT_OK));
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
 
@@ -797,8 +797,8 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKDisableSkill_AllocFailure_TestNe
         .WillOnce(::testing::Return(nullptr));
 
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
 
@@ -843,8 +843,8 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKDisableSkillSkill_CreateHttpHead
         .WillOnce(Return(nullptr));
 
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
 
@@ -917,8 +917,8 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkillTest_AddHttpPayload_T
         .Times(2);
 
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
 
@@ -995,8 +995,8 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkillTest_HTTPCLIENT_APISe
         .WillOnce(Return(NOT_OK));
 
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
 
@@ -1072,8 +1072,8 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkill_TestPositive)
         .WillOnce(Return(OK));
 
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
 
@@ -1372,8 +1372,8 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleHTTPResponse_TransitionToN
                     return 0; }));
 
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
 
@@ -5046,8 +5046,8 @@ TEST_P(HttpAsyncNotificationCallbackTest, HttpAsyncNotificationCallbackAfterDisa
     .WillOnce(DoAll(SaveArg<1>(&captured_callback), Return(OK)));
 
     /*
-     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
-     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
+    * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
+    * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
     // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
     VCVSKDisableSkill();
