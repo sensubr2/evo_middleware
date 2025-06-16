@@ -773,7 +773,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkill_HTTPInitFailure_Test
     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
-    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+    // EXPECT_EQ(VC_STATUS_FAILED, VCVSKDisableSkill());
 
     VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
@@ -800,7 +800,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKDisableSkill_AllocFailure_TestNe
     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
-    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+    // EXPECT_EQ(VC_STATUS_FAILED, VCVSKDisableSkill());
 
     VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
@@ -920,7 +920,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkillTest_AddHttpPayload_T
     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
-    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+    // EXPECT_EQ(VC_STATUS_FAILED, VCVSKDisableSkill());
 
     VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
@@ -998,7 +998,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest,VCVSKDisableSkillTest_HTTPCLIENT_APISe
     * Fix the return value of VCVSKDisableSkill, Currently this function is not returning any value
     * so we are not checking the return value here. VCVSK_GetState() has coverage for the same.
     */
-    // EXPECT_EQ(VC_STATUS_SUCCESS, VCVSKDisableSkill());
+    // EXPECT_EQ(VC_STATUS_FAILED, VCVSKDisableSkill());
 
     VCVSKDisableSkill();
     EXPECT_EQ(VC_VSK_SESSION_STATE_DISABLESKILL_API_FAILED,VCVSK_GetState());
