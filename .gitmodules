@@ -16,3 +16,7 @@
 [submodule "core/cloudlogger/code/Server/deps/third_party/spdlog"]
 	path = core/cloudlogger/code/Server/deps/third_party/spdlog
 	url = https://github.com/gabime/spdlog.git
+[submodule "player/abr"]
+	path = player/abr
+	url = ssh://gerrit-chf01.synamedia.com:29418/ABR.git
+	branch = master

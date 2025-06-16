@@ -1,4 +1,0 @@
-# Comment line - absolute path from component vob
-# For example: [vobs/CMS_SYSTEM_RESOURCE/RMF]/src/client/release_dbg/rmf_conflict.c
-/src/client/release_dbg/rmf_conflict.c
-/src/client/release_dbg/rmf_quota.c

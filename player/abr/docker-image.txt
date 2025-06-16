@@ -1,1 +1,0 @@
-security-headend-docker-group.dockerhub.synamedia.com/abrclient-build-docker-image:20191212T112302-3

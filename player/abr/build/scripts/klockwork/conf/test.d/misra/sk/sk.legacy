@@ -1,5 +1,0 @@
-# Comment for SIM legacy files to be excluded from sim.whitelist
-CMS_INFORMATION_SERVICES/SIM/test/xsi/server/sim_deviceman/test_mediaconn_api_pmt.c  
-CMS_INFORMATION_SERVICES/SIM/test/xsi/server/sim_deviceman/test_sim_deviceman_monsci.c  
-CMS_INFORMATION_SERVICES/SIM/test/xsi/server/sim_deviceman/test_sim_mediaconn_api.c     
-CMS_INFORMATION_SERVICES/SIM/test/xsi/server/sim_deviceman/test_sim_mediaconn_eitpf.c

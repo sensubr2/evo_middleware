@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<errors version="1.4">
-    <error id="MISRA.GOTO" enabled="false"/>
-    <error id="MISRA.DEFINE.SHARP.MANY" enabled="false"/>
-</errors>    

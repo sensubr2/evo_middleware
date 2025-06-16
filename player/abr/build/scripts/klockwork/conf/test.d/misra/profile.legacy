@@ -1,3 +1,0 @@
-# Exclude files from profile.whitelist
-CMS_INFORMATION_SERVICES/SIM/test/xsi/server/sim_deviceman/test_sim_mediaconn_cat.c
-CMS_INFORMATION_SERVICES/SIM/test/xsi/server/sim_deviceman/test_mediaconn_api_vod.c  
