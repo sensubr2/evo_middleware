@@ -13,8 +13,9 @@ JENKINS_API_TOKEN = os.environ.get("JENKINS_API_TOKEN")
 JENKINS_JOB_NAME = os.environ.get("JENKINS_JOB_NAME")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 COMMIT_SHA = os.environ.get("COMMIT_SHA")
-REPO_FULL_NAME = os.environ.get("REPO_FULL_NAME") # e.g., "owner/repo"
+GITHUB_REPOSITORY = os.environ.get("REPO_FULL_NAME") # e.g., "owner/repo"
 BRANCH_NAME = os.environ.get("GITHUB_REF_NAME", "unknown_branch") # Get branch name
+PR_NUMBER = os.environ.get("PR_NUMBER") # Get PR number
 GITHUB_CHECK_NAME = os.environ.get("GITHUB_CHECK_NAME", f"Jenkins {JENKINS_JOB_NAME or 'Job'}") # e.g., "L1 - Build"
 
 # --- Constants ---
