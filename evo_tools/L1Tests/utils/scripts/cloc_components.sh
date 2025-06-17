@@ -9,7 +9,7 @@
 
 # Set up directory variables
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CODE_ROOT="$(cd "$SCRIPT_DIR/../../../../../code" && pwd)"
+CODE_ROOT="$(cd "$SCRIPT_DIR/../../../../../../code" && pwd)"
 COMPONENTS_MD="$SCRIPT_DIR/../../../components.md"
 CLOC_SCRIPT="$SCRIPT_DIR/clocScript.sh"
 LIST_FOLDERS_SCRIPT="$SCRIPT_DIR/list_folders.sh"
@@ -36,6 +36,10 @@ while IFS= read -r comp || [ -n "$comp" ]; do
     OUTPUT_SRC_PATHS="$OUTPUT_DIR/src_path.mk"
 
     mkdir -p "$OUTPUT_DIR"
+	
+	if [[ "$comp" == "core_4_0" ]]; then
+            COMPONENT_PATH="$CODE_ROOT/evo_middleware/core/core_4_0" # Construct the correct absolute path
+        fi
 
     # Always regenerate src_paths.mk on every run
     if [[ -d "$COMPONENT_PATH" ]]; then
