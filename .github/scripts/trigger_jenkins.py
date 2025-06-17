@@ -97,7 +97,7 @@ def create_or_update_github_check_run(status, conclusion=None, output_title_over
         payload["output"] = {"title": effective_title[:255], "summary": output_summary}
 
 # Below code is disabled due to internal 401 issue with GitHub API.
-    #     # api_url_base = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/check-runs"
+    # api_url_base = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/check-runs"
     # try:
     #     if CHECK_RUN_ID:
     #         response = requests.patch(f"{api_url_base}/{CHECK_RUN_ID}", json=payload, headers=headers)
@@ -151,10 +151,19 @@ def main():
         print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)}")
         sys.stdout.flush()
 
-        print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
+        trigger_message = f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}"
+        if PR_NUMBER:
+            trigger_message += f" (PR: #{PR_NUMBER})"
+        print(trigger_message)
         sys.stdout.flush()
+
         build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
+        if PR_NUMBER:
+            build_params['PR_NUMBER'] = PR_NUMBER
         
+        if GITHUB_REPOSITORY:
+            build_params['GITHUB_REPOSITORY'] = GITHUB_REPOSITORY
+
         if JENKINS_JOB_NAME == "IVP_DTH_Client_SandBox":
             print(f"Triggering job '{JENKINS_JOB_NAME}' without specific parameters.")
             sys.stdout.flush()
