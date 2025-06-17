@@ -12,7 +12,8 @@
 # Set build root and output directories
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 UTILS_DIR="$SCRIPT_DIR/.."
-BUILD_ROOT="$UTILS_DIR/../build"
+# Updated path: now includes evo_middleware in the hierarchy
+BUILD_ROOT="$UTILS_DIR/../../L1Tests/build"
 CONSOLIDATED_DIR="$UTILS_DIR/consolidated_gcda"
 COMPONENTS_FILE="$UTILS_DIR/../../components.md"
 COMP_WISE_HTML_DIR="$UTILS_DIR/comp_wise_html"
@@ -62,20 +63,26 @@ for comp in "${COMPONENTS[@]}"; do
     HTML_OUT="$COMP_WISE_HTML_DIR/${comp}_coverage_html"
     mkdir -p "$HTML_OUT"
 
-    if command -v gcovr >/dev/null 2>&1; then
-        gcovr -r "$CONSOLIDATED_DIR" \
-            --filter "$CONSOLIDATED_DIR/.*/$comp/" \
-            --html --html-details -o "$HTML_OUT/index.html"
-        echo "HTML coverage report for $comp generated at $HTML_OUT/index.html"
-        # Remove unrelated folders from HTML_OUT (keep only $comp and HTML files)
-        find "$HTML_OUT" -mindepth 1 -maxdepth 1 -type d ! -name "$comp" -exec rm -rf {} +
-    elif command -v lcov >/dev/null 2>&1 && command -v genhtml >/dev/null 2>&1; then
-        lcov --capture --directory "$CONSOLIDATED_DIR" --output-file "$HTML_OUT/${comp}_all.info"
+    # The build root contains all .gcda/.gcno and source files in correct structure
+    SRC_ROOT="$BUILD_ROOT/$comp"
+    if [ ! -d "$SRC_ROOT" ]; then
+        # fallback: try to find the component anywhere under build
+        SRC_ROOT=$(find "$BUILD_ROOT" -type d -name "$comp" | head -1)
+        [ -z "$SRC_ROOT" ] && echo "Component build dir not found: $comp" && continue
+    fi
+
+    if command -v lcov >/dev/null 2>&1 && command -v genhtml >/dev/null 2>&1; then
+        lcov --capture --directory "$SRC_ROOT" --output-file "$HTML_OUT/${comp}_all.info"
         lcov --extract "$HTML_OUT/${comp}_all.info" "*/$comp/*" --output-file "$HTML_OUT/${comp}.info"
-        genhtml "$HTML_OUT/${comp}.info" --output-directory "$HTML_OUT"
+        # Use --prefix to ensure correct folder structure in HTML output
+        genhtml --prefix "$BUILD_ROOT" "$HTML_OUT/${comp}.info" --output-directory "$HTML_OUT"
         echo "HTML coverage report for $comp generated at $HTML_OUT/index.html"
         rm -f "$HTML_OUT/${comp}_all.info"
-        find "$HTML_OUT" -mindepth 1 -maxdepth 1 -type d ! -name "$comp" -exec rm -rf {} +
+    elif command -v gcovr >/dev/null 2>&1; then
+        gcovr -r "$BUILD_ROOT" \
+            --html --html-details -o "$HTML_OUT/index.html" \
+            --filter ".*$comp.*"
+        echo "HTML coverage report for $comp generated at $HTML_OUT/index.html"
     else
         echo "Neither gcovr nor lcov/genhtml found. Please install one to generate HTML reports."
     fi
