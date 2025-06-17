@@ -73,8 +73,8 @@ def format_github_check_output(job_display_name, build_url, status_keyword, erro
 # --- Helper Function to Create/Update GitHub Check Run ---
 def create_or_update_github_check_run(status, conclusion=None, output_title_override=None, output_summary=None, details_url=None):
     global CHECK_RUN_ID
-    if not GITHUB_TOKEN or not REPO_FULL_NAME or not COMMIT_SHA:
-        print("Warning: Missing GITHUB_TOKEN, REPO_FULL_NAME, or COMMIT_SHA. Cannot update GitHub Check Run.")
+    if not GITHUB_TOKEN or not GITHUB_REPOSITORY or not COMMIT_SHA:
+        print("Warning: Missing GITHUB_TOKEN, GITHUB_REPOSITORY, or COMMIT_SHA. Cannot update GitHub Check Run.")
         return
 
     headers = {
@@ -97,7 +97,7 @@ def create_or_update_github_check_run(status, conclusion=None, output_title_over
         payload["output"] = {"title": effective_title[:255], "summary": output_summary}
 
 # Below code is disabled due to internal 401 issue with GitHub API.
-    # api_url_base = f"https://api.github.com/repos/{REPO_FULL_NAME}/check-runs"
+    #     # api_url_base = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/check-runs"
     # try:
     #     if CHECK_RUN_ID:
     #         response = requests.patch(f"{api_url_base}/{CHECK_RUN_ID}", json=payload, headers=headers)
@@ -123,7 +123,7 @@ def main():
         "JENKINS_JOB_NAME": JENKINS_JOB_NAME,
         "COMMIT_SHA": COMMIT_SHA,
         "GITHUB_TOKEN": GITHUB_TOKEN,
-        "REPO_FULL_NAME": REPO_FULL_NAME
+        "GITHUB_REPOSITORY": GITHUB_REPOSITORY
     }
     missing_vars = [k for k, v in required_vars.items() if not v]
     if missing_vars:
