@@ -13,8 +13,9 @@ JENKINS_API_TOKEN = os.environ.get("JENKINS_API_TOKEN")
 JENKINS_JOB_NAME = os.environ.get("JENKINS_JOB_NAME")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 COMMIT_SHA = os.environ.get("COMMIT_SHA")
-REPO_FULL_NAME = os.environ.get("REPO_FULL_NAME") # e.g., "owner/repo"
+GITHUB_REPOSITORY = os.environ.get("REPO_FULL_NAME") # e.g., "owner/repo"
 BRANCH_NAME = os.environ.get("GITHUB_REF_NAME", "unknown_branch") # Get branch name
+PR_NUMBER = os.environ.get("PR_NUMBER") # Get PR number
 GITHUB_CHECK_NAME = os.environ.get("GITHUB_CHECK_NAME", f"Jenkins {JENKINS_JOB_NAME or 'Job'}") # e.g., "L1 - Build"
 
 # --- Constants ---
@@ -72,8 +73,8 @@ def format_github_check_output(job_display_name, build_url, status_keyword, erro
 # --- Helper Function to Create/Update GitHub Check Run ---
 def create_or_update_github_check_run(status, conclusion=None, output_title_override=None, output_summary=None, details_url=None):
     global CHECK_RUN_ID
-    if not GITHUB_TOKEN or not REPO_FULL_NAME or not COMMIT_SHA:
-        print("Warning: Missing GITHUB_TOKEN, REPO_FULL_NAME, or COMMIT_SHA. Cannot update GitHub Check Run.")
+    if not GITHUB_TOKEN or not GITHUB_REPOSITORY or not COMMIT_SHA:
+        print("Warning: Missing GITHUB_TOKEN, GITHUB_REPOSITORY, or COMMIT_SHA. Cannot update GitHub Check Run.")
         return
 
     headers = {
@@ -96,7 +97,7 @@ def create_or_update_github_check_run(status, conclusion=None, output_title_over
         payload["output"] = {"title": effective_title[:255], "summary": output_summary}
 
 # Below code is disabled due to internal 401 issue with GitHub API.
-    # api_url_base = f"https://api.github.com/repos/{REPO_FULL_NAME}/check-runs"
+    # api_url_base = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/check-runs"
     # try:
     #     if CHECK_RUN_ID:
     #         response = requests.patch(f"{api_url_base}/{CHECK_RUN_ID}", json=payload, headers=headers)
@@ -122,7 +123,7 @@ def main():
         "JENKINS_JOB_NAME": JENKINS_JOB_NAME,
         "COMMIT_SHA": COMMIT_SHA,
         "GITHUB_TOKEN": GITHUB_TOKEN,
-        "REPO_FULL_NAME": REPO_FULL_NAME
+        "GITHUB_REPOSITORY": GITHUB_REPOSITORY
     }
     missing_vars = [k for k, v in required_vars.items() if not v]
     if missing_vars:
@@ -150,10 +151,19 @@ def main():
         print(f"Successfully connected to Jenkins as {user.get('fullName', JENKINS_USERNAME)}")
         sys.stdout.flush()
 
-        print(f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}")
+        trigger_message = f"Triggering Jenkins job: {JENKINS_JOB_NAME} for commit: {COMMIT_SHA} on branch: {BRANCH_NAME}"
+        if PR_NUMBER:
+            trigger_message += f" (PR: #{PR_NUMBER})"
+        print(trigger_message)
         sys.stdout.flush()
+
         build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
+        if PR_NUMBER:
+            build_params['PR_NUMBER'] = PR_NUMBER
         
+        if GITHUB_REPOSITORY:
+            build_params['GITHUB_REPOSITORY'] = GITHUB_REPOSITORY
+
         if JENKINS_JOB_NAME == "IVP_DTH_Client_SandBox":
             print(f"Triggering job '{JENKINS_JOB_NAME}' without specific parameters.")
             sys.stdout.flush()

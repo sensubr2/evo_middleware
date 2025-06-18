@@ -49,10 +49,11 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVO_PLATFORM_L1_Daily" # e.g., MyProject/folder/MyJob
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
-          COMMIT_SHA: ${{ github.sha }}
+          JENKINS_JOB_NAME: "EVO_PLATFORM_L1" # e.g., MyProject/folder/MyJob
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}  # Use the PR's head commit SHA
           REPO_FULL_NAME: ${{ github.repository }}
           GITHUB_REF_NAME: ${{ github.ref_name }} # Branch or tag name
           GITHUB_CHECK_NAME: "L1 - Build and Unit Tests"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
