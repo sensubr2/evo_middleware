@@ -1,0 +1,5 @@
+<project name="AppEngine Droid">
+      <suite  name="qt_plugins" desc="Test cases for Qt Plugin" enable="true">
+                <testcase name="TestCase1" nativeid="1" enable="true" desc="Testcase 1 - Qt Plugin CommercialIconInfo test" />
+      </suite>
+</project>
