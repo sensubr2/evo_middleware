@@ -6,6 +6,8 @@ on:
       - master  # Adjust to your main branch or other branches as needed
       # - develop
       # - 'feature/**'
+    paths-ignore: # Ignore changes in these paths
+      - '.github/**' # Ignore any changes within the .github directory
   #workflow_dispatch: # Allows manual triggering
 
 concurrency:
