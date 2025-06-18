@@ -4,6 +4,8 @@ on:
   pull_request:
     branches:
       - master
+    paths-ignore: # Ignore changes in these paths
+      - '.github/**' # Ignore any changes within the .github directory
 
 jobs:
   cppcheck:
