@@ -69,8 +69,8 @@ cmake_minimum_required(VERSION 3.8)
     endif()
 
 # Option to control whether utility scripts are run as part of the build.
-# Set to ON by default. Use -DRUN_UTILS_SCRIPTS=OFF to skip running these scripts.
-    option(RUN_UTILS_SCRIPTS "Run L1 Test coverage and code stats scripts" ON)
+# Set to OFF by default. Use -DRUN_UTILS_SCRIPTS=ON to skip running these scripts.
+    option(RUN_UTILS_SCRIPTS "Run L1 Test coverage and code stats scripts" OFF)
 
 # Now include subdirectory of docs and tests for matched "COMPONENT" string value.
     message("${COMPONENT} build is in progress...")
