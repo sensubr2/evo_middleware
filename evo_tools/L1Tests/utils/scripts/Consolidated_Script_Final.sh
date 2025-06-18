@@ -39,49 +39,57 @@ done
 
 ######################################################################
 # Always start with a clean file and write the header
+
+COMP_WISE_HTML_BASE="$SCRIPT_DIR/../comp_wise_html"
+
 rm -f "$OUTPUT_CSV_1"
 echo "Component,Total Lines Covered" > "$OUTPUT_CSV_1"
 
-# Use an associative array to track unique components (bash 4+)
-declare -A seen
+find "$COMP_WISE_HTML_BASE" -maxdepth 1 -type d -name "*_coverage_html" | while read -r comp_dir; do
+    comp=$(basename "$comp_dir" | sed 's/_coverage_html$//')
+    comp_lower=$(echo "$comp" | tr '[:upper:]' '[:lower:]')
+    total_lines=0
 
-# Read unique, non-empty, trimmed component names
-grep -v '^[[:space:]]*$' "$COMPONENTS_MD" | sed 's/[[:space:]]//g' | sort -u | while IFS= read -r comp; do
-    [ -z "$comp" ] && continue
+    echo "Component: $comp"
+    while read -r idx; do
+        # Get the subpath after <component>_coverage_html/
+        subpath="${idx#*$comp_dir/}"
+        subpath_lower=$(echo "$subpath" | tr '[:upper:]' '[:lower:]')
 
-    if [[ -n "${seen[$comp]}" ]]; then
-        continue
-    fi
-    seen[$comp]=1
+        # Only include if subpath contains /code/<component>/ (case-insensitive)
+        # Exclude if subpath contains /tests/ or /mocks/
+        if [[ "$subpath_lower" != */code/${comp_lower}/* ]]; then
+            continue
+        fi
+        if [[ "$subpath_lower" == *"/tests/"* || "$subpath_lower" == *"/mocks/"* ]]; then
+            continue
+        fi
 
-    # Now search inside the component subfolder
-    HTML_DIR="$SCRIPT_DIR/../comp_wise_html/${comp}_coverage_html/${comp}"
-    TOTAL_LINES=0
+        echo "  Processing: $idx"
 
-    if [[ -d "$HTML_DIR" ]]; then
-        # Find all index.html files recursively and sum their "Lines" values
-        while IFS= read -r INDEX_HTML; do
-            if [[ -f "$INDEX_HTML" ]]; then
-                LINES_VALUE=$(awk '
-                    BEGIN { lines=0 }
-                    /<td[^>]*class="headerItem"[^>]*>Lines:<\/td>/ {
-                        getline;
-                        if ($0 ~ /<td class="headerCovTableEntry">[0-9]+<\/td>/) {
-                            match($0, /<td class="headerCovTableEntry">([0-9]+)<\/td>/, arr)
-                            lines+=arr[1]
-                        }
-                    }
-                    END { print lines }
-                ' "$INDEX_HTML")
-                if [[ "$LINES_VALUE" =~ ^[0-9]+$ ]]; then
-                    TOTAL_LINES=$((TOTAL_LINES + LINES_VALUE))
-                fi
-            fi
-        done < <(find "$HTML_DIR" -type f -name index.html)
-    fi
+        lines=$(awk '
+            BEGIN { IGNORECASE=1; found=0 }
+            /<td[^>]*class="headerItem"[^>]*>Lines:<\/td>/ { found=1; next }
+            found && /<td[^>]*class="headerCovTableEntry">[0-9]+<\/td>/ {
+                match($0, /<td[^>]*class="headerCovTableEntry">([0-9]+)<\/td>/, arr)
+                print arr[1]
+                found=0
+            }
+        ' "$idx")
 
-    echo "$comp,$TOTAL_LINES" >> "$OUTPUT_CSV_1"
+        echo "    AWK output: $lines"
+
+        if [[ "$lines" =~ ^[0-9]+$ ]]; then
+            total_lines=$((total_lines + lines))
+            echo "    TOTAL SO FAR: $total_lines"
+        fi
+		
+    done < <(find "$comp_dir" -type f -name index.html)
+
+    echo "WRITING: $comp,$total_lines"
+    echo "$comp,$total_lines" >> "$OUTPUT_CSV_1"
 done
+
 # Remove any duplicate rows by component name (just in case)
 awk -F, '!a[$1]++' "$OUTPUT_CSV_1" > "${OUTPUT_CSV_1}.tmp" && mv "${OUTPUT_CSV_1}.tmp" "$OUTPUT_CSV_1"
 
