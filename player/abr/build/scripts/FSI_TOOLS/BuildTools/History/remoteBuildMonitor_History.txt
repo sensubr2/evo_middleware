@@ -1,5 +1,0 @@
-History of remoteBuildMonitor.pl:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-1.0.0 (18/07/2012):
-  - Initial version in Clearcase.

@@ -1,2 +1,0 @@
-# These are (temporary) open source ffmpeg exclusions for AVCU (see MANTIS 26563)
-CMS_SYSTEM_INFRASTRUCTURE/AVCU/src/ffmpeg-0.11.1

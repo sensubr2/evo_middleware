@@ -1,3 +1,0 @@
-# These are exclusions for SSL (cf MANTIS 25836 - open source to be reported separately when mechanism is available)
-CMS_SYSTEM_INFRASTRUCTURE/SSL/src/openssl
-CMS_SYSTEM_INFRASTRUCTURE/SSL/inc/openssl

@@ -1,2 +1,0 @@
-# These are exclusions for DW_BSFLASHPROXY (ref MANTIS 0029488)
-DARWIN_BSFLASHPROXY/src/bs_libm

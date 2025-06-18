@@ -1,7 +1,0 @@
-# Generic comment from project.whitelist
-CMS_INFORMATION_SERVICES/SIM/test/xsi/client/tests/test_handles.c                
-CMS_INFORMATION_SERVICES/SIM/test/xsi/client/tests/test_service_list.c                
-CMS_INFORMATION_SERVICES/SIM/test/xsi/client/tests/test_sim_monitored_objects.c
-CMS_INFORMATION_SERVICES/SIM/test/xsi/client/tests/test_list_find_element.c      
-CMS_INFORMATION_SERVICES/SIM/test/xsi/client/tests/test_sessions.c                    
-CMS_INFORMATION_SERVICES/SIM/test/xsi/client/tests/test_sim_pdm_health_check.c

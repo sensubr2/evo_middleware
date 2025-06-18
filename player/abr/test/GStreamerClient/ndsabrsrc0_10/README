@@ -1,6 +1,0 @@
-GStreamer 0.10 plugin
-
-Has not been tested with latest ABR Client codebase
-I-frame stream support not implemented.
-
-Prefer the GStreamer 1.0 plugin
