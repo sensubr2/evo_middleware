@@ -1,0 +1,63 @@
+<project name="TestAutomation" basedir="." default="main">
+
+    <property name="src.dir"     value="src"/>
+    <property name="report.src.dir"     value="report"/>
+    <property name="build.dir"   value="build"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="jar.dir"     value="${build.dir}/jar"/>
+	<property name="lib.dir"     value="libs"/>
+
+    <property name="main-class"  value="com.cisco.evo.itv.testautomation.ITVTestExecutor"/>
+
+	<property name="box.ip"     value=""/>
+	<property name="test.configs.dir"     value="config"/>
+	<property name="report.output.dir"    value="${build.dir}"/>
+	<property name="report.output.file.json"   value="report.json"/>
+	<property name="report.output.file.js"   value="report.js"/>
+	
+    <path id="classpath">
+        <fileset dir="${lib.dir}" includes="**/*.jar"/>
+    </path>
+
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+    </target>
+
+    <target name="compile">
+        <mkdir dir="${classes.dir}"/>
+        <javac srcdir="${src.dir}" destdir="${classes.dir}" classpathref="classpath"/>
+    </target>
+
+    <target name="jar" depends="compile">
+        <mkdir dir="${jar.dir}"/>
+        <jar destfile="${jar.dir}/${ant.project.name}.jar" basedir="${classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main-class}"/>
+            </manifest>
+        </jar>
+    </target>
+
+    <target name="run" depends="compile">
+        <java classname="${main-class}" fork="true">
+        	<arg value="${box.ip}"/>
+        	<arg value="${test.configs.dir}"/>
+           	<arg value="${report.output.dir}"/>
+	        <classpath>
+	        	<pathelement path="${classes.dir}"/>
+	             <path refid="classpath"/>
+	         </classpath>
+    	</java>
+    </target>
+	
+	<target name="generate_JS" depends="run">
+		<echo append="false" message="var report_json = " file="report/${report.output.file.js}"/>
+		<concat destfile="report/${report.output.file.js}" append="true">
+			<filelist dir="${report.output.dir}" files="${report.output.file.json}"/>
+		</concat>		      		
+	</target>
+
+    <target name="clean-build" depends="clean,compile"/>
+
+    <target name="main" depends="clean,generate_JS"/>
+
+</project>

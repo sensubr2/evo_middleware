@@ -1,0 +1,111 @@
+##############################################################
+#  Copyright (c) 2001  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS . without
+#  whose prior written permission its contents must not be 
+#  published,adapted or reproduced in any form or disclosed 
+#  or issued to any third party.
+##############################################################
+#
+#  Project Name        :    Build Script
+#  Task/Module Name    :    iEngine
+#  File Name           :    IENGLIB.SRC
+#  Author              :    Simon King
+#  Originated          :
+#
+#  Description         :    iEngine source and headers
+#                      :
+#
+##############################################################
+#
+#  Modification History
+#  --------------------
+#
+#  $Revision:     $$Author:     $$Date:     $
+#
+##############################################################
+
+##############################################################
+# IMPORTANT: Please specify all file names in lower case
+##############################################################
+
+#
+# iEngine source files common between all builds
+#
+IENGINE_COMMON_SRCS = \
+    _version.c api_ieng.c bdom.c iengine.c iengtask.c davinci.c ieng_tmr.c ivg.c
+
+#
+# iEngine source files specific to DVB builds i.e. non DIRECTV builds
+#
+IENGINE_DVB_SRCS = \
+    vod_int.c
+
+#
+# iEngine source files specific to DIRECTV builds
+#
+IENGINE_DIRECTV_SRCS = \
+
+
+#
+# iEngine headers common between all builds
+#
+IENGINE_COMMON_INCS = \
+    ieng_cfg.h iengine.h iengtask.h bdom.h ieng_tmr.h vod_ieng.h vod_int.h ivg.h
+
+#
+# iEngine headers specific to DVB builds i.e. non DIRECTV builds
+#
+IENGINE_DVB_INCS = \
+    vod_vod.h
+
+#
+# iEngine headers specific to DIRECTV builds
+#
+IENGINE_DIRECTV_INCS = \
+    iengevnt.h
+
+#
+# non-DirecTV build
+#
+%If "$(API)" != "42"
+IENGINE_SRCS = \
+    $(IENGINE_COMMON_SRCS) $(IENGINE_DVB_SRCS)
+
+IENGINE_INCS = \
+    $(IENGINE_COMMON_INCS) $(IENGINE_DVB_INCS)
+%Else
+#
+# DirecTV build
+#
+IENGINE_SRCS = \
+    $(IENGINE_COMMON_SRCS) $(IENGINE_DIRECTV_SRCS)
+
+IENGINE_INCS = \
+    $(IENGINE_COMMON_INCS) $(IENGINE_DIRECTV_INCS)
+%Endif
+
+
+#############################################################
+# FOLLOWING HEADERS ARE REQUIRED FOR CORE OFS OBJECT REQUESTS
+#############################################################
+
+#
+# Core headers
+#
+CORE_INCS = \
+    ofs.h xconn.h
+
+#
+# Core System headers
+#
+CORESYSTEM_INCS = \
+    initcore.h
+
+#
+# Core GFX headers
+#
+COREGFX_INCS = \
+    zlib.h pngconf.h png.h

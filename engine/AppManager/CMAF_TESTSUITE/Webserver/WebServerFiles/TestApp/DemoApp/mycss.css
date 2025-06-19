@@ -1,0 +1,235 @@
+body {
+    background-color: #6f6f6f;
+}
+nav {
+
+}
+
+nav ul {
+    list-style: none outside none;
+    margin:0;
+    padding:0;
+    width: 20em;
+}
+
+nav li {
+    margin: 0.15em 0;
+}
+
+nav ul a {
+    text-decoration: none;
+    display: block;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    color: #afd3b0;
+    padding: 0.2em;
+    border-radius : 4px;
+    box-shadow: 0px 2px 3px #303030;
+}
+
+
+
+nav ul li ul {
+    margin-left: 19em;
+    margin-top: -3em;
+    position: absolute;
+    width: 20em;
+    display:none;
+}
+
+.mainContainer{
+    display: inline;
+    width:85%;
+    height:90%;
+    vertical-align: middle;
+    position:absolute;
+    top: 25px;
+    left: 25px;
+}
+
+
+
+.testList{
+    width: 500px;
+    font-size: 20px;
+    overflow: hidden;
+    float:left;
+}
+
+.testList ul a {
+    background: #100a3c;
+}
+.testList ul a:focus, .testList  ul a:hover{
+    color: #63bc2c;
+    background: rgba(79, 81, 192, 0.90);
+}
+
+.testOutput{
+    position: absolute;
+    font-size: 16px;
+    overflow: hidden;
+    float: right;
+    border: 1px solid;
+    left: 700px;
+    top:20px;
+    width: 500px;
+    height:600px;
+}
+
+.imagelist {
+    list-style: none outside none;
+    position: absolute;
+    display:inline;
+    width: 800px;
+    height: 100px;
+    top: 400px;
+    visibility:hidden;
+}
+
+.imagelist ul  {
+    list-style: none outside none;
+    display:inline;
+    margin:0;
+    padding:0;
+    width: 60em;
+}
+
+.imagelist ul a:focus, .imagelist  ul a:hover{
+    color: #63bc2c;
+    background: rgba(250, 70, 85, 0.90);
+}
+
+.imagelist li {
+    margin: 0.15em 0;
+}
+
+.imagelist ul a {
+    visibility: hidden;
+    display:inline;
+    border-radius : 4px;
+    box-shadow: 5px 8px 3px #303030;
+}
+
+.imagelist ul li {
+    display:inline;
+    height:100px;
+}
+
+.imagelist ul li a{
+    width: 100px;
+    height:100px;
+}
+
+.optionsList0{
+  position:absolute;
+  width:150px;
+  top:300px;
+  left:10px;
+}
+
+.optionsList0 ul {
+    width: 100px;
+}
+.optionsList0 ul a {
+    background: #100a3c;
+}
+
+.optionsList0 ul a:focus, .optionsList0  ul a:hover{
+    color: #63bc2c;
+    background: rgba(79, 81, 192, 0.90);
+}
+
+.optionsList1{
+  position:absolute;
+  width:150px;
+  top:300px;
+  left:115px;
+}
+
+.optionsList1 ul {
+    width: 100px;
+}
+.optionsList1 ul a {
+    background: #100a3c;
+}
+
+.optionsList1 ul a:focus, .optionsList1 ul a:hover{
+    color: #63bc2c;
+    background: rgba(79, 81, 192, 0.90);
+}
+
+.optionsList2{
+  position:absolute;
+  width:150px;
+  top:300px;
+  left:220px;
+}
+
+.optionsList2 ul {
+    width: 100px;
+}
+.optionsList2 ul a {
+    background: #100a3c;
+}
+
+.optionsList2 ul a:focus, .optionsList2  ul a:hover{
+    color: #63bc2c;
+    background: rgba(79, 81, 192, 0.90);
+}
+
+.optionsList3{
+  position:absolute;
+  width:150px;
+  top:300px;
+  left:325px;
+}
+
+.optionsList3 ul {
+    width: 100px;
+}
+.optionsList3 ul a {
+    background: #100a3c;
+}
+
+.optionsList3 ul a:focus, .optionsList3  ul a:hover{
+    color: #63bc2c;
+    background: rgba(79, 81, 192, 0.90);
+}
+
+.optionsList4{
+  position:absolute;
+  width:150px;
+  top:300px;
+  left:430px;
+}
+
+.optionsList4 ul {
+    width: 100px;
+}
+.optionsList4 ul a {
+    background: #100a3c;
+}
+
+.optionsList4 ul a:focus, .optionsList4  ul a:hover{
+    color: #63bc2c;
+    background: rgba(79, 81, 192, 0.90);
+}
+
+.optionsList5{
+  position:absolute;
+  width:150px;
+  top:300px;
+  left:535px;
+}
+
+.optionsList5 ul {
+    width: 100px;
+}
+.optionsList5 ul a {
+    background: #100a3c;
+}
+
+.optionsList5 ul a:focus, .optionsList5  ul a:hover{
+    color: #63bc2c;
+    background: rgba(79, 81, 192, 0.90);
+}

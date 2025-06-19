@@ -1,0 +1,64 @@
+<html>
+<head>
+
+<script type="text/javascript">
+
+var intvhndlr =0;
+var count =0;
+
+function SetTimer()
+{
+setInterval(function(){ httpGet(); }, 2000);
+}
+
+
+function httpGet()
+{
+    //var theUrl = "http://10.197.39.219:4000/sendsetofkeys";
+	var theUrl = "http://10.197.36.188:4000/sendkey?KeyID=KEY_"+count;
+    var xmlHttp = null;
+	
+	count++;
+	if(count >= 10)
+	  count =0;
+
+   // xmlHttp = new XMLHttpRequest();
+//    xmlHttp.open( "GET", theUrl, false );
+  //  xmlHttp.send( null );
+
+    //clearInterval(intvhndlr);
+   // return xmlHttp.responseText;
+}
+
+function printEventType(eventType) 
+{
+	var str;
+	str = eventType + " Received :  keyCode=" + event.keyCode+" charCode=" + event.charCode;
+
+	// NF doesn't have console object. So print it via alert 
+	try{
+		console.debug(str);
+	} catch(e){window.alert(str);}
+
+	//document.body.innerText+=str+"\n";
+	document.outputLog.outputText.value +=str+"   \n\n";
+	document.outputLog.outputText.scrollTop = document.outputLog.outputText.scrollHeight;
+}
+</script>
+</head>
+<body onkeydown="printEventType('d');" onkeypress="printEventType('keyPress');" onkeyup="printEventType('keyUp');" bgcolor="lightblue" ONLOAD="SetTimer()">
+<div id="hello_world" style="margin-top:3em;font-size:3em;text-align:center;width=100%;">Hello-World</div>
+
+<BR>
+<center><A HREF="http://10.197.36.188/cmaf/TestApp/DemoApp/helloWorld.html">WK Jasmine (UBUNTU-INSTALL)</A></cenlter><BR>
+<center>KEY Events Received: </center>
+<!--
+<BR>
+	<div class="testOutput" align="center">
+		<form name="outputLog" style="width:80%;height:70%;user-select: none;tabindex:-1;text-align:center;">
+			<textarea name='outputText' style="width:75%;height:75%;tabindex:-1;" readonly></textarea>
+		</form>
+	</div>
+-->
+</body>
+</html>

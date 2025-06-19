@@ -1,0 +1,162 @@
+<project name="EpgEngine" default="build" basedir=".">
+	<property environment="buildenvironment" />
+	<property name="build" location="${buildenvironment.JAVA_BUILD_ROOT}" />
+
+	<property name="nativecodegen" location="${build}/../Tools/bin/nativegen.jar" />
+	<property name="fdcon" location="${build}/../Tools/bin/fdcon12.exe" />
+	<property name="build_tool_path" location="${buildenvironment.BUILD_TOOL_PATH}" />
+	<property name="vmengsrc" location="${build}/../Java/code" />
+	<property name="nativesrc" location="${build}/../Native/code" />
+	<property name="mchaijavasrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code"/>
+	<property name="mchaicmninc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/"/>
+	<property name="mchaisrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/src"/>
+
+	<property name="classeszip" location="${build}/classes.zip" />
+	<property name="classesjar" location="${build}/classes.jar" />
+	<property name="classesfdr" location="${build}/classes.fdr" />
+    <property name="buildconfigfolder" location="${build}/preprocessed/com/nds/buildconfig" />
+    <property name="buildconfig" location="${buildconfigfolder}/BuildConfig.java" />
+
+    <condition property="release">
+			<equals arg1="${buildenvironment.NDS_BUILD_TYPE}" arg2="release" casesensitive="false" trim="true" />
+	</condition>
+	<target name="createconfigdir">
+		<mkdir dir="${buildconfigfolder}"/>
+	</target>
+	<target name="releasebuild" if="release">
+		<echo message="Creating BuildType class with IS_DEBUG_BUILD = false" />
+		<echo file="${buildconfig}">
+			package com.nds.buildconfig;
+			public class BuildConfig {
+				public static final boolean IS_DEBUG_BUILD = false;
+			}
+		</echo>
+	</target>
+	<target name="debugbuild" unless="release">
+		<echo message="Creating BuildType class with IS_DEBUG_BUILD = true" />
+		<echo file="${buildconfig}">
+			package com.nds.buildconfig;
+			public class BuildConfig {
+				public static final boolean IS_DEBUG_BUILD = true;
+			}
+		</echo>
+	</target>
+	<target name="antclean">
+		<echo message="${build}" />
+		<echo message="${fdcon}" />
+		<delete dir="${build}/ant" />
+		<delete dir="${build}/preprocessed" />
+	</target>
+
+	<target name="init" depends="antclean">
+		<mkdir dir="${build}/ant" />
+		<mkdir dir="${build}/preprocessed"/>
+	</target>
+
+	<target name="preprocess" depends="init">
+		<echo message="${vmengsrc}" />
+		<echo message="${build_tool_path}" />
+		
+		<copy todir="${build}/preprocessed" filtering ="true">
+			<fileset dir="${vmengsrc}">
+				<include name="**/*.java"/>
+			</fileset>
+		</copy>
+		
+		<copy todir="${build}/preprocessed" filtering ="true">
+			<fileset dir="${mchaijavasrc}">
+				<include name="**/*.java"/>
+			</fileset>
+		</copy>
+
+		<java jar="${build}/Preprocessor.jar" fork="true" failonerror="true">
+		         <arg value="${boxtype}"/>
+		         <arg value="${ndsbuildroot}"/>
+		         <arg value="${build_tool_path}"/>
+		         <arg value="${build}/preprocessed" />
+		         <classpath>
+			           <pathelement path="${build}"/>
+		         </classpath>
+	       </java>
+	</target>
+	
+	<target name="cleanall" depends="antclean">
+		<delete>
+			<fileset dir="${build}/" includes="dump_basefdr*.txt, classes.*, bootclasses.*, appengclasses.*" />
+		</delete>
+		<delete>
+			<fileset dir="${mchaicmninc}/common" includes="basefdr*.h, base_be*.h, base_le*.h" />
+		</delete>
+	</target>
+
+	<target name="buildclass" depends="cleanall, init, preprocess, createconfigdir, releasebuild, debugbuild">
+		<delete dir="${build}/preprocessed/com/nds/core/epg" />
+		<delete dir="${build}/preprocessed/com/nds/epg" />
+		<delete dir="${build}/preprocessed/com/nds/core/pnp" />
+		<javac srcdir="${build}/preprocessed" destdir="${build}/ant" target="1.1" bootclasspath="java\lang;." classpath="java\lang;." optimize="yes" />
+		<zip destfile="${classeszip}" update="true" compress="false">
+			<fileset dir="${build}/ant" includes="**/*.class" />
+		</zip>
+		<jar destfile="${classesjar}" update="true" compress="false">
+			<fileset dir="${build}/ant" includes="**/*.class" />
+		</jar>
+		<copy file="${classeszip}" tofile="${buildenvironment.JAVA_APP_BUILD_ROOT}\classes.zip" />
+	</target>
+
+	<target name="fdcon" depends="buildclass">
+		<exec executable="${fdcon}" failonerror="true" output="dump_basefdr.txt">
+            <arg line="-nf -d -N -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/basefdr.h ${classeszip}" />
+		</exec>
+
+		<exec executable="${fdcon}" failonerror="true" output="dump_base_be.txt">
+            <arg line="-nf -d -N -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be.h ${classeszip}" />
+		</exec>
+
+		<exec executable="${fdcon}" failonerror="true" output="dump_base_le.txt">
+            <arg line="-nf -d -N -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le.h ${classeszip}" />
+		</exec>
+
+		<exec executable="${fdcon}" failonerror="true" output="dump_basefdr_with_names.txt">
+            <arg line="-nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/basefdr_with_names.h ${classeszip}" />
+		</exec>
+
+		<exec executable="${fdcon}" failonerror="true" output="dump_base_be_with_names.txt">
+            <arg line="-nf -d -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be_with_names.h ${classeszip}" />
+		</exec>
+
+		<exec executable="${fdcon}" failonerror="true" output="dump_base_le_with_names.txt">
+            <arg line="-nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le_with_names.h ${classeszip}" />
+		</exec>
+	</target>
+
+	<target name="natcodegenerate" depends="fdcon">
+		<delete>
+            <fileset dir="${mchaicmninc}/common" includes="nat.h" />
+            <fileset dir="${mchaisrc}" includes="nat_intf.c" />
+		</delete>
+		<java jar="${nativecodegen}" fork="true">
+			<arg value="-o" />
+			<arg value="nat" />
+			<arg value="${classeszip}" />
+		</java>
+		<copy file="nat.h" tofile="${mchaicmninc}\common\nat.h"/>
+		<copy file="nat_intf.c" tofile="${mchaisrc}\nat_intf.c"/>
+		<delete>
+			<fileset dir="${basedir}" includes="nat*.*" />
+		</delete>
+		<copy file="${classesfdr}" tofile="${buildenvironment.JAVA_APP_BUILD_ROOT}\classes.fdr" />
+	</target>
+
+	<target name="build" depends="natcodegenerate" />
+
+	<target name="java-docs">
+		<mkdir dir="${docs}" />
+		<javadoc overview="${src}/overview.html" destdir="${docs}" nodeprecated="true" nohelp="true" version="true" use="true" splitindex="true" windowtitle="NDS Core iADK Java Platform" classpath="${release}/classes.zip">
+			<packageset dir="${src}">
+				<include name="java/**" />
+				<include name="com/**" />
+			</packageset>
+		</javadoc>
+	</target>
+
+</project>

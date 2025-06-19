@@ -1,0 +1,39 @@
+body{
+	font-size: 16px;
+	color: #C0C0C0; 
+	background: #000000;
+}
+
+p{
+	margin: 1px 1px 1px 1px;
+	padding: 1px 1px 1px 1px;
+	float: left;
+}
+p.sequence{
+	font-size: 19px;
+}
+
+p.page{
+	font-size: 20px;
+	font-weight: bold;
+	text-decoration:underline;
+	float:none;
+	text-align: center;
+}
+ul{
+	list-style-type:none;
+	float: left;
+}
+hr{
+	clear:left;
+	border-style: hidden;
+}
+
+#testResults{
+	/*margin-top:20px;*/
+	margin: 20px 20px 20px 20px;
+}
+
+ul.log {
+    display: none;
+}

@@ -1,0 +1,68 @@
+COMPILER  = /cygdrive/K/DCU_5107/Current
+ICC       = $(COMPILER)/bin/st20cc
+ILIBR     = $(COMPILER)/bin/st20libr
+RM        = rm -f
+MKDIR     = mkdir -p
+
+TARGET    = 5107
+OUTPUT    =  ../lib/$(TARGET)
+DEBUG_OUTPUT   = $(OUTPUT)D
+RELEASE_OUTPUT = $(OUTPUT)P
+
+
+LIB_TARGET = $(addsuffix.lib, $(LIB_TARGET_NAME))
+LIB_TARGET_DEBUG = $(addsuffix _debug.lib, $(LIB_TARGET_NAME))
+
+INCDIRS =	-I$(COMPILER)/include -I../EPGSerUtils/inc -I../PSCLiteCWrapper/inc -I../PVR/inc \
+			-I../CatalogEngine/inc -I../Client/inc  -I../DBLayer/inc -I../Autobooker/inc -I../ConflictEngine/inc \
+			-I../../api_4_0/inc -I../../Gca/inc -I ../../kernel3/inc -I../../Hdi4/inc -I../../xtv/xtvser/inc -I../../xtv/include \
+
+CFLAGS =  -o0 -finl-timeslice -c -c1 -DDCU_TOOLSET -fshift -DDEBUG  \
+          -DHDI=40 -DAPI=40 -DCORE=40 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 -DCORE_4_0 \
+          -DDRAMSpace=0x400000 -DHDI_ISS=40 -DCOREOPTIONS_D -DST20 \
+          -DXTVSER_CONFIG_PROJECT_NCU -DNVRAM_MANAGER_SUPPORTED -DST20ICC -DXTV_6_0_SUPPORTED -DENABLE_XTV6_SUPPORT
+
+DEBUG_CFLAGS = -DPSC_SERIAL_DEBUG -g
+
+CPPFLAGS = -finl-ffc -finl-functions -finl-timeslice -fshift -c -c1 -DDCU_TOOLSET -DDEBUG   \
+           -DADW01MS -DHDI=40 -DAPI=40 -DCORE=40 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 \
+           -DCORE_4_0 -DDRAMSpace=0x400000 -DHDI_ISS=40 -DCOREOPTIONS_D -DST20 \
+           -DXTVSER_CONFIG_PROJECT_NCU -DNVRAM_MANAGER_SUPPORTED -DST20ICC -DXTV_6_0_SUPPORTED -DENABLE_XTV6_SUPPORT
+
+OBJECTS  = $(addsuffix .tco, $(basename $(SOURCES)))
+
+RELEASE_OBJECTS = $(addprefix Release_,$(OBJECTS))
+DEBUG_OBJECTS = $(addprefix Debug_,$(OBJECTS))
+
+
+all : debug release
+
+release : $(RELEASE_OBJECTS)
+	$(ILIBR) -o $(RELEASE_OUTPUT)/$(LIB_TARGET_NAME).lib $(addprefix $(RELEASE_OUTPUT)/,$(OBJECTS))
+
+debug : $(DEBUG_OBJECTS)
+		$(ILIBR) -o $(DEBUG_OUTPUT)/$(LIB_TARGET_DEBUG) $(addprefix $(DEBUG_OUTPUT)/,$(OBJECTS))
+
+Release_%.tco : src/%.cpp
+	$(ICC) $(INCDIRS) $(CPPFLAGS) -o $(RELEASE_OUTPUT)/$*.tco $^ 
+
+Debug_%.tco : src/%.cpp
+	$(ICC) $(INCDIRS) $(CPPFLAGS) $(DEBUG_CFLAGS) -o $(DEBUG_OUTPUT)/$*.tco $^ 
+
+Release_%.tco : src/%.c
+	$(ICC) $(INCDIRS) $(CFLAGS) -o $(RELEASE_OUTPUT)/$*.tco $^ 
+
+Debug_%.tco : src/%.c
+	$(ICC) $(INCDIRS) $(CFLAGS) $(DEBUG_CFLAGS) -o $(DEBUG_OUTPUT)/$*.tco $^ 
+
+clean :
+	$(RM) $(addprefix $(DEBUG_OUTPUT)/, $(OBJECTS))
+	$(RM) $(DEBUG_OUTPUT)/$(LIB_TARGET_DEBUG)
+	$(RM) $(addprefix $(RELEASE_OUTPUT)/, $(OBJECTS))
+	$(RM) $(RELEASE_OUTPUT)/$(LIB_TARGET)
+
+cleanAll :
+	$(RM) $(DEBUG_OUTPUT)/*.tco
+	$(RM) $(DEBUG_OUTPUT)/*.lib
+	$(RM) $(RELEASE_OUTPUT)/*.tco
+	$(RM) $(RELEASE_OUTPUT)/*.lib

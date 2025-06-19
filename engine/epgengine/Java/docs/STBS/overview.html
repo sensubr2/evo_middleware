@@ -1,0 +1,178 @@
+<body>
+
+<H1>MHDK Core Java Platform Specification</H1>
+
+<p>This platform specification describes an extended CLDC 1.0 system. Extensions include
+MHDK Core Specific functionality, extended java.io, java.util packages, AWT subset, limited java.net
+functionality, and the daVinci graphics system.
+</p>
+
+<h2>Content</h2>
+<p>
+
+<table width="100%" cols="5%,95%">
+<tr>
+<td><pre>  </pre>
+</td>
+<td>
+	<table width="100%" cols="30%,70%">
+
+		<tr>
+			<td><i><a href="#tools">Required Tools</a></i></td>
+			<td>The tools required to develop Java applications for the MHDK Core.</td>
+		</tr>
+
+		<tr>
+			<td><i><a href="#simple">Writing an Application</a></i></td>
+			<td>Describes the steps necessary to write a MHDK Core "standard" application.</td>
+		</tr>
+
+		<tr>
+			<td><i><a href="#build">Building a CoreApp</a></i></td>
+			<td>How to compile a suitable Java executable</td>
+		</tr>
+
+		<tr>
+			<td><i><a href="#memory">Memory Limitations</a></i></td>
+			<td>Introduction to the memory limitations of the MHDK Core VM Engine</td>
+		</tr>
+
+	</table>
+</td>
+</tr>
+</table>
+</p>
+
+<hr><a name="tools"></a><h3>Required Tools</h3>
+<p>
+  The tools required for writing applications for the MHDK Core platform come under three headings.
+
+  <h4>Editors</h4>
+  <p>
+	Text editing software required for writing source. Developers at NDS use anything from
+	Visual Studio, through VIm, to Windows Notepad.
+  </p>
+  <p>
+	The only requirements for an editor being that it can handle raw - unformatted ASCII text,
+	and can use filenames of more than 8.3 characters.
+  </p>
+
+  <h4>Compilers</h4>
+  <p>
+	For the MHDK Core platform, compilation is in two phases. The first is to actually compile the
+	application code. Any true Java compiler should be sufficient for this phase. NDS uses
+	the Sun JDK (look for Version 1.3.0_02 or above). Once the application has been compiled
+	to <code>class</code> files, the second phase of compilation should be performed. This
+	involves processing the Java class files to an optimised format called a <i>Freeze Dry File</i>
+	using a tool called FDCON, supplied with the MHDK Core.
+  </p>
+
+  <h4>Runtime software</h4>
+  <p>
+	Finally, to actually test and run applications, the MHDK Core is required. The
+	software provides the VM environment, PC STB simulator, and the <i>Freeze Dry</i> concentrator.
+  </p>
+
+</p>
+
+<hr><a name="simple"></a><h3>Writing an Application</h3>
+<p>
+  The MHDK Core platform has two ways of writing an application. 
+  <li>The first is the standard Java application form - simply write a class which 
+	  has a <code>public static void main( String[] args )</code> entry point.</li>
+  <li>The second, more useful, and documented here, method is to use a base class
+      and bootstrap <code>main</code> provided in the com.nds.* class libraries. Using this
+	  second method provides the simplest way to get up and running, with a class instance,
+	  keyboard event handler, and screen graphics access.</li>
+
+  <h4>CoreApp derived Apps</h4>
+  <p>
+	The package <code>com.nds.core</code> provides a class called <code>CoreApp</code> which
+	is a suitable base class for an interactive application, and a class called <code>CoreMain</code>
+	which provides the program entry point and some initial housekeeping, to launch the user application.
+  </p>
+
+  <p>
+	<code>CoreApp</code> derived classes should provide two methods, <code>start()</code> and 
+	<code>stop()</code> which are executed at the beginning and end of the application life
+	cycle. Also an overridable method <code>keyDown</code> can be used to trap remote control input.
+  </p>
+
+  <p>
+    <code>CoreMain</code> is a sealed, internal class, which is "linked" to the user application
+	to provide a standalone Java executable. The section <i>Building a CoreApp</i>, describes
+	this linkage process.
+  </p>
+  <h4>Hello World in Java</h4>
+  <p>
+	The following application source, is a simple application which writes "Hello World" to the
+	screen and waits for a keypress to terminate.
+
+	<table width="100%">
+	
+    <tr valign="center"><td><pre>                                                               </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr VALIGN="center"><td><pre>// Hello World App.                                            </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>import java.awt.*;                                             </pre></td><td><font color="#FF0000">We are using the AWT package.</font></td></tr>
+    <tr valign="center"><td><pre>import com.nds.core.CoreApp;                                   </pre></td><td><font color="#FF0000">Need <code>CoreApp</code> to base our class on.</font></td></tr>
+    <tr valign="center"><td><pre>public class HelloWorld extends CoreApp                        </pre></td><td><font color="#FF0000">Our main class <code>HelloWorld</code> is based on <code>CoreApp</code>.</font></td></tr>
+    <tr valign="center"><td><pre>{                                                              </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>   public void start()                                         </pre></td><td><font color="#FF0000">This method is invoked by <code>CoreMain</code> when the application starts.</td></tr>
+    <tr valign="center"><td><pre>   {                                                           </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>       System.out.print("App starting");                       </pre></td><td><font color="#FF0000">Write message to debug log.</td></tr>
+    <tr valign="center"><td><pre>       Graphics g = getOnScreenGraphicsArea( 0, 0, 720, 100 ); </pre></td><td><font color="#FF0000">Get an AWT <code>Graphics</code> area for the top of the visible OSD.</td></tr>
+    <tr valign="center"><td><pre>       Font     f = new Font( "dontcare", Font.PLAIN, 24 );    </pre></td><td><font color="#FF0000">Create a 24 point AWT font - don't care which face.</td></tr>
+    <tr valign="center"><td><pre>       g.setFont( f );                                         </pre></td><td><font color="#FF0000">Select the new font to the AWT graphics area.</td></tr>
+    <tr valign="center"><td><pre>       g.setColor( Color.white );                              </pre></td><td><font color="#FF0000">Select color white for graphics output.</td></tr>
+    <tr valign="center"><td><pre>       g.drawString("Hello World", 20, 20 );                   </pre></td><td><font color="#FF0000">Write HELLO WORLD.</td></tr>
+    <tr valign="center"><td><pre>   }                                                           </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>   public void stop()                                          </pre></td><td><font color="#FF0000">This method is invoked by <code>CoreMain</code> when the app terminates.</td></tr>
+    <tr valign="center"><td><pre>   {                                                           </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>       System.out.print("App stopping\r\n");                   </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>   }                                                           </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>   public boolean keyDown( java.awt.Event ev, int code )       </pre></td><td><font color="#FF0000">Override the default keyhandler.</td></tr>
+    <tr valign="center"><td><pre>   {                                                           </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>       System.exit(0);                                         </pre></td><td><font color="#FF0000">For any key, just terminate the app.</td></tr>
+    <tr valign="center"><td><pre>       return true;                                            </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>   }                                                           </pre></td><td><font color="#FF0000">           </td></tr>
+    <tr valign="center"><td><pre>}                                                              </pre></td><td><font color="#FF0000">           </td></tr>
+    </table>
+
+  </p>
+</p>
+
+
+<hr><a name="build"></a><h3>Building a CoreApp</h3>
+
+<p>Building a <code>CoreApp</code> based application is a three stage process.</p>
+
+<p><b>1.&nbsp;</b>Compile the Java sources to <code>class</code> files.
+<p><pre>
+<font color="#FF0000">javac</font> -classpath <font color="#0000FF">w:\VMEngine\lib\classes.zip</font> <font color="#ff0ff">HelloWorld.java</font>
+</pre></p>
+</p>
+
+<p><b>2.&nbsp;</b>Create an application archive from all <code>class</code> files.
+<p><pre>
+<font color="#FF0000">jar</font> cf <font color="#ff0ff">HelloWorld.jar HelloWorld.class</font>
+</pre></p>
+</p>
+
+<p><b>3.&nbsp;</b>Create standalone JVM app. <i>FreezeDry</i>
+<p><pre>
+<font color="#0000FF">w:\VMEngine\bin\fdcon12</font> -N -cp <font color="#0000FF">w:\VMEngine\lib\classes.zip</font>;. -m com/nds/core/CoreMain -n <font color="#ff0ff">HelloWorld HelloWorld.jar</font>
+</pre></p>
+</p>
+
+<h4>KEY</h4>
+<p><font color="#FF0000">JDK programs - path depends on your machine installation.</font></p>
+<p><font color="#0000FF">MHDK Core dependants - path depends on your machine installation.</font></p>
+<p><font color="#FF00FF">Use Application Base class name.</font></p>
+
+<hr><a name="memory"></a><h3>Memory Limitations</h3>
+
+<p>The VM Engine supports a maximum of 8192 Java objects and has a heap size of 128k bytes.
+</p>
+
+</body>
+ 
+

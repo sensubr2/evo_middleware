@@ -1,0 +1,8 @@
+CREATE PSCLite.a
+addmod /cygdrive/W/PSCLite/lib/7454P/Client.a
+addmod /cygdrive/W/PSCLite/lib/7454P/EPGSerUtils.a
+addmod /cygdrive/W/PSCLite/lib/7454P/PSCLiteCWrapper.a
+addmod /cygdrive/W/PSCLite/lib/7454P/PVR.a
+addmod /cygdrive/W/PSCLite/lib/7454P/DBLayer.a
+SAVE
+END

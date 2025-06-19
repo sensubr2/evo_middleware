@@ -1,0 +1,158 @@
+/*********************************************************************************
+*           Copyright (c) 2024       : NDS - News Digital Systems                *
+*                                                                                *
+*            P R O P R I E T A R Y       C O N F I D E N T I A L                 *
+**********************************************************************************
+* The copyright of this document is vested in News Digital Systems Ltd.          *
+* without whose prior written permission its contents must not be published,     *
+* adapted or reproduced in any form or disclosed or issued to any third party.   *
+******************************************************************************   *
+*                                                                                *
+*  Project Name             :  AppEngine                                         *
+*  Task/Module Name         :  utility function of channel segmentation          *
+*  File Name                :  csutil.c                                          *
+*  Author                   :  Basavantakumar                                    *
+*  Originated               :                                                    *
+*                                                                                *
+*  Description              :   utility function for  segmentation module        *
+*                                                                                *
+**********************************************************************************
+*                                                                                *
+*  Last Modification  (Ref. PVCS for Modification History)                       *
+*  -------------------------------------------------------                       * 
+*                                                                                *
+**********************************************************************************/
+/* General Includes */
+
+#include <string.h>
+#include <stdio.h>
+
+#include "type.h"
+#include "device.h"
+
+/* Xtv Include */
+#include "xtv1_037.h"
+/* Core Include */
+#include "apitype.h"
+#include "apigui.h"
+#include "apisvm.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "apicontext.h"
+#include "api_ffs.h"
+
+/* Nvram */
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
+#include "client_cfg.h" 
+
+/* Engine Include */
+#include "appbase.h"
+#include "mhcclient.h"
+#include "caservicemapping.h"
+#include "channelsegmentation.h"
+#include "csacquisition.h"
+#include "csutil.h"
+/* For Logger */
+#include "appenglog.h"
+
+#if (defined _DEBUG  || defined WIN32)
+    #define EPGE_DBG(params) EPGE_CHANNELSEGMENTATION_DBG(params)
+#else
+    #define EPGE_DBG(params) //printf params; printf("\n")
+#endif
+
+/********************* static functions ******************************/
+
+
+/******************AppEngine module internal interfaces **********************/
+
+STATUS CSUTIL_GetProfileFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size)
+{
+    STATUS status = NOT_OK;
+    UBYTE file_path[CS_MAX_FILE_PATH_SIZE] = {0};
+
+    CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_RAM, (UBYTE *)PROFILE_BINARY_FILE, file_path);
+    status = CSUTIL_GetFileData(file_path, binary_data, ffs_data_size);
+
+    return status;
+}
+STATUS CSUTIL_GetCampaignFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size)
+{
+    STATUS status = NOT_OK;
+    UBYTE file_path[CS_MAX_FILE_PATH_SIZE] = {0};
+
+    CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_FFS, (UBYTE *)CAMPAIGN_BINARY_FILE, file_path);
+    status = CSUTIL_GetFileData(file_path, binary_data, ffs_data_size);
+
+    return status;
+}
+
+void CSUTIL_CreateFileStoragePath(_in_ STORAGE_FILE_SYSTEM_TYPE storage_type, 
+    _in_ UBYTE *file_name, _out_ UBYTE * src_file_path)
+{
+    EPGE_ENTRY_DBG(("CSUTIL_CreateFileStoragePath"));
+    EPGE_DBG(("CSUTIL_CreateFileStoragePath storage_type = %d, file_name = %s",
+        storage_type, file_name));
+    if(storage_type == STORAGE_FILE_SYSTEM_RAM)
+    {
+#ifdef FEATURE_TMPFS_SUPPORT
+        sprintf ((char *)src_file_path, "%s%s%s", APPENG_MHC_TMPFS_SCHEMA,
+            APPENG_MHC_DEFAULT_TMPFS_PATH, file_name);
+#endif /* FEATURE_TMPFS_SUPPORT */
+    }
+    else if(storage_type == STORAGE_FILE_SYSTEM_FFS)
+    {
+        sprintf((char *)src_file_path, "%s%s", CA_FFS_SCHEMA, file_name);
+    }
+    EPGE_DBG(("CSUTIL_CreateFileStoragePath: src_file_path = %s",src_file_path));
+    EPGE_ENTRY_DBG(("CSUTIL_CreateFileStoragePath"));
+}
+
+STATUS CSUTIL_GetFileData(_in_ UBYTE *file_path, _out_ UBYTE **file_data,
+    _out_ ULONG *file_data_size)
+{
+    STATUS    status = OK;
+    ULONG     objtag = 0;
+    ULONG     file_size = 0;
+
+    EPGE_ENTRY_DBG(("CSUTIL_GetFileData"));
+    status = APPBASE_OFSOpen(file_path, &objtag, &file_size, (UBYTE*)"r");
+    if ((OK == status) && (file_size > 0))
+    {
+        status = APPBASE_Malloc(file_size, (void **)file_data);
+        if (OK == status)
+        {
+            *file_data_size = file_size;
+            status = APPBASE_OFSRead(objtag, *file_data, &file_size);
+            EPGE_DBG(("CSUTIL_GetFileData APPBASE_OFSRead  status =%d",status));
+#ifdef CS_DBUG_PRINT
+/* Debugging purpose only */
+                if ((0 == strcmp("linuxfs:/tmp/ram/owr/campaign-binary.dat", (const UBYTE *)file_path)) | 
+                    (0 == strcmp("linuxfs:/tmp/ram/owr/profile-binary.dat",(const UBYTE *)file_path)) |
+                    (0 == strcmp("ffs://profile-binary.dat", (const UBYTE *)file_path)) |
+                    (0 == strcmp("ffs://campaign-binary.dat", (const UBYTE *)file_path)))
+                {
+                    int i = 0;
+                    printf("printing %s binary data\n",file_path);
+                    for (i = 0; i < file_size; i++) {
+                        printf("%02x ", (*file_data)[i]);
+                    }
+                    printf("\n");
+                }
+#endif /* PRINT_BINARY_DATA */
+        }
+        else
+        {
+            EPGE_DBG(("CSUTIL_GetFileData  APPBASE_Malloc Failed size[%u]",file_size));
+        }
+        status = APPBASE_OFSClose(objtag);
+        EPGE_DBG(("CSUTIL_GetFileData: APPBASE_OFSClose status[%d] file_size is %d",status,file_size));
+    }
+
+    EPGE_DBG(("CSUTIL_GetFileData: status = %d",status));
+    EPGE_EXIT_DBG(("CSUTIL_GetFileData"));
+    return status;
+}
+

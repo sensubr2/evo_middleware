@@ -1,0 +1,39 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 10.00
+# Visual Studio 2008
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "code", "code.vcproj", "{18DD3760-765A-4DFB-9EB8-6B1F5DE393F0}"
+	ProjectSection(ProjectDependencies) = postProject
+		{A799C32F-C52B-4DB8-BDCB-8F358A19946D} = {A799C32F-C52B-4DB8-BDCB-8F358A19946D}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "testcase", "testcase\testcase.vcproj", "{6342D392-478A-4BAF-879E-D60917CA9402}"
+	ProjectSection(ProjectDependencies) = postProject
+		{A799C32F-C52B-4DB8-BDCB-8F358A19946D} = {A799C32F-C52B-4DB8-BDCB-8F358A19946D}
+		{18DD3760-765A-4DFB-9EB8-6B1F5DE393F0} = {18DD3760-765A-4DFB-9EB8-6B1F5DE393F0}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "mocks", "mocks\mocks.vcproj", "{A799C32F-C52B-4DB8-BDCB-8F358A19946D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{18DD3760-765A-4DFB-9EB8-6B1F5DE393F0}.Debug|Win32.ActiveCfg = Debug|Win32
+		{18DD3760-765A-4DFB-9EB8-6B1F5DE393F0}.Debug|Win32.Build.0 = Debug|Win32
+		{18DD3760-765A-4DFB-9EB8-6B1F5DE393F0}.Release|Win32.ActiveCfg = Release|Win32
+		{18DD3760-765A-4DFB-9EB8-6B1F5DE393F0}.Release|Win32.Build.0 = Release|Win32
+		{6342D392-478A-4BAF-879E-D60917CA9402}.Debug|Win32.ActiveCfg = Debug|Win32
+		{6342D392-478A-4BAF-879E-D60917CA9402}.Debug|Win32.Build.0 = Debug|Win32
+		{6342D392-478A-4BAF-879E-D60917CA9402}.Release|Win32.ActiveCfg = Release|Win32
+		{6342D392-478A-4BAF-879E-D60917CA9402}.Release|Win32.Build.0 = Release|Win32
+		{A799C32F-C52B-4DB8-BDCB-8F358A19946D}.Debug|Win32.ActiveCfg = Debug|Win32
+		{A799C32F-C52B-4DB8-BDCB-8F358A19946D}.Debug|Win32.Build.0 = Debug|Win32
+		{A799C32F-C52B-4DB8-BDCB-8F358A19946D}.Release|Win32.ActiveCfg = Release|Win32
+		{A799C32F-C52B-4DB8-BDCB-8F358A19946D}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

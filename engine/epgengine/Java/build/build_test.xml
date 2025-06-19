@@ -1,0 +1,95 @@
+<project name="junit-test" default="all" basedir=".">
+	<property environment="buildenvironment" />
+	<property name="build" location="build-test" />
+	<property name="temp-src" location="${build}/temp-src" />
+	<property name="class-dir" location="${build}/temp-src/class-dir" />
+	<property file="build.properties" />
+	<property name="buildconfigfolder" location="${temp-src}/com/nds/buildconfig" />
+	<property name="buildconfig" location="${buildconfigfolder}/BuildConfig.java" />
+	<property name="natgen" location="/vobs/MHC_BUILD/MHC_BuildTree/components/epgengine/Tools/bin/nativegen.jar" />
+	<property name="nat_h_path" location="/vobs/MHC_BUILD/MHC_BuildTree/components/epgengine/Native/code/dc_utils/stdvm" />
+
+	<taskdef resource="net/sf/antcontrib/antcontrib.properties">
+		<classpath>
+			<pathelement location="/vobs/MHC_BUILD/MHC_BuildTree/components/epgengine/Tools/ant-contrib.jar" />
+		</classpath>
+	</taskdef>
+
+	<path id="classpath.test">
+		<fileset dir="/vobs/MHC_BUILD/MHC_BuildTree/components/epgengine/Tools/lib" includes="junit-4.10.jar">
+		</fileset>
+	</path>
+
+	<taskdef name="junit" classname="org.apache.tools.ant.taskdefs.optional.junit.JUnitTask">
+		<classpath refid="classpath.test">
+		</classpath>
+	</taskdef>
+
+	<target name="clean">
+		<delete dir="${build}">
+		</delete>
+	</target>
+
+	<target name="init">
+		<mkdir dir="${build}" />
+		<mkdir dir="${class-dir}" />
+		<mkdir dir="${buildconfigfolder}" />
+	</target>
+
+	<target name="compile-tests">
+		<javac srcdir="${epge-test-src}" destdir="${class-dir}" classpathref="classpath.test">
+		</javac>
+	</target>
+
+	<target name="copy-src">
+		<copy todir="${temp-src}" filtering="true">
+			<fileset dir="${mchai-java-src}">
+				<include name="**/*.java" />
+			</fileset>
+		</copy>
+
+		<copy todir="${temp-src}" filtering="true">
+			<fileset dir="${epge-java-src}">
+				<include name="**/*.java" />
+			</fileset>
+		</copy>
+	</target>
+
+	<target name="bldcfg">
+		<echo message="Creating BuildType class with IS_DEBUG_BUILD = true" />
+		<echo file="${buildconfig}">
+                        package com.nds.buildconfig;
+                        public class BuildConfig {
+                                public static final boolean IS_DEBUG_BUILD = true;
+                        }
+                </echo>
+	</target>
+
+
+	<target name="compile-src" depends="copy-src">
+		<delete>
+			<fileset dir="${nat_h_path}" includes="nat.h" />
+		</delete>
+
+		<javac source="1.3" target="1.1" srcdir="${temp-src}" destdir="${class-dir}" debug="true" bootclasspath="java/lang;." classpath="java/lang;.;" />
+
+		<zip destfile="${build}/classes.zip" update="true" compress="false">
+			<fileset dir="${class-dir}" includes="**/*.class">
+			</fileset>
+		</zip>
+
+		<java jar="${natgen}" fork="true" args="-o nat ${build}/classes.zip">
+		</java>
+
+		<exec executable="sed">
+			<arg line="-i /JNIEnv/d nat.h"/>
+		</exec>
+
+		<copy file="nat.h" tofile="${nat_h_path}/nat.h" />
+
+	</target>
+
+	<target name="all" depends="clean, init, bldcfg, compile-src, compile-tests">
+	</target>
+
+</project>

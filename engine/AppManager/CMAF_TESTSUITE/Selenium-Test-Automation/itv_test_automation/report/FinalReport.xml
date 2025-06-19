@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<Test Status="pass" Reason=" " LogFile=" ">
+  <Step Name="JasmineAppMgrTestSuite" Status="pass" Reason="Total = 15 Pass = 15 Fail = 0"/>
+  <Step Name="Install API testing" Status="pass" Reason=""/>
+</Test>

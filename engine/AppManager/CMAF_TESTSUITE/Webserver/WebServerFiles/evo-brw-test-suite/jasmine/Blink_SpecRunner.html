@@ -1,0 +1,49 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>Jasmine Spec Runner v2.0.0-rc5</title>
+
+  <link rel="shortcut icon" type="image/png" href="lib/jasmine-2.0.0/jasmine_favicon.png">
+  <link rel="stylesheet" type="text/css" href="lib/jasmine-2.0.0/jasmine.css">
+
+  <script type="text/javascript" src="lib/jasmine-2.0.0/jasmine.js"></script>
+  <script type="text/javascript" src="lib/jasmine-2.0.0/jasmine-html.js"></script>
+  <script type="text/javascript" src="lib/jasmine-2.0.0/boot.js"></script>
+  <script type="text/javascript" src="reporter/jasmine-jsreporter.js"></script>
+  <!-- Don't change order, EvoMatchers.js file should be present above all the spec files-->
+  <script type="text/javascript" src="matchers/EvoMatchers.js"></script>
+  
+ <script type="text/javascript" src="spec/SpecHelpers.js"></script>  
+  <!-- Stubs For Testing... -->
+  <script type="text/javascript" src="stub/AmpStub.js"></script>  
+  <script type="text/javascript" src="stub/Amp.js"></script>
+
+  <!-- include spec files here... -->
+
+  <script type="text/javascript" src="spec/JSPA/AMP/AmpSpecCommon.js"></script>
+  <script type="text/javascript" src="spec/JSPA/AMP/AmpSpecDvbAttr.js"></script>
+  <script type="text/javascript" src="spec/JSPA/AMP/AmpSpecDvbEvent.js"></script>
+  <script type="text/javascript" src="spec/JSPA/AMP/AmpSpecDvbEventError.js"></script>
+  <script type="text/javascript" src="spec/JSPA/AMP/AmpSpecDvbVideoTypes.js"></script>
+  <script type="text/javascript" src="spec/JSPA/System/DateTime.js"></script> 
+
+  <script type="text/javascript" src="spec/navigator/UserAgent.js"></script>
+  
+  
+<script type="text/javascript">
+	(function() {
+        var jasmineEnv = jasmine.getEnv();
+
+        // Register reporters
+        jasmineEnv.addReporter(new jasmine.JSReporter2());//< for jsreporter
+        jasmineEnv.updateInterval = 1000;
+    })();
+
+ </script>
+ 
+</head>
+
+<body>
+</body>
+</html>

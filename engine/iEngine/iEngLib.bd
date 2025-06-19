@@ -1,0 +1,341 @@
+##############################################################
+#  Copyright (c) 2001  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS . without
+#  whose prior written permission its contents must not be 
+#  published,adapted or reproduced in any form or disclosed 
+#  or issued to any third party.
+##############################################################
+#
+#  Project Name        :    Build Script
+#  Task/Module Name    :    iEngine
+#  File Name           :    iEngLib.bd
+#  Author              :    Simon King
+#  Originated          :
+#
+#  Description         :    iEngine Build Script
+#                      :
+#
+##############################################################
+#
+#  Modification History
+#  --------------------
+#
+#  $Revision:     $$Author:     $$Date:     $
+#
+##############################################################
+
+# Command line
+# VAR                   DESCRIPTION  (VALUES)
+#
+# API                   The API version
+# ApplLabel             PVCS Build label ("IPG_0_0_0")
+# Ver                   The build type (PRODUCT : SERIAL : DEBUG)
+
+# Internal To File
+# VAR                   DESCRIPTION  (VALUES)
+#
+# ARCDIR                List of archive directories 
+# BuildRoot             The root location of the build script
+# CompileOptionsFile    Location to place compile options file
+# INCLUDE               PVCS definition of the root of PVCS includes
+# IncPath               Location of header files
+# Label                 PVCS Build label ("KERNEL_0_0_0")
+# PROJFILE              Location of the PVCS project file
+# ScriptExtraCompilerOptions Extra compile options for use on command line
+# SRCS                  List of source files used
+# iEngLibName           iEngine library name
+# iEngineRoot           Root iEngine directory
+# iEngineArchiveRoot    Root iEngine archive directory
+# iEngLibRoot           Root iEngine library directory
+# iEngLibArchiveRoot    Root iEngine library archive directory
+
+
+# External To File
+# VAR                   DESCRIPTION  (VALUES)
+#
+# APIINC                The common API includes <comoninc.inc>
+# ApiArchiveRoot        Api headers archive root <paths.inc>
+# ApiRoot               Api headers root <paths.inc>
+# ApiSharedArchiveRoot  Api sheared headers root <paths.inc>
+# HDIINC                The common HDI includes <comoninc.inc>
+# HdiInc                HDI include directory <paths.inc>
+# HdiIncArchiveRoot     HDI include archive directory <paths.inc>
+# IENGINE_OBJS          List of iEngine object files
+# IENGINE_SRCS          List of iEngine source files
+# Label	                PVCS Build label ("KERNEL_0_0_0") <pvcs.inc>
+# OBJDir                The location to place the objects <Box.inc>
+# Param                 Additional parameters required for NT copy command
+# uP                    The processor type <box.inc>
+# LibExtension          Library extension to use <comp.inc>
+
+.MacroParensRequired
+#.Debug
+
+% Echo Building from $(_Directory)
+
+# Set the label for PVCS
+%IfDef $(ApplLabel)
+Label = $(ApplLabel)
+%Endif
+
+# Rebuild to label if necessary
+%If "$(Label)" != ""
+.Rebuild "$(Label)"
+%Endif
+
+# Root of main paths NOTE: do not end in \
+BuildRoot = $[Drive,$(_Script)]:
+
+INCLUDE = $(BuildRoot)\pvcsinc;
+
+# Standard includes
+.Include <rules.inc>
+.Include <paths.inc>
+.Include <box.inc>
+.Include <comp.inc>
+.Include <compopt.inc>
+.Include <comoninc.inc>
+
+# Initialise macros
+ScriptExtraCompilerOptions =
+
+%If "$(uP)" == "TP2" || "$(uP)" == "TP3"
+
+# ST20 compiler FC option treats plain chars as signed
+ScriptExtraCompilerOptions+= -FC
+
+# ST20 compiler FS option sets right-shift operation to keep sign of integer
+ScriptExtraCompilerOptions+= -FS
+
+%ElseIf "$(uP)" == "TP3_DCU" || "$(uP)" == "5514-16" || "$(uP)" == "5517" || "$(uP)" == "5100"
+
+# ST20 compiler fsigned-char option treats plain chars as signed
+ScriptExtraCompilerOptions+= -fsigned-char
+
+# ST20 compiler fshift option sets right-shift operation to keep sign of integer
+ScriptExtraCompilerOptions+= -fshift
+
+%EndIf
+
+ScriptExtraCompilerOptions+= -DAPI=$(API)
+
+CompileOptionsFile = .\$(OBJDir)\com_opt.inc
+
+# Build the directories base
+iEngineRoot = $(BuildRoot)\iEngine
+iEngineArchiveRoot = $(ArchiveRoot)\Core_iADK\archives\iADK_Source
+
+iEngLibRoot = $(iEngineRoot)\iEngLib
+iEngLibArchiveRoot = $(iEngineArchiveRoot)\iEngine
+
+# DirecTV archives
+%If "$(API)" == "42"
+iEngineDirectvArchiveRoot = $(ArchiveRoot)\Core_iADK_DirecTV\archives\iADK_Source
+iEngLibDirectvArchiveRoot = $(iEngineDirectvArchiveRoot)\iEngine
+%Endif
+
+#
+# Define the files to be built
+#
+.Include $(iEngLibRoot)\iEngLib.src
+
+# Derive the object files from the source files
+IENGINE_OBJS = $(IENGINE_SRCS:.c=.o)
+
+# Setup the library name
+iEngLibName = ienglib
+
+#
+# Setup locations using Source and Path directives
+#
+IncPath = $(ApiRoot);$(HdiInc);$(KernelInc);$(XtvInc);
+# For Core OFS header
+IncPath +=$(CoreRoot)\include;
+# For Core task info header
+IncPath +=$(CoreRoot)\system\code;
+IncPath +=$(iEngLibRoot)\include;
+# for GFX files required by davinci
+IncPath +=$(CoreRoot)\gfx\code;
+
+
+.Source $(iEngLibRoot)\$(OBJDir) $(iEngLibName).$(LibExtension)
+.Source $(iEngLibRoot)\$(OBJDir) $(iEngLibName).dep
+.Source $(iEngLibRoot)\$(OBJDir) $(IENGINE_OBJS)
+.Source $(iEngLibRoot)\code $(IENGINE_SRCS)
+.Source $(iEngLibRoot)\include $(IENGINE_INCS)
+.Source $(ApiRoot) $(APIINC)
+.Source $(HdiInc) $(HDIINC)
+.Source $(KernelInc) $(KERNELINC)
+.Source $(XtvInc) $(XTVINC)
+
+# For Core OFS header
+.Source $(CoreRoot)\include $(CORE_INCS) 
+
+# For Core task info header
+.Source $(CoreRoot)\system\code $(CORESYSTEM_INCS)
+
+# For Core GFX headers required by davinci
+.Source $(CoreRoot)\gfx\code $(COREGFX_INCS)
+
+
+.Path.h = $(IncPath);
+
+# Setup path to project file
+PROJFILE = $(iEngLibRoot)\$(OBJDir)\iEngine.cfg
+
+
+# Build an archive directory tree
+ARCDIR = $(ApiArchiveRoot);
+ARCDIR +=$(HdiIncArchiveRoot);
+ARCDIR +=$(KernelIncArchiveRoot);
+ARCDIR +=$(XtvIncArchiveRoot);
+%If "$(API)" == "42"
+ARCDIR +=$(iEngLibDirectvArchiveRoot)\code;
+ARCDIR +=$(iEngLibDirectvArchiveRoot)\include;
+%Endif
+ARCDIR +=$(iEngLibArchiveRoot)\code;
+ARCDIR +=$(iEngLibArchiveRoot)\include;
+
+# For Core OFS header
+ARCDIR +=$(CoreArchiveRoot)\include;
+
+# For Core task info header
+ARCDIR += $(CoreArchiveRoot)\system\code;
+
+# For Core GFX files required by davinci
+ARCDIR += $(CoreArchiveRoot)\gfx\code;
+
+%If "$(API)" == "31" || "$(API)" == "40" || "$(API)" == "42"
+# API 3.1, 4.0 and 4.2 use many API 3.0 archives so if not found in 3.1/4.0/4.2, try 3.0
+ARCDIR += P:\Api_3_0\inc;
+ARCDIR += P:\Core_3_0\include;
+ARCDIR += P:\Core_3_0\system\code;
+ARCDIR += P:\Core_3_0\gfx\code;
+ARCDIR += P:\Hdi3\inc;
+%Endif
+
+%If "$(API)" == "42"
+ScriptExtraCompilerOptions+= -DDIRECTV
+%Endif
+
+.Path.c_v = $(ARCDIR)
+.Path.h_v = $(ARCDIR)
+
+#
+# Build the directories
+#
+.Prolog:
+    # Delete any previous version file
+    (Ignore)Del $(iEngLibRoot)\code\_version.c
+
+    # Delete objects if building by revision
+    %If "$(PvcsGets)" == "YES" && "$(Label)" != ""
+        (Ignore)Deltree /Y $(iEngLibRoot)\$(OBJDir)
+    %EndIf
+
+    %If ! %Dir($(iEngLibRoot)\code)
+        md $(iEngLibRoot)\code
+    %EndIf
+
+    %If ! %Dir($(iEngLibRoot)\include)
+        md $(iEngLibRoot)\include
+    %EndIf
+
+    %If ! %Dir($(iEngLibRoot)\$(OBJDir))
+        md $(iEngLibRoot)\$(OBJDir)
+    %EndIf
+
+    %If ! %Dir($(iEngLibRoot)\$(uP))
+        md $(iEngLibRoot)\$(uP)
+    %EndIf
+
+    # Need to create Core include directories to ensure that header
+    # files can be automatically checked out if not aleady present
+
+    # Create Core directory
+    %If ! %Dir($(CoreRoot))
+        md $(CoreRoot)
+    %EndIf
+
+    # Create directory for Core OFS header
+    %If ! %Dir($(CoreRoot)\include)
+        md $(CoreRoot)\include
+    %EndIf
+
+    # Create directories for Core task info header
+    %If ! %Dir($(CoreRoot)\system)
+        md $(CoreRoot)\system
+    %EndIf
+
+    %If ! %Dir($(CoreRoot)\system\code)
+        md $(CoreRoot)\system\code
+    %EndIf
+
+    # Create directories for Core GFX file required by davinci
+    %If ! %Dir($(CoreRoot)\gfx)
+        md $(CoreRoot)\gfx
+    %EndIf
+
+    %If ! %Dir($(CoreRoot)\gfx\code)
+        md $(CoreRoot)\gfx\code
+    %EndIf
+
+    # Create directories for Kernel header
+    %If ! %Dir($(KernelRoot))
+        md $(KernelRoot)
+    %EndIf
+
+    %If ! %Dir($(KernelInc))
+        md $(KernelInc)
+    %EndIf
+
+#
+# Initial dependency
+#
+Everything : $(iEngLibName).$(LibExtension) 
+
+.Include <complink.inc>
+.Include <pvcs.inc>
+
+$(iEngLibName).$(LibExtension) : $(iEngLibName).dep $(IENGINE_OBJS)
+    %Do LIBCMD
+    (Ignore)attrib -R $(iEngLibRoot)\$(uP)\$(iEngLibName).$(LibExtension)
+	(Ignore)Copy $(_Target) $(iEngLibRoot)\$(uP) $(Param)
+
+#
+# Dependencies
+#
+$(iEngLibName).dep :
+    Echo VCSDIR = $(ARCDIR) >$(PROJFILE)
+    %Set SRCS = $(IENGINE_SRCS)
+    %Do SCANBUILD
+
+# Handle the build version source file
+_version.o : _version.c
+
+# version.c - Need to ensure that the RcsId is used so that it is not optimised away
+#             as was happening on EMMA2, so reference it in the GetVersion routine. Also
+#             ensure the conditional returns are different in case compiler decides that
+#             even this is worthy of optimisation !
+_version.c:
+	echo static const char iEngRcsId[] = >$(_Target)
+    echo "@@iEngine@ObjectVer@$(iEngineVer)@$(uP)@$(Ver)@ "__DATE__ "@"; >>$(_Target)
+	echo char *iEngine_GetVersion(void) {if(iEngRcsId != (void *)0) >>$(_Target)
+    echo {return("$(iEngineVer) "__DATE__);} else {return("$(iEngineVer)/"__DATE__);}} >>$(_Target)
+	(Ignore)attrib -R $(iEngLibRoot)\code\ieng_ver.c
+    Copy $(_Target) $(iEngLibRoot)\code\ieng_ver.c $(Param)
+
+#
+# Include the dependency files
+#
+%If %Exists ($(iEngLibRoot)\$(OBJDir)\$(iEngLibName).dep)
+.Include $(iEngLibRoot)\$(OBJDir)\$(iEngLibName).dep
+%EndIf
+
+
+.Epilog:
+
+

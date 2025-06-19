@@ -1,0 +1,876 @@
+<project name="EpgEngine" default="build" basedir=".">
+    <property environment="buildenvironment" />
+    <property name="build" location="${buildenvironment.JAVA_BUILD_ROOT}" />
+    <property name="tempbuild" location="${buildenvironment.JAVA_APP_BUILD_ROOT}" />
+    <property name="ndsbuildroot" location="${buildenvironment.JAVA_NDS_ROOT}" />
+    <property name="FEATURE_ALL" value="${buildenvironment.JAVA_FEATURE_ALL}" />
+    <!--FEATURE_REMOTE_ACTION is used for both Panorama and companion device -->
+    <property name="FEATURE_REMOTE_ACTION" value="${buildenvironment.JAVA_FEATURE_EPGE_INTERNAL_REMOTE_ACTION_SUPPORT}" />
+	<property name="FEATURE_PROFILING_SUPPORT" value="${buildenvironment.JAVA_FEATURE_PROFILING_SUPPORT}" />
+	<!--FEATURE_FOLDER_SUPPORT-->
+	<property name="FEATURE_FOLDER_SUPPORT" value="${buildenvironment.FEATURE_FOLDER_SUPPORT}" />
+	<property name="FEATURE_JVM_FOR_CMAF_INTERACTIVE_ONLY" value="${buildenvironment.FEATURE_JVM_FOR_CMAF_INTERACTIVE_ONLY}" />
+	<property name="FEATURE_PLAYER_CONTEXT_SUPPORTED" value="${buildenvironment.JAVA_FEATURE_PLAYER_CONTEXT_SUPPORTED}" />
+	<property name="FEATURE_GATEWAY_CLIENT_SUPPORTED" value="${buildenvironment.JAVA_FEATURE_GATEWAY_CLIENT_SUPPORTED}" />
+	<property name="FEATURE_GPRS_PROXIMITY" value="${buildenvironment.JAVA_FEATURE_GPRS_PROXIMITY}" />
+	<property name="FEATURE_SECTION_FILTER_SUPPORT" value="${buildenvironment.JAVA_FEATURE_SECTION_FILTER_SUPPORT}" />
+	<property name="FEATURE_UNIFIED_PLANNER_SUPPORT" value="${buildenvironment.JAVA_FEATURE_UNIFIED_PLANNER_SUPPORT}" />
+	<property name="FEATURE_GENIE_SUPPORT" value="${buildenvironment.JAVA_FEATURE_GENIE_SUPPORT}" />	
+	<property name="ENABLE_PERFORMANCE_ANALYSIS" value="${buildenvironment.JAVA_ENABLE_PERFORMANCE_ANALYSIS}" />	
+	<property name="FEATURE_UNIFIED_CONFLICT_HANDLING" value="${buildenvironment.JAVA_FEATURE_UNIFIED_CONFLICT_HANDLING}" />
+	<property name="FEATURE_NPVR_SUPPORT" value="${buildenvironment.JAVA_FEATURE_NPVR_SUPPORT}" />
+	<property name="FEATURE_RF_RCU_SUPPORT" value="${buildenvironment.JAVA_FEATURE_RF_RCU_SUPPORT}" />
+	<property name="FEATURE_RF4CE_OTA" value="${buildenvironment.JAVA_FEATURE_RF4CE_OTA}" />
+	<property name="FEATURE_REMOTE_QUICKSET" value="${buildenvironment.JAVA_FEATURE_REMOTE_QUICKSET}" />
+	<property name="FEATURE_VOICE_RECOGNITION" value="${buildenvironment.JAVA_FEATURE_VOICE_RECOGNITION}" />
+	<property name="FEATURE_VOICE_ASSISTANT" value="${buildenvironment.JAVA_FEATURE_VOICE_ASSISTANT}" />	
+	<property name="FEATURE_MOCA_SUPPORT" value="${buildenvironment.JAVA_FEATURE_MOCA_SUPPORT}" />
+	<property name="boxtype" location="${buildenvironment.CUSTOMER}" />
+	<property name="MHDK_STBS" value="${buildenvironment.MHDK_STBS}" />
+	<property name="STATIC_CODE_ANALYSE" value="{buildenvironment.STATIC_CODE_ANALYSE}" />
+	<property name="FEATURE_IP_VOD" value="${buildenvironment.FEATURE_IP_VOD}" />
+	<property name="FEATURE_CABLE_VOD" value="${buildenvironment.FEATURE_CABLE_VOD}" />
+    <property name="nativecodegen" location="${build}/../bin/nativegen.jar" />
+    <property name="fdcon" location="${buildenvironment.FDCON}" />
+    <property name="build_tool_path" location="${buildenvironment.BUILD_TOOL_PATH}" />
+    <property name="vmengsrc" location="${build}/../code" />
+	<property name="mchaijavasrc" location="${build}/../../../MCHAI_VMENGINE/mchai/code"/>
+    <property name="nativesrc" location="${build}/../../Native/code" />
+	<property name="mchaicmninc" location="${build}/../../../MCHAI_VMENGINE/mchai/"/>
+	<property name="mchaisrc" location="${build}/../../../MCHAI_VMENGINE/mchai/code/native/src"/>
+	<property name="fusionvgcjavasrc" location="${build}/../../../GIRGIT_RE/src/vgc/java"/>
+    <property name="properties_defines" location="${buildenvironment.ENGINE_JAVA_FEATURES}"/>
+    <property name="target" location="${buildenvironment.TARGET}"/>
+    <property name="classeszip" location="${tempbuild}/classes.zip" />
+    <property name="classesjar" location="${tempbuild}/classes.jar" />
+    <property name="classesfdr" location="${tempbuild}/classes" />
+    <property name="EPG_TYPE.0" value="${buildenvironment.EPG_TYPE}"/>
+    <property name="buildconfigfolder" location="${tempbuild}/preprocessed/com/nds/buildconfig" />
+    <property name="buildconfig" location="${buildconfigfolder}/BuildConfig.java" />
+    <property name="ENDIANNESS" value="${buildenvironment.JAVA_ENDIANNESS}" />
+    <property name="JUNIT_SUPPORT" value="${buildenvironment.JAVA_BUILD_UNIT_TEST}" />
+
+    <property name="JAVA_FEATURE_INTERACTIVES_ONLY_SUPPORTED_FOR_FUSION" value="${buildenvironment.JAVA_FEATURE_INTERACTIVES_ONLY_SUPPORTED_FOR_FUSION}" />
+    <property name="JAVA_FEATURE_INTERACTIVES_SUPPORTED_FOR_FUSION" value="${buildenvironment.JAVA_FEATURE_INTERACTIVES_SUPPORTED_FOR_FUSION}" />
+    <property name="JAVA_FEATURE_VGC_SUPPORT_FOR_FUSION" value="${buildenvironment.JAVA_FEATURE_VGC_SUPPORT_FOR_FUSION}" />
+    <property name="boxfeatures" location="${build}/../../../AppEngine/include"/>
+
+    <property name="MCHAI_DEBUGGER" value="${buildenvironment.MCHAI_DEBUGGER}" />
+
+    <property name="FEATURE_SYSTEM_HISTORY_SUPPORTED" value="${buildenvironment.JAVA_FEATURE_SYSTEM_HISTORY_SUPPORTED}" />
+
+    <property name="FEATURE_SYSTEM_HEALTH_REPORT" value="${buildenvironment.JAVA_FEATURE_SYSTEM_HEALTH_REPORT}" />
+    <property name="FEATURE_TEVEL_SENSOR_SUPPORT" value="${buildenvironment.JAVA_FEATURE_TEVEL_SENSOR_SUPPORT}" />
+
+    <condition property="feature_all_off">
+        <and>
+            <equals arg1="${FEATURE_ALL}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_all_on">
+        <and>
+            <equals arg1="${FEATURE_ALL}" arg2="on" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_remote_action_off">
+	  <and>
+		 <equals arg1="${FEATURE_REMOTE_ACTION}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+	<condition property="build_unit_test_no">
+	  <and>
+	  	<equals arg1="${JUNIT_SUPPORT}" arg2="no" casesensitive="false" trim="true"/>
+	  </and>
+	</condition>
+
+	<condition property="feature_profiling_off">
+	  <and>
+		 <equals arg1="${FEATURE_PROFILING_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+<!--FEATURE_FOLDER_SUPPORT-->
+    <condition property="feature_folder_off">
+	  <and>
+		 <equals arg1="${FEATURE_FOLDER_SUPPORT}" arg2="unused" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_jvm_for_cmaf_interactive_only_used">
+	  <and>
+		 <equals arg1="${FEATURE_JVM_FOR_CMAF_INTERACTIVE_ONLY}" arg2="used" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+    <condition property="feature_player_context_support_off">
+	  <and>
+		 <equals arg1="${FEATURE_PLAYER_CONTEXT_SUPPORTED}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_gateway_client_support_off">
+	  <and>
+		 <equals arg1="${FEATURE_GATEWAY_CLIENT_SUPPORTED}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_system_history_support_off">
+	  <and>
+		 <equals arg1="${FEATURE_SYSTEM_HISTORY_SUPPORTED}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_system_health_report_off">
+	  <and>
+		 <equals arg1="${FEATURE_SYSTEM_HEALTH_REPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_enable_tevel_sensor_off">
+	  <and>
+		 <equals arg1="${FEATURE_TEVEL_SENSOR_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+	<condition property="feature_software_update_off">
+	  <and>
+		 <equals arg1="${FEATURE_RF4CE_OTA}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_remote_quickset_off">
+	  <and>
+		 <equals arg1="${FEATURE_REMOTE_QUICKSET}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_voice_off">
+	  <and>
+		 <equals arg1="${FEATURE_VOICE_RECOGNITION}" arg2="off" casesensitive="false" trim="true"/>
+		 <equals arg1="${FEATURE_VOICE_ASSISTANT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+	
+	<condition property="feature_moca_support_off">
+	  <and>
+		 <equals arg1="${FEATURE_MOCA_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+    
+    <condition property="feature_gprs_proximity_off">
+	  <and>
+		 <equals arg1="${FEATURE_GPRS_PROXIMITY}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_section_filter_off">
+	  <and>
+		 <equals arg1="${FEATURE_SECTION_FILTER_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_unified_planner_support_off">
+	  <and>
+		 <equals arg1="${FEATURE_UNIFIED_PLANNER_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_unified_conflict_handling_off">
+	  <and>
+		 <equals arg1="${FEATURE_UNIFIED_CONFLICT_HANDLING}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+
+
+<condition property="feature_rf_rcu_support_off">
+	  <and>
+		 <equals arg1="${FEATURE_RF_RCU_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+	
+    <condition property="feature_genie_support_off">
+	  <and>
+		 <equals arg1="${FEATURE_GENIE_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+   	 
+    <condition property="enable_performance_analysis_off">
+	  <and>
+		 <equals arg1="${ENABLE_PERFORMANCE_ANALYSIS}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>   	 
+    <condition property="enable_performance_analysis_off">
+	  <and>
+		 <equals arg1="${ENABLE_PERFORMANCE_ANALYSIS}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>   	 
+    <condition property="feature_unified_conflict_handling_off">
+	  <and>
+		 <equals arg1="${FEATURE_UNIFIED_CONFLICT_HANDLING}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+	
+	<condition property="STBS_ON">
+        <and>
+            <equals arg1="${MHDK_STBS}" arg2="used" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+	
+	<condition property="static_code_analyse_on" >
+		<and>
+			<equals arg1="${STATIC_CODE_ANALYSE}" arg2="ON" casesensitive="false" trim="true"/>
+		</and>
+	</condition>
+
+	    <condition property="endian_be_debugger_disabled">
+        <and>
+            <equals arg1="${ENDIANNESS}" arg2="BIG_ENDIAN" casesensitive="false" trim="true"/>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_DISABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="endian_be_debugger_enabled">
+        <and>
+            <equals arg1="${ENDIANNESS}" arg2="BIG_ENDIAN" casesensitive="false" trim="true"/>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_ENABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="endian_le_debugger_disabled">
+        <and>
+            <equals arg1="${ENDIANNESS}" arg2="LITTLE_ENDIAN" casesensitive="false" trim="true"/>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_DISABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="endian_le_debugger_enabled">
+        <and>
+            <equals arg1="${ENDIANNESS}" arg2="LITTLE_ENDIAN" casesensitive="false" trim="true"/>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_ENABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+
+<condition property="debugger_enabled">
+        <and>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_ENABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="debugger_disabled">
+        <and>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_DISABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="EPG_TYPE">
+            <equals arg1="cepg" arg2="${buildenvironment.EPG_TYPE}" trim="true" casesensitive="false"/>
+    </condition>
+
+   	<condition property="application">
+			<equals arg1="${buildenvironment.APP}" arg2="droid" casesensitive="true" trim="true" />
+	</condition>
+	<condition property="exclude_for_fusion">
+			<equals arg1="${JAVA_FEATURE_INTERACTIVES_SUPPORTED_FOR_FUSION}" arg2="on" casesensitive="true" trim="true" />
+	</condition>
+	<condition property="interactive_only">
+			<equals arg1="${JAVA_FEATURE_INTERACTIVES_ONLY_SUPPORTED_FOR_FUSION}" arg2="on" casesensitive="true" trim="true" />
+	</condition>
+	<condition property="vgc_supported">
+			<equals arg1="${JAVA_FEATURE_VGC_SUPPORT_FOR_FUSION}" arg2="on" casesensitive="true" trim="true" />
+	</condition>
+
+    <target name="exclude_droid" unless="application">
+	<echo message="Removing droid folder from preprocessed" />
+	<delete dir="${tempbuild}/preprocessed/com/nds/epg/droid"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/epg/droid"/>
+    </target>
+
+	<target name="exclude_for_fusion" if="exclude_for_fusion">
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/dom"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/iVideoGuard"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/BookingReminderListener.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/BookingReminderHelper.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/NewStartTriggerListener.java"/>
+	</target>
+
+	<target name="include_for_fusion" unless="exclude_for_fusion">
+	<delete file="${tempbuild}/preprocessed/com/nds/util/SystemTime.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/VideoOutputGroup.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/TransitionListener.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/Transition.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/NoInformationException.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/FadeTransition.java"/>
+	</target>
+
+	<target name="exclude_for_fusion_interactive" if="interactive_only" depends="exclude_for_fusion">
+	<delete dir="${tempbuild}/preprocessed/com/nds/epg"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/epg"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/ip"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/daVinci/XtreamPlay.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/ApplicationSigning.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/ApplicationSigningListener.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/FrontPanelDisplay.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/AVStream.java"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/iXTV"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/net/ReturnPathActiveException.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/net/ReturnPathConnectInProgressException.java"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/vod"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/daVinci/VideoFrameTickListener.java"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/service"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/Debug.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/DebugControl.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/GraphicObject.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/GraphicObjectException.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/GraphicObjectListener.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/ServiceEvent.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/InetSocketAddress.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/NBSocket.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/NBSocketListener.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/Socket.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/SocketAddress.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/SocketException.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/SocketTimeoutException.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/ConnectException.java"/>
+	<delete file="${tempbuild}/preprocessed/java/net/NoRouteToHostException.java"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/pluggable"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/karaokeManager"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/content"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/deliverydescriptor"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/dlna"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/gamesengine"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/media"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/si"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/stream"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/wifi"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/pnp"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/softwaredownload"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/oig"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/UnsupportedCharacterEncodingException.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/CoreFileInfo.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/ArchiveFileInfo.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/daVinci/AnimatedImageConstants.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/daVinci/AnimatedImageListener.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/daVinci/AnimatedImageHandler.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/event/Core3xEventCodes.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/event/UnsupportedKeyboardException.java"/>
+	<delete dir="${tempbuild}/preprocessed/com/nds/core/text"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/event/KeyListener.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/CloneNotSupportedException.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/CustomList.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/InvalidLocatorException.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/Locator.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/PageConfig.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/util/PageList.java"/>
+	<delete file="${tempbuild}/preprocessed/com/nds/core/DeviceErrorReason.java"/>
+	</target>
+
+
+    <condition property="release">
+			<equals arg1="${buildenvironment.NDS_BUILD_TYPE}" arg2="release" casesensitive="false" trim="true" />
+	</condition>
+	<target name="createconfigdir">
+		<mkdir dir="${buildconfigfolder}"/>
+	</target>
+	<target name="releasebuild" if="release">
+		<echo message="Creating BuildType class with IS_DEBUG_BUILD = false" />
+		<echo file="${buildconfig}">
+			package com.nds.buildconfig;
+			public class BuildConfig {
+				public static final boolean IS_DEBUG_BUILD = false;
+			}
+		</echo>
+	</target>
+	<target name="debugbuild" unless="release">
+		<echo message="Creating BuildType class with IS_DEBUG_BUILD = true" />
+		<echo file="${buildconfig}">
+			package com.nds.buildconfig;
+			public class BuildConfig {
+				public static final boolean IS_DEBUG_BUILD = true;
+			}
+		</echo>
+	</target>
+    <target name="antclean">
+        <echo message="${tempbuild}" />
+        <echo message="${fdcon}" />
+        <delete dir="${tempbuild}/ant" />
+        <delete dir="${tempbuild}/preprocessed" />
+    </target>
+
+    <target name="init" depends="antclean">
+        <mkdir dir="${tempbuild}/ant" />
+        <mkdir dir="${tempbuild}/preprocessed"/>
+    </target>
+
+    <target name="preprocess" depends="init, fusionvgcfiles">
+        <!--<property file="${boxtype}features.properties" /> -->
+            <!-- preprocess all source files and create a new source tree for submission to javac -->
+            <!-- preprocessing of each file is done by the file ${preprocessor} which is auto-generated here -->
+            <!-- create preprocess.bat -->
+            <!-- <echo message="@${preprocessorToStdout} -I${boxfeatures} -D${projectname} -D${boxtype} ${src}\%1 > ${preprocessed}\%1" file="${preprocessor}" /> -->
+
+            <!-- create target directory tree - only way found is to copy but exclude as much as possible -->
+            <echo message="ndsbuildroot  ${ndsbuildroot}" />
+            <echo message="${properties_defines}" />
+
+            <copy todir="${tempbuild}/preprocessed" filtering ="true">
+                <!--<fileset dir="${vmengsrc}">
+                    <include name="java/**"/>
+                    <include name="com/**"/>
+                    <exclude name="**/*.java"/>
+                    <exclude name="**/*.html"/>
+                    <exclude name="**/CVS/"/>
+                </fileset> -->
+                <fileset dir="${vmengsrc}">
+                    <include name="**/*.java"/>
+                </fileset>
+            </copy>
+			<copy todir="${tempbuild}/preprocessed" filtering ="true">
+				<fileset dir="${mchaijavasrc}">
+                    <include name="**/*.java"/>
+                </fileset>
+            </copy>
+
+    </target>
+
+	<target name="fusionvgcfiles" if = "vgc_supported">
+         <copy todir="${tempbuild}/preprocessed" filtering ="true" >
+				<fileset dir="${fusionvgcjavasrc}">
+                    <include name="**/*.java"/>
+                </fileset>
+            </copy>
+    </target>
+    <target name="exclude_remote_action" depends="preprocess" if="feature_remote_action_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/system/remoteaction" includes="**/*" />
+       </delete>
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/system/remoteaction" includes="**/*" />
+       </delete>
+       	<echo message="Deleting remote action packages after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_rf_rcu" depends="preprocess" if="feature_rf_rcu_support_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/rf4ce" includes="**/*" />
+       </delete>
+       <echo message="Deleting RF4CE packages after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_remote_quickset" depends="preprocess" if="feature_remote_quickset_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/epg/rcuconfig" includes="**/*" />
+       </delete>
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/rcuconfig" includes="**/*" />
+       </delete>
+       <echo message="Deleting rcuconfig packages after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_voice_recognition" depends="preprocess" if="feature_voice_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/voice" includes="**/*" />
+       </delete>
+       <echo message="Deleting voice packages after preprocessing!!!!" />
+    </target>
+
+	    <target name="exclude_software_update" depends="preprocess" if="feature_software_update_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/softwareupdate" includes="**/*" />
+       </delete>
+       <echo message="Deleting software update packages after preprocessing!!!!" />
+    </target>
+	<target name="exclude_moca_support" depends="preprocess" if="feature_moca_support_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/moca" includes="**/*" />
+			<fileset dir="${tempbuild}/preprocessed/com/nds/epg/moca" includes="**/*" />			
+       </delete>
+       <echo message="Deleting moca packages after preprocessing!!!!" />
+    </target>
+	
+    <target name="exclude_unit_test_framework" depends="preprocess" if="build_unit_test_no">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/test" includes="**/*" />
+       </delete>
+       	<echo message="Unit test support package after preprocessing!!!!" />
+    </target>
+
+	<target name="exclude_profiling" depends="preprocess" if="feature_profiling_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/system/profile" includes="**/*" />
+       </delete>
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/system/profile" includes="**/*" />
+       </delete>
+       	<echo message="Deleting profiling packages after preprocessing!!!!" />
+    </target>
+
+
+    <target name="exclude_section_filter" depends="preprocess" if="feature_section_filter_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/mpeg" includes="**/*" />
+       </delete>
+       	<echo message="Deleting mpeg and section filter packages after preprocessing!!!!" />
+   </target>
+
+<!--FEATURE_FOLDER_SUPPORT-->
+	<target name="exclude_folder" depends="preprocess" if="feature_folder_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/content/management" includes="**/*" />
+       </delete>
+	<!--
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/content/management" includes="**/*" />
+       </delete>
+       	<echo message="Deleting folder content packages after preprocessing!!!!" />
+	-->
+    </target>
+    <target name="feature_jvm_for_cmaf_interactive_only" depends="preprocess" if="feature_jvm_for_cmaf_interactive_only_used">
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/xtvsi"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/videoguard"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/user"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/stream"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/si"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/system"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/session"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/servicequery"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/search"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/rtctimer"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/rcm"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/prediction"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/ppm"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/playercontext"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/performance"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/metadata"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/gprs"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/globalsearch"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/girgit"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/geniesupport"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/gateway"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/ffs"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/epgads"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/content"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/droidFileOpr"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/diagnostics"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/ResPool"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/epg/recommendations"/>
+
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/xtvsi"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/xmlparser"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/videoguard"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/user"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/stream"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/si"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/system"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/session"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/servicequery"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/search"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/rtctimer"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/rcm"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/resourcepool"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/prediction"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/ppm"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/playercontext"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/performance"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/metadata"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/gprs"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/graphics"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/globalsearch"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/girgit"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/girgitmanager"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/geniesupport"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/gateway"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/ffs"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/epgads"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/content"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/droidFileOpr"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/diagnostics"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/appbase"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/ResPool"/>
+        <delete dir="${tempbuild}/preprocessed/com/nds/core/epg/recommendations"/>
+
+        <delete dir = "${tempbuild}/preprocessed/com/nds/epg/appbase">
+              <exclude name="JNI.java" />
+              <exclude name="InvalidParameterException.java" />
+              <exclude name="InvalidLocatorException.java" />
+              <exclude name="Locator.java" />
+              <exclude name="CloneNotSupportedException.java" />
+        </delete>
+        <echo message="Deleting epgengine com.nds.core.epg packages after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_player_context_support" depends="preprocess" if="feature_player_context_support_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/playercontext" includes="**/*" />
+       </delete>
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/playercontext" includes="**/*" />
+       </delete>
+       	<echo message="Deleting playercontext packages after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_gateway_client_support" depends="preprocess" if="feature_gateway_client_support_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/gateway" includes="**/*" />
+       </delete>
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/gateway" includes="**/*" />
+       </delete>
+       	<echo message="Deleting gateway packages after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_system_history_support" depends="preprocess" if="feature_system_history_support_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/system/syshistory" includes="**/*" />
+       </delete>
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/system/syshistory" includes="**/*" />
+       </delete>
+       	<echo message="Deleting syshistory package after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_system_health_report_support" depends="preprocess" if="feature_system_health_report_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/system/report" includes="**/*" />
+       </delete>
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/system/report" includes="**/*" />
+       </delete>
+       	<echo message="Deleting report package after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_tevel_sensor_report_support" depends="preprocess" if="feature_enable_tevel_sensor_off">
+        <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/system/dda" includes="**/*" />
+        </delete>
+        <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/epg/system/dda" includes="**/*" />
+        </delete>
+        <echo message="Deleting dda package after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_gprs" depends="preprocess" if="feature_gprs_proximity_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/gprs" includes="**/*" />
+       </delete>
+       <delete>
+      	     <fileset dir="${tempbuild}/preprocessed/com/nds/epg/gprs" includes="**/*" />
+       </delete>
+       	<echo message="Deleting GPRS packages after preprocessing!!!!" />
+    </target>
+
+    <target name="exclude_unified_planner_support" depends="preprocess" if="feature_unified_planner_support_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/ppm" includes="**/*" />
+       </delete>
+       <delete dir = "${tempbuild}/preprocessed/com/nds/epg/ppm">
+              <exclude name="PlannerEvent.java" />
+       		  <exclude name="PlannerReminderEvent.java" />
+              <exclude name="PlannerRecordEvent.java" />
+              <exclude name="PlannerUpdateEvent.java" />
+              <exclude name="PlannerEventListener.java" />
+              <exclude name="IPlannerManagerConstants.java" />
+              <exclude name="PlannerUpdateManager.java" />
+              <exclude name="PlannerParam.java" />
+              <exclude name="RecordReasonCode.java" />
+       </delete>
+       	<echo message="Deleting PPM packages after preprocessing!!!!" />
+    </target>
+
+
+    <target name="exclude_genie_support" depends="preprocess" if="feature_genie_support_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/geniesupport" includes="**/*" />
+       </delete>
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/epg/geniesupport" includes="**/*" />
+       </delete>
+       	<echo message="Deleting Genie support packages after preprocessing!!!!" />
+    </target>
+    
+    <target name="exclude_performance_analysis" depends="preprocess" if="enable_performance_analysis_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/performance" includes="**/*" />
+       </delete>
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/epg/performance" includes="**/*" />
+       </delete>
+       	<echo message="Deleting performance analysis packages after preprocessing!!!!" />
+    </target> 
+	
+    <target name="exclude_unified_conflict_handling" depends="preprocess" if="feature_unified_conflict_handling_off">
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/rcm" includes="**/*" />
+       </delete>
+       <delete>
+            <fileset dir="${tempbuild}/preprocessed/com/nds/epg/rcm" includes="**/*" />
+       </delete>
+       	<echo message="Deleting URCM packages after preprocessing!!!!" />
+    </target>
+
+    <target name="preprocess2" depends="preprocess, createconfigdir, releasebuild, debugbuild, exclude_remote_action, include_for_fusion,exclude_profiling, exclude_player_context_support, exclude_gateway_client_support, exclude_section_filter,exclude_gprs, exclude_unified_planner_support, exclude_unified_conflict_handling, exclude_unit_test_framework, exclude_genie_support,exclude_performance_analysis,exclude_rf_rcu, exclude_remote_quickset, exclude_voice_recognition,exclude_moca_support,exclude_software_update, exclude_system_history_support, exclude_system_health_report_support, exclude_tevel_sensor_report_support" if="feature_all_on">
+            <echo message="WARNING :: Feature ALL is enabled" />
+             <java jar="${build}/Preprocessor.jar" fork="true" failonerror="true">
+             <arg value="${boxtype}"/>
+             <arg value="${ndsbuildroot}"/>
+             <arg value="${build_tool_path}"/>
+
+             <arg value="${tempbuild}/preprocessed" />
+             <arg value="FEATURE_ALL"/>
+             <arg value="${target}"/>
+             <classpath>
+               <pathelement path="${tempbuild}"/>
+             </classpath>
+           </java>
+    </target>
+
+    <target name="preprocess3" depends="preprocess2, exclude_droid, exclude_remote_action, exclude_for_fusion_interactive,exclude_profiling,exclude_profiling, exclude_folder, feature_jvm_for_cmaf_interactive_only, exclude_player_context_support, exclude_gateway_client_support, exclude_gprs,exclude_section_filter, exclude_unified_planner_support, exclude_unified_conflict_handling, exclude_unit_test_framework, exclude_genie_support,exclude_performance_analysis,exclude_rf_rcu, exclude_remote_quickset, exclude_voice_recognition,exclude_moca_support,exclude_software_update, exclude_system_history_support, exclude_system_health_report_support, exclude_tevel_sensor_report_support" if="feature_all_off">
+            <java jar="${build}/Preprocessor.jar" fork="true" failonerror="true">
+             <arg value="${boxtype}"/>
+             <arg value="${ndsbuildroot}"/>
+             <arg value="${build_tool_path}"/>
+
+             <arg value="${tempbuild}/preprocessed" />
+             <arg value="${properties_defines}"/>
+             <arg value="${target}"/>
+             <classpath>
+               <pathelement path="${tempbuild}"/>
+             </classpath>
+           </java>
+    </target>
+
+    <target name="cleanall" depends="antclean, init">
+        <delete>
+            <fileset dir="${tempbuild}/" includes="dump_basefdr*.txt, classes.*, bootclasses.*, appengclasses.*" />
+        </delete>
+        <delete>
+            <fileset dir="${mchaicmninc}/common" includes="basefdr*.h, base_be*.h, base_le*.h" />
+        </delete>
+    </target>
+    <target name="exclude_epg" if="EPG_TYPE">
+        <delete>
+            <fileset dir="${tempbuild}/preprocessed/" includes="**/epg/**" />
+        </delete>
+        <echo message="Deleting epg packages after preprocessing!!!!" />
+    </target>
+
+    <target name="buildclass_debug" depends="cleanall, init, preprocess, preprocess3, exclude_epg" if="debugger_enabled">
+        <javac srcdir="${tempbuild}/preprocessed" destdir="${tempbuild}/ant" target="1.1" bootclasspath="java\lang;." classpath="java\lang;." optimize="yes" debug="true"/>
+        <zip destfile="${classeszip}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </zip>
+        <jar destfile="${classesjar}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </jar>
+    </target>
+
+    <target name="buildclass" depends="cleanall, init, preprocess, preprocess3, exclude_epg, buildclass_debug" if="debugger_disabled">
+        <javac srcdir="${tempbuild}/preprocessed" destdir="${tempbuild}/ant" target="1.1" bootclasspath="java\lang;." classpath="java\lang;." optimize="yes" />
+        <zip destfile="${classeszip}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </zip>
+        <jar destfile="${classesjar}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </jar>
+    </target>
+
+    <target name="fdcon_be_debugger_disabled" depends="buildclass"  if="endian_be_debugger_disabled">
+		<echo message="endian_be_debugger_disabled" />
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be.txt">
+            <arg line="-n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be_with_names.txt">
+            <arg line="-n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be_with_names.h ${classeszip}" />
+        </exec>
+
+		<!--when 6 base fdr's are created, class.fdr is generated using the below block. Hence it has been added to minimize impact-->
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le_with_names.txt">
+            <arg line="-n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le_with_names.h ${classeszip}" />
+        </exec>
+    </target>
+
+    <target name="fdcon_be_debugger_enabled" depends="fdcon_be_debugger_disabled"  if="endian_be_debugger_enabled">
+		<echo message="endian_be_debugger_enabled" />
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be.txt">
+            <arg line="-n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be_with_names.txt">
+            <arg line="-n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be_with_names.h ${classeszip}" />
+        </exec>
+
+		<!--when 6 base fdr's are created, class.fdr is generated using the below block. Hence it has been added to minimize impact-->
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le_with_names.txt">
+            <arg line="-r -n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le_with_names.h ${classeszip}" />
+        </exec>
+    </target>
+
+
+
+    <target name="fdcon_le_debugger_disabled" depends="fdcon_be_debugger_enabled"  if="endian_le_debugger_disabled">
+		<echo message="endian_le_debugger_disabled" />
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le.txt">
+            <arg line="-n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le_with_names.txt">
+            <arg line="-n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le_with_names.h ${classeszip}" />
+        </exec>
+    </target>
+
+    <target name="fdcon_le_debugger_enabled" depends="fdcon_le_debugger_disabled"  if="endian_le_debugger_enabled">
+		<echo message="endian_le_debugger_enabled" />
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le.txt">
+            <arg line="-n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le_with_names.txt">
+            <arg line="-r -n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le_with_names.h ${classeszip}" />
+        </exec>
+    </target>
+
+    <target name="natcodegenerate" depends="fdcon_le_debugger_enabled">
+        <delete>
+            <fileset dir="${mchaicmninc}/common" includes="nat.h" />
+            <fileset dir="${nativesrc}/dc_utils/stdvm" includes="nat.h" />
+            <fileset dir="${mchaisrc}" includes="nat_intf.c" />
+        </delete>
+        <java jar="${nativecodegen}" fork="true">
+            <arg value="-o" />
+            <arg value="nat" />
+            <arg value="${classeszip}" />
+        </java>
+		<copy file="nat.h" tofile="${mchaicmninc}\common\nat.h"/>
+		<copy file="nat.h" tofile="${nativesrc}\dc_utils\stdvm\nat.h"/>
+		<copy file="nat_intf.c" tofile="${mchaisrc}\nat_intf.c"/>
+        <delete>
+            <fileset dir="${basedir}" includes="nat*.*" />
+        </delete>
+
+    </target>
+	<target name="buildiTv" depends="natcodegenerate" if="STBS_ON">
+		<ant antfile="${basedir}/buildiTv.xml"/>
+	</target>
+
+	<target name="staticcode"  if="static_code_analyse_on">
+		<ant antfile="${basedir}/compile.xml"/>
+	</target>
+    <target name="build" depends="staticcode, buildiTv" />
+
+    <target name="java-docs">
+        <mkdir dir="${docs}" />
+        <javadoc overview="${src}/overview.html" destdir="${docs}" nodeprecated="true" nohelp="true" version="true" use="true" splitindex="true" windowtitle="NDS Core iADK Java Platform" classpath="${release}/classes.zip">
+            <packageset dir="${src}">
+                <include name="java/**" />
+                <include name="com/**" />
+            </packageset>
+        </javadoc>
+    </target>
+
+</project>

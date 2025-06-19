@@ -1,0 +1,112 @@
+Tms DEFINITIONS AUTOMATIC TAGS ::=
+BEGIN
+
+Uint16 ::= INTEGER (0..65535)
+UInt32 ::= INTEGER (0.. 4294967295)
+
+DeviceId ::= UInt32 
+ServiceId ::= Uint16
+ProfileId ::= Uint16
+SchemaId ::= INTEGER (0..15)
+
+Attribute ::= SEQUENCE
+{
+	tag	INTEGER,
+	value OCTET STRING
+}
+
+LargeDeviceBitmap ::= SEQUENCE {
+	deviceGroup 	BIT STRING (22),
+	deviceBitmapMap BIT STRING (1024) OPTIONAL
+}
+
+SmallDeviceBitmap ::= SEQUENCE {
+	deviceGroup 	BIT STRING (23),
+	deviceBitmapMap BIT STRING (512) OPTIONAL
+}
+
+Addressing ::= CHOICE
+{
+	profileId 			ProfileId,
+	smallDeviceBitmap 	SmallDeviceBitmap,
+	largeDeviceBitmap 	LargeDeviceBitmap,
+	profileExpression 	OCTET STRING,
+	deviceId			DeviceId
+}
+
+EncryptionInfo ::= SEQUENCE {
+	schema			SchemaId,
+	paddingLength	INTEGER (0..255)
+}
+
+SigningInfo ::= SEQUENCE {
+	schema			SchemaId,
+	paddingLength	INTEGER (0..255)
+}
+
+MJD ::= SEQUENCE {
+	date		Uint16,
+	hours		INTEGER (0..23),
+	minutes 	INTEGER (0..59),
+	seconds		INTEGER (0..59)
+}
+
+Message ::= SEQUENCE {
+	serviceId 			ServiceId,
+	addressing			Addressing OPTIONAL,
+	acknowledgementToken	OCTET STRING OPTIONAL,
+	messageId			UInt32  OPTIONAL,
+	initiation      	MJD OPTIONAL,
+	expiration          MJD OPTIONAL,
+	encryptionInfo		EncryptionInfo OPTIONAL,
+	attributes			SEQUENCE OF Attribute OPTIONAL,
+	payload				OCTET STRING
+}
+
+SignedMessage ::= SEQUENCE {
+	signingInfo		SigningInfo,
+	message			OCTET STRING
+}
+
+TmsMessage ::= CHOICE {
+	signedMessage 	SignedMessage,
+	clearMessage 	Message
+}
+
+----------------------------------------------------------
+
+InternalTmsMessage ::= CHOICE {
+	poll			PollMessage,
+	urlDownload		UrlDownloadMessage
+}
+
+PollMessage ::= SEQUENCE {
+	token				OCTET STRING OPTIONAL,
+	pollWindow			Uint16 OPTIONAL,
+	header				OCTET STRING OPTIONAL
+}
+
+SgwMode ::= ENUMERATED { none(0) , sgwProxyMode(1), sac(2) }
+
+UrlDownloadMessage ::= SEQUENCE {
+	serviceId 			ServiceId,
+	url					UTF8String,
+	sgwMode 			SgwMode,
+	retrievalWindow		Uint16 OPTIONAL,
+	header				OCTET STRING OPTIONAL,
+	extraInfo			OCTET STRING OPTIONAL
+}
+
+----------------------------------------------------------
+
+SetKeyMessage ::= SEQUENCE {
+	schemaId	SchemaId,
+	ruleId		INTEGER (0..255),
+	keyValue	BIT STRING
+}
+
+KeyManagerMessage ::= CHOICE {
+	setKeyMessage SetKeyMessage
+}
+
+END

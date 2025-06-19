@@ -1,0 +1,882 @@
+Validating directory ".".
+Creating element ".\.hg_archival.txt".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\.hg_archival.txt".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\.hg_archival.txt" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\AUTHORS".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\AUTHORS...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\AUTHORS".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\AUTHORS" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\COPYING".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\COPYING...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\COPYING".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\COPYING" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\DEPENDS".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\DEPENDS...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\DEPENDS".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\DEPENDS" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\HACKERS".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\HACKERS...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\HACKERS".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\HACKERS" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\INSTALL".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\INSTALL...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\INSTALL".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\INSTALL" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\Makefile".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\Makefile...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\Makefile".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\Makefile" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\README".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\README...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\README".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\README" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\TODO".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\TODO...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\TODO".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\TODO" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\certs".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\certs...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\certs".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\certs" version "\main\0".
+Creating element ".\certs\localhost.cnf".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\certs\localhost.cnf".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\certs\localhost.cnf" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\certs\Makefile".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\certs\Makefile...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\certs\Makefile".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\certs\Makefile" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\certs\openssl.cnf".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\certs\openssl.cnf".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\certs\openssl.cnf" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\configure".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\configure...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\configure".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\configure" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\core".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core" version "\main\0".
+Creating element ".\core\certmanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\certmanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\certmanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\configmanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\configmanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\configmanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\hostmanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\hostmanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\hostmanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\loggingmanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\loggingmanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\loggingmanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\moduleapi.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\moduleapi.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\moduleapi.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\modulemanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\modulemanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\modulemanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\portmanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\portmanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\portmanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\rostermanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\rostermanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\rostermanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\s2smanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\s2smanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\s2smanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\sessionmanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\sessionmanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\sessionmanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\stanza_router.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\stanza_router.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\stanza_router.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\storagemanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\storagemanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\storagemanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\core\usermanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\core\usermanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\core\usermanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\doc".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\doc" version "\main\0".
+Creating element ".\doc\coding_style.txt".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc\coding_style.txt".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\doc\coding_style.txt" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\doc\names.txt".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc\names.txt".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\doc\names.txt" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\doc\roster_format.txt".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc\roster_format.txt".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\doc\roster_format.txt" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\doc\session.txt".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc\session.txt".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\doc\session.txt" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\doc\stanza.txt".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc\stanza.txt".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\doc\stanza.txt" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\doc\stanza_routing.txt".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\doc\stanza_routing.txt".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\doc\stanza_routing.txt" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\fallbacks".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\fallbacks...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\fallbacks".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\fallbacks" version "\main\0".
+Creating element ".\fallbacks\bit.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\fallbacks\bit.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\fallbacks\bit.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\fallbacks\lxp.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\fallbacks\lxp.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\fallbacks\lxp.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\man".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\man...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\man".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\man" version "\main\0".
+Creating element ".\man\prosodyctl.man".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\man\prosodyctl.man".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\man\prosodyctl.man" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\net".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net" version "\main\0".
+Creating element ".\net\adns.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\adns.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\adns.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\connlisteners.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\connlisteners.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\connlisteners.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\dns.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\dns.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\dns.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\net\http".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\http...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\http".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\http" version "\main\0".
+Creating element ".\net\http\codes.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\http\codes.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\http\codes.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\http\parser.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\http\parser.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\http\parser.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\http\server.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\http\server.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\http\server.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\http.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\http.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\http.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\httpserver.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\httpserver.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\httpserver.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\server.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\server.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\server.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\server_event.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\server_event.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\server_event.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\net\server_select.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\net\server_select.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\net\server_select.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\plugins".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins" version "\main\0".
+Creating directory ".\plugins\adhoc".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\adhoc...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\adhoc".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\adhoc" version "\main\0".
+Creating element ".\plugins\adhoc\adhoc.lib.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\adhoc\adhoc.lib.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\adhoc\adhoc.lib.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\adhoc\mod_adhoc.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\adhoc\mod_adhoc.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\adhoc\mod_adhoc.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_admin_adhoc.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_admin_adhoc.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_admin_adhoc.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_admin_telnet.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_admin_telnet.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_admin_telnet.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_announce.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_announce.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_announce.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_auth_anonymous.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_auth_anonymous.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_auth_anonymous.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_auth_cyrus.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_auth_cyrus.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_auth_cyrus.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_auth_internal_hashed.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_auth_internal_hashed.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_auth_internal_hashed.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_auth_internal_plain.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_auth_internal_plain.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_auth_internal_plain.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_bosh.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_bosh.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_bosh.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_c2s.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_c2s.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_c2s.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_component.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_component.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_component.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_compression.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_compression.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_compression.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_dialback.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_dialback.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_dialback.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_disco.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_disco.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_disco.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_groups.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_groups.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_groups.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_http.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_http.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_http.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_http_errors.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_http_errors.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_http_errors.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_http_files.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_http_files.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_http_files.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_iq.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_iq.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_iq.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_lastactivity.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_lastactivity.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_lastactivity.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_legacyauth.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_legacyauth.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_legacyauth.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_message.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_message.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_message.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_motd.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_motd.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_motd.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_net_multiplex.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_net_multiplex.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_net_multiplex.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_offline.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_offline.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_offline.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_pep.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_pep.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_pep.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_ping.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_ping.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_ping.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_posix.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_posix.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_posix.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_presence.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_presence.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_presence.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_privacy.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_privacy.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_privacy.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_private.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_private.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_private.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_proxy65.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_proxy65.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_proxy65.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_pubsub.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_pubsub.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_pubsub.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_register.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_register.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_register.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_roster.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_roster.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_roster.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\plugins\mod_s2s".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_s2s...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_s2s".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_s2s" version "\main\0".
+Creating element ".\plugins\mod_s2s\mod_s2s.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_s2s\mod_s2s.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_s2s\mod_s2s.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_s2s\s2sout.lib.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_s2s\s2sout.lib.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_s2s\s2sout.lib.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_saslauth.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_saslauth.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_saslauth.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_storage_internal.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_storage_internal.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_storage_internal.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_storage_none.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_storage_none.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_storage_none.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_storage_sql.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_storage_sql.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_storage_sql.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_time.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_time.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_time.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_tls.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_tls.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_tls.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_uptime.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_uptime.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_uptime.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_vcard.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_vcard.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_vcard.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_version.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_version.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_version.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_watchregistrations.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_watchregistrations.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_watchregistrations.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\mod_welcome.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\mod_welcome.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\mod_welcome.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\plugins\muc".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\muc...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\muc".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\muc" version "\main\0".
+Creating element ".\plugins\muc\mod_muc.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\muc\mod_muc.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\muc\mod_muc.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\muc\muc.lib.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\muc\muc.lib.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\muc\muc.lib.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\sql.lib.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\sql.lib.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\sql.lib.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\plugins\storage".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\storage...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\storage".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\storage" version "\main\0".
+Creating element ".\plugins\storage\mod_xep0227.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\storage\mod_xep0227.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\storage\mod_xep0227.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\storage\sqlbasic.lib.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\storage\sqlbasic.lib.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\storage\sqlbasic.lib.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\plugins\storage\xep227store.lib.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\plugins\storage\xep227store.lib.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\plugins\storage\xep227store.lib.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\prosody".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\prosody...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\prosody".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\prosody" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\prosody.cfg.lua.dist".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\prosody.cfg.lua.dist".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\prosody.cfg.lua.dist" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\prosody.release".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\prosody.release".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\prosody.release" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\prosodyctl".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\prosodyctl...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\prosodyctl".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\prosodyctl" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\tests".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests" version "\main\0".
+Creating element ".\tests\modulemanager_option_conversion.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\modulemanager_option_conversion.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\modulemanager_option_conversion.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\tests\reports".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\reports...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\reports".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\reports" version "\main\0".
+Creating element ".\tests\reports\empty".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\reports\empty...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\reports\empty".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\reports\empty" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\run_tests.bat".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\run_tests.bat...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\run_tests.bat".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\run_tests.bat" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\run_tests.sh".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\run_tests.sh...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\run_tests.sh".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\run_tests.sh" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_core_configmanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_core_configmanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_core_configmanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_core_modulemanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_core_modulemanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_core_modulemanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_core_s2smanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_core_s2smanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_core_s2smanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_core_stanza_router.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_core_stanza_router.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_core_stanza_router.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_net_http.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_net_http.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_net_http.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_sasl.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_sasl.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_sasl.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_util_jid.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_util_jid.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_util_jid.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_util_multitable.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_util_multitable.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_util_multitable.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_util_rfc3484.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_util_rfc3484.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_util_rfc3484.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_util_sasl_scram.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_util_sasl_scram.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_util_sasl_scram.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tests\test_util_stanza.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\test_util_stanza.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\test_util_stanza.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\tests\util".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\util...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\util".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\util" version "\main\0".
+Creating element ".\tests\util\logger.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tests\util\logger.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tests\util\logger.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\tools".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools" version "\main\0".
+Creating element ".\tools\ejabberd2prosody.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\ejabberd2prosody.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\ejabberd2prosody.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\ejabberdsql2prosody.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\ejabberdsql2prosody.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\ejabberdsql2prosody.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\erlparse.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\erlparse.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\erlparse.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\jabberd14sql2prosody.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\jabberd14sql2prosody.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\jabberd14sql2prosody.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\tools\migration".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration" version "\main\0".
+Creating element ".\tools\migration\Makefile".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\Makefile...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\Makefile".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\Makefile" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\tools\migration\migrator".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\migrator...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\migrator".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\migrator" version "\main\0".
+Creating element ".\tools\migration\migrator\jabberd14.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\migrator\jabberd14.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\migrator\jabberd14.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\migration\migrator\mtools.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\migrator\mtools.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\migrator\mtools.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\migration\migrator\prosody_files.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\migrator\prosody_files.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\migrator\prosody_files.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\migration\migrator\prosody_sql.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\migrator\prosody_sql.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\migrator\prosody_sql.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\migration\migrator.cfg.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\migrator.cfg.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\migrator.cfg.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\migration\prosody-migrator.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\migration\prosody-migrator.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\migration\prosody-migrator.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\openfire2prosody.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\openfire2prosody.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\openfire2prosody.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\tools\xep227toprosody.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\tools\xep227toprosody.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\tools\xep227toprosody.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\util".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util" version "\main\0".
+Creating element ".\util\adhoc.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\adhoc.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\adhoc.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\array.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\array.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\array.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\caps.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\caps.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\caps.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\dataforms.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\dataforms.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\dataforms.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\datamanager.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\datamanager.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\datamanager.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\datetime.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\datetime.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\datetime.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\debug.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\debug.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\debug.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\dependencies.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\dependencies.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\dependencies.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\envload.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\envload.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\envload.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\events.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\events.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\events.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\filters.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\filters.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\filters.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\helpers.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\helpers.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\helpers.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\hmac.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\hmac.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\hmac.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\http.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\http.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\http.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\import.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\import.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\import.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\ip.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\ip.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\ip.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\iterators.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\iterators.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\iterators.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\jid.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\jid.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\jid.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\json.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\json.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\json.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\logger.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\logger.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\logger.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\multitable.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\multitable.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\multitable.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\openssl.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\openssl.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\openssl.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\pluginloader.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\pluginloader.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\pluginloader.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\prosodyctl.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\prosodyctl.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\prosodyctl.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\pubsub.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\pubsub.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\pubsub.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\rfc6724.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\rfc6724.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\rfc6724.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\util\sasl".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sasl" version "\main\0".
+Creating element ".\util\sasl\anonymous.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl\anonymous.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sasl\anonymous.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\sasl\digest-md5.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl\digest-md5.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sasl\digest-md5.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\sasl\plain.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl\plain.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sasl\plain.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\sasl\scram.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl\scram.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sasl\scram.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\sasl.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sasl.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\sasl_cyrus.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sasl_cyrus.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sasl_cyrus.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\serialization.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\serialization.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\serialization.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\set.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\set.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\set.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\sql.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\sql.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\sql.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\stanza.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\stanza.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\stanza.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\template.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\template.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\template.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\termcolours.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\termcolours.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\termcolours.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\throttle.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\throttle.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\throttle.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\timer.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\timer.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\timer.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\uuid.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\uuid.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\uuid.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\watchdog.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\watchdog.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\watchdog.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\x509.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\x509.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\x509.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\xml.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\xml.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\xml.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util\xmppstream.lua".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util\xmppstream.lua".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util\xmppstream.lua" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating directory ".\util-src".
+Putting 775 permissions on directory M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src" version "\main\0".
+Creating element ".\util-src\encodings.c".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\encodings.c".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\encodings.c" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\hashes.c".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\hashes.c".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\hashes.c" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\make.bat".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\make.bat...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\make.bat".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\make.bat" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\Makefile".
+Putting execute bits on M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\Makefile...
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\Makefile".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\Makefile" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\Makefile.win".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\Makefile.win".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\Makefile.win" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\net.c".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\net.c".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\net.c" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\pposix.c".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\pposix.c".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\pposix.c" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\signal.c".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\signal.c".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\signal.c" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Creating element ".\util-src\windows.c".
+Changed protection on "M:\surendras_MH_NOTIFICATION_SERVICES_MAIN\MH_MW_SERVICES\MH_NOTIFICATION_SERVICES\RNC\src\xmppserver\src\server\prosody\src\util-src\windows.c".
+Created branch "surendras_MH_NOTIFICATION_SERVICES_MAIN" from ".\util-src\windows.c" version "\main\0".
+    version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1".
+Closing directories.
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\util-src"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\util\sasl"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\util"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\tools\migration\migrator"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\tools\migration"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\tools"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\tests\util"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\tests\reports"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\tests"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\plugins\storage"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\plugins\muc"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\plugins\mod_s2s"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\plugins\adhoc"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\plugins"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\net\http"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\net"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\man"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\fallbacks"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\doc"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\core"
+Checked in version "\main\surendras_MH_NOTIFICATION_SERVICES_MAIN\1" of directory ".\certs"
+Checked in version "\main\MH_NOTIFICATION_SERVICES_MAIN_Int\surendras_MH_NOTIFICATION_SERVICES_MAIN\4" of directory "."

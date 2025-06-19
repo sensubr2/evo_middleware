@@ -1,0 +1,296 @@
+##############################################################
+#  Copyright (c) 2001  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS . without
+#  whose prior written permission its contents must not be 
+#  published,adapted or reproduced in any form or disclosed 
+#  or issued to any third party.
+##############################################################
+#
+#  Project Name        :    Build Script
+#  Task/Module Name    :    App Manager
+#  File Name           :    appmgr.bd
+#  Author              :    James Wilson
+#  Originated          :
+#
+#  Description         :    App Manager Build Script
+#                      :
+#
+##############################################################
+#
+#  Modification History
+#  --------------------
+#
+#  $Revision:     $$Author:     $$Date:     $
+#
+##############################################################
+
+# Command line
+# VAR                   DESCRIPTION  (VALUES)
+#
+# API                   The API version
+# ApplLabel             PVCS Build label ("IPG_0_0_0")
+# Ver                   The build type (PRODUCT : SERIAL : DEBUG)
+
+# Internal To File
+# VAR                   DESCRIPTION  (VALUES)
+#
+# ARCDIR                List of archive directories 
+# BrowserName           Browser library name
+# BrowserRoot           Root Browser directory
+# BuildRoot             The root location of the build script
+# CompileOptionsFile    Location to place compile options file
+# INCLUDE               PVCS definition of the root of PVCS includes
+# IncPath               Location of header files
+# JScriptRoot           Root JavaScript directory
+# JScriptArchiveRoot    Root JavaScript archive directory
+# Label                 PVCS Build label ("KERNEL_0_0_0")
+# PROJFILE              Location of the PVCS project file
+# ScriptExtraCompilerOptions Extra compile options for use on command line
+# SRCS                  List of source files used
+# iEngLibName           iEngine library name
+# iEngineRoot           Root iEngine directory
+# iEngineArchiveRoot    Root iEngine archive directory
+# iEngLibRoot           Root iEngine library directory
+# iEngLibArchiveRoot    Root iEngine library archive directory
+
+
+# External To File
+# VAR                   DESCRIPTION  (VALUES)
+#
+# APIINC                The common API includes <comoninc.inc>
+# ApiArchiveRoot        Api headers archive root <paths.inc>
+# ApiRoot               Api headers root <paths.inc>
+# ApiSharedArchiveRoot  Api sheared headers root <paths.inc>
+# HDIINC                The common HDI includes <comoninc.inc>
+# HdiInc                HDI include directory <paths.inc>
+# HdiIncArchiveRoot     HDI include archive directory <paths.inc>
+# IENGINE_OBJS          List of iEngine object files
+# IENGINE_SRCS          List of iEngine source files
+# Label	                PVCS Build label ("KERNEL_0_0_0") <pvcs.inc>
+# OBJDir                The location to place the objects <Box.inc>
+# Param                 Additional parameters required for NT copy command
+# uP                    The processor type <box.inc>
+# LibExtension          Library extension to use <comp.inc>
+
+.MacroParensRequired
+#.Debug
+
+% Echo Building from $(_Directory)
+
+# Set the label for PVCS
+%IfDef $(ApplLabel)
+Label = $(ApplLabel)
+%Endif
+
+# Rebuild to label if necessary
+%If "$(Label)" != ""
+.Rebuild "$(Label)"
+%Endif
+
+# Root of main paths NOTE: do not end in \
+BuildRoot = $[Drive,$(_Script)]:
+
+INCLUDE = $(BuildRoot)\pvcsinc;
+
+# Standard includes
+.Include <rules.inc>
+.Include <paths.inc>
+.Include <box.inc>
+.Include <comp.inc>
+.Include <compopt.inc>
+.Include <comoninc.inc>
+
+# Initialise macros
+ScriptExtraCompilerOptions =
+
+%If "$(uP)" == "TP2" || "$(uP)" == "TP3" 
+
+# ST20 compiler FC option treats plain chars as signed
+ScriptExtraCompilerOptions+= -FC
+
+# SteveT: ST20 compiler FS option sets right-shift operation to keep sign of integer
+ScriptExtraCompilerOptions+= -FS
+
+%ElseIf "$(uP)" == "TP3_DCU" || "$(uP)" == "5514-16" || "$(uP)" == "5517" || "$(uP)" == "5100"
+
+# ST20 compiler fsigned-char option treats plain chars as signed
+ScriptExtraCompilerOptions+= -fsigned-char
+
+# ST20 compiler fshift option sets right-shift operation to keep sign of integer
+ScriptExtraCompilerOptions+= -fshift
+
+%EndIf
+
+ScriptExtraCompilerOptions+= -DAPI=$(API)
+
+# Definitions specific to DIRECTV
+%If "$(API)" == "42"
+ScriptExtraCompilerOptions+= -DGAP_HANDLING
+%Endif
+
+CompileOptionsFile = .\$(OBJDir)\com_opt.inc
+
+# Build the directories base
+iEngineRoot = $(BuildRoot)\iEngine
+iEngineArchiveRoot = $(ArchiveRoot)\Core_iADK\archives\iADK_Source
+
+AppManagerRoot = $(iEngineRoot)\appmgr
+AppManagerArchiveRoot = $(iEngineArchiveRoot)\App_Manager
+
+# DirecTV archives
+%If "$(API)" == "42"
+iEngineDirectvArchiveRoot = $(ArchiveRoot)\Core_iADK_DirecTV\archives\iADK_Source
+AppManagerDirectvArchiveRoot = $(iEngineDirectvArchiveRoot)\App_Manager
+%Endif
+
+#
+# Define the files to be built
+#
+.Include $(AppManagerRoot)\appmgr.src
+
+# Derive the object files from the source files
+APPMANAGER_OBJS = $(APPMANAGER_SRCS:.c=.o)
+
+# Setup the library name
+AppManagerLibName = appman
+
+#
+# Setup locations using Source and Path directives
+#
+IncPath = $(ApiRoot);
+IncPath +=$(HdiInc);
+IncPath +=$(KernelInc);
+IncPath +=$(GcaInc);
+IncPath +=$(XtvInc);
+
+.Source $(AppManagerRoot)\$(OBJDir) $(AppManagerLibName).$(LibExtension)
+.Source $(AppManagerRoot)\$(OBJDir) $(AppManagerLibName).dep
+.Source $(AppManagerRoot)\$(OBJDir) $(APPMANAGER_OBJS)
+.Source $(AppManagerRoot)\code $(APPMANAGER_SRCS)
+.Source $(ApiRoot) $(APIINC)
+.Source $(HdiInc) $(HDIINC)
+.Source $(KernelInc) $(KERNELINC)
+.Source $(GcaInc) $(GCAINC)
+.Source $(XtvInc) $(XTVINC)
+
+# For Core headers
+#.Source $(CoreRoot)\include $(CORE_INCS)
+
+.Path.h = $(IncPath);
+
+# Setup path to project file
+PROJFILE = $(AppManagerRoot)\$(OBJDir)\iEngine.cfg
+
+# Build an archive directory tree
+ARCDIR = $(ApiArchiveRoot);
+ARCDIR +=$(HdiIncArchiveRoot);
+ARCDIR +=$(KernelIncArchiveRoot);
+ARCDIR +=$(GcaIncArchiveRoot);
+ARCDIR +=$(XtvIncArchiveRoot);
+# Search the DirecTV archives first
+%If "$(API)" == "42"
+ARCDIR +=$(AppManagerDirectvArchiveRoot)\code;
+%Endif
+ARCDIR +=$(AppManagerArchiveRoot)\code;
+
+%If "$(API)" == "31" || "$(API)" == "40"
+# API 3.1 and API 4.0 use many API 3.0 archives
+ARCDIR +=P:\api_3_0\inc;
+%Endif
+
+%If "$(API)" == "42"
+ScriptExtraCompilerOptions+= -DDIRECTV
+%Endif
+
+# For Core headers
+ARCDIR +=$(CoreArchiveRoot)\include;
+
+.Path.c_v = $(ARCDIR)
+.Path.h_v = $(ARCDIR)
+
+#
+# Build the directories
+#
+.Prolog:
+    # Delete any previous version file
+    (Ignore)Del $(AppManagerRoot)\code\_version.c
+
+    # Delete objects if building by revision
+    %If "$(PvcsGets)" == "YES" && "$(Label)" != ""
+        (Ignore)Deltree /Y $(AppManagerRoot)\$(OBJDir)
+    %EndIf
+
+    %If ! %Dir($(AppManagerRoot)\code)
+        md $(AppManagerRoot)\code
+    %EndIf
+
+    %If ! %Dir($(AppManagerRoot)\$(OBJDir))
+        md $(AppManagerRoot)\$(OBJDir)
+    %EndIf
+
+    %If ! %Dir($(AppManagerRoot)\$(uP))
+        md $(AppManagerRoot)\$(uP)
+    %EndIf
+
+    # Need to create include directories to ensure that header
+    # files can be automatically checked out if not aleady present
+
+    # Create directories for Kernel header
+    %If ! %Dir($(KernelRoot))
+        md $(KernelRoot)
+    %EndIf
+
+    %If ! %Dir($(KernelInc))
+        md $(KernelInc)
+    %EndIf
+
+#
+# Initial dependency
+#
+Everything : $(AppManagerLibName).$(LibExtension)
+
+.Include <complink.inc>
+.Include <pvcs.inc>
+
+$(AppManagerLibName).$(LibExtension): $(AppManagerLibName).dep $(APPMANAGER_OBJS)
+    %Do LIBCMD
+    (Ignore)Attrib -R $(AppManagerRoot)\$(uP)\$(AppManagerLibName).$(LibExtension)
+	(Ignore)Copy $(_Target) $(AppManagerRoot)\$(uP) $(Param)
+
+#
+# Dependencies
+#
+$(AppManagerLibName).dep :
+    Echo VCSDIR = $(ARCDIR) >$(PROJFILE)
+    %Set SRCS = $(APPMANAGER_SRCS)
+    %Do SCANBUILD
+
+# Handle the build version source file
+_version.o : _version.c
+
+# version.c - Need to ensure that the RcsId is used so that it is not optimised away
+#             as was happening on EMMA2, so reference it in the GetVersion routine. Also
+#             ensure the conditional returns are different in case compiler decides that
+#             even this is worthy of optimisation !
+_version.c:
+	echo static const char AppManagerRcsId[] = >$(_Target)
+    echo "@@AppManager@ObjectVer@$(AppMgrVer)@$(uP)@$(Ver)@ "__DATE__ "@"; >>$(_Target)
+	echo char *AppManager_GetVersion(void) {if(AppManagerRcsId != (void *)0) >>$(_Target)
+    echo {return("$(AppMgrVer) "__DATE__);} else {return("$(AppMgrVer)/"__DATE__);}} >>$(_Target)
+	(Ignore)Attrib -R $(AppManagerRoot)\code\appmgver.c
+    Copy $(_Target) $(AppManagerRoot)\code\appmgver.c $(Param)
+
+#
+# Include the dependency files
+#
+%If %Exists ($(AppManagerRoot)\$(OBJDir)\$(AppManagerName).dep)
+.Include $(AppManagerRoot)\$(OBJDir)\$(AppManagerName).dep
+%EndIf
+
+
+.Epilog:
+
+

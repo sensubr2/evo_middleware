@@ -1,0 +1,247 @@
+<project name="MchaiVM" default="build" basedir=".">
+    <property environment="buildenvironment" />
+	<property name="build" location="." />
+	<property name="tempbuild" location="." />
+    <property name="ndsbuildroot" location="${buildenvironment.JAVA_NDS_ROOT}" />
+    <property name="FEATURE_ALL" value="${buildenvironment.JAVA_FEATURE_ALL}" />
+    <property name="boxtype" location="${buildenvironment.CUSTOMER}" />
+
+	<property name="nativecodegen" location="${build}/../../EpgEngine/Java/bin/nativegen.jar" />
+	 <property name="fdcon" location="${buildenvironment.FDCON}" />
+	
+    <property name="build_tool_path" location="${build}/../../EpgEngine/Java/build/${buildenvironment.BUILD_TOOL_PATH}" />
+    <property name="vmengsrc" location="${build}/../../EpgEngine/Java/code/" />
+	<property name="mchaijavasrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code"/>
+	<property name="nativesrc" location="${build}/../../../evo_middleware/engine/MCHAI_VMENGINE/mchai" />
+	<property name="mchaicmninc" location="${build}"/>
+	<property name="mchaisrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/src"/>
+    <property name="properties_defines" location="${buildenvironment.ENGINE_JAVA_FEATURES}"/>
+    <property name="target" location="${buildenvironment.TARGET}"/>
+    <property name="classeszip" location="${tempbuild}/classes.zip" />
+    <property name="classesjar" location="${tempbuild}/classes.jar" />
+    <property name="classesfdr" location="${tempbuild}/classes" />
+    <property name="buildconfigfolder" location="${tempbuild}/preprocessed/com/nds/buildconfig" />
+    <property name="buildconfig" location="${buildconfigfolder}/BuildConfig.java" />
+    <property name="ENDIANNESS" value="${buildenvironment.JAVA_ENDIANNESS}" />
+	
+    <property name="MCHAI_DEBUGGER" value="${buildenvironment.MCHAI_DEBUGGER}" />
+
+    <condition property="feature_all_off">
+        <and>
+            <equals arg1="${FEATURE_ALL}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_all_on">
+        <and>
+            <equals arg1="${FEATURE_ALL}" arg2="on" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+	<condition property="debugger_enabled">
+        <and>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_ENABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+    
+    <condition property="debugger_disabled">
+        <and>
+            <equals arg1="${MCHAI_DEBUGGER}" arg2="MCHAI_DEBUGGER_DISABLED" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="release">
+			<equals arg1="${buildenvironment.NDS_BUILD_TYPE}" arg2="release" casesensitive="false" trim="true" />
+	</condition>
+	<target name="createconfigdir">
+		<mkdir dir="${buildconfigfolder}"/>
+	</target>
+	<target name="releasebuild" if="release">
+		<echo message="Creating BuildType class with IS_DEBUG_BUILD = false" />
+		<echo file="${buildconfig}">
+			package com.nds.buildconfig;
+			public class BuildConfig {
+				public static final boolean IS_DEBUG_BUILD = false;
+			}
+		</echo>
+	</target>
+	<target name="debugbuild" unless="release">
+		<echo message="Creating BuildType class with IS_DEBUG_BUILD = true" />
+		<echo file="${buildconfig}">
+			package com.nds.buildconfig;
+			public class BuildConfig {
+				public static final boolean IS_DEBUG_BUILD = true;
+			}
+		</echo>
+	</target>
+    <target name="antclean">
+        <echo message="${tempbuild}" />
+        <echo message="${fdcon}" />
+        <delete dir="${tempbuild}/ant" />
+        <delete dir="${tempbuild}/preprocessed" />
+    </target>
+
+    <target name="init" depends="antclean">
+        <mkdir dir="${tempbuild}/ant" />
+        <mkdir dir="${tempbuild}/preprocessed"/>
+    </target>
+
+	<target name="preprocess" depends="init">
+			<echo message="WARNING :: preprocess" />
+			
+            <echo message="ndsbuildroot  ${ndsbuildroot}" />
+            <echo message="${properties_defines}" />
+			<echo message="tempbuild ${tempbuild}" />
+			<echo message="vmengsrc ${vmengsrc}" />
+			<echo message="mchaijavasrc ${mchaijavasrc}" />
+            <copy todir="${tempbuild}/preprocessed" filtering ="true">
+                <fileset dir="${vmengsrc}">
+                    <include name="**/*.java"/>
+                </fileset>
+            </copy>
+			<copy todir="${tempbuild}/preprocessed" filtering ="true">
+				<fileset dir="${mchaijavasrc}">
+                    <include name="**/*.java"/>
+                </fileset>
+            </copy>
+
+    </target>
+	
+	<target name="preprocess2" depends="preprocess, createconfigdir, releasebuild, debugbuild" if="feature_all_on">
+            <echo message="WARNING :: Feature ALL is enabled" />
+			
+			<echo message="boxtype ${boxtype}"/>
+			<echo message="ndsbuildroot ${ndsbuildroot}"/>
+			<echo message="build_tool_path ${build_tool_path}"/>
+			<echo message="target ${target}"/>
+			
+             <java jar="${build}/../../EpgEngine/Java/build/Preprocessor.jar" fork="true" failonerror="true">
+             <arg value="${boxtype}"/>
+             <arg value="${ndsbuildroot}"/>
+             <arg value="${build_tool_path}"/>
+
+             <arg value="${tempbuild}/preprocessed" />
+             <arg value="FEATURE_ALL"/>
+             <arg value="${target}"/>
+             <classpath>
+               <pathelement path="${tempbuild}"/>
+             </classpath>
+           </java>
+    </target>
+
+	<target name="preprocess3" depends="preprocess2" if="feature_all_off">
+			<echo message="WARNING :: Feature ALL is disabled" />
+			<echo message="boxtype ${boxtype}"/>
+			<echo message="ndsbuildroot ${ndsbuildroot}"/>
+			<echo message="build_tool_path ${build_tool_path}"/>
+			<echo message="target ${target}"/>
+			<echo message="properties_defines ${properties_defines}"/>
+			
+            <java jar="${build}/../../EpgEngine/Java/build/Preprocessor.jar" fork="true" failonerror="true">
+             <arg value="${boxtype}"/>
+             <arg value="${ndsbuildroot}"/>
+             <arg value="${build_tool_path}"/>
+
+             <arg value="${tempbuild}/preprocessed" />
+             <arg value="${properties_defines}"/>
+             <arg value="${target}"/>
+             <classpath>
+               <pathelement path="${tempbuild}"/>
+             </classpath>
+           </java>
+    </target>
+
+    <target name="cleanall" depends="antclean, init">
+		
+		<delete>
+            <fileset dir="${tempbuild}/" includes="dump_base*.txt, classes.*" />
+        </delete>
+        <delete>
+            <fileset dir="${mchaicmninc}/common" includes="nat.h, base_be*.h, base_le*.h" />
+        </delete>
+    </target>
+    
+	<target name="buildclass_debug" depends="cleanall, init, preprocess, preprocess3" if="debugger_enabled">
+        <javac srcdir="${tempbuild}/preprocessed" destdir="${tempbuild}/ant" target="1.1" bootclasspath="java\lang;." classpath="java\lang;." optimize="yes" debug="true"/>
+        <zip destfile="${classeszip}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </zip>
+        <jar destfile="${classesjar}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </jar>
+    </target>
+    
+	<target name="buildclass" depends="cleanall, init, preprocess, preprocess3, buildclass_debug" if="debugger_disabled">
+		<echo message="executing buildclass"/>
+        <javac srcdir="${tempbuild}/preprocessed" destdir="${tempbuild}/ant" target="1.1" bootclasspath="java\lang;." classpath="java\lang;." optimize="yes" />
+        <zip destfile="${classeszip}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </zip>
+        <jar destfile="${classesjar}" update="true" compress="false">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" />
+        </jar>
+    </target>
+	
+
+<target name="run_fdcon_debugger_enabled" depends="buildclass" if="debugger_enabled">
+		
+		<echo message="run_fdcon_debugger_enabled"/>
+		
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be.txt">
+            <arg line="-r -n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le.txt">
+            <arg line="-r -n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be_with_names.txt">
+            <arg line="-r -n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be_with_names.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le_with_names.txt">
+            <arg line="-r -n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le_with_names.h ${classeszip}" />
+        </exec>
+    </target>
+
+<target name="run_fdcon_debugger_disabled" depends="run_fdcon_debugger_enabled" if="debugger_disabled">
+		
+		<echo message="run_fdcon_debugger_disabled"/>
+		
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be.txt">
+            <arg line="-n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le.txt">
+            <arg line="-n ${classesfdr} -nf -d -N -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_be_with_names.txt">
+            <arg line="-n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -be -h ${mchaicmninc}/common/base_be_with_names.h ${classeszip}" />
+        </exec>
+
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/dump_base_le_with_names.txt">
+            <arg line="-n ${classesfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -le -h ${mchaicmninc}/common/base_le_with_names.h ${classeszip}" />
+        </exec>
+    </target>
+
+	<target name="natcodegenerate" depends="run_fdcon_debugger_disabled">
+        <delete>
+            <fileset dir="${mchaicmninc}/common" includes="nat.h" />
+            <fileset dir="${mchaisrc}" includes="nat_intf.c" />
+        </delete>
+        <java jar="${nativecodegen}" fork="true">
+            <arg value="-o" />
+            <arg value="nat" />
+            <arg value="${classeszip}" />
+        </java>
+		<copy file="nat.h" tofile="${mchaicmninc}\common\nat.h"/>
+		<copy file="nat_intf.c" tofile="${mchaisrc}\nat_intf.c"/>
+        <delete>
+            <fileset dir="${basedir}" includes="nat*.*" />
+        </delete>
+    </target>
+
+	<target name="build" depends="natcodegenerate" />
+	
+</project>

@@ -1,0 +1,16 @@
+/* $Id: qrBitMagic.h 49515 2013-08-02 16:53:21Z mhuynh $ */
+#ifndef __QRBITMAGIC_H__
+#define __QRBITMAGIC_H__
+#include "qrenum.h"
+
+/*
+ * Pixel operation; weird coordinate translation is implemented according
+ * to the way matrix is filled with data: mtrx[0] represents the LAST pixel
+ * (that is version-dependent, ie (20,20) for ver.1
+ * This makes possible to use some portions of the matrix buffer while
+ * filling the same matrix bottom-to-top, right-to-left.
+ */
+void qrSetMod(hint_t ver, int x, int y, int data, unsigned char *mtrx);
+void qrXorMod(hint_t ver, int x, int y, int data, unsigned char *mtrx);
+int qrGetMod(hint_t ver, int x, int y, unsigned char *mtrx);
+#endif
