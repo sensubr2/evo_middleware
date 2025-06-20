@@ -27,6 +27,9 @@ fi
 # -----------------------------------------------------------------------------
 # Step 1: Generate src_path.mk for each component using list_folders.sh
 # -----------------------------------------------------------------------------
+# Only run lines if user passes "run_srcmk" as the first argument
+#Usage: To run this block "./cloc_components.sh run_srcmk"
+if [[ "$1" == "run_srcmk" ]]; then
 while IFS= read -r comp || [ -n "$comp" ]; do
     comp="$(echo "$comp" | tr -d '\r' | xargs)"
     [ -z "$comp" ] && continue
@@ -37,9 +40,9 @@ while IFS= read -r comp || [ -n "$comp" ]; do
 
     mkdir -p "$OUTPUT_DIR"
 	
-	if [[ "$comp" == "core_4_0" ]]; then
-            COMPONENT_PATH="$CODE_ROOT/evo_middleware/core/core_4_0" # Construct the correct absolute path
-        fi
+    if [[ "$comp" == "core_4_0" ]]; then
+        COMPONENT_PATH="$CODE_ROOT/evo_middleware/core/core_4_0" # Construct the correct absolute path
+    fi
 
     # Always regenerate src_paths.mk on every run
     if [[ -d "$COMPONENT_PATH" ]]; then
@@ -50,6 +53,10 @@ while IFS= read -r comp || [ -n "$comp" ]; do
         echo "Component path not found: $COMPONENT_PATH, skipping src_paths.mk generation for $comp."
     fi
 done < "$COMPONENTS_MD"
+
+else
+    echo "Skipping src_path.mk generation. Pass 'run_srcmk' as the first argument to enable this block."
+fi
 
 # -----------------------------------------------------------------------------
 # Step 2: Generate cloc.xml for each component if needed
