@@ -1,0 +1,99 @@
+<project name="MHDK-STBS" default="builditv" basedir=".">
+	<property name="javasimpath" location="${tempbuild}/code"/>
+	<property name="javapath" location="${tempbuild}/code/java"/>
+	<property name="fdconpath" location="${build}/../../Java/bin" />
+	<property name="classesitvzip" location="${tempbuild}/classesitv/classes.zip" />
+    <property name="classesitvfdr" location="${tempbuild}/classesitv/classes" />
+	<property name="docOverviewpath" location="${build}/../docs/STBS" />
+	
+	<condition property="FEATURE_VOD">
+        <and>
+            <equals arg1="${FEATURE_IP_VOD}" arg2="used" casesensitive="false" trim="true"/>
+            <equals arg1="${FEATURE_CABLE_VOD}" arg2="used" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+	
+	<condition property="FEATURE_VOD">
+        <and>
+            <equals arg1="${FEATURE_IP_VOD}" arg2="unused" casesensitive="false" trim="true"/>
+            <equals arg1="${FEATURE_CABLE_VOD}" arg2="used" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+	
+	<condition property="FEATURE_VOD">
+        <and>
+            <equals arg1="${FEATURE_IP_VOD}" arg2="used" casesensitive="false" trim="true"/>
+            <equals arg1="${FEATURE_CABLE_VOD}" arg2="unused" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+	
+	<target name="itvpackages">
+		<mkdir dir="${tempbuild}/itvpackages" />
+		<mkdir dir="${javasimpath}" />
+		<mkdir dir="${javapath}" />
+		<mkdir dir="${tempbuild}/VMEngine" />
+		<mkdir dir="${tempbuild}/classesitv" />
+		<mkdir dir="${tempbuild}/VMEngine/docs" />
+	</target>
+
+	<target name="copyiTVjava" depends="itvpackages" >
+        <copy todir="${tempbuild}/itvpackages">
+            <fileset dir="${tempbuild}/ant" includes="**/*.class" excludes="**/appmgr/**, **/appstore/**, **/epg/**, **/ip/**, **/oig/**, **/pnp/**, **/vod/Vod2Asset**.class, **/vod/Vod2Session**.class, **/vod/VODDiagnostics**.class, **/vod/HarmonicEventisVendorInfo**.class, **/vod/TanbergCiscoCableVendorInfo**.class, **/vod/TanbergCiscoIPVendorInfo**.class, **/vod/TraxisCiscoVendorInfo**.class, **/lang/ClassLoader**.class"/>
+        </copy>
+    </target>
+	
+	<target name="includevod" depends="copyiTVjava" if="FEATURE_VOD" >
+        <copy todir="${tempbuild}/itvpackages">
+            <fileset dir="${tempbuild}/ant" includes="**/ip/**, **/oig/**, **/vod/Vod2Asset**.class, **/vod/Vod2Session**.class, **/vod/VODDiagnostics**.class, **/vod/HarmonicEventisVendorInfo**.class, **/vod/TanbergCiscoCableVendorInfo**.class, **/vod/TanbergCiscoIPVendorInfo**.class, **/vod/TraxisCiscoVendorInfo**.class"/>
+        </copy>
+    </target>
+	
+	<target name="zipclassITV" depends="includevod">
+        <zip destfile="${classesitvzip}" update="true" compress="false">
+            <fileset dir="${tempbuild}/itvpackages" includes="**/*.class"/>
+        </zip>
+        <exec executable="${fdcon}" failonerror="true" output="${tempbuild}/classesitv/dump_base_le_with_names.txt">
+            <arg line="-r -n ${classesitvfdr} -nf -d -buildbase ${nativesrc}/epgengver.c -le ${classesitvzip}" />
+        </exec>
+		<copy file="${fdconpath}/fdcon12.exe" todir="${tempbuild}/VMEngine"/>
+		<copy todir="${tempbuild}/VMEngine">
+            <fileset dir="${tempbuild}/classesitv" includes="classes.*" excludes="classes.fdn, classes.jar "/>
+        </copy>
+    </target>
+		
+	<target name="includevodDoc" if="FEATURE_VOD">
+        <copy todir="${javasimpath}">
+            <fileset dir="${vmengsrc}" includes="**/ip/**, **/oig/**, **/vod/Vod2Asset**.java, **/vod/Vod2Session**.java, **/vod/VODDiagnostics**.java, **/vod/HarmonicEventisVendorInfo**.java, **/vod/TanbergCiscoCableVendorInfo**.java, **/vod/TanbergCiscoIPVendorInfo**.java, **/vod/TraxisCiscoVendorInfo**.java"/>
+        </copy>
+    </target>
+	
+    <target name="javaDocs" depends="zipclassITV">
+		<copy todir="${javasimpath}">
+          <fileset dir="${vmengsrc}" includes="**/*.*" excludes="**/appmgr/**, **/appstore/**, **/epg/**, **/ip/**, **/oig/**, **/pnp/**, **/vod/Vod2Asset**.java, **/vod/Vod2Session**.java, **/vod/VODDiagnostics**.java, **/vod/HarmonicEventisVendorInfo**.java, **/vod/TanbergCiscoCableVendorInfo**.java, **/vod/TanbergCiscoIPVendorInfo**.java, **/vod/TraxisCiscoVendorInfo**.java, **/lang/ClassLoader**.java, **/util/List.java, **/util/ListImpl.java"/>
+        </copy>
+		  <copy todir="${javapath}">
+			<fileset dir="${mchaijavasrc}\java">
+				<include name="**/*.*"/>
+			</fileset>
+        </copy>
+		<antcall target="includevodDoc"/>
+		<delete>
+        <fileset dir="${tempbuild}/VMEngine/docs" includes="**/*"/>
+        </delete>
+        <javadoc overview="${docOverviewpath}/overview.html" destdir="${tempbuild}/VMEngine/docs" nodeprecated="true" nohelp="true" version="true" use="true" splitindex="true" windowtitle="NDS Core iADK Java Platform" classpath="${classesitvzip}/classes.zip">
+            <packageset dir="${javasimpath}">
+                <include name="java/**"/>
+                <include name="com/**"/>
+            </packageset>
+        </javadoc>
+		
+    </target>
+		<target name="copyVMengine" depends="javaDocs">
+		<copy file="${fdconpath}/fdcon12.exe" todir="${tempbuild}/VMEngine"/>
+		<copy todir="${tempbuild}/VMEngine">
+            <fileset dir="${tempbuild}/classesitv" includes="classes.*" excludes="classes.fdn"/>
+        </copy>
+	</target>
+	
+    <target name="builditv" depends="copyVMengine"/>
+</project>

@@ -1,0 +1,85 @@
+COMPILER  = /cygdrive/K/ST40/ST40R3.1.1
+ICC       = $(COMPILER)/bin/sh4g++.exe
+ILIBR     = $(COMPILER)/bin/sh4ar.exe
+RM        = rm -f
+MKDIR     = mkdir -p
+
+TARGET    = 5202
+OUTPUT    =  ../lib/$(TARGET)
+DEBUG_OUTPUT   = $(OUTPUT)D
+RELEASE_OUTPUT = $(OUTPUT)P
+
+
+LIB_TARGET = $(addsuffix.lib, $(LIB_TARGET_NAME))
+LIB_TARGET_DEBUG = $(addsuffix _debug.a, $(LIB_TARGET_NAME))
+
+INCDIRS =	-I$(COMPILER)/include -I../EPGSerUtils/inc -I../PSCLiteCWrapper/inc -I../PVR/inc \
+			-I../Client/inc  -I../DBLayer/inc \
+			-I../../api_4_0/inc -I ../../kernel3/inc -I../../Hdi4/inc -I../../xtv/xtvser/Inc -I../../xtv/include	\
+			-I/cygdrive/K/ST40/ST40R3.1.1/include/c++/3.4.3/sh-superh-elf/bits -I/cygdrive/K/ST40/ST40R3.1.1/include/c++/3.4.3  \
+			-I/cygdrive/K/ST40/ST40R3.1.1/include/c++/3.4.3/bits 
+
+CFLAGS = -O0 -mboard=mb411p1 -mruntime=os21 -c -fno-strict-aliasing -D_ST40_ -DCPU_5202	\
+	-D_STB_TRACE -DHDI=4 -DAPI=40 -DST_OS21 -DPROCESSOR_SH4 
+
+ 	# -O0 -mboard=mb411p1 -mruntime=os21 -c -fno-strict-aliasing -D_ST40_ -DCPU_5202	\
+		-D_STB_TRACE -DHDI=4 -DAPI=40 -DST_OS21 -DPROCESSOR_SH4					\					
+          -DHDI=40 -DAPI=40 -DCORE=40 -DCORE_1_5 -DCORE_2_0 -DCORE_2_5 -DCORE_3_0 -DCORE_4_0 \
+          -DDRAMSpace=0x400000 -DHDI_ISS=40 -DCOREOPTIONS_D -DST40 \
+          -DXTVSER_CONFIG_PROJECT_NCU -DXTV_6_0_SUPPORTED -DNVRAM_MANAGER_SUPPORTED -DPSCLITE_BUILD_TYPE=\"1\" -DPSCLITE_BUILD_TARGET=\"2\"
+
+DEBUG_CFLAGS = -DPSC_SERIAL_DEBUG -g -DDEBUG -mboard=mb411p1
+
+CPPFLAGS =                      \
+	 -g -c -O2 -lstdc++ -lgcc -ldap++ -lpthread              \
+	'-Afloat(soft)'         \
+	-Ttext=80001000   	\
+	-DBRCM_FLASH=1		\
+	-DR4000  -D_CC3		\
+	-DSTACK_ADRS=0x84000000	\
+	-DCHIP=DS340            \
+	-DST5202                \
+	-DHDI=40 -DHDI_ISS=40   \
+	-DAPI=40 -DCORE=40      \
+	-DCORE_1_5 -DCORE_2_0 -DCORE_2_5 \
+	-DCORE_3_0 -DCORE_4_0   \
+	-DCOREOPTIONS_D -DNVRAM_MANAGER_SUPPORTED \
+	-DXTVSER_CONFIG_PROJECT_NCU -DXTV_6_0_SUPPORTED  -DPSCLITE_BUILD_TYPE=\"1\"     -DPSCLITE_BUILD_TARGET=\"2\"
+
+OBJECTS  = $(addsuffix .o, $(basename $(SOURCES)))
+
+RELEASE_OBJECTS = $(addprefix Release_,$(OBJECTS))
+DEBUG_OBJECTS = $(addprefix Debug_,$(OBJECTS))
+
+
+all : debug release
+
+release : $(RELEASE_OBJECTS)
+	$(ILIBR) -r $(LOADLIBES) -o $(RELEASE_OUTPUT)/$(LIB_TARGET_NAME).a $(addprefix $(RELEASE_OUTPUT)/,$(OBJECTS))
+
+debug : $(DEBUG_OBJECTS)
+	$(ILIBR) -r $(LOADLIBES) -o $(DEBUG_OUTPUT)/$(LIB_TARGET_DEBUG) $(addprefix $(DEBUG_OUTPUT)/,$(OBJECTS))
+
+Release_%.o : src/%.cpp
+	$(ICC) $(INCDIRS) $(CPPFLAGS) -o $(RELEASE_OUTPUT)/$*.o $^ 
+
+Debug_%.o : src/%.cpp
+	$(ICC) $(INCDIRS) $(CPPFLAGS) $(DEBUG_CFLAGS) -o $(DEBUG_OUTPUT)/$*.o $^ 
+
+Release_%.o : src/%.c
+	$(ICC) $(INCDIRS) $(CFLAGS) -o $(RELEASE_OUTPUT)/$*.o $^ 
+
+Debug_%.o : src/%.c
+	$(ICC) $(INCDIRS) $(CFLAGS) $(DEBUG_CFLAGS) -o $(DEBUG_OUTPUT)/$*.o $^ 
+
+clean :
+	$(RM) $(addprefix $(DEBUG_OUTPUT)/, $(OBJECTS))
+	$(RM) $(DEBUG_OUTPUT)/$(LIB_TARGET_DEBUG)
+	$(RM) $(addprefix $(RELEASE_OUTPUT)/, $(OBJECTS))
+	$(RM) $(RELEASE_OUTPUT)/$(LIB_TARGET)
+
+cleanAll :
+	$(RM) $(DEBUG_OUTPUT)/*.o
+	$(RM) $(DEBUG_OUTPUT)/*.lib
+	$(RM) $(RELEASE_OUTPUT)/*.o
+	$(RM) $(RELEASE_OUTPUT)/*.lib

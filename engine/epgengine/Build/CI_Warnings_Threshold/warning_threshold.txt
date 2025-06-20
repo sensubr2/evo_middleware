@@ -1,0 +1,3 @@
+MW_Java_Warning_PMD=3900
+MW_Java_Warning_findbug=675
+MW_Java_Warning_CheckStyle=1850

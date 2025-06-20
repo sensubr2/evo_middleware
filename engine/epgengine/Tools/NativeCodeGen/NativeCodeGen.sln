@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NativeCodeGen", "Project\NativeCodeGen.csproj", "{F29F344D-B5C7-42BB-AAD1-0816354ACDED}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Release = Release
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{F29F344D-B5C7-42BB-AAD1-0816354ACDED}.Debug.ActiveCfg = Debug|.NET
+		{F29F344D-B5C7-42BB-AAD1-0816354ACDED}.Debug.Build.0 = Debug|.NET
+		{F29F344D-B5C7-42BB-AAD1-0816354ACDED}.Release.ActiveCfg = Release|.NET
+		{F29F344D-B5C7-42BB-AAD1-0816354ACDED}.Release.Build.0 = Release|.NET
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

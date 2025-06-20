@@ -1,0 +1,8 @@
+CREATE PSCLite_debug.a
+addmod /cygdrive/W/PSCLite/lib/7454D/Client_debug.a
+addmod /cygdrive/W/PSCLite/lib/7454D/EPGSerUtils_debug.a
+addmod /cygdrive/W/PSCLite/lib/7454D/PSCLiteCWrapper_debug.a
+addmod /cygdrive/W/PSCLite/lib/7454D/PVR_debug.a
+addmod /cygdrive/W/PSCLite/lib/7454D/DBLayer_debug.a
+SAVE
+END

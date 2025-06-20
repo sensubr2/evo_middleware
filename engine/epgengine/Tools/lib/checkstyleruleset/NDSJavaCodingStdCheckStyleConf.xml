@@ -1,0 +1,166 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    This configuration file was written by the eclipse-cs plugin configuration editor
+-->
+<!--
+    Checkstyle-Configuration: NDS Java Coding Standard Checks
+    Description:
+Code Checks as per NDS Java Coding Standard
+-->
+<!DOCTYPE module PUBLIC "-//Puppy Crawl//DTD Check Configuration 1.2//EN" "http://www.puppycrawl.com/dtds/configuration_1_2.dtd">
+<module name="Checker">
+    <property name="severity" value="warning"/>
+    <module name="TreeWalker">
+      <!--
+  <module name="Header">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="The Copyright header for NDS Java source file"/>
+            <property name="id" value="CopyrightHeader"/>
+            <property name="headerFile" value="C:\header.txt"/>
+            <property name="ignoreLines" value="2,4,6"/>
+        </module>
+-->
+        <module name="TypeName">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Class Name check as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Class Name must start with a Capital letter and must not be more than 30 chars"/>
+            <property name="id" value="ClassNameCheck"/>
+            <property name="format" value="^[A-Z][a-zA-Z0-9]{0,49}$"/>
+            <property name="tokens" value="CLASS_DEF"/>
+        </module>
+      <!-- -
+        <module name="TypeName">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Interface name check as per NDS Java Coding standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Interface name must start with letter 'I' and must not be more than 30 chars"/>
+            <property name="id" value="InterfaceNameCheck"/>
+            <property name="format" value="^[I][a-zA-Z]{0,49}$"/>
+            <property name="tokens" value="INTERFACE_DEF"/>
+        </module>
+         -->
+        <module name="MethodName">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Method name check as per NDS Java Coding standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Method names must start with a lower case char"/>
+            <property name="id" value="MethodNameCheck"/>
+        </module>
+        <module name="ConstantName">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Constant Name check as per NDS Java Coding standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Constant names must be in Upper case separated by _ if reqd"/>
+            <property name="id" value="ConstantNameCheck"/>
+        </module>
+        <module name="MemberName">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Member names as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Member names must start with a lower case and not with $ or _"/>
+            <property name="id" value="MemberNamesCheck"/>
+        </module>
+        <module name="LocalVariableName">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Variable name check as per NDS Java Coding standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Variables names must start in lower case and must not have $ or _"/>
+            <property name="id" value="VariableNameCheck"/>
+        </module>
+        <module name="ArrayTypeStyle">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Array type style check as per NDS Java Coding standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Array declaration must be of form &lt;datatype&gt;[][]… [] arrayname"/>
+            <property name="id" value="ArrayTypeStyleCheck"/>
+        </module>
+        <module name="NeedBraces">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Need braces check as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Braces are required even if there is a single line in the block body"/>
+            <property name="id" value="NeedBracesCheck"/>
+        </module>
+        <module name="MissingSwitchDefault">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Missing Switch Default check as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Default case must be added to the Switch statement"/>
+            <property name="id" value="MissingSwitchDefaultCheck"/>
+        </module>
+        <module name="MagicNumber">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Magic Number check as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="numeric literals must be defined as a constant"/>
+            <!-- <property name="severity" value="info"/> -->
+            <property name="id" value="MagicNumberCheck"/>
+        </module>
+<!--
+        <module name="DeclarationOrder">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Declaration order check as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Declaration order must be in this order: static variables, instance variables, ctors, methods"/>
+            <property name="id" value="DeclarationOrderCheck"/>
+        </module>
+        <module name="LineLength">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Max line length check as per NDS Java Coding standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Max length of line must be 80 chars and tab must be 4 spaces"/>
+            <property name="id" value="MaxLineLengthCheck"/>
+            <property name="tabWidth" value="4"/>
+        </module>
+-->
+	<!--duplicate rule - exists in pmd-->
+        <!--module name="MethodLength">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Max method length as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Max number of lines within a method is limited to 30"/>
+            <property name="id" value="MaxMethodLengthCheck"/>
+            <property name="max" value="30"/>
+        </module-->
+        <!--Not valid for Engine , case by case it will varry
+        <module name="JavadocType">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Javadoc check as per NDS Java Coding Standard"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Javadoc must for Class and Interface declarations"/>
+            <property name="id" value="JavadocCheckForClassesAndInterfaces"/>
+            <property name="scope" value="public"/>
+        </module>
+			-->
+		<!--duplicate rule - exists in pmd-->
+        <!--module name="UnusedImports">
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Unused import check"/>
+            <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Unused Imports must be removed"/>
+            <property name="id" value="UnusedImportCheck"/>
+        </module-->
+		<!--  Additional Rules that adds value  -->
+
+		<module name="PackageDeclaration"/>
+
+		<module name="UnnecessaryParentheses"/>
+		<module name="RegexpSinglelineJava">
+		<metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="RegexpSinglelineJava check as per NDS Java Coding Standard"/>
+        <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Implementation of a check that looks for a single line in Java files."/>
+		<!-- . matches any character, so we need to escape it and use \. to match dots. -->
+		<property name="format" value="System\.out\.println"/>
+		<property name="ignoreComments" value="true"/>
+		</module>
+		<!--module name="TodoComment">
+		<metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="TodoComment check as per NDS Java Coding Standard"/>
+        <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="A check for TODO comments."/>
+		<property name="format" value="WARNING"/>
+		</module-->
+		<module name="ReturnCount">
+		<metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="ReturnCount check as per NDS Java Coding Standard"/>
+        <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Restricts return statements to a specified count (default = 2)."/>
+		<property name="max" value="2"/>
+		</module>
+		<module name="DefaultComesLast"/>
+		<module name="AvoidStarImport">
+		<metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="AvoidStarImport check as per NDS Java Coding Standard"/>
+        <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Checks that there are no import statements that use the * notation"/>
+		<property name="excludes" value="java.io,java.net,java.lang.Math"/>
+		<property name="allowClassImports" value="false"/>
+		<property name="allowStaticMemberImports" value="false"/>
+		</module>
+		<!-- check against nds conventions-->
+		<module name="RedundantThrows">
+		<metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="RedundantThrows check as per NDS Java Coding Standard"/>
+        <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Checks for redundant exceptions declared in throws clause such as
+						duplicates,unchecked exceptions or subclasses of another declared"/>
+		<property name="allowUnchecked" value="true"/>
+		</module>
+		<!-- <module name="LeftCurly">
+		<metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="LeftCurly check as per NDS Java Coding Standard"/>
+        <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Checks the placement of left curly braces on types, methods and other blocks"/>
+		<property name="option" value="nl"/>
+		<property name="tokens" value="CLASS_DEF,INTERFACE_DEF"/>
+		</module> -->
+		<module name="RightCurly">
+		<metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="RightCurly check as per NDS Java Coding Standard"/>
+        <metadata name="com.atlassw.tools.eclipse.checkstyle.customMessage" value="Checks the placement of right curly braces"/>
+		<property name="option" value="alone"/>
+		<property name="tokens" value="LITERAL_ELSE"/>
+		</module>
+		<!-- check against nds conventions  Rules says "Fields and methods should be before inner classes"
+		<module name="InnerTypeLast"/>
+		-->
+    </module>
+</module>

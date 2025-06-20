@@ -1,0 +1,6 @@
+repo: 3e3171b59028ee70122cfec6ecf98f518f946b59
+node: 352270bc04393910a567b569ede03358dbb728b5
+branch: default
+latesttag: 0.9.9
+latesttagdistance: 11
+changessincelatesttag: 12

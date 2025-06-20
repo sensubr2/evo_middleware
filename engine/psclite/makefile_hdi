@@ -1,0 +1,348 @@
+MODULES = Client EPGSerUtils PSCLiteCWrapper PVR DBLayer
+
+LIBS=Client.lib EPGSerUtils.lib \
+		PSCLiteCWrapper.lib PVR.lib DBLayer.lib
+LIBS_DEBUG = $(addsuffix _debug.lib, $(basename $(LIBS)))
+
+LIBS_NONDEBUG		=	\
+	$(addsuffix .lib, $(basename $(MODULES)))
+
+PLATFORMS = st20 mips32 arm win32 mips16 st200-42 ghs-mips16 5107 5202 5517 7454
+
+COMPONENT_NAME=PSCLite
+
+all : $(PLATFORMS)
+clean : $(addsuffix _clean, $(PLATFORMS))
+cleanTemp : $(addsuffix _cleanTemp, $(PLATFORMS))
+
+
+st200-42 : st200-42_debug st200-42_release
+st20 : st20_debug st20_release
+5100: 5100_debug 5100_release
+5107 : 5107_debug 5107_release
+5517 : 5517_debug 5517_release
+5202 : 5202_debug 5202_release
+7454 : 7454_release 7454_debug
+st2121 : st2121_debug st2121_release  
+mips32 : mips32_debug mips32_release mips32_test
+mips16 : mips16_debug mips16_release
+arm : arm_debug arm_nondebug
+ghs-mips16 : ghs-mips16_debug ghs-mips16_release
+win32 : win32_debug win32_release
+
+st200-42_release : $(addsuffix _st200-42_Release, $(MODULES)) st200-42_release_lib
+st200-42_debug : $(addsuffix _st200-42_Debug, $(MODULES)) st200-42_debug_lib
+st200-42_clean : $(addsuffix .st200-42_Clean, $(firstword $(MODULES)))
+st200-42_cleanTemp : $(addsuffix .st200-42_CleanTemp, $(MODULES))
+
+st20_release : $(addsuffix _st20_Release, $(MODULES)) st20_release_lib
+st20_debug : $(addsuffix _st20_Debug, $(MODULES)) st20_debug_lib
+st20_clean : $(addsuffix .st20_Clean, $(firstword $(MODULES)))
+st20_cleanTemp : $(addsuffix .st20_CleanTemp, $(MODULES))
+
+5100_release : $(addsuffix _5100_Release, $(MODULES)) 5100_release_lib
+5100_debug : $(addsuffix _5100_Debug, $(MODULES)) 5100_debug_lib
+5100_clean : $(addsuffix .5100_Clean, $(firstword $(MODULES)))
+5100_cleanTemp : $(addsuffix .5100_CleanTemp, $(MODULES))
+
+
+5107_release : $(addsuffix _5107_Release, $(MODULES)) 5107_release_lib
+5107_debug : $(addsuffix _5107_Debug, $(MODULES)) 5107_debug_lib
+5107_clean : $(addsuffix .5107_Clean, $(firstword $(MODULES)))
+5107_cleanTemp : $(addsuffix .5107_CleanTemp, $(MODULES))
+
+5517_release : $(addsuffix _5517_Release, $(MODULES)) 5517_release_lib
+5517_debug : $(addsuffix _5517_Debug, $(MODULES)) 5517_debug_lib
+5517_clean : $(addsuffix .5517_Clean, $(firstword $(MODULES)))
+5517_cleanTemp : $(addsuffix .5517_CleanTemp, $(MODULES))
+
+5202_release : $(addsuffix _5202_Release, $(MODULES)) 5202_release_lib
+5202_debug : $(addsuffix _5202_Debug, $(MODULES)) 5202_debug_lib
+5202_clean : $(addsuffix .5202_Clean, $(firstword $(MODULES)))
+5202_cleanTemp : $(addsuffix .5202_CleanTemp, $(MODULES))
+
+7454_release : $(addsuffix _7454_Release, $(MODULES)) 7454_release_lib
+7454_debug : $(addsuffix _7454_Debug, $(MODULES)) 7454_debug_lib
+7454_clean : $(addsuffix .7454_Clean, $(firstword $(MODULES)))
+7454_cleanTemp : $(addsuffix .7454_CleanTemp, $(MODULES))
+
+
+st2121_release : $(addsuffix _st2121_Release, $(MODULES)) st2121_release_lib
+st2121_debug : $(addsuffix _st2121_Debug, $(MODULES)) st2121_debug_lib
+st2121_clean : $(addsuffix .st2121_Clean, $(firstword $(MODULES)))
+st2121_cleanTemp : $(addsuffix .st2121_CleanTemp, $(MODULES))
+
+
+arm_nondebug : $(addsuffix _arm_nondebug, $(MODULES)) arm_nondebug_lib
+arm_debug : $(addsuffix _arm_Debug, $(MODULES)) arm_debug_lib
+arm_clean : $(addsuffix .arm_Clean, $(firstword $(MODULES)))
+arm_cleanTemp : $(addsuffix .arm_CleanTemp, $(MODULES))
+
+mips32_release : $(addsuffix _mips32_Release, $(MODULES)) mips32_release_lib
+mips32_debug : $(addsuffix _mips32_Debug, $(MODULES)) mips32_debug_lib
+mips32_test : $(addsuffix _mips32_Test, $(MODULES)) mips32_test_lib
+mips32_clean : $(addsuffix .mips32_Clean, $(firstword $(MODULES)))
+mips32_cleanTemp : $(addsuffix .mips32_CleanTemp, $(MODULES))
+
+mips16_release : $(addsuffix _mips16_Release, $(MODULES)) mips16_release_lib
+mips16_debug : $(addsuffix _mips16_Debug, $(MODULES)) mips16_debug_lib
+mips16_clean : $(addsuffix .mips16_Clean, $(firstword $(MODULES)))
+mips16_cleanTemp : $(addsuffix .mips16_CleanTemp, $(MODULES))
+
+ghs-mips16_release : $(addsuffix _ghs-mips16_Release, $(MODULES)) ghs-mips16_release_lib
+ghs-mips16_debug : $(addsuffix _ghs-mips16_Debug, $(MODULES)) ghs-mips16_debug_lib
+ghs-mips16_clean : $(addsuffix .ghs-mips16_Clean, $(firstword $(MODULES)))
+ghs-mips16_cleanTemp : $(addsuffix .ghs-mips16_CleanTemp, $(MODULES))
+
+win32_release : $(addsuffix _win32_Release, $(MODULES)) win32_release_lib
+win32_debug : $(addsuffix _win32_Debug, $(MODULES)) win32_debug_lib
+win32_clean : $(addsuffix .win32_Clean, $(firstword $(MODULES)))
+win32_cleanTemp : $(addsuffix .win32_CleanTemp, $(MODULES))
+
+%_st200-42_Release :
+	cd $*; \
+	bash -c "../../compilers/sde503/bin/sde-make release platform=st200-42"
+
+%_st200-42_Debug :
+	cd $*; \
+	bash -c "../../compilers/sde503/bin/sde-make debug platform=st200-42"
+
+%_st20_Release :
+	cd $*; \
+	make release platform=st20
+
+%_st20_Debug :
+	cd $*; \
+        make debug platform=st20
+
+%_5100_Release :
+	cd $*; \
+	make release platform=5100
+
+%_5100_Debug :
+	cd $*; \
+        make debug platform=5100
+
+	
+%_5107_Debug :
+	cd $*; \
+        make.exe debug platform=5107
+
+%_5107_Release :
+	cd $*; \
+	make.exe release platform=5107
+	
+	
+%_5517_Debug :
+	cd $*; \
+        make debug platform=5517
+
+%_5517_Release :
+	cd $*; \
+	make release platform=5517
+
+%_5202_Debug :
+	cd $*; \
+        make debug platform=5202
+
+%_5202_Release :
+	cd $*; \
+	make release platform=5202
+
+%_7454_Debug :
+	cd $*; \
+        make debug platform=7454
+
+%_7454_Release :
+	cd $*; \
+	make release platform=7454
+
+
+%_st2121_Release :
+	cd $*; \
+	make release platform=st2121
+
+%_st2121_Debug :
+	cd $*; \
+        make debug platform=st2121
+
+%_arm_nondebug :
+	cd $*; \
+	make nondebug platform=arm
+
+%_arm_Debug :
+	cd $*; \
+        make debug platform=arm
+
+%_mips32_Release :
+	cd $*; \
+	bash -c "../../compilers/sde503/bin/sde-make release platform=mips32"
+
+%_mips32_Debug :
+	cd $*; \
+        bash -c "../../compilers/sde503/bin/sde-make debug platform=mips32"
+
+%_mips32_Test :
+	cd $*; \
+        bash -c "../../compilers/sde503/bin/sde-make test platform=mips32"
+
+%_mips16_Release :
+	cd $*; \
+	bash -c "../../compilers/sde503/bin/sde-make release platform=mips16"
+
+%_mips16_Debug :
+	cd $*; \
+        bash -c "../../compilers/sde503/bin/sde-make debug platform=mips16"
+
+%_ghs-mips16_Release :
+	cd $*; \
+	make release platform=ghs-mips16
+
+%_ghs-mips16_Debug :
+	cd $*; \
+        make debug platform=ghs-mips16
+
+%_win32_Release :
+	cd $*; \
+	make release platform=win32
+
+%_win32_Debug :
+	cd $*; \
+        make debug platform=win32
+
+# Targets to build one lib from all small libs
+
+st200-42_debug_lib:
+	cd lib/5301-4.2D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	bash -c "../../../compilers/st200_42/bin/st200ar -r $(COMPONENT_NAME)_debug.a *.o"
+
+st200-42_release_lib:
+	cd lib/5301-4.2P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	bash -c "../../../compilers/st200_42/bin/st200ar -r $(COMPONENT_NAME) *.o"
+
+st20_debug_lib:
+	cd lib/5107D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5107/Current/bin/st20libr -o $(COMPONENT_NAME)_debug.lib $(LIBS_DEBUG)
+
+st20_release_lib:
+	cd lib/5107P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5107/Current/bin/st20libr -o $(COMPONENT_NAME).lib $(LIBS)
+
+5100_debug_lib:
+	cd lib/5100D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5100/Current/bin/st20libr -o $(COMPONENT_NAME)_debug.lib $(LIBS_DEBUG)
+
+5100_release_lib:
+	cd lib/5100P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5100/Current/bin/st20libr -o $(COMPONENT_NAME).lib $(LIBS)
+	
+5107_debug_lib:
+	cd lib/5107D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5107/Current/bin/st20libr -o $(COMPONENT_NAME)_debug.lib $(LIBS_DEBUG)
+
+5107_release_lib:
+	cd lib/5107P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5107/Current/bin/st20libr -o $(COMPONENT_NAME).lib $(LIBS)
+	
+5202_debug_lib:
+	cd lib/5202D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/ST40/ST40R3.1.1/bin/sh4ar.exe -M < W:/psclite/lib/5202D/5202D_LINK_ARCHIEVE.tmp
+	
+5202_release_lib:
+	cd lib/5202P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/ST40/ST40R3.1.1/bin/sh4ar.exe -M < W:/psclite/lib/5202P/5202P_LINK_ARCHIEVE.tmp
+	
+5517_debug_lib:
+	cd lib/5517D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5517/Current/bin/st20libr -o $(COMPONENT_NAME)_debug.lib $(LIBS_DEBUG)
+
+5517_release_lib:
+	cd lib/5517P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/DCU_5517/Current/bin/st20libr -o $(COMPONENT_NAME).lib $(LIBS)
+
+7454_debug_lib:
+	cd lib/7454D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/Sde5.03/bin/sde-ar.exe -M < /cygdrive/W/$(COMPONENT_NAME)/lib/7454D/7454D_LINK_ARCHIEVE.tmp
+
+7454_release_lib:
+	cd lib/7454P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	/cygdrive/K/Sde5.03/bin/sde-ar.exe -M < /cygdrive/W/$(COMPONENT_NAME)/lib/7454P/7454P_LINK_ARCHIEVE.tmp
+
+st2121_debug_lib:
+	cd lib/5100D; \
+	/cygdrive/K/DCU_5100/Current/bin/st20libr -o $(COMPONENT_NAME)_debug.lib $(LIBS_DEBUG)
+
+st2121_release_lib:
+	cd lib/5100P; \
+	/cygdrive/K/DCU_5100/Current/bin/st20libr -o $(COMPONENT_NAME).lib $(LIBS)
+
+win32_debug_lib:
+	cd lib/x86D; \
+	lib /nologo /out:$(COMPONENT_NAME)_debug.lib $(LIBS_DEBUG)
+
+win32_release_lib:
+	cd lib/x86P; \
+	lib /nologo /out:$(COMPONENT_NAME).lib $(LIBS)
+
+arm_debug_lib:
+	cd ./lib/armd; \
+	/cygdrive/K/ADSv1_2/bin/armar.exe			-create -r	$(COMPONENT_NAME)_debug.lib 	$(LIBS_DEBUG)
+
+arm_nondebug_lib:
+	cd ./lib/armp; \
+	/cygdrive/K/ADSv1_2/bin/armar.exe			-create -r	$(COMPONENT_NAME).lib  $(LIBS_NONDEBUG)
+
+mips32_debug_lib:
+	cd lib/BCM-M32D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	bash -c "../../../compilers/sde503/bin/sde-ar -r $(COMPONENT_NAME)_debug.a *.o"
+
+mips32_test_lib:
+	cd lib/BCM-M32T; \
+	rm -f CatalogTest.o PVRTest.o;\
+	bash -c "../../../compilers/sde503/bin/sde-ar -r $(COMPONENT_NAME)_debug.a *.o"
+
+mips32_release_lib:
+	cd lib/BCM-M32P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	bash -c "../../../compilers/sde503/bin/sde-ar -r $(COMPONENT_NAME).a *.o"
+
+mips16_debug_lib:
+	cd lib/BCM-M16D; \
+	rm -f CatalogTest.o PVRTest.o;\
+	bash -c "../../../compilers/sde503/bin/sde-ar -r $(COMPONENT_NAME)_debug.a *.o"
+
+mips16_release_lib:
+	cd lib/BCM-M16P; \
+	rm -f CatalogTest.o PVRTest.o;\
+	bash -c "../../../compilers/sde503/bin/sde-ar -r $(COMPONENT_NAME).a *.o"
+
+ghs-mips16_debug_lib:
+	cd lib/NEC-M16D; \
+	../../../compilers/ghs_mips35/ax -rc $(COMPONENT_NAME)_debug.lib $(LIBS_DEBUG)
+
+ghs-mips16_release_lib:
+	cd lib/NEC-M16P; \
+	../../../compilers/ghs_mips35/ax -rc $(COMPONENT_NAME).lib $(LIBS)
+
+%_Clean :
+	cd $(basename $*) ;\
+	make cleanAll platform=$(subst .,,$(suffix $*))
+
+%_CleanTemp :
+	cd $(basename $*) ;\
+	make clean platform=$(subst .,,$(suffix $*))

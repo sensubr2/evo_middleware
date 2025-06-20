@@ -1,0 +1,19 @@
+<jspa>
+<suite id="suite1" status="" name="AppManager - JSPA Test Case" >
+<spec id="spec0" status="passed" name="AppManager - JSPA Test Case validates window.cisco object existence" ></spec>
+<spec id="spec1" status="passed" name="AppManager - JSPA Test Case validates window.cisco.appManager object existence" ></spec>
+<spec id="spec2" status="passed" name="AppManager - JSPA Test Case validates window.cisco.appManager.install object existence" ></spec>
+<spec id="spec3" status="passed" name="AppManager - JSPA Test Case validates appManager.install for no parameters" ></spec>
+<spec id="spec4" status="passed" name="AppManager - JSPA Test Case validates window.cisco.appManager object for invalid (non number) requestId" ></spec>
+<spec id="spec5" status="passed" name="AppManager - JSPA Test Case validates window.cisco.appManager object for invalid (non string) appBundleURL" ></spec>
+<spec id="spec6" status="passed" name="AppManager - JSPA Test Case validates window.cisco.appManager object for invalid (non function) successCallback" ></spec>
+<spec id="spec7" status="passed" name="AppManager - JSPA Test Case validates window.cisco.appManager object for invalid (non function) failureCallback" ></spec>
+<spec id="spec8" status="passed" name="AppManager - JSPA Test Case validates appManager.install for valid appBundleURL" ></spec>
+<spec id="spec9" status="passed" name="AppManager - JSPA Test Case validates installing same app twice" ></spec>
+<spec id="spec10" status="passed" name="AppManager - JSPA Test Case validates appManager.install for valid appId (to be number)" ></spec>
+<spec id="spec11" status="passed" name="AppManager - JSPA Test Case validates installing app-2" ></spec>
+<spec id="spec12" status="passed" name="AppManager - JSPA Test Case validates installing app-3" ></spec>
+<spec id="spec13" status="passed" name="AppManager - JSPA Test Case validates installing app-4" ></spec>
+<spec id="spec14" status="passed" name="AppManager - JSPA Test Case validates appManager.install for invalid appBundleURL" ></spec>
+</suite>
+</jspa>

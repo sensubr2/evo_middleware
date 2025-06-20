@@ -1,0 +1,54 @@
+
+Inlining jsrs:
+1. parse bytecode into instruction, constructing jpc to instruction map
+2. make private copy of the exception table
+3. compute procedure blocks
+    . identifies code blocks (excluding sub procedures) for each proc
+	. annotates procedure with exception table entries contained in it
+    . constructs instruction index to procedure map
+4. assemble the procedures
+    . identifies the top-level procedures to inline
+	. embedded sub-procedures blocks are inherited by parent procedure
+	. every procedure ought to end up as one code block
+	. sorts procedure exception handlers based on original order in global
+	  exception handlers
+	. verifies that procedure completely contains its exception handlers
+5. partition non-procedural code into segments
+    . a call instruction (jpc opcode) may only be the last one in a segment
+	  (in which case the segment is handed the corresponding procedure)
+    . procedure code blocks are completely skipped
+6. for each (non-procedural) segment, translate jpc offsets into
+   absolute references (segment-offset pairs)
+7. for each global (non-procedural) exception entry, translate instruction
+   indexes to absolute references
+8. perform inlining pass
+	. for each segment which calls a procedure, convert final jsr into a push
+	. then replicate procedure into a segment and insert it after caller
+	. as part of replicating procedure, convert instruction offsets into
+	   absolute references, and add 'translated' procedural exception
+	   entries into global exception table
+9. recompute sizes of segments (seems redundant)
+10. translate absolute refs back into jpc offsets
+11. translate global exception table back into jpc offsets
+12. convert segments into bytecode
+
+Computing stackmaps:
+1. In the first pass, compute target jpc values, for which maps are required.
+   The list includes jump targets and exception catch pcs.
+2. Construct an uninitialized map for each target jpc
+3. Construct block list, which contains code blocks which need to be visited.
+   A code block begins with a target jpc (above) and continues till the flow
+   is terminated (eg. by a return)
+4. Initialize block list with the first block
+5. For each remaining block in block list, remove it from the list and
+   visit each instruction in it, updating the current map.
+6. If instruction has any followers, update those jpcs with current map. If
+   that causes the target map to change, add target block to block list
+7. For each exception block containing the instruction, update the map
+   corresponding to the exception catch pc. If this modifies the map, add
+   the catch pc block to the block list.
+8. While starting to visit a block, initialize the current map with the
+   block start jpc map. For the first instruction, the map is constructed
+   from the method signature.
+9. Continue till block list becomes empty
+

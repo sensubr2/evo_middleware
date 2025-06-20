@@ -1,0 +1,189 @@
+<?xml version="1.0"?>
+<!-- Build Script  -->
+<project name = "Engine"  default="Build" basedir=".">
+
+<property file="${basedir}/enginequality.properties" prefix="ENGINE_QUALITY_FROM_FILE" />
+	<property environment="env"/>	
+	<property name="EPGENGINE_SRC" value="${basedir}/../code"/>
+	<property name="MCHAI_SRC" value="${basedir}/../../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code/java"/>
+	<property name="Src" location="${basedir}/build" />
+	<property name="classes" location="${basedir}/build/classes"/>
+	 <property name="buildconfigfolder1" location="${basedir}/build/com/nds/buildconfig" />
+	<property name="TOOLS_DIR" value="${basedir}/../../Tools/"/>
+	<property name="lib" location="${TOOLS_DIR}/lib"/>
+	<property name="test.reports" location="${basedir}/reports"/>
+	<property file="${basedir}/enginequality.properties"/>
+	
+	<path id="antcontrib.classpath">
+		<pathelement path="${lib}/ant-contrib.jar"/>
+	</path>
+	
+	<echo message="lib --->${lib}"/>
+	
+	<echo message="Intalization of variable is finshed !!!!" />
+	<condition property="FINDBUGS_DISABLED">
+		<equals arg1="${env.FINDBUGS_ENABLED}" arg2="off" casesensitive="false" trim="true"/>
+	</condition>
+
+	<condition property="PMD_DISABLED">
+		<equals arg1="${env.PMD_ENABLED}" arg2="off" casesensitive="false" trim="true"/>
+	</condition>
+
+	<condition property="CHECKSTYLE_DISABLED">
+		<equals arg1="${env.CHECKSTYLE_ENABLED}" arg2="off" casesensitive="false" trim="true"/>
+	</condition>
+<!--  =================================================   --> 
+<!--  Clean the classes file  	                          --> 
+<!--  =================================================   -->  
+
+	<target name = "clean">
+	<echo message="Clean the old older!!!!" />
+	<echo message=" Src --> ${Src}!!!!" />
+	<echo message=" classes -->  ${classes}!!!!" />
+		<delete dir="${Src}"/>
+		<delete dir="${classes}"/>
+		<delete dir="${buildconfigfolder1}"/>
+		<delete dir="${test.reports}"/>
+	</target>
+	
+
+	<target name = "init" depends = "clean">
+		<echo message="Init funtion is called!!!!" />
+		<mkdir dir="${classes}"/>
+		<mkdir dir="${Src}"/>
+		<mkdir dir="${buildconfigfolder1}"/>
+		<mkdir dir="${test.reports}"/>
+		
+	<echo message="Copying MCHAI code from ${MCHAI_SRC} " />
+	<copy todir="${Src}" filtering ="true">
+	<fileset dir="${MCHAI_SRC}">
+		<include name="**/*.java"/>
+	</fileset>
+	</copy>
+	
+	<echo message="Copying EPGENGINE code from ${EPGENGINE_SRC} " />
+	<copy todir="${Src}" filtering ="true">
+	<fileset dir="${EPGENGINE_SRC}">
+		<include name="**/*.java"/>
+	</fileset>
+	</copy>
+
+	<echo file="${buildconfigfolder1}/BuildConfig.java">
+	package com.nds.buildconfig;
+	public class BuildConfig {
+		public static final boolean IS_DEBUG_BUILD = true;
+	}
+	</echo>
+	</target>
+	
+<!--  =================================================   --> 
+<!--  Compile the Source Files                            --> 
+<!--  =================================================   --> 
+
+	<target name = "compileSrc" depends = "init">	
+	<echo message="compilation is going to done!!!!" />
+
+	<echo message="Starting the compilation process!!!!" />
+	<javac source="1.3" target="1.1" srcdir="${Src}" destdir="${classes}" debug="true" bootclasspath="java/lang;." classpath="java/lang;."/> 
+				
+	</target>
+
+	
+	<target name = "Build" depends ="compileSrc,run_pmd, run_checkStyle">
+
+	<echo message=" Buid has started !!!!" />
+
+		<!-- run findbug for src-->
+	<echo message="************** RUNNING Findbug ***************"/>
+		
+		<antcall target="findbugs_init">
+			<param name="COMP_NAME" value="Engine"/>
+		</antcall>
+
+		<antcall target="findbugs_check">
+			<param name="COMP_NAME" value="Engine"/>
+		</antcall>
+		
+		<antcall target="timestamp"/>
+		
+		<!--antcall target="clean"/-->
+	
+	</target>
+
+	<!-- run chkstyle for src-->
+	
+	<target name="run_checkStyle">
+	<echo message="************** RUNNING CHECKSTYLE ***************"/>
+		
+	<antcall target="checkStyle_init" inheritall="true">
+		<param name="COMP_NAME" value="Engine"/>
+	</antcall>
+		
+	<antcall target="checkStyle_check" inheritall="true">
+		<param name="COMP_NAME" value="Engine"/>
+	</antcall>
+		
+	</target>
+
+	<!-- PMD -->
+	<target name="run_pmd">
+	<echo message="************** RUNNING PMD ***************"/>
+	<antcall target="pmd_init" inheritall="true">
+			<param name="COMP_NAME" value="Engine"/>
+		</antcall>
+
+	<antcall target="pmd_check">
+		<param name="COMP_NAME" value="Engine"/>
+		</antcall>
+
+		</target>
+
+		<target name="pmd_init" unless="PMD_DISABLED">
+		<ant antfile="${basedir}/qualityCheck.xml" inheritall="true" target="PMD_INIT">
+			<property name="COMP_NAME" value="${COMP_NAME}"/>
+		</ant>
+	</target>
+
+		<target name="pmd_check" unless="PMD_DISABLED">
+		<ant antfile="${basedir}/qualityCheck.xml" inheritall="true" target="PMD_ANALYSIS_CHECK">
+			<property name="COMP_NAME" value="${COMP_NAME}"/>
+		</ant>
+	</target>
+	
+		<!-- chkstyle -->
+	<target name="checkStyle_init" unless="CHECKSTYLE_DISABLED">
+		<ant antfile="${basedir}/qualityCheck.xml" inheritall="true" target="CHECKSTYLE_INIT">
+		<property name="basedir" value="${basedir}"/>
+		<property name="COMP_NAME" value="${COMP_NAME}"/>
+		</ant>
+	</target>	
+	
+	<target name="checkStyle_check" unless="CHECKSTYLE_DISABLED">
+		<ant antfile="${basedir}/qualityCheck.xml" inheritall="true" target="CHECKSTYLE_ANALYSIS_CHECK">
+		<property name="COMP_NAME" value="${COMP_NAME}"/>
+		</ant>
+	</target>
+	
+		<target name="timestamp">  
+		<echo message="Printing the current time :: " />
+		<tstamp>  
+			<format property="currenttime" 
+			pattern="MM/dd/yyyy hh:mm:ss aa" />  
+		</tstamp>  
+		<echo>${currenttime}</echo>  
+	</target>
+
+		<!-- PMD -->
+		<target name="findbugs_check" unless="FINDBUGS_DISABLED">
+		<ant antfile="${basedir}/qualityCheck.xml" inheritall="true" target="FINDBUGS_ANALYSIS_CHECK">
+			<property name="basedir" value="${basedir}"/>
+		</ant>
+	</target>
+
+	<target name="findbugs_init" unless="FINDBUGS_DISABLED">
+		<ant antfile="${basedir}/qualityCheck.xml" inheritall="true" target="FINDBUGS_INIT">
+			<property name="COMP_NAME" value="${COMP_NAME}"/>
+		</ant>
+	</target>	
+	
+	</project>

@@ -1,0 +1,4 @@
+#UPDATE#
+appmgr.o:	type.h hditype.h apitype.h apigui.h api_cmm.h appmgr.h
+#ENDUPDATE#
+

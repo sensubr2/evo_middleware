@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/cisco/evo/ThirdPartyAppData/MWService">
+    <interface name="cisco.evo.ThirdPartyAppData.MWService">
+        <method name="GetEDIDData">
+            <arg direction="out" type="ay" name="EDIDData"/>
+        </method>
+        <method name="GetLanguage">
+            <arg direction="out" type="ay" name="Language"/>
+        </method>
+        <signal name="NotifyEDIDUpdate">
+            <arg direction="in" type="ay" name="EDIDData"/>
+        </signal> 
+    </interface>
+</node>
