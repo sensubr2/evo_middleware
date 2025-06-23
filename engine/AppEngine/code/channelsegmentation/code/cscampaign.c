@@ -1,0 +1,810 @@
+/*********************************************************************************
+*           Copyright (c) 2024       : NDS - News Digital Systems                *
+*                                                                                *
+*            P R O P R I E T A R Y       C O N F I D E N T I A L                 *
+**********************************************************************************
+* The copyright of this document is vested in News Digital Systems Ltd.          *
+* without whose prior written permission its contents must not be published,     *
+* adapted or reproduced in any form or disclosed or issued to any third party.   *
+******************************************************************************   *
+*                                                                                *
+*  Project Name             :  AppEngine                                         *
+*  Task/Module Name         :  Campaign Parser for channel segmentation          *
+*  File Name                :  cscampaign.c                                      *
+*  Author                   :  Basavantakumar                                    *
+*  Originated               :                                                    *
+*                                                                                *
+*  Description              : Campaign interface for channel segmentation module *
+*                                                                                *
+**********************************************************************************
+*                                                                                *
+*  Last Modification  (Ref. PVCS for Modification History)                       *
+*  -------------------------------------------------------                       * 
+*                                                                                *
+**********************************************************************************/
+/* General Includes */
+
+#include <time.h>
+#include "type.h"
+#include "device.h"
+
+#include<stdio.h> 
+#include <string.h> 
+
+/* XTV includes */
+#include "xtv1_037.h"
+#include "xt_t048.h"
+
+/* Middleware specific headers */
+#include "apitype.h"
+#include "apicagen.h"
+#include "apisvm.h"
+#include "appevent.h"
+#include "api_cmm.h"
+#include "apiinit.h"
+#include "apisienq.h"
+#include "apigui.h"
+#include "locator.h"
+#include "apitype.h"
+#include "apigui.h"
+#include "apisienq.h"
+#include "apisvm.h"
+#include "apicagen.h"
+#include "apicaprv.h"
+#include "apiinit.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "api_eve.h"
+#include "api_ffs.h"
+#include "appevent.h"
+#include "apimodem.h"
+#include "apicontext.h"
+#include "apidld.h"
+#include "locator.h"
+#include "service_common.h"
+
+
+/* SafeC includes */
+#ifdef SAFEC_LIB_SUPPORT
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_mem_lib.h"
+#include "safec_str_lib.h"
+#endif
+
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
+
+#include "client_cfg.h"
+
+/* Appengine specific headers */
+#include "appbase.h"
+#include "dvbsim.h"
+#include "transportstream.h"
+#include "istorage.h"
+#include "favourites.h"
+#include "blocked.h"
+#include "onsim.h"
+#include "system.h"
+#include "cablescan.h"
+#include "stream.h"
+#include "remotebook.h"
+#include "streamstate.h"
+#include "parental.h"
+#include "videoguard.h"
+#include "channelsegmentation.h"
+#include "csacquisition.h"
+#include "cscampaign.h"
+#include "memcfg.h"
+#include "appbase.h"
+#include "dvbsim.h"
+#include "caservicemapping.h"
+#include "csutil.h"
+#include "appenglog.h"
+
+#if (defined _DEBUG  || defined WIN32)
+    #define EPGE_DBG(params) EPGE_CHANNELSEGMENTATION_DBG(params)
+#else
+    #define EPGE_DBG(params) //printf params; printf("\n")
+#endif
+
+/********************** defines ***************************/
+
+#define CAMPAIGN_SCHEMA_VERSION             (0x01)
+#define CAMPAIGN_RECORD_TYPE                (0xFB)
+#define MAX_ENHANCED_SEGMENTED_SERVICES     (64)
+#define APPLICABLE_CAMPAIGN(header_data) \
+    ((CAMPAIGN_RECORD_TYPE == header_data.record_type) && (CAMPAIGN_SCHEMA_VERSION == header_data.schema))
+
+/********************* structures *****************************/
+
+typedef struct _SEGMENTATION_CAMPAIGN_DATA
+{
+  CAMPAIGN_HEADER header;
+  USHORT num_campaigns;
+  SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data;
+}SEGMENTATION_CAMPAIGN_DATA;
+
+typedef struct _SEGMENTED_SERVICE_NODE {
+    USHORT enhanced_seg_srv;
+    struct SEGMENTED_SERVICE_NODE *left;
+    struct SEGMENTED_SERVICE_NODE *right;
+} SEGMENTED_SERVICE_NODE;
+
+/*structure to hold consolidated enhanced segmeneted services from SERVICE_CAMPAIGN_SCRIPTS*/
+typedef struct _ENHANCED_SEGMENTED_SERVICES
+{
+    USHORT num_enhanced_seg_srvs;
+    USHORT enhanced_seg_srvs[MAX_ENHANCED_SEGMENTED_SERVICES];
+}ENHANCED_SEGMENTED_SERVICES;
+
+/****************Global variables *****************************************/
+/* Global Cache of parsed campaign data */
+SEGMENTATION_CAMPAIGN_DATA f_campaign_data;
+
+/* Cache of Enhanced segemented services (total services, Service ID array) */
+ENHANCED_SEGMENTED_SERVICES f_enhanced_seg_srvs_list;
+
+
+/********************* static function prototyes *****************************/
+static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset, _out_ CAMPAIGN_HEADER *header);
+static STATUS ParseCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+                _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data);
+static STATUS DeserializeEnhancedSegSrvs(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data);
+static STATUS DeserializeServiceCampaigns(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data);
+static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+                _out_ SERVICE_CAMPAIGNS *serv_campaigns);
+static void FreeServiceCampaignData(_in_ SERVICE_CAMPAIGN_SCRIPTS *data, _in_ USHORT num_campaigns);
+#if 0
+static SEGMENTED_SERVICE_NODE* InsertSegmenteServicedNode(_in_ SEGMENTED_SERVICE_NODE* node, _in_ USHORT value);
+static void InorderTraversal(_in_ SEGMENTED_SERVICE_NODE* node, _out_ USHORT* array, _in_ USHORT* index);
+static void FreeSegmenteServiceNodeTree(_in_ SEGMENTED_SERVICE_NODE *node);
+#endif
+static void Swap(USHORT* a, USHORT* b);
+static SHORT Partition(USHORT arr[], SHORT low, SHORT high);
+static void QuickSort(USHORT arr[], SHORT low, SHORT high);
+static BOOLEAN IsCampaignActive(void);
+/********************************** Interfaces ******************************************/
+void CSCAMPAIGN_GenerateSegmentedServiceList(void)
+{
+    UBYTE *campaign_binary_data = NULL;
+    USHORT campaigns_cnt = 0;
+    STATUS status = NOT_OK;
+    ULONG offset = 0;
+    ULONG current_utc_time = 0;
+    CAMPAIGN_HEADER header_data = {0};
+    SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data  = NULL;
+    ULONG  ffs_data_size = 0;
+
+    EPGE_ENTRY_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList"));
+    
+    /*TODO?? To avoid overflow crash, 
+        ULONG binary_data_size = sizeof(campaign_binary_data), pass this size to all functions
+        and check offset < ffs_data_size */
+    do
+    {
+        PRINT_START_TIMESTAMP(__func__);
+        status = CSUTIL_GetCampaignFileData(&campaign_binary_data, &ffs_data_size);
+        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: ffs_data_size = %d",ffs_data_size));
+        if ((OK != status) || (campaign_binary_data == NULL) || (ffs_data_size == 0))
+        {
+            break;
+        }
+
+        ParseCampaignHeader(campaign_binary_data, &offset, &header_data);
+        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: record_type = 0x%x, schema = %d, version = %d, expiration_date = 0x%x offset = %d",
+            header_data.record_type, header_data.schema, header_data.version, header_data.expiration_date, offset));
+        if (!APPLICABLE_CAMPAIGN(header_data))
+        {
+            status = NOT_OK;
+            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: invalid campaign"));
+            break;
+        }
+
+        /*If already parsed data is available then compare version field*/
+        if(f_campaign_data.num_campaigns && (f_campaign_data.header.version == header_data.version))
+        {
+            status = NOT_OK;
+            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: Same version, not parsing "));
+            break;
+        }
+
+        /* If already parsed data is available. free the old global data */
+        if (NULL != f_campaign_data.service_campaign_data)
+        {
+            FreeServiceCampaignData(f_campaign_data.service_campaign_data, f_campaign_data.num_campaigns);
+        }
+        memset_s(&f_campaign_data, sizeof(SEGMENTATION_CAMPAIGN_DATA), 0, sizeof(SEGMENTATION_CAMPAIGN_DATA));
+        memset_s(&f_enhanced_seg_srvs_list, sizeof(ENHANCED_SEGMENTED_SERVICES),0,sizeof(ENHANCED_SEGMENTED_SERVICES));
+
+        f_campaign_data.header = header_data; /* copy the header_data structure as it is */
+        APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[offset], &f_campaign_data.num_campaigns);
+        offset+=TWO_BYTES;
+        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: num_campaigns = %d",f_campaign_data.num_campaigns));
+        if (f_campaign_data.num_campaigns == 0)
+        {
+            break;
+        }
+
+        status = APPBASE_Malloc((f_campaign_data.num_campaigns * sizeof(SERVICE_CAMPAIGN_SCRIPTS)),
+                        ((void **) &f_campaign_data.service_campaign_data));
+        if (OK != status)
+        {
+            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList APPBASE_Malloc failed"));
+            f_campaign_data.num_campaigns = 0; /*reset to zero*/
+            break;
+        }
+
+        service_campaign_data = f_campaign_data.service_campaign_data; // for easy access
+        for (campaigns_cnt = 0; campaigns_cnt < f_campaign_data.num_campaigns && (OK == status); campaigns_cnt++)
+        {
+            status = ParseCampaignData(campaign_binary_data, &offset, &service_campaign_data[campaigns_cnt]);
+            if (OK != status)
+            {
+                /* Free allocated memory for previous instances */
+                /* decrement campaigns_cnt by one as incremented campaigns_cnt iteration was failed 
+                  and memory free happened already for campaigns_cnt in ParseCampaignData() */
+                campaigns_cnt--;
+                FreeServiceCampaignData(service_campaign_data, campaigns_cnt);
+                f_campaign_data.num_campaigns = 0; /*reset to zero*/
+                f_enhanced_seg_srvs_list.num_enhanced_seg_srvs = 0;
+                break;
+            }
+        }
+        /*As part of ParseCampaignData f_enhanced_seg_srvs_list is generated,
+        Now sort the enhanced_seg_srvs. Binary search work with sorted data only */
+        QuickSort(f_enhanced_seg_srvs_list.enhanced_seg_srvs , 0, f_enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1);
+    }while (FALSE);
+    
+    if (NULL != campaign_binary_data)
+    {
+        /* Free the campaign binary data loaded to RAM */
+        APPBASE_Free((void**)&campaign_binary_data);
+    }
+    PRINT_END_TIMESTAMP(__func__);
+
+    EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList status = %d",status));
+    EPGE_EXIT_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList"));
+}
+
+BOOLEAN CSCAMPAIGN_IsEnhancedSegmentedservice(_in_ USHORT service_id)
+{
+    BOOLEAN segmented_service = FALSE;
+    SHORT mid = 0;
+    USHORT left = 0;
+    SHORT right = 0;
+    SHORT *list = (SHORT *)f_enhanced_seg_srvs_list.enhanced_seg_srvs; /*Used SHORT to avoid crash due to wrap around*/
+
+    EPGE_ENTRY_DBG(("CSCAMPAIGN_IsEnhancedSegmentedservice"));
+
+    PRINT_START_TIMESTAMP(__func__);
+
+    if (f_enhanced_seg_srvs_list.num_enhanced_seg_srvs > 0)
+    {
+        right = f_enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1;
+        /* binary search used */
+        while (left <= right) {
+            mid = left + (right - left) / 2;
+            if (list[mid] == service_id) {
+                segmented_service = TRUE;
+                break;
+            } else if (list[mid] < service_id) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+    }
+    PRINT_END_TIMESTAMP(__func__);
+
+    EPGE_DBG(("CSCAMPAIGN_IsEnhancedSegmentedservice segmented_service = %d",segmented_service));
+    EPGE_EXIT_DBG(("CSCAMPAIGN_IsEnhancedSegmentedservice"));
+    return segmented_service;
+}
+
+BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT original_service_id,
+    _in_ CS_PROFILE_ID_LIST *profile_id_list, _out_ SERVICE_CAMPAIGNS *switched_campaign)
+{
+    UBYTE seg_srvs_cnt = 0;
+    UBYTE num_enhanced_seg_srvs = 0;
+    USHORT *enhanced_seg_srvs = NULL;
+    UBYTE profiles_cnt = 0;
+    UBYTE user_profiles_cnt = 0;
+    UBYTE num_profiles = 0;
+    UBYTE *profile_ids = NULL;
+    STATUS status = OK;
+    USHORT campaign_cnt = 0;
+    USHORT serv_campaigns_cnt = 0;
+    USHORT num_serv_campaigns = 0;
+    BOOLEAN segmented_srv_found = FALSE;
+    BOOLEAN switched_srv_found = FALSE;
+    ULONG current_utc_time = 0;
+    SERVICE_CAMPAIGNS *serv_campaigns = NULL;
+
+    EPGE_ENTRY_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign"));
+    
+    if ((NULL != profile_id_list) &&  (NULL != switched_campaign) &&
+        (TRUE == IsCampaignActive()))
+    {
+        PRINT_START_TIMESTAMP(__func__);
+
+        EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: original_service_id = %d",original_service_id));
+        /*Loop through all campaigns, find matching substitutionIndex(Enhanced segmented service ID)*/
+        for (campaign_cnt = 0; (campaign_cnt < f_campaign_data.num_campaigns); campaign_cnt++)
+        {
+            num_enhanced_seg_srvs = f_campaign_data.service_campaign_data[campaign_cnt].num_enhanced_seg_srvs;
+            enhanced_seg_srvs = f_campaign_data.service_campaign_data[campaign_cnt].enhanced_seg_srvs;
+            for (seg_srvs_cnt = 0; seg_srvs_cnt < num_enhanced_seg_srvs; seg_srvs_cnt++)
+            {
+                if (original_service_id == enhanced_seg_srvs[seg_srvs_cnt])
+                {
+                    segmented_srv_found = TRUE;
+                    break;
+                }
+            }
+            if (segmented_srv_found == TRUE)
+            {
+                break;
+            }
+        }
+        EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: segmented_srv_found = %d, at campaign index = %d",
+            segmented_srv_found, campaign_cnt));
+        /*On finding enhanced segmented service, Loop through all serv_campaigns of that campaign 
+         and find switched service ID*/
+        if (TRUE == segmented_srv_found)
+        {
+            num_serv_campaigns = f_campaign_data.service_campaign_data[campaign_cnt].num_serv_campaigns;
+            serv_campaigns = f_campaign_data.service_campaign_data[campaign_cnt].serv_campaigns;
+            EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: num_serv_campaigns = %d",num_serv_campaigns));
+            status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_utc_time);
+            EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: current_utc_time = %d",current_utc_time));
+            if (OK == status)
+            {
+                for (serv_campaigns_cnt = 0; (serv_campaigns_cnt < num_serv_campaigns) && (FALSE == switched_srv_found); serv_campaigns_cnt++)
+                {
+                    EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: finding matching profile in service campaign %d",
+                        serv_campaigns_cnt));
+                    /*Validate start time and end time of the service campaign */
+                    if (current_utc_time >= serv_campaigns[serv_campaigns_cnt].start_time &&
+                        current_utc_time < serv_campaigns[serv_campaigns_cnt].end_time)
+                    {
+                        profile_ids = serv_campaigns[serv_campaigns_cnt].applicable_profile_id.profile_ids;
+                        num_profiles = serv_campaigns[serv_campaigns_cnt].applicable_profile_id.num_profiles; 
+                        EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign:this campaign have %d profile[s]",num_profiles));
+                        /* Check user profile id matches with that of service campaign profile id */
+                        for (user_profiles_cnt = 0; (user_profiles_cnt < profile_id_list->num_profiles) && (FALSE == switched_srv_found);
+                                user_profiles_cnt++)
+                        {
+                            EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: user profile_id = %d at user_profiles_cnt = %d",
+                                profile_id_list->profile_ids[user_profiles_cnt], user_profiles_cnt));
+                            /*profile_ids is list of Id's. loop through them*/
+                            for (profiles_cnt = 0; profiles_cnt < num_profiles; profiles_cnt++)
+                            {
+                                if (profile_ids[profiles_cnt] == profile_id_list->profile_ids[user_profiles_cnt])
+                                {
+                                    EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: matched profile_id = %d",profile_ids[profiles_cnt]));
+                                    memcpy_s(switched_campaign, sizeof(SERVICE_CAMPAIGNS), &serv_campaigns[serv_campaigns_cnt], sizeof(SERVICE_CAMPAIGNS));
+                                    switched_srv_found = TRUE;
+                                    break;
+                                }
+                            }
+                            if (FALSE == switched_srv_found)
+                            {
+                                EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: this user profile id not found, check next "));
+                            }
+                        }
+                        if (FALSE == switched_srv_found)
+                        {
+                            EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: not found, go to next service campaign"));
+                        }
+                    }
+                    else
+                    {
+                        EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: current " 
+                            "time is doesn't falls within  slot time for serv_campaigns_cnt = %d "
+                            "service campaign start time = %d, end time = %d. Go to next service campaign",serv_campaigns_cnt,
+                            serv_campaigns[serv_campaigns_cnt].start_time, serv_campaigns[serv_campaigns_cnt].end_time));
+                    }
+                }
+            }
+        }
+    }
+    PRINT_END_TIMESTAMP(__func__);
+
+    EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: switched_srv_found = %s",switched_srv_found == TRUE ? "TRUE":"FALSE"));
+    EPGE_EXIT_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign"));
+    return switched_srv_found;
+}
+
+STATUS CSCAMPAIGN_GetCampaignFileInfo(_out_ USHORT *version,
+    _out_ UBYTE *file_name)
+{
+    STATUS status = OK;
+    UBYTE campaign_file[] = CAMPAIGN_BINARY_FILE;
+    UBYTE *binary_data = NULL;
+    ULONG ffs_data_size = 0;
+
+    EPGE_ENTRY_DBG(("CSCAMPAIGN_GetCampaignFileInfo"));
+    if (NULL != version && NULL != file_name)
+    {
+        *version = 0xFFFF;
+        if (f_campaign_data.num_campaigns > 0) // parsed data available
+        {
+            *version = f_campaign_data.header.version;
+            strcpy_s(file_name, CS_MAX_FILE_NAME_SIZE, campaign_file);
+        }
+        else if (OK == CSUTIL_GetCampaignFileData(&binary_data, &ffs_data_size))
+        {
+            // parsed data not available. If campaign available in FFS return file name. No version data 
+            strcpy_s(file_name, CS_MAX_FILE_NAME_SIZE, campaign_file);
+        }
+        else
+        {
+            strcpy_s(file_name, CS_MAX_FILE_NAME_SIZE, "NA");
+        }
+    }
+    else
+    {
+        status = NOT_OK;
+    }
+    EPGE_DBG(("CSCAMPAIGN_GetCampaignFileInfo: status = %d, version = %d",status,*version));
+    EPGE_EXIT_DBG(("CSCAMPAIGN_GetCampaignFileInfo"));
+    return status;
+}
+
+/************************ static functions **********************************/
+
+static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+                _out_ CAMPAIGN_HEADER *header)
+{
+    CAMPAIGN_HEADER_FIELD field = CAMPAIGN_HEADER_FIELD_RECORD_TYPE;
+
+    EPGE_DBG(("ParseCampaignHeader *offset = %d",*offset));
+    for (; field <= CAMPAIGN_HEADER_FIELD_SCHEMA; field++)
+    {
+        switch(field)
+        {
+            case CAMPAIGN_HEADER_FIELD_RECORD_TYPE:
+                {
+                    header->record_type = campaign_binary_data[*offset];
+                    (*offset)++;
+                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_RECORD_TYPE *offset = %d",*offset));
+                }
+                break;
+
+            case CAMPAIGN_HEADER_FIELD_VERSION:
+                {
+                    APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[*offset], &header->version);
+                    *offset += TWO_BYTES;
+                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_VERSION *offset = %d",*offset));
+                }
+                break;
+
+            case CAMPAIGN_HEADER_FIELD_CREATION_DATE:
+                /*Skip this field */
+                *offset += FOUR_BYTES;
+                EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_CREATION_DATE *offset = %d",*offset));
+                break;
+
+            case CAMPAIGN_HEADER_FIELD_EXPIRATION_DATE:
+                {
+                    APPBASE_GetLongFromByteArray((UBYTE *)&campaign_binary_data[*offset], &header->expiration_date);
+                    *offset += FOUR_BYTES;
+                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_EXPIRATION_DATE *offset = %d",*offset));
+                }
+                break;
+
+            case CAMPAIGN_HEADER_FIELD_SCHEMA:
+                {
+                    header->schema = campaign_binary_data[*offset];
+                    (*offset)++;
+                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_SCHEMA *offset = %d",*offset));
+                }
+                break;
+        }
+    }
+    EPGE_DBG(("ParseCampaignHeader exit *offset = %d",*offset));
+}
+
+static STATUS ParseCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data)
+{
+    STATUS status = NOT_OK;
+
+    EPGE_DBG(("\nParseCampaignData: *offset = %d",*offset));
+    status  = DeserializeEnhancedSegSrvs(campaign_binary_data, offset, service_campaign_data);
+    if (OK == status)
+    {
+        status = DeserializeServiceCampaigns(campaign_binary_data, offset, service_campaign_data);
+        if (OK != status)
+        {
+            APPBASE_Free((void **) &service_campaign_data->enhanced_seg_srvs);
+        }
+    }
+
+    EPGE_DBG(("ParseCampaignData: *offset = %d, status = %d",*offset, status));
+    return status;
+}
+
+static STATUS DeserializeEnhancedSegSrvs(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data)
+{
+    UBYTE seg_srvs_cnt = 0;
+    STATUS status = NOT_OK;
+    ULONG local_offset = *offset;
+
+    EPGE_DBG(("DeserializeEnhancedSegSrvs: *offset = %d",*offset));
+    service_campaign_data->num_enhanced_seg_srvs = campaign_binary_data[local_offset];
+    local_offset += ONE_BYTE;
+    EPGE_DBG(("DeserializeEnhancedSegSrvs: num_enhanced_seg_srvs = %d",service_campaign_data->num_enhanced_seg_srvs));
+
+    if (service_campaign_data->num_enhanced_seg_srvs > 0)
+    {
+        status = APPBASE_Malloc((service_campaign_data->num_enhanced_seg_srvs * sizeof(USHORT)),
+                                    ((void **) &service_campaign_data->enhanced_seg_srvs));
+        if (OK == status)
+        {
+            for (seg_srvs_cnt = 0; seg_srvs_cnt < service_campaign_data->num_enhanced_seg_srvs; seg_srvs_cnt++)
+            {
+                APPBASE_GetShortFromByteArray((UBYTE *)(campaign_binary_data + local_offset), 
+                    &service_campaign_data->enhanced_seg_srvs[seg_srvs_cnt]);
+                EPGE_DBG(("DeserializeEnhancedSegSrvs: enhanced_seg_srvs = 0x%x",service_campaign_data->enhanced_seg_srvs[seg_srvs_cnt]));
+                local_offset += TWO_BYTES;
+
+                /*copy enahanced segment service id into global list, 
+                 use num_enhanced_seg_srvs as index to copy service number*/
+                f_enhanced_seg_srvs_list.enhanced_seg_srvs[f_enhanced_seg_srvs_list.num_enhanced_seg_srvs] = 
+                    service_campaign_data->enhanced_seg_srvs[seg_srvs_cnt];
+                EPGE_DBG(("DeserializeEnhancedSegSrvs: global enhanced_seg_srvs = 0x%x",f_enhanced_seg_srvs_list.enhanced_seg_srvs[f_enhanced_seg_srvs_list.num_enhanced_seg_srvs]));
+                f_enhanced_seg_srvs_list.num_enhanced_seg_srvs += 1;
+            }
+        }
+    }
+
+    *offset = local_offset; /*return back the offset to caller*/
+    EPGE_DBG(("DeserializeEnhancedSegSrvs *offset = %d, status = %d",*offset,status));
+    return status;
+}
+
+static STATUS DeserializeServiceCampaigns(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data)
+{
+    USHORT serv_campaigns_cnt = 0;
+    UBYTE cnt = 0;
+    STATUS status = NOT_OK;
+    ULONG local_offset = *offset;
+
+    EPGE_DBG(("DeserializeServiceCampaigns *offset = %d",*offset));
+    APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[local_offset], &service_campaign_data->num_serv_campaigns);
+    local_offset += TWO_BYTES;
+    EPGE_DBG(("DeserializeServiceCampaigns: num_serv_campaigns = %d",service_campaign_data->num_serv_campaigns));
+
+    if (service_campaign_data->num_serv_campaigns > 0)
+    {
+        status = APPBASE_Malloc((service_campaign_data->num_serv_campaigns * sizeof(SERVICE_CAMPAIGNS)),
+                                ((void **) &service_campaign_data->serv_campaigns));
+        if (OK == status)
+        {
+            for (serv_campaigns_cnt = 0; (serv_campaigns_cnt < service_campaign_data->num_serv_campaigns) && (OK == status); 
+                    serv_campaigns_cnt++)
+            {
+                status = DeserializeServiceCampaignData(campaign_binary_data, &local_offset, &service_campaign_data->serv_campaigns[serv_campaigns_cnt]);
+                if (OK != status)
+                {
+                    /*Free memeory allocated for profile_ids in previous loops*/
+                    for (cnt = 0; cnt < serv_campaigns_cnt; cnt++)
+                    {
+                        APPBASE_Free((void **)&service_campaign_data->serv_campaigns[cnt].applicable_profile_id.profile_ids);
+                    }
+                    APPBASE_Free((void **)&service_campaign_data->serv_campaigns);
+                    break;
+                }
+            }
+        }
+    }
+
+    *offset = local_offset; /*return back the offset to caller*/
+    EPGE_DBG(("DeserializeServiceCampaigns *offset = %d, status = %d",*offset,status));
+    return status;
+}
+
+static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ SERVICE_CAMPAIGNS *serv_campaigns)
+{
+    UBYTE field_cnt = 0;
+    UBYTE num_profiles = 0;
+    UBYTE profiles_cnt = 0;
+    STATUS status = OK;
+    ULONG local_offset = *offset;
+    UBYTE num_fields = 0; /* Number of fields in service campaign */
+
+    EPGE_DBG(("DeserializeServiceCampaignData *offset = %d",*offset));
+    num_fields=  campaign_binary_data[local_offset++];
+    EPGE_DBG(("DeserializeServiceCampaignData num_fields = %d",num_fields));
+    for (;(field_cnt < num_fields) && (OK == status); field_cnt++)
+    {
+        switch(campaign_binary_data[local_offset++])
+        {
+            case CAMPAIGN_DATA_FIELDS_SERVICE_ID:
+            {
+                APPBASE_GetShortFromByteArray((UBYTE *)(campaign_binary_data + local_offset), &serv_campaigns->service_id);
+                EPGE_DBG(("DeserializeServiceCampaignData service_id = 0x%x",serv_campaigns->service_id));
+                local_offset += TWO_BYTES;
+            }
+            break;
+
+            case CAMPAIGN_DATA_FIELDS_START_TIME:
+            {
+                APPBASE_GetLongFromByteArray((UBYTE *)(campaign_binary_data + local_offset), &serv_campaigns->start_time);
+                EPGE_DBG(("DeserializeServiceCampaignData start_time = 0x%x",serv_campaigns->start_time));
+                local_offset += FOUR_BYTES;
+            }
+            break;
+
+            case CAMPAIGN_DATA_FIELDS_END_TIME:
+            {
+                APPBASE_GetLongFromByteArray((UBYTE *)(campaign_binary_data + local_offset), & serv_campaigns->end_time);
+                EPGE_DBG(("DeserializeServiceCampaignData end_time = 0x%x",serv_campaigns->end_time));
+                local_offset += FOUR_BYTES;
+            }
+            break;
+
+            case CAMPAIGN_DATA_FIELDS_PROFILE_ID:
+            {
+                num_profiles = campaign_binary_data[local_offset];
+                EPGE_DBG(("DeserializeServiceCampaignData num_profiles = %d",num_profiles));
+                local_offset += ONE_BYTE;
+                serv_campaigns->applicable_profile_id.num_profiles = num_profiles;
+                
+                if (num_profiles > 0)
+                {
+                    status = APPBASE_Malloc(num_profiles * sizeof(UBYTE), 
+                        (void **)&serv_campaigns->applicable_profile_id.profile_ids);
+                    if (OK == status)
+                    {
+                        for (profiles_cnt = 0; profiles_cnt < num_profiles; profiles_cnt++)
+                        {
+                            APPBASE_MemCpy((void *)&serv_campaigns->applicable_profile_id.profile_ids[profiles_cnt], 
+                                campaign_binary_data + local_offset, sizeof(UBYTE));
+                            EPGE_DBG(("DeserializeServiceCampaignData profile_ids = 0x%x",
+                                serv_campaigns->applicable_profile_id.profile_ids[profiles_cnt]));
+                            local_offset += ONE_BYTE;
+                        }
+                    }
+                    else
+                    {
+                        EPGE_DBG(("DeserializeServiceCampaignData ****APPBASE_Malloc**** Failed"));
+                    }
+                }
+            }
+            break;
+
+            case CAMPAIGN_DATA_FIELDS_AUDIO:
+            {
+                status = APPBASE_MemCpy(&serv_campaigns->audio_lang, campaign_binary_data + local_offset, sizeof(ISO639));
+                EPGE_DBG(("DeserializeServiceCampaignData audio_lang = %c%c%c",serv_campaigns->audio_lang.lang[0],
+                    serv_campaigns->audio_lang.lang[1],serv_campaigns->audio_lang.lang[2]));
+                local_offset += sizeof(ISO639);
+            }
+            break;
+        }
+    }
+
+    *offset = local_offset;
+    EPGE_DBG(("DeserializeServiceCampaignData *offset = %d, status = %d",*offset,status));
+    return status;
+}
+
+void FreeServiceCampaignData(_in_ SERVICE_CAMPAIGN_SCRIPTS *data, _in_ USHORT num_campaigns)
+{
+    USHORT campaign_cnt = 0;
+    USHORT serv_campaigns_cnt = 0;
+
+    for (campaign_cnt = 0; campaign_cnt < num_campaigns; campaign_cnt++)
+    {
+        APPBASE_Free((void **)&data[campaign_cnt].enhanced_seg_srvs);
+        if (data[campaign_cnt].serv_campaigns != NULL)
+        {
+            for (serv_campaigns_cnt = 0; serv_campaigns_cnt < data[campaign_cnt].num_serv_campaigns; serv_campaigns_cnt++)
+            {
+                APPBASE_Free((void **)&data[campaign_cnt].serv_campaigns[serv_campaigns_cnt].applicable_profile_id.profile_ids);
+            }
+            APPBASE_Free((void **)&data[campaign_cnt].serv_campaigns);
+        }
+    }
+    APPBASE_Free((void **)&data);
+}
+
+static BOOLEAN IsCampaignActive(void)
+{
+    BOOLEAN active = FALSE;
+    STATUS status = NOT_OK;
+    ULONG current_utc_time = 0;
+
+    status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_utc_time);
+
+    if ((OK == status) && (current_utc_time < f_campaign_data.header.expiration_date))
+    {
+        active = TRUE;
+    }
+
+    return active;
+}
+
+/*
+static SEGMENTED_SERVICE_NODE* InsertSegmenteServicedNode(_in_ SEGMENTED_SERVICE_NODE* node, _in_ USHORT value)
+{
+    if (node == NULL) {
+        SEGMENTED_SERVICE_NODE* temp = (SEGMENTED_SERVICE_NODE*)malloc(sizeof(SEGMENTED_SERVICE_NODE));
+        temp->enhanced_seg_srv = value;
+        temp->left = temp->right = NULL;
+        return temp;
+    }
+    if (value < node->enhanced_seg_srv) {
+        node->left = InsertSegmenteServicedNode(node->left, value);
+    } else if (value > node->enhanced_seg_srv) {
+        node->right = InsertSegmenteServicedNode(node->right, value);
+    }
+    return node;
+}
+
+static void InorderTraversal(_in_ SEGMENTED_SERVICE_NODE* node, _out_ USHORT* array, _in_ USHORT* index)
+{
+    if (node == NULL) return;
+    InorderTraversal(node->left, array, index);
+    array[*index] = node->enhanced_seg_srv;
+    (*index)++;
+    InorderTraversal(node->right, array, index);
+}
+
+static void FreeSegmenteServiceNodeTree(_in_ SEGMENTED_SERVICE_NODE *node)
+{
+    if (node == NULL) return;
+    FreeSegmenteServiceNodeTree(node->left);
+    FreeSegmenteServiceNodeTree(node->right);
+    free(node);
+}
+*/
+// Function to swap two elements
+void Swap(USHORT* a, USHORT* b)
+{
+    USHORT t = *a;
+    *a = *b;
+    *b = t;
+}
+
+// Partition function for QuickSort
+SHORT Partition(USHORT arr[], SHORT low, SHORT high)
+{
+    USHORT pivot = arr[high];
+    SHORT index1 = (low - 1);
+    SHORT index2 = 0;
+
+    for (index2 = low; index2 <= high - 1; index2++)
+    {
+        if (arr[index2] < pivot)
+        {
+            index1++;
+            Swap(&arr[index1], &arr[index2]);
+        }
+    }
+    Swap(&arr[index1 + 1], &arr[high]);
+    return (index1 + 1);
+}
+
+// QuickSort function
+void QuickSort(USHORT arr[], SHORT low, SHORT high)
+{
+    SHORT pi = 0;
+    if (low < high)
+    {
+        pi = Partition(arr, low, high);
+
+        QuickSort(arr, low, pi - 1);
+        QuickSort(arr, pi + 1, high);
+    }
+}
+

@@ -1,0 +1,90 @@
+<body>
+<p>
+	The daVinci low-level Graphics library for MHDK Core.
+</p>
+
+<p>	
+	These classes provide access to Core's low-level interactive Graphics library. This 
+	provides the fastest graphics access possible on the STB. They are how-ever, very 
+	low-level. For some applications you should consider using the AWT style interface 
+	as implemented.
+</p>
+<p>
+<H3>Creating animation with visible, off and dynamic canvases. </H3>
+
+<p>
+As you will of already noted, the VM Engine provides an order of magnitude more 
+functionality and flexibility than the HTML Engine, if used wisely this will enable 
+the  creation of more powerful interactive applications that far surpass what was 
+previously possible.  
+</p>
+<p>
+One of the main areas to offer more functionality can be found in the graphics support. 
+Creating applications that include a lot of moving graphics (animation) will  provide 
+a whole new user experience. Example applications could include stock price charts drawn 
+from real time data, games with a high level of animation, pull-down menus that are redrawn etc. 
+</p>
+<p>
+To achieve an acceptable level of performance graphical applications need to 
+be correctly planned and designed for the TV STB environment. This section aims to serve as an introduction.
+</p>
+<p>
+To achieve a smooth animation effect it is not good practice to have all your graphics 
+routines draw to the main (VISIBLE) screen that is being displayed to the user.  
+Doing so will result in slow performance or the user seeing different parts of the screen 
+being redrawn at different times.  Instead it is common practice to have 1 or more hidden  
+screens in which part or all of the next frame that is to be displayed is rendered and 
+then copied to the main visible screen. 
+</p>
+<p>
+Using the VM Engine you have access to a VISIBLE  (ON_SCREEN), an OFF_SCREEN (OSD2) 
+(both of which are stored in video memory) and if required multiple DYNAMIC_MEMORY canvases, 
+these are stored in RAM and the number and  size of which are therefore dependent upon 
+memory available.
+</p>
+<p>
+The design of your animation will mainly depend upon the specification of the broadcasters 
+STB, for example does the STB have fast (cached) RAM fitted and enabled?  
+</p>
+<p>You should also consider that if using VISIBLE and OFF_SCREEN then instead of copying (bliting) 
+from one  canvas to another it is possible to perform a flip (screenFlip) operation which is  extremely fast, 
+approximately 20 ms (1 VBL). The flip operation will make OFF_SCREEN the VISIBLE, and VISIBLE the new 
+OFF_SCREEN (and hence cannot be done with a DYNAMIC_MEMORY canvas). However this has the 
+obvious downside as you have swapped over screen's you can't easily do a simple update on 
+your offscreen buffer for the next frame. Also, there can be a delay between asking for a 
+flip and it actually happening (as it is actioned on the next vertical blank).  
+This means that if you do a flip and immediately start drawing on the new OFF_SCREEN, 
+for up to 20ms, your OFF_SCREEN may actually still be visible.  
+</p>
+This can be fixed by writing your code such that you perform:
+<pre>
+     SCREEN_FLIP
+          |
+     GAME LOGIC
+          |
+       REDRAW 
+      --------
+</pre>
+where game logic takes longer than 20ms to calculate
+<p>
+The type of animation will also make a difference to your design.  
+Rendering 2D  primitives, especially arbitrary lines, hits the video surface memory far 
+harder than drawing sprites.
+</p>
+<p>
+On the basis that when rendering sprites, you have a few images somewhere that you 
+would render 1 or more times to build the display, putting 
+the sprites in DYNAMIC_MEMORY and bliting them to OFF_SCREEN, with a final blit or 
+flip to  VISIBLE, may better exploit any read-caching.
+</p>  
+<p>
+However, a 625 line full screen needs approximately 400k of memory (720*572 pixels, 
+1 byte per pixel) though in practice it would be slightly less as you only use the 
+safe area.
+</p>
+<p>
+In designing your application you should try each combination and pick the fastest, 
+unfortunately the best solution on one STB, may not be the best on another.
+</p>
+
+</body>

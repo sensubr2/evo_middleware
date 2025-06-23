@@ -72,6 +72,7 @@ include src.mk
 COMPONENT_NAME := droid
 
 -include $(NDS_ROOT)/projects/$(NDS_PROJECT)/defines.mk
+-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
 default: all
 ant_args1 :=  -buildfile ../../framework/droidbuild.xml
@@ -88,14 +89,14 @@ else
     LOCAL_BUILDFAT:=$(NDS_ROOT)/components/application_engines_rte/EpgEngine/Tools/BuildFAT/BuildFAT.exe
 endif
 else
-	export JAVA_APP_BUILD_ROOT:=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/components/epgengine
+	export JAVA_APP_BUILD_ROOT:=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/components/$(LIBRARIES_SRCDIR_epgengine)
 
 ifeq ($(NDS_HOST),linux)
-   LOCAL_FDCON:=$(NDS_ROOT)/components/epgengine/Java/bin/fdcon12.lnx
-   LOCAL_BUILDFAT:=$(NDS_ROOT)/components/epgengine/Tools/BuildFAT/buildfat.lnx
+   LOCAL_FDCON:=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_epgengine)/Java/bin/fdcon12.lnx
+   LOCAL_BUILDFAT:=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_epgengine)/Tools/BuildFAT/buildfat.lnx
 else
-    LOCAL_FDCON:=$(NDS_ROOT)/components/epgengine/Java/bin/fdcon12.exe
-    LOCAL_BUILDFAT:=$(NDS_ROOT)/components/epgengine/Tools/BuildFAT/BuildFAT.exe
+    LOCAL_FDCON:=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_epgengine)/Java/bin/fdcon12.exe
+    LOCAL_BUILDFAT:=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_epgengine)/Tools/BuildFAT/BuildFAT.exe
 endif
 
 endif

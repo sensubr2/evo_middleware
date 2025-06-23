@@ -1,0 +1,61 @@
+
+<!doctype html>
+<html>
+<head>
+<title>appManager JS API test</title>
+
+<link rel="stylesheet" type="text/css" href="mycss.css">
+<script src="jslib.js"></script>
+
+<script >
+
+
+</script>
+</head>
+
+
+<body onload="onLoad()">
+<!--script src="appmgr.js"> </script-->
+<h3 align="center"> OHF MS-2 CMAF DEMO </h3>
+<div class="mainContainer">
+    <p style= "font-size:20px;font-weight: bold;color: #afd3b0"> <i>List of Web Applications. <BR> Select from the below listed apps to INSTALL ....</i> </p>
+	<nav class="testList">
+		<ul>
+            
+			<li><a href="#" id="install1" onclick="installApp(0)" >HelloWorld</a></li>
+            <li><a href="#" id="install2" onclick="installApp(1)" >BANNER APP</a></li>
+            <li><a href="#" id="install3" onclick="installApp(2)" >JAVA iApp</a></li>
+            <li><a href="#" id="install4" onclick="installApp(3)" >FPS Test</a></li>
+            <li><a href="#" id="install4" onclick="installApp(4)" >M.WEB VIEW App</a></li>
+		</ul>
+	</nav>
+   
+	<div class="testOutput">
+		<form name="outputLog" style="width:100%;height:100%;user-select: none;tabindex:-1;">
+			<textarea name='outputText' style="width:100%;height:100%;tabindex:-1;" readonly></textarea>
+		</form>
+	</div>
+    
+    <nav class="imagelist">
+        <ul>
+            <li style="height:100px"><a href="#" id="app0" onclick="imageClick(0)"><img id="img0" width=100 height=100 /></a></li>
+            <li><a href="#" id="app1" onclick="imageClick(1)"><img id="img1" width=100 height=100 /></a></li>   
+            <li><a href="#" id="app2" onclick="imageClick(2)"><img id="img2" width=100 height=100 /></a></li>          
+            <li><a href="#" id="app3" onclick="imageClick(3)"><img id="img3" width=100 height=100 /></a></li>        
+            <li><a href="#" id="app4" onclick="imageClick(4)"><img id="img4" width=100 height=100 /></a></li>        
+            <li><a href="#" id="app5" onclick="imageClick(5)"><img id="img5" width=100 height=100 /></a></li>
+        </ul>
+    </nav>
+    
+    <nav id="options0" class="optionsList0"></nav>
+    <nav id="options1" class="optionsList1"></nav>
+    <nav id="options2" class="optionsList2"></nav>
+    <nav id="options3" class="optionsList3"></nav>
+    <nav id="options4" class="optionsList4"></nav>
+    <nav id="options5" class="optionsList5"></nav>
+        
+
+</div>
+
+</body>
+</html>

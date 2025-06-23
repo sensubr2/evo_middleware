@@ -1,0 +1,236 @@
+
+<project name="QualityAnalysis" default="QUALITY_ANALYSIS" basedir=".">
+	
+
+<property file="${basedir}/enginequality.properties" prefix="ENGINE_QUALITY_FROM_FILE" />
+	<!--
+		<property url="http://cminsight.in.nds.com/ci/api/ciinterface.aspx?action=getproperty&amp;workspace_name=CAFE_PMD" prefix="CAFE_PMD_FROM_CI" />
+		<property url="http://cminsight.in.nds.com/ci/api/ciinterface.aspx?action=getproperty&amp;workspace_name=CAFE_CHECKSTYLE" prefix="CAFE_CHECKSTYLE_FROM_CI" />
+		<property url="http://cminsight.in.nds.com/ci/api/ciinterface.aspx?action=getproperty&amp;workspace_name=CAFE_CCN" prefix="CAFE_CCN_FROM_CI" />
+		<property url="http://cminsight.in.nds.com/ci/api/ciinterface.aspx?action=getproperty&amp;workspace_name=CAFE_ZAPPER_FINDBUG" prefix="CAFE_ZAPPER_FINDBUG_FROM_CI" />
+	-->
+	<property name="ENGINE_PMD_FROM_CI" value="14000"/>
+	<property name="ENGINE_CHECKSTYLE_FROM_CI" value="8000"/>
+	<property name="ENGINE_FINDBUG_FROM_CI" value="5000"/>
+
+	<target name="LOAD_CLASSPATH">
+	   <path id="pmd.classpath">
+		<fileset dir="${PMD_LIB}">
+		    <include name="*.jar" />
+		</fileset>
+	   </path>
+	   <path id="antcontrib.classpath">
+		<pathelement path="${lib}/ant-contrib.jar" />
+	   </path>
+	   <taskdef resource="net/sf/antcontrib/antcontrib.properties" classpathref="antcontrib.classpath" />
+	</target>
+
+	<echo message=" property --> ${ENGINE_QUALITY_FROM_FILE.READ_FROM_CI_SERVER}"/>    
+		
+	<target name="INITIATE_QUALITY_VARIABLES" depends="LOAD_CLASSPATH">
+	<!-- <echo message="************* Initiating INITIATE_QUALITY_VARIABLES  *************" /> -->
+	<!-- Assign warning limit for Junit,PMD and Check style by reading from CI server. -->		
+	<if>
+			 <equals arg1="${ENGINE_QUALITY_FROM_FILE.READ_FROM_CI_SERVER}" arg2="true" casesensitive="false" trim="true"/>
+			  <then>
+			      <echo message=" Taking the hardcoded value from file "/>  
+			     <property name="PMD_WARNING_LIMIT" value="${ENGINE_PMD_FROM_CI}" />		     
+			     <property name="FINDBUG_WARNINGS_LIMIT" value="${ENGINE_FINDBUG_FROM_CI}" />
+				 <property name="CHECKSTYLE_WARNING_LIMIT" value="${ENGINE_CHECKSTYLE_FROM_CI}" />
+				 <property name="WARNINGS_LIMIT" value="${ENGINE_FINDBUG_FROM_CI}" /> 	
+
+			 <!--    <echo message="****** Quality check values from CI server PMD_WARNING_LIMIT ::${PMD_WARNING_LIMIT},CHECKSTYLE_WARNING_LIMIT:: ${CHECKSTYLE_WARNING_LIMIT},WARNINGS_LIMIT ::${WARNINGS_LIMIT} ******"/>  -->
+		  </then>
+		</if>
+		<!-- Assign warning limit for Junit,PMD and Check style by reading from property files in cafe folder. -->
+		
+		<if>
+			 <equals arg1="${ENGINE_QUALITY_FROM_FILE.READ_FROM_CI_SERVER}" arg2="false" casesensitive="false" trim="true"/>
+			 <then>
+		
+			 <echo message="**Quality check will be performed based on values from ${basedir}/enginequality.properties **"/>
+
+			 <property name="PMD_WARNING_LIMIT" value="${ENGINE_QUALITY_FROM_FILE.PMD_WARNINGS_LIMIT}"/> 
+			    <property name="CHECKSTYLE_WARNING_LIMIT" value="${ENGINE_QUALITY_FROM_FILE.CHECKSTYLE_WARNINGS_LIMIT}"/> 
+			    <property name="WARNINGS_LIMIT" value="${ENGINE_QUALITY_FROM_FILE.FINDBUGS_WARNINGS_LIMIT}"/> 	
+				<property name="FINDBUG_WARNINGS_LIMIT" value="${ENGINE_QUALITY_FROM_FILE.FINDBUGS_WARNINGS_LIMIT}"/> 		
+				<property name="EXCLUDES_LIST" value="${ENGINE_QUALITY_FROM_FILE.PMD_SRC_EXCLUDE_LIST}"/> 		
+			    <echo message="****** Quality check values from File:: PMD_WARNING_LIMIT ::${PMD_WARNING_LIMIT},CHECKSTYLE_WARNING_LIMIT:: ${CHECKSTYLE_WARNING_LIMIT},WARNINGS_LIMIT :: ${WARNINGS_LIMIT} ******"/>  
+			 </then>
+		</if>
+    	</target>
+    	
+	<target name="PRINT_QUALITY_VARIABLE_AFTER_ASSIGNMENT" depends="INITIATE_QUALITY_VARIABLES">
+		<echo message="****** Quality check values from CI server :: ${ENGINE_QUALITY_FROM_FILE.READ_FROM_CI_SERVER} ******"/>  
+		<echo message="****** Quality check values are PMD_WARNING_LIMIT ::${PMD_WARNING_LIMIT},CHECKSTYLE_WARNING_LIMIT:: ${CHECKSTYLE_WARNING_LIMIT},WARNINGS_LIMIT ::${WARNINGS_LIMIT} ******"/>  
+	</target>
+	<target name="PMD_INIT">
+		<echo message="PMD_INIT" />
+		<delete dir="${pmd.reports}/${COMP_NAME}" />
+		<mkdir dir="${pmd.reports}" />
+		<mkdir dir="${pmd.reports}/${COMP_NAME}" />
+	</target>
+
+
+	<target name="PMD_ANALYSIS_CHECK" depends="PRINT_QUALITY_VARIABLE_AFTER_ASSIGNMENT">
+		<echo message="Running PMD for ${COMP_NAME}" />
+		
+		<path id="pmd.classpath">
+			<fileset dir="${PMD_LIB}">
+				<include name="*.jar" />
+			</fileset>
+		</path>
+		<taskdef name="PMD_ANALYSIS_CHECK_TASK" classname="net.sourceforge.pmd.ant.PMDTask" classpathref="pmd.classpath" />
+
+		<property name="SOURCE_FOLDER" value="${Src}" />
+		<echo message="EXCLUDES_LIST: ${EXCLUDES_LIST}" />
+		
+		<path id="antcontrib.classpath">
+			<pathelement path="${lib}/ant-contrib.jar" />
+		</path>
+		<taskdef resource="net/sf/antcontrib/antcontrib.properties" classpathref="antcontrib.classpath" />
+		<!-- <propertycopy name="PMD_WARNING_LIMIT" from="${COMP_NAME}.PMD_WARNINGS_LIMIT" silent="true"/> -->
+		<!-- <property name="PMD_WARNING_LIMIT" value="${CAFE_PMD_FROM_CI.Threshold.pmd}" /> -->
+		<!--<echo message="**************** PMD Limit found from CI machine for build ::${BUILD_NAME} ********** ${PMD_WARNING_LIMIT}" />-->
+		<record name="${pmd.reports}/${COMP_NAME}/${COMP_NAME}_PMD.txt" action="start" />
+		
+		<PMD_ANALYSIS_CHECK_TASK shortFilenames="true" maxRuleViolations="${PMD_WARNING_LIMIT}">
+
+			<ruleset>${PMD_RULESET_NDS}</ruleset>
+			<formatter type="summaryhtml" toFile="${pmd.reports}/${COMP_NAME}/pmd_report_${COMP_NAME}.html" linkPrefix="http://pmd.sourceforge.net/xref/" />
+			<formatter type="xml" toFile="${pmd.reports}/${COMP_NAME}/pmd_report_${COMP_NAME}.xml" />
+
+			<fileset dir="${SOURCE_FOLDER}" excludes="${EXCLUDES_LIST}">
+				<include name="**/com/**/*.java" />
+			</fileset>
+			
+		</PMD_ANALYSIS_CHECK_TASK>
+		<xslt in="${pmd.reports}/${COMP_NAME}/pmd_report_${COMP_NAME}.xml" style="${PMD_HOME}/etc/xslt/wz-pmd-report.xslt" out="${pmd.reports}/${COMP_NAME}/pmd_report_summary_${COMP_NAME}.html"/>
+
+		<record name="${pmd.reports}/${COMP_NAME}/${COMP_NAME}_PMD.txt" action="stop" />
+	</target>
+
+
+	<target name="CHECKSTYLE_INIT">
+		<echo message="CHECKSTYLE_INIT" />
+		<delete dir="${checkstyle.reports}" />
+		<mkdir dir="${checkstyle.reports}" />
+		<mkdir dir="${checkstyle.reports}/${COMP_NAME}" />
+	</target>
+
+
+	<target name="CHECKSTYLE_ANALYSIS_CHECK" depends="INITIATE_QUALITY_VARIABLES">	
+		<echo message="Running CheckStyle for ${COMP_NAME}" />
+		<record name="${checkstyle.reports}/${COMP_NAME}/CHKStyle.txt" action="start"/>
+		<property name="SOURCE_FOLDER" value="${Src}" />
+		<path id="antcontrib.classpath">
+			<pathelement path="${lib}/ant-contrib.jar" />
+		</path>
+		<taskdef resource="net/sf/antcontrib/antcontrib.properties" classpathref="antcontrib.classpath" />
+		<!-- <propertycopy name="CHECKSTYLE_WARNING_LIMIT" from="${COMP_NAME}.CHECKSTYLE_WARNINGS_LIMIT" silent="true"/> -->
+		<!-- <property name="CHECKSTYLE_WARNING_LIMIT" value="${CAFE_CHECKSTYLE_FROM_CI.Threshold.checkstyle}" />-->
+		<echo message="${SOURCE_FOLDER}" />
+		<echo message="Engine classes are ${classes}" />
+		<taskdef name="CHECKSTYLE_ANALYSIS_CHECK" classname="com.puppycrawl.tools.checkstyle.CheckStyleTask">
+			<classpath>
+				<pathelement location="${CHECKSTYLE_JAR}" />
+			</classpath>
+		</taskdef>
+		<echo message="${CHECKSTYLE_RULESET}" />
+		<echo message="${CHECKSTYLE_WARNING_LIMIT}" />
+		<CHECKSTYLE_ANALYSIS_CHECK config="${CHECKSTYLE_RULESET}" maxWarnings="${CHECKSTYLE_WARNING_LIMIT}" failOnViolation="false">
+			<classpath>
+				<path location="${classes}" />
+			</classpath>
+
+             <fileset dir="${SOURCE_FOLDER}"  excludes="${EXCLUDES_LIST}"> <include name="**/com/**/*.java"/>
+             </fileset>
+
+		<formatter type="xml" toFile="${checkstyle.reports}/${COMP_NAME}/checkstyle_report.xml" />
+		</CHECKSTYLE_ANALYSIS_CHECK>
+
+		<style in="${checkstyle.reports}/${COMP_NAME}/checkstyle_report.xml" out="${checkstyle.reports}/${COMP_NAME}/checkstyle_report_${COMP_NAME}.html" style="${CHECKSTYLE_HOME}/checkstyle.xsl" />
+
+		<record name="${checkstyle.reports}/${COMP_NAME}/CHKStyle.txt" action="stop"/>
+	</target>
+
+
+	<target name="FINDBUGS_INIT" >
+		<delete dir="${findbugs.reports}" />
+		<mkdir dir="${findbugs.reports}" />
+	</target>
+
+	<target name="FINDBUGS_ANALYSIS_CHECK" depends="INITIATE_QUALITY_VARIABLES">
+		<record name="${findbugs.reports}/${COMP_NAME}_FINDBUGS.txt" action="start"/>
+		<antcall target="FINDBUGS_ANALYSIS">
+			<param name="COMP_NAME" value="${COMP_NAME}" />
+		</antcall>
+		<record name="${findbugs.reports}/${COMP_NAME}_FINDBUGS.txt" action="stop"/>
+		<loadfile property="findbugs.warnings" srcfile="${findbugs.reports}/${COMP_NAME}_FINDBUGS.txt">
+		  		<filterchain>
+		  			<linecontains>
+		  				<contains value="Warnings"/>
+		  			</linecontains>
+		  		</filterchain>
+	  	</loadfile>
+
+		<path id="antcontrib.classpath">
+			<pathelement path="${lib}/ant-contrib.jar" />
+		</path>
+		<taskdef resource="net/sf/antcontrib/antcontrib.properties" classpathref="antcontrib.classpath" />
+		<propertyregex property="total.warnings" input="${findbugs.warnings}" regexp="([0-9]+)" select="\0" />
+		<echo message="Total warnings are ...${total.warnings}..."/>
+		
+		<!-- <propertycopy name="WARNINGS_LIMIT" from="${BUILD_NAME}.${COMP_NAME}.FINDBUGS_WARNINGS_LIMIT" silent="true"/> -->
+		<echo message="Find bugs limit is ${WARNINGS_LIMIT} "/> 
+        <echo message="Find bugs total.warnings is ${total.warnings} "/>		
+		<if>
+			<not>
+				<contains string="${total.warnings}" substring="total"/>
+			</not>
+			<then>
+				<math result="result" operand1="${total.warnings}" operation="subtract" operand2="${WARNINGS_LIMIT}" datatype="int"/>
+		        <math result="result" operand1="${result}" operation="subtract" operand2="1" datatype="int" />
+				<echo message="${result} is the difference"/>				
+				<if>
+					<contains string="${result}" substring="-"/>
+					<then>
+						<echo message="Pass. Findbugs warnings not greater than limit."/>
+					</then>
+					<else>
+						<fail message="Findbugs warnings greater than limit. Please check ${findbugs.reports}/${COMP_NAME}_FINDBUGS.html" />
+					</else>
+				</if>
+			</then>
+		</if>	
+	</target>
+
+	<target name="FINDBUGS_ANALYSIS">
+
+		<jar jarfile="${findbugs.reports}/${COMP_NAME}.jar" basedir="${classes}"/>
+	    <property name="jvmargs" value="-Xss1m -Xmx1024m -Duser.language=en -Duser.region=EN -Dfindbugs.home=${FINDBUG_HOME}" />
+
+		<path id="findbugs.lib">
+	      <fileset dir="${FINDBUG_LIB}">
+	        <include name="findbugs-ant.jar"/>
+	      </fileset>
+	    </path>
+
+	    <taskdef name="findbugs" classname="edu.umd.cs.findbugs.anttask.FindBugsTask">
+	      <classpath refid="findbugs.lib" />
+	    </taskdef>
+	    
+	    <findbugs home="${FINDBUG_HOME}"
+			                output="html"
+			                jvmargs="${jvmargs}"
+			                failOnError="true"
+			                outputFile="${findbugs.reports}${COMP_NAME}_FINDBUGS.html">
+	      <class location="${findbugs.reports}/${COMP_NAME}.jar" />	      	      
+	    </findbugs>
+	  </target>
+
+	<target name="QUALITY_ANALYSIS" depends="FINDBUGS_ANALYSIS_CHECK" >
+    	<echo message="Quality analysis complete"/>
+  	</target>
+  	
+</project>

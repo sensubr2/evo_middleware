@@ -1,0 +1,18 @@
+1. Please convert PinyinDB.txt into UNIX format(using dos2unix under shell env)
+
+2. Please add this string into your build command: FEATURE_CHINESE_INPUT_METHOD=used. For debug prints, please add this to your build command: FEATURE_CHINESE_INPUT_METHOD_DEBUG=used.
+
+3. Please copy PinyinDB.txt to EPG asset folder before compile. If you wish to run on STB, please convert it to UNIX format. If you wish to run under WINDOWS, please convert it to DOS format.
+
+4. If you wish to run unit tests on STB, please 
+   (1) DO Convert all files under test/DBFiles/ into UNIX format(still using dos2unix)
+   (2) Please copy ALL files except BlackBox_Data1.txt above into EPG asset folder.
+   (3) Please copy test/DBFiles/BlackBox_Data1.txt to /NDS/bin on your USB disc.
+   (4) Add these into your build command: CUNIT_FRAME_WORK=used FEATURE_CHINESE_INPUT_METHOD_UT=used
+   (5) Run EPG image.
+
+5. If you wish to run tests under WINDOWS, please simply extract T9PinyinIME_TopwayStyle.7z to some folder and use the project file inside it(project created under Visual Studio 2010)
+
+PS:
+PinyinDB.txt has been updated with ULive01724771
+Chinese charactor order is by use frenquency.

@@ -290,7 +290,7 @@ COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_thumbnail_handle
 #MULTIPROCESS FEATURE Support Related
 #**************************************************
 ifeq (used, $(strip $(FEATURE_MULTI_PROC_SYSTEM)))
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/interactiveheaders
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_interactiveheaders)
 endif
 
 ifeq ($(FEATURE_NETFLIX_APP), used)

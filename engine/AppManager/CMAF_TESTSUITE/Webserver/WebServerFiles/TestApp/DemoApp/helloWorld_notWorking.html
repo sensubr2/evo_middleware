@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Hello world !</title>
+    <style type="text/css">
+      /* Global elements styling */
+      body {
+        margin:0;
+        padding:0;
+        font-size:100%;
+        background-color:#ffffff
+      }
+    </style>
+  </head>
+  
+  <body onload="service_list()">
+    <div style="margin-top:3em;font-size:3em;text-align:center;width=100%;">Hello world !</div>
+	<div id="service1"></div>
+	
+	<script type="text/javascript">
+
+		service_list = function ()
+        {
+        	console.log("inside service list");
+            var request2 = new XMLHttpRequest();
+			request2.onload = servicesListener;
+			if(request2.readyState != 1)
+			{
+				console.log("server connection not established");
+				alert("error\n");
+			}
+			else
+			{
+				request2.open("GET", "http://localhost:8081/cmdc/services",false);
+				request2.send();
+				console.log("request sent");
+			}
+
+        };
+        servicesListener = function ()
+        {
+        	 console.log("inside service listener");
+        	 var dvbc;
+			 services = eval('(' + this.responseText + ')');
+			 dvbc = services.services[0].locator;
+			 document.getElementById("service1").innerHTML = "service1: " + dvbc;
+		};
+       
+    </script>
+    
+  </body>
+</html>

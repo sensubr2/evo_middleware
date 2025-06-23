@@ -1,0 +1,35 @@
+CREATE PSCLite_dbg.a
+addmod W:/psclite/lib/5202D/catalogcwrapper.o
+addmod W:/psclite/lib/5202D/client.o
+addmod W:/psclite/lib/5202D/tdate.o
+addmod W:/psclite/lib/5202D/clientcwrapper.o
+addmod W:/psclite/lib/5202D/conflictcwrapper.o
+addmod W:/psclite/lib/5202D/devmancwrapper.o
+addmod W:/psclite/lib/5202D/dbgtracecwrapper.o
+addmod W:/psclite/lib/5202D/dbrecord.o
+addmod W:/psclite/lib/5202D/dbtable.o
+addmod W:/psclite/lib/5202D/debuglog.o
+addmod W:/psclite/lib/5202D/debugtrace.o
+addmod W:/psclite/lib/5202D/ffsimp.o
+addmod W:/psclite/lib/5202D/fsm.o
+addmod W:/psclite/lib/5202D/md_stubs.o
+addmod W:/psclite/lib/5202D/metadatastubs.o
+addmod W:/psclite/lib/5202D/ndsos.o
+addmod W:/psclite/lib/5202D/pscmain.o
+addmod W:/psclite/lib/5202D/pvr.o
+addmod W:/psclite/lib/5202D/pvrconnection.o
+addmod W:/psclite/lib/5202D/pvrcwrapper.o
+addmod W:/psclite/lib/5202D/rasp_stubs.o
+addmod W:/psclite/lib/5202D/signupcwrapper.o
+addmod W:/psclite/lib/5202D/sml_stubs.o
+addmod W:/psclite/lib/5202D/suppresscwrapper.o
+addmod W:/psclite/lib/5202D/tmanager.o
+addmod W:/psclite/lib/5202D/utilsetupcwrapper.o
+addmod W:/psclite/lib/5202D/version.o
+addmod W:/psclite/lib/5202D/xi64.o
+addmod W:/psclite/lib/5202D/xi64s.o
+addmod W:/psclite/lib/5202D/xsegstubs.o
+addmod W:/psclite/lib/5202D/xtvfsstubs.o
+addmod W:/psclite/lib/5202D/xutils_staticlist.o
+SAVE
+END

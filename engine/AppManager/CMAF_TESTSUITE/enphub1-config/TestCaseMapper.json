@@ -1,0 +1,14 @@
+{
+    "AutomationTestingConfig": {
+        "TestCaseDescription": [{
+            "TestCaseID": "testcase1",
+            "TestCaseName": "Reserved For Jasmine Testcases"
+        }, {
+            "TestCaseID": "testcase2",
+            "TestCaseName": "Install API testing"
+        }, {
+            "TestCaseID": "testcase3",
+            "TestCaseName": "UnInstall API testing"
+        }]
+    }
+}

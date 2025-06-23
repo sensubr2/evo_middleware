@@ -1,0 +1,51 @@
+<project name="junit-test" default="all" basedir=".">
+	<property environment="buildenvironment" />
+	<property name="build" location="build-test" />
+	<property name="temp-src" location="${build}/temp-src" />
+	<property name="class-dir" location="${build}/temp-src/class-dir" />
+	<property file="build.properties" />
+
+
+	<taskdef resource="net/sf/antcontrib/antcontrib.properties">
+		<classpath>
+			<pathelement location="/vobs/MHC_BUILD/MHC_BuildTree/components/epgengine/Tools/ant-contrib.jar" />
+		</classpath>
+	</taskdef>
+
+	<path id="classpath.test">
+		<fileset dir="/vobs/MHC_BUILD/MHC_BuildTree/components/epgengine/Tools/lib" includes="junit-4.10.jar">
+		</fileset>
+	</path>
+
+	<taskdef name="junit" classname="org.apache.tools.ant.taskdefs.optional.junit.JUnitTask">
+		<classpath refid="classpath.test">
+		</classpath>
+	</taskdef>
+
+	<!-- -->
+	<target name="run-tests" description='Run all JUnit tests.'>
+		<mkdir dir="${build}/reports" />
+		<junit haltonfailure="no">
+			<classpath>
+				<pathelement location="${class-dir}" />
+				<pathelement location="/vobs/MHC_BUILD/MHC_BuildTree/components/epgengine/Tools/lib/junit-4.10.jar" />
+			</classpath>
+			<batchtest todir="${build}/reports">
+				<fileset dir="${epge-test-src}">
+					<include name="**/*Test*" />
+				</fileset>
+			</batchtest>
+			<formatter type="xml" usefile="true" />
+		</junit>
+		<junitreport>
+			<fileset dir="${build}/reports">
+				<include name="TEST-*.xml" />
+			</fileset>
+			<report format="frames" todir="${build}/reports" />
+		</junitreport>
+	</target>
+
+	<target name="all" depends="run-tests">
+	</target>
+
+</project>

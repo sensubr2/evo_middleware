@@ -1,0 +1,96 @@
+COMPILER  = /cygdrive/K/Sde5.03
+ICC       = $(COMPILER)/bin/sde-gcc.exe
+ILIBR     = $(COMPILER)/bin/sde-gcc.exe
+RM        = rm DEBUG_CFLAGS
+
+MKDIR     = mkdir -p
+
+TARGET    = 7454
+OUTPUT    =  ../lib/$(TARGET)
+DEBUG_OUTPUT   = $(OUTPUT)D
+RELEASE_OUTPUT = $(OUTPUT)P
+
+
+LIB_TARGET = $(addsuffix .a, $(LIB_TARGET_NAME))
+LIB_TARGET_DEBUG = $(addsuffix _debug.a, $(LIB_TARGET_NAME))
+
+INCDIRS =	-I$(COMPILER)/include -I../EPGSerUtils/inc -I../PSCLiteCWrapper/inc -I../PVR/inc \
+			-I../Client/inc  -I../DBLayer/inc \
+			-I../../api_4_0/inc -I../../kernel2/inc -I../../kernel3/inc -I../../Hdi4/inc -I../../xtv/xtvser/Inc -I../../xtv/include  \
+			-I/cygdrive/K/Sde5.03/include/g++-3/std -I/cygdrive/k/Sde5.03/include/g++-3  \
+			-I/cygdrive/K/Sde5.03/sde/include 
+
+CFLAGS	=  \
+	 -g  -c \
+	-EL 								-Ttext=80001000 \
+	-mcpu=4kc 							-mips32					-msoft-float 	\
+	'-Afloat(soft)'							\
+	-mno-check-zero-division                                        -DBRCM_FLASH=1                          -DLANGUAGE_C \
+	-DR4000                                 -D_CC3	\
+	-D_C_STRUCT_                                                    -DSTACK_ADRS=0x84000000 \
+	-DCHIP=BCM503_32                                                -DSDE_05_03		               -DBCM7454   \
+	-DHDI=40							-DHDI_ISS=40							\
+	-DAPI=40							-DCORE=40							\
+	-DCORE_1_5							-DCORE_2_0				-DCORE_2_5		\
+	-DCORE_3_0							-DCORE_4_0							\
+	-DDRAMSpace=0x400000				-DCOREOPTIONS_D 				-DNVRAM_MANAGER_SUPPORTED	\
+	-DXTVSER_CONFIG_PROJECT_NCU -DST20ICC -DXTV_6_0_SUPPORTED  -DPSCLITE_BUILD_TYPE=\"1\"     -DPSCLITE_BUILD_TARGET=\"2\"
+
+DEBUG_CFLAGS = -DPSC_SERIAL_DEBUG -v -gdwarf+ -DDEBUG
+
+CPPFLAGS = \
+	 -g -c -lstdc++ -lgcc -ldap++ -lpthread \
+	 -EL 		\
+	-mcpu=4Kc 							-mips32					-msoft-float	'-Afloat(soft)' \
+	-Ttext=80001000   \
+	-DBRCM_FLASH=1						\
+	-DR4000                                 -D_CC3		\
+	-DSTACK_ADRS=0x84000000					\
+	-DCHIP=BCM503_32                                                -DSDE_05_03							\
+	-DBCM7454 \
+	-DHDI=40							-DHDI_ISS=40							\
+	-DAPI=40							-DCORE=40							\
+	-DCORE_1_5							-DCORE_2_0				-DCORE_2_5		\
+	-DCORE_3_0							-DCORE_4_0							\
+	-DCOREOPTIONS_D							-DNVRAM_MANAGER_SUPPORTED					\
+	-DXTVSER_CONFIG_PROJECT_NCU					-DXTV_6_0_SUPPORTED  -DPSCLITE_BUILD_TYPE=\"1\"     -DPSCLITE_BUILD_TARGET=\"2\"
+
+
+
+OBJECTS  = $(addsuffix .o, $(basename $(SOURCES)))
+
+RELEASE_OBJECTS = $(addprefix Release_,$(OBJECTS))
+DEBUG_OBJECTS = $(addprefix Debug_,$(OBJECTS))
+
+
+all :  release
+
+release : $(RELEASE_OBJECTS)
+	$(ILIBR) -EL -r -lstdc++ -lgcc -o $(RELEASE_OUTPUT)/$(LIB_TARGET_NAME).a $(addprefix $(RELEASE_OUTPUT)/,$(OBJECTS))
+
+debug : $(DEBUG_OBJECTS)
+	$(ILIBR) -EL -r $(LOADLIBES) -o $(DEBUG_OUTPUT)/$(LIB_TARGET_DEBUG) $(addprefix $(DEBUG_OUTPUT)/,$(OBJECTS))
+
+Release_%.o : src/%.cpp
+	$(ICC) $(INCDIRS) $(CPPFLAGS) -o $(RELEASE_OUTPUT)/$*.o $^ 
+
+Debug_%.o : src/%.cpp
+	$(ICC) $(INCDIRS) $(CPPFLAGS) $(DEBUG_CFLAGS) -o $(DEBUG_OUTPUT)/$*.o $^ 
+
+Release_%.o : src/%.c
+	$(ICC) $(INCDIRS) $(CFLAGS) -o $(RELEASE_OUTPUT)/$*.o $^ 
+
+Debug_%.o : src/%.c
+	$(ICC) $(INCDIRS) $(CFLAGS) $(DEBUG_CFLAGS) -o $(DEBUG_OUTPUT)/$*.o $^ 
+
+clean :
+	$(RM) $(addprefix $(DEBUG_OUTPUT)/, $(OBJECTS))
+	$(RM) $(DEBUG_OUTPUT)/$(LIB_TARGET_DEBUG)
+	$(RM) $(addprefix $(RELEASE_OUTPUT)/, $(OBJECTS))
+	$(RM) $(RELEASE_OUTPUT)/$(LIB_TARGET)
+
+cleanAll :
+	$(RM) $(DEBUG_OUTPUT)/*.o
+	$(RM) $(DEBUG_OUTPUT)/*.lib
+	$(RM) $(RELEASE_OUTPUT)/*.o
+	$(RM) $(RELEASE_OUTPUT)/*.lib
