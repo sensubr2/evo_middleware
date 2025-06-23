@@ -12,11 +12,7 @@
 ../../../../AppEngine/code/booking
 ../../../../AppEngine/code/channelsegmentation
 ../../../../AppEngine/code/channelsegmentation/code
-../../../../AppEngine/code/droid
-../../../../AppEngine/code/droid/code
 ../../../../AppEngine/code/evojvm_dbus_adaptor
-../../../../AppEngine/code/geniesupport
-../../../../AppEngine/code/geniesupport/code
 ../../../../AppEngine/code/globalsearch
 ../../../../AppEngine/code/globalsearch/code
 ../../../../AppEngine/code/httpclient
