@@ -1,9 +1,27 @@
 /*
- * Mock Header for client_cfg.h 
+ * Copyright (c) Synamedia Limited 2025
  *
- * This file provides a mock class for all public (non-static) functions declared in client_cfg.h,
- * suitable for use with GTest and GMock. The mock class inherits from EvoModuleMock and follows
- * the style and conventions of periodicrebootMock.h.
+ * P R O P R I E T A R Y & C O N F I D E N T I A L
+ *
+ * The copyright of this code and related documentation together with
+ * any other associated intellectual property rights are vested in
+ * Synamedia Limited and may not be used except in accordance with the terms
+ * of the licence that you have entered into with Synamedia Limited.
+ * Use of this material without an express license from Synamedia Limited
+ * shall be an infringement of copyright and any other intellectual
+ * property rights that may be incorporated with this material.
+ */
+
+/**
+ * ============================
+ * Client_CfgCommonMock.h
+ * ============================
+ *
+ * @Author - GitHub Copilot
+ * @Created date - 24-06-2025
+ *
+ * @brief This file contains the Mock Class header file GTest L2 Test cases
+    for core_4_0 API's Interfaces it uses Unique class object to handle C to CPP call transition.
  */
 
 #ifndef CLIENT_CFG_MOCK_HEADER
@@ -120,10 +138,10 @@ using namespace ::testing;
  * @brief Mock class for client_cfg.h public APIs.
  * Inherits from EvoModuleMock and provides MOCK_METHODs for each public function.
  */
-class AppEngine_clientCfgMock : public EvoModuleMock
+class core_4_0Client_cfgMock : public EvoModuleMock
 {
 public:
-    virtual ~AppEngine_clientCfgMock() {}
+    virtual ~core_4_0Client_cfgMock() {}
 
     // Mock APIs for client_cfg.h (excerpt lines 961-1060)
     MOCK_METHOD(STATUS, CLIENT_GetDeafultAutoHWTestSettings, (AUTO_HW_TEST_SETTINGS* auto_hw_test_settings), ());

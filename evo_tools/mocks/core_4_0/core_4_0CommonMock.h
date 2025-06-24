@@ -14,11 +14,11 @@
 
 /**
  * ============================
- * compctrl.cpp
+ * core_4_0CommonMock.h
  * ============================
  *
- * @Author - Sajith Kumar
- * @Created date - 12-06-2025
+ * @Author - GitHub Copilot
+ * @Created date - 24-06-2025
  *
  * @brief This file contains the Mock Class header file GTest L2 Test cases
     for core_4_0 Interfaces it uses Unique class object to handle C to CPP call transition.
@@ -148,10 +148,10 @@ void MockDisablePid(MODULE *self);
 
 using namespace ::testing;
 
-class Core_4_0_Mock :public EvoModuleMock
+class Core_4_0CommonMock :public EvoModuleMock
 {
 public:
-    virtual ~Core_4_0_Mock(){}
+    virtual ~Core_4_0CommonMock(){}
 
     /* mock api */
     MOCK_METHOD(STATUS, APIAbortNetworkSearch,(void), ());

@@ -14,17 +14,17 @@
 
 /**
  * ============================
- * 
+ * AppEngineCommonMock.cpp
  * ============================
  *
- * @Author -Sheetalkumar Surapur
- * @Created date - 07-04-2025
+ * @Author -GitHub CoPilot
+ * @Created date - 24-06-2025
  *
  * @brief This file contains the Mock Class and Test class for GTest L1 Test cases
-    for natsi.c file. it uses Unique class object to handle C to CPP call transition.
+    for AppEngine API's. It uses Unique class object to handle C to CPP call transition.
  */
 
-#include "natsiMock.h"
+#include "AppEngineCommonMock.h"
 
 extern "C"
 {

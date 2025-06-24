@@ -17,8 +17,8 @@
  * casmCommonMock.cpp
  * ============================
  *
- * @Author - Sajith Kumar
- * @Created date - 12-06-2025
+ * @Author - GitHub CoPilot
+ * @Created date - 24-06-2025
  *
  * @brief This file contains the Mock Class and Test class for GTest L2 Test cases
     for casm APIs. it uses Unique class object to handle C to CPP call transition.
@@ -244,7 +244,6 @@ GCA_STATUS APICaUserGetParentalRating(UBYTE user_id, UBYTE *param_value)
 {
     return (GetInstance<casmCommonMock>().APICaUserGetParentalRating(user_id, param_value));
 }
-
 
 GCA_STATUS APICaEventPurchaseEx(const DVB_EVENT_REF *event_ref, TAG option_tag, CA_PURCHASE_INFO *ca_purchase_data)
 {
@@ -588,7 +587,7 @@ void APICAHandleResolutionUpdateForScrollFP(void)
 
 GCA_STATUS APISetFPAnimProperties(FP_ANIM_PROPS *fp_anim_props)
 {
-    return (GetInstance<ApiSetMocks>().APISetFPAnimProperties(fp_anim_props));
+    return (GetInstance<casmCommonMock>().APISetFPAnimProperties(fp_anim_props));
 }
 
 }

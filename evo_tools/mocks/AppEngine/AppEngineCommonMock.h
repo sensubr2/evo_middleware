@@ -14,18 +14,18 @@
 
 /**
  * ============================
- * natsiMock.h
+ * AppEngineCommonMock.h
  * ============================
  *
- * @Author -Sheetalkumar Surapur
- * @Created date - 07-04-2025
+ * @Author -GitHub CoPilot
+ * @Created date - 24-06-2025
  *
- * @brief This file contains the Mock Class header file GTest L1 Test cases
-    for natsi.c file. it uses Unique class object to handle C to CPP call transition.
+ * @brief This file contains the Mock Class header file GTest L2 Test cases
+    for AppEngine API's. it uses Unique class object to handle C to CPP call transition.
  */
 
-#ifndef COMPCTRL_MOCK_HEADER
-#define COMPCTRL_MOCK_HEADER
+#ifndef APPENGINE_MOCK_HEADER
+#define APPENGINE_MOCK_HEADER
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
@@ -207,8 +207,40 @@ public:
 #ifdef FEATURE_OPTIMIZED_SERVICE_LIST
     MOCK_METHOD(STATUS, ENGAPIDvbEimGetGridQueryDataThroughGridResponse, (ULONG grid_resp,  GRID_QUERY **grid_query_data), ());
     MOCK_METHOD(BOOLEAN, DVBEIM_IsPFToScheduleMergeRequired, (ULONG grid_resp), ());
+	MOCK_METHOD(STATUS, BLOCKED_GetFilteredBlockServiceList, (EPG_SERVICE_LIST_FILTER *srv_filter,  UBYTE filter_count,  FILTERED_BLOCKED_LIST **block_serv_list), ());
+    MOCK_METHOD(STATUS, BLOCKED_GetChannelNumberFromServiceIndex, (USHORT service_index ,  SERVICE_CHANNEL_NUM *channel_num,  FILTERED_BLOCKED_LIST *block_serv_list), ());
+    MOCK_METHOD(STATUS, BLOCKED_AddServiceAtIndex, (LOCATOR *loc,  USHORT service_index,  FILTERED_BLOCKED_LIST *block_serv_list,  SERVICE_CHANNEL_NUM channel_number), ());
+    MOCK_METHOD(STATUS, BLOCKED_SetServiceAtIndex, (LOCATOR *loc,  USHORT service_index,   FILTERED_BLOCKED_LIST *block_serv_list,  SERVICE_CHANNEL_NUM channel_number,   EPG_SERVICE_INFO *serv_info), ());
+    MOCK_METHOD(STATUS, BLOCKED_RemoveServiceAtIndex, (EPG_SERVICE_INFO *serv_info,  USHORT service_index,  FILTERED_BLOCKED_LIST *block_serv_list), ());
+    MOCK_METHOD(STATUS, BLOCKED_RemoveServices, (FILTERED_BLOCKED_LIST *block_serv_list,  UBYTE remove_type,  USHORT *num_removed_services), ());
+    MOCK_METHOD(STATUS, BLOCKED_MoveService, (FILTERED_BLOCKED_LIST *block_serv_list,  USHORT from_index,  USHORT to_index), ());
+    MOCK_METHOD(STATUS, BLOCKED_SwapService, (FILTERED_BLOCKED_LIST *block_serv_list,  USHORT index1,  USHORT index2), ());
+    MOCK_METHOD(SHORT, BLOCKED_GetFirstFreeSlot, (FILTERED_BLOCKED_LIST *block_serv_list), ());
+    MOCK_METHOD(STATUS, BLOCKED_Rollback, (void), ());
+    MOCK_METHOD(STATUS, BLOCKED_Commit, (void), ());
+    MOCK_METHOD(STATUS, BLOCKED_Init, (void), ());
+    MOCK_METHOD(BOOLEAN, ENGAPIBlockedIsServiceBlockedByServiceCategory, (LOCATOR *locator), ());
+	MOCK_METHOD(STATUS, ENGAPIFavouritesAddServiceToFavourite, (LOCATOR *loc,   ULONG fav_user_id_mask), ());
+    MOCK_METHOD(STATUS, FAVOURITES_GetUserIDFromFavouriteUserIDMask, (ULONG fav_user_id_mask,  UBYTE *user_id), ());
+    MOCK_METHOD(STATUS, FAVOURITES_GetFilteredFavouriteServiceList, (EPG_SERVICE_LIST_FILTER *srv_filter,  UBYTE filter_count, FILTERED_FAVOURITE_LIST **fav_serv_list), ());
+    MOCK_METHOD(STATUS, FAVOURITE_GetChannelNumberAndUserIDFromServiceIndex, (USHORT service_index ,  SERVICE_CHANNEL_NUM *channel_num,  UBYTE *user_id), ());
+    MOCK_METHOD(STATUS, FAVOURITES_AddServiceAtIndex, (LOCATOR *loc,  USHORT service_index,  FILTERED_FAVOURITE_LIST *fav_serv_list,  SERVICE_CHANNEL_NUM channel_number), ());
+    MOCK_METHOD(STATUS, FAVOURITES_SetServiceAtIndex, (LOCATOR *loc,  USHORT service_index,  FILTERED_FAVOURITE_LIST *fav_serv_list,  SERVICE_CHANNEL_NUM channel_number,  EPG_SERVICE_INFO *serv_info), ());
+    MOCK_METHOD(STATUS, FAVOURITES_RemoveServiceAtIndex, (EPG_SERVICE_INFO *serv_info,  USHORT service_index,  FILTERED_FAVOURITE_LIST *fav_serv_list), ());
+    MOCK_METHOD(STATUS, FAVOURITES_RemoveServices, (FILTERED_FAVOURITE_LIST *fav_serv_list,  UBYTE remove_type,  USHORT *num_removed_services), ());
+    MOCK_METHOD(STATUS, FAVOURITES_MoveService, (FILTERED_FAVOURITE_LIST *fav_serv_list,  USHORT from_index,  USHORT to_index), ());
+    MOCK_METHOD(STATUS, FAVOURITES_DeFragmentServiceList, (FILTERED_FAVOURITE_LIST *fav_serv_list), ());
+    MOCK_METHOD(STATUS, FAVOURITES_SwapService, (FILTERED_FAVOURITE_LIST *fav_serv_list,  USHORT index1,  USHORT index2), ());
+    MOCK_METHOD(SHORT, FAVOURITES_GetFirstFreeSlot, (FILTERED_FAVOURITE_LIST *fav_serv_list), ());
+    MOCK_METHOD(STATUS, FAVOURITES_Rollback, (void), ());
+    MOCK_METHOD(STATUS, FAVOURITES_Commit, (void), ());
+    MOCK_METHOD(STATUS, FAVOURITES_Init, (void), ());
+    MOCK_METHOD(STATUS, FAVOURITES_GetActualChannelNumber, (SERVICE_CHANNEL_NUM chan_num,  SERVICE_CHANNEL_NUM *actual_chan_num,  BOOLEAN find_nearest_serv,  BOOLEAN *ch_found), ());
+    MOCK_METHOD(STATUS, FAVOURITES_FindNearestChannelNumber, (SERVICE_CHANNEL_NUM chan_num,  SERVICE_CHANNEL_NUM *fav_chan_num,  BOOLEAN *ch_found), ());
+    MOCK_METHOD(BOOLEAN, FAVOURITES_IsChannelNumberBelongsToFavourite, (SERVICE_CHANNEL_NUM chan_num), ());
+    MOCK_METHOD(BOOLEAN, FAVOURITES_IsFavLCN, (SERVICE_CHANNEL_NUM chan_num,  UBYTE user_id,  USHORT *slot_index), ());
+    MOCK_METHOD(USHORT, FAVOURITES_GetUserIDMaskFromUserID, (UBYTE user_id), ());
 #endif
-
     MOCK_METHOD(STATUS, ENGAPIBlockedSetBlockedServiceList, (LONG *channelNum,  USHORT size), ());
     MOCK_METHOD(STATUS, ENGAPIBlockedGetBlockedListSize, (LONG* size), ());
     MOCK_METHOD(STATUS, ENGAPIBlockedGetMaxBlockedListSize, (LONG* size), ());
@@ -231,22 +263,6 @@ public:
 #ifdef FEATURE_TIME_BASED_BLOCK
     MOCK_METHOD(STATUS, BLOCKED_ProcessTimeBasedBlock, (void), ());
 #endif
-#ifdef FEATURE_OPTIMIZED_SERVICE_LIST
-    MOCK_METHOD(STATUS, BLOCKED_GetFilteredBlockServiceList, (EPG_SERVICE_LIST_FILTER *srv_filter,  UBYTE filter_count,  FILTERED_BLOCKED_LIST **block_serv_list), ());
-    MOCK_METHOD(STATUS, BLOCKED_GetChannelNumberFromServiceIndex, (USHORT service_index ,  SERVICE_CHANNEL_NUM *channel_num,  FILTERED_BLOCKED_LIST *block_serv_list), ());
-    MOCK_METHOD(STATUS, BLOCKED_AddServiceAtIndex, (LOCATOR *loc,  USHORT service_index,  FILTERED_BLOCKED_LIST *block_serv_list,  SERVICE_CHANNEL_NUM channel_number), ());
-    MOCK_METHOD(STATUS, BLOCKED_SetServiceAtIndex, (LOCATOR *loc,  USHORT service_index,   FILTERED_BLOCKED_LIST *block_serv_list,  SERVICE_CHANNEL_NUM channel_number,   EPG_SERVICE_INFO *serv_info), ());
-    MOCK_METHOD(STATUS, BLOCKED_RemoveServiceAtIndex, (EPG_SERVICE_INFO *serv_info,  USHORT service_index,  FILTERED_BLOCKED_LIST *block_serv_list), ());
-    MOCK_METHOD(STATUS, BLOCKED_RemoveServices, (FILTERED_BLOCKED_LIST *block_serv_list,  UBYTE remove_type,  USHORT *num_removed_services), ());
-    MOCK_METHOD(STATUS, BLOCKED_MoveService, (FILTERED_BLOCKED_LIST *block_serv_list,  USHORT from_index,  USHORT to_index), ());
-    MOCK_METHOD(STATUS, BLOCKED_SwapService, (FILTERED_BLOCKED_LIST *block_serv_list,  USHORT index1,  USHORT index2), ());
-    MOCK_METHOD(SHORT, BLOCKED_GetFirstFreeSlot, (FILTERED_BLOCKED_LIST *block_serv_list), ());
-    MOCK_METHOD(STATUS, BLOCKED_Rollback, (void), ());
-    MOCK_METHOD(STATUS, BLOCKED_Commit, (void), ());
-    MOCK_METHOD(STATUS, BLOCKED_Init, (void), ());
-    MOCK_METHOD(BOOLEAN, ENGAPIBlockedIsServiceBlockedByServiceCategory, (LOCATOR *locator), ());
-#endif
-
     /* Mocks for AppEngine favourites.h file*/
     MOCK_METHOD(USHORT, ENGAPIFavouritesUserMaxNumOfFavServices, (void), ());
     MOCK_METHOD(USHORT, ENGAPIFavouritesMaxNumOfFavServices, (void), ());
@@ -264,33 +280,6 @@ public:
     MOCK_METHOD(void, FAVOURITES_ResetFavouritesToDefault, (void), ());
     MOCK_METHOD(STATUS, ENGAPIFavouritesGetServiceListCache, (USHORT userID,  DVB_SERVICE_LIST *srv_list, USHORT list_size), ());
     MOCK_METHOD(STATUS, FAVOURITES_GetServiceRefList, (USHORT userID,  SERVICE_REF *srv_ref_list,  ULONG *num_of_services), ());
-#ifdef FEATURE_OPTIMIZED_SERVICE_LIST
-    MOCK_METHOD(STATUS, ENGAPIFavouritesAddServiceToFavourite, (LOCATOR *loc,   ULONG fav_user_id_mask), ());
-    MOCK_METHOD(STATUS, FAVOURITES_GetUserIDFromFavouriteUserIDMask, (ULONG fav_user_id_mask,  UBYTE *user_id), ());
-    MOCK_METHOD(STATUS, FAVOURITES_GetFilteredFavouriteServiceList, (EPG_SERVICE_LIST_FILTER *srv_filter,  UBYTE filter_count, FILTERED_FAVOURITE_LIST **fav_serv_list), ());
-    MOCK_METHOD(STATUS, FAVOURITE_GetChannelNumberAndUserIDFromServiceIndex, (USHORT service_index ,  SERVICE_CHANNEL_NUM *channel_num,  UBYTE *user_id), ());
-    MOCK_METHOD(STATUS, FAVOURITES_AddServiceAtIndex, (LOCATOR *loc,  USHORT service_index,  FILTERED_FAVOURITE_LIST *fav_serv_list,  SERVICE_CHANNEL_NUM channel_number), ());
-    MOCK_METHOD(STATUS, FAVOURITES_SetServiceAtIndex, (LOCATOR *loc,  USHORT service_index,  FILTERED_FAVOURITE_LIST *fav_serv_list,  SERVICE_CHANNEL_NUM channel_number,  EPG_SERVICE_INFO *serv_info), ());
-    MOCK_METHOD(STATUS, FAVOURITES_RemoveServiceAtIndex, (EPG_SERVICE_INFO *serv_info,  USHORT service_index,  FILTERED_FAVOURITE_LIST *fav_serv_list), ());
-    MOCK_METHOD(STATUS, FAVOURITES_RemoveServices, (FILTERED_FAVOURITE_LIST *fav_serv_list,  UBYTE remove_type,  USHORT *num_removed_services), ());
-    MOCK_METHOD(STATUS, FAVOURITES_MoveService, (FILTERED_FAVOURITE_LIST *fav_serv_list,  USHORT from_index,  USHORT to_index), ());
-    MOCK_METHOD(STATUS, FAVOURITES_DeFragmentServiceList, (FILTERED_FAVOURITE_LIST *fav_serv_list), ());
-    MOCK_METHOD(STATUS, FAVOURITES_SwapService, (FILTERED_FAVOURITE_LIST *fav_serv_list,  USHORT index1,  USHORT index2), ());
-    MOCK_METHOD(SHORT, FAVOURITES_GetFirstFreeSlot, (FILTERED_FAVOURITE_LIST *fav_serv_list), ());
-    MOCK_METHOD(STATUS, FAVOURITES_Rollback, (void), ());
-    MOCK_METHOD(STATUS, FAVOURITES_Commit, (void), ());
-    MOCK_METHOD(STATUS, FAVOURITES_Init, (void), ());
-    MOCK_METHOD(STATUS, FAVOURITES_GetActualChannelNumber, (SERVICE_CHANNEL_NUM chan_num,  SERVICE_CHANNEL_NUM *actual_chan_num,  BOOLEAN find_nearest_serv,  BOOLEAN *ch_found), ());
-    MOCK_METHOD(STATUS, FAVOURITES_FindNearestChannelNumber, (SERVICE_CHANNEL_NUM chan_num,  SERVICE_CHANNEL_NUM *fav_chan_num,  BOOLEAN *ch_found), ());
-    MOCK_METHOD(BOOLEAN, FAVOURITES_IsChannelNumberBelongsToFavourite, (SERVICE_CHANNEL_NUM chan_num), ());
-    MOCK_METHOD(BOOLEAN, FAVOURITES_IsFavLCN, (SERVICE_CHANNEL_NUM chan_num,  UBYTE user_id,  USHORT *slot_index), ());
-    MOCK_METHOD(USHORT, FAVOURITES_GetUserIDMaskFromUserID, (UBYTE user_id), ());
-#endif
-    /* Mocks for AppEngine onsim.h file*/
-    /* Mocks for AppEngine file*/
-    /* Mocks for AppEngine file*/
-    /* Mocks for AppEngine file*/
-    /* Mocks for AppEngine file*/
 };
 
-#endif /* NATSI_MOCK_HEADER */
+#endif /* APPENGINE_MOCK_HEADER */
