@@ -1,0 +1,7 @@
+../../../../MH_NOTIFICATION_SERVICES/NS/src
+../../../../MH_NOTIFICATION_SERVICES/NSM/src/client
+../../../../MH_NOTIFICATION_SERVICES/TMS/src
+../../../../MH_NOTIFICATION_SERVICES/RNC/src/client
+../../../../MH_NOTIFICATION_SERVICES/RNC/src/common
+../../../../MH_NOTIFICATION_SERVICES/RNC/src/server
+../../../../MH_NOTIFICATION_SERVICES/TMS/src

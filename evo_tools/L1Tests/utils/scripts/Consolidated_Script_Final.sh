@@ -50,7 +50,6 @@ find "$COMP_WISE_HTML_BASE" -maxdepth 1 -type d -name "*_coverage_html" | while 
     comp_lower=$(echo "$comp" | tr '[:upper:]' '[:lower:]')
     total_lines=0
 
-    echo "Component: $comp"
     while read -r idx; do
         # Get the subpath after <component>_coverage_html/
         subpath="${idx#*$comp_dir/}"
@@ -58,14 +57,12 @@ find "$COMP_WISE_HTML_BASE" -maxdepth 1 -type d -name "*_coverage_html" | while 
 
         # Only include if subpath contains /code/<component>/ (case-insensitive)
         # Exclude if subpath contains /tests/ or /mocks/
-        if [[ "$subpath_lower" != */code/${comp_lower}/* ]]; then
+        if [[ "$subpath_lower" != */code/${comp_lower}/* && "$subpath_lower" != */code/evo_middleware/core/${comp_lower}/* ]]; then
             continue
         fi
         if [[ "$subpath_lower" == *"/tests/"* || "$subpath_lower" == *"/mocks/"* ]]; then
             continue
         fi
-
-        echo "  Processing: $idx"
 
         lines=$(awk '
             BEGIN { IGNORECASE=1; found=0 }
@@ -77,16 +74,12 @@ find "$COMP_WISE_HTML_BASE" -maxdepth 1 -type d -name "*_coverage_html" | while 
             }
         ' "$idx")
 
-        echo "    AWK output: $lines"
-
         if [[ "$lines" =~ ^[0-9]+$ ]]; then
             total_lines=$((total_lines + lines))
-            echo "    TOTAL SO FAR: $total_lines"
         fi
 		
     done < <(find "$comp_dir" -type f -name index.html)
 
-    echo "WRITING: $comp,$total_lines"
     echo "$comp,$total_lines" >> "$OUTPUT_CSV_1"
 done
 
@@ -151,6 +144,8 @@ awk -F, '
         OFS=",";
         g = ($7 ~ /^[0-9.]+$/) ? $7 : 0;   # G column (7th)
         h = ($8 ~ /^[0-9.]+$/) ? $8 : 0;   # H column (8th)
+	g = (g == "" ? 0 : g);
+        h = (h == "" ? 0 : h);
         pct = (g > 0) ? (h/g)*100 : 0;
         $9 = sprintf("%.5f", pct);
         print
@@ -268,3 +263,5 @@ done < "$HTML_FILE"
 } > "$OUTPUT_HTML"
 
 echo "Component-wise_Coverage_Summary.html generated at $OUTPUT_HTML"
+
+echo "===================================GCOV Generation Completed Successfully======================================="
