@@ -19,9 +19,8 @@
  *
  * @Author - GitHub CoPilot
  * @Created date - 12-06-2025
- * 
- * @brief This file contains the Mock Class header file GTest L2 Test cases
-    for casm Interfaces it uses Unique class object to handle C to CPP call transition.
+ *  @brief This file contains the Mock Class header file GTest L2 Test cases
+ *   for casm Interfaces it uses Unique class object to handle C to CPP call transition.
  */
 
 #ifndef CORE_4_0_MOCK_HEADER
