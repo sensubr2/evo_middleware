@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # -----------------------------------------------------------------------------
-# Script to:
+# Script to:  
 #   1. Generate src_paths.mk for each component using list_folders.sh
 #   2. Run clocScript.sh for each component listed in components.md.
 #   3. Parse cloc.xml for C/C++ code lines and write a Consolidated_Data.csv
