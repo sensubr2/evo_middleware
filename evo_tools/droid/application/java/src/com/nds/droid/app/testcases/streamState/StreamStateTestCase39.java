@@ -1,7 +1,6 @@
 package com.nds.droid.app.testcases.streamState;
 
 import com.nds.core.FeatureNotSupportedException;
-import com.nds.droid.app.testcases.streamState.StreamStateTestCase35.Listner;
 import com.nds.droid.framework.testapp.TestCase;
 import com.nds.droid.framework.testapp.TestCaseParam;
 import com.nds.droid.framework.util.TestLog;
