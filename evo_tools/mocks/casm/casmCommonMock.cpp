@@ -590,4 +590,86 @@ GCA_STATUS APISetFPAnimProperties(FP_ANIM_PROPS *fp_anim_props)
     return (GetInstance<casmCommonMock>().APISetFPAnimProperties(fp_anim_props));
 }
 
+USHORT CA_RegisterForDRMServiceStatus(DRM_SERVICE_NOTIFY_TYPE service_request, DRM_SERVICE_STATUS_NOTIFY_CB service_cb_func)
+{
+    return (GetInstance<casmCommonMock>().CA_RegisterForDRMServiceStatus(service_request, service_cb_func));
+}
+
+void VGDRM_Support_InitActivationObject(void)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_InitActivationObject();
+}
+
+STATUS VGDRM_Support_DestroyActivationObj(void)
+{
+    return (GetInstance<casmCommonMock>().VGDRM_Support_DestroyActivationObj());
+}
+
+void VGDRM_Support_ResetActivationObjectInfo(void)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_ResetActivationObjectInfo();
+}
+
+void VGDRM_Support_ProcessActivationObj(void *payload)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_ProcessActivationObj(payload);
+}
+
+void VGDRM_Support_ActionDsamPerformOperation(void *payload)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_ActionDsamPerformOperation(payload);
+}
+
+void VGDRM_Support_ActionDsamSetSGWAddress(void)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_ActionDsamSetSGWAddress();
+}
+
+STATUS VGDRM_Support_GetActivationStatus(VGDRM_DRMA_STATUS *p_app_status)
+{
+    return (GetInstance<casmCommonMock>().VGDRM_Support_GetActivationStatus(p_app_status));
+}
+
+void VGDRM_Support_DRMServiceStatusClientRegistrationHdlr(void *payload)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_DRMServiceStatusClientRegistrationHdlr(payload);
+}
+
+void VGDRM_Support_InitDRMServiceStatusInfo(void)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_InitDRMServiceStatusInfo();
+}
+
+VGDRM_DRMA_STATUS VGDRM_CheckActivationStatusUpdate(void)
+{
+    return (GetInstance<casmCommonMock>().VGDRM_CheckActivationStatusUpdate());
+}
+
+void VGDRM_Support_GetActivationObjectHandle(uint32_t *handle)
+{
+    GetInstance<casmCommonMock>().VGDRM_Support_GetActivationObjectHandle(handle);
+}
+
+#ifdef FEATURE_DASH_WIDEVINE_DRM
+void VGDRM_RemoveWVProvisonCertificate(void)
+{
+    GetInstance<casmCommonMock>().VGDRM_RemoveWVProvisonCertificate();
+}
+
+void VGDRM_RemoveServiceCertificate(void)
+{
+    GetInstance<casmCommonMock>().VGDRM_RemoveServiceCertificate();
+}
+
+STATUS VGDRM_Support_CheckWidevineDRMHardeningService(void)
+{
+    return (GetInstance<casmCommonMock>().VGDRM_Support_CheckWidevineDRMHardeningService());
+}
+#endif
+
+STATUS VGDRM_Support_GetLastReceptionData(uint32_t *type, uint32_t *timedate)
+{
+    return (GetInstance<casmCommonMock>().VGDRM_Support_GetLastReceptionData(type, timedate));
+}
+
 }
