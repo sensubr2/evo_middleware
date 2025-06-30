@@ -19,7 +19,7 @@ PR_NUMBER = os.environ.get("PR_NUMBER") # Get PR number
 GITHUB_CHECK_NAME = os.environ.get("GITHUB_CHECK_NAME", f"Jenkins {JENKINS_JOB_NAME or 'Job'}") # e.g., "L1 - Build"
 
 # --- Constants ---
-MAX_QUEUE_WAIT_SECONDS = 300  # 5 minutes
+MAX_QUEUE_WAIT_SECONDS = 600  # 10 minutes
 MAX_BUILD_WAIT_SECONDS = 3600 # 1 hour
 POLL_INTERVAL_SECONDS = 20
 
@@ -173,6 +173,15 @@ def main():
             sys.stdout.flush()
             queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
 
+        # --- Immediately save the queue item number for cleanup ---
+        # Sanitize job name for a safe filename
+        sanitized_job_name = JENKINS_JOB_NAME.replace('/', '_').replace('\\', '_')
+        queue_id_filename = f"queue_id_{sanitized_job_name}.txt"
+        print(f"Saving queue item ID {queue_item_number} to file '{queue_id_filename}' for cleanup.")
+        sys.stdout.flush()
+        with open(queue_id_filename, "w") as f:
+            f.write(str(queue_item_number))
+
         build_number = None
         print("Waiting for the build to start...")
         sys.stdout.flush()
@@ -182,6 +191,14 @@ def main():
                 queue_item_info = server.get_queue_item(queue_item_number)
                 if queue_item_info.get('executable') and queue_item_info['executable'].get('number'):
                     build_number = queue_item_info['executable']['number']
+
+                    build_number_filename = f"build_num_{sanitized_job_name}.txt"
+
+                    # Save the build number to a file so the cleanup step can access it
+                    print(f"Saving build number {build_number} to file '{build_number_filename}' for cleanup step.")
+                    sys.stdout.flush()
+                    with open(build_number_filename, "w") as f:
+                        f.write(str(build_number))
                     jenkins_build_url = queue_item_info['executable']['url']
                     print(f"Build started! Number: {build_number}, URL: {jenkins_build_url}")
                     sys.stdout.flush()
