@@ -19,8 +19,9 @@
  *
  * @Author - GitHub CoPilot
  * @Created date - 12-06-2025
- *  @brief This file contains the Mock Class header file GTest L2 Test cases
- *   for casm Interfaces it uses Unique class object to handle C to CPP call transition.
+ *
+ * @brief This file contains the Mock Class header file GTest L2 Test cases
+    for casm Interfaces it uses Unique class object to handle C to CPP call transition.
  */
 
 #ifndef CORE_4_0_MOCK_HEADER
@@ -53,6 +54,7 @@ extern "C" {
 #include "caemail.h"
 #include "caerr.h"
 #include "cautil.h"
+#include "vg_dsam.h"
 
 #ifdef __cplusplus
 }
@@ -181,6 +183,25 @@ public:
     MOCK_METHOD(GCA_STATUS, APICaUserDisableRestrictions, (void), ());
     MOCK_METHOD(GCA_STATUS, APICaUserGetParentalRating,(UBYTE user_id, UBYTE *param_value), ());
     MOCK_METHOD(GCA_STATUS, APISetFPAnimProperties, (FP_ANIM_PROPS *fp_anim_props), ());
+	// Mock APIs for vg_dsam.h public functions
+    MOCK_METHOD(USHORT, CA_RegisterForDRMServiceStatus, (DRM_SERVICE_NOTIFY_TYPE service_request, DRM_SERVICE_STATUS_NOTIFY_CB service_cb_func), ());
+    MOCK_METHOD(void, VGDRM_Support_InitActivationObject, (), ());
+    MOCK_METHOD(STATUS, VGDRM_Support_DestroyActivationObj, (), ());
+    MOCK_METHOD(void, VGDRM_Support_ResetActivationObjectInfo, (), ());
+    MOCK_METHOD(void, VGDRM_Support_ProcessActivationObj, (void *payload), ());
+    MOCK_METHOD(void, VGDRM_Support_ActionDsamPerformOperation, (void *payload), ());
+    MOCK_METHOD(void, VGDRM_Support_ActionDsamSetSGWAddress, (), ());
+    MOCK_METHOD(STATUS, VGDRM_Support_GetActivationStatus, (VGDRM_DRMA_STATUS *p_app_status), ());
+    MOCK_METHOD(void, VGDRM_Support_DRMServiceStatusClientRegistrationHdlr, (void *payload), ());
+    MOCK_METHOD(void, VGDRM_Support_InitDRMServiceStatusInfo, (), ());
+    MOCK_METHOD(VGDRM_DRMA_STATUS, VGDRM_CheckActivationStatusUpdate, (), ());
+    MOCK_METHOD(void, VGDRM_Support_GetActivationObjectHandle, (uint32_t *handle), ());
+#ifdef FEATURE_DASH_WIDEVINE_DRM
+    MOCK_METHOD(void, VGDRM_RemoveWVProvisonCertificate, (), ());
+    MOCK_METHOD(void, VGDRM_RemoveServiceCertificate, (), ());
+    MOCK_METHOD(STATUS, VGDRM_Support_CheckWidevineDRMHardeningService, (), ());
+#endif
+    MOCK_METHOD(STATUS, VGDRM_Support_GetLastReceptionData, (uint32_t *type, uint32_t *timedate), ());
 };
 
 #endif /* CORE_4_0_MOCK_HEADER */

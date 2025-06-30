@@ -2297,4 +2297,145 @@ STATUS CONTEXT_HandlePendingSwap(void)
     return(GetInstance<Core_4_0CommonMock>().CONTEXT_HandlePendingSwap());
 }
 
+/* Mock Function Implementation for Bouquet Management */
+STATUS APIEnableBouquet(USHORT bouquet_id)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIEnableBouquet(bouquet_id));
+}
+
+STATUS APIDisableBouquet(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIDisableBouquet());
+}
+
+/* Mock Function Implementation for EIT Service Management */
+STATUS APIEnableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIEnableEitService(service_ref, table));
+}
+
+STATUS APIDisableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIDisableEitService(service_ref, table));
+}
+
+STATUS APIDisableAllEitServices(TABLE_TYPE table)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIDisableAllEitServices(table));
+}
+
+/* Mock Function Implementation for Schedule Order Management */
+STATUS APICommenceScheduleOrder(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().APICommenceScheduleOrder());
+}
+
+STATUS APIFinishScheduleOrder(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIFinishScheduleOrder());
+}
+
+/* Mock Function Implementation for Network and Table Configuration */
+STATUS APISetNetworkId(USHORT network_id)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISetNetworkId(network_id));
+}
+
+STATUS APISetTablePID(TABLE_TYPE table_type, USHORT pid)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISetTablePID(table_type, pid));
+}
+
+STATUS APISetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISetTableTimeOut(table_type, Other, timeout));
+}
+
+STATUS APIGetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT *timeout)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetTableTimeOut(table_type, Other, timeout));
+}
+
+/* Mock Function Implementation for Passphrase Registration */
+STATUS APIRegisterNITPassphrase(UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIRegisterNITPassphrase(num_nit_passphrases, nit_passphrase));
+}
+
+STATUS APIRegisterBATPassphrase(UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIRegisterBATPassphrase(num_bat_passphrases, bat_passphrase));
+}
+
+/* Mock Function Implementation for Event Information Requests */
+STATUS APIRequestEventInfo(TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIRequestEventInfo(tag, event_info_req, event_info_res));
+}
+
+STATUS APICancelEventRequest(ULONG flag, TAG tag)
+{
+    return (GetInstance<Core_4_0CommonMock>().APICancelEventRequest(flag, tag));
+}
+
+/* Mock Function Implementation for TOT Offset Management */
+STATUS APISetTOTOffsetReceivedFromGatway(COUNTRY_CODE country, UBYTE region, LONG totOffset)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISetTOTOffsetReceivedFromGatway(country, region, totOffset));
+}
+
+/* Mock Function Implementation for SKEVTB Table Acquisition */
+STATUS APIEnableSKEVTBTableAcquisition(TABLE_TYPE table)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIEnableSKEVTBTableAcquisition(table));
+}
+
+STATUS APIDisableSKEVTBTableAcquisition(TABLE_TYPE table)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIDisableSKEVTBTableAcquisition(table));
+}
+
+STATUS APISetBDLServicesForSKEVTBAcquisition(const SERVICE_REF *service_ref, USHORT num_bdl_services)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISetBDLServicesForSKEVTBAcquisition(service_ref, num_bdl_services));
+}
+
+/* Mock Function Implementation for SI Update Notification */
+STATUS APIRegisterSIUpdateNotification(TABLE_TYPE si_table_type, TID_EXTENSIONS tid_extensions, XCONNECTION_HANDLE xconnection, NotifySIAvailableCallback notifySIAvailableCallback)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIRegisterSIUpdateNotification(si_table_type, tid_extensions, xconnection, notifySIAvailableCallback));
+}
+
+STATUS APIUnRegisterSIUpdateNotification(TABLE_TYPE table_type)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIUnRegisterSIUpdateNotification(table_type));
+}
+
+STATUS CU_CreateContentIdentifier(CU_CONTENT_SOURCE source, CU_CONTENT_TYPE type, void *content_data, unsigned char *content_identifier, unsigned long buffer_length)
+{
+    return (GetInstance<Core_4_0CommonMock>().CU_CreateContentIdentifier(source, type, content_data, content_identifier, buffer_length));
+}
+
+#ifdef ENABLE_LP64_SUPPORT
+STATUS CU_ReleaseContentIdReference(UBYTE *content_identifier, CU_RELEASE_CONTENT_REF_TYPE content_data_type)
+{
+    return (GetInstance<Core_4_0CommonMock>().CU_ReleaseContentIdReference(content_identifier, content_data_type));
+}
+#endif
+
+STATUS CU_GetContentType(unsigned char *content_identifier, CU_CONTENT_TYPE *type)
+{
+    return (GetInstance<Core_4_0CommonMock>().CU_GetContentType(content_identifier, type));
+}
+
+STATUS CU_GetContentSource(unsigned char *content_identifier, CU_CONTENT_SOURCE *source)
+{
+    return (GetInstance<Core_4_0CommonMock>().CU_GetContentSource(content_identifier, source));
+}
+
+STATUS CU_GetContentReference(unsigned char *content_identifier, CU_GET_CONTENT_REF_TYPE content_data_type, void *content_data, unsigned long buffer_length)
+{
+    return (GetInstance<Core_4_0CommonMock>().CU_GetContentReference(content_identifier, content_data_type, content_data, buffer_length));
+}
+
 }

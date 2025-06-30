@@ -72,6 +72,7 @@ extern "C" {
 #include "apicontext.h"
 #include "apiinit.h"
 #include "apirtc.h"
+#include "apidbm.h"
 
 /* Intermodule includes*/
 #include "tv_core.h"
@@ -133,6 +134,9 @@ extern "C" {
 #include "svmnvram.h"
 #include "drv_adapt.h"
 #include "svmttxt.h"
+#include "device.h"
+#include "locator.h"
+#include "content_util.h"
 
 extern void InitSVMDsmccModule(void);
 extern void InitSVMNDSPrivateTriggerModule(void);
@@ -595,7 +599,53 @@ public:
     MOCK_METHOD(STATUS, APIXLocatorEventMake, (XBOOL valid_event_id, const DVB_EVENT_REF *p_dvb_event_ref, XLOCATOR_EVENT *p_xloc_event), ());
     MOCK_METHOD(STATUS, APIXSwitchSystemModeApp, (void), ());
     MOCK_METHOD(STATUS, APIXSwitchSystemModeExternal, (void), ());
+	 /* Mock APIs for Bouquet Management */
+    MOCK_METHOD(STATUS, APIEnableBouquet, (USHORT bouquet_id), ());
+    MOCK_METHOD(STATUS, APIDisableBouquet, (), ());
 
+    /* Mock APIs for EIT Service Management */
+    MOCK_METHOD(STATUS, APIEnableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ());
+    MOCK_METHOD(STATUS, APIDisableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ());
+    MOCK_METHOD(STATUS, APIDisableAllEitServices, (TABLE_TYPE table), ());
+
+    /* Mock APIs for Schedule Order Management */
+    MOCK_METHOD(STATUS, APICommenceScheduleOrder, (), ());
+    MOCK_METHOD(STATUS, APIFinishScheduleOrder, (), ());
+
+    /* Mock APIs for Network and Table Configuration */
+    MOCK_METHOD(STATUS, APISetNetworkId, (USHORT network_id), ());
+    MOCK_METHOD(STATUS, APISetTablePID, (TABLE_TYPE table_type, USHORT pid), ());
+    MOCK_METHOD(STATUS, APISetTableTimeOut, (TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout), ());
+    MOCK_METHOD(STATUS, APIGetTableTimeOut, (TABLE_TYPE table_type, BOOLEAN Other, USHORT *timeout), ());
+
+    /* Mock APIs for Passphrase Registration */
+    MOCK_METHOD(STATUS, APIRegisterNITPassphrase, (UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase), ());
+    MOCK_METHOD(STATUS, APIRegisterBATPassphrase, (UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase), ());
+
+    /* Mock APIs for Event Information Requests */
+    MOCK_METHOD(STATUS, APIRequestEventInfo, (TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res), ());
+    MOCK_METHOD(STATUS, APICancelEventRequest, (ULONG flag, TAG tag), ());
+
+    /* Mock APIs for TOT Offset Management */
+    MOCK_METHOD(STATUS, APISetTOTOffsetReceivedFromGatway, (COUNTRY_CODE country, UBYTE region, LONG totOffset), ());
+
+    /* Mock APIs for SKEVTB Table Acquisition */
+    MOCK_METHOD(STATUS, APIEnableSKEVTBTableAcquisition, (TABLE_TYPE table), ());
+    MOCK_METHOD(STATUS, APIDisableSKEVTBTableAcquisition, (TABLE_TYPE table), ());
+    MOCK_METHOD(STATUS, APISetBDLServicesForSKEVTBAcquisition, (const SERVICE_REF *service_ref, USHORT num_bdl_services), ());
+
+    /* Mock APIs for SI Update Notification */
+    MOCK_METHOD(STATUS, APIRegisterSIUpdateNotification, (TABLE_TYPE si_table_type, TID_EXTENSIONS tid_extensions, XCONNECTION_HANDLE xconnection, NotifySIAvailableCallback notifySIAvailableCallback), ());
+    MOCK_METHOD(STATUS, APIUnRegisterSIUpdateNotification, (TABLE_TYPE table_type), ());
+	
+	// Mock APIs for content_util.h public functions
+    MOCK_METHOD(STATUS, CU_CreateContentIdentifier, (CU_CONTENT_SOURCE source, CU_CONTENT_TYPE type, void *content_data, unsigned char *content_identifier, unsigned long buffer_length), ());
+#ifdef ENABLE_LP64_SUPPORT
+    MOCK_METHOD(STATUS, CU_ReleaseContentIdReference, (UBYTE *content_identifier, CU_RELEASE_CONTENT_REF_TYPE content_data_type), ());
+#endif
+    MOCK_METHOD(STATUS, CU_GetContentType, (unsigned char *content_identifier, CU_CONTENT_TYPE *type), ());
+    MOCK_METHOD(STATUS, CU_GetContentSource, (unsigned char *content_identifier, CU_CONTENT_SOURCE *source), ());
+    MOCK_METHOD(STATUS, CU_GetContentReference, (unsigned char *content_identifier, CU_GET_CONTENT_REF_TYPE content_data_type, void *content_data, unsigned long buffer_length), ());
 };
 
 #endif /* CORE_4_0_MOCK_HEADER */
