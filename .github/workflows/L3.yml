@@ -3,13 +3,9 @@ name: L3
 on:
   pull_request:
     branches:
-      - master  # Adjust to your main branch or other branches as needed
-      # - develop
-      # - 'feature/**'
-    paths-ignore: # Ignore changes in these paths
-      - '.github/**' # Ignore any changes within the .github directory
-
-  #workflow_dispatch: # Allows manual triggering
+      - master
+    paths-ignore:
+      - '.github/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -17,69 +13,141 @@ concurrency:
 
 jobs:
   L3:
+    name: L3
     runs-on: EngIT
+    steps:
+      - run: echo "L3 workflow initiated. Starting parallel build groups."
+
+  EVP_HW:
+    name: "HW - ${{ matrix.job.name }}"
+    needs: L3
+    runs-on: EngIT
+    strategy:
+      fail-fast: true # Abort all if any job in this matrix fails
+      matrix:
+        job:
+          - { name: "Evo-C_Astro_L3", path: "EVP_L3_Builds/Evo-C_Astro_L3" }
+          - { name: "Evo-C_Bein_L3", path: "EVP_L3_Builds/Evo-C_Bein_L3" }
+          - { name: "Evo_TataPlay_L3", path: "EVP_L3_Builds/Evo_TataPlay_L3" }
     permissions:
-      contents: read    # Required to checkout the repository
-      statuses: write  # Required to update commit statuses
-    
+      contents: read
+      statuses: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Set up Python
+
+      - name: Set up Python and Install Dependencies
         uses: actions/setup-python@v5
         with:
-          python-version: '3.9' # Or your preferred Python version
+          python-version: '3.9'
+      - run: python -m pip install --upgrade pip python-jenkins requests
 
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          required_packages="python-jenkins requests"
-          
-          for package_name in $required_packages; do
-            echo "Checking for $package_name..."
-            # Use "python -m pip show" which exits with non-zero if package is not found
-            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
-              echo "$package_name not found. Installing $package_name..."
-              python -m pip install "$package_name"
-            else
-              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
-              echo "$package_name is already installed (version $current_version)."
-            fi
-          done
-
-      - name: Trigger L3 Job and Monitor Status
+      - name: Trigger Jenkins Job
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }} # Branch or tag name
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          JENKINS_JOB_NAME: ${{ matrix.job.path }}
+          GITHUB_CHECK_NAME: "L3 - HW - ${{ matrix.job.name }}"
         run: |
-          set -e # Exit immediately if a command exits with a non-zero status.
+          echo "Triggering Jenkins job: ${{ env.JENKINS_JOB_NAME }}"
+          python .github/scripts/trigger_jenkins.py
+      
+      - name: Abort Jenkins Job Cancellation
+        # This step runs always, even if the job is cancelled or fails.
+        if: always()
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job.path }}
+        run: |
+          if [[ "${{ job.status }}" == "success" ]]; then
+            echo "Workflow job succeeded. No cleanup needed."
+            exit 0
+          fi
 
-          # IMPORTANT: Replace these with the actual full names of your 5 Jenkins jobs
-          # The format should be "FolderName/JobName"
-          JENKINS_JOBS_TO_TRIGGER=(
-            "EVP_L3_Builds/Evo-C_Astro_L3"
-            "EVP_L3_Builds/Evo-C_Bein_L3"
-            "EVP_L3_Builds/Evo-C_TataPlay_vSTB"
-            "EVP_L3_Builds/Evo-C_TataPlay_vSTB_Debug"
-          )
+          echo "Workflow job status is '${{ job.status }}'. Initiating cleanup."
+          SANITIZED_JOB_NAME=$(echo "${JENKINS_JOB_NAME}" | tr '/' '_')
+          BUILD_NUMBER_FILE="build_num_${SANITIZED_JOB_NAME}.txt"
+          QUEUE_ID_FILE="queue_id_${SANITIZED_JOB_NAME}.txt"
 
-          for job_full_path in "${JENKINS_JOBS_TO_TRIGGER[@]}"; do
-            echo "--------------------------------------------------"
-            echo "Processing Jenkins job: ${job_full_path}"
-            echo "--------------------------------------------------"
+          if [[ -f "${BUILD_NUMBER_FILE}" ]]; then
+            BUILD_NUMBER=$(cat "${BUILD_NUMBER_FILE}")
+            echo "Build number file found. Attempting to abort Jenkins build #${BUILD_NUMBER}."
+            python -c "import jenkins, sys; server = jenkins.Jenkins('$JENKINS_URL', username='$JENKINS_USERNAME', password='$JENKINS_API_TOKEN'); server.stop_build('$JENKINS_JOB_NAME', int('$BUILD_NUMBER'))"
+          elif [[ -f "${QUEUE_ID_FILE}" ]]; then
+            QUEUE_ID=$(cat "${QUEUE_ID_FILE}")
+            echo "Build number not found, but queue ID file exists. Attempting to cancel queue item #${QUEUE_ID}."
+            python -c "import jenkins, sys; server = jenkins.Jenkins('$JENKINS_URL', username='$JENKINS_USERNAME', password='$JENKINS_API_TOKEN'); server.cancel_queue(int('$QUEUE_ID'))"
+          else
+            echo "No Jenkins build number or queue ID file was found to abort."
+          fi
+  
+  EVP_VSTB:
+    name: "VSTB - ${{ matrix.job.name }}"
+    needs: L3
+    runs-on: EngIT
+    strategy:
+      fail-fast: true # Abort all if any job in this matrix fails
+      matrix:
+        job:
+          - { name: "Evo-C_TataPlay_IVY_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_IVY_vSTB" }
+          - { name: "Evo-C_TataPlay_Panna_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_Panna_vSTB" }
+          - { name: "Evo-C_TataPlay_Phoenix1_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix1_vSTB" }
+          - { name: "Evo-C_TataPlay_Phoenix3_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix3_vSTB" }
+          - { name: "Evo-C_TataPlay_T51_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_T51_vSTB" }
+          - { name: "Evo-C_TataPlay_T52_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_T52_vSTB" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-            # Extract the job's own name from the full path for a cleaner check name
-            job_short_name=$(basename "${job_full_path}")
+      - name: Set up Python and Install Dependencies
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - run: python -m pip install --upgrade pip python-jenkins requests
 
-            export JENKINS_JOB_NAME="${job_full_path}"
-            export GITHUB_CHECK_NAME="L3 - ${job_short_name}" # e.g., "L3 - YourFirstJobName"
+      - name: Trigger Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          JENKINS_JOB_NAME: ${{ matrix.job.path }}
+          GITHUB_CHECK_NAME: "L3 - VSTB - ${{ matrix.job.name }}"
+        run: |
+           echo "Triggering Jenkins job: ${{ env.JENKINS_JOB_NAME }}"
+           python .github/scripts/trigger_jenkins.py
 
-            echo "Triggering Jenkins job: ${JENKINS_JOB_NAME} with GitHub check name: ${GITHUB_CHECK_NAME}"
-            python .github/scripts/trigger_jenkins.py
-            done
+      - name: Abort Jenkins Job on Cancellation
+        if: always()
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job.path }}
+        run: |
+          if [[ "${{ job.status }}" != "success" ]]; then
+            SANITIZED_JOB_NAME=$(echo "${JENKINS_JOB_NAME}" | tr '/' '_')
+            BUILD_NUMBER_FILE="build_num_${SANITIZED_JOB_NAME}.txt"
+            if [[ -f "${BUILD_NUMBER_FILE}" ]]; then
+              BUILD_NUMBER=$(cat "${BUILD_NUMBER_FILE}")
+              echo "Workflow job status is '${{ job.status }}'. Attempting to abort Jenkins build #${BUILD_NUMBER}."
+              python -c "import jenkins, sys; server = jenkins.Jenkins('$JENKINS_URL', username='$JENKINS_USERNAME', password='$JENKINS_API_TOKEN'); server.stop_build('$JENKINS_JOB_NAME', int('$BUILD_NUMBER'))"
+            else
+              echo "Workflow job status is '${{ job.status }}', but no Jenkins build number file was found to abort."
+            fi
+          else
+            echo "Workflow job status is '${{ job.status }}'. No cleanup needed or Jenkins job did not start."
+          fi
