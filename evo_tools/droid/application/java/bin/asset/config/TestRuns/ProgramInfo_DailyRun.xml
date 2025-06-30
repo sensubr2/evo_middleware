@@ -1,0 +1,8 @@
+<!--  Program info TestCases  -->
+<project name="EPG Engine">
+    
+       <suite  name="ProgramInfo" desc="Test cases for program info " enable="true">
+                <testcase name="S6_T1_ProgramInfo" enable="true"  desc="Program info scenarioes" />
+       </suite>
+
+</project>
