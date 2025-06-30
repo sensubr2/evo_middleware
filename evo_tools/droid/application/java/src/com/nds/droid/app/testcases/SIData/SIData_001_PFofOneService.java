@@ -10,7 +10,7 @@
  *
  *  Project Name        :  EVENT/Droid
  *  Task/Module Name    :  EVENT(PF and GUIDE)
- *  File Name           :  EVENT_001_PFofOneService.java
+ *  File Name           :  SIData_001_PFofOneService.java
  *  Author              :  Ajayk
  *
  *****************************************************************************
@@ -70,7 +70,7 @@ import com.nds.epg.stream.StreamException;
 
 public class SIData_001_PFofOneService extends TestCase implements SIQueryListener {
 
-	private String testcaseName = " EVENT_001_PFofOneService ";
+	private String testcaseName = " SIData_001_PFofOneService ";
 	private SIManager siManager = null;
 	private EventList eventList = null;
 	private boolean testResult = false;
