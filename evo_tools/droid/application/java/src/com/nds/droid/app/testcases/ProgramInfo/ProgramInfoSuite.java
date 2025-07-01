@@ -20,7 +20,7 @@ public class ProgramInfoSuite extends Suite {
 			TestLog.debug("tunning to channel:");
 			serviceSelector.tuneToChannel(ParameterExtractor.getIntParamValue(
 					param, "CHANNEL_NUMBER"));
-			stall(180000);
+			stall(1800);
 		} catch (IllegalArgumentException e) {
 			TestLog.debug("Got IllegalArgumentException:");
 		} catch (ServiceNotFoundException e) {
