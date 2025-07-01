@@ -1129,10 +1129,12 @@
 		<include name ="**/testcases/WifiControlPoint/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/booking/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tsppb2_off" />
+		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_off" />
 
                            <!--  Tata Sky (tsppb2_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/BookRecording/**"	if="target_tsppb2_v_off" />
+		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_off" />
 
 		           <!--  ViaSet(enppb6) List-->
 
