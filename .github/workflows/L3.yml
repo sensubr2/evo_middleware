@@ -12,142 +12,322 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # ===================================================================
+  # Final Summary Job
+  # ===================================================================
   L3:
     name: L3
     runs-on: EngIT
+    needs: [EVO_Summary, EVO_C_Summary]
+    if: always()
     steps:
-      - run: echo "L3 workflow initiated. Starting parallel build groups."
-
-  EVP_HW:
-    name: "HW - ${{ matrix.job.name }}"
-    needs: L3
-    runs-on: EngIT
-    strategy:
-      fail-fast: true # Abort all if any job in this matrix fails
-      matrix:
-        job:
-          - { name: "Evo-C_Astro_L3", path: "EVP_L3_Builds/Evo-C_Astro_L3" }
-          - { name: "Evo-C_Bein_L3", path: "EVP_L3_Builds/Evo-C_Bein_L3" }
-          - { name: "Evo_TataPlay_L3", path: "EVP_L3_Builds/Evo_TataPlay_L3" }
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python and Install Dependencies
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
-      - run: python -m pip install --upgrade pip python-jenkins requests
-
-      - name: Trigger Jenkins Job
+      - name: Check L3 Final Status
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          JENKINS_JOB_NAME: ${{ matrix.job.path }}
-          GITHUB_CHECK_NAME: "L3 - HW - ${{ matrix.job.name }}"
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
         run: |
-          echo "Triggering Jenkins job: ${{ env.JENKINS_JOB_NAME }}"
-          python .github/scripts/trigger_jenkins.py
-      
-      - name: Abort Jenkins Job Cancellation
-        # This step runs always, even if the job is cancelled or fails.
-        if: always()
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ matrix.job.path }}
-        run: |
-          if [[ "${{ job.status }}" == "success" ]]; then
-            echo "Workflow job succeeded. No cleanup needed."
-            exit 0
-          fi
+          python -c '
+          import json, sys, os
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [job for job, data in needs_context.items() if data.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print("All L3 groups passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"One or more L3 groups failed: {failed_jobs}")
+              sys.exit(1)
+          '
 
-          echo "Workflow job status is '${{ job.status }}'. Initiating cleanup."
-          SANITIZED_JOB_NAME=$(echo "${JENKINS_JOB_NAME}" | tr '/' '_')
-          BUILD_NUMBER_FILE="build_num_${SANITIZED_JOB_NAME}.txt"
-          QUEUE_ID_FILE="queue_id_${SANITIZED_JOB_NAME}.txt"
+  # ===================================================================
+  # Top-Level Group Summaries (L3 Children)
+  # ===================================================================
+  EVO_C_Summary:
+    name: EVO-C
+    needs: [EVO_C_Astro_Summary, EVO_C_Bein_Summary]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO-C"
+      needs_context: ${{ toJSON(needs) }}
 
-          if [[ -f "${BUILD_NUMBER_FILE}" ]]; then
-            BUILD_NUMBER=$(cat "${BUILD_NUMBER_FILE}")
-            echo "Build number file found. Attempting to abort Jenkins build #${BUILD_NUMBER}."
-            python -c "import jenkins, sys; server = jenkins.Jenkins('$JENKINS_URL', username='$JENKINS_USERNAME', password='$JENKINS_API_TOKEN'); server.stop_build('$JENKINS_JOB_NAME', int('$BUILD_NUMBER'))"
-          elif [[ -f "${QUEUE_ID_FILE}" ]]; then
-            QUEUE_ID=$(cat "${QUEUE_ID_FILE}")
-            echo "Build number not found, but queue ID file exists. Attempting to cancel queue item #${QUEUE_ID}."
-            python -c "import jenkins, sys; server = jenkins.Jenkins('$JENKINS_URL', username='$JENKINS_USERNAME', password='$JENKINS_API_TOKEN'); server.cancel_queue(int('$QUEUE_ID'))"
-          else
-            echo "No Jenkins build number or queue ID file was found to abort."
-          fi
-  
-  EVP_VSTB:
-    name: "VSTB - ${{ matrix.job.name }}"
-    needs: L3
-    runs-on: EngIT
-    strategy:
-      fail-fast: true # Abort all if any job in this matrix fails
-      matrix:
-        job:
-          - { name: "Evo-C_TataPlay_IVY_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_IVY_vSTB" }
-          - { name: "Evo-C_TataPlay_Panna_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_Panna_vSTB" }
-          - { name: "Evo-C_TataPlay_Phoenix1_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix1_vSTB" }
-          - { name: "Evo-C_TataPlay_Phoenix3_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix3_vSTB" }
-          - { name: "Evo-C_TataPlay_T51_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_T51_vSTB" }
-          - { name: "Evo-C_TataPlay_T52_vSTB", path: "EVP_L3_Builds/Evo-C_TataPlay_T52_vSTB" }
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+  EVO_Summary:
+    name: EVO
+    needs: [EVO_Astro_Summary, EVO_Bein_Summary, EVO_Tataplay_Summary]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO"
+      needs_context: ${{ toJSON(needs) }}
 
-      - name: Set up Python and Install Dependencies
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - run: python -m pip install --upgrade pip python-jenkins requests
+  # ===================================================================
+  # EVO-C Child Summaries
+  # ===================================================================
+  EVO_C_Astro_Summary:
+    name: Astro
+    needs: [EVO_C_Astro_HW_Summary, EVO_C_Astro_VSTB_Summary]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO-C / Astro"
+      needs_context: ${{ toJSON(needs) }}
 
-      - name: Trigger Jenkins Job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          JENKINS_JOB_NAME: ${{ matrix.job.path }}
-          GITHUB_CHECK_NAME: "L3 - VSTB - ${{ matrix.job.name }}"
-        run: |
-           echo "Triggering Jenkins job: ${{ env.JENKINS_JOB_NAME }}"
-           python .github/scripts/trigger_jenkins.py
+  EVO_C_Bein_Summary:
+    name: Bein
+    needs: [EVO_C_Bein_HW_Summary, EVO_C_Bein_VSTB_Summary]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO-C / Bein"
+      needs_context: ${{ toJSON(needs) }}
 
-      - name: Abort Jenkins Job on Cancellation
-        if: always()
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ matrix.job.path }}
-        run: |
-          if [[ "${{ job.status }}" != "success" ]]; then
-            SANITIZED_JOB_NAME=$(echo "${JENKINS_JOB_NAME}" | tr '/' '_')
-            BUILD_NUMBER_FILE="build_num_${SANITIZED_JOB_NAME}.txt"
-            if [[ -f "${BUILD_NUMBER_FILE}" ]]; then
-              BUILD_NUMBER=$(cat "${BUILD_NUMBER_FILE}")
-              echo "Workflow job status is '${{ job.status }}'. Attempting to abort Jenkins build #${BUILD_NUMBER}."
-              python -c "import jenkins, sys; server = jenkins.Jenkins('$JENKINS_URL', username='$JENKINS_USERNAME', password='$JENKINS_API_TOKEN'); server.stop_build('$JENKINS_JOB_NAME', int('$BUILD_NUMBER'))"
-            else
-              echo "Workflow job status is '${{ job.status }}', but no Jenkins build number file was found to abort."
-            fi
-          else
-            echo "Workflow job status is '${{ job.status }}'. No cleanup needed or Jenkins job did not start."
-          fi
+  # ===================================================================
+  # EVO-C HW/VSTB Summaries
+  # ===================================================================
+  EVO_C_Astro_HW_Summary:
+    name: HW
+    needs: [Evo-C_Astro_L3]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO-C / Astro / HW"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_C_Astro_VSTB_Summary:
+    name: VSTB
+    needs: [EVO_C_Astro_VSTB_Dummy]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO-C / Astro / VSTB"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_C_Bein_HW_Summary:
+    name: HW
+    needs: [Evo-C_Bein_L3]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO-C / Bein / HW"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_C_Bein_VSTB_Summary:
+    name: VSTB
+    needs: [EVO_C_Bein_VSTB_Dummy]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO-C / Bein / VSTB"
+      needs_context: ${{ toJSON(needs) }}
+
+  # ===================================================================
+  # EVO Child Summaries
+  # ===================================================================
+  EVO_Astro_Summary:
+    name: Astro
+    needs: [EVO_Astro_HW_Summary, EVO_Astro_VSTB_Summary]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Astro"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_Bein_Summary:
+    name: Bein
+    needs: [EVO_Bein_HW_Summary, EVO_Bein_VSTB_Summary]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Bein"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_Tataplay_Summary:
+    name: Tataplay
+    needs: [EVO_Tataplay_HW_Summary, EVO_Tataplay_VSTB_Summary]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Tataplay"
+      needs_context: ${{ toJSON(needs) }}
+
+  # ===================================================================
+  # EVO HW/VSTB Summaries
+  # ===================================================================
+  EVO_Astro_HW_Summary:
+    name: HW
+    needs: [EVO_Astro_HW_Dummy]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Astro / HW"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_Astro_VSTB_Summary:
+    name: VSTB
+    needs: [EVO_Astro_VSTB_Dummy]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Astro / VSTB"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_Bein_HW_Summary:
+    name: HW
+    needs: [EVO_Bein_HW_Dummy]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Bein / HW"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_Bein_VSTB_Summary:
+    name: VSTB
+    needs: [EVO_Bein_VSTB_Dummy]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Bein / VSTB"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_Tataplay_HW_Summary:
+    name: HW
+    needs: [Evo_TataPlay_L3]
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Tataplay / HW"
+      needs_context: ${{ toJSON(needs) }}
+
+  EVO_Tataplay_VSTB_Summary:
+    name: Tataplay / VSTB
+    needs:
+      - Evo_TataPlay_IVY_vSTB
+      - Evo_TataPlay_Panna_vSTB
+      - Evo_TataPlay_Phoenix1_vSTB
+      - Evo_TataPlay_Phoenix3_vSTB
+      - Evo_TataPlay_T51_vSTB
+      - Evo_TataPlay_T52_vSTB
+    uses: ./.github/workflows/job_summary.yml
+    if: always()
+    with:
+      group_name: "EVO / Tataplay / VSTB"
+      needs_context: ${{ toJSON(needs) }}
+
+  # ===================================================================
+  # Parallel Build & Dummy Jobs (Leaf Jobs)
+  # ===================================================================
+
+  # --- Real Jobs ---
+  Evo-C_Astro_L3:
+    name: "Astro-c"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_Astro_L3"
+      github_check_name: "V1"
+    secrets: inherit
+
+  Evo-C_Bein_L3:
+    name: "Bein-c"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_Bein_L3"
+      github_check_name: "Bein-c"
+    secrets: inherit
+
+  Evo_TataPlay_L3:
+    name: "Leo"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_L3"
+      github_check_name: "Leo"
+    secrets: inherit
+
+  Evo_TataPlay_IVY_vSTB:
+    name: "IVY"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_IVY_vSTB"
+      github_check_name: "VSTB-IVY"
+    secrets: inherit
+
+  Evo_TataPlay_Panna_vSTB:
+    name: "Panna"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_Panna_vSTB"
+      github_check_name: "VSTB-Panna"
+    secrets: inherit
+
+  Evo_TataPlay_Phoenix1_vSTB:
+    name: "Phoenix1"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix1_vSTB"
+      github_check_name: "VSTB-Phoenix1"
+    secrets: inherit
+
+  Evo_TataPlay_Phoenix3_vSTB:
+    name: "Phoenix3"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix3_vSTB"
+      github_check_name: "VSTB-Phoenix3"
+    secrets: inherit
+
+  Evo_TataPlay_T51_vSTB:
+    name: "T51"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_T51_vSTB"
+      github_check_name: "VSTB-T51"
+    secrets: inherit
+
+  Evo_TataPlay_T52_vSTB:
+    name: "T52"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_T52_vSTB"
+      github_check_name: "VSTB-T52"
+    secrets: inherit
+
+  # --- Dummy Jobs (using reusable workflow) ---
+  EVO_C_Astro_VSTB_Dummy:
+    uses: ./.github/workflows/dummy_job.yml
+    with:
+      job_name: "Astro"
+
+  EVO_C_Bein_VSTB_Dummy:
+    uses: ./.github/workflows/dummy_job.yml
+    with:
+      job_name: "Bein"
+
+  EVO_Astro_HW_Dummy:
+    uses: ./.github/workflows/dummy_job.yml
+    with:
+      job_name: "Astro"
+
+  EVO_Astro_VSTB_Dummy:
+    uses: ./.github/workflows/dummy_job.yml
+    with:
+      job_name: "Astro"
+
+  EVO_Bein_HW_Dummy:
+    uses: ./.github/workflows/dummy_job.yml
+    with:
+      job_name: "Bein"
+
+  EVO_Bein_VSTB_Dummy:
+    uses: ./.github/workflows/dummy_job.yml
+    with:
+      job_name: "Bein"
