@@ -1,0 +1,23 @@
+<testcase name="S9_T1_LnbSetup" desc="Merged LNB/Diseqc/Network configuration test cases">
+    <sequence name="S9_T1_LnbSetup" enable="true" desc="Merged sequence">
+        <param name="DiseqcMode1" desc="TestCase1 valid mode 1" type="int" value="3" />
+        <param name="DiseqcMode2" desc="TestCase1 valid mode 2" type="int" value="4" />
+        <param name="DiseqcMode_invalid" desc="TestCase2 invalid mode" type="int" value="8" />
+        <param name="DiseqcMode3" desc="TestCase3 valid mode" type="int" value="1" />
+        <param name="lowerOsFrequency_valid1" desc="TestCase5 lower valid" type="int" value="9750" />
+        <param name="upperOsFrequency_valid1" desc="TestCase5 upper valid" type="int" value="10600" />
+        <param name="lowerOsFrequency_invalid" desc="TestCase6 lower invalid" type="int" value="-1" />
+        <param name="upperOsFrequency_invalid" desc="TestCase6 upper invalid" type="int" value="-1" />
+        <param name="lowerOsFrequency_valid2" desc="TestCase7 lower valid" type="int" value="9750" />
+        <param name="upperOsFrequency_valid2" desc="TestCase7 upper valid" type="int" value="10600" />
+        <param name="lowerOsFrequency_valid3" desc="TestCase8 lower valid" type="int" value="9765" />
+        <param name="upperOsFrequency_valid3" desc="TestCase8 upper valid" type="int" value="10600" />
+        <param name="transportStreamNumber" desc="TestCase8 stream number" type="int" value="3" />
+        <param name="orbitalPosition_valid" desc="TestCase9 valid orbital position" type="int" value="1072" />
+        <param name="westEastflag_valid" desc="TestCase9 valid westEast flag" type="int" value="1" />
+        <param name="orbitalPosition_invalid" desc="TestCase10 invalid orbital position" type="int" value="-1" />
+        <param name="westEastflag_invalid" desc="TestCase11 invalid westEast flag" type="int" value="-1" />
+        <param name="orbitalPositionXml" desc="TestCase12 orbital position" type="int" value="1072" />
+        <param name="weastEastFlagXml" desc="TestCase12 westEast flag" type="int" value="1" />
+    </sequence>
+</testcase>

@@ -10,5 +10,5 @@
         <link name="config/L1/SIData.xml"  desc="SIData test cases" enable="true"/>
         <link name="config/TestRuns/ProgramInfo_DailyRun.xml"  desc="program info" enable="true"/>
         <link name="config/TestRuns/StandBy_DailyRun.xml"  desc="program info" enable="true"/>
-
+		<link name="config/TestRuns/LnbSetup_DailyRun.xml"  desc="LNB test cases" enable="true"/>
 </project>
