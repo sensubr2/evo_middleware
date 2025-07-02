@@ -1,4 +1,4 @@
-name: Reusable Summary Job
+name: Job Summary
 
 on:
   workflow_call:

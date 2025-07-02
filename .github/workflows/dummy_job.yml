@@ -1,4 +1,4 @@
-name: Reusable Dummy Job
+name: L4_Tataplay PassThrough
 
 on:
   workflow_call:
