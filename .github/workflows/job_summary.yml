@@ -1,0 +1,41 @@
+name: Job Summary
+
+on:
+  workflow_call:
+    inputs:
+      group_name:
+        description: 'The name of the job group being summarized'
+        required: true
+        type: string
+      needs_context:
+        description: 'The JSON context of the dependent jobs'
+        required: true
+        type: string
+
+jobs:
+  summarize:
+    runs-on: EngIT
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+
+      - name: Check Status of ${{ inputs.group_name }}
+        env:
+          NEEDS_CONTEXT: ${{ inputs.needs_context }}
+          GROUP_NAME: ${{ inputs.group_name }}
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          # A job is considered failed if its result is not "success" or "skipped"
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
