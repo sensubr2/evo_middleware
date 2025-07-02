@@ -7,7 +7,7 @@ on:
 
 jobs:
   check-pr-template:
-    runs-on: Linux
+    runs-on: EngIT
 
     steps:
       - name: Check for JIRA ID in Pull Request
