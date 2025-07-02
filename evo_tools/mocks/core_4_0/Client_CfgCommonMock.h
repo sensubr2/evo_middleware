@@ -570,6 +570,9 @@ public:
     MOCK_METHOD(BOOLEAN, CLIENT_IsFallbackTSScanEnabled, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetModemConfigParam, (MODEM_PARAMS *modem_param), ());
     MOCK_METHOD(STATUS, CLIENT_GetCommercialIconInfo, (CLIENT_COMMERCIAL_ICON_INFO *commercial_icon_cfg), ());	
+	MOCK_METHOD(UBYTE, CLIENT_GetDefaultAdultFiteringSetting, (), ());
+	MOCK_METHOD(BOOLEAN, CLIENT_GetDefaultBTAutoConnectStatus, (), ());
+	MOCK_METHOD(STATUS, CLIENT_GetDefaultBTAdapterFriendlyName, (UBYTE *friendly_name), ());
 };
 
 #endif /* CLIENT_CFG_MOCK_HEADER */
