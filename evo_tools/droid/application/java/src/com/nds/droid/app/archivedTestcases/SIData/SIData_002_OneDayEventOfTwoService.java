@@ -46,22 +46,22 @@ import com.nds.epg.si.service.Service;
 import com.nds.epg.si.service.ServiceFilter;
 
 /*
- * HE Config: HE should have both DVB and IP service
+ * HE Config: HE should have both DVB service
  * 
  * Title: 
- * Check 24 hrs event data for one DVB and one IP service
+ * Check 24 hrs event data for one DVB service
  * 
  * Steps:
- * 1) Get the epg service list and get one DVB service and one IP service
+ * 1) Get the epg service list and get one DVB service
  * 2) Perform the SI query with proper service filters(with start and end channel num for GRID type) 
  *    and event filters(for 24 hrs duration) for DVB service
  * 3) Perform the SI query with proper service filters(with start and end channel num for GRID type) 
  *    and event filters(for 24 hrs duration) for IP service
  *    
  * Validation:
- * 1) Service list size > 0 and should have one DVB service and one IP service
- * 2) evenlist size should be > zero for both DVB and IP service
- * 3) 24hrs event data is populated without holes in-between events for both DVB and IP service
+ * 1) Service list size > 0 and should have one DVB service
+ * 2) evenlist size should be > zero for DVB service
+ * 3) 24hrs event data is populated without holes in-between events for DVB service
  */
 
 public class SIData_002_OneDayEventOfTwoService extends TestCase implements
@@ -81,13 +81,11 @@ public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 
 	private int serviceListSize = 0;
 	private boolean dvbServiceFound = false;
-	private boolean ipServiceFound = false;
+
 	private int dvbServiceIndex = -1;
-	private int ipServiceIndex = -1;
 	private int dvbServiceEventListSize = 0;
-	private int ipServiceEventListSize = 0;
 	private int dvbServiceEventCount = 1;
-	private int ipServiceEventCount = 1;
+
 
 	public boolean init(String sequenceId, TestCaseParam param) {
 
@@ -152,11 +150,6 @@ public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 			TestLog.info(TN
 					+ "execute, setting filter for DVB service to get event data");
 			setFilterAndGetEventData(dvbServiceIndex);
-		} else if (ipServiceFound == true) {
-			TestLog.info(" ");
-			TestLog.info(TN
-					+ "execute, setting filter for IP service to get event data");
-			setFilterAndGetEventData(ipServiceIndex);
 		}
 
 		TestLog.info(TN + "execute, end");
@@ -196,17 +189,6 @@ public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 					}
 				}
 
-				if (ipServiceFound == false) {
-					if (service.getAssociatedDeliveryType() == Service.DELIVERY_TYPE_IP) {
-						ipServiceIndex = serviceIndex;
-						ipServiceFound = true;
-						TestLog.info(TN
-								+ "getDvbAndIpServiceIndexes, <<< IP service Found >>>, service name["
-								+ serviceIndex + "] = "
-								+ service.getServiceName()
-								+ ", ipServiceIndex = " + ipServiceIndex);
-					}
-				}
 			} catch (InvalidServiceException e) {
 				TestLog.info(TN
 						+ "getDvbAndIpServiceIndexes, InvalidServiceException is occured for DVB service !!!!!"
@@ -215,7 +197,7 @@ public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 			}
 
 			// break the loop if both dvb and ip service found
-			if ((dvbServiceFound == true) && (ipServiceFound == true)) {
+			if ((dvbServiceFound == true)) {
 				break;
 			}
 		}
@@ -372,80 +354,8 @@ public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 					TestLog.info(TN
 							+ "verifyEventData, for dvb service eventList.size() is zero !!!!!");
 				}
-
-				// to get event data for IP service
-				if (ipServiceFound == true) {
-					TestLog.info(" ");
-					TestLog.info(TN
-							+ "verifyEventData, setting filter for IP service to get event data");
-					setFilterAndGetEventData(ipServiceIndex);
-				}
 			}
 
-			// verify 24hr event data for ip service
-			if (service[0].getAssociatedDeliveryType() == service[0].DELIVERY_TYPE_IP) {
-				TestLog.info(" ");
-				TestLog.info(TN
-						+ "verifyEventData, verifying event data for ip service ----------------");
-
-				eventList = gridSiData.getServiceEventList(service[0]);
-				ipServiceEventListSize = eventList.size();
-
-				try {
-					TestLog.info(TN + "verifyEventData, ip service name = "
-							+ service[0].getServiceName()
-							+ ", event list size is = " + eventList.size()
-							+ ", ipServiceEventListSize = "
-							+ ipServiceEventListSize);
-				} catch (InvalidServiceException e) {
-					TestLog.info(TN
-							+ "verifyEventData, InvalidServiceException is occured while ip getServiceName !!!!!"
-							+ e.getMessageId());
-					e.printStackTrace();
-				}
-				if (eventList.size() > 0) {
-					for (int eventIndex = 0; eventIndex < (eventList.size() - 1); eventIndex++) {
-						eventCurr = (Event) eventList.elementAt(eventIndex);
-						eventNext = (Event) eventList.elementAt(eventIndex + 1);
-
-						/*
-						 * enable below logs on failure case to debug
-						 * TestLog.info(" "); TestLog.info(TN +
-						 * "verifyServiceAndEventData, at eventIndex [" +
-						 * eventIndex + "] " + ", eventCurr name = " +
-						 * eventCurr.getEventName() + ", start time = " +
-						 * eventCurr.getEventStartTime() + ", duration = " +
-						 * eventCurr.getEventDuration()/1000 + " sec");
-						 * TestLog.info(TN +
-						 * "verifyServiceAndEventData, eventCurr start time + duration = "
-						 * + (eventCurr.getEventStartTime() +
-						 * eventCurr.getEventDuration() / 1000));
-						 * TestLog.info(TN +
-						 * "verifyServiceAndEventData, at eventIndex [" +
-						 * (eventIndex+1) + "] " + "eventNext name = " +
-						 * eventNext.getEventName() + ", start time = " +
-						 * eventNext.getEventStartTime());
-						 */
-						if ((eventCurr.getEventStartTime() + eventCurr
-								.getEventDuration() / 1000) == eventNext
-								.getEventStartTime()) {
-
-							TestLog.info(TN
-									+ "verifyEventData, match eventIndexs = "
-									+ eventIndex + ", ipServiceEventCount = "
-									+ ipServiceEventCount);
-							ipServiceEventCount++;
-						} else {
-							TestLog.info(TN
-									+ "verifyEventData, fail eventIndexs = "
-									+ eventIndex);
-						}
-					}
-				} else {
-					TestLog.info(TN
-							+ "verifyEventData, for ip service eventList.size() is zero !!!!!");
-				}
-			}
 		} catch (SIQueryException e) {
 			TestLog.info(TN
 					+ "verifyEventData, SIQueryException is occured !!!!! "
@@ -494,7 +404,7 @@ public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 
 		TestLog.info(TN + "validation, serviceListSize = " + serviceListSize);
 		TestLog.info(TN + "validation, dvbServiceFound = " + dvbServiceFound);
-		TestLog.info(TN + "validation, ipServiceFound  = " + ipServiceFound);
+		
 		TestLog.info(TN + "validation, dvbServiceEventListSize = "
 				+ dvbServiceEventListSize);
 		TestLog.info(TN + "validation, dvbServiceEventCount = "
@@ -504,21 +414,10 @@ public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 			TestLog.info(TN
 					+ "validation, dvb service events > 0 and all events verified");
 		}
-		TestLog.info(TN + "validation, ipServiceEventListSize = "
-				+ ipServiceEventListSize);
-		TestLog.info(TN + "validation, ipServiceEventCount = "
-				+ ipServiceEventCount);
-		if ((ipServiceEventListSize > 0)
-				&& (ipServiceEventListSize == ipServiceEventCount)) {
-			TestLog.info(TN
-					+ "validation, ip service events > 0 and all events verified");
-		}
 
         if ((serviceListSize > 0) && (dvbServiceFound == true)
-           /* && (ipServiceFound == true) */ && (dvbServiceEventListSize > 0)
-           && (dvbServiceEventListSize == dvbServiceEventCount)
-           /* && (ipServiceEventListSize > 0)
-           && (ipServiceEventListSize == ipServiceEventCount) */) {
+           && (dvbServiceEventListSize > 0)
+           && (dvbServiceEventListSize == dvbServiceEventCount)) {
 			TestLog.info(TN + "validation, Test case PASS");
 			setResult(PASS);
 		} else {
