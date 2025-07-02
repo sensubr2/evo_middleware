@@ -1,0 +1,52 @@
+name: Trigger Jenkins
+
+on:
+  workflow_call:
+    inputs:
+      jenkins_url:
+        description: 'The base URL of the Jenkins instance'
+        required: true
+        type: string
+      jenkins_job_path:
+        description: 'The path to the Jenkins job to trigger'
+        required: true
+        type: string
+      github_check_name:
+        description: 'The name for the GitHub status check'
+        required: true
+        type: string
+    secrets:
+      JENKINS_USER:
+        required: true
+      JENKINS_API_TOKEN:
+        required: true
+
+jobs:
+  trigger-and-monitor:
+    name: ${{ inputs.github_check_name }}
+    runs-on: EngIT
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python and Install Dependencies
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - run: python -m pip install --upgrade pip python-jenkins requests
+
+      - name: Trigger ${{ inputs.github_check_name }} Job and Monitor
+        env:
+          JENKINS_URL: ${{ inputs.jenkins_url }}
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          JENKINS_JOB_NAME: ${{ inputs.jenkins_job_path }}
+          GITHUB_CHECK_NAME: ${{ inputs.github_check_name }}
+        run: python .github/scripts/trigger_jenkins.py
