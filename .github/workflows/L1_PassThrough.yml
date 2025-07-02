@@ -10,7 +10,7 @@ on:
 jobs:
   L1:
     name: L1
-    runs-on: ubuntu-latest
+    runs-on: EngIT
     steps:
       - name: Pass L1 for workflow changes
         run: |
