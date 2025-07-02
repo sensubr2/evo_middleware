@@ -108,7 +108,7 @@ public class StandBySuite extends Suite {
 			TestLog.debug("InvalidParameterException"
 					+e.getMessageId());
 		}
-		stall(120000);
+		stall(30000);
 
 	}
 

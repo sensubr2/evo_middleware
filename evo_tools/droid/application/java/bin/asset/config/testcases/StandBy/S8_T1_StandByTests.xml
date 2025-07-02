@@ -1,0 +1,8 @@
+<testcase name="S8_T1_StandByTests" desc="S8 Comprehensive StandBy test combining all individual test cases into sub-tests">
+	<sequence name="Sequence 1" enable="true" desc=" TODO ">
+    <param name="password[0]" desc="PIN digit 1" type="int" value="0" />
+    <param name="password[1]" desc="PIN digit 2" type="int" value="0" />
+    <param name="password[2]" desc="PIN digit 3" type="int" value="0" />
+    <param name="password[3]" desc="PIN digit 4" type="int" value="0" />
+  	</sequence>
+</testcase>
