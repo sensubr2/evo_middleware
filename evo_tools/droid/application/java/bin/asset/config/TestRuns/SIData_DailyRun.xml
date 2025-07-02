@@ -1,0 +1,5 @@
+<project name="SIData">
+	<suite name="SIData" desc="Event related test cases" enable="true">
+		<testcase name="S7_T1_SIData" enable="true" desc=" Test to retrieve the pf data of tuned service, for 2 events and 24, 48 hrs event data"/>
+	</suite>
+</project>

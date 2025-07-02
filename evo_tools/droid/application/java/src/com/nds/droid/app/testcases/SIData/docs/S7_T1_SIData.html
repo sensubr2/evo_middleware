@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S7_T1_SIData Test Case Details &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="EVP L3 SIData Test Plan Documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">S7_T1_SIData Test Case Details</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#test-case-s7-t1-sidata">Test Case: S7_T1_SIData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S7_T1_SIData Test Case Details</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/S7_T1_SIData.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="s7-t1-sidata-test-case-details">
+<span id="s7-t1-sidata-test-details"></span><h1>S7_T1_SIData Test Case Details<a class="headerlink" href="#s7-t1-sidata-test-case-details" title="Permalink to this heading"></a></h1>
+<p>This document provides a comprehensive overview of the <code class="docutils literal notranslate"><span class="pre">S7_T1_SIData</span></code> test case, including its scope, test steps, and detailed descriptions.</p>
+<section id="test-case-s7-t1-sidata">
+<h2>Test Case: S7_T1_SIData<a class="headerlink" href="#test-case-s7-t1-sidata" title="Permalink to this heading"></a></h2>
+</section>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Test Objectives</p></td>
+<td><ul class="simple">
+<li><p>Validate Present/Following (PF) event data continuity for a single service.</p></li>
+<li><p>Validate the continuity of 24-hour event data for DVB services.</p></li>
+<li><p>Validate the continuity of 48-hour event data for DVB services.</p></li>
+<li><p>Measure and validate the performance of retrieving PF event data for a DVB service.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Service Types Covered</p></td>
+<td><ul class="simple">
+<li><p>DVB (<code class="docutils literal notranslate"><span class="pre">Service.DELIVERY_TYPE_SATELLITE</span></code>)</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Dependencies</p></td>
+<td><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SIManager</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SIQueryListener</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ServiceSelector</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EPGServiceList</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EventList</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DVBEventFilter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GridSIData</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EPGTime</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SIDataSuite</span></code> (for configuration parameters)</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Assumptions</p></td>
+<td><ul class="simple">
+<li><p>The system has access to DVB services with at least 48 hours of continuous event data.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">SIDataSuite</span></code> has been initialized and provides necessary parameters like <code class="docutils literal notranslate"><span class="pre">dvbService</span></code> and <code class="docutils literal notranslate"><span class="pre">max_PF_RETRIVAL_TIME</span></code>.</p></li>
+<li><p>The underlying SI (Service Information) system is functional.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Pass/Fail Criteria</p></td>
+<td><ul class="simple">
+<li><p><strong>Pass:</strong> All four sub-test cases complete successfully without exceptions. PF, 24-hour, and 48-hour event data are continuous. The PF retrieval time is within the acceptable limit defined in <code class="docutils literal notranslate"><span class="pre">SIDataSuite.max_PF_RETRIVAL_TIME</span></code>.</p></li>
+<li><p><strong>Fail:</strong> Any test case fails, an exception is caught, event data is found to be discontinuous, or the PF retrieval time exceeds the limit.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-steps-and-descriptions">
+<h2>Test Steps and Descriptions<a class="headerlink" href="#test-steps-and-descriptions" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test Step</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Initialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Initialize the <code class="docutils literal notranslate"><span class="pre">SIManager</span></code>, <code class="docutils literal notranslate"><span class="pre">ServiceSelector</span></code>, and other necessary components.</p></li>
+<li><p>Register the <code class="docutils literal notranslate"><span class="pre">SIQueryListener</span></code> to handle asynchronous responses.</p></li>
+<li><p>Tune to a predefined DVB service specified by <code class="docutils literal notranslate"><span class="pre">SIDataSuite.dvbService</span></code>.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Test Case 1: PF Validation</p></td>
+<td><ol class="arabic simple">
+<li><p>Configure an <code class="docutils literal notranslate"><span class="pre">EventFilter</span></code> to retrieve 2 Present/Following (PF) events.</p></li>
+<li><p>Send an SI query for the currently tuned service.</p></li>
+<li><p>In the callback, validate that the end time of the first event matches the start time of the second event, ensuring data continuity.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Test Case 2: 24-Hour Event Validation</p></td>
+<td><ol class="arabic simple">
+<li><p>Find a DVB service from the EPG service list.</p></li>
+<li><p>Configure an <code class="docutils literal notranslate"><span class="pre">EventFilter</span></code> for a 24-hour duration.</p></li>
+<li><p>Send an SI query for the found DVB service.</p></li>
+<li><p>In the callback, iterate through the entire returned <code class="docutils literal notranslate"><span class="pre">EventList</span></code> and verify that there are no time gaps between consecutive events.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Test Case 3: 48-Hour Event Validation</p></td>
+<td><ol class="arabic simple">
+<li><p>Use the same DVB service identified in Test Case 2.</p></li>
+<li><p>Re-configure the <code class="docutils literal notranslate"><span class="pre">EventFilter</span></code> for a 48-hour duration.</p></li>
+<li><p>Send a new SI query.</p></li>
+<li><p>In the callback, perform the same continuity check as in Test Case 2 for the 48-hour event list.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Test Case 4: PF Time Measurement</p></td>
+<td><ol class="arabic simple">
+<li><p>Find a DVB service from the service list.</p></li>
+<li><p>Record the system time (<code class="docutils literal notranslate"><span class="pre">pfStartTime</span></code>).</p></li>
+<li><p>Send an SI query configured to retrieve 2 PF events.</p></li>
+<li><p>In the callback, record the system time again (<code class="docutils literal notranslate"><span class="pre">pfEndTime</span></code>).</p></li>
+<li><p>Calculate the duration <code class="docutils literal notranslate"><span class="pre">timeTakenToRetrievePF</span></code>.</p></li>
+<li><p>Validate both the event data continuity and that the duration is less than <code class="docutils literal notranslate"><span class="pre">SIDataSuite.max_PF_RETRIVAL_TIME</span></code>.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Uninitialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Deregister the <code class="docutils literal notranslate"><span class="pre">SIQueryListener</span></code>.</p></li>
+<li><p>Perform a final validation of the results from all four test cases.</p></li>
+<li><p>Set the overall test result to <code class="docutils literal notranslate"><span class="pre">PASS</span></code> or <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> based on the combined outcome.</p></li>
+<li><p>Clean up all objects by setting them to <code class="docutils literal notranslate"><span class="pre">null</span></code> and triggering garbage collection.</p></li>
+</ol>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="EVP L3 SIData Test Plan Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

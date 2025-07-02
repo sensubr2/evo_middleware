@@ -10,10 +10,10 @@ Copyright (c) 2013  : Cisco Video Technologies India Pvt Ltd.
  *****************************************************************************
  *
  * 	 Project Name   	:	 EvoInfra         
- * 	 Task/Module Name 	:	 Event(PF and Guide) 
- *   File Name			:	 EVENT_003_TwoDayEventOfOneService.java            
+ * 	 Task/Module Name 	:	 Guide/PF
+ * 	 File Name			:	 EVENT_002_OneDayEventOfTwoService.java            
  * 	 Author				:	 ajayk                  
- * 	 Date				:	            
+ * 	 Date				:	 Mar 20, 2015           
  *****************************************************************************/
 package com.nds.droid.app.testcases.SIData;
 
@@ -64,10 +64,10 @@ import com.nds.epg.si.service.ServiceFilter;
  * 3) 24hrs event data is populated without holes in-between events for both DVB and IP service
  */
 
-public class SIData_003_TwoDayEventOfTwoService extends TestCase implements
+public class SIData_002_OneDayEventOfTwoService extends TestCase implements
 		SIQueryListener {
 
-	private String TN = " SIData_003_TwoDayEventOfTwoService, ";
+	private String TN = " EVENT_002_OneDayEventOfTwoService, ";
 
 	private SIManager siManager = null;
 	private EventList eventList = null;
@@ -174,8 +174,7 @@ public class SIData_003_TwoDayEventOfTwoService extends TestCase implements
 		TestLog.info(TN + "getDvbAndIpServiceIndexes, epgServiceList.size = "
 				+ epgServiceList.size());
 
-        /* To Do: start from index 0 after Lab feed is fixed */
-		for (int serviceIndex = 1; serviceIndex < epgServiceList.size(); serviceIndex++) {
+		for (int serviceIndex = 0; serviceIndex < epgServiceList.size(); serviceIndex++) {
 
 			Service service = (Service) epgServiceList.get(serviceIndex);
 			try {
@@ -236,7 +235,7 @@ public class SIData_003_TwoDayEventOfTwoService extends TestCase implements
 
 		try {
 			eventFilter.setEventFilterStartTime(currentTime);
-			eventFilter.setEventFilterDuration(48 * 60 * 60 * 1000); // 24 hrs
+			eventFilter.setEventFilterDuration(24 * 60 * 60 * 1000); // 24 hrs
 																		// duration
 			siQueryFilter.setGridEventFilter(eventFilter);
 
@@ -466,7 +465,7 @@ public class SIData_003_TwoDayEventOfTwoService extends TestCase implements
 
 	private void cleanUp() {
 		TestLog.info(TN + "cleanUp, start");
-		
+	
 		siManager.deRegisterSIQueryListener(this);
 		TestLog.info(TN + "SIQuery Deregistered");
 
@@ -514,11 +513,11 @@ public class SIData_003_TwoDayEventOfTwoService extends TestCase implements
 					+ "validation, ip service events > 0 and all events verified");
 		}
 
-        if ((serviceListSize > 0) && (dvbServiceFound == true)
-           /* && (ipServiceFound == true) */ && (dvbServiceEventListSize > 0)
-           && (dvbServiceEventListSize == dvbServiceEventCount)
-           /* && (ipServiceEventListSize > 0)
-          && (ipServiceEventListSize == ipServiceEventCount)*/) {
+		if ((serviceListSize > 0) && (dvbServiceFound == true)
+				&& (ipServiceFound == true) && (dvbServiceEventListSize > 0)
+				&& (dvbServiceEventListSize == dvbServiceEventCount)
+				&& (ipServiceEventListSize > 0)
+				&& (ipServiceEventListSize == ipServiceEventCount)) {
 			TestLog.info(TN + "validation, Test case PASS");
 			setResult(PASS);
 		} else {
