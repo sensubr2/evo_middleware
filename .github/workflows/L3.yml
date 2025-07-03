@@ -95,15 +95,6 @@ jobs:
       group_name: "EVO-C / Astro / HW"
       needs_context: ${{ toJSON(needs) }}
 
-  EVO_C_Astro_VSTB_Summary:
-    name: VSTB
-    needs: [EVO_C_Astro_VSTB_Dummy]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO-C / Astro / VSTB"
-      needs_context: ${{ toJSON(needs) }}
-
   EVO_C_Bein_HW_Summary:
     name: HW
     needs: [Evo-C_Bein_L3]
@@ -112,16 +103,7 @@ jobs:
     with:
       group_name: "EVO-C / Bein / HW"
       needs_context: ${{ toJSON(needs) }}
-
-  EVO_C_Bein_VSTB_Summary:
-    name: VSTB
-    needs: [EVO_C_Bein_VSTB_Dummy]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO-C / Bein / VSTB"
-      needs_context: ${{ toJSON(needs) }}
-
+      
   # ===================================================================
   # EVO Child Summaries
   # ===================================================================
@@ -300,34 +282,3 @@ jobs:
       jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_T52_vSTB"
       github_check_name: "VSTB-T52"
     secrets: inherit
-
-  # --- Dummy Jobs (using reusable workflow) ---
-  EVO_C_Astro_VSTB_Dummy:
-    uses: ./.github/workflows/dummy_job.yml
-    with:
-      job_name: "Astro"
-
-  EVO_C_Bein_VSTB_Dummy:
-    uses: ./.github/workflows/dummy_job.yml
-    with:
-      job_name: "Bein"
-
-  EVO_Astro_HW_Dummy:
-    uses: ./.github/workflows/dummy_job.yml
-    with:
-      job_name: "Astro"
-
-  EVO_Astro_VSTB_Dummy:
-    uses: ./.github/workflows/dummy_job.yml
-    with:
-      job_name: "Astro"
-
-  EVO_Bein_HW_Dummy:
-    uses: ./.github/workflows/dummy_job.yml
-    with:
-      job_name: "Bein"
-
-  EVO_Bein_VSTB_Dummy:
-    uses: ./.github/workflows/dummy_job.yml
-    with:
-      job_name: "Bein"
