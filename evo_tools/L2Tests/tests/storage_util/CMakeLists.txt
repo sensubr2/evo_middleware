@@ -38,8 +38,12 @@ cmake_minimum_required(VERSION 3.8)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 
+    set(EMPTY_HEADERS_DIRS
+         ${BASEDIR}/storage_util/)
+
    set(EMPTY_HEADERS
 #        New dummy headers will get added here
+      ${BASEDIR}/storage_util/client.h
    )
 
    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
@@ -55,11 +59,16 @@ cmake_minimum_required(VERSION 3.8)
     include(include.mk)
 
     set(TEST_FILES
+	    storage_utilTest.cpp
        )
 
     include(src.mk)
 	
     set(MOCK_FILES
+	    ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
+		${MOCK_FILE_OFFSET}/core_4_0/Client_CfgCommonMock.cpp
+		${MOCK_FILE_OFFSET}/AppEngine/AppEngineClientdefMock.cpp
+		#${MOCK_FILE_OFFSET}/casm/casmCommonMock.cpp
        )
 
     include(FetchContent)

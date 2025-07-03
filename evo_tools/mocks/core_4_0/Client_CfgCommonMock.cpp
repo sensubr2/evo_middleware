@@ -2133,4 +2133,19 @@ STATUS CLIENT_GetCommercialIconInfo(CLIENT_COMMERCIAL_ICON_INFO *commercial_icon
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetCommercialIconInfo(commercial_icon_cfg));
 }
 
+UBYTE CLIENT_GetDefaultAdultFiteringSetting()
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultAdultFiteringSetting());
+}
+
+BOOLEAN CLIENT_GetDefaultBTAutoConnectStatus()
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultBTAutoConnectStatus());
+}
+
+STATUS CLIENT_GetDefaultBTAdapterFriendlyName(UBYTE *friendly_name)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultBTAdapterFriendlyName(friendly_name));
+}
+
 } // extern "C"
