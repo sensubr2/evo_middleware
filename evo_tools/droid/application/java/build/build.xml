@@ -891,6 +891,52 @@
     </and>
   </condition>
 
+   <condition property="target_asptb3_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="asptb3_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+   <condition property="target_asphb1_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="asphb1_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+   <condition property="target_asptb2_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="asptb2_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+   <condition property="target_asptb4_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="asptb4_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+   <condition property="target_asppb2_v_off">
+    <and>
+      <equals arg1="${buildenvironment.TARGET}"
+              arg2="asppb2_v"
+              casesensitive="false"
+              trim="true" />
+    </and>
+  </condition>
+
+
     <condition property="target_oippb1_off">
     <and>
       <equals arg1="${buildenvironment.TARGET}"
@@ -1225,15 +1271,40 @@
 		<include name ="**/testcases/StandBy/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_bnphykb1_IVP_off" />
 
-						<!--  Bein Evo (aszpb1_v) -->
+						<!--  Bein Evo HD Zapper Pace (aszpb1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_aszpb1_v_off" />
 
-						<!--  Bein Evo (aszpb1_v) -->
+						<!--  Bein Evo HD Zapper Pace (aszpb1_v) -->
 
-						<!--  Bein Evo (asztb1_v) -->
+						<!--  Bein Evo HD Zapper TCH (asztb1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_asztb1_v_off" />
 
-						<!--  Bein Evo (asztb1_v) -->
+						<!--  Bein Evo HD Zapper TCH (asztb1_v) -->
+
+						<!--  Bein Evo DVRLite HEVC TCH (asptb3_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_asptb3_v_off" />
+
+						<!--  Bein Evo DVRLite HEVC TCH (asptb3_v) -->
+
+						<!--  Bein Evo DVRLite HEVC Humax (asphb1_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_asphb1_v_off" />
+
+						<!--  Bein Evo DVRLite HEVC Humax (asphb1_v) -->
+
+						<!--  Bein Evo DVRLite TCH (asptb2_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_asptb2_v_off" />
+
+						<!--  Bein Evo DVRLite TCH (asptb2_v) -->
+
+						<!--  Bein Evo PVR 4K TCH (asptb4_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_asptb4_v_off" />
+
+						<!--  Bein Evo PVR 4K TCH (asptb4_v) -->
+
+						<!--  Bein Evo PVR Pace (asppb2_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_asppb2_v_off" />
+
+						<!--  Bein Evo PVR Pace (asppb2_v) -->
 
        			    <!--  Tata Sky (enppb5) -->
 
