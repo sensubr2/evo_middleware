@@ -30,13 +30,181 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 #include <iostream>
+#include <stdio.h>
+#include <time.h>
+#include <string.h>
 
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+
+#include "type.h"
+#include "device.h"
+#include "apitype.h"
+
+#include "xtv1_037.h"
+
+#include "appevent.h"
+#include "apigui.h"
+#include "apisvm.h"
+#include "apisienq.h"
+#include "api_ieng.h"
+#include "apirtc.h"
+#include "apicagen.h"
+#include "apiinit.h"
+#include "apiofs.h"
+#include "apimodem.h"
+#include "apicdb.h"
+#include "apidev.h"
+#include "apiprov.h"
+#include "apidld.h"
+#include "appmgr.h"
+#include "apihdtv.h"
+#include "apinvram.h"
+#include "apievent.h"
+#include "api_upnp.h"
+#include "api_ffs.h"
+
+#include "apicontext.h"
+
+/* #ifdef FEATURE_GLOBAL_SEARCH
+#include "gsa_api.h"
+#endif */
+
+#ifdef __cplusplus
+#define class c_struct_class_member // Temporarily define 'class' to avoid keyword clash
+#define operator c_struct_operator_member // Temporarily define 'class' to avoid keyword clash
+#endif
+#include "gsa_api.h"
+#ifdef __cplusplus
+#undef class // Restore 'class' as a keyword for C++
+#undef operator // Restore 'operator' as a keword for C++
+#endif
+
+#include "hdiusrio.h"
+
+/* CMCF Inc */
+#if (defined FEATURE_RICH_METADATA || defined FEATURE_METADATA_IMAGE_CACHING \
+    || defined FEATURE_RICH_METADATA_STORAGE_IN_DISK || defined FEATURE_CHANNEL_LOGO)
+#include "systemtime.h"
+#include "systemstring.h"
+#include "systemlocator.h"
+#endif
+
+/* Navigator */
+#include "navitypes.h"
+#include "parambagtypes.h"
+#include "parambagapi.h"
+
+#ifdef __cplusplus
+#define class c_struct_class_member // Temporarily define 'class' to avoid keyword clash
+#define operator c_struct_operator_member // Temporarily define 'class' to avoid keyword clash
+#endif
+#include "naviapi.h"
+#ifdef __cplusplus
+#undef class // Restore 'class' as a keyword for C++
+#undef operator // Restore 'operator' as a keword for C++
+#endif
+
+/* SafeC includes */
+/* #ifdef SAFEC_LIB_SUPPORT */
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_str_lib.h"
+#include "safec_mem_lib.h"
+/* #endif */ /* SAFEC_LIB_SUPPORT */
+
+#if (defined FEATURE_RICH_METADATA_STORAGE_IN_DISK || defined FEATURE_METADATA_IMAGE_CACHING \
+    || defined FEATURE_CHANNEL_LOGO)
+#include "apimdm.h"
+#endif
+
+#if (defined FEATURE_METADATA_IMAGE_CACHING || defined FEATURE_CHANNEL_LOGO)
+#include "imagecaching.h"
+#endif /* FEATURE_METADATA_IMAGE_CACHING || defined FEATURE_CHANNEL_LOGO */
+
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "locator.h"
+#include "storage_api.h"
+/* #define EXTERN_CLIENT_API - For MHDK on Win32 */
+#define EXTERN_CLIENT_API
+#include "client_cfg.h"
+
+/* Girgit */
+#include "gimtypes.h"
+
+/* AppEngine */
+#include "appbase.h"
+#include "istorage.h"
+#include "transportstream.h"
+#include "apicaprv.h"
+#include "purchase.h"
+#include "dvbsim.h"
+#include "xtvsim.h"
+#include "dvbeim.h"
+#include "onsim.h"
+#include "xtveim.h"
+#include "mosaic.h"
+#include "parental.h"
+#include "videoguard.h"
+#include "favourites.h"
+#include "cablescan.h"
+#include "sevensegmentdisplay.h"
+#include "xtvcontrol.h"
+#include "pluggabledevice.h"
+#include "stream.h"
+#include "system.h"
+#include "pinman.h"
+#include "ppcparams.h"
+#include "frontpanel.h"
+#include "networksearch.h"
+#include "streamstate.h"
+#include "remotebook.h"
+#include "simonitoring.h"
+#include "housekeeping.h"
+#include "storage.h"
+#include "autofav.h"
+#include "epgads.h"
+#include "dlna.h"
+#include "context.h"
+#include "blocked.h"
+#include "profile.h"
+#ifdef FEATURE_SKIPPED_SERVICE
+#include "skippedservice.h"
+#endif /* FEATURE_SKIPPED_SERVICE */
+#include "servicequery.h"
+
+#ifdef FEATURE_AMS
+#include "amsdata.h"
+#endif /* FEATURE_AMS */
+#include "wifi.h"
+
+#ifndef FEATURE_ALL
+#include "client.h"
+#endif
+
+#ifdef FEATURE_GLOBAL_SEARCH
+#include "globalsearch.h"
+#endif
+
+#ifdef ENGINE_AIT_SUPPORT_ENABLED
+#include "api_ait.h"
+#include "aithandler.h"
+#endif
+#include "mhcclient.h"
+/* Extern all Client APIs in clientdef.h */
 #include "clientdef.h"
+
+#include "systemconfig.h"
+
+
+DIGITAL_AUDIO_OUTPUT_FORMAT f_iec958Support = DIGITAL_AUDIO_FORMAT_NO_SUPPORT;
+DIGITAL_AUDIO_OUTPUT_FORMAT f_hdmiSupport = DIGITAL_AUDIO_FORMAT_NO_SUPPORT;
+OPMODE_SUPPORT f_opModeSwitching = OPMODE_SWITCHABLE_NONE;
+BOOLEAN f_isDolbyDecoderPresent = (BOOLEAN) FALSE;
 
 #ifdef __cplusplus
 }
@@ -77,7 +245,7 @@ public:
     MOCK_METHOD(USHORT, CLIENT_GetNumCASubscriberAccounts, (), ());
     MOCK_METHOD(STATUS, Client_GetNvramResetItems, (NVRAM_RESET_SETTINGS *pstreset_settings), ());
     MOCK_METHOD(STATUS, CLIENT_GetLedPreferrenceBasedonServiceType, (ENG_SVC_INDICATOR_TYPE **source_array, UBYTE *no_of_sources), ());
-    MOCK_METHOD(STATUS, CLIENT_GetModemConfigParam, (MODEM_PARAMS* modem_paramm), ());
+    //MOCK_METHOD(STATUS, CLIENT_GetModemConfigParam, (MODEM_PARAMS* modem_paramm), ());
     MOCK_METHOD(STATUS, CLIENT_GetBmailLEDExcludeDestinationList, (LONG** destination_list, USHORT* size), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsLEDControlInInteractiveRequired, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_LightBmailLEDForUrgentMailsOnly, (), ());
@@ -93,7 +261,7 @@ public:
     MOCK_METHOD(USHORT, CLIENT_GetMaxSATCRUserBands, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetCAMessagePriorityTable, (APP_CA_MSG_PRIORITY_AND_TEXT* engine_table_ptr, USHORT* size), ());
     MOCK_METHOD(USHORT, CLIENT_GetInvalidIntteractiveCarouselPID, (), ());
-    MOCK_METHOD(SAT_GENERIC_TUNING_MODE, CLIENT_GetSatelliteTuningMode, (), ());
+    //MOCK_METHOD(SAT_GENERIC_TUNING_MODE, CLIENT_GetSatelliteTuningMode, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetSATCRUserBandFrequencies, (USHORT *user_frequncies), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsDefaultSiLanguagePrefEnabled, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IncreaseSubGenreRange, (), ());
@@ -119,7 +287,7 @@ public:
     MOCK_METHOD(UBYTE, CLIENT_GetHomeNetworkIndex, (), ());
     MOCK_METHOD(UBYTE*, CLIENT_GetClientCurrencyTable, (USHORT currency_id, ULONG* size), ());
     MOCK_METHOD(void, CLIENT_GetSNTPServerConfig, (void** sntp_config), ());
-    MOCK_METHOD(STATUS, CLIENT_GetOCTConfigParam, (OOB_CONFIG_PARAM* oob_config_param), ());
+    //MOCK_METHOD(STATUS, CLIENT_GetOCTConfigParam, (OOB_CONFIG_PARAM* oob_config_param), ());
     MOCK_METHOD(BOOLEAN, CLIENT_OverrideTimeOffsetFromTOT, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IgnoreViewingProblemOnValidCW, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsHomeNwServiceNotAllowedInAutoScan, (), ());
@@ -154,9 +322,9 @@ public:
     MOCK_METHOD(BOOLEAN, CLIENT_EnableTransponderlistUpdate, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsSIMonitoringEnabled, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsRBAllowedOnNonRecordableService, (), ());
-    MOCK_METHOD(STATUS, CLIENT_IsHEVCServiceAllowed, (BOOLEAN *hevc4kAllowed, BOOLEAN *hevcHDAllowed), ());
+    //MOCK_METHOD(STATUS, CLIENT_IsHEVCServiceAllowed, (BOOLEAN *hevc4kAllowed, BOOLEAN *hevcHDAllowed), ());
     MOCK_METHOD(STATUS, CLIENT_GetAppFDRName, (UBYTE *app_fdr), ());
-    MOCK_METHOD(USHORT, CLIENT_GetInvalidPseudoChannelNumber, (), ());
+    //MOCK_METHOD(USHORT, CLIENT_GetInvalidPseudoChannelNumber, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetTSBufferHighThreshold, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetTSBufferLowThreshold, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsSingleSILanguageSupported, (), ());
@@ -167,14 +335,14 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetDefaultAppUrl, (UBYTE *app_fdr), ());
     MOCK_METHOD(STATUS, CLIENT_GetBootUpOSDResolution, (USHORT *display_resolution), ());
     MOCK_METHOD(STATUS, CLIENT_GetCmafTestAutomationServerAddress, (UBYTE *cmafTestAutomationServerAddress), ());
-    MOCK_METHOD(BOOLEAN, CLIENT_IsSecureVideoPipelineEnabled, (), ());
+    //MOCK_METHOD(BOOLEAN, CLIENT_IsSecureVideoPipelineEnabled, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetMinPlayDuration, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetMinPlayFutureDuration, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetMinPlayDownloadDuration, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_EnableParentalOnPlayback, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_ClearViewingProblemOnPurchaseStatus, (), ());
-    MOCK_METHOD(STATUS, CLIENT_GetSatelliteName, (DELIVERY_DESC tuning_data, UBYTE* satellite_name), ());
-    MOCK_METHOD(BOOLEAN, CLIENT_ClearViewingProblemOnPurchaseStatus, (), ());
+    //MOCK_METHOD(STATUS, CLIENT_GetSatelliteName, (DELIVERY_DESC tuning_data, UBYTE* satellite_name), ());
+    //MOCK_METHOD(BOOLEAN, CLIENT_ClearViewingProblemOnPurchaseStatus, (), ());
     MOCK_METHOD(UBYTE, CLIENT_GetAudioStepCount, (BOOLEAN* is_step_count_defined), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsUserConfirmedSoftwareDownloadEnabled, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_EnableOnDemandRequests, (), ());
@@ -248,13 +416,13 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetCatalogIDPosition, (UBYTE *catalogue_id_position), ());
     MOCK_METHOD(STATUS, CLIENT_GetServiceScanExcludeNetworkID, (USHORT *num_of_item, USHORT **scan_exclude_network_id), ());
     MOCK_METHOD(BOOLEAN, CLIENT_EnableProximityEnforcement, (), ());
-    MOCK_METHOD(BOOLEAN, CLIENT_IsKeepDisplayFormatInPIGWindow, (), ());
+    //MOCK_METHOD(BOOLEAN, CLIENT_IsKeepDisplayFormatInPIGWindow, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsFastChannelZapInInteractiveEnabled, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_AutoUpdateDefaultEntryPointIndex, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetTimeoutForVolumeLevelPersistence, (USHORT *timeout), ());
     MOCK_METHOD(STATUS, CLIENT_GetConstrainImageSizePort, (UBYTE* no_of_ports, CONSTRAIN_IMAGE_SIZE_PORT** constrain_size), ());
     MOCK_METHOD(STATUS, CLIENT_GetSupportedTrickmodeSpeed, (USHORT content_type, UBYTE *num_supported_speed, LONG **supported_speed_list), ());
-    MOCK_METHOD(ULONG, CLIENT_GetPsuedoPFSchedulingMode, (), ());
+    //MOCK_METHOD(ULONG, CLIENT_GetPsuedoPFSchedulingMode, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetSystemStateBasedFrontendTunerInfo, (USHORT *total_frontend_tuners, SYSTEMSTATE_FRONTEND_TUNERS_INFO **frontend_tuners_info), ());
     MOCK_METHOD(STATUS, CLIENT_GetMaxSimultaneousRecordingsSupported, (USHORT *max_recordings), ());
     MOCK_METHOD(STATUS, CLIENT_GetSelfDLNAConfiguration, (ENG_DLNA_STB_SELF_CONFIGURATION *dlna_self_config), ());
@@ -262,8 +430,8 @@ public:
     MOCK_METHOD(ULONG, CLIENT_GetTableMaskForServiceListUpdation, (), ());
     MOCK_METHOD(void, CLIENT_GetNearestDCASearchInfo, (NEAREST_DCA_SEARCH_INFO *nearest_dca_search_info), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsNonCertifiedDeviceAllowedForPVR, (), ());
-    MOCK_METHOD(USHORT, CLIENT_GetBootUpAdIframeZoneID, (), ());
-    MOCK_METHOD(USHORT, CLIENT_GetBootUpAdVideoZoneID, (), ());
+    //MOCK_METHOD(USHORT, CLIENT_GetBootUpAdIframeZoneID, (), ());
+    //MOCK_METHOD(USHORT, CLIENT_GetBootUpAdVideoZoneID, (), ());
     MOCK_METHOD(USHORT, CLIENT_GetAutoGeneratedPinAlgorithmId, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetAdAppInfo, (EPGE_ADS_APP_INFO *app_info), ());
     MOCK_METHOD(UBYTE, CLIENT_GetVODServiceGroupIDMaskType, (), ());
@@ -302,7 +470,7 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetCARegionBasedPropertyInputData, (CA_REGION_BASED_PROPERTY_INPUT_DATA *data), ());
     MOCK_METHOD(USHORT, CLIENT_NumDLNADeviceDiscoveryConfiguration, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetDLNADeviceDiscoveryConfiguration, (UBYTE idx, ENG_DLNA_DEVICE_DISCOVERY_CONFIG **dev_disc_config), ());
-    MOCK_METHOD(STATUS, CLIENT_GetSubtitlePreferenceOrder, (SUBTITLE_STANDARD **lang_std, USHORT *num_item), ());
+    //MOCK_METHOD(STATUS, CLIENT_GetSubtitlePreferenceOrder, (SUBTITLE_STANDARD **lang_std, USHORT *num_item), ());
     MOCK_METHOD(STATUS, CLIENT_GetMagicPINCode, (UBYTE **magic_pin, UBYTE *pin_length), ());
     MOCK_METHOD(STATUS, CLIENT_GetHomeTSScanEntryPointSource, (USHORT** sources, USHORT* size), ());
     MOCK_METHOD(STATUS, CLIENT_GetHomeTSScanValidationTables, (USHORT* tables), ());
@@ -446,6 +614,17 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetSystemKeyActionConfig, (SYSTEM_KEY_ACTION_CONFIG **key_action_list, USHORT *num_config), ());
     MOCK_METHOD(STATUS, CLIENT_GetCSProfileMHCAppInfo, (void *app_info), ());
     MOCK_METHOD(STATUS, CLIENT_GetCSCampaignMHCAppInfo, (void *app_info), ());
+	
+	
+	
+	// Need to move to respective component Mocked external APIs
+    MOCK_METHOD(GCA_STATUS, APICaLanguageSetCurrent, (CA_ISO639 *ca_ird_language), ());
+    MOCK_METHOD(HDI_STATUS, HDIActivateFrontPanelLED, (LED_TYPE led, BOOLEAN  state), ());
+    MOCK_METHOD(errno_t, memcpy_s, (void * __restrict__ dest, rsize_t dmax, const void * __restrict__ src, rsize_t n), ());
+    MOCK_METHOD(errno_t, memset_s, (void *s, rsize_t smax, int c, rsize_t n), ());
+    MOCK_METHOD(void, OSTimeDly, (USHORT ticks), ());
+    MOCK_METHOD(STATUS, STORAGE_GetGeneralSettings, (NVRAM_GENERAL_SETTINGS* general_settings), ());
+    MOCK_METHOD(STATUS, STORAGE_GetSATCRIndexbyDeviceId, (UBYTE satcr_device,_in_ UBYTE *satcr_index), ());
 };
 
 #endif /* CLIENTDEF_MOCK_HEADER */

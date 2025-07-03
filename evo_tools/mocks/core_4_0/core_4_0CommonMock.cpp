@@ -24,6 +24,7 @@
     for core_4_0 APIs. it uses Unique class object to handle C to CPP call transition.
  */
 
+#include <cstdarg>
 #include "core_4_0CommonMock.h"
 
 SVM_TIMER svm_timers_array[MAX_TIMERS_SVM];
@@ -31,6 +32,7 @@ OS_EVENT *SVM_EV_QUEUE;
 OS_EVENT *APP_EV_QUEUE;
 extern "C"
 {
+	
 STATUS  APIAbortNetworkSearch(void)
 {
     return GetInstance<Core_4_0CommonMock>().APIAbortNetworkSearch();
@@ -86,93 +88,425 @@ void APICaControlClearModePermission (CA_CONTROL_CLEAR_MODE_VIEWING state)
     return GetInstance<Core_4_0CommonMock>().APICaControlClearModePermission(state);
 }
 
-GCA_STATUS APICaControlClearModePermissionEx (CA_CONTROL_CLEAR_MODE_VIEWING state, DVB_EVENT_REF* event_ref, UBYTE no_of_services)
+STATUS XCGetCoreConnection (XCONNECTION xconnection, CORE_CONNECTION **pccon)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaControlClearModePermissionEx(state, event_ref, no_of_services);
+    return GetInstance<Core_4_0CommonMock>().XCGetCoreConnection(xconnection, pccon);
 }
 
-GCA_STATUS APICaDiagnosticGetData(UBYTE *diag_data, USHORT *card_sw_version)
+XC_DECODER_CONSUMER dec_cons;
+XC_DECODER_CONSUMER *XCGetDecoderConsumer(CORE_CONNECTION *pcc)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaDiagnosticGetData(diag_data, card_sw_version);
+    return GetInstance<Core_4_0CommonMock>().XCGetDecoderConsumer(*pcc);
 }
 
-GCA_STATUS APICaDoCaCallBack (UBYTE callback_type, LONG data_length, void *data)
+BOOLEAN GetCurrentServiceId(CORE_CONNECTION *pcc, USHORT *service_id)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaDoCaCallBack(callback_type, data_length, data);
+    return GetInstance<Core_4_0CommonMock>().GetCurrentServiceId(pcc, service_id);
 }
 
-GCA_STATUS APICaDrmGetDiagnosticParam(CADRM_DIAGNOSTIC_TYPE diagnostic_type, CADRM_DIAGNOSTIC_PARAMETER* diagnostic_parameter)
+void UpdatePid(MODULE *self, USHORT service_id)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaDrmGetDiagnosticParam(diagnostic_type, diagnostic_parameter);
+    GetInstance<Core_4_0CommonMock>().UpdatePid(self,service_id);
 }
 
-GCA_STATUS APICaEmailDelete(USHORT email_id)
+void InitSVMVideoModule(void)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEmailDelete(email_id);
+    GetInstance<Core_4_0CommonMock>().InitSVMVideoModule();
 }
 
-GCA_STATUS APICaEmailGetNumMsgs(UBYTE *num_unread_email, UBYTE *total_num_email)
+void InitSVMAudioModule(void)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEmailGetNumMsgs(num_unread_email, total_num_email);
+    GetInstance<Core_4_0CommonMock>().InitSVMAudioModule();
 }
 
-GCA_STATUS APICaEmailGetProperties(UBYTE message_index, CA_EMAIL_RECORD *email_record)
+void InitSVMLowSpdModule(void)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEmailGetProperties(message_index, email_record);
+    GetInstance<Core_4_0CommonMock>().InitSVMLowSpdModule();
 }
 
-GCA_STATUS APICaEmailGetText(USHORT email_id, ULONG text_offset, ULONG text_length, UBYTE *email_text)
+void InitSVMSubtitleModule(void)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEmailGetText(email_id, text_offset, text_length, email_text);
+    GetInstance<Core_4_0CommonMock>().InitSVMSubtitleModule();
 }
 
-GCA_STATUS APICaEmailLockDB(void)
+void InitSVMTeletextModule(void)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEmailLockDB();
+    GetInstance<Core_4_0CommonMock>().InitSVMTeletextModule();
 }
 
-GCA_STATUS APICaEmailMarkAsRead(USHORT email_id)
+void InitSVMDsmccModule(void)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEmailMarkAsRead(email_id);
+    GetInstance<Core_4_0CommonMock>().InitSVMDsmccModule();
 }
 
-GCA_STATUS APICaEmailUnlockDB(void)
+void InitSVMNDSPrivateTriggerModule(void)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEmailUnlockDB();
+    GetInstance<Core_4_0CommonMock>().InitSVMNDSPrivateTriggerModule();
 }
 
-GCA_STATUS APICaEventCancelPurchase(TAG account_tag)
+MODULE * GetSVMVideoModule (UBYTE module_indx)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEventCancelPurchase(account_tag);
+    return(GetInstance<Core_4_0CommonMock>().GetSVMVideoModule(module_indx));
 }
 
-GCA_STATUS APICaEventEnquiry(const DVB_EVENT_REF *event_ref)
+MODULE * GetSVMAudioModule (UBYTE module_indx)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEventEnquiry(event_ref);
+    return(GetInstance<Core_4_0CommonMock>().GetSVMAudioModule(module_indx));
 }
 
-GCA_STATUS APICaEventGetFirstPurchaseOptionByTypeEx(const DVB_EVENT_REF *event_ref, TAG *option_tag, UBYTE *ent_type, UBYTE *ent_status, CA_DATA *price, UBYTE extra_info_type, void *extra_info)
+MODULE* GetSVMLowSpdModule (UBYTE module_indx)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEventGetFirstPurchaseOptionByTypeEx(event_ref, option_tag, ent_type, ent_status, price, extra_info_type, extra_info);
+    return(GetInstance<Core_4_0CommonMock>().GetSVMLowSpdModule(module_indx));
 }
 
-GCA_STATUS APICaEventGetNextPurchaseOptionByTypeEx(const DVB_EVENT_REF *event_ref, TAG *option_tag, UBYTE *ent_type, UBYTE *ent_status, CA_DATA *price, UBYTE extra_info_type, void *extra_info)
+MODULE * GetSVMSubtitleModule (UBYTE module_indx)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEventGetNextPurchaseOptionByTypeEx(event_ref, option_tag, ent_type, ent_status, price, extra_info_type, extra_info);
+    return(GetInstance<Core_4_0CommonMock>().GetSVMSubtitleModule(module_indx));
 }
 
-GCA_STATUS APICaEventPurchase(const DVB_EVENT_REF *event_ref, TAG option_tag, TAG *account_tag, ULONG *problem, void *extra_info)
+MODULE * GetSVMTeletextModule (UBYTE module_indx)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEventPurchase(event_ref, option_tag, account_tag, problem, extra_info);
+    return(GetInstance<Core_4_0CommonMock>().GetSVMTeletextModule(module_indx));
 }
 
-GCA_STATUS APICaEventReadAccountSlotByTag(UBYTE account_slot_type, TAG account_tag, void *account_slot_data, void *extra_info)
+MODULE *GetSVMDsmccModule (UBYTE module_indx)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEventPurchase(account_slot_type, account_tag, account_slot_data, extra_info);
+    return(GetInstance<Core_4_0CommonMock>().GetSVMDsmccModule(module_indx));
 }
-GCA_STATUS APICaEventStatusEnable(void)
+
+MODULE * GetSVMNDSPrivateTriggerModule (UBYTE module_indx)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaEventStatusEnable();
+    return(GetInstance<Core_4_0CommonMock>().GetSVMNDSPrivateTriggerModule(module_indx));
+}
+
+void ConvertDeviceTypeToSpecficConsType(CORE_DEVICE_CLASS *dev_class, CONSUMER_DEV_TYPE *cons_dev_type)
+{
+    GetInstance<Core_4_0CommonMock>().ConvertDeviceTypeToSpecficConsType(dev_class, cons_dev_type);
+}
+
+USHORT XCGetServiceId(CORE_CONNECTION *pcc)
+{
+    return(GetInstance<Core_4_0CommonMock>().XCGetServiceId(pcc));
+}
+
+STATUS ExtractStreamTypeFromPid(USHORT service_id, UBYTE *stream_type, UBYTE *aac_type_byte, UBYTE *ac3_desc_type, USHORT es_pid, XCONNECTION xconnection)
+{
+    return(GetInstance<Core_4_0CommonMock>().ExtractStreamTypeFromPid(service_id, stream_type, aac_type_byte, ac3_desc_type, es_pid, xconnection));
+}
+
+BOOLEAN XCIsNWFilePlaybackXConnection (XCONNECTION xconnection)
+{
+    return(GetInstance<Core_4_0CommonMock>().XCIsNWFilePlaybackXConnection (xconnection));
+}
+
+BOOLEAN IsNWFilePbkPMTUpdated(XCONNECTION xconnection)
+{
+    return(GetInstance<Core_4_0CommonMock>().IsNWFilePbkPMTUpdated(xconnection));
+}
+
+BOOLEAN IsNWFilePlaybackCodecChangeDetected(XCONNECTION xconnection)
+{
+    return(GetInstance<Core_4_0CommonMock>().IsNWFilePlaybackCodecChangeDetected(xconnection));
+}
+
+STATUS XCGetLock(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().XCGetLock());
+}
+
+STATUS XCFreeLock()
+{
+    return(GetInstance<Core_4_0CommonMock>().XCFreeLock());
+}
+
+BOOLEAN GetDigitalAudioInterfaceCapab(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetDigitalAudioInterfaceCapab());
+}
+
+void GetAudioPortInfo(DIGITAL_AUDIO_OUTPUT_TYPE output_type,DIGITAL_AUDIO_PORT_INFO *audio_port_info)
+{
+    GetInstance<Core_4_0CommonMock>().GetAudioPortInfo(output_type, audio_port_info);
+}
+
+HDI_STATUS HDISetDigitalAudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDISetDigitalAudioSourceXt(decoder, output, source));
+}
+
+void SetAudioPortInfo(DIGITAL_AUDIO_PORT_INFO port_info)
+{
+    GetInstance<Core_4_0CommonMock>().SetAudioPortInfo(port_info);
+}
+
+IEC958_SUPPORT GetIEC958Support(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetIEC958Support());
+}
+
+void GetIEC958AudioSourceResult(DIGITAL_AUDIO_SOURCES *audio_result)
+{
+    GetInstance<Core_4_0CommonMock>().GetIEC958AudioSourceResult(audio_result);
+}
+
+HDI_STATUS HDISetIEC958AudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDISetIEC958AudioSourceXt(decoder,source));
+}
+
+BOOLEAN IsClearPidSupported(DEVICE_NO device_no)
+{
+    return(GetInstance<Core_4_0CommonMock>().IsClearPidSupported(device_no));
+}
+
+XCONNID GetXconnIdForAbrVod(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetXconnIdForAbrVod());
+}
+
+HDI_STATUS HDIDisablePcrRecoveryXt(DEVICE_NO demux_device)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDIDisablePcrRecoveryXt(demux_device));
+}
+
+STATUS SetConsumerPids (DEVICE_NO device_no, XCONNECTION xconnection, UBYTE num_components, ESDESC *es_desc)
+{
+    return(GetInstance<Core_4_0CommonMock>().SetConsumerPids (device_no, xconnection, num_components, es_desc));
+}
+
+STATUS TimerClearTimerEx (UBYTE source_id, ULONG timer_id)
+{
+    return(GetInstance<Core_4_0CommonMock>().TimerClearTimerEx(source_id, timer_id));
+}
+
+void ParsePMTForAudioComponents( UBYTE *section_data, AUDIO_COMPONENT_IN_PMT *audio_info_in_pmt, UBYTE* total_num_audio_in_pmt, UBYTE max_num_audios )
+{
+    GetInstance<Core_4_0CommonMock>().ParsePMTForAudioComponents(section_data, audio_info_in_pmt, total_num_audio_in_pmt, max_num_audios );
+}
+
+AUDIO_PREFERENCE GetAudioTypePreference(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetAudioTypePreference());
+}
+
+DOLBYDIGITAL_STATUS GetDolbyDigitalEnableStatus(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetDolbyDigitalEnableStatus());
+}
+
+STATUS XCGetPmtContext(XCONNECTION xconnection, XC_PMT_TABLE_ACCESS *pmt_context)
+{
+    return(GetInstance<Core_4_0CommonMock>().XCGetPmtContext(xconnection,pmt_context));
+}
+
+void CheckAndStopAudioFilePlay(void)
+{
+    GetInstance<Core_4_0CommonMock>().CheckAndStopAudioFilePlay();
+}
+
+SERVICE_CONTROL_STATUS ServiceControlState(CORE_CONNECTION *pcc)
+{
+    return(GetInstance<Core_4_0CommonMock>().ServiceControlState(pcc));
+}
+
+UBYTE OSGetTaskID (void)
+{
+    return(GetInstance<Core_4_0CommonMock>().OSGetTaskID());
+}
+
+STATUS TimerSetTimerEx(ULONG *timer_id, ULONG delay, OS_EVENT *pevent,
+                      UBYTE dest_id, UBYTE source_id, ULONG msg_ev )
+{
+    return(GetInstance<Core_4_0CommonMock>().TimerSetTimerEx(timer_id, delay, pevent, dest_id, source_id, msg_ev));
+}
+
+int CA_DisableService(TAG connection)
+{
+    return(GetInstance<Core_4_0CommonMock>().CA_DisableService(connection));
+}
+
+STATUS CONTEXT_GetContextByXconnection(XCONNECTION xconn, CONTEXT **pcontext)
+{
+    return(GetInstance<Core_4_0CommonMock>().CONTEXT_GetContextByXconnection(xconn, pcontext));
+}
+
+BOOLEAN IsModuleEnabled(MODULE *module, CONTEXT *context)
+{
+    return(GetInstance<Core_4_0CommonMock>().IsModuleEnabled(module, context));
+}
+
+XCONNID GetXconnIdForStreamFromVerticalDevice(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetXconnIdForStreamFromVerticalDevice());
+}
+
+STATUS ExtractPcrPid(USHORT service_id, USHORT *pcr_pid, XCONNECTION xconnection)
+{
+    return(GetInstance<Core_4_0CommonMock>().ExtractPcrPid(service_id, pcr_pid, xconnection));
+}
+
+HDI_STATUS HDIEnablePcrRecoveryXt(DEVICE_NO demux_device)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDIEnablePcrRecoveryXt(demux_device));
+}
+
+void UpdateNWFilePlaybackCodecChangeFlag(XCONNECTION xconnection, BOOLEAN flag)
+{
+    GetInstance<Core_4_0CommonMock>().UpdateNWFilePlaybackCodecChangeFlag(xconnection, flag);
+}
+
+void GetCurrentServiceRef(CORE_CONNECTION *pcc, SERVICE_REF *service_ref)
+{
+    GetInstance<Core_4_0CommonMock>().GetCurrentServiceRef(pcc, service_ref);
+}
+
+void ConvertXLocatorToDVB(const XLOCATOR_EVENT *event_ref, DVB_EVENT_REF *dvb_event_ref)
+{
+    GetInstance<Core_4_0CommonMock>().ConvertXLocatorToDVB(event_ref, dvb_event_ref);
+}
+
+OS_STATUS OSQEasyPostDlyLoop(void *payload, UBYTE payload_size, OS_EVENT *pevent, UBYTE source_id, UBYTE dest_id, ULONG msg_ev, USHORT delay, USHORT attempts)
+{
+    return(GetInstance<Core_4_0CommonMock>().OSQEasyPostDlyLoop(payload, payload_size, pevent, source_id, dest_id, msg_ev, delay, attempts));
+}
+
+STATUS AMSMGR_GenerateStreamStatus (USHORT es_pid, PL_COMPONENT_STATUS *payload)
+{
+    return(GetInstance<Core_4_0CommonMock>().AMSMGR_GenerateStreamStatus (es_pid, payload));
+}
+
+STATUS SearchPmtForCurrentAudioInfo( XCONNECTION xconnection, USHORT current_es_pid,
+                                     ISO639 current_lang, CURRENT_AUDIO_INFO *audio_info, USHORT service_id )
+{
+    return(GetInstance<Core_4_0CommonMock>().SearchPmtForCurrentAudioInfo( xconnection, current_es_pid, current_lang, audio_info, service_id ));
+}
+
+STATUS GetAudioPref(LANG_PREF preference, ISO639 *lang)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetAudioPref(preference, lang));
+}
+
+STATUS GetSubtitlesPref(LANG_PREF preference,ISO639 *lang)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetSubtitlesPref(preference, lang));
+}
+
+STATUS ExtractComponentType(USHORT service_id, UBYTE component_tag,
+                            COMPONENT_TYPE *component_type, XCONNECTION xconnection)
+{
+    return(GetInstance<Core_4_0CommonMock>().ExtractComponentType(service_id, component_tag, component_type, xconnection));
+}
+
+STATUS ExtractSelectedComponentInfo( USHORT service_id, XCONNECTION xconnection,
+                                     SELECTED_COMPONENT_INFO *comp_info)
+{
+    return(GetInstance<Core_4_0CommonMock>().ExtractSelectedComponentInfo(service_id, xconnection, comp_info));
+}
+
+STATUS ActionEnableCaService(void *payload)
+{
+    return(GetInstance<Core_4_0CommonMock>().ActionEnableCaService(payload));
+}
+
+OS_STATUS OSQEasyPost (void *payload, UBYTE payload_size, OS_EVENT *pevent,
+                    UBYTE source_id, UBYTE dest_id, ULONG msg_ev)
+{
+    return(GetInstance<Core_4_0CommonMock>().OSQEasyPost(payload, payload_size, pevent, source_id, dest_id, msg_ev));
+}
+
+STATUS RESGetConsumerClass(CORE_DEVICE_TYPE cons_type, CONSUMER_CLASS **cons_class)
+{
+    return(GetInstance<Core_4_0CommonMock>().RESGetConsumerClass(cons_type, cons_class));
+}
+
+HDI_STATUS HDISetAudioRouting(AUDIO_ROUTING routing_mode)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDISetAudioRouting(routing_mode));
+}
+
+BOOLEAN isAlternateLanguageMatched(ULONG preflang, ULONG isolang)
+{
+    return(GetInstance<Core_4_0CommonMock>().isAlternateLanguageMatched(preflang,isolang));
+}
+
+BOOLEAN GetDolbyDigitalDecoderSupport(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetDolbyDigitalDecoderSupport());
+}
+
+DOLBYDIGITAL_OPMODE GetDolbyDigitalOperationalMode (void)
+{
+    return(GetInstance<Core_4_0CommonMock>().GetDolbyDigitalOperationalMode());
+}
+
+HDI_STATUS HDISetDolbyDigitalOpMode(DOLBY_OP_MODE mode)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDISetDolbyDigitalOpMode(mode));
+}
+
+void GetIEC958OutputPref(IEC958_OUTPUT_PREF* iec958Pref)
+{
+    GetInstance<Core_4_0CommonMock>().GetIEC958OutputPref(iec958Pref);
+}
+
+void SetIEC958AudioSourceResult(DIGITAL_AUDIO_SOURCES audio_result)
+{
+    GetInstance<Core_4_0CommonMock>().SetIEC958AudioSourceResult(audio_result);
+}
+
+STATUS XCGetXconnType(XCONNECTION xconnection, XCONNTYPE * xconn_type)
+{
+    return(GetInstance<Core_4_0CommonMock>().XCGetXconnType(xconnection, xconn_type));
+}
+
+STATUS XCGetDefaultContextPcc(CORE_CONNECTION **pccon)
+{
+    return(GetInstance<Core_4_0CommonMock>().XCGetDefaultContextPcc(pccon));
+}
+
+HDI_STATUS HDISHIM_SetDigitalAudioOutputPreference(DEVICE_NO decoder,DIGITAL_AUDIO_OUTPUT output_device ,DIGITAL_AUDIO_USER_PREFERNCE output_preference)
+{
+    return GetInstance<Core_4_0CommonMock>().HDISHIM_SetDigitalAudioOutputPreference(decoder,output_device,output_preference);
+}
+
+BOOLEAN IsAllMediaDevicesClosed(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().IsAllMediaDevicesClosed());
+}
+
+XCONNECTION XCGetAudioDecoderXconnection(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().XCGetAudioDecoderXconnection());
+}
+
+HDI_STATUS HDIStopAudioXt(DEVICE_NO decoder)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDIStopAudioXt(decoder));
+}
+
+HDI_STATUS HDIStartAudioXt(DEVICE_NO decoder)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDIStartAudioXt(decoder));
+}
+
+HDI_STATUS HDIReleaseAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDIReleaseAudioResources(xconn, ms_audio_stop_needed, is_ms_audio_stop_done));
+}
+
+HDI_STATUS HDIReaquireAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_start_needed)
+{
+    return(GetInstance<Core_4_0CommonMock>().HDIReaquireAudioResources(xconn, ms_audio_start_needed));
+}
+
+void DisablePid(MODULE *self)
+{
+    GetInstance<Core_4_0CommonMock>().DisablePid(self);
+}
+
+STATUS CONTEXT_HandlePendingSwap(void)
+{
+    return(GetInstance<Core_4_0CommonMock>().CONTEXT_HandlePendingSwap());
 }
 
 STATUS APICCaptionSetFonts(CLIENT_FONT_EX *default_font, CLIENT_FONT_EX *font1, CLIENT_FONT_EX *font2, CLIENT_FONT_EX *font3,
@@ -213,7 +547,7 @@ STATUS APIContextPrioritisePipVideoPlane(CONTEXT_ID context_id, BOOLEAN enable)
 
 STATUS APIControlHardwareDevices(HDW_CTRL_ACTION action_req)
 {
-    GetInstance<Core_4_0CommonMock>().APIControlHardwareDevices(control);
+    GetInstance<Core_4_0CommonMock>().APIControlHardwareDevices(action_req);
 }
 
 STATUS APIConvertAnsiTimeToNdsTime(struct tm *ansi_time,NDS_TIME *nds_time)
@@ -253,7 +587,7 @@ STATUS APICreateUserAgentString(UBYTE *dest, const UBYTE *product, const UBYTE *
 
 STATUS APICurrentComponentStatus(SERVICE_REF *service, COMPONENT_TYPE component_type, COMPONENT_STATUS *component_status, XCONNECTION xconnection)
 {
-    return GetInstance<Core_4_0CommonMock>().APICurrentComponentStatus(service, component_type, component_status, XCONNECTION);
+    return (GetInstance<Core_4_0CommonMock>().APICurrentComponentStatus(service, component_type, component_status, xconnection));
 }
 
 STATUS APICurrentServiceStatus(SERVICE_REF *service, SERVICE_STATUS *status, XCONNECTION xconnection)
@@ -283,7 +617,11 @@ STATUS APIDcssStopReprogram(DCSS_VENDOR_TYPE odu_vendor_type)
 
 STATUS APIDebug(UBYTE comp_id, char *file_name, char *func_name, ULONG line, ULONG severity, const char *msg, ...)
 {
-    return (GetInstance<Core_4_0CommonMock>().APIDebug(debugInfo));
+    va_list va;
+    va_start(va, msg);
+    STATUS ret = GetInstance<Core_4_0CommonMock>().APIDebug(comp_id, file_name, func_name, line, severity, msg, va);
+    va_end(va);
+    return ret;
 }
 
 STATUS APIDeleteObject(TAG tag)
@@ -478,7 +816,7 @@ FFS_ERROR APIFFS_Read(const ULONG file_id, const ULONG offset, UBYTE *data,  ULO
 
 FFS_ERROR APIFFS_Write(const ULONG file_id, const ULONG offset, const UBYTE *data, const ULONG length,const ULONG write_flag)
 {
-    return (GetInstance<Core_4_0CommonMock>().APIFFS_Write(file_id, offset, size, data, length, write_flag));
+    return (GetInstance<Core_4_0CommonMock>().APIFFS_Write(file_id, offset, data, length, write_flag));
 }
 
 void APIFree(void *p)
@@ -556,9 +894,9 @@ STATUS APIGetAVPortResolution(AV_OUTPUT_PORT port, VIDEO_MODE *mode)
     return (GetInstance<Core_4_0CommonMock>().APIGetAVPortResolution(port, mode));
 }
 
-STATUS APIGetAVPortVideoMode(AV_OUTPUT_PORT port, USHORT video_mode_num, VIDEO_MODE_EXT *video_mode_num)
+STATUS APIGetAVPortVideoMode(AV_OUTPUT_PORT port, USHORT video_mode_num, VIDEO_MODE_EXT *video_mode)
 {
-    return (GetInstance<Core_4_0CommonMock>().APIGetAVPortVideoMode(port, video_mode_num, video_mode_num));
+    return (GetInstance<Core_4_0CommonMock>().APIGetAVPortVideoMode(port, video_mode_num, video_mode));
 }
 
 STATUS APIGetCommonXconnId(XCONNECTION *xconn)
@@ -691,9 +1029,9 @@ STATUS APIGetDolbyDigitalSupport(BOOLEAN *dd_decoder_present, IEC958_SUPPORT *ie
     return (GetInstance<Core_4_0CommonMock>().APIGetDolbyDigitalSupport(dd_decoder_present, iec_958_support, op_mode_switching));
 }
 
-STATUS APIGetDownloadDiagnostic(DLD_DIAGNOSTIC *dld_diagnostic)
+STATUS APIGetDownloadDiagnostic(DLD_DIAG_TYPE diag_type, DLD_DIAGNOSTIC *dld_diagnostic)
 {
-    return (GetInstance<Core_4_0CommonMock>().APIGetDownloadDiagnostic(dld_diagnostic));
+    return (GetInstance<Core_4_0CommonMock>().APIGetDownloadDiagnostic(diag_type, dld_diagnostic));
 }
 
 STATUS APIGetFDCAInfo(FDCA_DATA_IDENTIFIER_TYPE type, SRC_TYPE_FOR_FDCA_INFO src_type, DLD_FDCA_INFO *fdca_info)
@@ -761,7 +1099,7 @@ NW_DEV_TYPE APIGetNWDevType()
     return (GetInstance<Core_4_0CommonMock>().APIGetNWDevType());
 }
 
-STATUS APIGetOPPVEventPriceInfo(const DVB_EVENT_REF *event_reference, OPPV_EVENT_PRICE_INFO *price_info)
+STATUS APIGetOPPVEventPriceInfo(DVB_EVENT_REF *event_reference, EVENT_PRICE_INFO *price_info)
 {
     return (GetInstance<Core_4_0CommonMock>().APIGetOPPVEventPriceInfo(event_reference, price_info));
 }
@@ -921,10 +1259,10 @@ STATUS APIGetXConnectionType(XCONNECTION xconnection, XCONNTYPE *conn_type)
     return (GetInstance<Core_4_0CommonMock>().APIGetXConnectionType(xconnection, conn_type));
 }
 
-STATUS APIGFXKeyEvent_RegisterKeyEvents(KeyEventHandler keyEventHandler, GFX_INPROC_CLIENT_TYPE inproc_client_type)
+/* STATUS APIGFXKeyEvent_RegisterKeyEvents(KeyEventHandler keyEventHandler, GFX_INPROC_CLIENT_TYPE inproc_client_type)
 {
     return (GetInstance<Core_4_0CommonMock>().APIGFXKeyEvent_RegisterKeyEvents(keyEventHandler, inproc_client_type));
-}
+} */
 
 STATUS APIInitialiseContext(CONTEXT *context, CONTEXT_ID *context_id)
 {
@@ -951,7 +1289,7 @@ STATUS APIInterfaceReset(UBYTE *iface_name)
     return (GetInstance<Core_4_0CommonMock>().APIInterfaceReset(iface_name));
 }
 
-BOOLEAN APIIsPassThroughAudioOnHDMI(BOOLEAN *is_pass_through_audio)
+STATUS APIIsPassThroughAudioOnHDMI(BOOLEAN *is_pass_through_audio)
 {
     return (GetInstance<Core_4_0CommonMock>().APIIsPassThroughAudioOnHDMI(is_pass_through_audio));
 }
@@ -968,7 +1306,7 @@ STATUS APILogAMSInteractiveEvent(ULONG app_id, ULONG provider_id, USHORT event_t
 
 void* APIMalloc(size_t size)
 {
-    return (GetInstance<Core_4_0CommonMock>().APIMalloc(size));
+    (GetInstance<Core_4_0CommonMock>().APIMalloc(size));
 }
 
 STATUS APIManualTune(DELIVERY_DESC *tuning_data, XCONNECTION xconnection)
@@ -976,7 +1314,7 @@ STATUS APIManualTune(DELIVERY_DESC *tuning_data, XCONNECTION xconnection)
     return (GetInstance<Core_4_0CommonMock>().APIManualTune(tuning_data, xconnection));
 }
 
-size_t APIMemsize(const void* ptr)
+size_t APIMemsize(void *ptr)
 {
     return (GetInstance<Core_4_0CommonMock>().APIMemsize(ptr));
 }
@@ -1088,7 +1426,7 @@ STATUS APIOfsObjectOpenSync(const UBYTE *object_name, UBYTE  *open_mode, UBYTE *
 
 STATUS APIOfsObjectReadData(OBJ_TAG object_tag, UBYTE *buffer, ULONG bytes_to_read, BOOLEAN sync_flag, ULONG *bytes_read)
 {
-    return (GetInstance<Core_4_0CommonMock>().APIOfsObjectReadData(handle, buf, count));
+    return (GetInstance<Core_4_0CommonMock>().APIOfsObjectReadData(object_tag, buffer, bytes_to_read, sync_flag, bytes_read));
 }
 
 STATUS APIOfsObjectRemove(const UBYTE *object_name)
@@ -1561,9 +1899,9 @@ STATUS APISetFrontPanelIndicator(UBYTE indicator, BOOLEAN on)
     return (GetInstance<Core_4_0CommonMock>().APISetFrontPanelIndicator(indicator, on));
 }
 
-STATUS APISetHDCPCopyProtection(XCONNECTION xconnection, BOOLEAN enable_hdcp)
+void APISetHDCPCopyProtection(XCONNECTION xconnection, BOOLEAN enable_hdcp)
 {
-    return (GetInstance<Core_4_0CommonMock>().APISetHDCPCopyProtection(xconnection, enable_hdcp));
+    (GetInstance<Core_4_0CommonMock>().APISetHDCPCopyProtection(xconnection, enable_hdcp));
 }
 
 STATUS APISetInputVideoWindowXt(UBYTE video_out_group_id, USHORT horz_ratio, USHORT vert_ratio, USHORT width_ratio, USHORT height_ratio)
@@ -1661,9 +1999,9 @@ STATUS APISetSatCRUserBandConfigType(ULONG ub_set_used)
     return (GetInstance<Core_4_0CommonMock>().APISetSatCRUserBandConfigType(ub_set_used));
 }
 
-STATUS APISetSatCRUserBandInfoEx(SATCR_USER_BAND_INFO_EX *info)
+STATUS APISetSatCRUserBandInfoEx(SATCR_USERBAND_INFO *satcr_ub_info, USHORT network_id)
 {
-    return (GetInstance<Core_4_0CommonMock>().APISetSatCRUserBandInfoEx(info));
+    return (GetInstance<Core_4_0CommonMock>().APISetSatCRUserBandInfoEx(satcr_ub_info, network_id));
 }
 
 STATUS APISetScartPin8(SCART_PIN8_LEVELS vcr_pin8_level, SCART_PIN8_LEVELS tv_pin8_level)
@@ -1751,10 +2089,14 @@ STATUS APIShowArea(TAG area_tag, BOOLEAN show)
     return (GetInstance<Core_4_0CommonMock>().APIShowArea(area_tag, show));
 }
 
-INT APISprintf(UBYTE charset, UBYTE *dest, const UBYTE *format, ...)
+
+STATUS APISprintf(UBYTE charset, UBYTE *dest, const UBYTE *format, ...)
 {
-    // For varargs, just forward the first two parameters for mocking
-    return (GetInstance<Core_4_0CommonMock>().APISprintf(charset, dest, format));
+    va_list va;
+    va_start(va, format);
+    STATUS ret = GetInstance<Core_4_0CommonMock>().APISprintf(charset, dest, format, va);
+    va_end(va);
+    return ret;
 }
 
 STATUS APIStartPlay(ULONG player_handle, ULONG session_handle, GENERIC_EVENT_REF ev_ref, UBYTE *contentLocation, USHORT contentLocation_len,   ULONG start_position, ULONG stop_position, SHORT speed_num, USHORT speed_den, PLAY_PARAMS *play_params)
@@ -1802,7 +2144,7 @@ STATUS APIStrCmp(const UBYTE *string1, const UBYTE *string2, BOOLEAN *same)
     return (GetInstance<Core_4_0CommonMock>().APIStrCmp(string1, string2, same));
 }
 
-STATUS* APIStrCpy(UBYTE *dest, const UBYTE *src)
+STATUS APIStrCpy(UBYTE *dest, const UBYTE *src)
 {
     return (GetInstance<Core_4_0CommonMock>().APIStrCpy(dest, src));
 }
@@ -1817,7 +2159,7 @@ STATUS APITriggerStreamRefresh(COMPONENT_TYPE component_type)
     return (GetInstance<Core_4_0CommonMock>().APITriggerStreamRefresh(component_type));
 }
 
-unsigned int APIUnRegisterGXFKeyEvents(void)
+unsigned int APIUnRegisterGXFKeyEvents()
 {
     return (GetInstance<Core_4_0CommonMock>().APIUnRegisterGXFKeyEvents());
 }
@@ -1837,7 +2179,7 @@ STATUS APIUpdateHDMIHotplugStatus(BOOLEAN hotplug_status)
     return (GetInstance<Core_4_0CommonMock>().APIUpdateHDMIHotplugStatus(hotplug_status));
 }
 
-STATUS APIUpdateSoftwareDownloadInfo(W_DWLD_ACTION action, void * p_action_data)
+STATUS APIUpdateSoftwareDownloadInfo(SW_DWLD_ACTION action, void * p_action_data)
 {
     return (GetInstance<Core_4_0CommonMock>().APIUpdateSoftwareDownloadInfo(action, p_action_data));
 }
@@ -1877,439 +2219,19 @@ STATUS APIXSwitchSystemModeExternal()
     return (GetInstance<Core_4_0CommonMock>().APIXSwitchSystemModeExternal());
 }
 
-STATUS XCGetCoreConnection (XCONNECTION xconnection, CORE_CONNECTION **pccon)
-{
-    return GetInstance<Core_4_0CommonMock>().XCGetCoreConnection(xconnection, pccon);
-}
-XC_DECODER_CONSUMER dec_cons;
-XC_DECODER_CONSUMER *XCGetDecoderConsumer(CORE_CONNECTION *pcc)
-{
-    return GetInstance<Core_4_0CommonMock>().XCGetDecoderConsumer(*pcc);
-}
-
-BOOLEAN GetCurrentServiceId(CORE_CONNECTION *pcc, USHORT *service_id)
-{
-    return GetInstance<Core_4_0CommonMock>().GetCurrentServiceId(pcc, service_id);
-}
-
-void MockUpdatePid(MODULE *self, USHORT service_id)
-{
-    GetInstance<Core_4_0CommonMock>().UpdatePid(self,service_id);
-}
-
-void InitSVMVideoModule(void)
-{
-    GetInstance<Core_4_0CommonMock>().InitSVMVideoModule();
-}
-
-void InitSVMAudioModule(void)
-{
-    GetInstance<Core_4_0CommonMock>().InitSVMAudioModule();
-}
-
-void InitSVMLowSpdModule(void)
-{
-    GetInstance<Core_4_0CommonMock>().InitSVMLowSpdModule();
-}
-
-void InitSVMSubtitleModule(void)
-{
-    GetInstance<Core_4_0CommonMock>().InitSVMSubtitleModule();
-}
-
-void InitSVMTeletextModule(void)
-{
-    GetInstance<Core_4_0CommonMock>().InitSVMTeletextModule();
-}
-
-void InitSVMDsmccModule(void)
-{
-    GetInstance<Core_4_0CommonMock>().InitSVMDsmccModule();
-}
-
-void InitSVMNDSPrivateTriggerModule(void)
-{
-    GetInstance<Core_4_0CommonMock>().InitSVMNDSPrivateTriggerModule();
-}
-
-MODULE * GetSVMVideoModule (UBYTE module_indx)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSVMVideoModule(module_indx));
-}
-
-MODULE * GetSVMAudioModule (UBYTE module_indx)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSVMAudioModule(module_indx));
-}
-
-MODULE* GetSVMLowSpdModule (UBYTE module_indx)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSVMLowSpdModule(module_indx));
-}
-
-MODULE * GetSVMSubtitleModule (UBYTE module_indx)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSVMSubtitleModule(module_indx));
-}
-
-MODULE * GetSVMTeletextModule (UBYTE module_indx)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSVMTeletextModule(module_indx));
-}
-
-MODULE *GetSVMDsmccModule (UBYTE module_indx)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSVMDsmccModule(module_indx));
-}
-
-MODULE * GetSVMNDSPrivateTriggerModule (UBYTE module_indx)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSVMNDSPrivateTriggerModule(module_indx));
-}
-
-void ConvertDeviceTypeToSpecficConsType(CORE_DEVICE_CLASS *dev_class, CONSUMER_DEV_TYPE *cons_dev_type)
-{
-    GetInstance<Core_4_0CommonMock>().ConvertDeviceTypeToSpecficConsType(dev_class, cons_dev_type);
-}
-
-USHORT XCGetServiceId(CORE_CONNECTION *pcc)
-{
-    return(GetInstance<Core_4_0CommonMock>().XCGetServiceId(pcc));
-}
-
-STATUS ExtractStreamTypeFromPid(USHORT service_id, UBYTE *stream_type, UBYTE *aac_type_byte, UBYTE *ac3_desc_type, USHORT es_pid, XCONNECTION xconnection)
-{
-    return(GetInstance<Core_4_0CommonMock>().ExtractStreamTypeFromPid(service_id, stream_type, aac_type_byte, ac3_desc_type, es_pid, xconnection));
-}
-
-BOOLEAN XCIsNWFilePlaybackXConnection (XCONNECTION xconnection)
-{
-    return(GetInstance<Core_4_0CommonMock>().XCIsNWFilePlaybackXConnection (xconnection));
-}
-
-BOOLEAN IsNWFilePbkPMTUpdated(XCONNECTION xconnection)
-{
-    return(GetInstance<Core_4_0CommonMock>().IsNWFilePbkPMTUpdated(xconnection));
-}
-
-BOOLEAN IsNWFilePlaybackCodecChangeDetected(XCONNECTION xconnection)
-{
-    return(GetInstance<Core_4_0CommonMock>().IsNWFilePlaybackCodecChangeDetected(xconnection));
-}
-
-STATUS XCGetLock(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().XCGetLock());
-}
-
-STATUS XCFreeLock()
-{
-    return(GetInstance<Core_4_0CommonMock>().XCFreeLock());
-}
-
-BOOLEAN GetDigitalAudioInterfaceCapab(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetDigitalAudioInterfaceCapab());
-}
-
-void GetAudioPortInfo(DIGITAL_AUDIO_OUTPUT_TYPE output_type,DIGITAL_AUDIO_PORT_INFO *audio_port_info)
-{
-    GetInstance<Core_4_0CommonMock>().GetAudioPortInfo(output_type, audio_port_info);
-}
-
-HDI_STATUS HDISetDigitalAudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDISetDigitalAudioSourceXt(decoder, output, source));
-}
-
-void SetAudioPortInfo(DIGITAL_AUDIO_PORT_INFO port_info)
-{
-    GetInstance<Core_4_0CommonMock>().SetAudioPortInfo(port_info);
-}
-
-IEC958_SUPPORT GetIEC958Support(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetIEC958Support());
-}
-
-void GetIEC958AudioSourceResult(DIGITAL_AUDIO_SOURCES *audio_result)
-{
-    GetInstance<Core_4_0CommonMock>().GetIEC958AudioSourceResult(audio_result);
-}
-
-HDI_STATUS HDISetIEC958AudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDISetIEC958AudioSourceXt(decoder,source));
-}
-
-BOOLEAN IsClearPidSupported(DEVICE_NO device_no)
-{
-    return(GetInstance<Core_4_0CommonMock>().IsClearPidSupported(device_no));
-}
-
-XCONNID GetXconnIdForAbrVod(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetXconnIdForAbrVod());
-}
-
-HDI_STATUS HDIDisablePcrRecoveryXt(DEVICE_NO demux_device)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIDisablePcrRecoveryXt(demux_device));
-}
-
-STATUS SetConsumerPids (DEVICE_NO device_no, XCONNECTION xconnection, UBYTE num_components, ESDESC *es_desc)
-{
-    return(GetInstance<Core_4_0CommonMock>().SetConsumerPids (device_no, xconnection, num_components, es_desc));
-}
-
-STATUS TimerClearTimerEx (UBYTE source_id, ULONG timer_id)
-{
-    return(GetInstance<Core_4_0CommonMock>().TimerClearTimerEx(source_id, timer_id));
-}
-
-void ParsePMTForAudioComponents( UBYTE *section_data, AUDIO_COMPONENT_IN_PMT *audio_info_in_pmt, UBYTE* total_num_audio_in_pmt, UBYTE max_num_audios )
-{
-    GetInstance<Core_4_0CommonMock>().ParsePMTForAudioComponents(section_data, audio_info_in_pmt, total_num_audio_in_pmt, max_num_audios );
-}
-
-AUDIO_PREFERENCE GetAudioTypePreference(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetAudioTypePreference());
-}
-
-DOLBYDIGITAL_STATUS GetDolbyDigitalEnableStatus(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetDolbyDigitalEnableStatus());
-}
-
-STATUS XCGetPmtContext(XCONNECTION xconnection, XC_PMT_TABLE_ACCESS *pmt_context)
-{
-    return(GetInstance<Core_4_0CommonMock>().XCGetPmtContext(xconnection,pmt_context));
-}
-
-void CheckAndStopAudioFilePlay(void)
-{
-    GetInstance<Core_4_0CommonMock>().CheckAndStopAudioFilePlay();
-}
-
-SERVICE_CONTROL_STATUS ServiceControlState(CORE_CONNECTION *pcc)
-{
-    return(GetInstance<Core_4_0CommonMock>().ServiceControlState(pcc));
-}
-
-UBYTE OSGetTaskID (void)
-{
-    return(GetInstance<Core_4_0CommonMock>().OSGetTaskID());
-}
-
-STATUS TimerSetTimerEx(ULONG *timer_id, ULONG delay, OS_EVENT *pevent,
-                      UBYTE dest_id, UBYTE source_id, ULONG msg_ev )
-{
-    return(GetInstance<Core_4_0CommonMock>().TimerSetTimerEx(timer_id, delay, pevent, dest_id, source_id, msg_ev));
-}
-
-int CA_DisableService(TAG connection)
-{
-    return(GetInstance<Core_4_0CommonMock>().CA_DisableService(connection));
-}
-
-STATUS CONTEXT_GetContextByXconnection(XCONNECTION xconn, CONTEXT **pcontext)
-{
-    return(GetInstance<Core_4_0CommonMock>().CONTEXT_GetContextByXconnection(xconn, pcontext));
-}
-
-BOOLEAN IsModuleEnabled(MODULE *module, CONTEXT *context)
-{
-    return(GetInstance<Core_4_0CommonMock>().IsModuleEnabled(module, context));
-}
-
-XCONNID GetXconnIdForStreamFromVerticalDevice(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetXconnIdForStreamFromVerticalDevice());
-}
-
-STATUS ExtractPcrPid(USHORT service_id, USHORT *pcr_pid, XCONNECTION xconnection)
-{
-    return(GetInstance<Core_4_0CommonMock>().ExtractPcrPid(service_id, pcr_pid, xconnection));
-}
-
-HDI_STATUS HDIEnablePcrRecoveryXt(DEVICE_NO demux_device)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIEnablePcrRecoveryXt(demux_device));
-}
-
-void UpdateNWFilePlaybackCodecChangeFlag(XCONNECTION xconnection, BOOLEAN flag)
-{
-    GetInstance<Core_4_0CommonMock>().UpdateNWFilePlaybackCodecChangeFlag(xconnection, flag);
-}
-
-void GetCurrentServiceRef(CORE_CONNECTION *pcc, SERVICE_REF *service_ref)
-{
-    GetInstance<Core_4_0CommonMock>().GetCurrentServiceRef(pcc, service_ref);
-}
-
-void ConvertXLocatorToDVB(const XLOCATOR_EVENT *event_ref, DVB_EVENT_REF *dvb_event_ref)
-{
-    GetInstance<Core_4_0CommonMock>().ConvertXLocatorToDVB(event_ref, dvb_event_ref);
-}
-
-OS_STATUS OSQEasyPostDlyLoop(void *payload, UBYTE payload_size, OS_EVENT *pevent, UBYTE source_id, UBYTE dest_id, ULONG msg_ev, USHORT delay, USHORT attempts)
-{
-    return(GetInstance<Core_4_0CommonMock>().OSQEasyPostDlyLoop(payload, payload_size, pevent, source_id, dest_id, msg_ev, delay, attempts));
-}
-
-STATUS AMSMGR_GenerateStreamStatus (USHORT es_pid, PL_COMPONENT_STATUS *payload)
-{
-    return(GetInstance<Core_4_0CommonMock>().AMSMGR_GenerateStreamStatus (es_pid, payload));
-}
-
-STATUS SearchPmtForCurrentAudioInfo( XCONNECTION xconnection, USHORT current_es_pid,
-                                     ISO639 current_lang, CURRENT_AUDIO_INFO *audio_info, USHORT service_id )
-{
-    return(GetInstance<Core_4_0CommonMock>().SearchPmtForCurrentAudioInfo( xconnection, current_es_pid, current_lang, audio_info, service_id ));
-}
-
-STATUS GetAudioPref(LANG_PREF preference, ISO639 *lang)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetAudioPref(preference, lang));
-}
-
-STATUS GetSubtitlesPref(LANG_PREF preference,ISO639 *lang)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetSubtitlesPref(preference, lang));
-}
-
-STATUS ExtractComponentType(USHORT service_id, UBYTE component_tag,
-                            COMPONENT_TYPE *component_type, XCONNECTION xconnection)
-{
-    return(GetInstance<Core_4_0CommonMock>().ExtractComponentType(service_id, component_tag, component_type, xconnection));
-}
-
-STATUS ExtractSelectedComponentInfo( USHORT service_id, XCONNECTION xconnection,
-                                     SELECTED_COMPONENT_INFO *comp_info)
-{
-    return(GetInstance<Core_4_0CommonMock>().ExtractSelectedComponentInfo(service_id, xconnection, comp_info));
-}
-
-STATUS ActionEnableCaService(void *payload)
-{
-    return(GetInstance<Core_4_0CommonMock>().ActionEnableCaService(payload));
-}
-
-OS_STATUS OSQEasyPost (void *payload, UBYTE payload_size, OS_EVENT *pevent,
-                    UBYTE source_id, UBYTE dest_id, ULONG msg_ev)
-{
-    return(GetInstance<Core_4_0CommonMock>().OSQEasyPost(payload, payload_size, pevent, source_id, dest_id, msg_ev));
-}
-
-STATUS RESGetConsumerClass(CORE_DEVICE_TYPE cons_type, CONSUMER_CLASS **cons_class)
-{
-    return(GetInstance<Core_4_0CommonMock>().RESGetConsumerClass(cons_type, cons_class));
-}
-
-HDI_STATUS HDISetAudioRouting(AUDIO_ROUTING routing_mode)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDISetAudioRouting(routing_mode));
-}
-
-BOOLEAN isAlternateLanguageMatched(ULONG preflang, ULONG isolang)
-{
-    return(GetInstance<Core_4_0CommonMock>().isAlternateLanguageMatched(preflang,isolang));
-}
-
-BOOLEAN GetDolbyDigitalDecoderSupport(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetDolbyDigitalDecoderSupport());
-}
-
-DOLBYDIGITAL_OPMODE GetDolbyDigitalOperationalMode (void)
-{
-    return(GetInstance<Core_4_0CommonMock>().GetDolbyDigitalOperationalMode());
-}
-
-HDI_STATUS HDISetDolbyDigitalOpMode(DOLBY_OP_MODE mode)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDISetDolbyDigitalOpMode(mode));
-}
-
-void GetIEC958OutputPref(IEC958_OUTPUT_PREF* iec958Pref)
-{
-    GetInstance<Core_4_0CommonMock>().GetIEC958OutputPref(iec958Pref);
-}
-
-void SetIEC958AudioSourceResult(DIGITAL_AUDIO_SOURCES audio_result)
-{
-    GetInstance<Core_4_0CommonMock>().SetIEC958AudioSourceResult(audio_result);
-}
-
-STATUS XCGetXconnType(XCONNECTION xconnection, XCONNTYPE * xconn_type)
-{
-    return(GetInstance<Core_4_0CommonMock>().XCGetXconnType(xconnection, xconn_type));
-}
-
-STATUS XCGetDefaultContextPcc(CORE_CONNECTION **pccon)
-{
-    return(GetInstance<Core_4_0CommonMock>().XCGetDefaultContextPcc(pccon));
-}
-
-HDI_STATUS HDISHIM_SetDigitalAudioOutputPreference(DEVICE_NO decoder,DIGITAL_AUDIO_OUTPUT output_device ,DIGITAL_AUDIO_USER_PREFERNCE output_preference)
-{
-    return GetInstance<Core_4_0CommonMock>().HDISHIM_SetDigitalAudioOutputPreference(decoder,output_device,output_preference);
-}
-
-BOOLEAN IsAllMediaDevicesClosed(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().IsAllMediaDevicesClosed());
-}
-
-XCONNECTION XCGetAudioDecoderXconnection(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().XCGetAudioDecoderXconnection());
-}
-
-HDI_STATUS HDIStopAudioXt(DEVICE_NO decoder)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIStopAudioXt(decoder));
-}
-
-HDI_STATUS HDIStartAudioXt(DEVICE_NO decoder)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIStartAudioXt(decoder));
-}
-
-HDI_STATUS HDIReleaseAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIReleaseAudioResources(xconn, ms_audio_stop_needed, is_ms_audio_stop_done));
-}
-
-HDI_STATUS HDIReaquireAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_start_needed)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIReaquireAudioResources(xconn, ms_audio_start_needed));
-}
-
-void MockDisablePid(MODULE *self)
-{
-    GetInstance<Core_4_0CommonMock>().DisablePid(self);
-}
-
-STATUS CONTEXT_HandlePendingSwap(void)
-{
-    return(GetInstance<Core_4_0CommonMock>().CONTEXT_HandlePendingSwap());
-}
-
 /* Mock Function Implementation for Bouquet Management */
-STATUS APIEnableBouquet(USHORT bouquet_id)
+/* STATUS APIEnableBouquet(USHORT bouquet_id)
 {
     return (GetInstance<Core_4_0CommonMock>().APIEnableBouquet(bouquet_id));
-}
+} */
 
-STATUS APIDisableBouquet(void)
+/* STATUS APIDisableBouquet(void)
 {
     return (GetInstance<Core_4_0CommonMock>().APIDisableBouquet());
-}
+} */
 
 /* Mock Function Implementation for EIT Service Management */
-STATUS APIEnableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
+/* STATUS APIEnableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
 {
     return (GetInstance<Core_4_0CommonMock>().APIEnableEitService(service_ref, table));
 }
@@ -2317,7 +2239,7 @@ STATUS APIEnableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
 STATUS APIDisableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
 {
     return (GetInstance<Core_4_0CommonMock>().APIDisableEitService(service_ref, table));
-}
+} */
 
 STATUS APIDisableAllEitServices(TABLE_TYPE table)
 {
@@ -2325,26 +2247,26 @@ STATUS APIDisableAllEitServices(TABLE_TYPE table)
 }
 
 /* Mock Function Implementation for Schedule Order Management */
-STATUS APICommenceScheduleOrder(void)
+STATUS APICommenceScheduleOrder()
 {
     return (GetInstance<Core_4_0CommonMock>().APICommenceScheduleOrder());
 }
 
-STATUS APIFinishScheduleOrder(void)
+STATUS APIFinishScheduleOrder()
 {
     return (GetInstance<Core_4_0CommonMock>().APIFinishScheduleOrder());
 }
 
 /* Mock Function Implementation for Network and Table Configuration */
-STATUS APISetNetworkId(USHORT network_id)
+/* STATUS APISetNetworkId(USHORT network_id)
 {
     return (GetInstance<Core_4_0CommonMock>().APISetNetworkId(network_id));
-}
+} */
 
-STATUS APISetTablePID(TABLE_TYPE table_type, USHORT pid)
+/* STATUS APISetTablePID(TABLE_TYPE table_type, USHORT pid)
 {
     return (GetInstance<Core_4_0CommonMock>().APISetTablePID(table_type, pid));
-}
+} */
 
 STATUS APISetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout)
 {
@@ -2357,21 +2279,21 @@ STATUS APIGetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT *timeout)
 }
 
 /* Mock Function Implementation for Passphrase Registration */
-STATUS APIRegisterNITPassphrase(UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase)
+/* STATUS APIRegisterNITPassphrase(UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase)
 {
     return (GetInstance<Core_4_0CommonMock>().APIRegisterNITPassphrase(num_nit_passphrases, nit_passphrase));
-}
+} */
 
-STATUS APIRegisterBATPassphrase(UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase)
+/* STATUS APIRegisterBATPassphrase(UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase)
 {
     return (GetInstance<Core_4_0CommonMock>().APIRegisterBATPassphrase(num_bat_passphrases, bat_passphrase));
-}
+} */
 
 /* Mock Function Implementation for Event Information Requests */
-STATUS APIRequestEventInfo(TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res)
+/* STATUS APIRequestEventInfo(TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res)
 {
     return (GetInstance<Core_4_0CommonMock>().APIRequestEventInfo(tag, event_info_req, event_info_res));
-}
+} */
 
 STATUS APICancelEventRequest(ULONG flag, TAG tag)
 {
@@ -2437,5 +2359,304 @@ STATUS CU_GetContentReference(unsigned char *content_identifier, CU_GET_CONTENT_
 {
     return (GetInstance<Core_4_0CommonMock>().CU_GetContentReference(content_identifier, content_data_type, content_data, buffer_length));
 }
+
+void CoreDebugLog(ULONG severity, const char* szFilename, long nLine, const char * fun_name, const char *msg, ...)
+{
+    va_list args;
+    va_start(args, msg);
+    GetInstance<Core_4_0CommonMock>().CoreDebugLog(severity, szFilename, nLine, fun_name, msg, args);
+    va_end(args);
+}
+
+
+
+STATUS APIResizeNVRAM(NVRAM_AREA_TYPE nvram_area_type, USHORT number_bytes)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIResizeNVRAM(nvram_area_type, number_bytes));
+}
+
+
+#ifdef ENABLE_NVM_DEBUG_PROFILE
+STATUS APIReadNVRAM_Debug(NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr, const UBYTE *field_name)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIReadNVRAM_Debug(nvram_area_type, addr, data_length, data_addr, field_name));
+}
+
+STATUS APIWriteNVRAM_Debug(NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr, const UBYTE *field_name)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIWriteNVRAM_Debug(nvram_area_type, addr, data_length, data_addr, field_name));
+}
+#endif
+
+ULONG APICalculateNVRAMAreaChecksum(NVRAM_AREA_TYPE nvram_area_type)
+{
+    return (GetInstance<Core_4_0CommonMock>().APICalculateNVRAMAreaChecksum(nvram_area_type));
+}
+
+ULONG APICalculateNVRAMBlockChecksum(NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT length)
+{
+    return (GetInstance<Core_4_0CommonMock>().APICalculateNVRAMBlockChecksum(nvram_area_type, addr, length));
+}
+
+STATUS APIGetNVRAMSize(NVRAM_AREA_TYPE area_type, USHORT *size)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetNVRAMSize(area_type, size));
+}
+
+STATUS APIRequestNVRAMEx(NVRAM_AREA_TYPE nvram_area_type, ULONG number_bytes)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIRequestNVRAMEx(nvram_area_type, number_bytes));
+}
+
+STATUS APIReadNVRAMEx(NVRAM_AREA_TYPE nvram_area_type, ULONG addr, ULONG data_length, void *data_addr)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIReadNVRAMEx(nvram_area_type, addr, data_length, data_addr));
+}
+
+STATUS APIWriteNVRAMEx(NVRAM_AREA_TYPE nvram_area_type, ULONG addr, ULONG data_length, void *data_addr)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIWriteNVRAMEx(nvram_area_type, addr, data_length, data_addr));
+}
+
+STATUS APIResizeNVRAMEx(NVRAM_AREA_TYPE nvram_area_type, ULONG number_bytes)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIResizeNVRAMEx(nvram_area_type, number_bytes));
+}
+
+ULONG APICalculateNVRAMAreaChecksumEx(NVRAM_AREA_TYPE nvram_area_type)
+{
+    return (GetInstance<Core_4_0CommonMock>().APICalculateNVRAMAreaChecksumEx(nvram_area_type));
+}
+
+ULONG APICalculateNVRAMBlockChecksumEx(NVRAM_AREA_TYPE nvram_area_type, ULONG addr, ULONG length)
+{
+    return (GetInstance<Core_4_0CommonMock>().APICalculateNVRAMBlockChecksumEx(nvram_area_type, addr, length));
+}
+
+STATUS APIGetNVRAMSizeEx(NVRAM_AREA_TYPE area_type, ULONG *size)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetNVRAMSizeEx(area_type, size));
+}
+
+STATUS APIGetNvmManagerCorruptionStatus(NVRAM_AREA_TYPE area_type, BOOLEAN *corruption_status)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetNvmManagerCorruptionStatus(area_type, corruption_status));
+}
+
+/* STATUS APIEraseNvramComponentArea(NVRAM_AREA_TYPE nvram_area_type)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIEraseNvramComponentArea(nvram_area_type));
+} */
+
+STATUS APIResetNvmManagerCorruptionStatus(NVRAM_AREA_TYPE area_type)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIResetNvmManagerCorruptionStatus(area_type));
+}
+
+STATUS APIEnquireAudioPreferenceLanguage(LANG_PREF preference, ISO639 *lang)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIEnquireAudioPreferenceLanguage(preference, lang));
+}
+
+STATUS APIEnquireSubtitlePreferenceLanguage(LANG_PREF preference, ISO639 *lang)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIEnquireSubtitlePreferenceLanguage(preference, lang));
+}
+
+STATUS APIGet525LineCompStd(VIDEO_STANDARDS *std)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGet525LineCompStd(std));
+}
+
+STATUS APIGet625LineCompStd(VIDEO_STANDARDS *std)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGet625LineCompStd(std));
+}
+
+STATUS APIGetAudioPreference(AUDIO_PREFERENCE *aud_preference)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetAudioPreference(aud_preference));
+}
+
+STATUS APIGetCompositeVideoOutput(CHANNEL_MODE *mode, UBYTE *ch)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetCompositeVideoOutput(mode, ch));
+}
+
+STATUS APIGetDefaultFreezeFrameMode(VIDEO_STOP_MODES *mode)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetDefaultFreezeFrameMode(mode));
+}
+
+STATUS APIGetDefaultVolume(BYTE *left_level, BYTE *right_level)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetDefaultVolume(left_level, right_level));
+}
+
+STATUS APIGetDefLineStandard(DEF_LINE_STD *def_standard)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetDefLineStandard(def_standard));
+}
+
+STATUS APIGetDisplayType(TV_ASPECT_RATIOS *display_type)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetDisplayType(display_type));
+}
+
+STATUS APIGetLineStandard(BOOLEAN *allowed_625, BOOLEAN *allowed_525)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetLineStandard(allowed_625, allowed_525));
+}
+
+
+
+
+
+
+/* STATUS  APIAbortNetworkSearch(void)
+{
+    return GetInstance<Core_4_0CommonMock>().APIAbortNetworkSearch();
+}
+
+STATUS APIActivateSevenSegmentDigit (UBYTE digit_number, UBYTE segments)
+{
+    return GetInstance<Core_4_0CommonMock>().APIActivateSevenSegmentDigit(digit_number, segments);
+}
+
+STATUS APIAddSecondsToNdsTime(NDS_TIME *nds_time, LONG seconds)
+{
+    return GetInstance<Core_4_0CommonMock>().APIAddSecondsToNdsTime(nds_time, seconds);
+}
+
+STATUS APIAnsiTimeTypeToNdsTime(const ULONG *ansi_time_t, NDS_TIME *nds_time)
+{
+    return GetInstance<Core_4_0CommonMock>().APIAnsiTimeTypeToNdsTime(ansi_time_t, nds_time);
+}
+
+STATUS APIBleep(_in_ UBYTE duration)
+{
+    return GetInstance<Core_4_0CommonMock>().APIBleep(duration);
+}
+
+STATUS APIBouquetName(USHORT bouquet_id, UBYTE *name, UBYTE max_size)
+{
+    return GetInstance<Core_4_0CommonMock>().APIBouquetName(bouquet_id, name, max_size);
+}
+
+STATUS APIBouquetServiceRef(UBYTE service_type, USHORT bouquet_id, USHORT service_number, SERVICE_REF *service_ref)
+{
+    return GetInstance<Core_4_0CommonMock>().APIBouquetServiceRef(service_type, bouquet_id, service_number, service_ref);
+}
+
+GCA_STATUS APICaCancelContentEnquiry(const DVB_EVENT_REF* event_ref)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaCancelContentEnquiry(event_ref);
+}
+
+GCA_STATUS APICaChainCard(void)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaChainCard();
+}
+ */
+/* GCA_STATUS APICaContentEnquiry(TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaContentEnquiry(xconnection, event_ref, purchase_bundle);
+} */
+
+/* void APICaControlClearModePermission (CA_CONTROL_CLEAR_MODE_VIEWING state)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaControlClearModePermission(state);
+} */
+
+/* GCA_STATUS APICaControlClearModePermissionEx (CA_CONTROL_CLEAR_MODE_VIEWING state, DVB_EVENT_REF* event_ref, UBYTE no_of_services)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaControlClearModePermissionEx(state, event_ref, no_of_services);
+}
+
+GCA_STATUS APICaDiagnosticGetData(UBYTE *diag_data, USHORT *card_sw_version)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaDiagnosticGetData(diag_data, card_sw_version);
+}
+
+GCA_STATUS APICaDoCaCallBack (UBYTE callback_type, LONG data_length, void *data)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaDoCaCallBack(callback_type, data_length, data);
+}
+
+GCA_STATUS APICaDrmGetDiagnosticParam(CADRM_DIAGNOSTIC_TYPE diagnostic_type, CADRM_DIAGNOSTIC_PARAMETER* diagnostic_parameter)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaDrmGetDiagnosticParam(diagnostic_type, diagnostic_parameter);
+}
+
+GCA_STATUS APICaEmailDelete(USHORT email_id)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEmailDelete(email_id);
+}
+
+GCA_STATUS APICaEmailGetNumMsgs(UBYTE *num_unread_email, UBYTE *total_num_email)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEmailGetNumMsgs(num_unread_email, total_num_email);
+}
+
+GCA_STATUS APICaEmailGetProperties(UBYTE message_index, CA_EMAIL_RECORD *email_record)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEmailGetProperties(message_index, email_record);
+}
+
+GCA_STATUS APICaEmailGetText(USHORT email_id, ULONG text_offset, ULONG text_length, UBYTE *email_text)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEmailGetText(email_id, text_offset, text_length, email_text);
+}
+
+GCA_STATUS APICaEmailLockDB(void)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEmailLockDB();
+}
+
+GCA_STATUS APICaEmailMarkAsRead(USHORT email_id)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEmailMarkAsRead(email_id);
+}
+
+GCA_STATUS APICaEmailUnlockDB(void)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEmailUnlockDB();
+}
+
+GCA_STATUS APICaEventCancelPurchase(TAG account_tag)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEventCancelPurchase(account_tag);
+}
+
+GCA_STATUS APICaEventEnquiry(const DVB_EVENT_REF *event_ref)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEventEnquiry(event_ref);
+}
+
+GCA_STATUS APICaEventGetFirstPurchaseOptionByTypeEx(const DVB_EVENT_REF *event_ref, TAG *option_tag, UBYTE *ent_type, UBYTE *ent_status, CA_DATA *price, UBYTE extra_info_type, void *extra_info)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEventGetFirstPurchaseOptionByTypeEx(event_ref, option_tag, ent_type, ent_status, price, extra_info_type, extra_info);
+}
+
+GCA_STATUS APICaEventGetNextPurchaseOptionByTypeEx(const DVB_EVENT_REF *event_ref, TAG *option_tag, UBYTE *ent_type, UBYTE *ent_status, CA_DATA *price, UBYTE extra_info_type, void *extra_info)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEventGetNextPurchaseOptionByTypeEx(event_ref, option_tag, ent_type, ent_status, price, extra_info_type, extra_info);
+}
+
+GCA_STATUS APICaEventPurchase(const DVB_EVENT_REF *event_ref, TAG option_tag, TAG *account_tag, ULONG *problem, void *extra_info)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEventPurchase(event_ref, option_tag, account_tag, problem, extra_info);
+}
+
+GCA_STATUS APICaEventReadAccountSlotByTag(UBYTE account_slot_type, TAG account_tag, void *account_slot_data, void *extra_info)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEventReadAccountSlotByTag(account_slot_type, account_tag, account_slot_data, extra_info);
+}
+
+GCA_STATUS APICaEventStatusEnable(void)
+{
+    return GetInstance<Core_4_0CommonMock>().APICaEventStatusEnable();
+} */
+
 
 }
