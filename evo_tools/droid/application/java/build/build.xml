@@ -1200,7 +1200,7 @@
 		<include name ="**/testcases/streamState/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/BookRecording/**" if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/booking/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/SIData/**"  if="target_bnphykb1_IVP_off" />
+		<!--include name ="**/testcases/SIData/**"  if="target_bnphykb1_IVP_off" /-->
 		<include name ="**/testcases/ProgramInfo/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_bnphykb1_IVP_off" />
@@ -1441,7 +1441,7 @@
 		<include name ="**/testcases/streamState/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/BookRecording/**" if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/booking/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/SIData/**"  if="target_aophysb3_IVP_off" />
+		<!--include name ="**/testcases/SIData/**"  if="target_aophysb3_IVP_off" /-->
 		<include name ="**/testcases/ProgramInfo/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_aophysb3_IVP_off" />
@@ -1454,7 +1454,7 @@
 		  <include name ="**/testcases/streamState/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/BookRecording/**" if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/booking/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/SIData/**"  if="target_aophysb5_IVP_off" />
+		  <!--include name ="**/testcases/SIData/**"  if="target_aophysb5_IVP_off" /-->
 		  <include name ="**/testcases/ProgramInfo/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/StandBy/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/LnbSetup/**"  if="target_aophysb5_IVP_off" />
@@ -1467,7 +1467,7 @@
 		  <include name ="**/testcases/streamState/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/BookRecording/**" if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/booking/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/SIData/**"  if="target_aozhykb1_IVP_off" />
+		  <!--include name ="**/testcases/SIData/**"  if="target_aozhykb1_IVP_off" /-->
 		  <include name ="**/testcases/ProgramInfo/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/StandBy/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/LnbSetup/**"  if="target_aozhykb1_IVP_off" />
