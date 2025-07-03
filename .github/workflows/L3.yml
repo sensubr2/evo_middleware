@@ -4,8 +4,8 @@ on:
   pull_request:
     branches:
       - master
-    paths-ignore:
-      - '.github/**'
+   # paths-ignore:
+    #  - '.github/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -55,7 +55,7 @@ jobs:
 
   EVO_Summary:
     name: EVO
-    needs: [EVO_Astro_Summary, EVO_Bein_Summary, EVO_Tataplay_Summary]
+    needs: [EVO_Tataplay_Summary]
     uses: ./.github/workflows/job_summary.yml
     if: always()
     with:
@@ -67,7 +67,7 @@ jobs:
   # ===================================================================
   EVO_C_Astro_Summary:
     name: Astro
-    needs: [EVO_C_Astro_HW_Summary, EVO_C_Astro_VSTB_Summary]
+    needs: [EVO_C_Astro_HW_Summary]
     uses: ./.github/workflows/job_summary.yml
     if: always()
     with:
@@ -76,7 +76,7 @@ jobs:
 
   EVO_C_Bein_Summary:
     name: Bein
-    needs: [EVO_C_Bein_HW_Summary, EVO_C_Bein_VSTB_Summary]
+    needs: [EVO_C_Bein_HW_Summary]
     uses: ./.github/workflows/job_summary.yml
     if: always()
     with:
@@ -107,24 +107,6 @@ jobs:
   # ===================================================================
   # EVO Child Summaries
   # ===================================================================
-  EVO_Astro_Summary:
-    name: Astro
-    needs: [EVO_Astro_HW_Summary, EVO_Astro_VSTB_Summary]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO / Astro"
-      needs_context: ${{ toJSON(needs) }}
-
-  EVO_Bein_Summary:
-    name: Bein
-    needs: [EVO_Bein_HW_Summary, EVO_Bein_VSTB_Summary]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO / Bein"
-      needs_context: ${{ toJSON(needs) }}
-
   EVO_Tataplay_Summary:
     name: Tataplay
     needs: [EVO_Tataplay_HW_Summary, EVO_Tataplay_VSTB_Summary]
@@ -137,42 +119,6 @@ jobs:
   # ===================================================================
   # EVO HW/VSTB Summaries
   # ===================================================================
-  EVO_Astro_HW_Summary:
-    name: HW
-    needs: [EVO_Astro_HW_Dummy]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO / Astro / HW"
-      needs_context: ${{ toJSON(needs) }}
-
-  EVO_Astro_VSTB_Summary:
-    name: VSTB
-    needs: [EVO_Astro_VSTB_Dummy]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO / Astro / VSTB"
-      needs_context: ${{ toJSON(needs) }}
-
-  EVO_Bein_HW_Summary:
-    name: HW
-    needs: [EVO_Bein_HW_Dummy]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO / Bein / HW"
-      needs_context: ${{ toJSON(needs) }}
-
-  EVO_Bein_VSTB_Summary:
-    name: VSTB
-    needs: [EVO_Bein_VSTB_Dummy]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO / Bein / VSTB"
-      needs_context: ${{ toJSON(needs) }}
-
   EVO_Tataplay_HW_Summary:
     name: HW
     needs: [Evo_TataPlay_L3]
