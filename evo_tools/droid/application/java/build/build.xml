@@ -1175,12 +1175,12 @@
 						<!--  Bein IVP (bnphykb1_IVP) -->
 
 						<!--  Bein Evo (aszpb1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_bnphykb1_IVP_off" />
+		<include name ="**/testcases/ChannelZapping/**"  if="target_aszpb1_v_off" />
 
 						<!--  Bein Evo (aszpb1_v) -->
 
 						<!--  Bein Evo (asztb1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_bnphykb1_IVP_off" />
+		<include name ="**/testcases/ChannelZapping/**"  if="target_asztb1_v_off" />
 
 						<!--  Bein Evo (asztb1_v) -->
 
