@@ -3,6 +3,9 @@
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/api_4_0/inc
         ${INC_FILE_OFFSET}/build_system/components/hdi4/INC
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/core_4_0/include
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/core_4_0/servmon/code
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/services/code/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/parambag/inc
         ${INC_FILE_OFFSET}/build_system/components/xtv/include
         ${INC_FILE_OFFSET}/build_system/components/xtv/xtvser/inc
         ${INC_FILE_OFFSET}/build_system/components/casm/inc
@@ -18,7 +21,27 @@
         ${INC_FILE_OFFSET}/build_system/components/storage_util/src/flash/include
         ${INC_FILE_OFFSET}/build_system/components/storage_util/src/flash/code
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include
+        ${INC_FILE_OFFSET}/build_system/components/ucos_wrap/inc
+        ${INC_FILE_OFFSET}/build_system/components/HDI_CDI_SHIM_2_0/code/common/inc
+        ${INC_FILE_OFFSET}/build_system/components/CDI/include
+        ${INC_FILE_OFFSET}/build_system/components/ipc_fw/ipcutil/inc
+        ${INC_FILE_OFFSET}/build_system/components/ipc_fw/ipc/inc
+        ${INC_FILE_OFFSET}/build_system/components/FOS_INC/
+        ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc
+        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/storage/include
+        ${INC_FILE_OFFSET}/build_system/components/AppEngine/include
+        ${INC_FILE_OFFSET}/build_system/components/interactiveheaders
+        ${INC_FILE_OFFSET}/build_system/components/sdbm/include/
+        ${INC_FILE_OFFSET}/build_system/components/LPS/include
+        ${INC_FILE_OFFSET}/build_system/components/gsa/inc
+        ${INC_FILE_OFFSET}/build_system/components/navigator/inc
+        ${INC_FILE_OFFSET}/build_system/components/GIRGIT_MANAGER/inc
+        ${INC_FILE_OFFSET}/build_system/components/VGV/inc
+        ${INC_FILE_OFFSET}/build_system/components/casm/app/code
+        ${INC_FILE_OFFSET}/build_system/components/casm/internal/inc	
 	${MOCK_FILE_OFFSET}/storage_util/
+	${MOCK_FILE_OFFSET}/core_4_0/
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
+	${EMPTY_HEADERS_INC_OFFSET}/storage_util/
         ${EMPTY_HEADERS_INC_OFFSET})

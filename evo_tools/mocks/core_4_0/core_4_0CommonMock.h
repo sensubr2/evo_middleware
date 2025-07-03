@@ -48,6 +48,8 @@ extern "C" {
 
 /* HDI includes */
 #include "hditype.h"
+#include "hdiboot.h"
+#include "hdiflash.h"
 #include "hdivideo.h"
 #include "hdiscart.h"
 #include "hdidemux.h"
@@ -64,15 +66,54 @@ extern "C" {
 /* API includes */
 #include "apitype.h"
 #include "apisvm.h"
+#include "apidev.h"
+#include "apiprov.h"
+#include "apigui.h"
+#include "apigfx.h"
 #include "apihdtv.h"
 #include "apievent.h"
 #include "apixdbg.h"
-#include "apisvm.h"
+#include "apierror.h"
 #include "apisienq.h"
 #include "apicontext.h"
 #include "apiinit.h"
 #include "apirtc.h"
 #include "apidbm.h"
+#include "apiusrio.h"
+#include "hditype.h"
+#include "api_cmm.h"
+#include "device.h"
+#include "apinvram.h"
+#include "api_ffs.h"
+#include "apiofs.h"
+#include "apicagen.h"
+#include "apicaprv.h"
+#include "apimodem.h"
+/* #include "ipcutil_msg.h" */
+#include "ipcutil.h"
+#include "apiipc.h"
+#include "coredbg.h"
+#include "cmi_cmm.h"
+
+#include "hdishim_av.h"
+#include "apiplay.h"
+
+#include "apidld.h"
+#include "apidlddg.h"
+#include "dldevent.h"
+//#include "gfx_inproc_client_interface.h"
+
+
+#include "system_common.h"
+#include "memman_api.h"
+#include "systemutil_common.h"
+#include "systemutil_thread.h"
+#include "systemconfig_common.h"
+#include "systemitc_api.h"
+
+#include "ipcutil_memman.h"
+#include "provision_api.h"
+#include "apinvram.h"
 
 /* Intermodule includes*/
 #include "tv_core.h"
@@ -83,6 +124,7 @@ extern "C" {
 #include "comp_info.h"
 #include "sienq.h"
 #include "xconn.h"
+#include "core_cfg.h"
 #include "ca_core.h"
 #include "mhcmwif.h"
 #include "dbmevent.h"
@@ -96,7 +138,27 @@ extern "C" {
 #include "amsmgr.h"
 #include "coredbg.h"
 #include "svmdvbsi.h"
+#include "ffs.h"
+#include "play.h"
+
+#if defined FFS_USED
+#include "ffs_int.h"
+#elif defined JFFS_USED
+#include "jffs.h"
+#endif
+#include "dvbstrng.h"
+#include "ofs.h"
+
+#ifdef __cplusplus
+#define class c_struct_class_member // Temporarily define 'class' to avoid keyword clash
+#define operator c_struct_operator_member // Temporarily define 'class' to avoid keyword clash
+#endif
 #include "dfiltbuf.h"
+#ifdef __cplusplus
+#undef class // Restore 'class' as a keyword for C++
+#undef operator // Restore 'operator' as a keword for C++
+#endif
+
 #include "low_spd.h"
 #include "pes.h"
 #include "nwplbsi.h"
@@ -104,8 +166,12 @@ extern "C" {
 #include "coresock.h"
 #include "netutils.h"
 
-
+#include "diagerror.h"
 #include "private_data.h"
+
+#include "oob.h"
+#include "cal_sienq.h"
+
 
 /* Intramodule includes*/
 #include "svmcmpnt.h"
@@ -137,6 +203,9 @@ extern "C" {
 #include "device.h"
 #include "locator.h"
 #include "content_util.h"
+#include "api_dai_sdk.h"
+
+
 
 extern void InitSVMDsmccModule(void);
 extern void InitSVMNDSPrivateTriggerModule(void);
@@ -145,10 +214,13 @@ extern MODULE * GetSVMNDSPrivateTriggerModule (UBYTE module_indx);
 void MockUpdatePid(MODULE *self, USHORT service_id);
 void MockDisablePid(MODULE *self);
 
+
 #ifdef __cplusplus
 }
 #endif
 #include "EvoMockBase.h"
+
+typedef uint32_t SYSTEM_STATUS;
 
 using namespace ::testing;
 
@@ -158,17 +230,19 @@ public:
     virtual ~Core_4_0CommonMock(){}
 
     /* mock api */
+    MOCK_METHOD(void, CoreDebugLog, (ULONG severity, const char* szFilename, long nLine, const char * fun_name, const char *msg, va_list args), ());
     MOCK_METHOD(STATUS, APIAbortNetworkSearch,(void), ());
     MOCK_METHOD(STATUS, APIActivateSevenSegmentDigit, (UBYTE digit_number,UBYTE segments), ());
     MOCK_METHOD(STATUS, APIAddSecondsToNdsTime,(NDS_TIME *nds_time, LONG seconds), ());
     MOCK_METHOD(STATUS, APIAnsiTimeTypeToNdsTime,(const ULONG *ansi_time_t, NDS_TIME *nds_time), ());
     MOCK_METHOD(STATUS, APIBleep,(_in_ UBYTE duration), ());
     MOCK_METHOD(STATUS, APIBouquetName,(USHORT bouquet_id, UBYTE *name, UBYTE max_size), ());
+
     MOCK_METHOD(STATUS, APIBouquetServiceRef,(UBYTE service_type, USHORT bouquet_id, USHORT service_number, SERVICE_REF *service_ref), ());
     MOCK_METHOD(GCA_STATUS, APICaCancelContentEnquiry,(const DVB_EVENT_REF* event_ref), ());
-    MOCK_METHOD(GCA_STATUS, APICaChainCard,(void), ());
-    MOCK_METHOD(GCA_STATUS APICaContentEnquiry(TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle), ());
-    MOCK_METHOD(void APICaControlClearModePermission (CA_CONTROL_CLEAR_MODE_VIEWING state), ());
+    MOCK_METHOD(GCA_STATUS, APICaChainCard,(), ());
+	MOCK_METHOD(GCA_STATUS, APICaContentEnquiry, (TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle), ());
+    MOCK_METHOD(void, APICaControlClearModePermission, (CA_CONTROL_CLEAR_MODE_VIEWING state), ());
     MOCK_METHOD(STATUS, XCGetCoreConnection, (XCONNECTION xconnection, CORE_CONNECTION **pccon), ());
     MOCK_METHOD(XC_DECODER_CONSUMER *, XCGetDecoderConsumer, (CORE_CONNECTION), ());
     MOCK_METHOD(BOOLEAN, GetCurrentServiceId, (CORE_CONNECTION *, USHORT *), ());
@@ -281,11 +355,13 @@ public:
     MOCK_METHOD(STATUS, APIDataServiceAction, (DATA_SERVICE_ACTION_TYPE ds_action, DATA_SERVICE_ACTION_PARAM *ds_action_param), ());
     MOCK_METHOD(STATUS, APIDcssStartReprogram, (DCSS_PROGRAM_DATA *reprogram_data), ());
     MOCK_METHOD(STATUS, APIDcssStopReprogram, (DCSS_VENDOR_TYPE odu_vendor_type), ());
-    MOCK_METHOD(STATUS, APIDebug, (UBYTE comp_id, char *file_name, char *func_name, ULONG line, ULONG severity, const char *msg, ...), ());
+    //MOCK_METHOD(STATUS, APIDebug, (UBYTE comp_id, char *file_name, char *func_name, ULONG line, ULONG severity, const char *msg, ...), ());
+	MOCK_METHOD(STATUS, APIDebug, (UBYTE comp_id, char *file_name, char *func_name, ULONG line, ULONG severity, const char *msg, va_list va), ());
     MOCK_METHOD(STATUS, APIDeleteObject, (TAG tag), ());
     MOCK_METHOD(STATUS, APIDestroyPlayer, (ULONG handle), ());
     MOCK_METHOD(STATUS, APIDestroyPlayerSession, (ULONG player_handle, ULONG session_handle), ());
     MOCK_METHOD(STATUS, APIDisableBouquet, (), ());
+
     MOCK_METHOD(STATUS, APIDisableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ());
     MOCK_METHOD(STATUS, APIDownloadEMMPerformOperation, (DOWNLOAD_EMM_OPERATION emm_operation, DOWNLOAD_EMM_OPERATION_PARAM *emm_param), ());
     MOCK_METHOD(STATUS, APIDrawDataToStillPlane, (UBYTE *i_frame, ULONG num_bytes, USHORT x, USHORT y, UBYTE event_qualifier), ());
@@ -363,7 +439,7 @@ public:
     MOCK_METHOD(STATUS, APIGetDolbyDigitalEnableStatus, (DOLBYDIGITAL_STATUS *dd_status), ());
     MOCK_METHOD(STATUS, APIGetDolbyDigitalInfo, (DIGITAL_AUDIO_OUTPUT_TYPE audio_output , BOOLEAN *dd_decoder_present, DIGITAL_AUDIO_OUTPUT_FORMAT *audio_format, OPMODE_SUPPORT *op_mode_switching), ());
     MOCK_METHOD(STATUS, APIGetDolbyDigitalSupport, (BOOLEAN *dd_decoder_present, IEC958_SUPPORT *iec_958_support, OPMODE_SUPPORT *op_mode_switching), ());
-    MOCK_METHOD(STATUS, APIGetDownloadDiagnostic, (DLD_DIAGNOSTIC *dld_diagnostic), ());
+    MOCK_METHOD(STATUS, APIGetDownloadDiagnostic, (DLD_DIAG_TYPE diag_type, DLD_DIAGNOSTIC *dld_diagnostic), ());
     MOCK_METHOD(STATUS, APIGetFDCAInfo, (FDCA_DATA_IDENTIFIER_TYPE type, SRC_TYPE_FOR_FDCA_INFO src_type, DLD_FDCA_INFO *fdca_info), ());
     MOCK_METHOD(STATUS, APIGetFrontEndTypes, (FRONTEND_TYPE *frontend_type, UBYTE *num_of_frontend_types), ());
     MOCK_METHOD(STATUS, APIGetLastPcrAndPts, (XCONNECTION xconnection, COMPONENT_TYPE component, APP_PTS *pts, APP_PCR *pcr), ());
@@ -377,7 +453,7 @@ public:
     MOCK_METHOD(STATUS, APIGetNumberOfDeliveryDescriptors, (USHORT network_id, UBYTE delivery_tag, ULONG *num_descriptors), ());
     MOCK_METHOD(STATUS, APIGetNumberOfTuners, (FRONTEND_TYPE frontend_type, UBYTE *num_active_tuners , UBYTE *total_num_tuners), ());
     MOCK_METHOD(NW_DEV_TYPE, APIGetNWDevType, (), ());
-    MOCK_METHOD(STATUS, APIGetOPPVEventPriceInfo, (const DVB_EVENT_REF *event_reference, OPPV_EVENT_PRICE_INFO *price_info), ());
+    MOCK_METHOD(STATUS, APIGetOPPVEventPriceInfo, (DVB_EVENT_REF *event_reference, EVENT_PRICE_INFO *price_info), ());
     MOCK_METHOD(STATUS, APIGetOSTime, (ULONG *ticks), ());
     MOCK_METHOD(STATUS, APIGetPlayerError, (ULONG player_handle, ULONG session_handle, USHORT *player_error), ());
     MOCK_METHOD(STATUS, APIGetPlayerSessionParameter, (ULONG player_handle, ULONG session_handle, PLAYER_PARAMETER_TYPE parameter_type,                      PLAYER_PARAMETER *parameter), ());
@@ -409,17 +485,18 @@ public:
     MOCK_METHOD(STATUS, APIGetXconnByType, (XCONNECTION *xconnection,  XCONNTYPE xconn_type), ());
     MOCK_METHOD(STATUS, APIGetXConnectionByType, (XCONNECTION *xconnection, XCONNTYPE conn_type), ());
     MOCK_METHOD(STATUS, APIGetXConnectionType, (XCONNECTION xconnection, XCONNTYPE *conn_type), ());
-    MOCK_METHOD(STATUS, APIGFXKeyEvent_RegisterKeyEvents, (KeyEventHandler keyEventHandler, GFX_INPROC_CLIENT_TYPE inproc_client_type), ());
+    //MOCK_METHOD(STATUS, APIGFXKeyEvent_RegisterKeyEvents, (KeyEventHandler keyEventHandler, GFX_INPROC_CLIENT_TYPE inproc_client_type), ());
     MOCK_METHOD(STATUS, APIInitialiseContext, (CONTEXT *context, CONTEXT_ID *context_id), ());
     MOCK_METHOD(STATUS, APIInitiateManualDownload, (const SW_DWLD_TYPE  dwldtype, const USHORT sw_dwld_version), ());
     MOCK_METHOD(STATUS, APIInitiateThirdPartySWDld, (ULONG tps_id, ULONG device_id), ());
     MOCK_METHOD(STATUS, APIInitIvg, (UBYTE *szStartUrl), ());
     MOCK_METHOD(STATUS, APIInterfaceReset, (UBYTE *iface_name), ());
-    MOCK_METHOD(BOOLEAN, APIIsPassThroughAudioOnHDMI, (BOOLEAN *is_pass_through_audio), ());
+    MOCK_METHOD(STATUS, APIIsPassThroughAudioOnHDMI, (BOOLEAN *is_pass_through_audio), ());
     MOCK_METHOD(STATUS, APIIsThirdPartySWDldRequired, (ULONG tps_id, ULONG current_version), ());
     MOCK_METHOD(STATUS, APILogAMSInteractiveEvent, (ULONG app_id, ULONG provider_id, USHORT event_type, UBYTE *data, USHORT data_length), ());
+	MOCK_METHOD(void *, APIMalloc, (size_t size), ());
     MOCK_METHOD(STATUS, APIManualTune, (DELIVERY_DESC *tuning_data, XCONNECTION xconnection), ());
-    MOCK_METHOD(size_t, APIMemsize, (const void* ptr), ());
+    MOCK_METHOD(size_t, APIMemsize, (void *ptr), ());
     MOCK_METHOD(STATUS, APIMountStoragePartition, (UBYTE *mount_path, STORAGE_PARTITIONS_INFO *partition_info, ULONG mount_flag, FS_MOUNT_OPTIONS_INFO *mount_data), ());
     MOCK_METHOD(STATUS, APIMoveOutputVideoWindowXt, (UBYTE video_output_group_id, USHORT x, USHORT y, USHORT width, USHORT height,  USHORT steps), ());
     MOCK_METHOD(STATUS, APINdsTimeToAnsiTimeType, (const NDS_TIME *nds_time, ULONG *ansi_time_t), ());
@@ -536,7 +613,7 @@ public:
     MOCK_METHOD(STATUS, APISetEventCallback, (FP_SEND_CORE_EVENT_TO_APPLICATION fpEventCallbackFunction), ());
     MOCK_METHOD(STATUS, APISetFrontEndTypes, (FRONTEND_TYPE *frontend_type, UBYTE num_of_frontend_types), ());
     MOCK_METHOD(STATUS, APISetFrontPanelIndicator, (UBYTE indicator, BOOLEAN on), ());
-    MOCK_METHOD(STATUS, APISetHDCPCopyProtection, (XCONNECTION xconnection, BOOLEAN enable_hdcp), ());
+    MOCK_METHOD(void, APISetHDCPCopyProtection, (XCONNECTION xconnection, BOOLEAN enable_hdcp), ());
     MOCK_METHOD(STATUS, APISetInputVideoWindowXt, (UBYTE video_out_group_id, USHORT horz_ratio, USHORT vert_ratio, USHORT width_ratio, USHORT height_ratio), ());
     MOCK_METHOD(STATUS, APISetKeyRepeatPeriod, (UBYTE hold_time, UBYTE repeat_period), ());
     MOCK_METHOD(STATUS, APISetLanguageTable, (const UBYTE *const table[], const ISO639 *lang, USHORT len), ());
@@ -555,8 +632,8 @@ public:
     MOCK_METHOD(STATUS, APISetPlayerSessionParameter, (ULONG player_handle, ULONG session_handle, PLAYER_PARAMETER_TYPE parameter_type, PLAYER_PARAMETER *parameter), ());
     MOCK_METHOD(STATUS, APISetPosition, (ULONG player_handle, ULONG session_handle, ULONG offset, UBYTE whence), ());
     MOCK_METHOD(STATUS, APISetProvisionInformation, (PROV_INFO_TYPE prov_info_type, PROVISION_INFORMATION  *provision_info), ());
-    MOCK_METHOD(STATUS, APISetSatCRUserBandConfigType, (SATCR_CONFIG_TYPE config_type), ());
-    MOCK_METHOD(STATUS, APISetSatCRUserBandInfoEx, (ULONG ub_set_used), ());
+    MOCK_METHOD(STATUS, APISetSatCRUserBandConfigType, (ULONG ub_set_used), ());
+    MOCK_METHOD(STATUS, APISetSatCRUserBandInfoEx, (SATCR_USERBAND_INFO *satcr_ub_info, USHORT network_id), ());
     MOCK_METHOD(STATUS, APISetScartPin8, (SCART_PIN8_LEVELS vcr_pin8_level, SCART_PIN8_LEVELS tv_pin8_level), ());
     MOCK_METHOD(STATUS, APISetScartVideoFormat, (SCART_VIDEO_FORMATS vcr_video_format, SCART_VIDEO_FORMATS tv_video_format), ());
     MOCK_METHOD(STATUS, APISetScreenOffset, (SHORT horizontal, SHORT vertical), ());
@@ -574,7 +651,7 @@ public:
     MOCK_METHOD(STATUS, APISetTSBufferInputThreshold, (XCONNECTION xconnection, ULONG high_threshold, ULONG low_threshold), ());
     MOCK_METHOD(STATUS, APISetVolume, (BYTE left_level,BYTE right_level), ());
     MOCK_METHOD(STATUS, APIShowArea, (TAG area_tag, BOOLEAN show), ());
-    MOCK_METHOD(INT, APISprintf, (UBYTE charset, UBYTE *dest, const UBYTE *format, ...), ());
+    MOCK_METHOD(STATUS, APISprintf, (UBYTE charset, UBYTE *dest, const UBYTE *format, va_list va), ());
     MOCK_METHOD(STATUS, APIStartPlay, (ULONG player_handle, ULONG session_handle, GENERIC_EVENT_REF ev_ref, UBYTE *contentLocation, USHORT contentLocation_len,   ULONG start_position, ULONG stop_position, SHORT speed_num, USHORT speed_den, PLAY_PARAMS *play_params), ());
     MOCK_METHOD(STATUS, APIStartPlayerSession, (ULONG player_handle, ULONG session_handle), ());
     MOCK_METHOD(STATUS, APIStartTuningMonitoring, (const TUNING_MONITORING_INFO* tuning_mon_info, XCONNECTION* xconnection), ());
@@ -587,11 +664,11 @@ public:
     MOCK_METHOD(STATUS, APIStrCpy, (UBYTE *dest, const UBYTE *src), ());
     MOCK_METHOD(STATUS, APISwapContextComponents, (CONTEXT_ID context_a, CONTEXT_ID context_b), ());
     MOCK_METHOD(STATUS, APITriggerStreamRefresh, (COMPONENT_TYPE component_type), ());
-    MOCK_METHOD(unsigned int, APIUnRegisterGXFKeyEvents, (void), ());
+    MOCK_METHOD(unsigned int, APIUnRegisterGXFKeyEvents, (), ());
     MOCK_METHOD(STATUS, APIUpdateAudioEncodingFormat, (ULONG encoding_format), ());
     MOCK_METHOD(STATUS, APIUpdateContext, (CONTEXT_ID context_id, CONTEXT *context, ULONG context_type_mask), ());
     MOCK_METHOD(STATUS, APIUpdateHDMIHotplugStatus, (BOOLEAN hotplug_status), ());
-    MOCK_METHOD(STATUS, APIUpdateSoftwareDownloadInfo, (W_DWLD_ACTION action, void * p_action_data), ());
+    MOCK_METHOD(STATUS, APIUpdateSoftwareDownloadInfo, (SW_DWLD_ACTION action, void * p_action_data), ());
     MOCK_METHOD(STATUS, APIWifiGetParam, (UBYTE device_number, WIFI_GET_PARAM_TYPE get_param_type, WIFI_GET_PARAM *get_param), ());
     MOCK_METHOD(STATUS, APIWifiPerformOperation, (UBYTE device_number, WIFI_OPERATION_TYPE operation_type, WIFI_OPERATION_PARAM *operation_param), ());
     MOCK_METHOD(STATUS, APIWifiSetParam, (UBYTE device_number, WIFI_SET_PARAM_TYPE set_param_type, WIFI_SET_PARAM *set_param), ());
@@ -600,12 +677,12 @@ public:
     MOCK_METHOD(STATUS, APIXSwitchSystemModeApp, (void), ());
     MOCK_METHOD(STATUS, APIXSwitchSystemModeExternal, (void), ());
 	 /* Mock APIs for Bouquet Management */
-    MOCK_METHOD(STATUS, APIEnableBouquet, (USHORT bouquet_id), ());
-    MOCK_METHOD(STATUS, APIDisableBouquet, (), ());
+    /* MOCK_METHOD(STATUS, APIEnableBouquet, (USHORT bouquet_id), ());
+    MOCK_METHOD(STATUS, APIDisableBouquet, (), ()); */
 
     /* Mock APIs for EIT Service Management */
-    MOCK_METHOD(STATUS, APIEnableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ());
-    MOCK_METHOD(STATUS, APIDisableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ());
+    /* MOCK_METHOD(STATUS, APIEnableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ()); */
+    /* MOCK_METHOD(STATUS, APIDisableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ()); */
     MOCK_METHOD(STATUS, APIDisableAllEitServices, (TABLE_TYPE table), ());
 
     /* Mock APIs for Schedule Order Management */
@@ -613,17 +690,17 @@ public:
     MOCK_METHOD(STATUS, APIFinishScheduleOrder, (), ());
 
     /* Mock APIs for Network and Table Configuration */
-    MOCK_METHOD(STATUS, APISetNetworkId, (USHORT network_id), ());
-    MOCK_METHOD(STATUS, APISetTablePID, (TABLE_TYPE table_type, USHORT pid), ());
+    /* MOCK_METHOD(STATUS, APISetNetworkId, (USHORT network_id), ()); */
+    /* MOCK_METHOD(STATUS, APISetTablePID, (TABLE_TYPE table_type, USHORT pid), ()); */
     MOCK_METHOD(STATUS, APISetTableTimeOut, (TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout), ());
     MOCK_METHOD(STATUS, APIGetTableTimeOut, (TABLE_TYPE table_type, BOOLEAN Other, USHORT *timeout), ());
 
     /* Mock APIs for Passphrase Registration */
-    MOCK_METHOD(STATUS, APIRegisterNITPassphrase, (UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase), ());
-    MOCK_METHOD(STATUS, APIRegisterBATPassphrase, (UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase), ());
+    /* MOCK_METHOD(STATUS, APIRegisterNITPassphrase, (UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase), ()); */
+    /* MOCK_METHOD(STATUS, APIRegisterBATPassphrase, (UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase), ()); */
 
     /* Mock APIs for Event Information Requests */
-    MOCK_METHOD(STATUS, APIRequestEventInfo, (TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res), ());
+    /* MOCK_METHOD(STATUS, APIRequestEventInfo, (TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res), ()); */
     MOCK_METHOD(STATUS, APICancelEventRequest, (ULONG flag, TAG tag), ());
 
     /* Mock APIs for TOT Offset Management */
@@ -646,6 +723,43 @@ public:
     MOCK_METHOD(STATUS, CU_GetContentType, (unsigned char *content_identifier, CU_CONTENT_TYPE *type), ());
     MOCK_METHOD(STATUS, CU_GetContentSource, (unsigned char *content_identifier, CU_CONTENT_SOURCE *source), ());
     MOCK_METHOD(STATUS, CU_GetContentReference, (unsigned char *content_identifier, CU_GET_CONTENT_REF_TYPE content_data_type, void *content_data, unsigned long buffer_length), ());
+	
+	// Mocked public APIs from apinvram.h
+    //MOCK_METHOD(STATUS, APIRequestNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT number_bytes), ());
+    MOCK_METHOD(STATUS, APIResizeNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT number_bytes), ());
+    //MOCK_METHOD(STATUS, APIReadNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr), ());
+    //MOCK_METHOD(STATUS, APIWriteNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr), ());
+#ifdef ENABLE_NVM_DEBUG_PROFILE
+    MOCK_METHOD(STATUS, APIReadNVRAM_Debug, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr, const UBYTE *field_name), ());
+    MOCK_METHOD(STATUS, APIWriteNVRAM_Debug, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr, const UBYTE *field_name), ());
+#endif
+    MOCK_METHOD(ULONG, APICalculateNVRAMAreaChecksum, (NVRAM_AREA_TYPE nvram_area_type), ());
+    MOCK_METHOD(ULONG, APICalculateNVRAMBlockChecksum, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT length), ());
+    MOCK_METHOD(STATUS, APIGetNVRAMSize, (NVRAM_AREA_TYPE area_type, USHORT *size), ());
+    MOCK_METHOD(STATUS, APIRequestNVRAMEx, (NVRAM_AREA_TYPE nvram_area_type, ULONG number_bytes), ());
+    MOCK_METHOD(STATUS, APIReadNVRAMEx, (NVRAM_AREA_TYPE nvram_area_type, ULONG addr, ULONG data_length, void *data_addr), ());
+    MOCK_METHOD(STATUS, APIWriteNVRAMEx, (NVRAM_AREA_TYPE nvram_area_type, ULONG addr, ULONG data_length, void *data_addr), ());
+    MOCK_METHOD(STATUS, APIResizeNVRAMEx, (NVRAM_AREA_TYPE nvram_area_type, ULONG number_bytes), ());
+    MOCK_METHOD(ULONG, APICalculateNVRAMAreaChecksumEx, (NVRAM_AREA_TYPE nvram_area_type), ());
+    MOCK_METHOD(ULONG, APICalculateNVRAMBlockChecksumEx, (NVRAM_AREA_TYPE nvram_area_type, ULONG addr, ULONG length), ());
+    MOCK_METHOD(STATUS, APIGetNVRAMSizeEx, (NVRAM_AREA_TYPE area_type, ULONG *size), ());
+    MOCK_METHOD(STATUS, APIGetNvmManagerCorruptionStatus, (NVRAM_AREA_TYPE area_type, BOOLEAN *corruption_status), ());
+    //MOCK_METHOD(STATUS, APIEraseNvramComponentArea, (NVRAM_AREA_TYPE nvram_area_type), ());
+    MOCK_METHOD(STATUS, APIResetNvmManagerCorruptionStatus, (NVRAM_AREA_TYPE area_type), ());
+	
+	// Mocked public APIs from apisvm.h
+    MOCK_METHOD(STATUS, APIEnquireAudioPreferenceLanguage, (LANG_PREF preference, ISO639 *lang), ());
+    MOCK_METHOD(STATUS, APIEnquireSubtitlePreferenceLanguage, (LANG_PREF preference, ISO639 *lang), ());
+    MOCK_METHOD(STATUS, APIGet525LineCompStd, (VIDEO_STANDARDS *std), ());
+    MOCK_METHOD(STATUS, APIGet625LineCompStd, (VIDEO_STANDARDS *std), ());
+    MOCK_METHOD(STATUS, APIGetAudioPreference, (AUDIO_PREFERENCE *aud_preference), ());
+    MOCK_METHOD(STATUS, APIGetCompositeVideoOutput, (CHANNEL_MODE *mode, UBYTE *ch), ());
+    MOCK_METHOD(STATUS, APIGetDefaultFreezeFrameMode, (VIDEO_STOP_MODES *mode), ());
+    MOCK_METHOD(STATUS, APIGetDefaultVolume, (BYTE *left_level, BYTE *right_level), ());
+    MOCK_METHOD(STATUS, APIGetDefLineStandard, (DEF_LINE_STD *def_standard), ());
+    MOCK_METHOD(STATUS, APIGetDisplayType, (TV_ASPECT_RATIOS *display_type), ());
+    MOCK_METHOD(STATUS, APIGetLineStandard, (BOOLEAN *allowed_625, BOOLEAN *allowed_525), ());
+    
 };
 
 #endif /* CORE_4_0_MOCK_HEADER */

@@ -134,10 +134,10 @@ STATUS CLIENT_GetLedPreferrenceBasedonServiceType(ENG_SVC_INDICATOR_TYPE **sourc
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetLedPreferrenceBasedonServiceType(source_array, no_of_sources));
 }
 
-STATUS CLIENT_GetModemConfigParam(MODEM_PARAMS* modem_paramm)
+/* STATUS CLIENT_GetModemConfigParam(MODEM_PARAMS* modem_paramm)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetModemConfigParam(modem_paramm));
-}
+} */
 
 STATUS CLIENT_GetBmailLEDExcludeDestinationList(LONG** destination_list, USHORT* size)
 {
@@ -214,10 +214,10 @@ USHORT CLIENT_GetInvalidIntteractiveCarouselPID(void)
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetInvalidIntteractiveCarouselPID());
 }
 
-SAT_GENERIC_TUNING_MODE CLIENT_GetSatelliteTuningMode(void)
+/* SAT_GENERIC_TUNING_MODE CLIENT_GetSatelliteTuningMode(void)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSatelliteTuningMode());
-}
+} */
 
 STATUS CLIENT_GetSATCRUserBandFrequencies(USHORT *user_frequncies)
 {
@@ -344,10 +344,10 @@ void CLIENT_GetSNTPServerConfig(void** sntp_config)
     GetInstance<AppEngineClientdefMock>().CLIENT_GetSNTPServerConfig(sntp_config);
 }
 
-STATUS CLIENT_GetOCTConfigParam(OOB_CONFIG_PARAM* oob_config_param)
+/* STATUS CLIENT_GetOCTConfigParam(OOB_CONFIG_PARAM* oob_config_param)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetOCTConfigParam(oob_config_param));
-}
+} */
 
 BOOLEAN CLIENT_OverrideTimeOffsetFromTOT(void)
 {
@@ -511,20 +511,20 @@ BOOLEAN CLIENT_IsRBAllowedOnNonRecordableService(void)
     return (GetInstance<AppEngineClientdefMock>().CLIENT_IsRBAllowedOnNonRecordableService());
 }
 
-STATUS CLIENT_IsHEVCServiceAllowed(BOOLEAN *hevc4kAllowed, BOOLEAN *hevcHDAllowed)
+/* STATUS CLIENT_IsHEVCServiceAllowed(BOOLEAN *hevc4kAllowed, BOOLEAN *hevcHDAllowed)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_IsHEVCServiceAllowed(hevc4kAllowed, hevcHDAllowed));
-}
+} */
 
 STATUS CLIENT_GetAppFDRName(UBYTE *app_fdr)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetAppFDRName(app_fdr));
 }
 
-USHORT CLIENT_GetInvalidPseudoChannelNumber(void)
+/* USHORT CLIENT_GetInvalidPseudoChannelNumber(void)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetInvalidPseudoChannelNumber());
-}
+} */
 
 ULONG CLIENT_GetTSBufferHighThreshold(void)
 {
@@ -576,10 +576,10 @@ STATUS CLIENT_GetCmafTestAutomationServerAddress(UBYTE *cmafTestAutomationServer
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetCmafTestAutomationServerAddress(cmafTestAutomationServerAddress));
 }
 
-BOOLEAN CLIENT_IsSecureVideoPipelineEnabled(void)
+/* BOOLEAN CLIENT_IsSecureVideoPipelineEnabled(void)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_IsSecureVideoPipelineEnabled());
-}
+} */
 
 ULONG CLIENT_GetMinPlayDuration(void)
 {
@@ -606,10 +606,10 @@ BOOLEAN CLIENT_ClearViewingProblemOnPurchaseStatus(void)
     return (GetInstance<AppEngineClientdefMock>().CLIENT_ClearViewingProblemOnPurchaseStatus());
 }
 
-STATUS CLIENT_GetSatelliteName(DELIVERY_DESC tuning_data, UBYTE* satellite_name)
+/* STATUS CLIENT_GetSatelliteName(DELIVERY_DESC tuning_data, UBYTE* satellite_name)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSatelliteName(tuning_data, satellite_name));
-}
+} */
 
 UBYTE CLIENT_GetAudioStepCount(BOOLEAN* is_step_count_defined)
 {
@@ -976,10 +976,10 @@ BOOLEAN CLIENT_EnableProximityEnforcement(void)
     return (GetInstance<AppEngineClientdefMock>().CLIENT_EnableProximityEnforcement());
 }
 
-BOOLEAN CLIENT_IsKeepDisplayFormatInPIGWindow(void)
+/* BOOLEAN CLIENT_IsKeepDisplayFormatInPIGWindow(void)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_IsKeepDisplayFormatInPIGWindow());
-}
+} */
 
 BOOLEAN CLIENT_IsFastChannelZapInInteractiveEnabled(void)
 {
@@ -1006,10 +1006,10 @@ STATUS CLIENT_GetSupportedTrickmodeSpeed(USHORT content_type, UBYTE *num_support
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSupportedTrickmodeSpeed(content_type, num_supported_speed, supported_speed_list));
 }
 
-ULONG CLIENT_GetPsuedoPFSchedulingMode(void)
+/* ULONG CLIENT_GetPsuedoPFSchedulingMode(void)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetPsuedoPFSchedulingMode());
-}
+} */
 
 STATUS CLIENT_GetSystemStateBasedFrontendTunerInfo(USHORT *total_frontend_tuners, SYSTEMSTATE_FRONTEND_TUNERS_INFO **frontend_tuners_info)
 {
@@ -1036,240 +1036,10 @@ ULONG CLIENT_GetTableMaskForServiceListUpdation(void)
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetTableMaskForServiceListUpdation());
 }
 
-STATUS CLIENT_GetTimeOutForCaCallbackTrigger(ULONG* time_out_value)
+/* STATUS CLIENT_GetTimeOutForCaCallbackTrigger(ULONG* time_out_value)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetTimeOutForCaCallbackTrigger(time_out_value));
-}
-
-STATUS CLIENT_GetNetworkSearchInfoCount(NETWORK_TYPE nw_type, USHORT* nw_info_count)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetNetworkSearchInfoCount(nw_type, nw_info_count));
-}
-
-STATUS CLIENT_GetNetworkSearchInfo(NETWORK_TYPE nw_type, USHORT nw_index, NETWORK_INFO* nw_info)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetNetworkSearchInfo(nw_type, nw_index, nw_info));
-}
-
-ULONG CLIENT_GetResolutionsToAcquire(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetResolutionsToAcquire());
-}
-
-STATUS CLIENT_GetWhiteListedDeviceList(void** device_info)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetWhiteListedDeviceList(device_info));
-}
-
-STATUS CLIENT_GetSupportedSATCRDeviceIds(ULONG *satcr_devices_id_buff)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSupportedSATCRDeviceIds(satcr_devices_id_buff));
-}
-
-BOOLEAN CLIENT_IsWhiteListUpdateEnabled(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsWhiteListUpdateEnabled());
-}
-
-USHORT CLIENT_GetMinStorageDeviceCapacity(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetMinStorageDeviceCapacity());
-}
-
-USHORT CLIENT_GetMaxStorageDeviceCapacity(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetMaxStorageDeviceCapacity());
-}
-
-LNB_CONFIG_EX* CLIENT_GetLnbListinfo(USHORT *LnbListSize)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetLnbListinfo(LnbListSize));
-}
-
-BOOLEAN CLIENT_IsGreenListCheckRequired(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsGreenListCheckRequired());
-}
-
-USHORT CLIENT_GetMinReadThroughput(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetMinReadThroughput());
-}
-
-USHORT CLIENT_GetMinWriteThroughput(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetMinWriteThroughput());
-}
-
-USHORT CLIENT_GetEitPFEventStartTimeTolerance(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetEitPFEventStartTimeTolerance());
-}
-
-BOOLEAN CLIENT_IsAVBlockedOnViewingProblem(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsAVBlockedOnViewingProblem());
-}
-
-BOOLEAN CLIENT_IsAVBlockedOnOPPVLowBalExpiry(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsAVBlockedOnOPPVLowBalExpiry());
-}
-
-ULONG CLIENT_GetServiceTypeForPFEventFiltering(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetServiceTypeForPFEventFiltering());
-}
-
-UBYTE CLIENT_GetVODServiceGroupIDMask(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetVODServiceGroupIDMask());
-}
-
-UBYTE CLIENT_GetVODLinkageServiceType(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetVODLinkageServiceType());
-}
-
-STATUS CLIENT_GetOverlayApplicationData(void *overlay_properties, BOOLEAN is_sd_screen)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetOverlayApplicationData(overlay_properties, is_sd_screen));
-}
-
-BOOLEAN CLIENT_IsRBDisabledOnStoredServices(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsRBDisabledOnStoredServices());
-}
-
-BOOLEAN CLIENT_IsSIParentalRatingEnabledForFTAService(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsSIParentalRatingEnabledForFTAService());
-}
-
-STATUS CLIENT_GetStartFavouriteChannelNumber(USHORT *fav_start_chan_num)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetStartFavouriteChannelNumber(fav_start_chan_num));
-}
-
-BOOLEAN CLIENT_IsDVBTableSigningEnabled(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsDVBTableSigningEnabled());
-}
-
-STATUS CLIENT_GetNITPassphrase(UBYTE *num_of_signature, NIT_PASSPHRASE *nit_signature_info)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetNITPassphrase(num_of_signature, nit_signature_info));
-}
-
-STATUS CLIENT_GetBATPassphrase(UBYTE *num_of_signature, BAT_PASSPHRASE *bat_signature_info)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetBATPassphrase(num_of_signature, bat_signature_info));
-}
-
-STATUS CLIENT_GetPassphraseCardRegionBlockIndex(UBYTE *region_block_index)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetPassphraseCardRegionBlockIndex(region_block_index));
-}
-
-BOOLEAN CLIENT_IsVODServiceTSIDAvailabeFromSRM(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsVODServiceTSIDAvailabeFromSRM());
-}
-
-BOOLEAN CLIENT_PerformSGDAfterManualTune(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_PerformSGDAfterManualTune());
-}
-
-BOOLEAN CLIENT_IsOverlayAppUseOffScreenCanvas(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsOverlayAppUseOffScreenCanvas());
-}
-
-STATUS CLIENT_GetClassificationKey(char *classification_key)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetClassificationKey(classification_key));
-}
-
-STATUS CLIENT_GetPosterClassificationKey(char *poster_classification_key)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetPosterClassificationKey(poster_classification_key));
-}
-
-STATUS CLIENT_GetCatalogIDPosition(UBYTE *catalogue_id_position)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetCatalogIDPosition(catalogue_id_position));
-}
-
-STATUS CLIENT_GetServiceScanExcludeNetworkID(USHORT *num_of_item, USHORT **scan_exclude_network_id)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetServiceScanExcludeNetworkID(num_of_item, scan_exclude_network_id));
-}
-
-BOOLEAN CLIENT_EnableProximityEnforcement(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_EnableProximityEnforcement());
-}
-
-BOOLEAN CLIENT_IsKeepDisplayFormatInPIGWindow(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsKeepDisplayFormatInPIGWindow());
-}
-
-BOOLEAN CLIENT_IsFastChannelZapInInteractiveEnabled(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_IsFastChannelZapInInteractiveEnabled());
-}
-
-BOOLEAN CLIENT_AutoUpdateDefaultEntryPointIndex(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_AutoUpdateDefaultEntryPointIndex());
-}
-
-STATUS CLIENT_GetTimeoutForVolumeLevelPersistence(USHORT *timeout)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetTimeoutForVolumeLevelPersistence(timeout));
-}
-
-STATUS CLIENT_GetConstrainImageSizePort(UBYTE* no_of_ports, CONSTRAIN_IMAGE_SIZE_PORT** constrain_size)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetConstrainImageSizePort(no_of_ports, constrain_size));
-}
-
-STATUS CLIENT_GetSupportedTrickmodeSpeed(USHORT content_type, UBYTE *num_supported_speed, LONG **supported_speed_list)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSupportedTrickmodeSpeed(content_type, num_supported_speed, supported_speed_list));
-}
-
-ULONG CLIENT_GetPsuedoPFSchedulingMode(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetPsuedoPFSchedulingMode());
-}
-
-STATUS CLIENT_GetSystemStateBasedFrontendTunerInfo(USHORT *total_frontend_tuners, SYSTEMSTATE_FRONTEND_TUNERS_INFO **frontend_tuners_info)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSystemStateBasedFrontendTunerInfo(total_frontend_tuners, frontend_tuners_info));
-}
-
-STATUS CLIENT_GetMaxSimultaneousRecordingsSupported(USHORT *max_recordings)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetMaxSimultaneousRecordingsSupported(max_recordings));
-}
-
-STATUS CLIENT_GetSelfDLNAConfiguration(ENG_DLNA_STB_SELF_CONFIGURATION *dlna_self_config)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSelfDLNAConfiguration(dlna_self_config));
-}
-
-STATUS CLIENT_GetDLNADevDiscoverySettings(ENG_DLNA_CLIENT_SETTINGS *dlna_client_settings)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetDLNADevDiscoverySettings(dlna_client_settings));
-}
-
-ULONG CLIENT_GetTableMaskForServiceListUpdation(void)
-{
-    return (GetInstance<AppEngineClientdefMock>().CLIENT_GetTableMaskForServiceListUpdation());
-}
+} */
 
 void CLIENT_GetNearestDCASearchInfo(NEAREST_DCA_SEARCH_INFO *nearest_dca_search_info)
 {
@@ -1281,15 +1051,15 @@ BOOLEAN CLIENT_IsNonCertifiedDeviceAllowedForPVR(void)
     return (GetInstance<AppEngineClientdefMock>().CLIENT_IsNonCertifiedDeviceAllowedForPVR());
 }
 
-USHORT CLIENT_GetBootUpAdIframeZoneID(void)
+/* USHORT CLIENT_GetBootUpAdIframeZoneID(void)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetBootUpAdIframeZoneID());
-}
+} */
 
-USHORT CLIENT_GetBootUpAdVideoZoneID(void)
+/* USHORT CLIENT_GetBootUpAdVideoZoneID(void)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetBootUpAdVideoZoneID());
-}
+} */
 
 USHORT CLIENT_GetAutoGeneratedPinAlgorithmId(void)
 {
@@ -1481,10 +1251,10 @@ STATUS CLIENT_GetDLNADeviceDiscoveryConfiguration(UBYTE idx, ENG_DLNA_DEVICE_DIS
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetDLNADeviceDiscoveryConfiguration(idx, dev_disc_config));
 }
 
-STATUS CLIENT_GetSubtitlePreferenceOrder(SUBTITLE_STANDARD **lang_std, USHORT *num_item)
+/* STATUS CLIENT_GetSubtitlePreferenceOrder(SUBTITLE_STANDARD **lang_std, USHORT *num_item)
 {
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetSubtitlePreferenceOrder(lang_std, num_item));
-}
+} */
 
 STATUS CLIENT_GetMagicPINCode(UBYTE **magic_pin, UBYTE *pin_length)
 {
@@ -2145,5 +1915,40 @@ STATUS CLIENT_GetCSCampaignMHCAppInfo(void *app_info)
     return (GetInstance<AppEngineClientdefMock>().CLIENT_GetCSCampaignMHCAppInfo(app_info));
 }
 
+//Need to move to respective components -
+GCA_STATUS APICaLanguageSetCurrent(CA_ISO639 *ca_ird_language)
+{
+    return (GetInstance<AppEngineClientdefMock>().APICaLanguageSetCurrent(ca_ird_language));
+}
+
+HDI_STATUS HDIActivateFrontPanelLED(LED_TYPE led, BOOLEAN  state)
+{
+    GetInstance<AppEngineClientdefMock>().HDIActivateFrontPanelLED(led, state);
+}
+
+errno_t memcpy_s(void * __restrict__ dest, rsize_t dmax, const void * __restrict__ src, rsize_t n)
+{
+    return (GetInstance<AppEngineClientdefMock>().memcpy_s(dest, dmax, src, n));
+}
+
+errno_t memset_s(void *s, rsize_t smax, int c, rsize_t n)
+{
+    return (GetInstance<AppEngineClientdefMock>().memset_s(s, smax, c, n));
+}
+
+void OSTimeDly(USHORT ticks)
+{
+    GetInstance<AppEngineClientdefMock>().OSTimeDly(ticks);
+}
+
+STATUS STORAGE_GetGeneralSettings(NVRAM_GENERAL_SETTINGS* general_settings)
+{
+    return (GetInstance<AppEngineClientdefMock>().STORAGE_GetGeneralSettings(general_settings));
+}
+
+STATUS STORAGE_GetSATCRIndexbyDeviceId(UBYTE satcr_device,_in_ UBYTE *satcr_index)
+{
+    return (GetInstance<AppEngineClientdefMock>().STORAGE_GetSATCRIndexbyDeviceId(satcr_device, satcr_index));
+}
 
 } // extern "C"
