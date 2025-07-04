@@ -15,7 +15,7 @@ import com.nds.epg.si.service.ServiceList;
 
 /* TestCase2 is to generate service list for Home and other network service type.
  * All the services are verified to check that each belongs to correct network  */
-public class TestCase2 extends TestCase {
+public class S12_T2_ServiceInfo extends TestCase {
 
     private ServiceSelector serviceSelector = null;
     private TestCaseParam tcp = null;

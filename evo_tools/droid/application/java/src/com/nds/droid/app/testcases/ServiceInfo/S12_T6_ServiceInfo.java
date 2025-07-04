@@ -13,7 +13,7 @@ import com.nds.epg.si.service.DVBService;
 import com.nds.epg.si.service.InvalidServiceException;
 import com.nds.epg.si.service.ServiceLocator;
 
-public class TestCase6 extends TestCase {
+public class S12_T6_ServiceInfo extends TestCase {
     private TestCaseParam tcp = null;
 
     public boolean init(String sequenceId, TestCaseParam param) {
@@ -28,8 +28,6 @@ public class TestCase6 extends TestCase {
     DVBService service = null;
     String serviceName = null;
     String name;
-    String description;
-    String broadcasterName;
     int category;
     int rating;
     int serviceCategory = -1;

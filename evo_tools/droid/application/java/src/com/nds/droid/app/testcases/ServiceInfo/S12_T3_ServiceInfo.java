@@ -16,7 +16,7 @@ import com.nds.epg.si.service.ServiceList;
  * PASS Scenario: All the service should fall within this specified start and end
  * channel numbers
  */
-public class TestCase3 extends TestCase {
+public class S12_T3_ServiceInfo extends TestCase {
 
     private TestCaseParam tcp = null;
 

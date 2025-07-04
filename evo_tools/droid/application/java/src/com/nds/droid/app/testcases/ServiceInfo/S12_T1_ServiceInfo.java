@@ -15,7 +15,7 @@ import com.nds.epg.si.service.ServiceList;
  * Pass Scenario: All the services in the service list should match 
  * the service type mask set. 
  */
-public class TestCase1 extends TestCase {
+public class S12_T1_ServiceInfo extends TestCase {
 
     private ServiceList serviceList = null;
     private ServiceSelector serviceSelector = null;
@@ -30,7 +30,7 @@ public class TestCase1 extends TestCase {
 	return true;
     }
 
-    public void execute() {
+	public void execute() {
 	boolean status = false;
 	int serviceMask = -1;
 	int serviceType = -1;

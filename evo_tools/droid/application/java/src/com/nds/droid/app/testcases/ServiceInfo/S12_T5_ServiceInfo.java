@@ -17,7 +17,7 @@ import com.nds.epg.si.service.DVBServiceList;
 /* Get the first service for different service filters 
  * Pass condition: The service type should match with the service mask set previously. 
  */
-public class TestCase5 extends TestCase {
+public class S12_T5_ServiceInfo extends TestCase {
 
     private TestCaseParam tcp = null;
 

@@ -18,7 +18,7 @@ import com.nds.epg.si.service.ServiceList;
 /* TestCase4 : Get the service list for different service category.
  * PASS Scenario: Service category should match
  */
-public class TestCase4 extends TestCase {
+public class S12_T4_ServiceInfo extends TestCase {
 
     private ServiceSelector serviceSelector = null;
     private TestCaseParam tcp = null;
