@@ -1,4 +1,4 @@
-<testcase name="TestCase2" desc="Generate service list for Home and Other network type">
+<testcase name="S12_T2_ServiceInfo" desc="Generate service list for Home and Other network type">
 
 	<sequence name="NETWORK_TYPE_BROADCASTER_NETWORK" enable="true" desc="Home network type" >
 		<param name="NETWORK_TYPE" desc="Network type to filter the services in home network" type="int" value="0x0001" />

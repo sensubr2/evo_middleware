@@ -1,0 +1,15 @@
+<testcase name="S12_T2_ServiceInfo" desc="Generate service list for Home and Other network type">
+
+	<sequence name="NETWORK_TYPE_BROADCASTER_NETWORK" enable="true" desc="Home network type" >
+		<param name="NETWORK_TYPE" desc="Network type to filter the services in home network" type="int" value="0x0001" />
+		<param name="SERVICECOUNT" desc="Number of services available " type="int" value="25" />
+		<param name="SERVICE_INFO_AVAILABLE" desc="Service information availability for testing" type="int" value="0" />
+	</sequence>	
+	
+	<sequence name="NETWORK_TYPE_OTHER_NETWORK" enable="false" desc="Other network type" >
+		<param name="NETWORK_TYPE" desc="Network type to filter the services in other network." type="int" value="0x0002" />
+		<param name="SERVICECOUNT" desc="Number of services available" type="int" value="25" />
+		<param name="SERVICE_INFO_AVAILABLE" desc="Service information availability for testing" type="int" value="0" />		
+	</sequence>	
+	
+</testcase>	
