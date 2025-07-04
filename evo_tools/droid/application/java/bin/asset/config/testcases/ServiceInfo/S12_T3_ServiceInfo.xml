@@ -1,4 +1,4 @@
-<testcase name="TestCase3" desc="Generate service list between user defined start and end channel number">
+<testcase name="S12_T3_ServiceInfo" desc="Generate service list between user defined start and end channel number">
 
 	<sequence name="START AND END CHANEEL SEQUENCE 1" enable="true" desc="start and end channel values" >
 		<param name="START_CHANNEL_NO" desc="Start channel number" type="int" value="0" />

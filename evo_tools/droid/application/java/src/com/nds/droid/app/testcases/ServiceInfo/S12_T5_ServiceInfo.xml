@@ -1,4 +1,4 @@
-<testcase name="TestCase5" desc="Get first service from service list for different service type">
+<testcase name="S12_T5_ServiceInfo" desc="Get first service from service list for different service type">
 
 	<sequence name="DIGITAL_TV" enable="true" desc="Digital TV service" >
 				<param name="SERVICETYPEMASK" desc="Service type mask for digital tv service" type="int" value="0x00000001" />
