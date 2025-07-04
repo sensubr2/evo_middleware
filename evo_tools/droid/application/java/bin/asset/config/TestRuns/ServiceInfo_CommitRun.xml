@@ -1,0 +1,13 @@
+<!--Service info test cases TestCases  -->
+<project name="EPG Engine">
+
+       <suite  name="ServiceInfo" desc="Test cases for Service Information" enable="true">
+                <testcase name="S12_T1_ServiceInfo" enable="true"  desc="Generate service list for all service type" />
+                <testcase name="S12_T2_ServiceInfo" enable="true"  desc="Generate service list for Home and Other network type " />
+                <testcase name="S12_T3_ServiceInfo" enable="true"  desc="Generate service list between user defined start and end channel number" />
+                <testcase name="S12_T4_ServiceInfo" enable="true"  desc="Generate service list for all service categories" />
+                <testcase name="S12_T5_ServiceInfo" enable="true"  desc="Get first service from service list for different service type" />
+				<testcase name="S12_T6_ServiceInfo" enable="false"  desc="Get first service from service list for different service type" />
+        </suite>
+
+</project>
