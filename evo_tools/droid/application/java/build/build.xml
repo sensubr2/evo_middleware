@@ -1329,7 +1329,6 @@
 		<include name ="**/testcases/streamState/**"  if="target_aszpb1_v_off" />
 		<include name ="**/testcases/BookRecording/**" if="target_aszpb1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_aszpb1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_aszpb1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_aszpb1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_aszpb1_v_off" />
@@ -1344,7 +1343,6 @@
 		<include name ="**/testcases/streamState/**"  if="target_asztb1_v_off" />
 		<include name ="**/testcases/BookRecording/**" if="target_asztb1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_asztb1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_asztb1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_asztb1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_asztb1_v_off" />
