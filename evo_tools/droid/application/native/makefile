@@ -113,7 +113,7 @@ ifeq ($(USE_EMAKE), YES)
 .NOTPARALLEL : build $(COMPONENT_C_FILES)
 endif
 
-# --- HTML Generation Setup ---
+# -- HTML Generation Setup --
 PYTHON3_DIR := /usr/bin/python3
 
 # Define the virtual environment directory
