@@ -4,8 +4,8 @@ on:
   pull_request:
     branches:
       - master
-    paths-ignore:
-      - '.github/**'
+        #paths-ignore:
+        #- '.github/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -180,7 +180,7 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_IVY_vSTB"
+      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_IVY_vSTB"
       github_check_name: "VSTB-IVY"
     secrets: inherit
 
@@ -189,7 +189,7 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_Panna_vSTB"
+      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Panna_vSTB"
       github_check_name: "VSTB-Panna"
     secrets: inherit
 
@@ -198,7 +198,7 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix1_vSTB"
+      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix1_vSTB"
       github_check_name: "VSTB-Phoenix1"
     secrets: inherit
 
@@ -207,7 +207,7 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_Phoenix3_vSTB"
+      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix3_vSTB"
       github_check_name: "VSTB-Phoenix3"
     secrets: inherit
 
@@ -216,7 +216,7 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_T51_vSTB"
+      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_T51_vSTB"
       github_check_name: "VSTB-T51"
     secrets: inherit
 
@@ -225,6 +225,6 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_TataPlay_T52_vSTB"
+      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_T52_vSTB"
       github_check_name: "VSTB-T52"
     secrets: inherit
