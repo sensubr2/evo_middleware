@@ -32,12 +32,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python and Install Dependencies
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
-      - run: python -m pip install --upgrade pip python-jenkins requests
-
+          python-version: '3.9' # Or your preferred Python version
+ 
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          required_packages="python-jenkins requests"
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
+ 
       - name: Trigger ${{ inputs.github_check_name }} Job and Monitor
         env:
           JENKINS_URL: ${{ inputs.jenkins_url }}
