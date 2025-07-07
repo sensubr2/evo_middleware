@@ -1,0 +1,8 @@
+<!--  Event Info TestCases  -->
+<project name="EPG Engine">
+    
+       <suite  name="event" desc="Test cases for Event feature " enable="true">
+                <testcase name="S13_T1_EventTestCase" enable="true"  desc="Event scenarios" />
+       </suite>
+
+</project>
