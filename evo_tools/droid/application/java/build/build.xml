@@ -1105,9 +1105,26 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm4_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszskm4_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm4_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszskm4_off" />
+		<include name ="**/testcases/event/**"  if="target_tszskm4_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm4_off" />
 
 						<!--  Tata Sky (tszskm4) -->
+						
+						<!--  Tata Sky (tszskm4_v) -->
+		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/liveView/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/SignalLock/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/Graphics/**" if="target_tszskm4_v_off"/>
+		<include name ="**/testcases/streamState/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/BookRecording/**" if="target_tszskm4_v_off" />
+		<include name ="**/testcases/booking/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/SIData/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/StandBy/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszskm4_v_off" />
 
 						<!--  Tata Sky (tszskm1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm1_v_off" />
@@ -1121,6 +1138,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm1_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszskm1_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm1_v_off" />
 
 						<!--  Tata Sky (tszskm1_vstb) -->
@@ -1153,6 +1172,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszthm1_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszthm1_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszthm1_v_off" />
 
 						<!--  Tata Sky (tszthm1_vstb) -->
@@ -1169,6 +1190,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszhub1_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszhub1_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhub1_v_off" />
 
 						<!--  Tata Sky (tszhub1_vstb) -->
@@ -1185,6 +1208,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszhub2_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszhub2_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhub2_v_off" />
 
 						<!--  Tata Sky (tszhub2_vstb) -->
@@ -1201,6 +1226,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszths3_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszhub2_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszths3_v_off" />
 
 						<!--  Tata Sky (tszths3_vstb) -->
@@ -1217,6 +1244,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszhb1_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszhb1_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhb1_v_off" />
 
 						<!--  Tata Sky (tszhb1_vstb) -->
@@ -1233,6 +1262,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszsz1_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszsz1_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszsz1_v_off" />
 		
 
@@ -1250,6 +1281,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszkb1_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszkb1_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszkb1_v_off" />
 
 						<!--  Tata Sky (tszkb1_vstb) -->
@@ -1266,6 +1299,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszths1_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tszths1_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszths1_v_off" />
 
 						<!--  Tata Sky (tszths1_vstb) -->
@@ -1282,6 +1317,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_bnphykb1_IVP_off" />
+		<include name ="**/testcases/BMail/**"  if="target_bnphykb1_IVP_off" />
+		<include name ="**/testcases/event/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_bnphykb1_IVP_off" />
 
 						<!--  Bein Evo HD Zapper Pace (aszpb1_v) -->
@@ -1422,6 +1459,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb1_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tsppb1_off" />
+		<include name ="**/testcases/event/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb1_off" />
 
 
@@ -1437,6 +1476,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb2_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tsppb2_off" />
+		<include name ="**/testcases/event/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_off" />
 
                            <!--  Tata Sky (tsppb2_v) -->
@@ -1452,6 +1493,8 @@
         <include name ="**/testcases/SIData/**"  if="target_tsppb2_v_off" />
         <include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb2_v_off" />
+		<include name ="**/testcases/BMail/**"  if="target_tsppb2_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_v_off" />
 
 
@@ -1633,6 +1676,8 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_aophysb3_IVP_off" />
+		<include name ="**/testcases/BMail/**"  if="target_aophysb3_IVP_off" />
+		<include name ="**/testcases/event/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_aophysb3_IVP_off" />
 
 					  <!--	Astro IVP (aophysb5_IVP) -->
@@ -1647,6 +1692,8 @@
 		  <include name ="**/testcases/ProgramInfo/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/StandBy/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/LnbSetup/**"  if="target_aophysb5_IVP_off" />
+		  <include name ="**/testcases/BMail/**"  if="target_aophysb5_IVP_off" />
+		  <include name ="**/testcases/event/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/ServiceInfo/**"  if="target_aophysb5_IVP_off" />
 
 					  <!--	Astro IVP (aozhykb1_IVP) -->
@@ -1661,6 +1708,8 @@
 		  <include name ="**/testcases/ProgramInfo/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/StandBy/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/LnbSetup/**"  if="target_aozhykb1_IVP_off" />
+		  <include name ="**/testcases/BMail/**"  if="target_aozhykb1_IVP_off" />
+		  <include name ="**/testcases/event/**"  if="target_aozhykb1_IVP_off" />
 
 		<!-- Oippb1  -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_oippb1_off" />
