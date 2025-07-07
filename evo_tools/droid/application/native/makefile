@@ -114,7 +114,7 @@ ifeq ($(USE_EMAKE), YES)
 endif
 
 # -- HTML Generation Setup --
-PYTHON3_DIR := /usr/bin/python3
+PYTHON3_DIR := $(shell which python3)
 
 # Define the virtual environment directory
 VENV_DIR := .env
