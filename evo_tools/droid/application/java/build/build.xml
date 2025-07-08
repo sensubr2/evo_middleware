@@ -1111,46 +1111,38 @@
 
 						<!--  Tata Sky (tszskm4) -->
 						
-						<!--  Tata Sky (tszskm4_v) -->
+						<!--  Tata Sky HD Zapper IVY (tszskm4_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszskm4_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszskm4_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszskm4_v_off" />
 
-						<!--  Tata Sky (tszskm1_v) -->
+						<!--  Tata Sky HD Zapper Phoenix1 (tszskm1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszskm1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszskm1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszskm1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm1_v_off" />
 
 						<!--  Tata Sky (tszskm1_vstb) -->
 
-						<!--  Tata Sky (tszskm3_v) -->
+						<!--  Tata Sky HD Zapper Phoenix3 (tszskm3_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszskm3_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszskm3_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm3_v_off" />
@@ -1160,140 +1152,117 @@
 
 						<!--  Tata Sky (tszskm3_vstb) -->
 
-						<!--  Tata Sky (tszthm1_v) -->
+						<!--  Tata Sky HD Zapper Panna (tszthm1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszthm1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszthm1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszthm1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszthm1_v_off" />
 
 						<!--  Tata Sky (tszthm1_vstb) -->
 
-						<!--  Tata Sky (tszhub1_v) -->
+						<!--  Tata Sky HD Zapper T51 (tszhub1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszhub1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszhub1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszhub1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhub1_v_off" />
 
 						<!--  Tata Sky (tszhub1_vstb) -->
 
-						<!--  Tata Sky (tszhub2_v) -->
+						<!--  Tata Sky HD Zapper T52 (tszhub2_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszhub2_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszhub2_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhub2_v_off" />
 
 						<!--  Tata Sky (tszhub2_vstb) -->
 
-						<!--  Tata Sky (tszths3_v) -->
+						<!--  Tata Sky HD Zapper Nova (tszths3_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszths3_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszths3_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszhub2_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszths3_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszths3_v_off" />
 
 						<!--  Tata Sky (tszths3_vstb) -->
 
-						<!--  Tata Sky (tszhb1_v) -->
+						<!--  Tata Sky HD Zappper Jade (tszhb1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszhb1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszhb1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszhb1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhb1_v_off" />
 
 						<!--  Tata Sky (tszhb1_vstb) -->
 
-						<!--  Tata Sky (tszsz1_v) -->
+						<!--  Tata Sky HD Zapper Zoran (tszsz1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszsz1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszsz1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszsz1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszsz1_v_off" />
 		
 
 						<!--  Tata Sky (tszsz1_vstb) -->
 
-						<!--  Tata Sky (tszkb1_v) -->
+						<!--  Tata Sky HD Zapper Kaon (tszkb1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszkb1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszkb1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszkb1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszkb1_v_off" />
 
 						<!--  Tata Sky (tszkb1_vstb) -->
 
-						<!--  Tata Sky (tszths1_v) -->
+						<!--  Tata Sky HD Zapper Jupiter (tszths1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/Graphics/**" if="target_tszths1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszths1_v_off" />
 		<include name ="**/testcases/booking/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/SIData/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszths1_v_off" />
@@ -1311,7 +1280,6 @@
 		<include name ="**/testcases/SignalLock/**"  if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/Graphics/**" if="target_bnphykb1_IVP_off"/>
 		<include name ="**/testcases/streamState/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_bnphykb1_IVP_off" />
 		<include name ="**/testcases/booking/**"  if="target_bnphykb1_IVP_off" />
 		<!--include name ="**/testcases/SIData/**"  if="target_bnphykb1_IVP_off" /-->
 		<include name ="**/testcases/ProgramInfo/**"  if="target_bnphykb1_IVP_off" />
@@ -1425,27 +1393,8 @@
 
 						<!--  Bein Evo PVR Pace (asppb2_v) -->
 
-       			    <!--  Tata Sky (enppb5) -->
 
-	     <include name ="**/testcases/ChannelZapping/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/Diagnostics/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/liveView/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/ParentalLock/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/ProgramInformation/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/ProgramInfo/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/reviewBuffer/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/WifiControlPoint/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/TBR/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/NetfrontApplication/**"  if="target_enppb5_off" />
-		 <include name ="**/testcases/PPM/**"  if="feature_ppm_on" />
-
-		 	    <!--  Tata Sky (tszths1) -->
-        <include name ="**/testcases/DVRLiteLiveToPVR/**"  if="target_tszths1_off" />
-
-		<include name ="**/testcases/xpush/**"  if="target_tszths1_off" />
-
-
-		 	    <!--  Tata Sky (tsppb1) -->
+		 	    <!--  Tata Sky PVR Aslan (tsppb1) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tsppb1_off" />
@@ -1462,7 +1411,7 @@
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb1_off" />
 
 
-		 	    <!--  Tata Sky (tsppb2) -->
+		 	    <!--  Tata Sky PVR Leo (tsppb2) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tsppb2_off" />
@@ -1478,7 +1427,7 @@
 		<include name ="**/testcases/event/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_off" />
 
-                           <!--  Tata Sky (tsppb2_v) -->
+                           <!--  Tata Sky PVR Leo (tsppb2_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/liveView/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_tsppb2_off" />
@@ -1667,10 +1616,7 @@
 		<include name ="**/testcases/liveView/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/SignalLock/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/Graphics/**" if="target_aophysb3_IVP_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/booking/**"  if="target_aophysb3_IVP_off" />
-		<!--include name ="**/testcases/SIData/**"  if="target_aophysb3_IVP_off" /-->
 		<include name ="**/testcases/ProgramInfo/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_aophysb3_IVP_off" />
@@ -1683,14 +1629,10 @@
 		  <include name ="**/testcases/liveView/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/SignalLock/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/Graphics/**" if="target_aophysb5_IVP_off"/>
-		  <include name ="**/testcases/streamState/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/BookRecording/**" if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/booking/**"  if="target_aophysb5_IVP_off" />
-		  <!--include name ="**/testcases/SIData/**"  if="target_aophysb5_IVP_off" /-->
 		  <include name ="**/testcases/ProgramInfo/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/StandBy/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/LnbSetup/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/BMail/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/event/**"  if="target_aophysb5_IVP_off" />
 		  <include name ="**/testcases/ServiceInfo/**"  if="target_aophysb5_IVP_off" />
 
@@ -1699,15 +1641,12 @@
 		  <include name ="**/testcases/liveView/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/SignalLock/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/Graphics/**" if="target_aozhykb1_IVP_off"/>
-		  <include name ="**/testcases/streamState/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/BookRecording/**" if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/booking/**"  if="target_aozhykb1_IVP_off" />
-		  <!--include name ="**/testcases/SIData/**"  if="target_aozhykb1_IVP_off" /-->
 		  <include name ="**/testcases/ProgramInfo/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/StandBy/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/LnbSetup/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/BMail/**"  if="target_aozhykb1_IVP_off" />
 		  <include name ="**/testcases/event/**"  if="target_aozhykb1_IVP_off" />
+		  <include name ="**/testcases/ServiceInfo/**"  if="target_aozhykb1_IVP_off" />
 
 		<!-- Oippb1  -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_oippb1_off" />
