@@ -1620,7 +1620,6 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/BMail/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/event/**"  if="target_aophysb3_IVP_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_aophysb3_IVP_off" />
 
