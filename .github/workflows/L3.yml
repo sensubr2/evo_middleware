@@ -4,8 +4,11 @@ on:
   pull_request:
     branches:
       - master
-        #paths-ignore:
-        #- '.github/**'
+    paths-ignore:
+        - '.github/**'
+        - 'evo_tools/L1Tests/**'  # Ignore L1
+        - 'evo_tools/L2Tests/**'  # Ignore L2
+
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
