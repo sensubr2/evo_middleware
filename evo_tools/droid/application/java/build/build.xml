@@ -1406,7 +1406,6 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/event/**"  if="target_tsppb1_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb1_off" />
 
@@ -1423,7 +1422,6 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/event/**"  if="target_tsppb2_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_off" />
 
@@ -1440,7 +1438,6 @@
         <include name ="**/testcases/SIData/**"  if="target_tsppb2_v_off" />
         <include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb2_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_v_off" />
 
