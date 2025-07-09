@@ -96,35 +96,35 @@ jpegStaticdLib:
 	-@echo "Compiling STATIC JPEG"
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) ];\
 		then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB); fi
-	-@if [ ! -e $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/config.status ];\
-		then cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/\
+	-@if [ ! -e $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/config.status ];\
+		then cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/\
 		&& /router/bin/autoreconf-2.68 -fiv \
 		&& ./configure --enable-static --host=$(strip $(ARCH)-$(strip $(NDS_HOST))) CC=$(strip $(LOCAL_PLATFORM_CC))\
 		&& $(COMMANDS_CP) -vrf jconfig.h .; fi
-	-@if [ -e $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/bin/config.status ];\
+	-@if [ -e $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/bin/config.status ];\
 		then echo 'JPEG is already configured. Please refer to README document in the libShared folder'; fi
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/ && $(NDS_MAKE)
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/ && $(NDS_MAKE)
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs ];\
 		then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs; fi\
-		&& $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/.libs/*.a*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
+		&& $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/.libs/*.a*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
 jpegSharedLib:
 	-@echo "Compiling JPEG"
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) ];\
                 then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB); fi
-	-@if [ ! -e $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/config.status ];\
-		then cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/\
+	-@if [ ! -e $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/config.status ];\
+		then cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/\
 		&& /router/bin/autoreconf-2.68 -fiv \
 		&& ./configure --enable-shared --host=$(strip $(ARCH)-$(strip $(NDS_HOST))) CC=$(strip $(LOCAL_PLATFORM_CC)) LDFLAGS="$(strip $(LOCAL_PLATFORM_JPEG_LD_FLAGS))" \
 		&& $(COMMANDS_CP) -vrf jconfig.h .; fi
-	-@if [ -e $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/bin/config.status ];\
+	-@if [ -e $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/bin/config.status ];\
 		then echo 'JPEG is already configured. Please refer to README document in the libShared folder'; fi
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/ && $(NDS_MAKE)
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/ && $(NDS_MAKE)
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs ];\
 			then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs; fi\
-		&& $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
+		&& $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib ];\
 		then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib; fi\
-		&& $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/libjpeg-turbo/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
+		&& $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/libjpeg-turbo/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
 
 else
 jpegSharedLib:
@@ -146,9 +146,9 @@ zlibStaticLib:
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib ];\
 				then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib; fi
 ifeq ($(USE_EMAKE), YES)
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib && make COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.a && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.a
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib && make COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.a && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.a
 else
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib && $(NDS_MAKE) COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.a && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.a
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib && $(NDS_MAKE) COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.a && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.a* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.a $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.a
 endif
 
 zlibSharedLib:
@@ -160,9 +160,9 @@ zlibSharedLib:
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib ];\
 				then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib; fi
 ifeq ($(USE_EMAKE), YES)
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib && make COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.so && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.so
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib && make COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.so && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.so
 else
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib && $(NDS_MAKE) COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.so && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.so
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib && $(NDS_MAKE) COMPILER=$(strip $(LOCAL_PLATFORM_CC)) LDSHAREDFLAG='$(strip $(LOCAL_PLATFORM_LD)) $(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CFLAGS_ARGS='$(strip $(LOCAL_PLATFORM_SYSROOT_FLAGS))' CPPFLAG=$(strip $(LOCAL_PLATFORM_CPP)) && $(COMMANDS_CP) -vPf *.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs/zlib.so && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/*.so* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib && $(COMMANDS_CP) -vPf $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/libz.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib/zlib.so
 endif
 	
 else
@@ -184,13 +184,13 @@ else
 	-@echo "Compiling STATIC PNG"
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) ];\
 		then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB); fi
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/png && ./configure --enable-static --disable-shared --host=$(strip $(ARCH)-$(strip $(NDS_HOST))) CC=$(strip $(LOCAL_PLATFORM_CC)) CFLAGS=-L$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/ CPPFLAGS=-I$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib --includedir=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib  && $(NDS_MAKE)
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/png && ./configure --enable-static --disable-shared --host=$(strip $(ARCH)-$(strip $(NDS_HOST))) CC=$(strip $(LOCAL_PLATFORM_CC)) CFLAGS=-L$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/ CPPFLAGS=-I$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib --includedir=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib  && $(NDS_MAKE)
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs ];\
                then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs; fi\
-         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/png/.libs/*.a*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
+         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/png/.libs/*.a*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib ];\
                then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib; fi\
-         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/png/.libs/*.a*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
+         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/png/.libs/*.a*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
 		 
 endif
 	
@@ -202,13 +202,13 @@ else
 	-@echo "Compiling SHARED PNG"
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB) ];\
                 then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/$(PLATFORM_NDS_LIB); fi
-	cd $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/png && ./configure --enable-shared --host=$(strip $(ARCH)-$(strip $(NDS_HOST))) CC=$(strip $(LOCAL_PLATFORM_CC)) CFLAGS=-L$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib/ CPPFLAGS=-I$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib --includedir=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/zlib  && $(NDS_MAKE)
+	cd $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/png && ./configure --enable-shared --host=$(strip $(ARCH)-$(strip $(NDS_HOST))) CC=$(strip $(LOCAL_PLATFORM_CC)) CFLAGS=-L$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib/ CPPFLAGS=-I$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib --includedir=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/zlib  && $(NDS_MAKE)
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs ];\
                then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs; fi\
-         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/png/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
+         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/png/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/libs
 	-@if [ ! -d $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib ];\
                then $(COMMANDS_MKDIR_EX)$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib; fi\
-         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/libShared/png/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
+         && $(COMMANDS_CP) -vPf $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/libShared/png/.libs/*.so*   $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
 
 endif
 	-@echo "Do Nothing"

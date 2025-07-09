@@ -32,7 +32,7 @@
 #
 ##############################################################################
 
-COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_graphics)/3d/dv3d/templates
+COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_graphics)/3d/dv3d/templates
 
 COMPONENT_C_FILES +=$(SOURCE_OFFSET)3d/dv3d/src/Camera.cpp
 COMPONENT_C_FILES +=$(SOURCE_OFFSET)3d/dv3d/src/dummylock.cpp
