@@ -1,15 +1,15 @@
 <!-- COMMIT_RUN_Link Link File -->
 <project name="COMMIT_RUN_Link">
 
-        <link name="config/L1/ChannelZapping.xml"  desc="List of test cases to be enabled on Live cases" enable="true"/>
-        <link name="config/L1/TestRuns/liveView_CommitRun.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        <link name="config/L1/ChannelZapping.xml"  desc="List of test cases to be enabled on Live cases on recorded stream" enable="true"/>
+        <link name="config/L1/liveView_CommitRun.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
         <link name="config/L1/SignalLock.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
         <link name="config/L1/Graphics.xml"  desc="Graphics Link" enable="true"/>
-        <link name="config/L1/TestRuns/ReminderBooking_CommitRun.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
-        <link name="config/L1/TestRuns/ProgramInfo_CommitRun.xml" desc="program info" enable="true"/>
-        <link name="config/L1/TestRuns/StandBy_CommitRun.xml"  desc="program info" enable="true"/>
-        <link name="config/L1/TestRuns/LnbSetup_CommitRun.xml" desc="LNB test cases" enable="true"/>
-        <link name="config/L1/TestRuns/SIData_CommitRun.xml"  desc="SIData test cases" enable="true"/>
-        <link name="config/L1/TestRuns/ServiceInfo_CommitRun.xml"  desc="Serviceinfo test cases" enable="true"/>
-	<link name="config/L1/TestRuns/Event_DailyRun.xml"  desc="Event Feature" enable="true"/>
+        <link name="config/L1/ReminderBooking_CommitRun.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+        <link name="config/L1/ProgramInfo_CommitRun.xml" desc="program info" enable="true"/>
+        <link name="config/L1/StandBy_CommitRun.xml"  desc="program info" enable="true"/>
+        <link name="config/L1/LnbSetup_CommitRun.xml" desc="LNB test cases" enable="true"/>
+        <link name="config/L1/SIData_CommitRun.xml"  desc="SIData test cases" enable="true"/>
+        <link name="config/L1/ServiceInfo_CommitRun.xml"  desc="Serviceinfo test cases" enable="true"/>
+	<link name="config/L1/Event_DailyRun.xml"  desc="Event Feature" enable="true"/>
 </project>
