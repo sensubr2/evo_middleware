@@ -3,7 +3,7 @@
         <link name="config/TestRuns/ChannelZapping.xml"  desc="List of test cases to be enabled on Live cases with Recorded stream" enable="true"/>
         <link name="config/TestRuns/SignalLock.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
         <link name="config/TestRuns/Graphics.xml"  desc="Graphics Link" enable="true"/>
-	<link name="config/TestRuns/liveView_DailyRun.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
+	<link name="config/TestRuns/liveView.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
 	<link name="config/TestRuns/ReminderBooking_DailyRun.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
         <link name="config/TestRuns/ProgramInfo_DailyRun.xml"  desc="program info" enable="true"/>
         <link name="config/TestRuns/StandBy_DailyRun.xml"  desc="program info" enable="true"/>
