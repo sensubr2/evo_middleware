@@ -1,0 +1,8 @@
+<!--  Bmail TestCases  -->
+<project name="EPG Engine">
+    
+       <suite  name="BMail" desc="Test cases for Bmail " enable="true">
+                <testcase name="S11_T1_BmailTestCase" enable="true"  desc="BMail scenarioes" />
+       </suite>
+
+</project>
