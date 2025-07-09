@@ -1,13 +1,14 @@
-<!-- COMMIT_RUN_Link Link File -->
 <project name="COMMIT_RUN_Link">
+	<link name="config/TestRuns/ChannelZapping.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
         <link name="config/TestRuns/SignalLock.xml"  desc="List of test cases to be enabled on recorded stream" enable="true"/>
         <link name="config/TestRuns/Graphics.xml"  desc="Graphics Link" enable="true"/>
 	<link name="config/TestRuns/liveView.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
 	<link name="config/TestRuns/ServiceInfo.xml"  desc="Serviceinfo test cases" enable="true"/>
+	
+	<link name="config/TestRuns/Event_CommitRun.xml"  desc="Event Feature" enable="true"/>	
 	<link name="config/TestRuns/ReminderBooking_CommitRun.xml"  desc="List of test cases to be enabled on Recorded stream" enable="true"/>
         <link name="config/TestRuns/ProgramInfo_CommitRun.xml"  desc="program info" enable="true"/>
         <link name="config/TestRuns/StandBy_CommitRun.xml"  desc="program info" enable="true"/>
         <link name="config/TestRuns/LnbSetup_CommitRun.xml"  desc="LNB test cases" enable="true"/>
         <link name="config/TestRuns/SIData_CommitRun.xml"  desc="SIData test cases" enable="true"/>
-	<link name="config/TestRuns/Event_CommitRun.xml"  desc="Event Feature" enable="true"/>
 </project>
