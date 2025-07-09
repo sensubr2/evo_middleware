@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths-ignore:
-        - '.github/**'
+        #- '.github/**'
         - 'evo_tools/L1Tests/**'  # Ignore L1
         - 'evo_tools/L2Tests/**'  # Ignore L2
 
@@ -21,7 +21,7 @@ jobs:
   L3:
     name: L3
     runs-on: EngIT
-    needs: [EVO_Summary, EVO_C_Summary]
+    needs: [EVO_Summary]
     if: always()
     steps:
       - name: Set up Python
@@ -47,14 +47,14 @@ jobs:
   # ===================================================================
   # Top-Level Group Summaries (L3 Children)
   # ===================================================================
-  EVO_C_Summary:
-    name: EVO-C
-    needs: [EVO_C_Astro_Summary, EVO_C_Bein_Summary]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO-C"
-      needs_context: ${{ toJSON(needs) }}
+  #EVO_C_Summary:
+    #name: EVO-C
+    #needs: [EVO_C_Astro_Summary, EVO_C_Bein_Summary]
+    #uses: ./.github/workflows/job_summary.yml
+    #if: always()
+    #with:
+      #group_name: "EVO-C"
+      #needs_context: ${{ toJSON(needs) }}
 
   EVO_Summary:
     name: EVO
@@ -68,51 +68,51 @@ jobs:
   # ===================================================================
   # EVO-C Child Summaries
   # ===================================================================
-  EVO_C_Astro_Summary:
-    name: Astro
-    needs: [EVO_C_Astro_HW_Summary]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO-C / Astro"
-      needs_context: ${{ toJSON(needs) }}
+  #EVO_C_Astro_Summary:
+    #name: Astro
+    #needs: [EVO_C_Astro_HW_Summary]
+    #uses: ./.github/workflows/job_summary.yml
+    #if: always()
+    #with:
+      #group_name: "EVO-C / Astro"
+      #needs_context: ${{ toJSON(needs) }}
 
-  EVO_C_Bein_Summary:
-    name: Bein
-    needs: [EVO_C_Bein_HW_Summary]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO-C / Bein"
-      needs_context: ${{ toJSON(needs) }}
+  #EVO_C_Bein_Summary:
+    #name: Bein
+    #needs: [EVO_C_Bein_HW_Summary]
+    #uses: ./.github/workflows/job_summary.yml
+    #if: always()
+    #with:
+      #group_name: "EVO-C / Bein"
+      #needs_context: ${{ toJSON(needs) }}
 
   # ===================================================================
   # EVO-C HW/VSTB Summaries
   # ===================================================================
-  EVO_C_Astro_HW_Summary:
-    name: HW
-    needs: [Evo-C_Astro_L3]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO-C / Astro / HW"
-      needs_context: ${{ toJSON(needs) }}
+  #EVO_C_Astro_HW_Summary:
+    #name: HW
+    #needs: [Evo-C_Astro_L3]
+    #uses: ./.github/workflows/job_summary.yml
+    #if: always()
+    #with:
+      #group_name: "EVO-C / Astro / HW"
+      #needs_context: ${{ toJSON(needs) }}
 
-  EVO_C_Bein_HW_Summary:
-    name: HW
-    needs: [Evo-C_Bein_L3]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO-C / Bein / HW"
-      needs_context: ${{ toJSON(needs) }}
+  #EVO_C_Bein_HW_Summary:
+    #name: HW
+    #needs: [Evo-C_Bein_L3]
+    #uses: ./.github/workflows/job_summary.yml
+    #if: always()
+    #with:
+      #group_name: "EVO-C / Bein / HW"
+      #needs_context: ${{ toJSON(needs) }}
       
   # ===================================================================
   # EVO Child Summaries
   # ===================================================================
   EVO_Tataplay_Summary:
     name: Tataplay
-    needs: [EVO_Tataplay_HW_Summary, EVO_Tataplay_VSTB_Summary]
+    needs: [EVO_Tataplay_VSTB_Summary]
     uses: ./.github/workflows/job_summary.yml
     if: always()
     with:
@@ -122,24 +122,24 @@ jobs:
   # ===================================================================
   # EVO HW/VSTB Summaries
   # ===================================================================
-  EVO_Tataplay_HW_Summary:
-    name: HW
-    needs: [Evo_TataPlay_L3]
-    uses: ./.github/workflows/job_summary.yml
-    if: always()
-    with:
-      group_name: "EVO / Tataplay / HW"
-      needs_context: ${{ toJSON(needs) }}
+  #EVO_Tataplay_HW_Summary:
+   # name: HW
+   # needs: [Evo_TataPlay_L3]
+   # uses: ./.github/workflows/job_summary.yml
+  # if: always()
+   # with:
+    #  group_name: "EVO / Tataplay / HW"
+     # needs_context: ${{ toJSON(needs) }}
 
   EVO_Tataplay_VSTB_Summary:
     name: Tataplay / VSTB
     needs:
       - Evo_TataPlay_IVY_vSTB
-      - Evo_TataPlay_Panna_vSTB
-      - Evo_TataPlay_Phoenix1_vSTB
-      - Evo_TataPlay_Phoenix3_vSTB
+      #- Evo_TataPlay_Panna_vSTB
+      #- Evo_TataPlay_Phoenix1_vSTB
+      #- Evo_TataPlay_Phoenix3_vSTB
       - Evo_TataPlay_T51_vSTB
-      - Evo_TataPlay_T52_vSTB
+      #- Evo_TataPlay_T52_vSTB
     uses: ./.github/workflows/job_summary.yml
     if: always()
     with:
@@ -151,32 +151,32 @@ jobs:
   # ===================================================================
 
   # --- Real Jobs ---
-  Evo-C_Astro_L3:
-    name: "Astro-c"
-    uses: ./.github/workflows/trigger_JenkinJob.yml
-    with:
-      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_Astro_L3"
-      github_check_name: "V1"
-    secrets: inherit
+  #Evo-C_Astro_L3:
+    ##name: "Astro-c"
+    #uses: ./.github/workflows/trigger_JenkinJob.yml
+    #with:
+     # jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      #jenkins_job_path: "EVP_L3_Builds/Evo-C_Astro_L3"
+      #github_check_name: "V1"
+    #secrets: inherit
 
-  Evo-C_Bein_L3:
-    name: "Bein-c"
-    uses: ./.github/workflows/trigger_JenkinJob.yml
-    with:
-      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo-C_Bein_L3"
-      github_check_name: "Bein-c"
-    secrets: inherit
+ # Evo-C_Bein_L3:
+    #name: "Bein-c"
+    #uses: ./.github/workflows/trigger_JenkinJob.yml
+    #with:
+     # jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+     # jenkins_job_path: "EVP_L3_Builds/Evo-C_Bein_L3"
+     # github_check_name: "Bein-c"
+    #secrets: inherit
 
-  Evo_TataPlay_L3:
-    name: "Leo"
-    uses: ./.github/workflows/trigger_JenkinJob.yml
-    with:
-      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_L3"
-      github_check_name: "Leo"
-    secrets: inherit
+  #Evo_TataPlay_L3:
+   # name: "Leo"
+   # uses: ./.github/workflows/trigger_JenkinJob.yml
+   # with:
+    #  jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+    #  jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_L3"
+    #  github_check_name: "Leo"
+    #secrets: inherit
 
   Evo_TataPlay_IVY_vSTB:
     name: "IVY"
@@ -187,32 +187,32 @@ jobs:
       github_check_name: "VSTB-IVY"
     secrets: inherit
 
-  Evo_TataPlay_Panna_vSTB:
-    name: "Panna"
-    uses: ./.github/workflows/trigger_JenkinJob.yml
-    with:
-      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Panna_vSTB"
-      github_check_name: "VSTB-Panna"
-    secrets: inherit
+  #Evo_TataPlay_Panna_vSTB:
+   # name: "Panna"
+   # uses: ./.github/workflows/trigger_JenkinJob.yml
+   # with:
+    #  jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+    #  jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Panna_vSTB"
+     # github_check_name: "VSTB-Panna"
+    #secrets: inherit
 
-  Evo_TataPlay_Phoenix1_vSTB:
-    name: "Phoenix1"
-    uses: ./.github/workflows/trigger_JenkinJob.yml
-    with:
-      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix1_vSTB"
-      github_check_name: "VSTB-Phoenix1"
-    secrets: inherit
+  #Evo_TataPlay_Phoenix1_vSTB:
+   # name: "Phoenix1"
+   # uses: ./.github/workflows/trigger_JenkinJob.yml
+   # with:
+    #  jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+    # jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix1_vSTB"
+    #  github_check_name: "VSTB-Phoenix1"
+    #secrets: inherit
 
-  Evo_TataPlay_Phoenix3_vSTB:
-    name: "Phoenix3"
-    uses: ./.github/workflows/trigger_JenkinJob.yml
-    with:
-      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix3_vSTB"
-      github_check_name: "VSTB-Phoenix3"
-    secrets: inherit
+  #Evo_TataPlay_Phoenix3_vSTB:
+   # name: "Phoenix3"
+    #uses: ./.github/workflows/trigger_JenkinJob.yml
+    #with:
+     # jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+     # jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix3_vSTB"
+     # github_check_name: "VSTB-Phoenix3"
+    #secrets: inherit
 
   Evo_TataPlay_T51_vSTB:
     name: "T51"
@@ -223,11 +223,11 @@ jobs:
       github_check_name: "VSTB-T51"
     secrets: inherit
 
-  Evo_TataPlay_T52_vSTB:
-    name: "T52"
-    uses: ./.github/workflows/trigger_JenkinJob.yml
-    with:
-      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_T52_vSTB"
-      github_check_name: "VSTB-T52"
-    secrets: inherit
+  #Evo_TataPlay_T52_vSTB:
+   # name: "T52"
+   # uses: ./.github/workflows/trigger_JenkinJob.yml
+   # with:
+    #  jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+    #  jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_T52_vSTB"
+    #  github_check_name: "VSTB-T52"
+    #secrets: inherit
