@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths-ignore:
-        - '.github/**'
+        #- '.github/**'
         - 'evo_tools/L1Tests/**'  # Ignore L1
         - 'evo_tools/L2Tests/**'  # Ignore L2
 
@@ -21,7 +21,7 @@ jobs:
   L3:
     name: L3
     runs-on: EngIT
-    needs: [EVO_Summary, EVO_C_Summary]
+    needs: [Evo_TataPlay_T51_vSTB, Evo_TataPlay_IVY_vSTB]
     if: always()
     steps:
       - name: Set up Python
