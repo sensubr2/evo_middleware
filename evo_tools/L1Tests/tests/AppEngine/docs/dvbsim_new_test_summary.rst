@@ -40,12 +40,12 @@ The following table provides a detailed breakdown of the test cases, their objec
      - Function returns ``STATUS_CONTINUE``. No BAT processing occurs.
    * - 2
      - ``positive_DVBSIM_Handler_BATUpdateAvailable_BATUnchanged_ReturnsStatusContinue``
-     - Call ``DVBSIM_Handler`` with ``AP_EV_SDBM_BAT_UPDATE_AVAILABLE`` event and a valid payload where ``is_bat_changed`` is FALSE.
-     - Function returns ``STATUS_CONTINUE``. BAT table load status is updated, but no service list update notifications are sent.
+     - Call ``DVBSIM_Handler`` with ``AP_EV_SDBM_BAT_UPDATE_AVAILABLE`` event and a valid payload where ``is_bat_changed`` is ``FALSE``.
+     - Function returns ``STATUS_CONTINUE``. BAT processing is performed, including a call to ``COMMERCIAL_ICON_ProcessNewBAT``, but no service list change notifications are sent.
    * - 3
      - ``positive_DVBSIM_Handler_BATUpdateAvailable_BATChanged_ReturnsStatusContinue``
-     - Call ``DVBSIM_Handler`` with ``AP_EV_SDBM_BAT_UPDATE_AVAILABLE`` event and a valid payload where ``is_bat_changed`` is TRUE. This should trigger a full BAT processing flow.
-     - Function returns ``STATUS_CONTINUE``. BAT table load status is updated, and service list update notifications are sent. ``PROFILE_InitialiseUserInfo``, ``SERVICEQUERY_CreateSortedServiceDatebase``, and ``COMMERCIAL_ICON_ProcessNewBAT`` are called.
+     - Call ``DVBSIM_Handler`` with ``AP_EV_SDBM_BAT_UPDATE_AVAILABLE`` event and a valid payload where ``is_bat_changed`` is ``TRUE``.
+     - Function returns ``STATUS_CONTINUE``. Full BAT processing occurs, including service list updates and a call to ``COMMERCIAL_ICON_ProcessNewBAT``.
    * - 4
      - ``negative_DVBSIM_Handler_InvalidEvent_ReturnsStatusContinue``
      - Call ``DVBSIM_Handler`` with an invalid event ID.

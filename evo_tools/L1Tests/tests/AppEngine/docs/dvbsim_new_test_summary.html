@@ -46,13 +46,12 @@
 </section>
 <section id="test-suite-overview">
 <h2>Test Suite Overview<a class="headerlink" href="#test-suite-overview" title="Permalink to this heading">¶</a></h2>
-<p>The test suite for <code class="docutils literal notranslate"><span class="pre">dvbsim_new</span></code> focuses on verifying the correct operation of the <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> function, specifically for the <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event. This includes:</p>
+<p>The test suite for <code class="docutils literal notranslate"><span class="pre">dvbsim_new</span></code> focuses on verifying the correct operation of the <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> function, specifically when it receives an <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event. This includes:</p>
 <ul class="simple">
-<li><p><strong>Event Handling:</strong> Testing the ability to correctly process the BAT update event.</p></li>
-<li><p><strong>Payload Processing:</strong> Verifying the handling of both valid and <code class="docutils literal notranslate"><span class="pre">NULL</span></code> payloads.</p></li>
-<li><p><strong>BAT Change Logic:</strong> Ensuring the system correctly distinguishes between a changed and an unchanged BAT and triggers the appropriate downstream actions.</p></li>
-<li><p><strong>Error Handling:</strong> Ensuring that the system gracefully handles invalid events.</p></li>
-<li><p><strong>Interaction with other components:</strong> Mocking and verifying calls to other components like <code class="docutils literal notranslate"><span class="pre">COMMERCIAL_ICON</span></code>, <code class="docutils literal notranslate"><span class="pre">PROFILE</span></code>, and <code class="docutils literal notranslate"><span class="pre">SERVICEQUERY</span></code> when a BAT update is processed.</p></li>
+<li><p><strong>BAT Update Processing:</strong> Testing the ability to correctly process BAT (Bouquet Association Table) updates, including scenarios where the BAT data has changed and where it has not.</p></li>
+<li><p><strong>Error Handling:</strong> Ensuring that the system gracefully handles various error scenarios, such as receiving a NULL payload or an invalid event ID.</p></li>
+<li><p><strong>Broadcaster List Update:</strong> Verifying that a broadcaster list update is triggered only when the BAT data has actually changed.</p></li>
+<li><p><strong>Interaction with other components:</strong> Mocking and verifying calls to other modules like <code class="docutils literal notranslate"><span class="pre">PROFILE</span></code>, <code class="docutils literal notranslate"><span class="pre">SERVICEQUERY</span></code>, <code class="docutils literal notranslate"><span class="pre">ONSIM</span></code>, and <code class="docutils literal notranslate"><span class="pre">COMMERCIAL_ICON</span></code> to ensure correct integration.</p></li>
 </ul>
 </section>
 <section id="test-case-details">
@@ -75,23 +74,23 @@
 <tbody>
 <tr class="row-even"><td><p>1</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">negative_DVBSIM_Handler_BATUpdateAvailable_NullPayload_ReturnsStatusContinue</span></code></p></td>
-<td><p>Call <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> with <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event and a <code class="docutils literal notranslate"><span class="pre">NULL</span></code> payload.</p></td>
-<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code> and no BAT processing occurs.</p></td>
+<td><p>Call <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> with <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event and a NULL payload.</p></td>
+<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code>. No BAT processing occurs.</p></td>
 </tr>
 <tr class="row-odd"><td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positive_DVBSIM_Handler_BATUpdateAvailable_BATUnchanged_ReturnsStatusContinue</span></code></p></td>
-<td><p>Call <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> with <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event and a payload indicating the BAT has not changed (<code class="docutils literal notranslate"><span class="pre">is_bat_changed</span> <span class="pre">=</span> <span class="pre">FALSE</span></code>).</p></td>
-<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code>. Downstream processing for an unchanged BAT (like calling <code class="docutils literal notranslate"><span class="pre">COMMERCIAL_ICON_ProcessNewBAT</span></code>) is triggered, but no service list change notifications are sent.</p></td>
+<td><p>Call <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> with <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event and a valid payload where <code class="docutils literal notranslate"><span class="pre">is_bat_changed</span></code> is <code class="docutils literal notranslate"><span class="pre">FALSE</span></code>.</p></td>
+<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code>. BAT processing is performed, including a call to <code class="docutils literal notranslate"><span class="pre">COMMERCIAL_ICON_ProcessNewBAT</span></code>, but no service list change notifications are sent.</p></td>
 </tr>
 <tr class="row-even"><td><p>3</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positive_DVBSIM_Handler_BATUpdateAvailable_BATChanged_ReturnsStatusContinue</span></code></p></td>
-<td><p>Call <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> with <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event and a payload indicating the BAT has changed (<code class="docutils literal notranslate"><span class="pre">is_bat_changed</span> <span class="pre">=</span> <span class="pre">TRUE</span></code>).</p></td>
-<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code>. Full downstream processing for a changed BAT is triggered, including calls to <code class="docutils literal notranslate"><span class="pre">PROFILE_InitialiseUserInfo</span></code>, <code class="docutils literal notranslate"><span class="pre">SERVICEQUERY_CreateSortedServiceDatebase</span></code>, and <code class="docutils literal notranslate"><span class="pre">COMMERCIAL_ICON_ProcessNewBAT</span></code>.</p></td>
+<td><p>Call <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> with <code class="docutils literal notranslate"><span class="pre">AP_EV_SDBM_BAT_UPDATE_AVAILABLE</span></code> event and a valid payload where <code class="docutils literal notranslate"><span class="pre">is_bat_changed</span></code> is <code class="docutils literal notranslate"><span class="pre">TRUE</span></code>.</p></td>
+<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code>. Full BAT processing occurs, including service list updates and a call to <code class="docutils literal notranslate"><span class="pre">COMMERCIAL_ICON_ProcessNewBAT</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>4</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">negative_DVBSIM_Handler_InvalidEvent_ReturnsStatusContinue</span></code></p></td>
 <td><p>Call <code class="docutils literal notranslate"><span class="pre">DVBSIM_Handler</span></code> with an invalid event ID.</p></td>
-<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code> and no BAT processing occurs.</p></td>
+<td><p>Function returns <code class="docutils literal notranslate"><span class="pre">STATUS_CONTINUE</span></code>. No BAT processing occurs.</p></td>
 </tr>
 </tbody>
 </table>

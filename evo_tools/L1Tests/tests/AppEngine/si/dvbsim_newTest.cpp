@@ -28,42 +28,27 @@
 #include "commercialiconMock.h" // For AppEngine_commercialiconMock
 
 namespace {
-class AppEngineDvbsimMocks : public ::testing::NiceMock<AppEngine_dvbsimMock>,
+class AppEngineDvbsimNewMocks : public ::testing::NiceMock<AppEngine_dvbsimMock>,
     public ::testing::NiceMock<AppEngine_commercialiconMock>
 {
 public:
-    AppEngineDvbsimMocks() {}
-    ~AppEngineDvbsimMocks() {}
+    AppEngineDvbsimNewMocks() {}
+    ~AppEngineDvbsimNewMocks() {}
 };
 
-class AppEngineDvbsimNewTest : public EvoBaseFixture<AppEngineDvbsimMocks>
+class AppEngineDvbsimNewTest : public EvoBaseFixture<AppEngineDvbsimNewMocks>
 {
     public:
         void SetUp() override
         {
-            // Initialize test payload structure
-            memset(&test_bat_payload_changed, 0, sizeof(test_bat_payload_changed));
-            memset(&test_bat_payload_unchanged, 0, sizeof(test_bat_payload_unchanged));
-            
-            // Setup BAT payload for changed case
-            test_bat_payload_changed.bouquet_id = 0x1234;
-            test_bat_payload_changed.is_bat_changed = (BOOLEAN)TRUE;
-            test_bat_payload_changed.list_size = 10;
-            test_bat_payload_changed.waiting_for_sync = (BOOLEAN)FALSE;
-            
-            // Setup BAT payload for unchanged case  
-            test_bat_payload_unchanged.bouquet_id = 0x1234;
-            test_bat_payload_unchanged.is_bat_changed = (BOOLEAN)FALSE;
-            test_bat_payload_unchanged.list_size = 10;
-            test_bat_payload_unchanged.waiting_for_sync = (BOOLEAN)FALSE;
+
         }
         
         void TearDown() override {}
 
     protected:
         // Test payload structures for BAT update scenarios
-        PL_APP_NEW_BAT_SUB_TABLE test_bat_payload_changed;
-        PL_APP_NEW_BAT_SUB_TABLE test_bat_payload_unchanged;
+        PL_APP_NEW_BAT_SUB_TABLE test_bat_payload;
         
         // Helper function to setup common mock expectations for ProcessNewBAT
         void SetupCommonBATMockExpectations(BOOLEAN is_bat_changed);
@@ -96,16 +81,14 @@ void AppEngineDvbsimNewTest::SetupCommonBATMockExpectations(BOOLEAN is_bat_chang
     
     // Mock expectations for CLIENT_IsSignedNITEnable (from dvbsimMock.h)
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), CLIENT_IsSignedNITEnable())
-        .Times(2)
-        .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
+        .Times(1)
+        .WillOnce(testing::Return((BOOLEAN)FALSE));
     
     // Mock expectations for DBS_API_SetSITableLoadStatus (from dvbsim_newMock.h)
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), DBS_API_SetSITableLoadStatus((uint32_t)BAT, (bool)true))
         .Times(1)
         .WillOnce(testing::Return(DP_API_STATUS_OK));
-    
-    // Note: ProcessHomeTS is a static function in dvbsim_new.c and should not be mocked
-    
+
     // Mock expectations for CLIENT_IsPostProcessingRequiredForCableScan (from dvbsimMock.h)
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), CLIENT_IsPostProcessingRequiredForCableScan())
         .Times(1)
@@ -130,12 +113,6 @@ void AppEngineDvbsimNewTest::SetupCommonBATMockExpectations(BOOLEAN is_bat_chang
             .Times(1)
             .WillOnce(testing::Return(OK));
     }
-    /* Call of COMMERCIAL_ICON_ProcessNewBAT is indirectly verified by checking for its dependency */
-    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
-        ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(commercial_property_value),
-        testing::Return(OK)));
 
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), CLIENT_PerformSGDAfterManualTune())
         .Times(1)
@@ -145,6 +122,17 @@ void AppEngineDvbsimNewTest::SetupCommonBATMockExpectations(BOOLEAN is_bat_chang
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), CLIENT_IsSIMonitoringEnabled())
         .Times(1)
         .WillOnce(testing::Return((BOOLEAN)FALSE));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), ENGAPITransportStreamGetFrontEndTypes(testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Return(OK));
+
+    /* Call of COMMERCIAL_ICON_ProcessNewBAT is indirectly verified by checking for its dependency */
+    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
+        ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(commercial_property_value),
+        testing::Return(OK)));
     
     }
 
@@ -170,6 +158,7 @@ TEST_F(AppEngineDvbsimNewTest, negative_DVBSIM_Handler_BATUpdateAvailable_NullPa
 {
     ULONG event = AP_EV_SDBM_BAT_UPDATE_AVAILABLE;
     void* payload = NULL;
+    STATUS result = ERROR;
 
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), NetworkSearch_IsSearchStarted())
         .Times(1)
@@ -179,8 +168,15 @@ TEST_F(AppEngineDvbsimNewTest, negative_DVBSIM_Handler_BATUpdateAvailable_NullPa
     .Times(1)
     .WillOnce(testing::Return(0));
 
+    // Mock expectations for VIDEOGUARD_GetBouquetID (from dvbsimMock.h)
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0)
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<0>(0x1234),
+            testing::Return(OK)));
+
     // Action: Call DVBSIM_Handler with NULL payload
-    STATUS result = DVBSIM_Handler(event, payload);
+    result = DVBSIM_Handler(event, payload);
     
     // Assertions: Function should return STATUS_CONTINUE but not process the BAT
     EXPECT_EQ(STATUS_CONTINUE, result);
@@ -199,8 +195,18 @@ TEST_F(AppEngineDvbsimNewTest, negative_DVBSIM_Handler_BATUpdateAvailable_NullPa
 TEST_F(AppEngineDvbsimNewTest, positive_DVBSIM_Handler_BATUpdateAvailable_BATUnchanged_ReturnsStatusContinue)
 {
     ULONG event = AP_EV_SDBM_BAT_UPDATE_AVAILABLE;
-    void* payload = &test_bat_payload_unchanged;
-    
+    void* payload = &test_bat_payload;
+    STATUS result = ERROR;
+
+    // Initialize test payload structure
+    memset(&test_bat_payload, 0, sizeof(test_bat_payload));
+
+    // Setup BAT payload for unchanged case
+    test_bat_payload.bouquet_id = 0x1234;
+    test_bat_payload.is_bat_changed = (BOOLEAN)FALSE;
+    test_bat_payload.list_size = 10;
+    test_bat_payload.waiting_for_sync = (BOOLEAN)FALSE;
+
     // Setup mock expectations for BAT unchanged scenario
     SetupCommonBATMockExpectations((BOOLEAN)FALSE);
     
@@ -210,7 +216,7 @@ TEST_F(AppEngineDvbsimNewTest, positive_DVBSIM_Handler_BATUpdateAvailable_BATUnc
         .WillOnce(testing::Return((BOOLEAN)FALSE));
     
     // Action: Call DVBSIM_Handler with BAT unchanged payload
-    STATUS result = DVBSIM_Handler(event, payload);
+    result = DVBSIM_Handler(event, payload);
     
     // Assertions: Function should return STATUS_CONTINUE and process BAT update without change notifications
     EXPECT_EQ(STATUS_CONTINUE, result);
@@ -228,8 +234,17 @@ TEST_F(AppEngineDvbsimNewTest, positive_DVBSIM_Handler_BATUpdateAvailable_BATUnc
 TEST_F(AppEngineDvbsimNewTest, positive_DVBSIM_Handler_BATUpdateAvailable_BATChanged_ReturnsStatusContinue)
 {
     ULONG event = AP_EV_SDBM_BAT_UPDATE_AVAILABLE;
-    void* payload = &test_bat_payload_changed;
-    
+    void* payload = &test_bat_payload;
+    STATUS result = ERROR;
+
+    memset(&test_bat_payload, 0, sizeof(test_bat_payload));
+
+    // Setup BAT payload for changed case
+    test_bat_payload.bouquet_id = 0x1234;
+    test_bat_payload.is_bat_changed = (BOOLEAN)TRUE;
+    test_bat_payload.list_size = 10;
+    test_bat_payload.waiting_for_sync = (BOOLEAN)FALSE;
+
     // Setup mock expectations for BAT changed scenario
     SetupCommonBATMockExpectations((BOOLEAN)TRUE);
    
@@ -238,7 +253,7 @@ TEST_F(AppEngineDvbsimNewTest, positive_DVBSIM_Handler_BATUpdateAvailable_BATCha
         .WillOnce(testing::Return(SI_EVENT_MASK_NIT | SI_EVENT_MASK_BAT));
    
     // Action: Call DVBSIM_Handler with BAT changed payload
-    STATUS result = DVBSIM_Handler(event, payload);
+    result = DVBSIM_Handler(event, payload);
     
     // Assertions: Function should return STATUS_CONTINUE and process BAT update
     EXPECT_EQ(STATUS_CONTINUE, result);
@@ -256,10 +271,34 @@ TEST_F(AppEngineDvbsimNewTest, positive_DVBSIM_Handler_BATUpdateAvailable_BATCha
 TEST_F(AppEngineDvbsimNewTest, negative_DVBSIM_Handler_InvalidEvent_ReturnsStatusContinue)
 {
     ULONG event = 0xFFFFFFFF; // Invalid event
-    void* payload = &test_bat_payload_changed;
-    
+    void* payload = &test_bat_payload;
+    STATUS result = ERROR;
+
+    memset(&test_bat_payload, 0, sizeof(test_bat_payload));
+
+    // Setup BAT payload for changed case
+    test_bat_payload.bouquet_id = 0x1234;
+    test_bat_payload.is_bat_changed = (BOOLEAN)TRUE;
+    test_bat_payload.list_size = 10;
+    test_bat_payload.waiting_for_sync = (BOOLEAN)FALSE;
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), NetworkSearch_IsSearchStarted())
+        .Times(1)
+        .WillOnce(testing::Return((BOOLEAN)FALSE));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), CLIENT_MonitorSITableLoadStatusWhileScanning())
+        .Times(1)
+        .WillOnce(testing::Return(0));
+
+    // Mock expectations for VIDEOGUARD_GetBouquetID (from dvbsimMock.h)
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), VIDEOGUARD_GetBouquetID(testing::_))
+        .Times(0)
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<0>(0x1234),
+            testing::Return(OK)));
+
     // Action: Call DVBSIM_Handler with invalid event
-    STATUS result = DVBSIM_Handler(event, payload);
+    result = DVBSIM_Handler(event, payload);
     
     // Assertions: Function should return STATUS_CONTINUE but not process BAT
     EXPECT_EQ(STATUS_CONTINUE, result);
