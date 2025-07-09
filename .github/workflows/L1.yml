@@ -6,8 +6,9 @@ on:
       - master  # Adjust to your main branch or other branches as needed
       # - develop
       # - 'feature/**'
-    paths-ignore: # Ignore changes in these paths
-      - '.github/**' # Ignore any changes within the .github directory
+    paths-ignore:               # Ignore changes in these paths
+      - '.github/**'            # Ignore any changes within the .github directory
+      - 'evo_tools/droid/**'    # Ignore droid(L3) changes
   #workflow_dispatch: # Allows manual triggering
 
 concurrency:
