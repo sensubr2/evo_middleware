@@ -49,7 +49,7 @@
 #-include $(NDS_ROOT)/projects/$(CUSTOMER)/defines.mk
 
 COMPONENTS_DIR:= $(NDS_ROOT)/components
-SOURCE_LOCATION:=$(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_vm_mchai)
+SOURCE_LOCATION:=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_vm_mchai)
 SOURCE_OFFSET:=code/
 
 include src.mk
@@ -75,6 +75,7 @@ endif
 #***********************************************************
 
 export JAVA_NDS_ROOT:=$(NDS_ROOT)
+export MCHAI_VM:=$(LIBRARIES_SRCDIR_vm_mchai)
 
 ifeq ($(NDS_HOST),linux)
     LOCAL_FDCON:=..\..\EpgEngine\Java\bin\fdcon12.lnx

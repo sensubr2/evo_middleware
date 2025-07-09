@@ -57,9 +57,9 @@ COMPONENT_NAME := rnc_mqtt
 
 
 ifeq ($(NDS_BUILD_SYSTEM), EVOLUTION)
-include $(NDS_ROOT)/components/$(LIBRARIES_MAKEDIR_notification_services)/ns_libraries.mk
-include $(NDS_ROOT)/components/$(LIBRARIES_MAKEDIR_notification_services)/RNC/src/server/libraries.mk
-include $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/RNC/src/server/gen/common_defs.mk
+include $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/ns_libraries.mk
+include $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/RNC/src/server/libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/RNC/src/server/gen/common_defs.mk
 endif
 
 include src.mk
@@ -84,18 +84,18 @@ endif
 
 ifeq ($(NDS_BUILD_SYSTEM), EVOLUTION)
 #RNC Integration
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/mqtt
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/mqtt
 
 #coreMQTT
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/mqtt/libraries/standard/coreMQTT/source/include/
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/mqtt/libraries/standard/coreMQTT/source/interface/
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/mqtt/libraries/standard/coreMQTT/source/include/
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/mqtt/libraries/standard/coreMQTT/source/interface/
 
 #platform\posix\transport\include\openssl_posix.h
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/mqtt/platform/include
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/mqtt/platform/posix/transport/include
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/mqtt/platform/include
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/mqtt/platform/posix/transport/include
 
 #libraries\standard\backoffAlgorithm\source\include\backoff_algorithm.h
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/mqtt/libraries/standard/backoffAlgorithm/source/include
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/mqtt/libraries/standard/backoffAlgorithm/source/include
 
 #libOpenSSL
 COMPONENT_INCLUDE_PATHS+=$(VOB_ROOT)/MHC_SSL/libs/$(SSL_VERSION)/out/$(NDS_PLATFORM)/include

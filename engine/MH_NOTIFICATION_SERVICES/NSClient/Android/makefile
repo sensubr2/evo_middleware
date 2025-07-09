@@ -37,7 +37,7 @@ include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 #************************************************************************
 
 #*********Main source include file***************************************
-include $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/ns_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/ns_libraries.mk
 include $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_rnc_server)/common_defs.mk
 
 #*********************************************************
@@ -61,7 +61,7 @@ endif
 #*******************************************************************************
 COMPONENT_INCLUDE_PATHS+=./inc
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/notification_services/NSClient/Android/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/NS/include
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_notification_services)
 include src.mk
 
 #************************************************************************

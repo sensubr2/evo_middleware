@@ -7,9 +7,9 @@
 	<property name="build_tool_path" location="${buildenvironment.BUILD_TOOL_PATH}" />
 	<property name="vmengsrc" location="${build}/../Java/code" />
 	<property name="nativesrc" location="${build}/../Native/code" />
-	<property name="mchaijavasrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code"/>
-	<property name="mchaicmninc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/"/>
-	<property name="mchaisrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/src"/>
+	<property name="mchaijavasrc" location="${build}/../../${buildenvironment.MCHAI_VM}/code"/>
+	<property name="mchaicmninc" location="${build}/../../${buildenvironment.MCHAI_VM}"/>
+	<property name="mchaisrc" location="${build}/../../${buildenvironment.MCHAI_VM}/code/native/src"/>
 
 	<property name="classeszip" location="${build}/classes.zip" />
 	<property name="classesjar" location="${build}/classes.jar" />

@@ -11,10 +11,10 @@
 	
     <property name="build_tool_path" location="${build}/../../EpgEngine/Java/build/${buildenvironment.BUILD_TOOL_PATH}" />
     <property name="vmengsrc" location="${build}/../../EpgEngine/Java/code/" />
-	<property name="mchaijavasrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code"/>
-	<property name="nativesrc" location="${build}/../../../evo_middleware/engine/MCHAI_VMENGINE/mchai" />
+	<property name="mchaijavasrc" location="${build}/../../${buildenvironment.MCHAI_VM}/code"/>
+	<property name="nativesrc" location="${build}/../../../${buildenvironment.MCHAI_VM}" />
 	<property name="mchaicmninc" location="${build}"/>
-	<property name="mchaisrc" location="${build}/../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/src"/>
+	<property name="mchaisrc" location="${build}/../../${buildenvironment.MCHAI_VM}/code/native/src"/>
     <property name="properties_defines" location="${buildenvironment.ENGINE_JAVA_FEATURES}"/>
     <property name="target" location="${buildenvironment.TARGET}"/>
     <property name="classeszip" location="${tempbuild}/classes.zip" />
