@@ -7,7 +7,7 @@
                 <testcase name="S12_T3_ServiceInfo" enable="true"  desc="Generate service list between user defined start and end channel number" />
                 <testcase name="S12_T4_ServiceInfo" enable="true"  desc="Generate service list for all service categories" />
                 <testcase name="S12_T5_ServiceInfo" enable="true"  desc="Get first service from service list for different service type" />
-				<testcase name="S12_T6_ServiceInfo" enable="false"  desc="Get first service from service list for different service type" />
+		<testcase name="S12_T6_ServiceInfo" enable="false"  desc="Get first service from service list for different service type" />
         </suite>
 
 </project>
