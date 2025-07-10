@@ -791,3 +791,97 @@ BOOLEAN APPBASE_CompareDVBEventRef(DVB_EVENT_REF *first_evt_ref, DVB_EVENT_REF *
     return GetInstance<AppEngine_dvbsimMock>().APPBASE_CompareDVBEventRef(first_evt_ref, second_ev_ref);
 }
 
+
+// DBS API external functions - unique to dvbsim_new.c
+SYSTEM_STATUS DBS_API_GetNITAuthorizationStatus(DBS_UNAUTHORIZE_NIT_TABLE_STATUS *auth_status)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBS_API_GetNITAuthorizationStatus(auth_status);
+}
+
+SYSTEM_STATUS DBS_API_SetSITableLoadStatus(uint32_t table_id, bool load_status)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBS_API_SetSITableLoadStatus(table_id, load_status);
+}
+
+// Additional external dependencies used by dvbsim_new.c
+// Database utility functions
+STATUS DBUTIL_GetServiceLocatorFromType(SERVICE_TYPE svc_type, LOCATOR *serv_locator)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBUTIL_GetServiceLocatorFromType(svc_type, serv_locator);
+}
+
+STATUS DBUTIL_CreateServiceList(DVB_SERVICE_FILTER *serv_list_filter, DVB_SERVICE_REF *serv_ref_list, USHORT *serv_ref_list_size)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBUTIL_CreateServiceList(serv_list_filter, serv_ref_list, serv_ref_list_size);
+}
+
+STATUS DBUTIL_IsLCNPresent(USHORT pseudo_ch, BOOLEAN *found)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBUTIL_IsLCNPresent(pseudo_ch, found);
+}
+
+// Service query functions
+STATUS SERVICEQUERY_GetAlternateServiceLocator(SERVICE_QUERY_FILTER_TYPE filter_type, LOCATOR *alternate_serv_loc)
+{
+    return GetInstance<AppEngine_dvbsimMock>().SERVICEQUERY_GetAlternateServiceLocator(filter_type, alternate_serv_loc);
+}
+
+STATUS SERVICEQUERY_GetDVBServiceFilterFromEPGServiceListFilter(EPG_SERVICE_LIST_FILTER *epg_filter, DVB_SERVICE_FILTER *dvb_filter)
+{
+    return GetInstance<AppEngine_dvbsimMock>().SERVICEQUERY_GetDVBServiceFilterFromEPGServiceListFilter(epg_filter, dvb_filter);
+}
+
+STATUS SERVICEQUERY_GetEPGServiceInfo(FIND_TYPE type, LOCATOR *serv_loc, SERVICE_CHANNEL_NUM *channel_num, BOOLEAN find_nearest_serv, EPG_SERVICE_INFO *serv_info)
+{
+    return GetInstance<AppEngine_dvbsimMock>().SERVICEQUERY_GetEPGServiceInfo(type, serv_loc, channel_num, find_nearest_serv, serv_info);
+}
+
+// Data provider API functions
+SYSTEM_STATUS DP_API_SetConfigParams(DP_API_CONFIG_PARAMS config_params, void *value)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DP_API_SetConfigParams(config_params, value);
+}
+
+uint32_t DBS_API_GetServTypeMaskFromServType(uint32_t service_type)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBS_API_GetServTypeMaskFromServType(service_type);
+}
+
+SYSTEM_STATUS DBS_API_EnableAllEITScheduleInfo(void)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBS_API_EnableAllEITScheduleInfo();
+}
+
+SYSTEM_STATUS DBS_API_DisableAllEITScheduleInfo(void)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DBS_API_DisableAllEITScheduleInfo();
+}
+#ifdef EVOC_TARGET_ENABLED
+// Engine API functions
+STATUS ENGAPIDvbSimGetServiceType(LOCATOR *serv_loc, SERVICE_TYPE *service_type)
+{
+    return GetInstance<AppEngine_dvbsimMock>().ENGAPIDvbSimGetServiceType(serv_loc, service_type);
+}
+#endif
+STATUS APIGetSTBOperatingMode(OPERATING_MODES *mode)
+{
+    return GetInstance<AppEngine_dvbsimMock>().APIGetSTBOperatingMode(mode);
+}
+
+STATUS LEDFrontPanel_DisplayTimeOnBootup()
+{
+    return GetInstance<AppEngine_dvbsimMock>().LEDFrontPanel_DisplayTimeOnBootup();
+}
+
+STATUS ENGAPISystemIsApplicationActive(BOOLEAN *is_app_active)
+{
+    return GetInstance<AppEngine_dvbsimMock>().ENGAPISystemIsApplicationActive(is_app_active);
+}
+#ifdef EVOC_TARGET_ENABLED
+// DVBSIM utility functions
+STATUS DVBSIM_CheckIfServRefIsInTable(LOCATOR *service_loc, BOOLEAN *service_found, USHORT *service_index)
+{
+    return GetInstance<AppEngine_dvbsimMock>().DVBSIM_CheckIfServRefIsInTable(service_loc, service_found, service_index);
+}
+#endif
+

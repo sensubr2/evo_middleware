@@ -39,7 +39,13 @@
 extern "C" {
 #endif
 
+/* ANSI Includes */
+#include <stdio.h>
 #include <stdint.h>
+#include <time.h>
+#include <string.h>
+
+/* API includes */
 #include "type.h"
 #include "device.h"
 #include "xtv1_037.h"
@@ -62,6 +68,7 @@ extern "C" {
 #include "api_ffs.h"
 #include "apicontext.h"
 #include "locator.h"
+#include "service_common.h"
 
 /* Nvram Includes */
 #include "memcfg.h"
@@ -183,6 +190,19 @@ extern "C" {
 #endif /*FEATURE_CHANNEL_SEGMENTATION*/
 /* For Logger */
 #include "appenglog.h"
+
+#ifdef FEATURE_OPEN_APP_SUPPORT
+#include "frontpanel.h"
+#include "sevensegmentdisplay.h"
+#include "ledfrontpanel.h"
+#endif
+
+#include "sqlite3.h"
+#include "system_common.h"
+#include "db_client_api.h"
+#include "service_api.h"
+#include "dbutil.h"
+#include "commercialicon.h"
 
 typedef uint32_t TIME_STAMP;
 extern TIME_STAMP ConvertNdsTimeToTimeStamp(const NDS_TIME *nds_time);
@@ -355,6 +375,38 @@ public:
     MOCK_METHOD(STATUS, ENGAPIStorageGetDCSSMigrationId, (UBYTE *migration_id_nvram), ());
     MOCK_METHOD(BOOLEAN, SDBM_API_ProcessEndChannelNumber, (ULONG pseudo_ch, ULONG end_ch_num), ());
     MOCK_METHOD(BOOLEAN, APPBASE_CompareDVBEventRef, (DVB_EVENT_REF *first_evt_ref, DVB_EVENT_REF *second_ev_ref), ());
+
+    /* Additional mock methods moved from dvbsim_newMock.h */
+    // DBS API external functions - unique to dvbsim_new.c
+    MOCK_METHOD(SYSTEM_STATUS, DBS_API_GetNITAuthorizationStatus, (DBS_UNAUTHORIZE_NIT_TABLE_STATUS *auth_status), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBS_API_SetSITableLoadStatus, (uint32_t table_id, bool load_status), ());
+
+    // Additional external dependencies used by dvbsim_new.c
+    // Database utility functions
+    MOCK_METHOD(STATUS, DBUTIL_GetServiceLocatorFromType, (SERVICE_TYPE svc_type, LOCATOR *serv_locator), ());
+    MOCK_METHOD(STATUS, DBUTIL_CreateServiceList, (DVB_SERVICE_FILTER *serv_list_filter, DVB_SERVICE_REF *serv_ref_list, USHORT *serv_ref_list_size), ());
+    MOCK_METHOD(STATUS, DBUTIL_IsLCNPresent, (USHORT pseudo_ch, BOOLEAN *found), ());
+
+    // Service query functions
+    MOCK_METHOD(STATUS, SERVICEQUERY_GetAlternateServiceLocator, (SERVICE_QUERY_FILTER_TYPE filter_type, LOCATOR *alternate_serv_loc), ());
+    MOCK_METHOD(STATUS, SERVICEQUERY_GetDVBServiceFilterFromEPGServiceListFilter, (EPG_SERVICE_LIST_FILTER *epg_filter, DVB_SERVICE_FILTER *dvb_filter), ());
+    MOCK_METHOD(STATUS, SERVICEQUERY_GetEPGServiceInfo, (FIND_TYPE type, LOCATOR *serv_loc, SERVICE_CHANNEL_NUM *channel_num, BOOLEAN find_nearest_serv, EPG_SERVICE_INFO *serv_info), ());
+
+    // Data provider API functions
+    MOCK_METHOD(SYSTEM_STATUS, DP_API_SetConfigParams, (DP_API_CONFIG_PARAMS config_params, void *value), ());
+    MOCK_METHOD(uint32_t, DBS_API_GetServTypeMaskFromServType, (uint32_t service_type), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBS_API_EnableAllEITScheduleInfo, (), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBS_API_DisableAllEITScheduleInfo, (), ());
+
+    // Engine API functions
+    MOCK_METHOD(STATUS, APIGetSTBOperatingMode, (OPERATING_MODES *mode), ());
+    MOCK_METHOD(STATUS, LEDFrontPanel_DisplayTimeOnBootup, (), ());
+    MOCK_METHOD(STATUS, ENGAPISystemIsApplicationActive, (BOOLEAN *is_app_active), ());
+    #ifdef EVOC_TARGET_ENABLED
+    MOCK_METHOD(STATUS, ENGAPIDvbSimGetServiceType, (LOCATOR *serv_loc, SERVICE_TYPE *service_type), ());
+    // DVBSIM utility functions
+    MOCK_METHOD(STATUS, DVBSIM_CheckIfServRefIsInTable, (LOCATOR *service_loc, BOOLEAN *service_found, USHORT *service_index), ());
+    #endif
 };
 
 #endif /* DVBSIM_MOCK_HEADER */

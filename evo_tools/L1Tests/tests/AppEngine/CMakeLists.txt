@@ -49,6 +49,14 @@ cmake_minimum_required(VERSION 3.8)
        file(TOUCH ${EMPTY_HEADERS})
    endif ()
    endif()
+   if (EVOC_TARGET STREQUAL "ON")
+       set(DVB_SIM_TEST si/dvbsim_newTest.cpp)
+       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/AppEngine/code/si/dvbsim_new.c)
+       add_definitions(-DEVOC_TARGET_ENABLED)
+   else()
+       set(DVB_SIM_TEST si/dvbsimTest.cpp)
+       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/AppEngine/code/si/dvbsim.c)
+   endif ()
 
    add_definitions(
         -DLINT_ERRORS_ONLY=;
@@ -97,7 +105,9 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
         ${INC_FILE_OFFSET}/data_provider/inc/
         ${INC_FILE_OFFSET}/data_provider/db/inc/
+        ${INC_FILE_OFFSET}/data_provider/src/inc/
         ${INC_FILE_OFFSET}/data_provider/db/service/inc/
+        ${INC_FILE_OFFSET}/data_provider/packer/native/service/inc/
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/AppEngine/code/storage/include/
         ${INC_FILE_OFFSET}/AppEngine/code/channelsegmentation/include/
@@ -119,14 +129,14 @@ cmake_minimum_required(VERSION 3.8)
         commercialiconTest.cpp
         channelsegmentation/csprofileTest.cpp
         recommendations/owrparserTest.cpp
-        si/dvbsimTest.cpp)
+        ${DVB_SIM_TEST})
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/code/AppEngine/code/periodicreboot.c
         ${SRC_FILE_OFFSET}/code/AppEngine/code/commercialicon.c
         ${SRC_FILE_OFFSET}/code/AppEngine/code/channelsegmentation/code/csprofile.c
         ${SRC_FILE_OFFSET}/code/AppEngine/code/recommendations/code/owrparser.c
-        ${SRC_FILE_OFFSET}/code/AppEngine/code/si/dvbsim.c)
+        ${DVB_SIM_SOURCE})
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/AppEngine/periodicreboot.cpp
