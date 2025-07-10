@@ -53,7 +53,7 @@ COMPONENTS_DIR:= $(NDS_ROOT)/components
 #************************************************************************
 
 #*********Main source include file***************************************
-include $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_notification_services)/ns_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/ns_libraries.mk
 include $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_rnc_server)/common_defs.mk
 
 #*********************************************************
@@ -119,7 +119,7 @@ endif
 #*********************************************************
 # Include paths for this component
 #*********************************************************
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/NSClient/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_NSClient)
 
 #************************************************************************
 # Include Source makefile

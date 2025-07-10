@@ -5,7 +5,7 @@
 <property file="${basedir}/enginequality.properties" prefix="ENGINE_QUALITY_FROM_FILE" />
 	<property environment="env"/>	
 	<property name="EPGENGINE_SRC" value="${basedir}/../code"/>
-	<property name="MCHAI_SRC" value="${basedir}/../../../evo_middleware/engine/MCHAI_VMENGINE/mchai/code/java"/>
+	<property name="MCHAI_SRC" value="${basedir}/../../../${env.MCHAI_VM}/code/java"/>
 	<property name="Src" location="${basedir}/build" />
 	<property name="classes" location="${basedir}/build/classes"/>
 	 <property name="buildconfigfolder1" location="${basedir}/build/com/nds/buildconfig" />
