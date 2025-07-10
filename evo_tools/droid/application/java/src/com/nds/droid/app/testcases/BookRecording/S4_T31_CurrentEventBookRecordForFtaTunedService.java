@@ -23,8 +23,8 @@ import java.util.NoSuchElementException;
 
 import com.nds.droid.app.helper.EventListHelper;
 import com.nds.droid.app.helper.RecordHelper;
-
 import com.nds.droid.app.helper.ServiceSelector;
+import com.nds.droid.app.helper.CFGDataHelper;
 
 import com.nds.droid.framework.testapp.TestCase;
 import com.nds.droid.framework.testapp.TestCaseParam;
@@ -65,6 +65,8 @@ public class S4_T31_CurrentEventBookRecordForFtaTunedService extends TestCase im
 	RecordHelper recordHelper = null;
 	int boundaryTime = 0;
 	Event event = null;
+	private int actTsSdClrSevice = 0;
+
 
 	public boolean init(String id, TestCaseParam param) {
 
@@ -72,19 +74,23 @@ public class S4_T31_CurrentEventBookRecordForFtaTunedService extends TestCase im
 		TestLog.debug(" Inside init S4_T31_CurrentEventBookRecordForFtaTunedService... ");
 
 		try {
+
+			/* read the logical channel number of SD fta service service from droid.cfg file */
+			CFGDataHelper cfgHelper = new CFGDataHelper();
+			actTsSdClrSevice = cfgHelper.getActTS_SD_CLR_Service();
+
 			recordHelper = new RecordHelper();
 			recordHelper.registerRecordListener(this, this);
 			recordHelper.deleteAllRecords();
 			ServiceSelector serviceSelector = new ServiceSelector();
 			serList = serviceSelector.getServiceList();
-			/* read the pseudo number or logical channel number of service from suite file */
-			indexOfService = serList.findService(BookRecordingSuite.pseudoNumberService4);
+			indexOfService = serList.findService(actTsSdClrSevice);
 			service = (Service) serList.elementAt(indexOfService);
-			serviceSelector.tuneToChannel(BookRecordingSuite.pseudoNumberService4);
+			serviceSelector.tuneToChannel(actTsSdClrSevice);
 			TestLog.debug(" [S4_T31_CurrentEventBookRecordForFtaTunedService][init()] Service name = "
 					+ service.getServiceName());
-			TestLog.debug(" [S4_T31_CurrentEventBookRecordForFtaTunedService][init()] pseudoNumberService4 = "
-					+ BookRecordingSuite.pseudoNumberService4);
+			TestLog.debug(" [S4_T31_CurrentEventBookRecordForFtaTunedService][init()] actTsSdClrSevice = "
+					+ actTsSdClrSevice);
 			stall(EventListHelper.WAIT_FOR_CHANGE);
 
 		} catch (InvalidLocatorException e) {
