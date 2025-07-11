@@ -164,7 +164,7 @@ STATUS APPENGRPCCLIENT_Init(UBYTE *proc_name)
     {
         (void)SYSTEMCONFIG_CloseFile(cfg_file);
     }
-
+    EPGE_DBG(("exit status:%d ",api_status));
     return api_status;
 }
 

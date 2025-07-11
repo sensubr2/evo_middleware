@@ -89,6 +89,7 @@ static void AllSDTAcquired(SDT_COLLECTION_STATUS status);
 static BOOLEAN IsTSIdPartofNITTSList(USHORT transport_stream_id);
 static STATUS GetBroadcasterNetworkId(USHORT *network_id);
 static BOOLEAN UpdateTranspoderList(USHORT *new_ts_list, UBYTE num_of_transponder_ids);
+static void PostSDTAcquisitionTimedOutEvent(SDT_COLLECTION_STATUS status);
 
 
 #ifdef FEATURE_SKIP_CHANNEL_BY_SUBSCRIPTION_STATUS
@@ -101,6 +102,9 @@ static SKIP_CHANNEL_LINKAGE_LIST_CACHE f_skip_channel_linkage_list_cache = {0};
 extern SDBM_ServiceCAStatusCLBKFUNC g_sdbm_service_castatus_clbk;
 #endif /* FEATURE_CHANNEL_SUBSCRIPTION */
 static ULONG f_all_sdt_timer_id = INVALID_TIMER_ID;
+/* In case SDT is not received within the initial 1-min, then for another one time its started
+   with a delay of 4min to send another SDT partial event.*/
+static BOOLEAN f_sdt_partial_timer_started = FALSE;
 
 /*Since currently, there is no notification from CORE to signify all SDTs are acquired,
 maintaining a list of transponders for which SDTs are aquired and comparing against number
@@ -170,7 +174,7 @@ BOOLEAN SDBMHELPERS_ProcessServiceGenre (SERVICE_REF service_ref,
     EPG_INFO_FROM_SDT genre_epg_info_from_sdt = {0};
     UBYTE genre_cnt = 0;
     UBYTE filter_genre_cnt = 0;
-    UBYTE genre_match_cnt = 0;	
+    UBYTE genre_match_cnt = 0;
     BOOLEAN service_found = FALSE;
     ULONG common_genre_value = SERV_GENRE_TYPE_COMMON;
 
@@ -217,7 +221,7 @@ BOOLEAN SDBMHELPERS_ProcessServiceGenre (SERVICE_REF service_ref,
                             service_found = TRUE;
                             SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,
                                 "SDBMHELPERS_ProcessServiceGenre: ", "Service Found"));
-                        }                        
+                        }
                     }
                 }
             }
@@ -307,7 +311,7 @@ BOOLEAN SDBMHELPERS_ProcessServiceGenreOrder (SERVICE_REF service_ref,
                         *order = genre_epg_info_from_sdt.service_genre_order_bytes[genre_cnt];
                         SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,
                             "SDBMHELPERS_ProcessServiceGenreOrder: ", "Service Found"));
-                    }   
+                    }
                 }
              }
          }
@@ -541,8 +545,8 @@ BOOLEAN SDBMHELPERS_ProcessExclusionCriteria(SERVICE_REF service_ref, ULONG pseu
     }
 
 #if (defined FEATURE_SKIP_CHANNEL_BY_SUBSCRIPTION_STATUS && defined FEATURE_CHANNEL_SUBSCRIPTION)
-     if ((add_to_filtered_list == TRUE) && 
-        ((service_exclusion_crieteria->exclusionCriteriMask & EXCLUSION_FILTER_MASK_AUTHORIZED_SIMULCAST_SERVICE) == 
+     if ((add_to_filtered_list == TRUE) &&
+        ((service_exclusion_crieteria->exclusionCriteriMask & EXCLUSION_FILTER_MASK_AUTHORIZED_SIMULCAST_SERVICE) ==
         EXCLUSION_FILTER_MASK_AUTHORIZED_SIMULCAST_SERVICE))
     {
         request_info.table_type = SDT;
@@ -566,8 +570,8 @@ BOOLEAN SDBMHELPERS_ProcessExclusionCriteria(SERVICE_REF service_ref, ULONG pseu
             }
         }
     }
-    if((add_to_filtered_list == TRUE) && 
-        ((service_exclusion_crieteria->exclusionCriteriMask & EXCLUSION_FILTER_MASK_USER_LIST_SOURCE) == 
+    if((add_to_filtered_list == TRUE) &&
+        ((service_exclusion_crieteria->exclusionCriteriMask & EXCLUSION_FILTER_MASK_USER_LIST_SOURCE) ==
             EXCLUSION_FILTER_MASK_USER_LIST_SOURCE))
 #endif
     {
@@ -796,7 +800,7 @@ STATUS SDBMHELPERS_GetCurrentTableVersion(_in_ TABLE_TYPE tbl_type,
         switch (tbl_type)
         {
             case NIT:
-                
+
                 table_params.network_id = SDBMCONFIG_GetNetworkId();
                 SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "SDBMHELPERS_GetCurrentTableVersion: "
                     " Status[%d] Persisted Network Id[%d]", status,
@@ -932,7 +936,7 @@ void SDBMHELPERS_PrepareForSDTAcquisitionUpdates(void)
     USHORT network_id = 0;
 
     SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "SDBMHELPERS_PrepareForSDTAcquisitionUpdates:",
-                        " f_sdt_acquisition_info.sdt_acq_status[%d]", f_sdt_acquisition_info.sdt_acq_status));                  
+                        " f_sdt_acquisition_info.sdt_acq_status[%d]", f_sdt_acquisition_info.sdt_acq_status));
 
     /*First ensure that SDT collection is not in progress Or complete*/
     if (f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_UNKNOWN)
@@ -953,16 +957,20 @@ void SDBMHELPERS_ProcessSDTCollectionStatus(_in_ void *payload)
 {
     PL_NEW_SDT_SUB_TABLE *pl = (PL_NEW_SDT_SUB_TABLE *)payload;
     ULONG index =0;
+    BOOLEAN ts_id_part_of_nit = FALSE;
 
     SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "SDBMHELPERS_ProcessSDTCollectionStatus:",
-                        " pl->tsid = %d , pl->onid = %d sdt_acq_status = %d", pl->transport_stream_id, pl->original_network_id, f_sdt_acquisition_info.sdt_acq_status));                    
+                        " pl->tsid = %d , pl->onid = %d sdt_acq_status = %d", pl->transport_stream_id, pl->original_network_id, f_sdt_acquisition_info.sdt_acq_status));
 
     /*If SDT notification arrives before NIT, do the groundwork*/
     if(f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_UNKNOWN)
         SDBMHELPERS_PrepareForSDTAcquisitionUpdates();
 
-    if ((f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_IN_PROGRESS) ||
-        (f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_PARTIAL))
+    ts_id_part_of_nit = IsTSIdPartofNITTSList(pl->transport_stream_id);
+
+    if ( (ts_id_part_of_nit == TRUE) &&
+        ((f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_IN_PROGRESS) ||
+        (f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_PARTIAL)))
     {
         /*First check if it is a matching network */
         if ((pl->original_network_id == f_sdt_acquisition_info.sdt_collection_list[0]))
@@ -982,15 +990,27 @@ void SDBMHELPERS_ProcessSDTCollectionStatus(_in_ void *payload)
             }
             if(TRUE == IsAllSDTCollected())
             {
+                if (f_all_sdt_timer_id != INVALID_TIMER_ID)
+                {
+                    APIClearTimerCallback(f_all_sdt_timer_id);
+                    /* Assigning timer id to invalid as timer cleared */
+                    f_all_sdt_timer_id = INVALID_TIMER_ID;
+                }
                 f_sdt_acquisition_info.sdt_acq_status = SDT_ACQ_COMPLETE;
                 //if all SDTs collected, notify Stat Engine feeder, cancel timer
                 AllSDTAcquired(SDT_COLLECTION_STATUS_FULL);
-                APIClearTimerCallback(f_all_sdt_timer_id);
             }
 
             SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "SDBMHELPERS_ProcessSDTCollectionStatus:",
-                                " all_SDT_collected[%s]", (f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_COMPLETE)?"TRUE":"FALSE"));                             
+                                " all_SDT_collected[%s]", (f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_COMPLETE)?"TRUE":"FALSE"));
         }
+    }
+    else
+    {
+        SDBM_ERR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            "SDBMHELPERS_ProcessSDTCollectionStatus:",
+            "Skip sdt count update as either SDT part of current NIT is: %s or sdt_acq_status is: %d ",
+            (ts_id_part_of_nit ? "TRUE" : "FALSE"), f_sdt_acquisition_info.sdt_acq_status));
     }
 
 }
@@ -1139,7 +1159,7 @@ static BOOLEAN IsAllSDTCollected(void)
             &num_of_del_in_long);
         if(status == OK)
         {
-             f_sdt_acquisition_info.total_ts_count = num_of_del_in_long -  CLIENT_GetNumInvalidTranspondersInNIT();               
+             f_sdt_acquisition_info.total_ts_count = num_of_del_in_long -  CLIENT_GetNumInvalidTranspondersInNIT();
         }
     }
 
@@ -1161,16 +1181,48 @@ static void SetSDTAcquisitionTimer(_in_ ULONG delay)
     APISetTimerCallback(delay,NULL,SDTAcquisitionTimedOut,&f_all_sdt_timer_id);
 }
 
+/* Processing the Event - EVENT_SDBM_SDT_TIMEOUT */
+void SDBMHELPERS_ProcessSDTAcquisitionTimedOutEvent(ULONG event, void *payload)
+{
+    if (f_sdt_acquisition_info.sdt_acq_status == SDT_ACQ_PARTIAL)
+    {
+        /* Restart timer for another time */
+        if (f_sdt_partial_timer_started == FALSE)
+        {
+            f_sdt_partial_timer_started = TRUE;
+            SetSDTAcquisitionTimer(CLIENT_GetAllSDTAcquisitionTimeout()*4000);
+        }
+    }
+}
+
+/* Processing the SDT Timeout event to SDBM Event Queue */
+static void PostSDTAcquisitionTimedOutEvent(SDT_COLLECTION_STATUS status)
+{
+    PL_ALL_SDT_COLLECTION_STATUS sdt_all_table;
+
+    sdt_all_table.status = status;
+
+    SDBMCORE_SendSelfEvent(EVENT_SDBM_SDT_TIMEOUT, &sdt_all_table, sizeof(PL_ALL_SDT_COLLECTION_STATUS));
+    SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,"PostSDTAcquisitionTimedOutEvent", "status[%d]",status));
+
+}
+
 static void SDTAcquisitionTimedOut(_in_ ULONG timer_id,_in_ TAG user_data)
 {
-    if(f_all_sdt_timer_id == timer_id)
+    if((f_all_sdt_timer_id != INVALID_TIMER_ID) && (f_all_sdt_timer_id == timer_id))
     {
         APIClearTimerCallback(f_all_sdt_timer_id);
-        f_sdt_acquisition_info.sdt_acq_status = SDT_ACQ_PARTIAL;
-        /*Assigning timer id to invalid as timer expired*/
-        f_all_sdt_timer_id = INVALID_TIMER_ID; 
-    AllSDTAcquired(SDT_COLLECTION_STATUS_PARTIAL);
-    }     
+        f_all_sdt_timer_id = INVALID_TIMER_ID;
+
+        if (f_sdt_acquisition_info.sdt_acq_status != SDT_ACQ_COMPLETE)
+        {
+            f_sdt_acquisition_info.sdt_acq_status = SDT_ACQ_PARTIAL;
+#ifdef FEATURE_ONEWAY_RECOMMENDATIONS
+            PostSDTAcquisitionTimedOutEvent(f_sdt_acquisition_info.sdt_acq_status);
+#endif
+            AllSDTAcquired(SDT_COLLECTION_STATUS_PARTIAL);
+        }
+    }
 }
 
 static void AllSDTAcquired(SDT_COLLECTION_STATUS status)

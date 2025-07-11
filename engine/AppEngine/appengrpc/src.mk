@@ -107,6 +107,10 @@ ifeq ($(strip $(FEATURE_UNIFIED_CONFLICT_HANDLING)), used)
 COMPONENT_C_FILES+=appengrpc/server/appurcmserver.c
 endif
 
+ifeq ($(DROID), on)
+COMPONENT_C_FILES+=appengrpc/server/droidqtestserver.c
+endif
+
 else
 
 ifneq ($(filter $(EVOLUTION_PROCESS_TYPE),BROWSER_PROCESS QT_PROCESS CMAF_PROCESS NETFLIX_PROCESS COBALT_PROCESS),)
@@ -177,6 +181,10 @@ endif
 
 ifeq ($(strip $(FEATURE_UNIFIED_CONFLICT_HANDLING)), used)
 COMPONENT_C_FILES+=appengrpc/client/appurcmclient.c
+endif
+
+ifeq ($(DROID), on)
+COMPONENT_C_FILES+=appengrpc/client/droidqtestclient.c
 endif
 
 COMPONENT_C_FILES+=appengrpc/client/blockedclient.c

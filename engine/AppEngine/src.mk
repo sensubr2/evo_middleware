@@ -591,6 +591,7 @@ ifeq ($(APP), droid)
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)memtracer.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)/droid/code/nativeunittest.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)/droid/code/metadata.c
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)/droid/code/droidqtest.c
 endif
 
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)/mediaplayer/code/player.c

@@ -86,6 +86,7 @@ extern void OFSCLIENT_RegisterClientHandlerStub(_in_ void *payload, _in_ void *c
 extern void APPURCMCLIENT_URCMConflictHandlerStub(_in_ void *payload, _in_ void *clbk_fp);
 #endif
 extern void CONTEXTCLIENT_CallbackHandlerStub(_in_ void *payload, _in_ void *clbk_fp);
+extern void DroidQTestStart_HandlerStub(_in_ void *payload,_in_ void *clbk_fp);
 
 /*********************Static variables declearation ************************/
 
@@ -153,6 +154,9 @@ static APPLISTENER_CLBK_MAP f_applistener_map_table[] = {
 #endif /* FEATURE_PRE_INTEGRATED_OTT_APPS */
 
 {CONTEXTCLIENT_CallbackHandlerStub, NULL, EPGE_EVENT_ID_CONTEXT_REGISTER_CLIENT_NOTIFY},
+#ifdef DROID_DEBUG
+{DroidQTestStart_HandlerStub, NULL, EPGE_EVENT_ID_START_DROID_QTEST},
+#endif
 
 {NULL, NULL, EPGE_EVENT_ID_MAX}
 };

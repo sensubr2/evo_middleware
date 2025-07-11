@@ -167,6 +167,14 @@ STATUS SDBMEVENT_Handler(ULONG event, void *payload)
 
             break;
 
+        case EVENT_SDBM_SDT_TIMEOUT:
+           LOCK_SDBM;
+
+           SDBMHELPERS_ProcessSDTAcquisitionTimedOutEvent(event, payload);
+
+           UNLOCK_SDBM;
+           break;
+
         default:
                 break;
     }

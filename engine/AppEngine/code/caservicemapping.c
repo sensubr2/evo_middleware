@@ -1,3 +1,4 @@
+
 /******************************************************************************
 *           Copyright (c) Synamedia Limited 2019                                                       *
 *                                                                             *
@@ -62,6 +63,7 @@
 #include "apicaprv.h"
 #include "apicontext.h"
 #include "apirtc.h"
+#include "api_cmm.h"
 
 #include "systemconfig.h"
 #include "xtvtypes.h"
@@ -116,7 +118,7 @@
 #define MAX_SERVICE_PER_SLOT                         256
 #define SERVICE_BITMAP_BLOCK_RECORD_HEADER_SIZE      20
 #define MAX_SERVICE_BITMAP_BLOCK_RECORD_DATA         256
-#define MAX_CA_SERVICE_STMT_HANDLE_LIST              1
+#define MAX_CA_SERVICE_STMT_HANDLE_LIST              2
 #define MAX_CA_SERVICE_IDS_PER_SERVICE               64
 #define MAX_COLUMNS_PER_TABLE                        4
 #define NULL_CA_SERIVCE_ID                           0xFFFF
@@ -141,7 +143,11 @@ typedef struct
 
 static CA_SERVICE_MAPPER_STATUS f_ca_mapper_status = CA_SERVICE_MAPPER_STATUS_INVALID;
 
-static char f_get_caservice_ids[] = "select CA_SERVICE_ID from service_info where SI_SERVICE_ID = :A;";
+static char *f_get_caservice_ids_queries[] = {
+    "select count (*) from service_info where SI_SERVICE_ID = :A;",
+    "select CA_SERVICE_ID from service_info where SI_SERVICE_ID = :A;"
+};
+
 static DBENGINE_API_DbContext   *f_ca_service_sql_db_context = NULL;
 static DBENGINE_API_Stmt        *f_ca_service_prep_stmt_handle_list[MAX_CA_SERVICE_STMT_HANDLE_LIST];
 static BOOLEAN                   f_is_service_bitmap_prepared = FALSE;
@@ -203,7 +209,7 @@ static STATUS CreateDBFromCompressedFile( UBYTE* file_name, STORAGE_FILE_SYSTEM_
 static STATUS CreatePersistedFileName(UBYTE * string, UBYTE * persist_filename);
 static STATUS GetVersionString(UBYTE * string, UBYTE *ver_string, ULONG *ver_no,BOOLEAN data_type);
 static STATUS getServieBitmapSlotData(UBYTE start_index, UBYTE end_index, USHORT data_length, UBYTE *ca_service_bitmap);
-
+static STATUS GetCAServiceIDSCountForChannel(LOCATOR *srv_locator, USHORT *count_ca_service_ids);
 
 /**** Function Definitions ****/
 void ENGAPICaServiceMappingRegisterCaServiceMapperStatusHandler(CaServiceMapperStatusHandler handler)
@@ -283,7 +289,7 @@ void CASERVICEMAPPING_HandleNewNIT(void)
         nit_linkage_version = APPBASE_ConvertStringToInt(buffer,0,length,16);
         EPGE_DBG(("CASERVICEMAPPING_HandleNewNIT nit_linkage_version is %d",nit_linkage_version));
 
-        if(nit_linkage_version != 0)
+        if (nit_linkage_version != 0)
         {
             if(f_ca_mapper_status == CA_SERVICE_MAPPER_STATUS_INVALID)
             {
@@ -391,8 +397,8 @@ STATUS CASERVICEMAPPING_GetServiceCAStatus(_in_ LOCATOR *service_locator,
     STATUS        status                = OK;
     USHORT        loop_indx             = 0;
     USHORT        count_ca_service_ids  = 0;
-    ULONG         ca_service_id_array[MAX_CA_SERVICE_IDS_PER_SERVICE] = {0};
-
+    ULONG         *ca_service_ids = NULL;
+    ULONG         ca_service_ids_count_size = 0U;
     EPGE_ENTRY_DBG(("CASERVICEMAPPING_GetServiceCAStatus"));
 
     if (service_locator == NULL || srv_status == NULL)
@@ -401,55 +407,92 @@ STATUS CASERVICEMAPPING_GetServiceCAStatus(_in_ LOCATOR *service_locator,
     EPGE_DBG(("CASERVICEMAPPING_GetServiceCAStatus(): loc_type = %ld service_id =[%d]",
                 service_locator->loc_type,
                 service_locator->loc.srv_ref.service_id));
-
-    if (f_is_service_bitmap_prepared == FALSE)
+    do
     {
-        status = CASERVICEMAPPING_PrepareCAServiceBitmap();
-    }
-    memset(ca_service_id_array, 0, sizeof(ca_service_id_array));
-    status = GetCAServiceValuesFromChannel(service_locator, ca_service_id_array, &count_ca_service_ids);
-    if (status == OK)
-    {
-        if (count_ca_service_ids > 0) 
+        if (f_is_service_bitmap_prepared == FALSE)
         {
-            /* CASE: An free preview service is not associated with any valid CA Service ID,
-                        so 'null' ca serivce id is associated to it */
-            if ((count_ca_service_ids == 1) && (ca_service_id_array[0] == NULL_CA_SERIVCE_ID))
+            if(OK != (status = CASERVICEMAPPING_PrepareCAServiceBitmap()))
             {
-                *srv_status = SERVICE_SUBSCRIPTION_STATUS_FREE;
-                             
+                EPGE_FATAL_DBG(("CASERVICEMAPPING_PrepareCAServiceBitmap Failed"));
+                break;
             }
-            else
-            {
-                /*Service is in DB with one or more CA service id's*/
-                for (loop_indx = 0; loop_indx < count_ca_service_ids ; loop_indx++)
-                {
-                    if ( (ca_service_id_array[loop_indx] != NULL_CA_SERIVCE_ID) && 
-                         (GetCAServiceFromBitmap(ca_service_id_array[loop_indx]) == 1) )
-                    {
-                        *srv_status = SERVICE_SUBSCRIPTION_STATUS_AUTHORIZED;
-                        break;
-                    }
-                }
-                
-                if (loop_indx >= count_ca_service_ids)
-                {
-                    *srv_status = SERVICE_SUBSCRIPTION_STATUS_UNAUTHORIZED;
-                }
-            }
+        }
+
+        if (OK != (status = CaserviceOpenDBView()))
+        {
+            EPGE_FATAL_DBG(("CaserviceOpenDBView Failed"));
+            break;
+        }
+
+        if (OK!= GetCAServiceIDSCountForChannel(service_locator,&count_ca_service_ids))
+        {
+            EPGE_DBG(("GetCAServiceIDSCountForChannel Failed to get count for ca_service_ids"));
+            count_ca_service_ids = MAX_CA_SERVICE_IDS_PER_SERVICE;
+        }
+        EPGE_DBG(("count_ca_service_ids is %d", count_ca_service_ids));
+
+        ca_service_ids_count_size = count_ca_service_ids * sizeof(ULONG);
+        ca_service_ids = (ULONG *)APIMalloc((size_t) ca_service_ids_count_size);
+        if (ca_service_ids == NULL)
+        {
+            EPGE_DBG(("APIMalloc Failed for ca_service_ids"));
+            status = ERROR;
         }
         else
         {
-             /* Service is not in CA Service mapping DB */
-            *srv_status = SERVICE_SUBSCRIPTION_STATUS_UNKNOWN;
+            memset(ca_service_ids, 0, (size_t)ca_service_ids_count_size);
+            status = GetCAServiceValuesFromChannel(service_locator, ca_service_ids, &count_ca_service_ids);
+            EPGE_DBG(("After calling GetCAServiceValuesFromChannel count_ca_service_ids=%d", count_ca_service_ids));
+            if (status == OK)
+            {
+                if(count_ca_service_ids > 0)
+                {
+                    /* CASE: An free preview service is not associated with any valid CA Service ID,
+                                so 'null' ca serivce id is associated to it */
+                    if ((count_ca_service_ids == 1) && (ca_service_ids[0] == NULL_CA_SERIVCE_ID))
+                    {
+                        *srv_status = SERVICE_SUBSCRIPTION_STATUS_FREE;
+                    }
+                    else
+                    {
+                        /*Service is in DB with one or more CA service id's*/
+                        for (loop_indx = 0; loop_indx < count_ca_service_ids ; loop_indx++)
+                        {
+                            if ( (ca_service_ids[loop_indx] != NULL_CA_SERIVCE_ID) &&
+                                 (GetCAServiceFromBitmap(ca_service_ids[loop_indx]) == 1) )
+                            {
+                                *srv_status = SERVICE_SUBSCRIPTION_STATUS_AUTHORIZED;
+                                break;
+                            }
+                        }
+                        if (loop_indx >= count_ca_service_ids)
+                        {
+                            *srv_status = SERVICE_SUBSCRIPTION_STATUS_UNAUTHORIZED;
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    /* Error in fetching the CA service status */
+                    *srv_status = SERVICE_SUBSCRIPTION_STATUS_UNKNOWN;
+                    break;
+                }
+            }
+            else
+            {
+                /* Error in fetching the CA service status */
+                *srv_status = SERVICE_SUBSCRIPTION_STATUS_UNKNOWN;
+                break;
+            }
         }
-    }
-    else
+    }while(FALSE);
+
+    if (ca_service_ids != NULL)
     {
-        /* Error in fetching the CA service status */
-        *srv_status = SERVICE_SUBSCRIPTION_STATUS_UNKNOWN;
+        APIFree(ca_service_ids);
+        ca_service_ids = NULL;
     }
-    
     EPGE_EXIT_DBG(("CASERVICEMAPPING_GetServiceCAStatus  *srv_status is %d \n", *srv_status));
     return status;
 }
@@ -754,14 +797,14 @@ static STATUS CaserviceOpenDBView(void)
 {
     STATUS return_status = ERROR;
 
-    EPGE_DBG(("CaserviceOpenDBView f_decompress_db_available is %d",f_decompress_db_available));
+    EPGE_DBG(("CaserviceOpenDBView f_decompress_db_available is %d", f_decompress_db_available));
     if (f_ca_service_sql_db_context != NULL)
         return OK;
 
-      if(f_decompress_db_available == TRUE)
-      {
-    return_status = CaserviceOpenDB(&f_ca_service_sql_db_context);
-      }
+    if (f_decompress_db_available == TRUE)
+    {
+        return_status = CaserviceOpenDB(&f_ca_service_sql_db_context);
+    }
 
     if (OK == return_status)
     {
@@ -786,7 +829,7 @@ static STATUS GetCAServiceValuesFromChannel(LOCATOR *srv_locator,
 {
     SYSTEM_STATUS           db_status       = DBENGINE_API_STATUS_ERROR;
     STATUS                                 status                             = ERROR;
-    DBENGINE_API_Stmt*      pStmt           = f_ca_service_prep_stmt_handle_list[0];
+    DBENGINE_API_Stmt*      pStmt           = NULL;
     USHORT                  caservice_index = 0;
     uint32_t                nCol            = 0U;
     BOOLEAN                 flag            = TRUE;
@@ -796,15 +839,7 @@ static STATUS GetCAServiceValuesFromChannel(LOCATOR *srv_locator,
 
     EPGE_ENTRY_DBG(("GetCAServiceValuesFromChannel"));
 
-    status = CaserviceOpenDBView();
-
-    if (OK != status)
-    {
-        EPGE_DBG(("CaserviceOpenDBView Failed"));
-        return 0;
-    }
-
-    pStmt = f_ca_service_prep_stmt_handle_list[0];
+    pStmt = f_ca_service_prep_stmt_handle_list[CA_SERVICE_PREP_STMT_INDEX_GET_CA_SERVICE_IDS_VALUES];
 
     db_status = DBENGINE_API_BindInt(pStmt, 1, (USHORT)srv_locator->loc.srv_ref.service_id);
 
@@ -830,7 +865,7 @@ static STATUS GetCAServiceValuesFromChannel(LOCATOR *srv_locator,
         while (flag)
         {
             /* Case: Check if the input array out-of-bounds */
-            if(caservice_index >= MAX_CA_SERVICE_IDS_PER_SERVICE)
+            if(caservice_index >= *count_ca_service_ids)
             {
                 db_status = DBENGINE_API_STATUS_DONE;
             }
@@ -893,6 +928,74 @@ static STATUS GetCAServiceValuesFromChannel(LOCATOR *srv_locator,
     EPGE_EXIT_DBG(("GetCAServiceValuesFromChannel"));
     return status;
 }
+
+
+static STATUS GetCAServiceIDSCountForChannel(LOCATOR *srv_locator,
+                                            USHORT *count_ca_service_ids)
+{
+    SYSTEM_STATUS           db_status       = DBENGINE_API_STATUS_ERROR;
+    STATUS                                 status                             = ERROR;
+    DBENGINE_API_Stmt*      pStmt           = NULL;
+    uint32_t                nCol            = 0U;
+    BOOLEAN                 flag            = TRUE;
+    int32_t                 loop_indx       = 0U;
+    int32_t                 izVals[MAX_COLUMNS_PER_TABLE] = {0};
+    DBENGINE_API_ColType    col_type        = 0;
+
+    EPGE_ENTRY_DBG(("GetCAServiceIDSCountForChannel"));
+
+    pStmt = f_ca_service_prep_stmt_handle_list[CA_SERVICE_PREP_STMT_INDEX_GET_CA_SERVICE_IDS_COUNT];
+    /* Bind the service Id to the stmt */
+    db_status = DBENGINE_API_BindInt(pStmt, 1, (USHORT)srv_locator->loc.srv_ref.service_id);
+    if (DBENGINE_API_STATUS_OK ==  db_status)
+    {
+        while (flag)
+        {
+            db_status = DBENGINE_API_Step(pStmt);
+
+            if (db_status == DBENGINE_API_STATUS_ROW)
+            {
+                EPGE_DBG(("Step DBENGINE_API_STATUS_ROW "));
+                (void)DBENGINE_API_ColumnType(pStmt, loop_indx, &col_type);
+                EPGE_DBG(("Step DBENGINE_API_STATUS_ROW col_type is %d",col_type));
+
+                switch (col_type)
+                {
+                    case DBENGINE_API_ColTypeInteger:
+                    {
+                        (void)DBENGINE_API_ColumnInt(pStmt, loop_indx, &izVals[loop_indx]);
+                        EPGE_DBG(("Step DBENGINE_API_STATUS_ROW VALUE IS %d ", izVals[loop_indx]));
+
+                        *count_ca_service_ids = (USHORT)izVals[loop_indx];
+                    }
+                    break;
+                    default :
+                        EPGE_DBG(("Unknown col_type "));
+                    break;
+                }
+
+            }
+            else if (db_status == DBENGINE_API_STATUS_DONE)
+            {
+                DBENGINE_API_Reset(pStmt); /*reset don't finalise*/
+                status = OK;
+                EPGE_DBG(("Step DBENGINE_API_STATUS_DONE status2=%d", status));
+                break;
+            }
+            else
+            {
+                EPGE_DBG(("Step failed 0x%08X", db_status));
+                (void)DBENGINE_API_Reset(pStmt); /*reset don't finalise -
+                                                  retain the status & return*/
+                break;
+            }
+        }
+    }
+
+    EPGE_EXIT_DBG(("GetCAServiceIDSCountForChannel status: %d",status));
+    return status;
+}
+
 
 static STATUS CaserviceOpenDB(DBENGINE_API_DbContext ** sqlite_db_context)
 {
@@ -991,22 +1094,23 @@ static STATUS CaserviceCloseDB()
     SYSTEM_STATUS                 db_status         = DBENGINE_API_STATUS_ERROR;
 
     EPGE_ENTRY_DBG(("CaserviceCloseDB"));
-	EPGE_DBG(("CaserviceCloseDB f_ca_service_sql_db_context=0x%x",f_ca_service_sql_db_context));
-    if(f_ca_service_sql_db_context != NULL)
+    EPGE_DBG(("CaserviceCloseDB f_ca_service_sql_db_context=0x%x",f_ca_service_sql_db_context));
+
+    if (f_ca_service_sql_db_context != NULL)
     {
-        CaserviceFinaliseEventStmt(f_ca_service_sql_db_context,f_ca_service_prep_stmt_handle_list,MAX_CA_SERVICE_STMT_HANDLE_LIST);
+        CaserviceFinaliseEventStmt(f_ca_service_sql_db_context, f_ca_service_prep_stmt_handle_list, MAX_CA_SERVICE_STMT_HANDLE_LIST);
         db_status = DBENGINE_API_Close(f_ca_service_sql_db_context);
-    if (DBENGINE_API_STATUS_OK != db_status)
-    {
-        EPGE_DBG(("DBENGINE_API_Close() failed with error: 0x%X "
-                        "for db handle: 0x%X",
-                        db_status,
-                            f_ca_service_sql_db_context));
-        return_status = ERROR;
+        if (DBENGINE_API_STATUS_OK != db_status)
+        {
+            EPGE_DBG(("DBENGINE_API_Close() failed with error: 0x%X "
+                            "for db handle: 0x%X",
+                            db_status,
+                                f_ca_service_sql_db_context));
+            return_status = ERROR;
         }
         f_ca_service_sql_db_context = NULL;
     }
-	EPGE_DBG(("CaserviceCloseDB return_status=%d",return_status));
+    EPGE_DBG(("CaserviceCloseDB return_status=%d",return_status));
 
     EPGE_EXIT_DBG(("CaserviceCloseDB"));
     return (return_status);
@@ -1018,24 +1122,28 @@ static STATUS CaservicePrepEventStmt(DBENGINE_API_DbContext *sqlite_db_context,
     SYSTEM_STATUS                   db_status         = DBENGINE_API_STATUS_ERROR;
     STATUS                                return_status   = ERROR;
     BOOLEAN                              flag                  = FALSE;
+    USHORT stmt_index = 0;
 
     EPGE_ENTRY_DBG(("CaservicePrepEventStmt"));
     do
     {
-        db_status = DBENGINE_API_Prepare(
-                        sqlite_db_context,
-                        (char*)f_get_caservice_ids,
-                        -1,
-                        &(prep_stmt_handle_list[0]),
-                        NULL);
-
-        if (DBENGINE_API_STATUS_OK != db_status)
+        for(;stmt_index < MAX_CA_SERVICE_STMT_HANDLE_LIST;stmt_index++)
         {
-            EPGE_DBG(("CaservicePrepEventStmt: prepare failed: [%d] err_msg:%s",
-                        db_status,
-                        PrintDBErrorMsg(sqlite_db_context)));
-            db_status = ERROR;
-            break;
+            db_status = DBENGINE_API_Prepare(
+                            sqlite_db_context,
+                            (char*)f_get_caservice_ids_queries[stmt_index],
+                            -1,
+                            &(prep_stmt_handle_list[stmt_index]),
+                            NULL);
+
+                if (DBENGINE_API_STATUS_OK != db_status)
+                {
+                    EPGE_DBG(("CaservicePrepEventStmt: prepare failed: [%d] err_msg:%s",
+                                db_status,
+                                PrintDBErrorMsg(sqlite_db_context)));
+                    db_status = ERROR;
+                    break;
+                }
         }
         EPGE_DBG(("CaservicePrepEventStmt: prepare sucess: [%u]",(prep_stmt_handle_list[1])));
 
