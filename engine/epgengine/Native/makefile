@@ -2262,7 +2262,7 @@ endif
 
 ifeq ($(strip $(FEATURE_ANIMAGIK_VERSION)), 3)
 COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_animagik)/v3_0/include
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_epgengine)/com/nds/core/daVinci/animation
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_animagik)/com/nds/core/daVinci/animation
 else
 COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_animagik)/v2_0/include
 endif
