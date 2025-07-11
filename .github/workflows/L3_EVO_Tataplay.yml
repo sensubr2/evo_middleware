@@ -1,0 +1,231 @@
+name: L3
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths-ignore:
+        #- '.github/**'
+        - 'evo_tools/L1Tests/**'  # Ignore L1
+        - 'evo_tools/L2Tests/**'  # Ignore L2
+
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ===================================================================
+  # Final Summary Job
+  # ===================================================================
+  L3:
+    name: L3
+    runs-on: EngIT
+    needs: [HW, VSTB]
+    if: always()
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check L3 Final Status
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+        run: |
+          python -c '
+          import json, sys, os
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [job for job, data in needs_context.items() if data.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print("All L3 groups passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"One or more L3 groups failed: {failed_jobs}")
+              sys.exit(1)
+          '
+
+  # ===================================================================
+  # Top-Level Group Summaries (L3 Children)
+  # ===================================================================
+  HW:
+    name: HW
+    runs-on: EngIT
+    needs: 
+      - L3_Evo_Tataplay_HW_PVRHD_Leo
+    if: always()
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Tataplay HW Report
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+        run: |
+          python -c '
+          import json, sys, os
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [job for job, data in needs_context.items() if data.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print("All HW groups passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"One or more HW groups failed: {failed_jobs}")
+              sys.exit(1)
+          '
+  VSTB:
+    name: VSTB
+    runs-on: EngIT
+    needs:
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52
+      - L3_Evo_Tataplay_vSTB_ZapHD_Jade
+      - L3_Evo_Tataplay_vSTB_ZapHD_Jupiter
+      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
+      - L3_Evo_Tataplay_vSTB_ZapHD_Nova
+      - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
+      - L3_Evo_Tataplay_vSTB_PVRHD_Leo
+    if: always()
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Tataplay HW Report
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+        run: |
+          python -c '
+          import json, sys, os
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [job for job, data in needs_context.items() if data.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print("All HW groups passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"One or more HW groups failed: {failed_jobs}")
+              sys.exit(1)
+          '
+  # --- Real Jobs ---
+
+  L3_Evo_Tataplay_HW_PVRHD_Leo:
+    name: "Leo_HW"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
+      github_check_name: "Leo"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY:
+    name: "IVY_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY"
+      github_check_name: "IVY"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna:
+    name: "Panna_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna"
+      github_check_name: "Panna"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
+    name: "Phoenix1_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1"
+      github_check_name: "Phoenix1"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
+    name: "Phoenix3_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3"
+      github_check_name: "Phoenix3"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
+    name: "T51_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51"
+      github_check_name: "T51"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52:
+    name: "T52_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52"
+      github_check_name: "T52"
+    secrets: inherit
+  
+  L3_Evo_Tataplay_vSTB_PVRHD_Leo:
+    name: "Leo_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_PVRHD_Leo"
+      github_check_name: "Leo"
+    secrets: inherit
+  
+  L3_Evo_Tataplay_vSTB_ZapHD_Jade:
+    name: "Jade_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jade"
+      github_check_name: "Jade"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
+    name: "Jupiter_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jupiter"
+      github_check_name: "Jupiter"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
+    name: "Kaon_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Kaon"
+      github_check_name: "Kaon"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHD_Nova:
+    name: "Nova_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Nova"
+      github_check_name: "Nova"
+    secrets: inherit
+
+  L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
+    name: "Zoran_VSTB"
+    uses: ./.github/workflows/trigger_JenkinJob.yml
+    with:
+      jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Zoran"
+      github_check_name: "Zoran"
+    secrets: inherit
+
