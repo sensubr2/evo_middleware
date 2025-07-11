@@ -50,7 +50,8 @@ jobs:
   HW:
     name: HW
     runs-on: EngIT
-    needs: [Evo_TataPlay_L3]
+    needs: 
+      - L3_Evo_Tataplay_HW_PVRHD_Leo
     if: always()
     steps:
       - name: Set up Python
@@ -76,18 +77,19 @@ jobs:
     name: VSTB
     runs-on: EngIT
     needs:
-      - Evo_TataPlay_IVY_vSTB
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna
-      - Evo_TataPlay_Phoenix1_vSTB
-      - Evo_TataPlay_Phoenix3_vSTB
-      - Evo_TataPlay_T51_vSTB
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52
-      - L3_Evo_Tataplay_vSTB_PVRHD_Leo
       - L3_Evo_Tataplay_vSTB_ZapHD_Jade
-      - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
-      - L3_Evo_Tataplay_vSTB_ZapHD_Nova
-      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
       - L3_Evo_Tataplay_vSTB_ZapHD_Jupiter
+      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
+      - L3_Evo_Tataplay_vSTB_ZapHD_Nova
+      - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
+      - L3_Evo_Tataplay_vSTB_PVRHD_Leo
+      - L3_Evo_Tataplay_HW_PVRHD_Leo
     if: always()
     steps:
       - name: Set up Python
@@ -111,22 +113,22 @@ jobs:
           '
   # --- Real Jobs ---
 
-  Evo_TataPlay_L3:
+  L3_Evo_Tataplay_HW_PVRHD_Leo:
     name: "Leo_HW"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_L3"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
       github_check_name: "Leo"
     secrets: inherit
 
-  Evo_TataPlay_IVY_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY:
     name: "IVY_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_IVY_vSTB"
-      github_check_name: "VSTB-IVY"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY"
+      github_check_name: "IVY"
     secrets: inherit
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna:
@@ -135,34 +137,34 @@ jobs:
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
       jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna"
-      github_check_name: "Panna_VSTB"
+      github_check_name: "Panna"
     secrets: inherit
 
-  Evo_TataPlay_Phoenix1_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
     name: "Phoenix1_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix1_vSTB"
-      github_check_name: "Phoenix1_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1"
+      github_check_name: "Phoenix1"
     secrets: inherit
 
-  Evo_TataPlay_Phoenix3_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
     name: "Phoenix3_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_Phoenix3_vSTB"
-      github_check_name: "Phoenix3_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3"
+      github_check_name: "Phoenix3"
     secrets: inherit
 
-  Evo_TataPlay_T51_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
     name: "T51_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "EVP_L3_Builds/Evo_TataPlay_T51_vSTB"
-      github_check_name: "T51_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51"
+      github_check_name: "T51"
     secrets: inherit
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52:
@@ -171,7 +173,7 @@ jobs:
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
       jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52"
-      github_check_name: "T52_VSTB"
+      github_check_name: "T52"
     secrets: inherit
   
   L3_Evo_Tataplay_vSTB_PVRHD_Leo:
@@ -179,8 +181,8 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "L3_Evo_Tataplay_vSTB_PVRHD_Leo"
-      github_check_name: "Leo_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_PVRHD_Leo"
+      github_check_name: "Leo"
     secrets: inherit
   
   L3_Evo_Tataplay_vSTB_ZapHD_Jade:
@@ -188,8 +190,8 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "L3_Evo_Tataplay_vSTB_ZapHD_Jade"
-      github_check_name: "Jade_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jade"
+      github_check_name: "Jade"
     secrets: inherit
 
   L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
@@ -197,8 +199,8 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "L3_Evo_Tataplay_vSTB_ZapHD_Jupiter"
-      github_check_name: "Jupiter_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jupiter"
+      github_check_name: "Jupiter"
     secrets: inherit
 
   L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
@@ -206,8 +208,8 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "L3_Evo_Tataplay_vSTB_ZapHD_Kaon"
-      github_check_name: "Kaon_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Kaon"
+      github_check_name: "Kaon"
     secrets: inherit
 
   L3_Evo_Tataplay_vSTB_ZapHD_Nova:
@@ -215,8 +217,8 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "L3_Evo_Tataplay_vSTB_ZapHD_Nova"
-      github_check_name: "Nova_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Nova"
+      github_check_name: "Nova"
     secrets: inherit
 
   L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
@@ -224,7 +226,7 @@ jobs:
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
       jenkins_url: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-      jenkins_job_path: "L3_Evo_Tataplay_vSTB_ZapHD_Zoran"
-      github_check_name: "Zoran_VSTB"
+      jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Zoran"
+      github_check_name: "Zoran"
     secrets: inherit
 
