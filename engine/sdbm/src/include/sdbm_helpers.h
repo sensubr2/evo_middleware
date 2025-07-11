@@ -187,5 +187,7 @@ void SDBMHELPERS_ResetSkipChannelLinkageListCache(void);
 
 BOOLEAN SDBMHELPERS_PopulateTransponderList(void);
 
+void SDBMHELPERS_ProcessSDTAcquisitionTimedOutEvent(ULONG event, void *payload);
+
 #endif
 

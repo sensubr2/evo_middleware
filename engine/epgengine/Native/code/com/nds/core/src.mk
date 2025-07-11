@@ -255,6 +255,9 @@ ifeq ($(strip $(FEATURE_RF4CE_OTA)), used)
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)/com/nds/core/softwareupdate/natsoftwareupdate.c
 endif
 
+ifeq ($(strip $(FEATURE_ONEWAY_RECOMMENDATIONS)), used)
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)/com/nds/core/mostvieweduserdata.c
+endif
 
 ###################
 # End of Makefile #

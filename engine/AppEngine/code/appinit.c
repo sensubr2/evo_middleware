@@ -338,6 +338,10 @@ extern STATUS APPURCM_Init(void);
 
 #include "commercialicon.h"
 
+#ifdef DROID_DEBUG
+#include "droidqtest.h"
+#endif
+
 #if (defined _DEBUG  || defined WIN32)
         #define EPGE_DBG(params)   EPGE_APPINIT_DBG(params)
 
@@ -691,6 +695,10 @@ void APPINIT_Startup()
     SCROLLING_FP_Init();
 
     COMMERCIAL_ICON_Init();
+
+#ifdef DROID_DEBUG
+    ENGAPIDroidQTestInit();
+#endif
 
     EPGE_EXIT_DBG((" APPINIT_Startup "));
 }

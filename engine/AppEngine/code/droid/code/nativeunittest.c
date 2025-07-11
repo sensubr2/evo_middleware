@@ -24,6 +24,7 @@
 #include <apievent.h>
 #include <droidapi.h>
 #include "nativeunittest.h"
+#include "droidqtest.h"
 #ifdef FEATURE_GIRGIT_MANAGER
 #include "gimtypes.h"
 #ifdef FEATURE_GiM_UNIT_TEST
@@ -79,6 +80,8 @@ STATUS ENGAPINativeUnitTest_ExecuteTestCase(_in_ ULONG testcase_id, DROID_PARAM 
     if ((testcase_id >= APPENGINE_TESTCASE_START_ID) && (testcase_id <= APPENGINE_TESTCASE_END_ID))
     {
         /* Execute_AppEngine_TestCase() */
+        status = DroidQTestNotifyStartTest();
+        EPGE_DBG(("DroidQTestNotifyStartTest exit with status:%d",status));
     }
     else if ((testcase_id >= GIM_TESTCASE_START_ID) && (testcase_id <= GIM_TESTCASE_END_ID))
     {

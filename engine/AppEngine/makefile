@@ -151,7 +151,7 @@ ifeq (used, $(strip $(FEATURE_HBBTV_AIT_SUPPORT)))
 COMPONENT_CC_DEFINES+= ENGINE_AIT_SUPPORT_ENABLED
 endif
 
-ifeq ($(APP), droid)
+ifeq ($(DROID), on)
 COMPONENT_CC_DEFINES+=DROID_DEBUG
 COMPONENT_CC_DEFINES+=ENG_MEMTRACER_DBG
 # XTV DROID Unit testcase have to be updated based on new/current interface
@@ -1973,8 +1973,8 @@ ifeq ($(NDS_PLATFORM), NDS_INTEL_X86_WIN_STBS_02)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/FusionOSExt/inc
 endif
 
-ifeq ($(APP), droid)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_appengine)/../code/droid/include
+ifeq ($(DROID), on)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_appengine)/code/droid/include
 endif
 
 ifeq ($(strip $(FEATURE_EPG_ADS)), used)

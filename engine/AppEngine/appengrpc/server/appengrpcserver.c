@@ -119,6 +119,10 @@
 #include "preintottappserver.h"
 #endif /* FEATURE_PRE_INTEGRATED_OTT_APPS */
 
+#ifdef DROID_DEBUG
+#include "droidqtestserver.h"
+#endif
+
 #if (defined _DEBUG  || defined WIN32)
 #define EPGE_DBG(params)
 #define EPGE_ERROR_DBG(params)
@@ -556,6 +560,9 @@ static APPENGRPC_CLIENT_RPC_TABLE_MAP f_appeng_func_map [ ] = {
 {ENGAPISystemSetSTBHouseholdId_Stub,EPGE_RPC_FUNC_ID_SEND_STB_HOUSEHOLD_ID},
 {ENGAPISystemExitItvApp_Stub,EPGE_RPC_FUNC_ID_EPG_REQUEST_TO_EXIT_APP},
 {ENGAPISystemGetCommercialIconInfo_Stub,EPGE_RPC_FUNC_ID_GET_COMMERICAL_ICON_INFO},
+#ifdef DROID_DEBUG
+{ENGAPIDroidQTestStatus_Stub,EPGE_RPC_FUNC_ID_SET_DROID_QTEST_STATUS},
+#endif
 {NULL, EPGE_RPC_FUNC_ID_END}
 };
 

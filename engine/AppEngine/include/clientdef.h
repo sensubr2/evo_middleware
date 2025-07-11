@@ -846,6 +846,7 @@ extern CLIENTDLL_API STATUS CLIENT_GetFPAnimProperties(_in_out_ FP_ANIM_PROPS *f
 extern CLIENTDLL_API STATUS CLIENT_GetSystemKeyActionConfig(_out_ SYSTEM_KEY_ACTION_CONFIG **key_action_list, _out_ USHORT *num_config);
 extern CLIENTDLL_API STATUS CLIENT_GetCSProfileMHCAppInfo(_out_ void *app_info);
 extern CLIENTDLL_API STATUS CLIENT_GetCSCampaignMHCAppInfo(_out_ void *app_info);
+extern CLIENTDLL_API STATUS CLIENT_GetEPGNvramBufferGenreIndexInfo(_out_ void* epgNvramBufferInfo);
 
 #endif /* _CLIENT_DEF_H_ */
 

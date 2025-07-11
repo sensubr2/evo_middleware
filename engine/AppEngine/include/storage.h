@@ -612,6 +612,14 @@ typedef struct _STORAGE_CUSTOM_SERVICE
     LOCATOR locator;
 }STORAGE_CUSTOM_SERVICE;
 
+/* Used for getting the EPG_NVRAM_BUFFER offset and number of bytes to be read
+    starting from that offset*/
+typedef struct _EPG_NVRAM_BUFFER_INFO
+{
+    USHORT  nvram_buffer_offset; /* Contains the offset startign with 0 as index */
+    USHORT  number_of_bytes; /* Number of bytes to be processed */
+}EPG_NVRAM_BUFFER_INFO;
+
 typedef void (*StorageSettingsChangeTMSCallback)(ULONG settings_type, void* payload);
 
 #ifdef FEATURE_ANALYTICS_LOGGER

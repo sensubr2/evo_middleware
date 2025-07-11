@@ -11020,4 +11020,32 @@ STATUS CLIENT_GetCSCampaignMHCAppInfo(_out_ void *app_info)
     return status;
 }
 
+/***********************************************************************************************
+*  Function Name  : CLIENT_GetEPGNvramBufferGenreIndexInfo
+*  Description    : Returns the NVRAM offset and number of bytes to be parsed in EPG NVRAM
+*                   bufer to get Genre data
+*
+*  Parameters     : _out_ epgNvramBufferInfo
+*  Changes        :
+*  Returns        : STATUS
+***********************************************************************************************/
+STATUS CLIENT_GetEPGNvramBufferGenreIndexInfo(void* epgNvramBufferInfo)
+{
+    STATUS status = ERROR;
 
+#ifdef CLIENT_EPG_NVRAM_BUFFER_GENRE_INDEX_INFO
+    if(epgNvramBufferInfo != NULL)
+    {
+        EPG_NVRAM_BUFFER_INFO client_epg_nvram_buffer_info = CLIENT_EPG_NVRAM_BUFFER_GENRE_INDEX_INFO;
+#ifdef SAFEC_LIB_SUPPORT
+        memcpy_s(epgNvramBufferInfo, sizeof(EPG_NVRAM_BUFFER_INFO),
+            (void *)&client_epg_nvram_buffer_info, sizeof(EPG_NVRAM_BUFFER_INFO));
+#else /* ! SAFEC_LIB_SUPPORT */
+        memcpy(epgNvramBufferInfo, &client_epg_nvram_buffer_info, sizeof(EPG_NVRAM_BUFFER_INFO));
+#endif /* SAFEC_LIB_SUPPORT */
+        status = OK;
+    }
+#endif /* CLIENT_EPG_NVRAM_BUFFER_GENRE_INDEX_INFO */
+
+    return status;
+}

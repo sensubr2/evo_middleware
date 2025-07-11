@@ -3330,8 +3330,9 @@ static void ProcessNewBAT(_in_ void *payload, _out_ LOCATOR *serv_loc,
                 SEFEEDERAPI_LogBATUpdate(&dummy_payload);
 #endif
                 DVBSIM_ResetServiceExtendedLocatorInfo();
-                COMMERCIAL_ICON_ProcessNewBAT();
             }
+
+            COMMERCIAL_ICON_ProcessNewBAT();
         }
 
         /* Create a reminder list to notify to application */
