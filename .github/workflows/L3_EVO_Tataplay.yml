@@ -183,7 +183,7 @@ jobs:
       github_check_name: "Leo_VSTB"
     secrets: inherit
   
-L3_Evo_Tataplay_vSTB_ZapHD_Jade:
+  L3_Evo_Tataplay_vSTB_ZapHD_Jade:
     name: "Jade_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
@@ -192,7 +192,7 @@ L3_Evo_Tataplay_vSTB_ZapHD_Jade:
       github_check_name: "Jade_VSTB"
     secrets: inherit
 
-L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
+  L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
     name: "Jupiter_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
@@ -201,7 +201,7 @@ L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
       github_check_name: "Jupiter_VSTB"
     secrets: inherit
 
-L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
+  L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
     name: "Kaon_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
@@ -210,7 +210,7 @@ L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
       github_check_name: "Kaon_VSTB"
     secrets: inherit
 
-L3_Evo_Tataplay_vSTB_ZapHD_Nova:
+  L3_Evo_Tataplay_vSTB_ZapHD_Nova:
     name: "Nova_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
@@ -219,7 +219,7 @@ L3_Evo_Tataplay_vSTB_ZapHD_Nova:
       github_check_name: "Nova_VSTB"
     secrets: inherit
 
-L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
+  L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
     name: "Zoran_VSTB"
     uses: ./.github/workflows/trigger_JenkinJob.yml
     with:
