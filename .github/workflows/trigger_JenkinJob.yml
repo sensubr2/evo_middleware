@@ -23,7 +23,7 @@ on:
 
 jobs:
   trigger-and-monitor:
-    name: ${{ inputs.github_check_name }}
+    name: ""
     runs-on: EngIT
     permissions:
       contents: read
