@@ -1122,6 +1122,7 @@
 		<include name ="**/testcases/StandBy/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm4_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszskm4_v_off" />
+		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm4_v_off" />
 
 						<!--  Tata Sky HD Zapper Phoenix1 (tszskm1_v) -->
 		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm1_v_off" />
@@ -1148,6 +1149,7 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm3_v_off" />
+		<include name ="**/testcases/event/**"  if="target_tszskm3_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm3_v_off" />
 
 						<!--  Tata Sky (tszskm3_vstb) -->
@@ -1268,7 +1270,6 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tszths1_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tszths1_v_off" />
 
@@ -1436,7 +1437,6 @@
 		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/StandBy/**"  if="target_tsppb2_v_off" />
         <include name ="**/testcases/SIData/**"  if="target_tsppb2_v_off" />
-        <include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/event/**"  if="target_tsppb2_v_off" />
 		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_v_off" />

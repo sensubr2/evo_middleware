@@ -114,7 +114,9 @@ ifeq ($(USE_EMAKE), YES)
 endif
 
 # -- HTML Generation Setup --
-PYTHON3_DIR := $(shell which python3)
+#  If command -v python3 fails  use the hardcoded fallback path.
+PYTHON3_DIR := $(shell command -v python3 || echo /opt/rh/rh-python38/root/usr/bin/python3)
+
 # Define the virtual environment directory
 VENV_DIR := .env
 
