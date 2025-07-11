@@ -89,7 +89,6 @@ jobs:
       - L3_Evo_Tataplay_vSTB_ZapHD_Nova
       - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
       - L3_Evo_Tataplay_vSTB_PVRHD_Leo
-      - L3_Evo_Tataplay_HW_PVRHD_Leo
     if: always()
     steps:
       - name: Set up Python
