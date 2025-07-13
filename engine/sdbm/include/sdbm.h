@@ -88,6 +88,9 @@
 /*! Skip channels by subscription status Update Event */
 #define EVENT_SDBM_SKIP_CHANNEL_UPDATED      (0x10)
 
+/*! Sdt acquasition Alaram timeout Event */
+#define EVENT_SDBM_SDT_TIMEOUT      (0x11)
+
 /*! Mask to reset user info - Blocked */
 #define USER_INFO_BLOCKED_RESET_MASK 0xFFFE /*!< Bit 0 - Blocked info */
 

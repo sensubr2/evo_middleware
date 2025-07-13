@@ -52,25 +52,26 @@ jobs:
   HW:
     name: HW
     runs-on: EngIT
-    needs: [Evo_TataPlay_L3]
+    needs: 
+      - L3_Evo_Tataplay_HW_PVRHD_Leo
     if: always()
     steps: *summary-steps # Reuse the summary steps
   VSTB:
     name: VSTB
     runs-on: EngIT
     needs:
-      - Evo_TataPlay_IVY_vSTB
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna
-      - Evo_TataPlay_Phoenix1_vSTB
-      - Evo_TataPlay_Phoenix3_vSTB
-      - Evo_TataPlay_T51_vSTB
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52
-      - L3_Evo_Tataplay_vSTB_PVRHD_Leo
       - L3_Evo_Tataplay_vSTB_ZapHD_Jade
-      - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
-      - L3_Evo_Tataplay_vSTB_ZapHD_Nova
-      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
       - L3_Evo_Tataplay_vSTB_ZapHD_Jupiter
+      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
+      - L3_Evo_Tataplay_vSTB_ZapHD_Nova
+      - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
+      - L3_Evo_Tataplay_vSTB_PVRHD_Leo
     if: always()
     steps: *summary-steps # Reuse the summary steps
 
@@ -113,7 +114,7 @@ jobs:
   # Jenkins Trigger Jobs (L3 Grandchildren)
   # ===================================================================
 
-  Evo_TataPlay_L3:
+  L3_Evo_Tataplay_HW_PVRHD_Leo:
     name: "Leo_HW"
     runs-on: EngIT
     env:
@@ -122,7 +123,7 @@ jobs:
       GITHUB_CHECK_NAME: "Leo"
     <<: *jenkins-trigger-steps
 
-  Evo_TataPlay_IVY_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY:
     name: "IVY_VSTB"
     runs-on: EngIT
     env:
@@ -140,7 +141,7 @@ jobs:
       GITHUB_CHECK_NAME: "Panna_VSTB"
     <<: *jenkins-trigger-steps
 
-  Evo_TataPlay_Phoenix1_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
     name: "Phoenix1_VSTB"
     runs-on: EngIT
     env:
@@ -149,7 +150,7 @@ jobs:
       GITHUB_CHECK_NAME: "Phoenix1_VSTB"
     <<: *jenkins-trigger-steps
 
-  Evo_TataPlay_Phoenix3_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
     name: "Phoenix3_VSTB"
     runs-on: EngIT
     env:
@@ -158,7 +159,7 @@ jobs:
       GITHUB_CHECK_NAME: "Phoenix3_VSTB"
     <<: *jenkins-trigger-steps
 
-  Evo_TataPlay_T51_vSTB:
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
     name: "T51_VSTB"
     runs-on: EngIT
     env:

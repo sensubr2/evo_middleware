@@ -92,6 +92,10 @@
 #endif
 #include "contextserver.h"
 
+#ifdef DROID_DEBUG
+#include "droidqtestserver.h"
+#endif
+
 #if (defined _DEBUG  || defined WIN32)
 #define EPGE_DBG(params)
 #define EPGE_ERROR_DBG(params)
@@ -167,6 +171,9 @@ static SERVERLISTENER_CLBK_MAP f_appeng_server_clbk_map[] = {
 #endif /* FEATURE_PRE_INTEGRATED_OTT_APPS */
 
 {ENGAPIContextRegisterClient_Stub,EPGE_EVENT_ID_CONTEXT_REGISTER_CLIENT_NOTIFY},
+#ifdef DROID_DEBUG
+{ENGAPIDroidQTestRegisterTestHandler_Stub,EPGE_EVENT_ID_START_DROID_QTEST},
+#endif
 
 {NULL,EPGE_EVENT_ID_MAX}
 };

@@ -130,6 +130,13 @@ typedef struct _CA_SERVICE_MAPPING_INFO
     ULONG last_bitmap_update_time; 
 }CA_SERVICE_MAPPING_INFO;
 
+typedef enum _CA_SERVICE_PREP_STMT_INDEX
+{
+    CA_SERVICE_PREP_STMT_INDEX_GET_CA_SERVICE_IDS_COUNT  = 0,
+    CA_SERVICE_PREP_STMT_INDEX_GET_CA_SERVICE_IDS_VALUES  = 1,
+    CA_SERVICE_PREP_STMT_INDEX_UNKNOWN_CA_SERVICE_QUERY
+} CA_SERVICE_PREP_STMT_INDEX;
+
 
 /****************Function External to APPEngine******************************/
 
