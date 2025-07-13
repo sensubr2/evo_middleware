@@ -157,7 +157,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/Evo_TataPlay_L3"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -198,7 +198,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/Evo_TataPlay_IVY_vSTB"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -280,7 +280,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/Evo_TataPlay_Phoenix1_vSTB"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -321,7 +321,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/Evo_TataPlay_Phoenix3_vSTB"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -362,7 +362,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/Evo_TataPlay_T51_vSTB"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -444,7 +444,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "L3_Evo_Tataplay_vSTB_PVRHD_Leo"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_PVRHD_Leo"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -485,7 +485,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "L3_Evo_Tataplay_vSTB_ZapHD_Jade"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jade"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -526,7 +526,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "L3_Evo_Tataplay_vSTB_ZapHD_Jupiter"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jupiter"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -567,7 +567,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "L3_Evo_Tataplay_vSTB_ZapHD_Kaon"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Kaon"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -608,7 +608,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "L3_Evo_Tataplay_vSTB_ZapHD_Nova"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Nova"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
@@ -649,7 +649,7 @@ jobs:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "L3_Evo_Tataplay_vSTB_ZapHD_Zoran"
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Zoran"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
