@@ -51,11 +51,11 @@ cmake_minimum_required(VERSION 3.8)
    endif()
    if (EVOC_TARGET STREQUAL "ON")
        set(DVB_SIM_TEST si/dvbsim_newTest.cpp)
-       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/AppEngine/code/si/dvbsim_new.c)
+       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/si/dvbsim_new.c)
        add_definitions(-DEVOC_TARGET_ENABLED)
    else()
        set(DVB_SIM_TEST si/dvbsimTest.cpp)
-       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/AppEngine/code/si/dvbsim.c)
+       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/si/dvbsim.c)
    endif ()
 
    add_definitions(
@@ -80,14 +80,14 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/ucos_wrap/inc/
-        ${INC_FILE_OFFSET}/interactiveheaders/
-        ${INC_FILE_OFFSET}/sdbm/include/
-        ${INC_FILE_OFFSET}/LPS/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
         ${INC_FILE_OFFSET}/nds_include/mor/
-        ${INC_FILE_OFFSET}/psclite/inc/
-        ${INC_FILE_OFFSET}/storage_util/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
         ${INC_FILE_OFFSET}/ciscosafec/include/
-        ${INC_FILE_OFFSET}/AppEngine/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
         ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
@@ -109,20 +109,21 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/data_provider/db/service/inc/
         ${INC_FILE_OFFSET}/data_provider/packer/native/service/inc/
         ${INC_FILE_OFFSET}/ciscosafec/include/
-        ${INC_FILE_OFFSET}/AppEngine/code/storage/include/
-        ${INC_FILE_OFFSET}/AppEngine/code/channelsegmentation/include/
-        ${INC_FILE_OFFSET}/AppEngine/code/recommendations/include/
-        ${INC_FILE_OFFSET}/StatEngine/inc/
-        ${INC_FILE_OFFSET}/StatEngine/code/hp/inc/
-        ${INC_FILE_OFFSET}/StatEngine/code/seservices/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/channelsegmentation/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/recommendations/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/hp/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/seservices/inc/
         ${INC_FILE_OFFSET}/navigator/inc
         ${INC_FILE_OFFSET}/parambag/inc
-        ${INC_FILE_OFFSET}/GIRGIT_MANAGER/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/
         ${MOCK_FILE_OFFSET}/AppEngine/si/
         ${MOCK_FILE_OFFSET})
+
 
     set(TEST_FILES
         periodicrebootTest.cpp
@@ -132,10 +133,10 @@ cmake_minimum_required(VERSION 3.8)
         ${DVB_SIM_TEST})
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/code/AppEngine/code/periodicreboot.c
-        ${SRC_FILE_OFFSET}/code/AppEngine/code/commercialicon.c
-        ${SRC_FILE_OFFSET}/code/AppEngine/code/channelsegmentation/code/csprofile.c
-        ${SRC_FILE_OFFSET}/code/AppEngine/code/recommendations/code/owrparser.c
+        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/periodicreboot.c
+        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/commercialicon.c
+        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/channelsegmentation/code/csprofile.c
+        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/recommendations/code/owrparser.c
         ${DVB_SIM_SOURCE})
 
     set(MOCK_FILES

@@ -86,9 +86,9 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/CDI/include/
         ${INC_FILE_OFFSET}/data_provider/pccompile/includes/xtv/
         ${INC_FILE_OFFSET}/nds_include/mor/
-        ${INC_FILE_OFFSET}/psclite/inc/
-        ${INC_FILE_OFFSET}/storage_util/include/
-        ${INC_FILE_OFFSET}/AppEngine/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
         ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/common_utils/http_client/include/
         ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
@@ -96,8 +96,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/MH_VWS/inc/
         ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/inc/
         ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/utils/inc/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/inc/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/mqtt/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/mqtt/
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/FOS_INC/
         ${INC_FILE_OFFSET}/FOS_INC/nds/

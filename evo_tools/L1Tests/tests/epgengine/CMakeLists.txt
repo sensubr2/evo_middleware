@@ -33,7 +33,7 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../..)
+   set(SRC_FILE_OFFSET ../../../../../evo_middleware/engine/)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
@@ -80,22 +80,22 @@ cmake_minimum_required(VERSION 3.8)
         ${EMPTY_HEADERS_INC_OFFSET}/epgengine/
         ${INC_FILE_OFFSET}/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
-        ${INC_FILE_OFFSET}/interactiveheaders/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/casm/inc/
-        ${INC_FILE_OFFSET}/storage_util/include/
-        ${INC_FILE_OFFSET}/psclite/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
-        ${INC_FILE_OFFSET}/sdbm/include/
-        ${INC_FILE_OFFSET}/LPS/include/
-        ${INC_FILE_OFFSET}/AppEngine/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
         ${INC_FILE_OFFSET}/nds_include/mor/
-        ${INC_FILE_OFFSET}/epgengine/Native/code/
-        ${INC_FILE_OFFSET}/epgengine/Native/code/dc_utils/
-        ${INC_FILE_OFFSET}/epgengine/Native/code/com/nds/
-        ${INC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/
-        ${INC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/appbase/
-        ${INC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/servicequery/
-        ${INC_FILE_OFFSET}/MCHAI_VMENGINE/mchai/code/native/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/dc_utils/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/si/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/appbase/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/servicequery/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/inc/
         ${MOCK_FILE_OFFSET}/epgengine/si/
         ${MOCK_FILE_OFFSET})
 
@@ -103,7 +103,7 @@ cmake_minimum_required(VERSION 3.8)
         si/natsiTest.cpp)
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/code/epgengine/Native/code/com/nds/epg/si/natsi.c)
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/epgengine/si/natsi.cpp)
