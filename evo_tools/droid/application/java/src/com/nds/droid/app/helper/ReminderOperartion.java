@@ -114,7 +114,8 @@ public class ReminderOperartion {
 							.debug(" [ReminderOperartion][addXTVBooking()] Conflict happend ");
 					throw new ConflictException(0, "conflict happened");
 				} else {
-					commit();
+					/* Avoid calling commit method again as it is explicilty invoked in test case after calling addXTVBooking */
+					//commit();
 					TestLog
 							.debug(" [ReminderOperartion][addXTVBooking()] Event booked ");
 				}
