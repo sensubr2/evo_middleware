@@ -65,9 +65,9 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/ipc_fw/ipc/inc/
         ${INC_FILE_OFFSET}/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/Processes/config/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/inc/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/NS/include/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/NSClient/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/NS/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/NSClient/inc/
         ${INC_FILE_OFFSET}/qt_plugins/qt_notifications/adaptor/
         ${MOCK_FILE_OFFSET}/Processes/nsclient_process/
         ${MOCK_FILE_OFFSET})

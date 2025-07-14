@@ -32,7 +32,7 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../..)
+   set(SRC_FILE_OFFSET ../../../../../evo_middleware/engine/)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
@@ -102,14 +102,14 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
-        ${INC_FILE_OFFSET}/interactiveheaders/
-        ${INC_FILE_OFFSET}/AppEngine/code/storage/include/
-        ${INC_FILE_OFFSET}/sdbm/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
         ${INC_FILE_OFFSET}/nds_include/mor/
-        ${INC_FILE_OFFSET}/psclite/inc/
-        ${INC_FILE_OFFSET}/LPS/include/
-        ${INC_FILE_OFFSET}/storage_util/include/
-        ${INC_FILE_OFFSET}/AppEngine/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
@@ -131,13 +131,13 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/ipc_fw/ipcutil/inc/
         ${INC_FILE_OFFSET}/ipc_fw/ipc/inc/
         ${INC_FILE_OFFSET}/Processes/config/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/NS/include/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/NSClient/inc/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/inc/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/xcl/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/common/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/
-        ${INC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/payload/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/NS/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/NSClient/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/src/xcl/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/src/common/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/payload/
         ${MOCK_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/
         ${MOCK_FILE_OFFSET})
 
@@ -146,8 +146,8 @@ cmake_minimum_required(VERSION 3.8)
         NSClient/src/clienteventlistnerTest.cpp)
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/code/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/appeng_tms.c
-        ${SRC_FILE_OFFSET}/code/MH_NOTIFICATION_SERVICES/NSClient/src/clienteventlistener.c)
+        ${SRC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/appeng_tms.c
+        ${SRC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/NSClient/src/clienteventlistener.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/appeng_tms.cpp)
