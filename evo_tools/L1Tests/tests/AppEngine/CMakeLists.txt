@@ -33,7 +33,7 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../..)
+   set(SRC_FILE_OFFSET ../../../../../evo_middleware/engine/)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
@@ -51,11 +51,11 @@ cmake_minimum_required(VERSION 3.8)
    endif()
    if (EVOC_TARGET STREQUAL "ON")
        set(DVB_SIM_TEST si/dvbsim_newTest.cpp)
-       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/si/dvbsim_new.c)
+       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/AppEngine/code/si/dvbsim_new.c)
        add_definitions(-DEVOC_TARGET_ENABLED)
    else()
        set(DVB_SIM_TEST si/dvbsimTest.cpp)
-       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/si/dvbsim.c)
+       set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/AppEngine/code/si/dvbsim.c)
    endif ()
 
    add_definitions(
@@ -133,10 +133,10 @@ cmake_minimum_required(VERSION 3.8)
         ${DVB_SIM_TEST})
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/periodicreboot.c
-        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/commercialicon.c
-        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/channelsegmentation/code/csprofile.c
-        ${SRC_FILE_OFFSET}/code/evo_middleware/engine/AppEngine/code/recommendations/code/owrparser.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/periodicreboot.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/commercialicon.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${DVB_SIM_SOURCE})
 
     set(MOCK_FILES
