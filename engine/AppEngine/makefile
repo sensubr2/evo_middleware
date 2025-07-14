@@ -1974,7 +1974,7 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/FusionOSExt/inc
 endif
 
 ifeq ($(DROID), on)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_appengine)/code/droid/include
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_AppEngine)/code/droid/include
 endif
 
 ifeq ($(strip $(FEATURE_EPG_ADS)), used)
