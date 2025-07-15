@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths-ignore:
-        #- '.github/**'
+        - '.github/**'
         - 'evo_tools/L1Tests/**'  # Ignore L1
         - 'evo_tools/L2Tests/**'  # Ignore L2
 
