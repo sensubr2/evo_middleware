@@ -7,7 +7,7 @@ on:
       # - develop
       # - 'feature/**'
     paths-ignore:               # Ignore changes in these paths
-      - '.github/**'            # Ignore any changes within the .github directory
+      #- '.github/**'            # Ignore any changes within the .github directory
       - 'evo_tools/L1Tests/**'  # Ignore L1
       - 'evo_tools/L2Tests/**'  # Ignore L2
       - 'evo_tools/droid/**'    # Ignore droid(L3) changes
@@ -18,25 +18,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  L4_EVO_TataPlay:
+  L4_EVO_Tataplay:
+    name: L3_EVO_Tataplay
+    runs-on: EngIT
+    needs: [IVY_HEVC_ON, IVY_HEVC_OFF] # This job summarizes the results of the HW and VSTB group jobs.
+    if: always()
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        # This step uses python to parse the results of the jobs this one 'needs'.
+        # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+IVY_HEVC_ON:
+    name: "IVY_HEVC"
     runs-on: EngIT
     permissions:
-      contents: read    # Required to checkout the repository
-      statuses: write  # Required to update commit statuses
-
+      contents: read
+      statuses: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.9' # Or your preferred Python version
-
+          python-version: '3.9'
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           required_packages="python-jenkins requests"
-          
           for package_name in $required_packages; do
             echo "Checking for $package_name..."
             # Use "python -m pip show" which exits with non-zero if package is not found
@@ -48,17 +75,56 @@ jobs:
               echo "$package_name is already installed (version $current_version)."
             fi
           done
-      
-      - name: Trigger L4_Tataplay Job and Monitor Status
+      - name: Trigger Jenkins Job - IVY_HEVC
         env:
-          #JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/tsky/"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          #JENKINS_JOB_NAME: "ODCI_EPG_L4/L4_TSKYJOB_github_test" # e.g., MyProject/folder/MyJob
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token, usually sufficient
+          JENKINS_JOB_NAME: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_IVY_tszskm4_HEVC_on"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }} # Branch or tag name
-          GITHUB_CHECK_NAME: "L4 - Tataplay platfrom builds"
+          GITHUB_CHECK_NAME: "IVY_HEVC_ON"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  IVY_HEVC_OFF:
+    name: "IVY_HEVC_OFF"
+    runs-on: EngIT
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          required_packages="python-jenkins requests"
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
+      - name: Trigger Jenkins Job - IVY_HEVC_OFF
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_IVY_tszskm4_HEVC_off"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_CHECK_NAME: "IVY_HEVC_OFF"
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
