@@ -88,7 +88,7 @@ IVY_HEVC_ON:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
-  IVY_HEVC_OFF:
+IVY_HEVC_OFF:
     name: "IVY_HEVC_OFF"
     runs-on: EngIT
     permissions:
