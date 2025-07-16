@@ -21,6 +21,7 @@ package com.nds.droid.app.testcases.StandBy;
 import java.util.Vector;
 
 import com.nds.core.FeatureNotSupportedException;
+import com.nds.droid.app.helper.CFGDataHelper;
 import com.nds.core.ObjectNotCreatedException;
 import com.nds.droid.app.helper.ParameterExtractor;
 import com.nds.droid.app.helper.ServiceSelector;
@@ -99,6 +100,8 @@ public class S8_T1_StandByTests extends TestCase implements StreamStateListener 
     private SITableStatListener siListener = null;
     private boolean monitorSiTableFlag = false;
     private int parentalRating = -1;
+
+    private int actTsSdClrSevice = 0;
     
     // Test state variables
     private int currentChannelNumber = -1;
@@ -124,8 +127,11 @@ public class S8_T1_StandByTests extends TestCase implements StreamStateListener 
         tcp = param;
         serviceSelector = new ServiceSelector();
         
+        CFGDataHelper cfgHelper = new CFGDataHelper();
+        actTsSdClrSevice = cfgHelper.getActTS_SD_CLR_Service();
+
         // Initialize password from parameters
-        setupPassword();
+        //setupPassword();
         
         // Initialize blocking service components
         //if (!initializeBlockingComponents()) {
@@ -178,7 +184,7 @@ public class S8_T1_StandByTests extends TestCase implements StreamStateListener 
             serviceList = serviceSelector.createServiceList(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK);
             
             if (serviceList.size() > 0) {
-                serviceSelector.tuneToChannelByIndex(0);
+                serviceSelector.tuneToChannel(actTsSdClrSevice);
                 stall(5000);
                 currentChannelNumber = serviceSelector.getCurrentChannelNumber();
                 TestLog.debug("Tuned to Digital TV channel: " + currentChannelNumber);
