@@ -118,6 +118,12 @@
       <equals arg1="${FEATURE_MR_DVR_CLIENT_PH2}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
+  <condition property="PVR_STB">
+    <and>
+      <equals arg1="${buildenvironment.BOX_TYPE}" arg2="XTV" casesensitive="false" trim="true" />
+    </and>
+   </condition>
+  
   <!-- End of feature-based conditions -->
 
   <!-- Create output directory for compiled classes -->
@@ -166,13 +172,11 @@
       <include name="**/TestApp.java"/>
       <include name="**/testcases/nativeTestCases/**" />
 
-      <!-- Include testcases for target -->
+      <!-- Always Included testcases for all target -->
       <include name="**/testcases/ChannelZapping/**" />
       <include name="**/testcases/liveView/**" />
       <include name="**/testcases/SignalLock/**" />
       <include name="**/testcases/Graphics/**" />
-      <include name="**/testcases/streamState/**" />
-      <include name="**/testcases/BookRecording/**" />
       <include name="**/testcases/booking/**" />
       <include name="**/testcases/SIData/**" />
       <include name="**/testcases/ProgramInfo/**" />
@@ -181,6 +185,10 @@
       <include name="**/testcases/BMail/**" />
       <include name="**/testcases/event/**" />
       <include name="**/testcases/ServiceInfo/**" />
+
+      <!-- PVR-specific testcases, only included if BOX_TYPE is 'XTV' -->
+      <include name="**/testcases/BookRecording/**" if="PVR_STB"/>
+      <include name="**/testcases/streamState/**" if="PVR_STB"/>
 
     </javac>
 
