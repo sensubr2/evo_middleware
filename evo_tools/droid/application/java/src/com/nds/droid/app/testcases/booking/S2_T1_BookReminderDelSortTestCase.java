@@ -187,7 +187,7 @@ private void GetBookedReminderListBasedOnSortType(int sortType)
             TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] StartTime_Next_Event = " + xtvEvent2.getEventStartTime());
 
                 isOrdered = isReverseSort ? xtvEvent1.getEventStartTime() > xtvEvent2.getEventStartTime() : xtvEvent1.getEventStartTime() < xtvEvent2.getEventStartTime();
-            }
+
             if (isOrdered) {
                 continue;
             } else {
