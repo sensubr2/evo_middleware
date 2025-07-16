@@ -7,7 +7,7 @@ on:
       # - develop
       # - 'feature/**'
     paths-ignore:               # Ignore changes in these paths
-     # - '.github/**'            # Ignore any changes within the .github directory
+      - '.github/**'            # Ignore any changes within the .github directory
       - 'evo_tools/L1Tests/**'  # Ignore L1
       - 'evo_tools/L2Tests/**'  # Ignore L2
       - 'evo_tools/droid/**'    # Ignore droid(L3) changes
