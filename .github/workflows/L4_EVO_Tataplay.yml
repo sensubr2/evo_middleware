@@ -199,7 +199,7 @@ Panna_HEVC_ON:
             PR_NUMBER: ${{ github.event.pull_request.number }}
           run: python .github/scripts/trigger_jenkins.py
 
-  Zoran_ZapHD:
+Zoran_ZapHD:
       name: "ZapHD_Zoran"
       runs-on: EngIT
       permissions:
