@@ -21,7 +21,36 @@ jobs:
   L4_EVO_Tataplay:
     name: L4_EVO_Tataplay
     runs-on: EngIT
-    needs: [IVY_HEVC_ON, IVY_HEVC_OFF] # This job summarizes the results of the HW and VSTB group jobs.
+    needs: [HW] # This job summarizes the results of the HW and VSTB group jobs.
+    if: always()
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        # This step uses python to parse the results of the jobs this one 'needs'.
+        # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+  HW:
+    name: HW
+    runs-on: EngIT
+    needs: [IVY_HEVC_ON, IVY_HEVC_OFF, Panna_HEVC_ON, Zoran_ZapHD] # This job summarizes the results of the HW and VSTB group jobs.
     if: always()
     steps:
       - name: Set up Python
@@ -48,7 +77,7 @@ jobs:
               sys.exit(1)
           '
   IVY_HEVC_ON:
-      name: "IVY_HEVC"
+      name: "ZapHDHEVC_IVY"
       runs-on: EngIT
       permissions:
         contents: read
@@ -89,7 +118,7 @@ jobs:
           run: python .github/scripts/trigger_jenkins.py
 
   IVY_HEVC_OFF:
-      name: "IVY_HEVC_OFF"
+      name: "ZapHD_IVY"
       runs-on: EngIT
       permissions:
         contents: read
@@ -126,5 +155,87 @@ jobs:
             COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
             REPO_FULL_NAME: ${{ github.repository }}
             GITHUB_CHECK_NAME: "IVY_HEVC_OFF"
+            PR_NUMBER: ${{ github.event.pull_request.number }}
+          run: python .github/scripts/trigger_jenkins.py
+
+  Panna_HEVC_ON:
+      name: "ZapHDHEVC_panna"
+      runs-on: EngIT
+      permissions:
+        contents: read
+        statuses: write
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
+        - name: Set up Python
+          uses: actions/setup-python@v5
+          with:
+            python-version: '3.9'
+        - name: Install Python dependencies
+          run: |
+            python -m pip install --upgrade pip
+            required_packages="python-jenkins requests"
+            for package_name in $required_packages; do
+              echo "Checking for $package_name..."
+              # Use "python -m pip show" which exits with non-zero if package is not found
+              if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+                echo "$package_name not found. Installing $package_name..."
+                python -m pip install "$package_name"
+              else
+                current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+                echo "$package_name is already installed (version $current_version)."
+              fi
+            done
+        - name: Trigger Jenkins Job - Panna_HEVC_ON
+          env:
+            JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+            JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+            JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+            JENKINS_JOB_NAME: "EVP_L4_Builds/Tatasky_bld_rel_Panna_tszthm1"
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+            REPO_FULL_NAME: ${{ github.repository }}
+            GITHUB_CHECK_NAME: "Panna_HEVC_ON"
+            PR_NUMBER: ${{ github.event.pull_request.number }}
+          run: python .github/scripts/trigger_jenkins.py
+
+  Zoran_ZapHD:
+      name: "ZapHD_Zoran"
+      runs-on: EngIT
+      permissions:
+        contents: read
+        statuses: write
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
+        - name: Set up Python
+          uses: actions/setup-python@v5
+          with:
+            python-version: '3.9'
+        - name: Install Python dependencies
+          run: |
+            python -m pip install --upgrade pip
+            required_packages="python-jenkins requests"
+            for package_name in $required_packages; do
+              echo "Checking for $package_name..."
+              # Use "python -m pip show" which exits with non-zero if package is not found
+              if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+                echo "$package_name not found. Installing $package_name..."
+                python -m pip install "$package_name"
+              else
+                current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+                echo "$package_name is already installed (version $current_version)."
+              fi
+            done
+        - name: Trigger Jenkins Job - Zoran_ZapHD
+          env:
+            JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+            JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+            JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+            JENKINS_JOB_NAME: "EVP_L4_Builds/Tatasky_bld_ZORAN_rel_tszsz1"
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+            REPO_FULL_NAME: ${{ github.repository }}
+            GITHUB_CHECK_NAME: "Zoran_ZapHD"
             PR_NUMBER: ${{ github.event.pull_request.number }}
           run: python .github/scripts/trigger_jenkins.py

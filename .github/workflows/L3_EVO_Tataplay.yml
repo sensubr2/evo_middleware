@@ -125,7 +125,7 @@ jobs:
   # ===================================================================
 
   L3_Evo_Tataplay_HW_PVRHD_Leo:
-    name: "Leo_HW"
+    name: "PVRHD_Leo_HW"
     runs-on: EngIT
     permissions:
       contents: read
@@ -166,7 +166,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY:
-    name: "IVY_VSTB"
+    name: "ZapHDHEVC_IVY_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -207,7 +207,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna:
-    name: "Panna_VSTB"
+    name: "ZapHDHEVC_Panna_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -248,7 +248,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
-    name: "Phoenix1_VSTB"
+    name: "ZapHDHEVC_Phoenix1_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -289,7 +289,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
-    name: "Phoenix3_VSTB"
+    name: "ZapHDHEVC_Phoenix3_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -330,7 +330,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
-    name: "T51_VSTB"
+    name: "ZapHDHEVC_T51_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -371,7 +371,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52:
-    name: "T52_VSTB"
+    name: "ZapHDHEVC_T52_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -412,7 +412,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_PVRHD_Leo:
-    name: "Leo_VSTB"
+    name: "PVRHD_Leo_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -453,7 +453,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Jade:
-    name: "Jade_VSTB"
+    name: "ZapHD_Jade_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -494,7 +494,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
-    name: "Jupiter_VSTB"
+    name: "ZapHD_Jupiter_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -535,7 +535,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
-    name: "Kaon_VSTB"
+    name: "ZapHD_Kaon_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -576,7 +576,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Nova:
-    name: "Nova_VSTB"
+    name: "ZapHD_Nova_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
@@ -617,7 +617,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
-    name: "Zoran_VSTB"
+    name: "ZapHD_Zoran_VSTB"
     runs-on: EngIT
     permissions:
       contents: read
