@@ -12,12 +12,10 @@
   <property name="classesfdr" location="${buildenvironment.JAVA_APP_BUILD_ROOT}/classes.fdr" />
   <property name="droidjar" location="../../../framework/lib/Droid.jar" />
   <property name="deploy" location="${build}/../bin/asset" />
-  <property name="FEATURE_DOWNLOAD_MANAGER" value="${buildenvironment.JAVA_FEATURE_APPSTORE}" />
   <property name="src" location="${build}/../src" />
   <property name="mainfile" value="${build}/TestApp" />
   <property name="clientnativeFolder" value="${buildenvironment.CLIENT_H_PATH}" />
   <property name="CUSTOMER" value="${buildenvironment.CUSTOMER}" />
-  <property name="FEATURE_GAMESENGINE" value="${buildenvironment.JAVA_FEATURE_GAMESENGINE}" />
   <property name="FEATURE_MEDIA_EXTENDER" value="${buildenvironment.JAVA_FEATURE_MEDIA_EXTENDER}" />
   <property name="FEATURE_IP_OIG_CLIENT" value="${buildenvironment.JAVA_FEATURE_IP_OIG_CLIENT}" />
   <property name="FEATURE_WIFI_USB_CLIENT_SUPPORT" value="${buildenvironment.JAVA_FEATURE_WIFI_USB_CLIENT_SUPPORT}" />
@@ -25,13 +23,11 @@
   <property name="FEATURE_RICH_METADATA" value="${buildenvironment.JAVA_FEATURE_RICH_METADATA}" />
   <property name="FEATURE_MR_DVR_CLIENT" value="${buildenvironment.JAVA_FEATURE_MR_DVR_CLIENT}" />
   <property name="ENABLE_EPGE_DROID_WIFI_ACCESS_POINT" value="${buildenvironment.JAVA_ENABLE_EPGE_DROID_WIFI_ACCESS_POINT}" />
-  <property name="FEATURE_MR_DVR_CLIENT_PH2" value="${buildenvironment.JAVA_FEATURE_MR_DVR_CLIENT_PH2}" />
   <property name="FEATURE_MOSAIC" value="${buildenvironment.JAVA_FEATURE_MOSAIC}" />
   <property name="FEATURE_UNIFIED_PLANNER_SUPPORT" value="${buildenvironment.JAVA_FEATURE_UNIFIED_PLANNER_SUPPORT}" />
   <property name="FEATURE_UNIFIED_CONFLICT_HANDLING" value="${buildenvironment.JAVA_FEATURE_UNIFIED_CONFLICT_HANDLING}" />
   <property name="FEATURE_DEBUG_DIAGNOSTICS" value="${buildenvironment.JAVA_FEATURE_DEBUG_DIAGNOSTICS}" />
   <property name="FEATURE_EMD_SUPPORT" value="${buildenvironment.JAVA_FEATURE_EMD_SUPPORT}" />
-  <property name="FEATURE_MEDIA_GATEWAY_CLIENT" value="${buildenvironment.JAVA_FEATURE_MEDIA_GATEWAY_CLIENT}" />
   <property name="FEATURE_DRM_ABR_LINEARTV" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_LINEARTV}" />
   <property name="FEATURE_DRM_ABR_VOD" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_VOD}" />
 
@@ -39,16 +35,6 @@
   <condition property="exclude_overlay_testcase">
     <and>
       <equals arg1="${FEATURE_OVERLAY_APP}" arg2="off" casesensitive="false" trim="true" />
-    </and>
-  </condition>
-  <condition property="feature_APPSTORE_off">
-    <and>
-      <equals arg1="${FEATURE_DOWNLOAD_MANAGER}" arg2="off" casesensitive="false" trim="true" />
-    </and>
-  </condition>
-  <condition property="exclude_gamesEngine_testcases">
-    <and>
-      <equals arg1="${FEATURE_GAMESENGINE}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="exclude_mediaShare_testcases">
@@ -75,11 +61,6 @@
   <condition property="feature_urcm_on">
     <and>
       <equals arg1="${FEATURE_UNIFIED_CONFLICT_HANDLING}" arg2="on" casesensitive="false" trim="true" />
-    </and>
-  </condition>
-  <condition property="feature_IPClient_on">
-    <and>
-      <equals arg1="${FEATURE_MEDIA_GATEWAY_CLIENT}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="feature_drm_abr_Lineartv">
@@ -113,12 +94,7 @@
       <equals arg1="${FEATURE_MR_DVR_CLIENT}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
-  <condition property="feature_MR_DVR_PH2_off">
-    <and>
-      <equals arg1="${FEATURE_MR_DVR_CLIENT_PH2}" arg2="off" casesensitive="false" trim="true" />
-    </and>
-  </condition>
-  <condition property="PVR_STB">
+  <condition property="PVR_TEST_SUITE_ENABLE ">
     <and>
       <equals arg1="${buildenvironment.BOX_TYPE}" arg2="XTV" casesensitive="false" trim="true" />
     </and>
@@ -142,13 +118,7 @@
 
   <!-- Copy the correct TestApp.java file depending on the target -->
   <target name="copyTestApp">
-    <antcall target="copyAndroidTestApp"/>
     <antcall target="copyNormalTestApp"/>
-  </target>
-
-  <!-- Copy Android_TestApp.java if target_enzbb1_on is set -->
-  <target name="copyAndroidTestApp" if="target_enzbb1_on">
-    <copy file="${src}/../Android_TestApp.java" tofile="${src}/TestApp.java"/>
   </target>
 
   <!-- Copy default TestApp.java if target_enzbb1_off is set -->
@@ -186,9 +156,9 @@
       <include name="**/testcases/event/**" />
       <include name="**/testcases/ServiceInfo/**" />
 
-      <!-- PVR-specific testcases, only included if BOX_TYPE is 'XTV' -->
-      <include name="**/testcases/BookRecording/**" if="PVR_STB"/>
-      <include name="**/testcases/streamState/**" if="PVR_STB"/>
+      <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
+      <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE "/>
+      <include name="**/testcases/streamState/**" if="PVR_TEST_SUITE_ENABLE "/>
 
     </javac>
 
