@@ -1,25 +1,25 @@
 <testcase name="S12_T4_ServiceInfo" desc="Generate service list for different service category">
 
     <sequence name="ServiceCategory2" enable="true" desc="Service category 2" >
-        <param name="CATEGEROY" desc="Service category 2" type="int" value="2" />
+        <param name="CATEGEROY" desc="Service category 2" type="int" value="1" />
         <param name="SERVICECOUNT" desc="Number of digital TV services " type="int" value="25" />
         <param name="SERVICE_INFO_AVAILABLE" desc="Service information availability for testing" type="int" value="0" />
     </sequence>
    
     <sequence name="ServiceCategory4" enable="true" desc="Service category 4" >
-        <param name="CATEGEROY" desc="Service category 4" type="int" value="2" />
+        <param name="CATEGEROY" desc="Service category 4" type="int" value="1" />
         <param name="SERVICECOUNT" desc="Number of digital TV services " type="int" value="25" />
         <param name="SERVICE_INFO_AVAILABLE" desc="Service information availability for testing" type="int" value="0" />
     </sequence>
     
     <sequence name="ServiceCategory6" enable="true" desc="Service category 6" >
-        <param name="CATEGEROY" desc="Service category 6" type="int" value="2" />
+        <param name="CATEGEROY" desc="Service category 6" type="int" value="1" />
         <param name="SERVICECOUNT" desc="Number of digital TV services " type="int" value="25" />
         <param name="SERVICE_INFO_AVAILABLE" desc="Service information availability for testing" type="int" value="0" />
     </sequence>
     
     <sequence name="ServiceCategory8" enable="true" desc="Service category 8" >
-        <param name="CATEGEROY" desc="Service category 8" type="int" value="2" />
+        <param name="CATEGEROY" desc="Service category 8" type="int" value="1" />
         <param name="SERVICECOUNT" desc="Number of digital TV services " type="int" value="25" />
         <param name="SERVICE_INFO_AVAILABLE" desc="Service information availability for testing" type="int" value="0" />
     </sequence>
