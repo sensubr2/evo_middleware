@@ -51,7 +51,7 @@ public class SIDataSuite extends Suite {
 		/* read project specific cfg params from droid.cfg file */
 		readDroidCfgParam();
 		/* here we are waiting to acquire all the parameter from droid.cfg file*/
-		stall(100000);
+		stall(5000);
 	}
 
 	private void readDroidCfgParam() {

@@ -95,7 +95,7 @@ public class TuneToFTAChannelInHomeTS extends TestCase {
 
             streamManager = StreamManager.getInstance();
 
-            TestLog.debug("TestCase3, init"
+            TestLog.debug("TuneToFTAChannelInHomeTS, init"
                           + ", tuning to channel no: " + actTsSdClrSevice);
             serviceSelector.tuneToChannel(actTsSdClrSevice);
 
