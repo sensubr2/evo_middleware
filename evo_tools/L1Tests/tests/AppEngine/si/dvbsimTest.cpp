@@ -24,7 +24,6 @@
  * It has UNIT test cases for ENGAPIDvbSimGetSITableLoadStatus.
  */
 
-
 #include "dvbsimMock.h"
 #include "owrparserMock.h"
 
@@ -379,6 +378,7 @@ TEST_F(AppEngineDvbsimTest, GetSITableLoadStatus_SDTALL_NotLoaded_ReturnsFalse)
 **/
 TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteriaMaskSet)
 {
+    STATUS result = ERROR;
     FILTERED_CATEGORY_SERVICE_LIST *category_serv_list = nullptr;
     EPG_SERVICE_LIST_FILTER srv_filter = {};
     LIST_SORT_CRITERIA criteria = {};
@@ -393,16 +393,17 @@ TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteria
     EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SDBM_API_CreateFilteredList(
         testing::_,
         testing::Pointee(testing::Field(&SDBM_FILTERED_LIST::num_services, testing::Eq(required_services))),
-        testing::_, testing::_, testing::_))
+        testing::_, testing::_, testing::Eq(SDBM_BATDB)))
         .Times(1)
-        .WillOnce(testing::Invoke([&](SDBM_CLIENT_HANDLE, SDBM_FILTERED_LIST *list, EPG_SERVICE_LIST_FILTER *, LIST_SORT_CRITERIA *, SDBM_DB_TYPE) {
+        .WillOnce(testing::Invoke([&](SDBM_CLIENT_HANDLE, SDBM_FILTERED_LIST *list, EPG_SERVICE_LIST_FILTER *, LIST_SORT_CRITERIA *, SDBM_DB_TYPE db_type) {
+            EXPECT_EQ(SDBM_BATDB, db_type); // Validate db_type is SDBM_BATDB
             captured_num_services = list->num_services;
             list->num_services = services_found; // Simulate SDBM found 'services_found' services
             return OK;
         }));
 
     // Action
-    STATUS result = DVBSIM_GetFilteredCategoryServiceList(&srv_filter, &category_serv_list, &criteria);
+    result = DVBSIM_GetFilteredCategoryServiceList(&srv_filter, &category_serv_list, &criteria);
 
     // Assertions
     EXPECT_EQ(OK, result);
@@ -411,6 +412,7 @@ TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteria
     EXPECT_EQ(required_services, captured_num_services);
     // Validate that output list gets the value returned by SDBM API
     EXPECT_EQ(services_found, category_serv_list->num_services);
+    EXPECT_EQ(srv_filter.filter_mask, category_serv_list->service_filter.filter_mask);
     category_serv_list->in_use = FALSE; // Reset in_use flag to avoid interference with other tests
 }
 
@@ -427,10 +429,11 @@ TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteria
 **/
 TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteriaMaskNotSet)
 {
+    STATUS result = ERROR;
     FILTERED_CATEGORY_SERVICE_LIST *category_serv_list = nullptr;
     EPG_SERVICE_LIST_FILTER srv_filter = {};
     LIST_SORT_CRITERIA criteria = {};
-    const USHORT services_found = 750;
+    const USHORT services_found = 150;
     USHORT captured_num_services = 0;
 
     srv_filter.filter_mask = DVB_SERVICE_FILTER_MASK_NONE; // Ensure the mask is not set
@@ -439,16 +442,17 @@ TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteria
     EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SDBM_API_CreateFilteredList(
         testing::_,
         testing::Pointee(testing::Field(&SDBM_FILTERED_LIST::num_services, testing::Eq(EPGE_DVBSIM_MAX_NUM_SERVICES))),
-        testing::_, testing::_, testing::_))
+        testing::_, testing::_, testing::Eq(SDBM_BATDB)))
         .Times(1)
-        .WillOnce(testing::Invoke([&](SDBM_CLIENT_HANDLE, SDBM_FILTERED_LIST *list, EPG_SERVICE_LIST_FILTER *, LIST_SORT_CRITERIA *, SDBM_DB_TYPE) {
+        .WillOnce(testing::Invoke([&](SDBM_CLIENT_HANDLE, SDBM_FILTERED_LIST *list, EPG_SERVICE_LIST_FILTER *, LIST_SORT_CRITERIA *, SDBM_DB_TYPE db_type) {
+            EXPECT_EQ(SDBM_BATDB, db_type); // Validate db_type is SDBM_BATDB
             captured_num_services = list->num_services;
             list->num_services = services_found; // Simulate SDBM found 'services_found' services
             return OK;
         }));
 
     // Action
-    STATUS result = DVBSIM_GetFilteredCategoryServiceList(&srv_filter, &category_serv_list, &criteria);
+    result = DVBSIM_GetFilteredCategoryServiceList(&srv_filter, &category_serv_list, &criteria);
 
     // Assertions
     EXPECT_EQ(OK, result);
@@ -457,5 +461,6 @@ TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteria
     EXPECT_EQ(EPGE_DVBSIM_MAX_NUM_SERVICES, captured_num_services);
     // Validate that output list gets the value returned by SDBM API
     EXPECT_EQ(services_found, category_serv_list->num_services);
+    EXPECT_EQ(srv_filter.filter_mask, category_serv_list->service_filter.filter_mask);
     category_serv_list->in_use = FALSE; // Reset in_use flag to avoid interference with other tests
 }
