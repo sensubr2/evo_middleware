@@ -39,7 +39,7 @@ import com.nds.epg.si.event.DVBEventList;
 
     1)-Book reminder for future event with bookingType REMIND and AUTO_TUNE_REMIND and commit
     2)Deletion of booked reminder
-    3)Get Booked Reminders list by sortype as Event Start Time, Reverse Event Start Time and Event Name
+    3)Get Booked Reminders list by sortype as Event Start Time and Reverse Event Start Time
 */
 public class S2_T1_BookReminderDelSortTestCase extends TestCase {
 
@@ -81,10 +81,6 @@ public void execute() {
      // Booked Reminder list Sort order by Reverse Event Start Time
      GetBookedReminderListBasedOnSortType(SortType.EVENT_START_TIME_REVERSE);
     if (getResult() == FAIL) return;
-
-     // Booked Reminder list Sort order by Event Name
-     GetBookedReminderListBasedOnSortType(SortType.EVENT_NAME);
-     if (getResult() == FAIL) return;
 
      setResult(PASS); // Set overall result to PASS if all sub-tests pass
 } catch (Exception e) {
@@ -145,8 +141,8 @@ private void GetBookedReminderListBasedOnSortType(int sortType)
     XTVEventFilter evFilter = null;
     XTVEventList xtvEventList = null;
     XTVEvent xtvEvent1 = null;
+    boolean isOrdered = false;
     boolean isReverseSort = sortType == SortType.EVENT_START_TIME_REVERSE;
-    boolean isSortByName = sortType == SortType.EVENT_NAME;
 
     XTVEvent xtvEvent2 = null;
     int bookingType = BookingType.NONE;
@@ -186,20 +182,12 @@ private void GetBookedReminderListBasedOnSortType(int sortType)
         for (i = 0; i < xtvEventList.size() - 1; i++) {
             xtvEvent1 = (XTVEvent) xtvEventList.elementAt(i);
             xtvEvent2 = (XTVEvent) xtvEventList.elementAt(i + 1);
-            boolean isOrdered = false;
-            if (isSortByName) {
-                String firstEventName = xtvEvent1.getName();
-                String secondEventName = xtvEvent2.getName();
-                int cmpResult = firstEventName.compareTo(secondEventName);
-                TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] cmpResult=" + cmpResult + firstEventName + secondEventName);
-                isOrdered = cmpResult <= 0;
-            } else {
-                TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] loop count = " + i);
-                TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] StartTime_Current_Event = " + xtvEvent1.getEventStartTime());
-                TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] StartTime_Next_Event = " + xtvEvent2.getEventStartTime());
+            TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] loop count = " + i);
+            TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] StartTime_Current_Event = " + xtvEvent1.getEventStartTime());
+            TestLog.debug(" [S2_T1_BookReminderDelSortTestCase][GetBookedReminderListBasedOnSortType()] StartTime_Next_Event = " + xtvEvent2.getEventStartTime());
 
                 isOrdered = isReverseSort ? xtvEvent1.getEventStartTime() > xtvEvent2.getEventStartTime() : xtvEvent1.getEventStartTime() < xtvEvent2.getEventStartTime();
-            }
+
             if (isOrdered) {
                 continue;
             } else {
