@@ -21,7 +21,7 @@
 *                                                                             *
 *  Last Modification  (Ref. PVCS for Modification History)                    *
 *  -------------------------------------------------------                    *
-*  $Revision:   1.47  $$Author:   dipankard  $$Date:   Jul 19 2007 17:17:54 $ *
+*  $Revision:  1.47  $$Author:   dipankard  $$Date:   Jul 19 2007 17:17:54 $  *
 *                                                                             *
 ******************************************************************************/
 
@@ -2590,7 +2590,14 @@ STATUS DVBSIM_GetFilteredCategoryServiceList(
             *category_serv_list = &f_filtered_category_list;
             memset(*category_serv_list,0,sizeof(FILTERED_CATEGORY_SERVICE_LIST));
 
-            sdbm_filtered_list.num_services = EPGE_DVBSIM_MAX_NUM_SERVICES;
+            if(srv_filter->filter_mask & DVB_SERVICE_FILTER_MASK_USER_CRITERIA)
+            {
+                sdbm_filtered_list.num_services = srv_filter->num_required_serv;
+            }
+            else
+            {
+                sdbm_filtered_list.num_services = EPGE_DVBSIM_MAX_NUM_SERVICES;
+            }
             sdbm_filtered_list.cache_index = (*category_serv_list)->mark_cache_index;
 
             status = SDBM_API_CreateFilteredList (SDBMAdapter_GetHandle(),
@@ -2602,8 +2609,8 @@ STATUS DVBSIM_GetFilteredCategoryServiceList(
             (*category_serv_list)->in_use = TRUE;
             (*category_serv_list)->num_services = sdbm_filtered_list.num_services;
             (*category_serv_list)->service_filter = *srv_filter;
-                    }
-                }
+        }
+    }
 
     EPGE_EXIT_DBG((" DVBSIM_GetFilteredCategoryServiceList:: status= %d",status));
     return status;
