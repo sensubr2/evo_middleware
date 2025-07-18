@@ -91,27 +91,19 @@ The following table provides a detailed breakdown of the test cases, their objec
      - Set `EIT_REF_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 15
-     - ``GetSITableLoadStatus_TDT_SetTrue_GetReturnsFalse``
-     - Attempt to set `TDT_TABLE_ID` load status to `TRUE` (which returns `ERROR` from `ENGAPIDvbSimSetSITableLoadStatus`), then retrieve status.
-     - `ENGAPIDvbSimSetSITableLoadStatus` returns `ERROR`. `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
+     - ``GetSITableLoadStatus_SDTALL_Loaded_ReturnsTrue``
+     - Set `SDT_ALL_DUMMY_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 16
-     - ``GetSITableLoadStatus_TDT_SetFalse_GetReturnsFalse``
-     - Attempt to set `TDT_TABLE_ID` load status to `FALSE` (which returns `ERROR` from `ENGAPIDvbSimSetSITableLoadStatus`), then retrieve status.
-     - `ENGAPIDvbSimSetSITableLoadStatus` returns `ERROR`. `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
+     - ``GetSITableLoadStatus_SDTALL_NotLoaded_ReturnsFalse``
+     - Set `SDT_ALL_DUMMY_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 17
-     - ``GetSITableLoadStatus_TOT_SetTrue_GetReturnsFalse``
-     - Attempt to set `TOT_TABLE_ID` load status to `TRUE` (which returns `ERROR` from `ENGAPIDvbSimSetSITableLoadStatus`), then retrieve status.
-     - `ENGAPIDvbSimSetSITableLoadStatus` returns `ERROR`. `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
+     - ``positive_GetFilteredCategoryServiceList_UserCriteriaMaskSet``
+     - Call `DVBSIM_GetFilteredCategoryServiceList` with a filter where the user criteria mask is set. Validates that the number of services requested (`num_services`) is set from `srv_filter->num_required_serv` and that the output list reflects the number of services found by the SDBM API.
+     - Function sets `sdbm_filtered_list.num_services` to the requested value, and the output list's `num_services` matches the value returned by the SDBM API.
    * - 18
-     - ``GetSITableLoadStatus_TOT_SetFalse_GetReturnsFalse``
-     - Attempt to set `TOT_TABLE_ID` load status to `FALSE` (which returns `ERROR` from `ENGAPIDvbSimSetSITableLoadStatus`), then retrieve status.
-     - `ENGAPIDvbSimSetSITableLoadStatus` returns `ERROR`. `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
-   * - 19
-     - ``GetSITableLoadStatus_SDTALL_SetTrue_GetReturnsFalse``
-     - Attempt to set `SDT_ALL_DUMMY_TABLE_ID` load status to `TRUE` (which returns `ERROR` from `ENGAPIDvbSimSetSITableLoadStatus`), then retrieve status.
-     - `ENGAPIDvbSimSetSITableLoadStatus` returns `ERROR`. `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
-   * - 20
-     - ``GetSITableLoadStatus_SDTALL_SetFalse_GetReturnsFalse``
-     - Attempt to set `SDT_ALL_DUMMY_TABLE_ID` load status to `FALSE` (which returns `ERROR` from `ENGAPIDvbSimSetSITableLoadStatus`), then retrieve status.
-     - `ENGAPIDvbSimSetSITableLoadStatus` returns `ERROR`. `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
+     - ``positive_GetFilteredCategoryServiceList_UserCriteriaMaskNotSet``
+     - Call `DVBSIM_GetFilteredCategoryServiceList` with a filter where the user criteria mask is NOT set. Validates that the number of services requested (`num_services`) is set to the default maximum (`EPGE_DVBSIM_MAX_NUM_SERVICES`) and that the output list reflects the number of services found by the SDBM API.
+     - Function sets `sdbm_filtered_list.num_services` to the default maximum, and the output list's `num_services` matches the value returned by the SDBM API.
 

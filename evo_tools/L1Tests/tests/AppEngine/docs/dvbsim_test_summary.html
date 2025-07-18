@@ -144,34 +144,24 @@
 <td><p><cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
 </tr>
 <tr class="row-even"><td><p>15</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_TDT_SetTrue_GetReturnsFalse</span></code></p></td>
-<td><p>Attempt to set <cite>TDT_TABLE_ID</cite> load status to <cite>TRUE</cite> (which returns <cite>ERROR</cite> from <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>), then retrieve status.</p></td>
-<td><p><cite>ENGAPIDvbSimSetSITableLoadStatus</cite> returns <cite>ERROR</cite>. <cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_SDTALL_Loaded_ReturnsTrue</span></code></p></td>
+<td><p>Set <cite>SDT_ALL_DUMMY_TABLE_ID</cite> load status to <cite>TRUE</cite> using <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>, then retrieve it.</p></td>
+<td><p><cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>TRUE</cite>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>16</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_TDT_SetFalse_GetReturnsFalse</span></code></p></td>
-<td><p>Attempt to set <cite>TDT_TABLE_ID</cite> load status to <cite>FALSE</cite> (which returns <cite>ERROR</cite> from <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>), then retrieve status.</p></td>
-<td><p><cite>ENGAPIDvbSimSetSITableLoadStatus</cite> returns <cite>ERROR</cite>. <cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_SDTALL_NotLoaded_ReturnsFalse</span></code></p></td>
+<td><p>Set <cite>SDT_ALL_DUMMY_TABLE_ID</cite> load status to <cite>FALSE</cite> using <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>, then retrieve it.</p></td>
+<td><p><cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
 </tr>
 <tr class="row-even"><td><p>17</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_TOT_SetTrue_GetReturnsFalse</span></code></p></td>
-<td><p>Attempt to set <cite>TOT_TABLE_ID</cite> load status to <cite>TRUE</cite> (which returns <cite>ERROR</cite> from <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>), then retrieve status.</p></td>
-<td><p><cite>ENGAPIDvbSimSetSITableLoadStatus</cite> returns <cite>ERROR</cite>. <cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positive_GetFilteredCategoryServiceList_UserCriteriaMaskSet</span></code></p></td>
+<td><p>Call <cite>DVBSIM_GetFilteredCategoryServiceList</cite> with a filter where the user criteria mask is set. Validates that the number of services requested (<cite>num_services</cite>) is set from <cite>srv_filter-&gt;num_required_serv</cite> and that the output list reflects the number of services found by the SDBM API.</p></td>
+<td><p>Function sets <cite>sdbm_filtered_list.num_services</cite> to the requested value, and the output list’s <cite>num_services</cite> matches the value returned by the SDBM API.</p></td>
 </tr>
 <tr class="row-odd"><td><p>18</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_TOT_SetFalse_GetReturnsFalse</span></code></p></td>
-<td><p>Attempt to set <cite>TOT_TABLE_ID</cite> load status to <cite>FALSE</cite> (which returns <cite>ERROR</cite> from <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>), then retrieve status.</p></td>
-<td><p><cite>ENGAPIDvbSimSetSITableLoadStatus</cite> returns <cite>ERROR</cite>. <cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
-</tr>
-<tr class="row-even"><td><p>19</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_SDTALL_SetTrue_GetReturnsFalse</span></code></p></td>
-<td><p>Attempt to set <cite>SDT_ALL_DUMMY_TABLE_ID</cite> load status to <cite>TRUE</cite> (which returns <cite>ERROR</cite> from <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>), then retrieve status.</p></td>
-<td><p><cite>ENGAPIDvbSimSetSITableLoadStatus</cite> returns <cite>ERROR</cite>. <cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
-</tr>
-<tr class="row-odd"><td><p>20</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">GetSITableLoadStatus_SDTALL_SetFalse_GetReturnsFalse</span></code></p></td>
-<td><p>Attempt to set <cite>SDT_ALL_DUMMY_TABLE_ID</cite> load status to <cite>FALSE</cite> (which returns <cite>ERROR</cite> from <cite>ENGAPIDvbSimSetSITableLoadStatus</cite>), then retrieve status.</p></td>
-<td><p><cite>ENGAPIDvbSimSetSITableLoadStatus</cite> returns <cite>ERROR</cite>. <cite>ENGAPIDvbSimGetSITableLoadStatus</cite> returns <cite>OK</cite>, <cite>is_loaded</cite> is <cite>FALSE</cite>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positive_GetFilteredCategoryServiceList_UserCriteriaMaskNotSet</span></code></p></td>
+<td><p>Call <cite>DVBSIM_GetFilteredCategoryServiceList</cite> with a filter where the user criteria mask is NOT set. Validates that the number of services requested (<cite>num_services</cite>) is set to the default maximum (<cite>EPGE_DVBSIM_MAX_NUM_SERVICES</cite>) and that the output list reflects the number of services found by the SDBM API.</p></td>
+<td><p>Function sets <cite>sdbm_filtered_list.num_services</cite> to the default maximum, and the output list’s <cite>num_services</cite> matches the value returned by the SDBM API.</p></td>
 </tr>
 </tbody>
 </table>
