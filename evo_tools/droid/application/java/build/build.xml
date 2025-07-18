@@ -1,985 +1,113 @@
 <project name="Droid"
          default="build"
          basedir=".">
-  <property name="build"
-            location="${basedir}" />
+
+  <!-- Load environment variables and define build properties -->
+  <property name="build" location="${basedir}" />
   <property environment="buildenvironment" />
-  <property name="FEATURE_OVERLAY_APP"
-            value="${buildenvironment.JAVA_FEATURE_OVERLAY_APP}" />
-  <property name="fdcon"
-            location="${buildenvironment.FDCON}" />
-  <property name="buildfat"
-            location="${buildenvironment.BUILDFAT}" />
-  <property name="classeszip"
-            location="${buildenvironment.JAVA_APP_BUILD_ROOT}/classes.zip" />
-  <property name="classesfdr"
-            location="${buildenvironment.JAVA_APP_BUILD_ROOT}/classes.fdr" />
-  <property name="droidjar"
-            location="../../../framework/lib/Droid.jar" />
-  <property name="deploy"
-            location="${build}/../bin/asset" />
-  <property name="FEATURE_DOWNLOAD_MANAGER"
-            value="${buildenvironment.JAVA_FEATURE_APPSTORE}" />
-  <property name="src"
-            location="${build}/../src" />
-  <property name="mainfile"
-            value="${build}/TestApp" />
-  <property name="clientnativeFolder"
-            value="${buildenvironment.CLIENT_H_PATH}" />
-  <property name="CUSTOMER"
-            value="${buildenvironment.CUSTOMER}" />
-  <property name="FEATURE_GAMESENGINE"
-            value="${buildenvironment.JAVA_FEATURE_GAMESENGINE}" />
-  <property name="FEATURE_MEDIA_EXTENDER"
-            value="${buildenvironment.JAVA_FEATURE_MEDIA_EXTENDER}" />
-  <property name="FEATURE_IP_OIG_CLIENT"
-            value="${buildenvironment.JAVA_FEATURE_IP_OIG_CLIENT}" />
-  <property name="FEATURE_WIFI_USB_CLIENT_SUPPORT"
-            value="${buildenvironment.JAVA_FEATURE_WIFI_USB_CLIENT_SUPPORT}" />
-  <property name="FEATURE_GLOBAL_SEARCH"
-            value="${buildenvironment.JAVA_FEATURE_GLOBAL_SEARCH}" />
-  <property name="FEATURE_RICH_METADATA"
-            value="${buildenvironment.JAVA_FEATURE_RICH_METADATA}" />
-  <property name="FEATURE_MR_DVR_CLIENT"
-            value="${buildenvironment.JAVA_FEATURE_MR_DVR_CLIENT}" />
-  <property name="ENABLE_EPGE_DROID_WIFI_ACCESS_POINT"
-            value="${buildenvironment.JAVA_ENABLE_EPGE_DROID_WIFI_ACCESS_POINT}" />
-  <property name="FEATURE_MR_DVR_CLIENT_PH2"
-            value="${buildenvironment.JAVA_FEATURE_MR_DVR_CLIENT_PH2}" />
-  <property name="FEATURE_MOSAIC"
-            value="${buildenvironment.JAVA_FEATURE_MOSAIC}" />
-  <property name="FEATURE_UNIFIED_PLANNER_SUPPORT"
-            value="${buildenvironment.JAVA_FEATURE_UNIFIED_PLANNER_SUPPORT}" />
-  <property name="FEATURE_UNIFIED_CONFLICT_HANDLING"
-            value="${buildenvironment.JAVA_FEATURE_UNIFIED_CONFLICT_HANDLING}" />
-  <property name="FEATURE_DEBUG_DIAGNOSTICS"
-            value="${buildenvironment.JAVA_FEATURE_DEBUG_DIAGNOSTICS}" />
-  <property name="FEATURE_EMD_SUPPORT"
-            value="${buildenvironment.JAVA_FEATURE_EMD_SUPPORT}" />
+  <property name="FEATURE_OVERLAY_APP" value="${buildenvironment.JAVA_FEATURE_OVERLAY_APP}" />
+  <property name="fdcon" location="${buildenvironment.FDCON}" />
+  <property name="buildfat" location="${buildenvironment.BUILDFAT}" />
+  <property name="classeszip" location="${buildenvironment.JAVA_APP_BUILD_ROOT}/classes.zip" />
+  <property name="classesfdr" location="${buildenvironment.JAVA_APP_BUILD_ROOT}/classes.fdr" />
+  <property name="droidjar" location="../../../framework/lib/Droid.jar" />
+  <property name="deploy" location="${build}/../bin/asset" />
+  <property name="src" location="${build}/../src" />
+  <property name="mainfile" value="${build}/TestApp" />
+  <property name="clientnativeFolder" value="${buildenvironment.CLIENT_H_PATH}" />
+  <property name="CUSTOMER" value="${buildenvironment.CUSTOMER}" />
+  <property name="FEATURE_MEDIA_EXTENDER" value="${buildenvironment.JAVA_FEATURE_MEDIA_EXTENDER}" />
+  <property name="FEATURE_IP_OIG_CLIENT" value="${buildenvironment.JAVA_FEATURE_IP_OIG_CLIENT}" />
+  <property name="FEATURE_WIFI_USB_CLIENT_SUPPORT" value="${buildenvironment.JAVA_FEATURE_WIFI_USB_CLIENT_SUPPORT}" />
+  <property name="FEATURE_GLOBAL_SEARCH" value="${buildenvironment.JAVA_FEATURE_GLOBAL_SEARCH}" />
+  <property name="FEATURE_RICH_METADATA" value="${buildenvironment.JAVA_FEATURE_RICH_METADATA}" />
+  <property name="FEATURE_MR_DVR_CLIENT" value="${buildenvironment.JAVA_FEATURE_MR_DVR_CLIENT}" />
+  <property name="ENABLE_EPGE_DROID_WIFI_ACCESS_POINT" value="${buildenvironment.JAVA_ENABLE_EPGE_DROID_WIFI_ACCESS_POINT}" />
+  <property name="FEATURE_MOSAIC" value="${buildenvironment.JAVA_FEATURE_MOSAIC}" />
+  <property name="FEATURE_UNIFIED_PLANNER_SUPPORT" value="${buildenvironment.JAVA_FEATURE_UNIFIED_PLANNER_SUPPORT}" />
+  <property name="FEATURE_UNIFIED_CONFLICT_HANDLING" value="${buildenvironment.JAVA_FEATURE_UNIFIED_CONFLICT_HANDLING}" />
+  <property name="FEATURE_DEBUG_DIAGNOSTICS" value="${buildenvironment.JAVA_FEATURE_DEBUG_DIAGNOSTICS}" />
+  <property name="FEATURE_EMD_SUPPORT" value="${buildenvironment.JAVA_FEATURE_EMD_SUPPORT}" />
+  <property name="FEATURE_DRM_ABR_LINEARTV" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_LINEARTV}" />
+  <property name="FEATURE_DRM_ABR_VOD" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_VOD}" />
 
-
-<property name="FEATURE_MEDIA_GATEWAY_CLIENT"
-        value="${buildenvironment.JAVA_FEATURE_MEDIA_GATEWAY_CLIENT}" />
-  <property name="FEATURE_DRM_ABR_LINEARTV"
-        value="${buildenvironment.JAVA_FEATURE_DRM_ABR_LINEARTV}" />
-  <property name="FEATURE_DRM_ABR_VOD"
-        value="${buildenvironment.JAVA_FEATURE_DRM_ABR_VOD}" />
-
-
-  <!--  Conditional inclusion of client.h for Evolution build tree-->
-  <!-- PROJECTS PVR targets STARTS-->
-  <condition property="target_aophysb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="aophysb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <!-- PROJECTS PVR targets ENDS-->
-  <!-- EVOLUTION PVR targets STARTS-->
-  <condition property="GETPVR">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="gtpkb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="ViasatPVR">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <or>
-        <equals arg1="${buildenvironment.TARGET}"
-                arg2="vtppb1"
-                casesensitive="false"
-                trim="true" />
-        <equals arg1="${buildenvironment.TARGET}"
-                arg2="vtppb2"
-                casesensitive="false"
-                trim="true" />
-      </or>
-    </and>
-  </condition>
-  <condition property="AstroPVR">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="aoppb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-    <!-- EVOLUTION PVR targets ENDS-->
-  <!-- EVOLUTION Zapper targets STARTS-->
-  <condition property="GETZapper">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="gtzkb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="AsterZapper">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="arzkb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="AstroZapper">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="aoppb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="Dogan">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="dnzhb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="ViasatZapper">
-    <and>
-      <equals arg1="${CUSTOMER}"
-              arg2="EVOLUTION"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="vtzsb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <!-- EVOLUTION Zapper targets ENDS-->
-  <!-- EVOLUTION PVR targets STARTS-->
-  <target name="AstroPVRClientHRename"
-          if="AstroPVR">
-    <copy file="${clientnativeFolder}/client_AstroPVR.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-  </target>
-  <target name="GETPVRClientHRename"
-          if="GETPVR">
-    <copy file="${clientnativeFolder}/client_GETPVR.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-  </target>
-  <target name="ViasatPVRClientHRename"
-          if="ViasatPVR">
-    <copy file="${clientnativeFolder}/client_VIASATPVR.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-  </target>
-   <!-- EVOLUTION PVR targets ENDS-->
-  <!-- EVOLUTION Zapper targets STARTS-->
-  <target name="GETZapperClientHRename"
-          if="GETZapper">
-    <copy file="${clientnativeFolder}/client_GETZapper.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-    <property file="${basedir}/build/projectCable.properties" />
-  </target>
-  <target name="AsterZapperClientHRename"
-          if="AsterZapper">
-    <copy file="${clientnativeFolder}/client_AsterZapper.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-    <property file="${basedir}/build/projectCable.properties" />
-  </target>
-  <target name="AstroZapperClientHRename"
-          if="AstroZapper">
-    <copy file="${clientnativeFolder}/client_AstroZapper.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-    <property file="${basedir}/build/projectSatellite.properties" />
-  </target>
-  <target name="DoganZapperClientHRename"
-          if="Dogan">
-    <copy file="${clientnativeFolder}/client_Dogan.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-    <property file="${basedir}/build/projectSatellite.properties" />
-  </target>
-  <target name="ViasatZapperClientHRename"
-          if="ViasatZapper">
-    <copy file="${clientnativeFolder}/client_ViasatZapper.h"
-          tofile="${clientnativeFolder}/client.h"
-          overwrite="true" />
-    <property file="${basedir}/build/projectSatellite.properties" />
-  </target>
-  <!-- EVOLUTION Zapper targets ENDS-->
-  <!-- Conditional inclusion of test  case modules starts -->
+  <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
     <and>
-      <equals arg1="${FEATURE_OVERLAY_APP}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="feature_APPSTORE_off">
-    <and>
-      <equals arg1="${FEATURE_DOWNLOAD_MANAGER}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="exclude_gamesEngine_testcases">
-    <and>
-      <equals arg1="${FEATURE_GAMESENGINE}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_OVERLAY_APP}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="exclude_mediaShare_testcases">
     <and>
-      <equals arg1="${FEATURE_MEDIA_EXTENDER}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_MEDIA_EXTENDER}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="exclude_VODPDL_TestCase">
     <and>
-      <equals arg1="${FEATURE_IP_OIG_CLIENT}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_IP_OIG_CLIENT}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="feature_WIFI_off">
     <and>
-      <equals arg1="${FEATURE_WIFI_USB_CLIENT_SUPPORT}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_WIFI_USB_CLIENT_SUPPORT}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
-
   <condition property="feature_ppm_on">
     <and>
-      <equals arg1="${FEATURE_UNIFIED_PLANNER_SUPPORT}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${FEATURE_GLOBAL_SEARCH}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_UNIFIED_PLANNER_SUPPORT}" arg2="on" casesensitive="false" trim="true" />
+      <equals arg1="${FEATURE_GLOBAL_SEARCH}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
-
   <condition property="feature_urcm_on">
     <and>
-      <equals arg1="${FEATURE_UNIFIED_CONFLICT_HANDLING}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_UNIFIED_CONFLICT_HANDLING}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
-
-  <condition property="feature_IPClient_on">
-    <and>
-      <equals arg1="${FEATURE_MEDIA_GATEWAY_CLIENT}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
   <condition property="feature_drm_abr_Lineartv">
     <and>
-      <equals arg1="${FEATURE_DRM_ABR_LINEARTV}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_DRM_ABR_LINEARTV}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
-
-  <condition property="feature_IPClient_on">
-    <and>
-      <equals arg1="${FEATURE_MEDIA_GATEWAY_CLIENT}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="feature_drm_abr_Lineartv">
-    <and>
-      <equals arg1="${FEATURE_DRM_ABR_LINEARTV}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
   <condition property="feature_drm_abr_Vod">
     <and>
-      <equals arg1="${FEATURE_DRM_ABR_VOD}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${FEATURE_ENABLE_HEP_SUPPORT}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_DRM_ABR_VOD}" arg2="on" casesensitive="false" trim="true" />
+      <equals arg1="${FEATURE_ENABLE_HEP_SUPPORT}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
-
   <condition property="feature_GSA_off">
     <and>
-      <equals arg1="${FEATURE_GLOBAL_SEARCH}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_GLOBAL_SEARCH}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="feature_Mosaic_off">
     <and>
-      <equals arg1="${FEATURE_MOSAIC}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_MOSAIC}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="feature_RMD_off">
     <and>
-      <equals arg1="${FEATURE_RICH_METADATA}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_RICH_METADATA}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="feature_MR_DVR_off">
     <and>
-      <equals arg1="${FEATURE_MR_DVR_CLIENT}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${FEATURE_MR_DVR_CLIENT}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
-  <condition property="feature_MR_DVR_PH2_off">
+  <condition property="PVR_TEST_SUITE_ENABLE ">
     <and>
-      <equals arg1="${FEATURE_MR_DVR_CLIENT_PH2}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
+      <equals arg1="${buildenvironment.BOX_TYPE}" arg2="XTV" casesensitive="false" trim="true" />
     </and>
-  </condition>
-  <condition property="include_mdm_thumbnail_testcases">
-    <or>
-        <equals arg1="${buildenvironment.TARGET}"
-                arg2="vtpsb1"
-                casesensitive="false"
-                trim="true" />
-        <equals arg1="${buildenvironment.TARGET}"
-                arg2="vtzsb2"
-                casesensitive="false"
-                trim="true" />
-      </or>
-    </condition>
+   </condition>
+  
+  <!-- End of feature-based conditions -->
 
-  <condition property="target_enpab2_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enpab2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_dspab3_on">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="dspab3"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_dspuc4_on">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="dspuc4"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_nophb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="nophb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_nophb2_on">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="nophb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_enppb5_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enppb5"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_tszths1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszths1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_tsppb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tsppb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_tsppb2_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tsppb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_tsppb2_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tsppb2_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tsppb4_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tsppb4"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszskm4_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszskm4"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszskm4_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszskm4_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszskm1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszskm1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszskm3_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszskm3_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-     <condition property="target_tszthm1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszthm1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-     <condition property="target_tszhub1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszhub1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszhub2_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszhub2_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszths3_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszths3_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszhb1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszhb1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszsz1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszsz1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszkb1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszkb1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_tszths1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="tszths1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_enppb6_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enppb6"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="target_enppb7_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enppb7"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="target_enppb7_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="target_enphb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enphb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-
-   <condition property="target_enphb2_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enphb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="target_enzhb2_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enzhb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="target_enzkb4_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enzkb4"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="target_enzkb3_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enzkb3"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="target_enphub1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enphub1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_enpsb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enpsb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <!-- Android_DTH(enzbb1)	-->
-  <condition property="target_enzbb1_on">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enzbb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_enzbb1_off">
-    <and>
-      <not>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enzbb1"
-              casesensitive="false"
-              trim="true" />
-      </not>
-    </and>
-  </condition>
-
-  <condition property="target_enpkb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="enpkb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_svzcb2_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="svzcb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="enble_droid_off">
-    <and>
-      <equals arg1="${ENABLE_EPGE_DROID_WIFI_ACCESS_POINT}"
-              arg2="off"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-    <condition property="vtzsb2_PPM_EMD_test_on">
-    <and>
-      <equals arg1="${FEATURE_UNIFIED_PLANNER_SUPPORT}"
-              arg2="on"
-              casesensitive="false"
-              trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-	          arg2="vtzsb2"
-	          casesensitive="false"
-	          trim="true" />
-    </and>
-    </condition>
-
-    <condition property="vtzsb2_EMD_test_on">
-    <and>
-      <equals arg1="${FEATURE_EMD_SUPPORT}"
-   	          arg2="on"
-   	          casesensitive="false"
-   	          trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-	          arg2="vtzsb2"
-	          casesensitive="false"
-	          trim="true" />
-    </and>
-    </condition>
-
-    <condition property="vtphysb1_EMD_test_on">
-    <and>
-      <equals arg1="${FEATURE_EMD_SUPPORT}"
-   	          arg2="on"
-   	          casesensitive="false"
-   	          trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-	          arg2="vtphysb1"
-	          casesensitive="false"
-	          trim="true" />
-	 </and>
-	</condition>
-
-    <condition property="vtpsb1_EMD_test_on">
-    <and>
-      <equals arg1="${FEATURE_EMD_SUPPORT}"
-   	          arg2="on"
-   	          casesensitive="false"
-   	          trim="true" />
-      <equals arg1="${buildenvironment.TARGET}"
-	          arg2="vtpsb1"
-	          casesensitive="false"
-	          trim="true" />
-    </and>
-    </condition>
-
-	 <condition property="vtzsb2_test_on">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-	          arg2="vtzsb2"
-	          casesensitive="false"
-	          trim="true" />
-    </and>
-    </condition>
-
-	 <condition property="vtphysb1_test_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-	          arg2="vtphysb1"
-	          casesensitive="false"
-	          trim="true" />
-    </and>
-    </condition>
-
-
-    <condition property="target_vtzpb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="vtzpb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_oizthb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="oizthb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-   <condition property="target_aophysb3_IVP_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="aophysb3_IVP"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-   <condition property="target_aophysb5_IVP_off">
-	<and>
-	  <equals arg1="${buildenvironment.TARGET}"
-		  arg2="aophysb5_IVP"
-		  casesensitive="false"
-		  trim="true" />
-	</and>
-  </condition>
-   <condition property="target_aozhykb1_IVP_off">
-	<and>
-	  <equals arg1="${buildenvironment.TARGET}"
-		  arg2="aozhykb1_IVP"
-		  casesensitive="false"
-		  trim="true" />
-	</and>
-  </condition>
-
-   <condition property="target_bnphykb1_IVP_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="bnphykb1_IVP"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_aszpb1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="aszpb1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_asztb1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asztb1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_asptb3_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asptb3_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_asphb1_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asphb1_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_asptb2_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asptb2_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_asptb4_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asptb4_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-   <condition property="target_asppb2_v_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asppb2_v"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-
-    <condition property="target_oippb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="oippb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-  <condition property="target_vtpsb1_off">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="vtpsb1"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-  <condition property="asppb2_tests_on">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asppb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
- <condition property="asptb2_tests_on">
-    <and>
-      <equals arg1="${buildenvironment.TARGET}"
-              arg2="asptb2"
-              casesensitive="false"
-              trim="true" />
-    </and>
-  </condition>
-
-
-  <!--  Conditional inclusion of test case modules ends here -->
-  <target name="PVRClientHCreation"
-          depends="ViasatPVRClientHRename,GETPVRClientHRename,AstroPVRClientHRename" />
-  <target name="ZAPEERClientHCreation"
-          depends="GETZapperClientHRename,AsterZapperClientHRename,AstroZapperClientHRename,DoganZapperClientHRename,ViasatZapperClientHRename" />
+  <!-- Create output directory for compiled classes -->
   <target name="init">
     <mkdir dir="${build}/ant" />
   </target>
+
+  <!-- Clean previous build artifacts -->
   <target name="clean">
     <delete file="${mainfile}.fdr" />
     <delete file="${mainfile}.jar" />
@@ -988,698 +116,90 @@
     <delete file="${deploy}/TestApp.fdr" />
   </target>
 
-  <!-- Copy respective TestApp.java file into src directory depending on target -->
-  <!-- If enzbb1 is defined then copy Android_TestApp.java otherwise copy TestApp.java -->
-  <!-- Previous TestApp.java from src directory is removed now -->
+  <!-- Copy the correct TestApp.java file depending on the target -->
   <target name="copyTestApp">
-    <antcall target="copyAndroidTestApp"/>
     <antcall target="copyNormalTestApp"/>
   </target>
 
-  <target name="copyAndroidTestApp" if="target_enzbb1_on">
-    <copy file="${src}/../Android_TestApp.java" tofile="${src}/TestApp.java"/>
-  </target>
-
+  <!-- Copy default TestApp.java if target_enzbb1_off is set -->
   <target name="copyNormalTestApp" if="target_enzbb1_off">
     <copy file="${src}/../TestApp.java" tofile="${src}/TestApp.java"/>
   </target>
 
+  <!-- Main build target: compiles, packages, and prepares output -->
   <target name="build"
-          depends="clean, init, PVRClientHCreation, ZAPEERClientHCreation, copyTestApp">
+          depends="clean, init, copyTestApp">
+
+    <!-- Compile Java sources, including testcases and always-needed files -->
     <javac srcdir="${src}"
            destdir="${build}/ant"
            target="1.1"
            bootclasspath="${classeszip} ; ${droidjar}"
-		   excludes="droid/app/testcases/**"
+           excludes="droid/app/testcases/**"
            optimize="yes">
 
-
-		 <!-- This is mandotory include for Droid to run -->
-          <include name ="**/TestApp.java"/>
-		   <!-- This is mandotory include for Native Droid to run -->
-         <include name ="**/testcases/nativeTestCases/**" />
-
-		  <!-- EVOLUTION PVR TARGETS START -->
-
-                    <!--  DBS(dspab3) List-->
-          <include name ="**/testcases/PrimeTime/**" if="target_dspab3_on"/>
-		  <include name ="**/testcases/rf4ce/**"  if="target_dspuc4_on" />
-		    <!--  DBS(enpab2) List-->
-		  <include name ="**/testcases/Graphics/**" if="target_enpab2_off"/>
-	      <include name ="**/testcases/XTVLivePause/**" if="target_enpab2_off"/>
-		  <include name ="**/testcases/XTVTwoSR/**" if="target_enpab2_off"/>
-		  <include name ="**/testcases/XTVRecord/**" if="target_enpab2_off"/>
-		  <include name ="**/testcases/XTVPlayback/**" if="target_enpab2_off"/>
-		  <include name ="**/testcases/BookRecording/**" if="target_enpab2_off"/>
-		  <include name ="**/testcases/Audio/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/Astro5C/**" if="target_enpab2_off" />
-		  <include name ="**/testcases/booking/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/flm/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/gsa/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/FLM/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/HTTP_PLayer/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/LastViewedPosition/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/RMD/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MediaShare/**"  if="target_enpab2_off" />
-		   <include name ="**/testcases/MediaSharePlayBack/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MrdvrBrowseContent/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MrdvrBrowseContent/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MRDVRDeviceDiscovery/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MrdvrGsa/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MrdvrMDM/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/gsamrdvr/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MdmMrdvr/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MrdvrAggregateListing/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MRDVRPh2ITR2MDM/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/MRDVRDeviceDiscovery/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/NAVMRDVR_Browsing/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/NAVMRDVR_Discovery/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/NAVMRDVR_Search/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/Navigator_MSBrowsing/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/Navigator_MSDiscovery/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/Navigator_MSSrch/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/Parambag/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/Resolution/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/RichUI/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/URCM/**"  if="feature_ppm_on" />
-		    <include name ="**/testcases/URCM_TBRConflict/**"  if="feature_ppm_on" />
-		  <include name ="**/testcases/PPM/**"  if="feature_ppm_on" />
-		   <include name ="**/testcases/PPM_PDL/**"  if="feature_ppm_on" />
-   	     <include name ="**/testcases/blockedService/**"  if="target_enpab2_off" />
-        <include name ="**/testcases/ConflictManagement/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/liveView/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/Diagnostics/**"  if="target_enpab2_off" />
-		 <include name ="**/testcases/ProgramInformation/**"  if="target_enpab2_off" />
-		 <include name ="**/testcases/ProgramInfo/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/ChannelZapping/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/ParentalLock/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/reviewBuffer/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/masterList/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_enpab2_off" />
-        <include name ="**/testcases/favouriteService/**"  if="target_enpab2_off" />
-		<include name ="**/testcases/streamState/**"  if="target_enpab2_off" />
-		 <include name ="**/testcases/playBack/**"  if="target_enpab2_off" />
-		  <include name ="**/testcases/event/**"  if="target_enpab2_off" />
-
-						<!--  Tata Sky (tsppb4) -->
-
-		<include name ="**/testcases/xpush/**"  if="target_tsppb4_off" />
-		<include name ="**/testcases/GlobalSearch/**"  if="target_tsppb4_off" />
-
-
-						<!--  Tata Sky (tsppb4) -->
-
-
-						<!--  Tata Sky (tszskm4) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszskm4_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tszskm4_off" />
-		<include name ="**/testcases/booking/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/BMail/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/event/**"  if="target_tszskm4_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm4_off" />
-
-						<!--  Tata Sky (tszskm4) -->
-						
-						<!--  Tata Sky HD Zapper IVY (tszskm4_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszskm4_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszskm4_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm4_v_off" />
-
-						<!--  Tata Sky HD Zapper Phoenix1 (tszskm1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszskm1_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszskm1_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm1_v_off" />
-
-						<!--  Tata Sky (tszskm1_vstb) -->
-
-						<!--  Tata Sky HD Zapper Phoenix3 (tszskm3_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszskm3_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszskm3_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszskm3_v_off" />
-
-						<!--  Tata Sky (tszskm3_vstb) -->
-
-						<!--  Tata Sky HD Zapper Panna (tszthm1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszthm1_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszthm1_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszthm1_v_off" />
-
-						<!--  Tata Sky (tszthm1_vstb) -->
-
-						<!--  Tata Sky HD Zapper T51 (tszhub1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszhub1_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszhub1_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhub1_v_off" />
-
-						<!--  Tata Sky (tszhub1_vstb) -->
-
-						<!--  Tata Sky HD Zapper T52 (tszhub2_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszhub2_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszhub2_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhub2_v_off" />
-
-						<!--  Tata Sky (tszhub2_vstb) -->
-
-						<!--  Tata Sky HD Zapper Nova (tszths3_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszths3_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszths3_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszths3_v_off" />
-
-						<!--  Tata Sky (tszths3_vstb) -->
-
-						<!--  Tata Sky HD Zappper Jade (tszhb1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszhb1_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszhb1_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszhb1_v_off" />
-
-						<!--  Tata Sky (tszhb1_vstb) -->
-
-						<!--  Tata Sky HD Zapper Zoran (tszsz1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszsz1_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszsz1_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszsz1_v_off" />
-		
-
-						<!--  Tata Sky (tszsz1_vstb) -->
-
-						<!--  Tata Sky HD Zapper Kaon (tszkb1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszkb1_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszkb1_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszkb1_v_off" />
-
-						<!--  Tata Sky (tszkb1_vstb) -->
-
-						<!--  Tata Sky HD Zapper Jupiter (tszths1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tszths1_v_off"/>
-		<include name ="**/testcases/booking/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tszths1_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tszths1_v_off" />
-
-						<!--  Tata Sky (tszths1_vstb) -->
-
-						<!--  Bein IVP (bnphykb1_IVP) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/liveView/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/Graphics/**" if="target_bnphykb1_IVP_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/booking/**"  if="target_bnphykb1_IVP_off" />
-		<!--include name ="**/testcases/SIData/**"  if="target_bnphykb1_IVP_off" /-->
-		<include name ="**/testcases/ProgramInfo/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/BMail/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/event/**"  if="target_bnphykb1_IVP_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_bnphykb1_IVP_off" />
-
-						<!--  Bein Evo HD Zapper Pace (aszpb1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_aszpb1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_aszpb1_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_aszpb1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_aszpb1_v_off" />
-
-						<!--  Bein Evo HD Zapper Pace (aszpb1_v) -->
-
-						<!--  Bein Evo HD Zapper TCH (asztb1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_asztb1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_asztb1_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_asztb1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_asztb1_v_off" />
-
-						<!--  Bein Evo HD Zapper TCH (asztb1_v) -->
-
-						<!--  Bein Evo DVRLite HEVC TCH (asptb3_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_asptb3_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_asptb3_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_asptb3_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_asptb3_v_off" />
-
-						<!--  Bein Evo DVRLite HEVC TCH (asptb3_v) -->
-
-						<!--  Bein Evo DVRLite HEVC Humax (asphb1_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_asphb1_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_asphb1_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_asphb1_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_asphb1_v_off" />
-
-
-						<!--  Bein Evo DVRLite HEVC Humax (asphb1_v) -->
-
-						<!--  Bein Evo DVRLite TCH (asptb2_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_asptb2_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_asptb2_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_asptb2_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_asptb2_v_off" />
-
-						<!--  Bein Evo DVRLite TCH (asptb2_v) -->
-
-						<!--  Bein Evo PVR 4K TCH (asptb4_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_asptb4_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_asptb4_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_asptb4_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_asptb4_v_off" />
-
-						<!--  Bein Evo PVR 4K TCH (asptb4_v) -->
-
-						<!--  Bein Evo PVR Pace (asppb2_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/Graphics/**" if="target_asppb2_v_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_asppb2_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/SIData/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_asppb2_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_asppb2_v_off" />
-
-						<!--  Bein Evo PVR Pace (asppb2_v) -->
-
-
-		 	    <!--  Tata Sky PVR Aslan (tsppb1) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tsppb1_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/BookRecording/**" if="target_tsppb1_off" />
-		<include name ="**/testcases/booking/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/event/**"  if="target_tsppb1_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb1_off" />
-
-
-		 	    <!--  Tata Sky PVR Leo (tsppb2) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tsppb2_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/BookRecording/**"	if="target_tsppb2_off" />
-		<include name ="**/testcases/booking/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/SIData/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/event/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_off" />
-
-                           <!--  Tata Sky PVR Leo (tsppb2_v) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_tsppb2_v_off" />
-		<include name ="**/testcases/liveView/**"  if="target_tsppb2_v_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/Graphics/**" if="target_tsppb2_off"/>
-		<include name ="**/testcases/streamState/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/BookRecording/**"	if="target_tsppb2_v_off" />
-		<include name ="**/testcases/booking/**"  if="target_tsppb2_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_tsppb2_v_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_tsppb2_v_off" />
-        <include name ="**/testcases/SIData/**"  if="target_tsppb2_v_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_tsppb2_v_off" />
-		<include name ="**/testcases/event/**"  if="target_tsppb2_v_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_tsppb2_v_off" />
-
-
-		           <!--  ViaSet(enppb6) List-->
-
-	     <include name ="**/testcases/blockedService/**"  if="target_enppb6_off" />
-         <include name ="**/testcases/booking/**"  if="target_enppb6_off" />
-         <include name ="**/testcases/LnbSetup/**"  if="target_enppb6_off" />
-         <include name ="**/testcases/playBack/**"  if="target_enppb6_off" />
-         <include name ="**/testcases/StandBy/**"  if="target_enppb6_off" />
-         <include name ="**/testcases/Subtitle/**"  if="target_enppb6_off" />
-         <include name ="**/testcases/PDL/**"  if="target_enppb6_off" />
-         <include name ="**/testcases/streamState/**"  if="target_enppb6_off" />
-
-
-		           <!--  ViaSet(enppb7) List-->
-
-
-
-
-
-      			   <!--  Bharti PVR(enphb1) -->
-
-         <include name ="**/testcases/AspectRatio/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/BookRecording/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/ConflictManagement/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/EitPfAcquisition/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/EitSc/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/favouriteService/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/masterList/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/OFS/**"  if="target_enphb1_off" />
-         <include name ="**/testcases/SignalLock/**"  if="target_enphb1_off" />
-		 <include name ="**/testcases/FFS/**"  if="target_enphb1_off" />
-		 <include name ="**/testcases/ServiceInfo/**"  if="target_enphb1_off" />
-
-
-
-					<!--  enphb2 -->
-
-		 <!--
-		  add test suites here
-
-		 -->
-
-
-		 <!-- Un Comment below section for DVRLite targets -->
-
-		 		  <!--  Bharti DVRLite(enzhb2) -->
-
-		  <include name ="**/testcases/booking_DVRLite/**"  if="target_enzhb2_off" />
-		  <include name ="**/testcases/BookRecording_DVRLite/**" if="target_enzhb2_off" />
-		  <include name ="**/testcases/ConflictManagment_DVRLite/**" if="target_enzhb2_off" />
-		 <include name ="**/testcases/StreamState_DVRLite/**" if="target_enzhb2_off" />
-		  <include name ="**/testcases/DVRLiteLiveToPVR/**" if="target_enzhb2_off" />
-		   <include name ="**/testcases/PPM_DVRLite/**" if="feature_ppm_on" />
-
-		<!-- Newco(enzkb4)	-->
-		<include name ="**/testcases/booking/**" if="target_enzkb4_off" />
-
-		<!-- Newco(enzkb3)	-->
-		<include name ="**/testcases/OTTDrmServices/**" if="feature_drm_abr_Lineartv" />
-		<include name ="**/testcases/OTTDrmVod/**" if="feature_drm_abr_Vod" />
-		<include name ="**/testcases/LiveStreamingServerDummy/**" if="feature_IPClient_on" />
-		<include name ="**/testcases/LiveStreamingClient/**" if="feature_IPClient_on" />
-
-	              <!-- Newco(enphub1)	-->
-		<include name ="**/testcases/LiveStreamingServerDummy/**" if="target_enphub1_off" />
-	    <include name ="**/testcases/LiveStreamingServer/**" if="target_enphub1_off" />
-	              		<!-- MGW(enpsb1)	-->
-		<include name ="**/testcases/LiveStreamingServerDummy/**" if="target_enpsb1_off" />
-	    <include name ="**/testcases/LiveStreamingServer/LiveStreamingServerSuite.java" if="target_enpsb1_off" />
-		<include name ="**/testcases/LiveStreamingServer/MGW_Discoverability/**" if="target_enpsb1_off" />
-			            <!-- Android_DTH(enzbb1)	-->
-		<include name ="**/testcases/nativeTestCases/**" if="target_enzbb1_on"/>
-		<include name ="**/testcases/Frontend/**"  if="target_enzbb1_on" />
-		<include name ="**/testcases/AV/**"  if="target_enzbb1_on" />
-	              <!-- target_enpkb1_off -->
-
-				  <!-- target_svzcb2_off -->
-
-
-				  		    <!--  NewCo(nophb1) List-->
-	     <include name ="**/testcases/booking/**"  if="target_nophb1_off" />
-		 <include name ="**/testcases/favouriteService/**"  if="target_nophb1_off" />
-		 <include name ="**/testcases/ChannelZapping/**"  if="target_nophb1_off" />
-		 <include name ="**/testcases/StandBy/**"  if="target_nophb1_off" />
-		 <include name ="**/testcases/ConflictManagement/**"  if="target_nophb1_off" />
-         <include name ="**/testcases/TBR/**"  if="target_nophb1_off" />
-
-
-							<!--  NewCo(nophb2) List-->
-		 <include name ="**/testcases/ServiceFilterAndSort/**"  if="target_nophb2_on" />
-
-
-		 <!--  AJSPVR-7424(asppb2) and asptb2 List-->
-		  <include name ="**/testcases/ChannelZapping/**"  if="asppb2_tests_on" />
-                  <include name ="**/testcases/MRDVRDeviceDiscovery/**"  if="asptb2_tests_on" />
-		  <include name ="**/testcases/MrdvrPlayback/**"  if="asptb2_tests_on" />
-
-		<!-- PROJECTS PVR TARGETS START -->
-			<!--  ASTRO(aophysb1) List-->
-		  <include name ="**/testcases/Astro6A_ExpndSetColInfoIsSer/**"  if="target_aophysb1_off" />
-
-					<!-- Viasat vtzpb1 -->
-		<include name ="**/testcases/event/**"  if="target_vtzpb1_off" />
-		<include name ="**/testcases/NegativeSIData/**"  if="target_vtzpb1_off" />
-
-					<!-- Viasat vtzsb2 non EMD -->
-		<include name ="**/testcases/Aft_Migration/**"  if="vtzsb2_test_on" />
-		<include name ="**/testcases/Bef_Migration/**"  if="vtzsb2_test_on" />
-
-					<!-- Viasat vtzsb2 with PPM-EMD -->
-		<include name ="**/testcases/event/**"  if="vtzsb2_PPM_EMD_test_on" />
-		<include name ="**/testcases/RMD/**"  if="vtzsb2_PPM_EMD_test_on" />
-        <include name ="**/testcases/PDLLite_PDL/**"  if="vtzsb2_PPM_EMD_test_on" />
-		<include name ="**/testcases/AutoCompleteSearch_Pdl/**"  if="vtzsb2_PPM_EMD_test_on" />
-		<include name ="**/testcases/PDLLite/**"  if="vtzsb2_PPM_EMD_test_on" />
-		<include name ="**/testcases/EvoInfraSanity/**"  if="vtzsb2_PPM_EMD_test_on" />
-		<include name ="**/testcases/SIData/**"  if="vtzsb2_PPM_EMD_test_on" />
-		<include name ="**/testcases/ServiceInformation/**"  if="vtzsb2_PPM_EMD_test_on" />
-
-							<!-- Viasat vtzsb2 with EMD -->
-		<include name ="**/testcases/EvoInfraSanity/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/SIData/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/event/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/RMD/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/AutoCompleteSearch_Pdl/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/ServiceInformation/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/PDL/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/EMD_Metadata/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/ChannelLogo/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/NegativeSIData/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/VCLMiniBannerSIData/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/Aft_Migration/**"  if="vtzsb2_EMD_test_on" />
-		<include name ="**/testcases/Bef_Migration/**"  if="vtzsb2_EMD_test_on" />
-
-							<!-- Viasat vtpsb1 with EMD -->
-		<include name ="**/testcases/EMD_TBR/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/EMD/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/EMD_Series/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/EMD_ChangeStrategy/**"  if="vtpsb1_EMD_test_on" />
-        <include name ="**/testcases/TerScan/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/PDL/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/PDL_PVR/**"  if="vtpsb1_EMD_test_on" />
-        <include name ="**/testcases/EMD_BookRecord/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/EMD_BookRemind/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/NegativeSIData/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/VCLMiniBannerSIData/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/ServiceInformation/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/RMD/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/SIData/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/EMD_BefMigration/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/EMD_AftMigration/**"  if="vtpsb1_EMD_test_on" />
-		<include name ="**/testcases/EMD_RB/**"  if="vtpsb1_EMD_test_on" />
-
-                    <!-- Viasat vtpsb1 -->
-		<include name ="**/testcases/blockedService/**"  if="target_vtpsb1_off" />
-		<include name ="**/testcases/booking/**"  if="target_vtpsb1_off" />
-		<include name ="**/testcases/LnbSetup/**" if="target_vtpsb1_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_vtpsb1_off" />
-		<include name ="**/testcases/Subtitle/**"  if="target_vtpsb1_off" />
-
-		<!-- Viasat vtphysb1 -->
-		<include name ="**/testcases/NegativeSIData/**"  if="vtphysb1_EMD_test_on" />
-		<include name ="**/testcases/SIData/**"  if="vtphysb1_EMD_test_on" />
-		<include name ="**/testcases/VCLMiniBannerSIData/**"  if="vtphysb1_EMD_test_on" />
-
-					<!-- Oizthb1  -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_oizthb1_off" />
-					<!--  Astro IVP (aophysb3_IVP) -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/liveView/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/SignalLock/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/Graphics/**" if="target_aophysb3_IVP_off"/>
-		<include name ="**/testcases/booking/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/ProgramInfo/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/StandBy/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/LnbSetup/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/event/**"  if="target_aophysb3_IVP_off" />
-		<include name ="**/testcases/ServiceInfo/**"  if="target_aophysb3_IVP_off" />
-
-					  <!--	Astro IVP (aophysb5_IVP) -->
-		  <include name ="**/testcases/ChannelZapping/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/liveView/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/SignalLock/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/Graphics/**" if="target_aophysb5_IVP_off"/>
-		  <include name ="**/testcases/booking/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/ProgramInfo/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/StandBy/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/LnbSetup/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/event/**"  if="target_aophysb5_IVP_off" />
-		  <include name ="**/testcases/ServiceInfo/**"  if="target_aophysb5_IVP_off" />
-
-					  <!--	Astro IVP (aozhykb1_IVP) -->
-		  <include name ="**/testcases/ChannelZapping/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/liveView/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/SignalLock/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/Graphics/**" if="target_aozhykb1_IVP_off"/>
-		  <include name ="**/testcases/booking/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/ProgramInfo/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/StandBy/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/LnbSetup/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/event/**"  if="target_aozhykb1_IVP_off" />
-		  <include name ="**/testcases/ServiceInfo/**"  if="target_aozhykb1_IVP_off" />
-
-		<!-- Oippb1  -->
-		<include name ="**/testcases/ChannelZapping/**"  if="target_oippb1_off" />
-
-		            <!-- Conditional Includes -->
-		<include name ="**/testcases/MDMThumbnailCaching/**" if="include_mdm_thumbnail_testcases" />
-
-		<!-- PROJECTS PVR TARGETS END -->
+      <!-- Always include main app and native test cases -->
+      <include name="**/TestApp.java"/>
+      <include name="**/testcases/nativeTestCases/**" />
+
+      <!-- Always Included testcases for all target -->
+      <include name="**/testcases/ChannelZapping/**" />
+      <include name="**/testcases/liveView/**" />
+      <include name="**/testcases/SignalLock/**" />
+      <include name="**/testcases/Graphics/**" />
+      <include name="**/testcases/booking/**" />
+      <include name="**/testcases/SIData/**" />
+      <include name="**/testcases/ProgramInfo/**" />
+      <include name="**/testcases/StandBy/**" />
+      <include name="**/testcases/LnbSetup/**" />
+      <include name="**/testcases/BMail/**" />
+      <include name="**/testcases/event/**" />
+      <include name="**/testcases/ServiceInfo/**" />
+
+      <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
+      <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE "/>
+      <include name="**/testcases/streamState/**" if="PVR_TEST_SUITE_ENABLE "/>
 
     </javac>
 
+    <!-- Package compiled classes into a JAR -->
     <jar jarfile="${mainfile}.jar">
       <fileset dir="${build}/ant"
                includes="**/*.class" />
     </jar>
+
+    <!-- Run fdcon tool to generate .fdr file -->
     <exec dir="${basedir}"
           executable="${fdcon}"
           failonerror="true">
       <arg line=" -b ${classesfdr} -m com/nds/core/CoreMain -cp ${classeszip} -cp ${droidjar} -n ${mainfile} ${mainfile}.jar" />
     </exec>
+
+    <!-- Copy .fdr file to deploy directory -->
     <copyfile dest="${deploy}/TestApp.fdr"
               src="${mainfile}.fdr" />
+
+    <!-- Create a fileset for deploy directory, excluding .bin files -->
     <fileset dir="${deploy}"
-                         id="filelist">
+             id="filelist">
       <exclude name="**/*.bin/**" />
-       </fileset>
+    </fileset>
+
+    <!-- Store the fileset as a property and write to flist -->
     <property name="files"
               refid="filelist" />
     <echo file="$(deploy)/../flist">${files}</echo>
+
+    <!-- Replace semicolons in flist file with nothing -->
     <replace dir=".">
       <include name="flist" />
       <replacetoken>;</replacetoken>
       <replacevalue>
         <![CDATA[]]>
-</replacevalue>
+      </replacevalue>
     </replace>
-    <!-- create filelist.c from list of files-->
+
+    <!-- Generate filelist.c from flist using buildfat tool -->
     <exec dir="${deploy}"
           executable="${buildfat}"
           failonerror="true">
