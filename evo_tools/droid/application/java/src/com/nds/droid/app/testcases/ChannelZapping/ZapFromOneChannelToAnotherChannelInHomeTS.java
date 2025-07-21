@@ -24,7 +24,6 @@
 package com.nds.droid.app.testcases.ChannelZapping;
 
 import com.nds.core.FeatureNotSupportedException;
-import com.nds.droid.app.helper.CFGDataHelper;
 import com.nds.droid.app.helper.ServiceSelector;
 import com.nds.droid.framework.testapp.TestCase;
 import com.nds.droid.framework.testapp.TestCaseParam;
@@ -35,7 +34,6 @@ import com.nds.epg.si.SIManager;
 import com.nds.epg.si.service.DVBServiceFilter;
 import com.nds.epg.si.service.DVBServiceLocator;
 import com.nds.epg.si.service.InvalidServiceFilterException;
-import com.nds.epg.si.service.ServiceNotFoundException;
 import com.nds.epg.si.service.Service;
 import com.nds.epg.si.service.ServiceList;
 import com.nds.epg.si.service.ServiceLocator;
@@ -78,8 +76,6 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 
 	Listener listener = null;
 
-	private int actTsSdClrSevice = 0;
-
 	public boolean init(String sequenceId, TestCaseParam param) {
 
 		TestLog.debug("Inside init");
@@ -93,8 +89,6 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 
 		listener = new Listener();
 
-		CFGDataHelper cfgHelper = new CFGDataHelper();
-		actTsSdClrSevice = cfgHelper.getActTS_SD_CLR_Service();
 		return true;
 	}
 
@@ -113,9 +107,7 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 
 			streamManager = StreamManager.getInstance();
 
-			TestLog.debug("ZapFromOneChannelToAnotherChannelInHomeTS, init"
-				+ ", tuning to channel no: " + actTsSdClrSevice);
-			serviceSelector.tuneToChannel(actTsSdClrSevice);
+			streamManager.tune(serviceLocator, true);
 
 			stream = streamManager.getStream();
 
@@ -123,7 +115,7 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 					.getServiceLocator();
 
 			tsTunedId = dvbseviceLocatorLive.getTransportStreamId();
-			TestLog.debug("GOT TS_ID of currently tuned sevice:" + tsTunedId);
+
 			while (serviceList.hasNext()) {
 
 				service = (Service) serviceList.next();
@@ -157,11 +149,7 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 			TestLog.debug("InvalidParameterException");
 			e.printStackTrace();
 
-		} catch (ServiceNotFoundException e) {
-			TestLog.debug("ServiceNotFoundException is occured !!!!!"
-				+ e.getMessageId());
-			e.printStackTrace();
-        } catch (FeatureNotSupportedException e) {
+		} catch (FeatureNotSupportedException e) {
 
 			TestLog.debug("FeatureNotSupportedException");
 			e.printStackTrace();
