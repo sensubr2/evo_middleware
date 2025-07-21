@@ -74,9 +74,9 @@
       <equals arg1="${FEATURE_ENABLE_HEP_SUPPORT}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
-  <condition property="feature_GSA_off">
+  <condition property="feature_GSA_on">
     <and>
-      <equals arg1="${FEATURE_GLOBAL_SEARCH}" arg2="off" casesensitive="false" trim="true" />
+      <equals arg1="${FEATURE_GLOBAL_SEARCH}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
   <condition property="feature_Mosaic_off">
@@ -148,7 +148,7 @@
       <include name="**/testcases/SignalLock/**" />
       <include name="**/testcases/Graphics/**" />
       <include name="**/testcases/booking/**" />
-      <include name="**/testcases/SIData/**" />
+      <include name="**/testcases/SIData/**" if="feature_GSA_on" />
       <include name="**/testcases/ProgramInfo/**" />
       <include name="**/testcases/StandBy/**" />
       <include name="**/testcases/LnbSetup/**" />
