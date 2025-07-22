@@ -116,13 +116,8 @@
     <delete file="${deploy}/TestApp.fdr" />
   </target>
 
-  <!-- Copy the correct TestApp.java file depending on the target -->
+  <!-- Copy default TestApp.java  -->
   <target name="copyTestApp">
-    <antcall target="copyNormalTestApp"/>
-  </target>
-
-  <!-- Copy default TestApp.java if target_enzbb1_off is set -->
-  <target name="copyNormalTestApp" if="target_enzbb1_off">
     <copy file="${src}/../TestApp.java" tofile="${src}/TestApp.java"/>
   </target>
 
