@@ -427,7 +427,7 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 						dvbServiceIndex = serviceIndex;
 						dvbServiceFound = true;
 						TestLog.debug(testcaseName
-								+ ", findDvbServiceIndexes, <<< DVB service Found >>>, service name["
+								+ ", findDvbServiceIndexes, DVB service Found, service name["
 								+ serviceIndex + "] = "
 								+ service.getServiceName()
 								+ ", dvbServiceIndex = " + dvbServiceIndex);

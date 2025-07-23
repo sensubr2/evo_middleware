@@ -172,7 +172,7 @@ public class TestCase6 extends TestCase {
 
             if (monitorSiTableFlag == false) {
 
-                TestLog.debug("SITableAcquired >>> [Table ID : " + tableID
+                TestLog.debug("SITableAcquired [Table ID : " + tableID
                         + "]");
 
                 if (tableID == MonitorSITableStatusListener.EIT_PF_TABLE_ID) {

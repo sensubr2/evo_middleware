@@ -188,7 +188,7 @@ public class SIData_004_NDayEventOfTwoService extends TestCase implements
 						dvbServiceIndex = serviceIndex;
 						dvbServiceFound = true;
 						TestLog.info(TN
-								+ "getDvbAndIpServiceIndexes, <<< DVB service Found >>>, service name["
+								+ "getDvbAndIpServiceIndexes, DVB service Found , service name["
 								+ serviceIndex + "] = "
 								+ service.getServiceName()
 								+ ", dvbServiceIndex = " + dvbServiceIndex);
@@ -200,7 +200,7 @@ public class SIData_004_NDayEventOfTwoService extends TestCase implements
 						ipServiceIndex = serviceIndex;
 						ipServiceFound = true;
 						TestLog.info(TN
-								+ "getDvbAndIpServiceIndexes, <<< IP service Found >>>, service name["
+								+ "getDvbAndIpServiceIndexes, IP service Found, service name["
 								+ serviceIndex + "] = "
 								+ service.getServiceName()
 								+ ", ipServiceIndex = " + ipServiceIndex);
