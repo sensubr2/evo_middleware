@@ -11,6 +11,8 @@ on:
       - 'evo_tools/L1Tests/**'  # Ignore L1
       - 'evo_tools/L2Tests/**'  # Ignore L2
       - 'evo_tools/droid/**'    # Ignore droid(L3) changes
+    types:
+      - ready_for_review
   #workflow_dispatch: # Allows manual triggering
 
 concurrency:
@@ -22,7 +24,7 @@ jobs:
     name: L4_EVO_Tataplay
     runs-on: EngIT
     needs: [HW] # This job summarizes the results of the HW and VSTB group jobs.
-    if: always()
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -51,7 +53,7 @@ jobs:
     name: HW
     runs-on: EngIT
     needs: [IVY_HEVC_ON, IVY_HEVC_OFF, Panna_HEVC_ON, Zoran_ZapHD] # This job summarizes the results of the HW and VSTB group jobs.
-    if: always()
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -79,6 +81,7 @@ jobs:
   IVY_HEVC_ON:
       name: "ZapHDHEVC_IVY"
       runs-on: EngIT
+      if: ${{ github.event.pull_request.draft == false }}
       permissions:
         contents: read
         statuses: write
@@ -120,6 +123,7 @@ jobs:
   IVY_HEVC_OFF:
       name: "ZapHD_IVY"
       runs-on: EngIT
+      if: ${{ github.event.pull_request.draft == false }}
       permissions:
         contents: read
         statuses: write
@@ -161,6 +165,7 @@ jobs:
   Panna_HEVC_ON:
       name: "ZapHDHEVC_panna"
       runs-on: EngIT
+      if: ${{ github.event.pull_request.draft == false }}
       permissions:
         contents: read
         statuses: write
@@ -202,6 +207,7 @@ jobs:
   Zoran_ZapHD:
       name: "ZapHD_Zoran"
       runs-on: EngIT
+      if: ${{ github.event.pull_request.draft == false }}
       permissions:
         contents: read
         statuses: write

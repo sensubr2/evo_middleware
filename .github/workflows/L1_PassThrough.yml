@@ -7,11 +7,14 @@ on:
     paths:
       - '.github/**'
       - 'evo_tools/droid/**'
+    types:
+      - ready_for_review
 
 jobs:
   L1:
     name: L1
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Pass L1 for workflow changes
         run: |

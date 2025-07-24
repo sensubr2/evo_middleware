@@ -11,6 +11,8 @@ on:
       - 'evo_tools/L1Tests/**'  # Ignore L1
       - 'evo_tools/L2Tests/**'  # Ignore L2
       - 'evo_tools/droid/**'    # Ignore droid(L3) changes
+    types:
+      - ready_for_review
   #workflow_dispatch: # Allows manual triggering
 
 concurrency:
@@ -20,6 +22,7 @@ concurrency:
 jobs:
   L4_IVP_Astro_Bein:
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses

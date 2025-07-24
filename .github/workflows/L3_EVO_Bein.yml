@@ -8,6 +8,8 @@ on:
         - '.github/**'
         - 'evo_tools/L1Tests/**'  # Ignore L1
         - 'evo_tools/L2Tests/**'  # Ignore L2
+    types:
+      - ready_for_review
 
 
 concurrency:
@@ -22,7 +24,7 @@ jobs:
     name: L3_EVO_Bein
     runs-on: EngIT
     needs: [VSTB] # This job summarizes the results of the HW and VSTB group jobs.
-    if: always()
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -54,6 +56,7 @@ jobs:
   VSTB:
     name: VSTB
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     needs:
       - L3_Evo_Bein_vSTB_ZapHD_Pace
       - L3_Evo_Bein_vSTB_ZapHD_Tch
@@ -87,6 +90,7 @@ jobs:
   L3_Evo_Bein_vSTB_ZapHD_Pace:
     name: "ZapHD_Pace_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -128,6 +132,7 @@ jobs:
   L3_Evo_Bein_vSTB_ZapHD_Tch:
     name: "ZapHD_Tch_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write

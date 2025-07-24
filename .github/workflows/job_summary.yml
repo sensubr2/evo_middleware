@@ -15,6 +15,7 @@ on:
 jobs:
   summarize:
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5

@@ -9,6 +9,8 @@ on:
     paths-ignore: # Ignore changes in these paths
       - '.github/**' # Ignore any changes within the .github directory
       - 'evo_tools/droid/**'    # Ignore droid(L3) changes
+    types:
+      - ready_for_review
   #workflow_dispatch: # Allows manual triggering
 
 concurrency:
@@ -18,6 +20,7 @@ concurrency:
 jobs:
   L2:
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read    # Required to checkout the repository
       statuses: write  # Required to update commit statuses

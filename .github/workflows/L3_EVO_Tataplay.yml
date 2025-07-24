@@ -8,7 +8,8 @@ on:
         - '.github/**'
         - 'evo_tools/L1Tests/**'  # Ignore L1
         - 'evo_tools/L2Tests/**'  # Ignore L2
-
+    types:
+      - ready_for_review
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -22,7 +23,7 @@ jobs:
     name: L3_EVO_Tataplay
     runs-on: EngIT
     needs: [HW, VSTB] # This job summarizes the results of the HW and VSTB group jobs.
-    if: always()
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -56,7 +57,7 @@ jobs:
     runs-on: EngIT
     needs:
       - L3_Evo_Tataplay_HW_PVRHD_Leo
-    if: always()
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -96,7 +97,7 @@ jobs:
       - L3_Evo_Tataplay_vSTB_ZapHD_Nova
       - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
       - L3_Evo_Tataplay_vSTB_PVRHD_Leo
-    if: always()
+    if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -127,6 +128,7 @@ jobs:
   L3_Evo_Tataplay_HW_PVRHD_Leo:
     name: "PVRHD_Leo_HW"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -168,6 +170,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY:
     name: "ZapHDHEVC_IVY_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -209,6 +212,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna:
     name: "ZapHDHEVC_Panna_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -250,6 +254,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
     name: "ZapHDHEVC_Phoenix1_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -291,6 +296,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
     name: "ZapHDHEVC_Phoenix3_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -332,6 +338,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
     name: "ZapHDHEVC_T51_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -373,6 +380,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52:
     name: "ZapHDHEVC_T52_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -414,6 +422,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_PVRHD_Leo:
     name: "PVRHD_Leo_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -455,6 +464,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHD_Jade:
     name: "ZapHD_Jade_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -496,6 +506,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
     name: "ZapHD_Jupiter_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -537,6 +548,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
     name: "ZapHD_Kaon_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -578,6 +590,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHD_Nova:
     name: "ZapHD_Nova_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
@@ -619,6 +632,7 @@ jobs:
   L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
     name: "ZapHD_Zoran_VSTB"
     runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
     permissions:
       contents: read
       statuses: write
