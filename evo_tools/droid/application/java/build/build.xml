@@ -116,6 +116,16 @@
     <delete file="${deploy}/TestApp.fdr" />
   </target>
 
+  <!-- Generate COMMIT_RUN_Link.xml and DAILY_RUN_Link.xml from Master_RUN_LINK.xml -->
+  <target name="generate-run-links">
+    <exec executable="bash" dir="${basedir}" failonerror="true">
+    <!-- Export environment variables here -->
+    <env key="FEATURE_GLOBAL_SEARCH" value="${buildenvironment.JAVA_FEATURE_GLOBAL_SEARCH}" />
+    <env key="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
+    <!-- Argument to execute the shell script -->
+    <arg value="generate_run_links.sh"/>
+    </exec>
+  </target>
   <!-- Copy default TestApp.java  -->
   <target name="copyTestApp">
     <copy file="${src}/../TestApp.java" tofile="${src}/TestApp.java"/>
@@ -123,7 +133,7 @@
 
   <!-- Main build target: compiles, packages, and prepares output -->
   <target name="build"
-          depends="clean, init, copyTestApp">
+          depends="clean, generate-run-links, init, copyTestApp">
 
     <!-- Compile Java sources, including testcases and always-needed files -->
     <javac srcdir="${src}"

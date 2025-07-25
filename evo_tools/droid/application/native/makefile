@@ -341,6 +341,11 @@ else
 	export JAVA_FEATURE_EMD_SUPPORT:=off
 endif
 
+ifeq ($(FEATURE_USB_CAM), used)
+	export JAVA_FEATURE_USB_CAM:=on
+else
+	export JAVA_FEATURE_USB_CAM:=off
+endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
