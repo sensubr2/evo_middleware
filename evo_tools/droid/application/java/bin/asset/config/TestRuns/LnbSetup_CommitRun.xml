@@ -1,8 +1,0 @@
-<!--  Lnb Setup  TestCases -->
-<project name="EPG Engine">
-
-       <suite name="LnbSetup" desc="Test cases for LNB setup" enable="false">
-               <testcase name="S9_T1_LnbSetup" enable ="false" desc="lnb related test cases"/>
-       </suite>
-
-</project>
