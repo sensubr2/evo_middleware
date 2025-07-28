@@ -346,6 +346,12 @@ ifeq ($(FEATURE_USB_CAM), used)
 else
 	export JAVA_FEATURE_USB_CAM:=off
 endif
+
+ifeq ($(FEATURE_XTV_TWO_STEP_INIT), used)
+	export JAVA_FEATURE_XTV_TWO_STEP_INIT:=on
+else
+	export JAVA_FEATURE_XTV_TWO_STEP_INIT:=off
+endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

@@ -25,10 +25,17 @@ else
 fi
 
 if [[ "${FEATURE_GLOBAL_SEARCH,,}" == "on" ]]; then
-    feature_GSA_on=true
+    FEATURE_GSA_ON=true
 else
-    feature_GSA_on=false
+    FEATURE_GSA_ON=false
 fi
+
+if [[ "${FEATURE_XTV_TWO_STEP_INIT,,}" == "on" ]]; then
+    FEATURE_XTV_TWO_STEP_INIT_ON=true
+else
+    FEATURE_XTV_TWO_STEP_INIT_ON=false
+fi
+
 echo '<project name="COMMIT_RUN_Link">' > "$COMMIT_XML"
 echo '<project name="DAILY_RUN_Link">' > "$DAILY_XML"
 
@@ -51,8 +58,10 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
         cond_value=""
         if [ "$IF_ATTR" = "PVR_TEST_SUITE_ENABLE" ]; then
             cond_value="$PVR_TEST_SUITE_ENABLE"
-        elif [ "$IF_ATTR" = "feature_GSA_on" ]; then
-            cond_value="$feature_GSA_on"
+        elif [ "$IF_ATTR" = "FEATURE_GSA_ON" ]; then
+            cond_value="$FEATURE_GSA_ON"
+        elif [ "$IF_ATTR" = "FEATURE_XTV_TWO_STEP_INIT_ON" ]; then
+            cond_value="$FEATURE_XTV_TWO_STEP_INIT_ON"
         else
             cond_value="true" # Default to true for unknown conditions
         fi

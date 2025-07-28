@@ -13,7 +13,7 @@
 
   <link name="config/TestRuns/Event.xml"  desc="Event Feature" enable="true" run="All"/>
 
-  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="All"/>
+  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="All" if="FEATURE_XTV_TWO_STEP_INIT_ON"/>
 
   <link name="config/TestRuns/ProgramInfo.xml" desc="program info" enable="true" run="All"/>
 
@@ -21,7 +21,7 @@
 
   <link name="config/TestRuns/LnbSetup.xml" desc="LNB test cases" enable="false" run="All"/>
 
-  <link name="config/TestRuns/SIData.xml" desc="SIData test cases" enable="true" run="All" if="feature_GSA_on"/>
+  <link name="config/TestRuns/SIData.xml" desc="SIData test cases" enable="true" run="All" if="FEATURE_GSA_ON"/>
 
   <link name="config/TestRuns/BookRecording_DailyRun.xml" desc="List of test cases to Book Recordings" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
 

@@ -30,6 +30,7 @@
   <property name="FEATURE_EMD_SUPPORT" value="${buildenvironment.JAVA_FEATURE_EMD_SUPPORT}" />
   <property name="FEATURE_DRM_ABR_LINEARTV" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_LINEARTV}" />
   <property name="FEATURE_DRM_ABR_VOD" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_VOD}" />
+  <property name="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
@@ -74,7 +75,7 @@
       <equals arg1="${FEATURE_ENABLE_HEP_SUPPORT}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
-  <condition property="feature_GSA_on">
+  <condition property="FEATURE_GSA_ON">
     <and>
       <equals arg1="${FEATURE_GLOBAL_SEARCH}" arg2="on" casesensitive="false" trim="true" />
     </and>
@@ -99,7 +100,12 @@
       <equals arg1="${buildenvironment.BOX_TYPE}" arg2="XTV" casesensitive="false" trim="true" />
     </and>
    </condition>
-  
+  <condition property="FEATURE_XTV_TWO_STEP_INIT_ON">
+    <and>
+      <equals arg1="${FEATURE_XTV_TWO_STEP_INIT}" arg2="on" casesensitive="false" trim="true" />
+    </and>
+   </condition>
+
   <!-- End of feature-based conditions -->
 
   <!-- Create output directory for compiled classes -->
@@ -122,6 +128,7 @@
     <!-- Export environment variables here -->
     <env key="FEATURE_GLOBAL_SEARCH" value="${buildenvironment.JAVA_FEATURE_GLOBAL_SEARCH}" />
     <env key="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
+    <env key="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>
@@ -152,8 +159,8 @@
       <include name="**/testcases/liveView/**" />
       <include name="**/testcases/SignalLock/**" />
       <include name="**/testcases/Graphics/**" />
-      <include name="**/testcases/booking/**" />
-      <include name="**/testcases/SIData/**" if="feature_GSA_on" />
+      <include name="**/testcases/booking/**" if="FEATURE_XTV_TWO_STEP_INIT_ON"/>
+      <include name="**/testcases/SIData/**" if="FEATURE_GSA_ON" />
       <include name="**/testcases/ProgramInfo/**" />
       <include name="**/testcases/StandBy/**" />
       <include name="**/testcases/LnbSetup/**" />
