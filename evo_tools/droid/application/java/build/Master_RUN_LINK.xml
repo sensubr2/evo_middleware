@@ -29,4 +29,6 @@
   
   <link name="config/TestRuns/Bmail.xml" desc="Bmail Feature" enable="false" run="Daily"/>
 
+  <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="All"/>
+
 </project>

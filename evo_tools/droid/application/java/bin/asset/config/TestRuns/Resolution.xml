@@ -1,0 +1,5 @@
+<project name="Core Droid">
+    <suite name="Resolution" desc="Test cases for resolution feature" enable="true">
+			<testcase name="S10_T1_Resolution" enable="true" desc="Set Resolution as 576i, 576p, 720p, 1080i for HD Port"/>
+	</suite>
+</project>

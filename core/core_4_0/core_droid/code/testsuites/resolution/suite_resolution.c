@@ -1,4 +1,4 @@
-/****************************************************************************** 
+/******************************************************************************
 *Copyright (c) 2010    : NDS
 *
 * P R O P R I E T A R Y    &    C O N F I D E N T I A L
@@ -18,8 +18,8 @@
 *  Author              : Daniel Rex
 *  Originated          : 26/04/2011
 *
-*  Description         : Gets the test case id and calls the corresponding  
-*                        testcase.                     
+*  Description         : Gets the test case id and calls the corresponding
+*                        testcase.
 *
 ******************************************************************************/
 
@@ -51,7 +51,7 @@
 #define RESOLUTION_TESTCASE_001 (RESOLUTION_TESTCASE_ID_START + 0)  /* 20901 */
 #define RESOLUTION_TESTCASE_002 (RESOLUTION_TESTCASE_ID_START + 1)  /* 20902 */
 #define RESOLUTION_TESTCASE_003 (RESOLUTION_TESTCASE_ID_START + 2)  /* 20903 */
-#define RESOLUTION_TESTCASE_004 (RESOLUTION_TESTCASE_ID_START + 3)  /* 20904 */ 
+#define RESOLUTION_TESTCASE_004 (RESOLUTION_TESTCASE_ID_START + 3)  /* 20904 */
 #define RESOLUTION_TESTCASE_005 (RESOLUTION_TESTCASE_ID_START + 4)  /* 20905 */
 #define RESOLUTION_TESTCASE_006 (RESOLUTION_TESTCASE_ID_START + 5)  /* 20906 */
 #define RESOLUTION_TESTCASE_007 (RESOLUTION_TESTCASE_ID_START + 6)  /* 20907 */
@@ -144,231 +144,231 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
     DROID_CORE_DEBUG((CORE_SEVERITY_ENTRY, INS_FILE_LINE, \
                      "TestSuite_Resolution",              \
                      "TestCase_ID:[%d]", testcase_id));
-    
+
     switch(testcase_id)
     {
         case RESOLUTION_TESTCASE_001:
         {
             /* testcase to set the resolution to 576i for HDMI_AV_PORT */
-            status = RESOLUTION_001_SetResolutionTo576iHDPort();
+            status = RESOLUTION_001_SetResolutionTo576iHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_002:
         {
             /* testcase to set the resolution to 576p for HDMI_AV_PORT */
-            status = RESOLUTION_002_SetResolutionTo576pHDPort();
+            status = RESOLUTION_002_SetResolutionTo576pHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_003:
         {
             /* testcase to set the resolution to 720p for HDMI_AV_PORT */
-            status = RESOLUTION_003_SetResolutionTo720pHDPort();
+            status = RESOLUTION_003_SetResolutionTo720pHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_004:
         {
             /* testcase to set the resolution to 1080i for HDMI_AV_PORT */
-            status = RESOLUTION_004_SetResolutionTo1080iHDPort();
+            status = RESOLUTION_004_SetResolutionTo1080iHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_005:
         {
             /* testcase to set the resolution to 576i for YPrPb_AV_PORT */
-            status = RESOLUTION_005_SetResolutionTo576iYPrPbPort();
+            status = RESOLUTION_005_SetResolutionTo576iYPrPbPort(testcase_id);
         }
         break;
 
-        
+
         case RESOLUTION_TESTCASE_006:
         {
             /* testcase to set the resolution to 576p for YPrPb_AV_PORT */
-            status = RESOLUTION_006_SetResolutionTo576pYPrPbPort();
+            status = RESOLUTION_006_SetResolutionTo576pYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_007:
         {
             /* testcase to set the resolution to 720p for YPrPb_AV_PORT */
-            status = RESOLUTION_007_SetResolutionTo720pYPrPbPort();
+            status = RESOLUTION_007_SetResolutionTo720pYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_008:
         {
             /* testcase to set the resolution to 1080i for YPrPb_AV_PORT */
-            status = RESOLUTION_008_SetResolutionTo1080iYPrPbPort();
+            status = RESOLUTION_008_SetResolutionTo1080iYPrPbPort(testcase_id);
         }
-        break;        
+        break;
 
         case RESOLUTION_TESTCASE_009:
         {
             /* testcase to change the resolution from 576i to 576p for HDMI_AV_PORT */
-            status = RESOLUTION_009_ChangeResolution576iTo576pInHDPort();
+            status = RESOLUTION_009_ChangeResolution576iTo576pInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_010:
         {
             /* testcase to change the resolution from 576i to 720p for HDMI_AV_PORT */
-            status = RESOLUTION_010_ChangeResolution576iTo720pInHDPort();
+            status = RESOLUTION_010_ChangeResolution576iTo720pInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_011:
         {
             /* testcase to change the resolution from 576i to 1080i for HDMI_AV_PORT */
-            status = RESOLUTION_011_ChangeResolution576iTo1080iInHDPort();
+            status = RESOLUTION_011_ChangeResolution576iTo1080iInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_012:
         {
             /* testcase to change the resolution from 576p to 576i for HDMI_AV_PORT */
-            status = RESOLUTION_012_ChangeResolution576pTo576iInHDPort();
+            status = RESOLUTION_012_ChangeResolution576pTo576iInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_013:
         {
             /* testcase to change the resolution from 576p to 720p for HDMI_AV_PORT */
-            status = RESOLUTION_013_ChangeResolution576pTo720pInHDPort();
+            status = RESOLUTION_013_ChangeResolution576pTo720pInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_014:
         {
             /* testcase to change the resolution from 576p to 1080i for HDMI_AV_PORT */
-            status = RESOLUTION_014_ChangeResolution576pTo1080iInHDPort();
+            status = RESOLUTION_014_ChangeResolution576pTo1080iInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_015:
         {
             /* testcase to change the resolution from 720p to 576i for HDMI_AV_PORT */
-            status = RESOLUTION_015_ChangeResolution720pTo576iInHDPort();
+            status = RESOLUTION_015_ChangeResolution720pTo576iInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_016:
         {
             /* testcase to change the resolution from 720p to 576p for HDMI_AV_PORT */
-            status = RESOLUTION_016_ChangeResolution720pTo576pInHDPort();
+            status = RESOLUTION_016_ChangeResolution720pTo576pInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_017:
         {
             /* testcase to change the resolution from 720p to 1080i for HDMI_AV_PORT */
-            status = RESOLUTION_017_ChangeResolution720pTo1080iInHDPort();
+            status = RESOLUTION_017_ChangeResolution720pTo1080iInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_018:
         {
             /* testcase to change the resolution from 1080i to 576i for HDMI_AV_PORT */
-            status = RESOLUTION_018_ChangeResolution1080iTo576iInHDPort();
+            status = RESOLUTION_018_ChangeResolution1080iTo576iInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_019:
         {
             /* testcase to change the resolution from 1080i to 576p for HDMI_AV_PORT */
-            status = RESOLUTION_019_ChangeResolution1080iTo576pInHDPort();
+            status = RESOLUTION_019_ChangeResolution1080iTo576pInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_020:
         {
             /* testcase to change the resolution from 1080i to 720p for HDMI_AV_PORT */
-            status = RESOLUTION_020_ChangeResolution1080iTo720pInHDPort();
+            status = RESOLUTION_020_ChangeResolution1080iTo720pInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_021:
         {
             /* testcase to change the resolution from 576i to 576p for YPrPb_AV_PORT */
-            status = RESOLUTION_021_ChangeResolution576iTo576pInYPrPbPort();
+            status = RESOLUTION_021_ChangeResolution576iTo576pInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_022:
         {
             /* testcase to change the resolution from 576i to 720p for YPrPb_AV_PORT */
-            status = RESOLUTION_022_ChangeResolution576iTo720pInYPrPbPort();
+            status = RESOLUTION_022_ChangeResolution576iTo720pInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_023:
         {
             /* testcase to change the resolution from 576i to 1080i for YPrPb_AV_PORT */
-            status = RESOLUTION_023_ChangeResolution576iTo1080iInYPrPbPort();
+            status = RESOLUTION_023_ChangeResolution576iTo1080iInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_024:
         {
             /* testcase to change the resolution from 576p to 576i for YPrPb_AV_PORT */
-            status = RESOLUTION_024_ChangeResolution576pTo576iInYPrPbPort();
+            status = RESOLUTION_024_ChangeResolution576pTo576iInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_025:
         {
             /* testcase to change the resolution from 576p to 720p for YPrPb_AV_PORT */
-            status = RESOLUTION_025_ChangeResolution576pTo720pInYPrPbPort();
+            status = RESOLUTION_025_ChangeResolution576pTo720pInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_026:
         {
             /* testcase to change the resolution from 576p to 1080i for YPrPb_AV_PORT */
-            status = RESOLUTION_026_ChangeResolution576pTo1080iInYPrPbPort();
+            status = RESOLUTION_026_ChangeResolution576pTo1080iInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_027:
         {
             /* testcase to change the resolution from 720p to 576i for YPsrPb_AV_PORT */
-            status = RESOLUTION_027_ChangeResolution720pTo576iInYPrPbPort();
+            status = RESOLUTION_027_ChangeResolution720pTo576iInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_028:
         {
             /* testcase to change the resolution from 720p to 576p for YPrPb_AV_PORT */
-            status = RESOLUTION_028_ChangeResolution720pTo576pInYPrPbPort();
+            status = RESOLUTION_028_ChangeResolution720pTo576pInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_029:
         {
             /* testcase to change the resolution from 720p to 1080i for YPrPb_AV_PORT */
-            status = RESOLUTION_029_ChangeResolution720pTo1080iInYPrPbPort();
+            status = RESOLUTION_029_ChangeResolution720pTo1080iInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_030:
         {
             /* testcase to change the resolution from 1080i to 576i for YPrPb_AV_PORT */
-            status = RESOLUTION_030_ChangeResolution1080iTo576iInYPrPbPort();
+            status = RESOLUTION_030_ChangeResolution1080iTo576iInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_031:
         {
             /* testcase to change the resolution from 1080i to 576p for YPrPb_AV_PORT */
-            status = RESOLUTION_031_ChangeResolution1080iTo576pInYPrPbPort();
+            status = RESOLUTION_031_ChangeResolution1080iTo576pInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_032:
         {
             /* testcase to change the resolution from 1080i to 720p for YPrPb_AV_PORT */
-            status = RESOLUTION_032_ChangeResolution1080iTo720pInYPrPbPort();
+            status = RESOLUTION_032_ChangeResolution1080iTo720pInYPrPbPort(testcase_id);
         }
         break;
 
@@ -376,7 +376,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 576i for HD Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_033_SetResolTo576iGoToStandByCheckResolInHDPort();
+            status = RESOLUTION_033_SetResolTo576iGoToStandByCheckResolInHDPort(testcase_id);
         }
         break;
 
@@ -384,7 +384,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 576p for HD Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_034_SetResolTo576pGoToStandByCheckResolInHDPort();
+            status = RESOLUTION_034_SetResolTo576pGoToStandByCheckResolInHDPort(testcase_id);
         }
         break;
 
@@ -392,7 +392,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 720p for HD Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_035_SetResolTo720pGoToStandByCheckResolInHDPort();
+            status = RESOLUTION_035_SetResolTo720pGoToStandByCheckResolInHDPort(testcase_id);
         }
         break;
 
@@ -400,7 +400,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 1080i for HD Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_036_SetResolTo1080iGoToStandByCheckResolInHDPort();
+            status = RESOLUTION_036_SetResolTo1080iGoToStandByCheckResolInHDPort(testcase_id);
         }
         break;
 
@@ -408,7 +408,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 576i for YPrPb Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_037_SetResolTo576iGoToStandByCheckResolInYPrPbPort();
+            status = RESOLUTION_037_SetResolTo576iGoToStandByCheckResolInYPrPbPort(testcase_id);
         }
         break;
 
@@ -416,7 +416,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 576p for YPrPb Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_038_SetResolTo576pGoToStandByCheckResolInYPrPbPort();
+            status = RESOLUTION_038_SetResolTo576pGoToStandByCheckResolInYPrPbPort(testcase_id);
         }
         break;
 
@@ -425,7 +425,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 720p for YPrPb Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_039_SetResolTo720pGoToStandByCheckResolInYPrPbPort();
+            status = RESOLUTION_039_SetResolTo720pGoToStandByCheckResolInYPrPbPort(testcase_id);
         }
         break;
 
@@ -434,83 +434,83 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
         {
             /* Test case to set the resolution to 1080i for YPrPb Port, go to stand by and come
              * out of stand by and check the resolution*/
-            status = RESOLUTION_040_SetResolTo1080iGoToStandByCheckResolInYPrPbPort();
+            status = RESOLUTION_040_SetResolTo1080iGoToStandByCheckResolInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_041:
         {
             /* Test case to set the resolution to 576i for HD Port, twice */
-            status = RESOLUTION_041_SetResolTo576iTwiceInHDPort();
+            status = RESOLUTION_041_SetResolTo576iTwiceInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_042:
         {
             /* Test case to set the resolution to 576p for HD Port, twice */
-            status = RESOLUTION_042_SetResolTo576pTwiceInHDPort();
+            status = RESOLUTION_042_SetResolTo576pTwiceInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_043:
         {
             /* Test case to set the resolution to 720p for HD Port, twice */
-            status = RESOLUTION_043_SetResolTo720pTwiceInHDPort();
+            status = RESOLUTION_043_SetResolTo720pTwiceInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_044:
         {
             /* Test case to set the resolution to 1080i for HD Port, twice */
-            status = RESOLUTION_044_SetResolTo1080iTwiceInHDPort();
+            status = RESOLUTION_044_SetResolTo1080iTwiceInHDPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_045:
         {
             /* Test case to set the resolution to 576i for YPrPb Port, twice */
-            status = RESOLUTION_045_SetResolTo576iTwiceInYPrPbPort();
+            status = RESOLUTION_045_SetResolTo576iTwiceInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_046:
         {
             /* Test case to set the resolution to 576p for YPrPb Port, twice */
-            status = RESOLUTION_046_SetResolTo576pTwiceInYPrPbPort();
+            status = RESOLUTION_046_SetResolTo576pTwiceInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_047:
         {
             /* Test case to set the resolution to 720p for YPrPb Port, twice */
-            status = RESOLUTION_047_SetResolTo720pTwiceInYPrPbPort();
+            status = RESOLUTION_047_SetResolTo720pTwiceInYPrPbPort(testcase_id);
         }
         break;
 
         case RESOLUTION_TESTCASE_048:
         {
             /* Test case to set the resolution to 1080i for YPrPb Port, twice */
-            status = RESOLUTION_048_SetResolTo1080iTwiceInYPrPbPort();
+            status = RESOLUTION_048_SetResolTo1080iTwiceInYPrPbPort(testcase_id);
         }
-        break;      
+        break;
 
         case RESOLUTION_TESTCASE_049:
         {
             /* Test case to set the resolution to 4K for HDMI  Port  */
-            status = RESOLUTION_049_SetResolutionTo4KHDPort();
+            status = RESOLUTION_049_SetResolutionTo4KHDPort(testcase_id);
         }
         break;
 		case RESOLUTION_TESTCASE_050:
         {
             /* Test case to set the EEDID Override mode to False */
-            status = RESOLUTION_050_Disable_EDID_Preference();
+            status = RESOLUTION_050_Disable_EDID_Preference(testcase_id);
         }
         break;
 
 		case RESOLUTION_TESTCASE_051:
 		{
             /* Test case to set the EEDID Override mode to TRUE */
-			status = RESOLUTION_051_Enable_EDID_Preference();
+			status = RESOLUTION_051_Enable_EDID_Preference(testcase_id);
 		}
 		break;
 
@@ -520,7 +520,7 @@ STATUS TestSuite_Resolution(ULONG testcase_id)
 
     DROID_CORE_DEBUG((CORE_SEVERITY_EXIT, INS_FILE_LINE, "TestSuite_Resolution",\
                 "status:[%d]", status));
-    
+
     return(status);
 }
 
