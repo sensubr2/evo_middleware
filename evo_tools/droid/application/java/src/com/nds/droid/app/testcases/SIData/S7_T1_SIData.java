@@ -199,9 +199,9 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 		}
 		
 		/**
-		 * delay of 20 sec for tuning to happen
+		 * delay of 40 sec for tune and collect SI event info
 		 */
-		stall(20000);
+		stall(40000);
 		TestLog.debug(testcaseName + " init ends, status = " + status);
 		return status;
 	}
