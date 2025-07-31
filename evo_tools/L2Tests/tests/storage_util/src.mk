@@ -38,17 +38,16 @@
 ##############################################################################
 
 set( SOURCE_FILES
-    ${SRC_FILE_OFFSET}/code/storage_util/storage_version.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/nvram/code/nvram_tlv.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/nvram/code/nvmap.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/nvram/code/tlvmapper/tlvmap.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/storage_api.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/storage_config.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/nvram/code/nvutil.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/nvram/code/nvrecover.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/nvram/code/nvreset.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/flash/code/storage_ffs.c
-    ${SRC_FILE_OFFSET}/code/storage_util/src/nvram/code/tlvmapper/${CUSTOMER}/${TARGET}/custommap.c
+    ${SRC_FILE_OFFSET}/storage_util/storage_version.c
+    ${SRC_FILE_OFFSET}/storage_util/src/nvram/code/nvram_tlv.c
+    ${SRC_FILE_OFFSET}/storage_util/src/nvram/code/nvmap.c
+    ${SRC_FILE_OFFSET}/storage_util/src/nvram/code/tlvmapper/tlvmap.c
+    ${SRC_FILE_OFFSET}/storage_util/src/storage_api.c
+    ${SRC_FILE_OFFSET}/storage_util/src/storage_config.c
+    ${SRC_FILE_OFFSET}/storage_util/src/nvram/code/nvutil.c
+    ${SRC_FILE_OFFSET}/storage_util/src/nvram/code/nvrecover.c
+    ${SRC_FILE_OFFSET}/storage_util/src/nvram/code/nvreset.c
+    ${SRC_FILE_OFFSET}/storage_util/src/flash/code/storage_ffs.c
 )
 ###################
 # End of Makefile #

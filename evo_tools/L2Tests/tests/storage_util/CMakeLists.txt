@@ -33,25 +33,27 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../..)
+   set(SRC_FILE_OFFSET ../../../../../../evo_middleware/engine)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
+   set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
 
     set(EMPTY_HEADERS_DIRS
          ${BASEDIR}/storage_util/)
 
    set(EMPTY_HEADERS
-#        New dummy headers will get added here
       ${BASEDIR}/storage_util/client.h
    )
+
+   file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
 
    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
       message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} do not exist")
    else()
    if (EMPTY_HEADERS)
        file(TOUCH ${EMPTY_HEADERS})
-   endif ()
+   endif()
    endif()
 
     include(defines.mk)

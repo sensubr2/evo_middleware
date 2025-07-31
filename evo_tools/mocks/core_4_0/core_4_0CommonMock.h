@@ -231,7 +231,7 @@ public:
 
     /* mock api */
     MOCK_METHOD(void, CoreDebugLog, (ULONG severity, const char* szFilename, long nLine, const char * fun_name, const char *msg, va_list args), ());
-    MOCK_METHOD(STATUS, APIAbortNetworkSearch,(void), ());
+    MOCK_METHOD(STATUS, APIAbortNetworkSearch,(), ());
     MOCK_METHOD(STATUS, APIActivateSevenSegmentDigit, (UBYTE digit_number,UBYTE segments), ());
     MOCK_METHOD(STATUS, APIAddSecondsToNdsTime,(NDS_TIME *nds_time, LONG seconds), ());
     MOCK_METHOD(STATUS, APIAnsiTimeTypeToNdsTime,(const ULONG *ansi_time_t, NDS_TIME *nds_time), ());
@@ -355,13 +355,11 @@ public:
     MOCK_METHOD(STATUS, APIDataServiceAction, (DATA_SERVICE_ACTION_TYPE ds_action, DATA_SERVICE_ACTION_PARAM *ds_action_param), ());
     MOCK_METHOD(STATUS, APIDcssStartReprogram, (DCSS_PROGRAM_DATA *reprogram_data), ());
     MOCK_METHOD(STATUS, APIDcssStopReprogram, (DCSS_VENDOR_TYPE odu_vendor_type), ());
-    //MOCK_METHOD(STATUS, APIDebug, (UBYTE comp_id, char *file_name, char *func_name, ULONG line, ULONG severity, const char *msg, ...), ());
 	MOCK_METHOD(STATUS, APIDebug, (UBYTE comp_id, char *file_name, char *func_name, ULONG line, ULONG severity, const char *msg, va_list va), ());
     MOCK_METHOD(STATUS, APIDeleteObject, (TAG tag), ());
     MOCK_METHOD(STATUS, APIDestroyPlayer, (ULONG handle), ());
     MOCK_METHOD(STATUS, APIDestroyPlayerSession, (ULONG player_handle, ULONG session_handle), ());
     MOCK_METHOD(STATUS, APIDisableBouquet, (), ());
-
     MOCK_METHOD(STATUS, APIDisableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ());
     MOCK_METHOD(STATUS, APIDownloadEMMPerformOperation, (DOWNLOAD_EMM_OPERATION emm_operation, DOWNLOAD_EMM_OPERATION_PARAM *emm_param), ());
     MOCK_METHOD(STATUS, APIDrawDataToStillPlane, (UBYTE *i_frame, ULONG num_bytes, USHORT x, USHORT y, UBYTE event_qualifier), ());
@@ -485,7 +483,6 @@ public:
     MOCK_METHOD(STATUS, APIGetXconnByType, (XCONNECTION *xconnection,  XCONNTYPE xconn_type), ());
     MOCK_METHOD(STATUS, APIGetXConnectionByType, (XCONNECTION *xconnection, XCONNTYPE conn_type), ());
     MOCK_METHOD(STATUS, APIGetXConnectionType, (XCONNECTION xconnection, XCONNTYPE *conn_type), ());
-    //MOCK_METHOD(STATUS, APIGFXKeyEvent_RegisterKeyEvents, (KeyEventHandler keyEventHandler, GFX_INPROC_CLIENT_TYPE inproc_client_type), ());
     MOCK_METHOD(STATUS, APIInitialiseContext, (CONTEXT *context, CONTEXT_ID *context_id), ());
     MOCK_METHOD(STATUS, APIInitiateManualDownload, (const SW_DWLD_TYPE  dwldtype, const USHORT sw_dwld_version), ());
     MOCK_METHOD(STATUS, APIInitiateThirdPartySWDld, (ULONG tps_id, ULONG device_id), ());
@@ -674,15 +671,8 @@ public:
     MOCK_METHOD(STATUS, APIWifiSetParam, (UBYTE device_number, WIFI_SET_PARAM_TYPE set_param_type, WIFI_SET_PARAM *set_param), ());
     MOCK_METHOD(STATUS, APIWriteNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr), ());
     MOCK_METHOD(STATUS, APIXLocatorEventMake, (XBOOL valid_event_id, const DVB_EVENT_REF *p_dvb_event_ref, XLOCATOR_EVENT *p_xloc_event), ());
-    MOCK_METHOD(STATUS, APIXSwitchSystemModeApp, (void), ());
-    MOCK_METHOD(STATUS, APIXSwitchSystemModeExternal, (void), ());
-	 /* Mock APIs for Bouquet Management */
-    /* MOCK_METHOD(STATUS, APIEnableBouquet, (USHORT bouquet_id), ());
-    MOCK_METHOD(STATUS, APIDisableBouquet, (), ()); */
-
-    /* Mock APIs for EIT Service Management */
-    /* MOCK_METHOD(STATUS, APIEnableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ()); */
-    /* MOCK_METHOD(STATUS, APIDisableEitService, (const SERVICE_REF *service_ref, TABLE_TYPE table), ()); */
+    MOCK_METHOD(STATUS, APIXSwitchSystemModeApp, (), ());
+    MOCK_METHOD(STATUS, APIXSwitchSystemModeExternal, (), ());
     MOCK_METHOD(STATUS, APIDisableAllEitServices, (TABLE_TYPE table), ());
 
     /* Mock APIs for Schedule Order Management */
@@ -690,17 +680,10 @@ public:
     MOCK_METHOD(STATUS, APIFinishScheduleOrder, (), ());
 
     /* Mock APIs for Network and Table Configuration */
-    /* MOCK_METHOD(STATUS, APISetNetworkId, (USHORT network_id), ()); */
-    /* MOCK_METHOD(STATUS, APISetTablePID, (TABLE_TYPE table_type, USHORT pid), ()); */
     MOCK_METHOD(STATUS, APISetTableTimeOut, (TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout), ());
     MOCK_METHOD(STATUS, APIGetTableTimeOut, (TABLE_TYPE table_type, BOOLEAN Other, USHORT *timeout), ());
 
-    /* Mock APIs for Passphrase Registration */
-    /* MOCK_METHOD(STATUS, APIRegisterNITPassphrase, (UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase), ()); */
-    /* MOCK_METHOD(STATUS, APIRegisterBATPassphrase, (UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase), ()); */
-
     /* Mock APIs for Event Information Requests */
-    /* MOCK_METHOD(STATUS, APIRequestEventInfo, (TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res), ()); */
     MOCK_METHOD(STATUS, APICancelEventRequest, (ULONG flag, TAG tag), ());
 
     /* Mock APIs for TOT Offset Management */
@@ -725,10 +708,8 @@ public:
     MOCK_METHOD(STATUS, CU_GetContentReference, (unsigned char *content_identifier, CU_GET_CONTENT_REF_TYPE content_data_type, void *content_data, unsigned long buffer_length), ());
 	
 	// Mocked public APIs from apinvram.h
-    //MOCK_METHOD(STATUS, APIRequestNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT number_bytes), ());
     MOCK_METHOD(STATUS, APIResizeNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT number_bytes), ());
-    //MOCK_METHOD(STATUS, APIReadNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr), ());
-    //MOCK_METHOD(STATUS, APIWriteNVRAM, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr), ());
+
 #ifdef ENABLE_NVM_DEBUG_PROFILE
     MOCK_METHOD(STATUS, APIReadNVRAM_Debug, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr, const UBYTE *field_name), ());
     MOCK_METHOD(STATUS, APIWriteNVRAM_Debug, (NVRAM_AREA_TYPE nvram_area_type, USHORT addr, USHORT data_length, void *data_addr, const UBYTE *field_name), ());
@@ -744,7 +725,6 @@ public:
     MOCK_METHOD(ULONG, APICalculateNVRAMBlockChecksumEx, (NVRAM_AREA_TYPE nvram_area_type, ULONG addr, ULONG length), ());
     MOCK_METHOD(STATUS, APIGetNVRAMSizeEx, (NVRAM_AREA_TYPE area_type, ULONG *size), ());
     MOCK_METHOD(STATUS, APIGetNvmManagerCorruptionStatus, (NVRAM_AREA_TYPE area_type, BOOLEAN *corruption_status), ());
-    //MOCK_METHOD(STATUS, APIEraseNvramComponentArea, (NVRAM_AREA_TYPE nvram_area_type), ());
     MOCK_METHOD(STATUS, APIResetNvmManagerCorruptionStatus, (NVRAM_AREA_TYPE area_type), ());
 	
 	// Mocked public APIs from apisvm.h

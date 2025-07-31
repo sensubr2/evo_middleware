@@ -32,12 +32,14 @@ cmake_minimum_required(VERSION 3.8)
    set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/headers)
    set(EMPTY_HEADERS_DIRS
         ${BASEDIR}
-        ${BASEDIR}/projects/)
+        ${BASEDIR}/projects/
+        ${BASEDIR}/storage_util/)
 
    set(EMPTY_HEADERS
         ${BASEDIR}/projects/nvcfg_project.h
         ${BASEDIR}/projects/memcfg_project.h
-        ${BASEDIR}/projects/stubs.h)
+        ${BASEDIR}/projects/stubs.h
+        ${BASEDIR}/storage_util/client.h)
 
    file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
 
@@ -49,7 +51,7 @@ cmake_minimum_required(VERSION 3.8)
    endif ()
    if (EMPTY_HEADERS)
        file(TOUCH ${EMPTY_HEADERS})
-   endif ()
+   endif()
 
 # Read the components names list from components.md file.
     file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../components.md" COMPONENTS_CONTENT)

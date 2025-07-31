@@ -36,10 +36,52 @@
 extern "C" {
 #endif
 
+/* Core includes */
 #include "type.h"
-#include "nvram.h"
+#include "device.h"
+#include "xtv1_037.h"
+#include "api_ffs.h"
+#include "apitype.h"
+#include "apievent.h"
+#include "api_cmm.h"
+#include "apinvram.h"
+#include "apisvm.h"
+#include "apihdtv.h"
+#include "apisienq.h"
+#include "apigui.h"
+#include "apiinit.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "locator.h"
+#include "apicagen.h"
+#include "apimodem.h"
+#include "apicaprv.h"
+#include "apidld.h"
+#include "apidlddg.h"
+#include "apicontext.h"
+
+#include "memcfg.h"
 #include "psclite_nvram.h"
 #include "storage_api.h"
+#include "storage_debug.h"
+#include "nvram.h"
+#include "storage_config.h"
+#include "storage_ffs.h"
+#include "nvutil.h"
+#include "nvcfg.h"
+#include "nvmap.h"
+#include "nvrammapper.h"
+#include "nvreset.h"
+#include "nvrecover.h"
+/* Extern all Client APIs in clientdef.h */
+#include "client_cfg.h"
+#ifdef  ENABLE_SAFEC_LIB_SUPPORT
+/* safec library */
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_str_lib.h"
+#include "safec_mem_lib.h"
+#endif /* ENABLE_SAFEC_LIB_SUPPORT */
 
 #ifdef __cplusplus
 }
@@ -54,29 +96,29 @@ public:
 
     /* Mock APIs of nvram.h file*/
 #ifdef FEATURE_EPGE_NVRAM_TLV_FORMAT
-    MOCK_METHOD(void, NVRAM_InitGlobal, (void), ());
-    MOCK_METHOD(STATUS, NVRAM_NvRamInit, (void), ());
-    MOCK_METHOD(USHORT, NVRAM_GetNvSize, (void), ());
-    MOCK_METHOD(USHORT, NVRAM_GetCodeSize, (void), ());
-    MOCK_METHOD(BOOLEAN, NVRAM_CheckForTLV, (void), ());
+    MOCK_METHOD(void, NVRAM_InitGlobal, (), ());
+    MOCK_METHOD(STATUS, NVRAM_NvRamInit, (), ());
+    MOCK_METHOD(USHORT, NVRAM_GetNvSize, (), ());
+    MOCK_METHOD(USHORT, NVRAM_GetCodeSize, (), ());
+    MOCK_METHOD(BOOLEAN, NVRAM_CheckForTLV, (), ());
 #ifndef FEATURE_DISABLE_TLV_SIGNATURE_SUPPORT
-    MOCK_METHOD(const UBYTE*, NVRAM_GetHardcodedTLVSign, (void), ());
+    MOCK_METHOD(const UBYTE*, NVRAM_GetHardcodedTLVSign, (), ());
 #endif
     MOCK_METHOD(STATUS, NVRAM_CreateHeaderByItemID, (E_NVRAM_ITEM_ID item_id, TABLE_HEADER_T *hdr), ());
     MOCK_METHOD(STATUS, NVRAM_GetCodeDescptorByItemID, (E_NVRAM_ITEM_ID item_id, NV_ITEM_DESC **nv_desc), ());
     MOCK_METHOD(STATUS, NVRAM_GetDescriptorByItemID, (E_NVRAM_ITEM_ID item_id, NV_ITEM_DESC *nvram_descriptor), ());
-    MOCK_METHOD(STATUS, NVRAM_SetWrongInuseInHeaderInfo, (void), ());
+    MOCK_METHOD(STATUS, NVRAM_SetWrongInuseInHeaderInfo, (), ());
     MOCK_METHOD(STATUS, NVRAM_CreateAndVerifyMapTable, (USHORT nv_size, BOOLEAN *hdr_corrupted, BOOLEAN *data_size_invalid), ());
     MOCK_METHOD(BOOLEAN, NVRAM_IsItemAvailable, (E_NVRAM_ITEM_ID item_id), ());
 #else
-    MOCK_METHOD(STATUS, NVRAM_ApplicationNVRAMRequest, (void), ());
+    MOCK_METHOD(STATUS, NVRAM_ApplicationNVRAMRequest, (), ());
     MOCK_METHOD(STATUS, NVRAM_NvRamInit, (NVRAM_VERSION *prev_version), ());
     MOCK_METHOD(STATUS, NVRAM_InitaliseAndGetLength, (USHORT *size), ());
-    MOCK_METHOD(STATUS, NVRAM_InitializeItemOrder, (void), ());
+    MOCK_METHOD(STATUS, NVRAM_InitializeItemOrder, (), ());
     MOCK_METHOD(STATUS, NVRAM_InitializeDefaultValuesInBuffer, (USHORT itemID, USHORT client_index, UBYTE* newbuffer, ULONG *offset), ());
-    MOCK_METHOD(STATUS, NVRAM_SetWrongInuseInVersion, (void), ());
+    MOCK_METHOD(STATUS, NVRAM_SetWrongInuseInVersion, (), ());
 #ifdef FEATURE_EPGE_NVRAM_MAPPER
-    MOCK_METHOD(USHORT, NVRAM_GetOldEPGEAreaNVRAMSize, (void), ());
+    MOCK_METHOD(USHORT, NVRAM_GetOldEPGEAreaNVRAMSize, (), ());
 #endif
     MOCK_METHOD(STATUS, NVRAM_GetDescriptorByItemID, (NVRAM_ITEM_ID item_id, NVRAM_ITEM_DESCR *nvram_descriptor), ());
 #ifdef EPGE_DEBUG_NVRAM
@@ -88,8 +130,8 @@ public:
 #ifdef EPGE_DEBUG_NVRAM
     MOCK_METHOD(STATUS, NVRAM_DoNVRAMDump, (USHORT size), ());
 #endif
-    MOCK_METHOD(BOOLEAN, NVRAM_IsFirstTimeBoot, (void), ());
-    MOCK_METHOD(void, NVRAM_CompleteNvramBootupProcess, (void), ());
+    MOCK_METHOD(BOOLEAN, NVRAM_IsFirstTimeBoot, (), ());
+    MOCK_METHOD(void, NVRAM_CompleteNvramBootupProcess, (), ());
 #ifdef FEATURE_EPGE_NVRAM_TLV_FORMAT
     MOCK_METHOD(STATUS, NVRAM_PutNvHeaderInfo, (NVRAM_HEADER_INFO *hdr), ());
     MOCK_METHOD(STATUS, NVRAM_GetNvHeaderInfo, (NVRAM_HEADER_INFO *hdr), ());
@@ -398,8 +440,6 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_GetOtherNetworkServiceInfo, (NVRAM_OTHER_NETWORK_SERVICE_INFO * serv_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutScartSettings, (NVRAM_SCART_SETTINGS *scart_settings), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetScartSettings, (NVRAM_SCART_SETTINGS *scart_settings), ());
-    MOCK_METHOD(STATUS, STORAGE_API_PutHDSettings, (NVRAM_HD_SETTINGS *nvram_hd_settings), ());
-    MOCK_METHOD(STATUS, STORAGE_API_GetHDSettings, (NVRAM_HD_SETTINGS *nvram_hd_settings), ());
 	MOCK_METHOD(STATUS, STORAGE_API_PutSATCRConfig, (NVRAM_SATCR_CONFIG* entry, USHORT nv_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetSATCRConfig, (NVRAM_SATCR_CONFIG* entry, USHORT nv_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutAudioControl, (NVRAM_AUDIO_CONTROL *nvram_audio_control, USHORT nvram_index), ());
@@ -520,17 +560,12 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_InitializeBookedProgramDataToDefault, (NVRAM_BOOKED_PROGRAM *booked_program), ());
     MOCK_METHOD(STATUS, STORAGE_API_ResetBookedEventFromPPVHistory, (XPROGHANDLE program_handle), ());
     MOCK_METHOD(STATUS, STORAGE_API_SetLNBConfigEx, (USHORT ts_index, LNB_CONFIG_EX *lnb, USHORT orbital_position, UBYTE west_east_flag, UBYTE diseqc_port_mapped, USHORT satcr_no), ());
-    MOCK_METHOD(void, STORAGE_API_ResetBlockedToDefault, (), ());
     MOCK_METHOD(void, STORAGE_API_ResetFavouritesToDefault, (), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetNvHeaderInfo, (NVRAM_HEADER_INFO *hdr), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutNvHeaderInfo, (NVRAM_HEADER_INFO *hdr), ());
-    MOCK_METHOD(STATUS, STORAGE_API_GetAudioControl, (NVRAM_AUDIO_CONTROL * nvram_audio_control, USHORT nv_idx), ());
     MOCK_METHOD(STATUS, STORAGE_API_SetAudioControl, (NVRAM_AUDIO_CONTROL *nvram_audio_control, USHORT nvram_index), ());
-    MOCK_METHOD(STATUS, STORAGE_API_InitReturnPathConfiguration, (), ());
     MOCK_METHOD(void, STORAGE_API_Recover, (), ());
     MOCK_METHOD(void, STORAGE_API_CompleteNvramBootupProcess, (), ());
-    MOCK_METHOD(void, STORAGE_API_InitGlobal, (), ());
-    MOCK_METHOD(STATUS, STORAGE_API_ApplicationNVRAMRequest, (), ());
     MOCK_METHOD(void, STORAGE_API_ResetNonActiveConfigLNBExToNoneWithCore, (), ());
     MOCK_METHOD(STATUS, STORAGE_API_SetAudioOutputPreference, (STORAGE_DIGITAL_AUDIO_DEVICE audio_device, UBYTE audio_preference), ());
     MOCK_METHOD(STATUS, STORAGE_API_SetAudioOutputDelay, (STORAGE_DIGITAL_AUDIO_DEVICE audio_device, USHORT delay), ());

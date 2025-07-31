@@ -29,33 +29,33 @@
 extern "C" {
 
 #ifdef FEATURE_EPGE_NVRAM_TLV_FORMAT
-void NVRAM_InitGlobal(void)
+void NVRAM_InitGlobal()
 {
     GetInstance<storage_utilCommonMock>().NVRAM_InitGlobal();
 }
 
-STATUS NVRAM_NvRamInit(void)
+STATUS NVRAM_NvRamInit()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_NvRamInit());
 }
 
-USHORT NVRAM_GetNvSize(void)
+USHORT NVRAM_GetNvSize()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_GetNvSize());
 }
 
-USHORT NVRAM_GetCodeSize(void)
+USHORT NVRAM_GetCodeSize()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_GetCodeSize());
 }
 
-BOOLEAN NVRAM_CheckForTLV(void)
+BOOLEAN NVRAM_CheckForTLV()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_CheckForTLV());
 }
 
 #ifndef FEATURE_DISABLE_TLV_SIGNATURE_SUPPORT
-const UBYTE* NVRAM_GetHardcodedTLVSign(void)
+const UBYTE* NVRAM_GetHardcodedTLVSign()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_GetHardcodedTLVSign());
 }
@@ -76,7 +76,7 @@ STATUS NVRAM_GetDescriptorByItemID(E_NVRAM_ITEM_ID item_id, NV_ITEM_DESC *nvram_
     return (GetInstance<storage_utilCommonMock>().NVRAM_GetDescriptorByItemID(item_id, nvram_descriptor));
 }
 
-STATUS NVRAM_SetWrongInuseInHeaderInfo(void)
+STATUS NVRAM_SetWrongInuseInHeaderInfo()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_SetWrongInuseInHeaderInfo());
 }
@@ -93,7 +93,7 @@ BOOLEAN NVRAM_IsItemAvailable(E_NVRAM_ITEM_ID item_id)
 
 #else /* ifdef FEATURE_EPGE_NVRAM_TLV_FORMAT*/
 
-STATUS NVRAM_ApplicationNVRAMRequest(void)
+STATUS NVRAM_ApplicationNVRAMRequest()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_ApplicationNVRAMRequest());
 }
@@ -108,7 +108,7 @@ STATUS NVRAM_InitaliseAndGetLength(USHORT *size)
     return (GetInstance<storage_utilCommonMock>().NVRAM_InitaliseAndGetLength(size));
 }
 
-STATUS NVRAM_InitializeItemOrder(void)
+STATUS NVRAM_InitializeItemOrder()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_InitializeItemOrder());
 }
@@ -118,13 +118,13 @@ STATUS NVRAM_InitializeDefaultValuesInBuffer(USHORT itemID, USHORT client_index,
     return (GetInstance<storage_utilCommonMock>().NVRAM_InitializeDefaultValuesInBuffer(itemID, client_index, newbuffer, offset));
 }
 
-STATUS NVRAM_SetWrongInuseInVersion(void)
+STATUS NVRAM_SetWrongInuseInVersion()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_SetWrongInuseInVersion());
 }
 
 #ifdef FEATURE_EPGE_NVRAM_MAPPER
-USHORT NVRAM_GetOldEPGEAreaNVRAMSize(void)
+USHORT NVRAM_GetOldEPGEAreaNVRAMSize()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_GetOldEPGEAreaNVRAMSize());
 }
@@ -160,12 +160,12 @@ STATUS NVRAM_DoNVRAMDump(USHORT size)
 }
 #endif
 
-BOOLEAN NVRAM_IsFirstTimeBoot(void)
+BOOLEAN NVRAM_IsFirstTimeBoot()
 {
     return (GetInstance<storage_utilCommonMock>().NVRAM_IsFirstTimeBoot());
 }
 
-void NVRAM_CompleteNvramBootupProcess(void)
+void NVRAM_CompleteNvramBootupProcess()
 {
     GetInstance<storage_utilCommonMock>().NVRAM_CompleteNvramBootupProcess();
 }
@@ -1517,16 +1517,6 @@ STATUS STORAGE_API_GetScartSettings(NVRAM_SCART_SETTINGS *scart_settings)
     return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_GetScartSettings(scart_settings));
 }
 
-STATUS STORAGE_API_PutHDSettings(NVRAM_HD_SETTINGS *nvram_hd_settings)
-{
-    return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_PutHDSettings(nvram_hd_settings));
-}
-
-STATUS STORAGE_API_GetHDSettings(NVRAM_HD_SETTINGS *nvram_hd_settings)
-{
-    return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_GetHDSettings(nvram_hd_settings));
-}
-
 STATUS STORAGE_API_PutSATCRConfig(NVRAM_SATCR_CONFIG* entry, USHORT nv_index)
 {
     return (GetInstance<StorageApiAdvancedMock>().STORAGE_API_PutSATCRConfig(entry, nv_index));
@@ -2133,11 +2123,6 @@ STATUS STORAGE_API_SetLNBConfigEx(USHORT ts_index, LNB_CONFIG_EX *lnb, USHORT or
     return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_SetLNBConfigEx(ts_index, lnb, orbital_position, west_east_flag, diseqc_port_mapped, satcr_no));
 }
 
-void STORAGE_API_ResetBlockedToDefault(void)
-{
-    GetInstance<StorageApiComprehensiveMock>().STORAGE_API_ResetBlockedToDefault();
-}
-
 void STORAGE_API_ResetFavouritesToDefault(void)
 {
     GetInstance<StorageApiComprehensiveMock>().STORAGE_API_ResetFavouritesToDefault();
@@ -2153,19 +2138,9 @@ STATUS STORAGE_API_PutNvHeaderInfo(NVRAM_HEADER_INFO *hdr)
     return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_PutNvHeaderInfo(hdr));
 }
 
-STATUS STORAGE_API_GetAudioControl(NVRAM_AUDIO_CONTROL * nvram_audio_control, USHORT nv_idx)
-{
-    return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_GetAudioControl(nvram_audio_control, nv_idx));
-}
-
 STATUS STORAGE_API_SetAudioControl(NVRAM_AUDIO_CONTROL *nvram_audio_control, USHORT nvram_index)
 {
     return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_SetAudioControl(nvram_audio_control, nvram_index));
-}
-
-STATUS STORAGE_API_InitReturnPathConfiguration(void)
-{
-    return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_InitReturnPathConfiguration());
 }
 
 void STORAGE_API_Recover(void)
@@ -2176,16 +2151,6 @@ void STORAGE_API_Recover(void)
 void STORAGE_API_CompleteNvramBootupProcess(void)
 {
     GetInstance<StorageApiComprehensiveMock>().STORAGE_API_CompleteNvramBootupProcess();
-}
-
-void STORAGE_API_InitGlobal(void)
-{
-    GetInstance<StorageApiComprehensiveMock>().STORAGE_API_InitGlobal();
-}
-
-STATUS STORAGE_API_ApplicationNVRAMRequest(void)
-{
-    return (GetInstance<StorageApiComprehensiveMock>().STORAGE_API_ApplicationNVRAMRequest());
 }
 
 void STORAGE_API_ResetNonActiveConfigLNBExToNoneWithCore(void)

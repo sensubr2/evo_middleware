@@ -33,7 +33,7 @@ OS_EVENT *APP_EV_QUEUE;
 extern "C"
 {
 	
-STATUS  APIAbortNetworkSearch(void)
+STATUS  APIAbortNetworkSearch()
 {
     return GetInstance<Core_4_0CommonMock>().APIAbortNetworkSearch();
 }
@@ -1259,11 +1259,6 @@ STATUS APIGetXConnectionType(XCONNECTION xconnection, XCONNTYPE *conn_type)
     return (GetInstance<Core_4_0CommonMock>().APIGetXConnectionType(xconnection, conn_type));
 }
 
-/* STATUS APIGFXKeyEvent_RegisterKeyEvents(KeyEventHandler keyEventHandler, GFX_INPROC_CLIENT_TYPE inproc_client_type)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIGFXKeyEvent_RegisterKeyEvents(keyEventHandler, inproc_client_type));
-} */
-
 STATUS APIInitialiseContext(CONTEXT *context, CONTEXT_ID *context_id)
 {
     return (GetInstance<Core_4_0CommonMock>().APIInitialiseContext(context, context_id));
@@ -2219,28 +2214,6 @@ STATUS APIXSwitchSystemModeExternal()
     return (GetInstance<Core_4_0CommonMock>().APIXSwitchSystemModeExternal());
 }
 
-/* Mock Function Implementation for Bouquet Management */
-/* STATUS APIEnableBouquet(USHORT bouquet_id)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIEnableBouquet(bouquet_id));
-} */
-
-/* STATUS APIDisableBouquet(void)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIDisableBouquet());
-} */
-
-/* Mock Function Implementation for EIT Service Management */
-/* STATUS APIEnableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIEnableEitService(service_ref, table));
-}
-
-STATUS APIDisableEitService(const SERVICE_REF *service_ref, TABLE_TYPE table)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIDisableEitService(service_ref, table));
-} */
-
 STATUS APIDisableAllEitServices(TABLE_TYPE table)
 {
     return (GetInstance<Core_4_0CommonMock>().APIDisableAllEitServices(table));
@@ -2257,17 +2230,6 @@ STATUS APIFinishScheduleOrder()
     return (GetInstance<Core_4_0CommonMock>().APIFinishScheduleOrder());
 }
 
-/* Mock Function Implementation for Network and Table Configuration */
-/* STATUS APISetNetworkId(USHORT network_id)
-{
-    return (GetInstance<Core_4_0CommonMock>().APISetNetworkId(network_id));
-} */
-
-/* STATUS APISetTablePID(TABLE_TYPE table_type, USHORT pid)
-{
-    return (GetInstance<Core_4_0CommonMock>().APISetTablePID(table_type, pid));
-} */
-
 STATUS APISetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT timeout)
 {
     return (GetInstance<Core_4_0CommonMock>().APISetTableTimeOut(table_type, Other, timeout));
@@ -2277,23 +2239,6 @@ STATUS APIGetTableTimeOut(TABLE_TYPE table_type, BOOLEAN Other, USHORT *timeout)
 {
     return (GetInstance<Core_4_0CommonMock>().APIGetTableTimeOut(table_type, Other, timeout));
 }
-
-/* Mock Function Implementation for Passphrase Registration */
-/* STATUS APIRegisterNITPassphrase(UBYTE num_nit_passphrases, NIT_PASSPHRASE *nit_passphrase)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIRegisterNITPassphrase(num_nit_passphrases, nit_passphrase));
-} */
-
-/* STATUS APIRegisterBATPassphrase(UBYTE num_bat_passphrases, BAT_PASSPHRASE *bat_passphrase)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIRegisterBATPassphrase(num_bat_passphrases, bat_passphrase));
-} */
-
-/* Mock Function Implementation for Event Information Requests */
-/* STATUS APIRequestEventInfo(TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIRequestEventInfo(tag, event_info_req, event_info_res));
-} */
 
 STATUS APICancelEventRequest(ULONG flag, TAG tag)
 {
@@ -2443,11 +2388,6 @@ STATUS APIGetNvmManagerCorruptionStatus(NVRAM_AREA_TYPE area_type, BOOLEAN *corr
     return (GetInstance<Core_4_0CommonMock>().APIGetNvmManagerCorruptionStatus(area_type, corruption_status));
 }
 
-/* STATUS APIEraseNvramComponentArea(NVRAM_AREA_TYPE nvram_area_type)
-{
-    return (GetInstance<Core_4_0CommonMock>().APIEraseNvramComponentArea(nvram_area_type));
-} */
-
 STATUS APIResetNvmManagerCorruptionStatus(NVRAM_AREA_TYPE area_type)
 {
     return (GetInstance<Core_4_0CommonMock>().APIResetNvmManagerCorruptionStatus(area_type));
@@ -2507,156 +2447,5 @@ STATUS APIGetLineStandard(BOOLEAN *allowed_625, BOOLEAN *allowed_525)
 {
     return (GetInstance<Core_4_0CommonMock>().APIGetLineStandard(allowed_625, allowed_525));
 }
-
-
-
-
-
-
-/* STATUS  APIAbortNetworkSearch(void)
-{
-    return GetInstance<Core_4_0CommonMock>().APIAbortNetworkSearch();
-}
-
-STATUS APIActivateSevenSegmentDigit (UBYTE digit_number, UBYTE segments)
-{
-    return GetInstance<Core_4_0CommonMock>().APIActivateSevenSegmentDigit(digit_number, segments);
-}
-
-STATUS APIAddSecondsToNdsTime(NDS_TIME *nds_time, LONG seconds)
-{
-    return GetInstance<Core_4_0CommonMock>().APIAddSecondsToNdsTime(nds_time, seconds);
-}
-
-STATUS APIAnsiTimeTypeToNdsTime(const ULONG *ansi_time_t, NDS_TIME *nds_time)
-{
-    return GetInstance<Core_4_0CommonMock>().APIAnsiTimeTypeToNdsTime(ansi_time_t, nds_time);
-}
-
-STATUS APIBleep(_in_ UBYTE duration)
-{
-    return GetInstance<Core_4_0CommonMock>().APIBleep(duration);
-}
-
-STATUS APIBouquetName(USHORT bouquet_id, UBYTE *name, UBYTE max_size)
-{
-    return GetInstance<Core_4_0CommonMock>().APIBouquetName(bouquet_id, name, max_size);
-}
-
-STATUS APIBouquetServiceRef(UBYTE service_type, USHORT bouquet_id, USHORT service_number, SERVICE_REF *service_ref)
-{
-    return GetInstance<Core_4_0CommonMock>().APIBouquetServiceRef(service_type, bouquet_id, service_number, service_ref);
-}
-
-GCA_STATUS APICaCancelContentEnquiry(const DVB_EVENT_REF* event_ref)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaCancelContentEnquiry(event_ref);
-}
-
-GCA_STATUS APICaChainCard(void)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaChainCard();
-}
- */
-/* GCA_STATUS APICaContentEnquiry(TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaContentEnquiry(xconnection, event_ref, purchase_bundle);
-} */
-
-/* void APICaControlClearModePermission (CA_CONTROL_CLEAR_MODE_VIEWING state)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaControlClearModePermission(state);
-} */
-
-/* GCA_STATUS APICaControlClearModePermissionEx (CA_CONTROL_CLEAR_MODE_VIEWING state, DVB_EVENT_REF* event_ref, UBYTE no_of_services)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaControlClearModePermissionEx(state, event_ref, no_of_services);
-}
-
-GCA_STATUS APICaDiagnosticGetData(UBYTE *diag_data, USHORT *card_sw_version)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaDiagnosticGetData(diag_data, card_sw_version);
-}
-
-GCA_STATUS APICaDoCaCallBack (UBYTE callback_type, LONG data_length, void *data)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaDoCaCallBack(callback_type, data_length, data);
-}
-
-GCA_STATUS APICaDrmGetDiagnosticParam(CADRM_DIAGNOSTIC_TYPE diagnostic_type, CADRM_DIAGNOSTIC_PARAMETER* diagnostic_parameter)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaDrmGetDiagnosticParam(diagnostic_type, diagnostic_parameter);
-}
-
-GCA_STATUS APICaEmailDelete(USHORT email_id)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEmailDelete(email_id);
-}
-
-GCA_STATUS APICaEmailGetNumMsgs(UBYTE *num_unread_email, UBYTE *total_num_email)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEmailGetNumMsgs(num_unread_email, total_num_email);
-}
-
-GCA_STATUS APICaEmailGetProperties(UBYTE message_index, CA_EMAIL_RECORD *email_record)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEmailGetProperties(message_index, email_record);
-}
-
-GCA_STATUS APICaEmailGetText(USHORT email_id, ULONG text_offset, ULONG text_length, UBYTE *email_text)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEmailGetText(email_id, text_offset, text_length, email_text);
-}
-
-GCA_STATUS APICaEmailLockDB(void)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEmailLockDB();
-}
-
-GCA_STATUS APICaEmailMarkAsRead(USHORT email_id)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEmailMarkAsRead(email_id);
-}
-
-GCA_STATUS APICaEmailUnlockDB(void)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEmailUnlockDB();
-}
-
-GCA_STATUS APICaEventCancelPurchase(TAG account_tag)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEventCancelPurchase(account_tag);
-}
-
-GCA_STATUS APICaEventEnquiry(const DVB_EVENT_REF *event_ref)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEventEnquiry(event_ref);
-}
-
-GCA_STATUS APICaEventGetFirstPurchaseOptionByTypeEx(const DVB_EVENT_REF *event_ref, TAG *option_tag, UBYTE *ent_type, UBYTE *ent_status, CA_DATA *price, UBYTE extra_info_type, void *extra_info)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEventGetFirstPurchaseOptionByTypeEx(event_ref, option_tag, ent_type, ent_status, price, extra_info_type, extra_info);
-}
-
-GCA_STATUS APICaEventGetNextPurchaseOptionByTypeEx(const DVB_EVENT_REF *event_ref, TAG *option_tag, UBYTE *ent_type, UBYTE *ent_status, CA_DATA *price, UBYTE extra_info_type, void *extra_info)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEventGetNextPurchaseOptionByTypeEx(event_ref, option_tag, ent_type, ent_status, price, extra_info_type, extra_info);
-}
-
-GCA_STATUS APICaEventPurchase(const DVB_EVENT_REF *event_ref, TAG option_tag, TAG *account_tag, ULONG *problem, void *extra_info)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEventPurchase(event_ref, option_tag, account_tag, problem, extra_info);
-}
-
-GCA_STATUS APICaEventReadAccountSlotByTag(UBYTE account_slot_type, TAG account_tag, void *account_slot_data, void *extra_info)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEventReadAccountSlotByTag(account_slot_type, account_tag, account_slot_data, extra_info);
-}
-
-GCA_STATUS APICaEventStatusEnable(void)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaEventStatusEnable();
-} */
-
 
 }
