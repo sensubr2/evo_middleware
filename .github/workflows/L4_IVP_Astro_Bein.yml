@@ -13,6 +13,9 @@ on:
       - 'evo_tools/droid/**'    # Ignore droid(L3) changes
     types:
       - ready_for_review
+      - synchronize
+      - reopened
+      - opened
   #workflow_dispatch: # Allows manual triggering
 
 concurrency:

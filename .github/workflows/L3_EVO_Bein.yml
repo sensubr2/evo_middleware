@@ -10,7 +10,10 @@ on:
         - 'evo_tools/L2Tests/**'  # Ignore L2
     types:
       - ready_for_review
-
+      - synchronize
+      - reopened
+      - opened
+  #workflow_dispatch: # Allows manual triggering
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

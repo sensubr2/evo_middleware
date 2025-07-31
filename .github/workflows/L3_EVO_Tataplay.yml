@@ -10,6 +10,9 @@ on:
         - 'evo_tools/L2Tests/**'  # Ignore L2
     types:
       - ready_for_review
+      - synchronize
+      - reopened
+      - opened
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -88,16 +91,27 @@ jobs:
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY_test
       - L3_Evo_Tataplay_vSTB_ZapHD_Jade
+      - L3_Evo_Tataplay_vSTB_ZapHD_Jade_test
       - L3_Evo_Tataplay_vSTB_ZapHD_Jupiter
+      - L3_Evo_Tataplay_vSTB_ZapHD_Jupiter_test
       - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
+      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon_test
       - L3_Evo_Tataplay_vSTB_PVRHD_Leo
+      - L3_Evo_Tataplay_vSTB_PVRHD_Leo_test
       - L3_Evo_Tataplay_vSTB_ZapHD_Nova
+      - L3_Evo_Tataplay_vSTB_ZapHD_Nova_test
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna_test
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1_test
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3_test
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51_test
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52_test
       - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
+      - L3_Evo_Tataplay_vSTB_ZapHD_Zoran_test
 
     if: ${{ github.event.pull_request.draft == false }}
     steps:
@@ -283,6 +297,36 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
+  L3_Evo_Tataplay_vSTB_PVRHD_Leo_test:
+    name: "Test_Leo_HDPVR"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_PVRHD_Leo]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_PVRHD_Leo.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_PVRHD_Leo"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_PVRHD_Leo"
+          GITHUB_CHECK_NAME: "VSTB-Leo-Test"
+        run: python .github/scripts/monitor_downstream_job.py
+
   L3_Evo_Tataplay_vSTB_ZapHD_Jade:
     name: "Jade_VSTB_ZapHD"
     runs-on: EngIT
@@ -324,6 +368,36 @@ jobs:
           GITHUB_CHECK_NAME: "Jade_VSTB"
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
+
+  L3_Evo_Tataplay_vSTB_ZapHD_Jade_test:
+    name: "Test_Jade_ZapHD"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHD_Jade]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHD_Jade.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jade"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHD_Jade"
+          GITHUB_CHECK_NAME: "VSTB-Jade-Test"
+        run: python .github/scripts/monitor_downstream_job.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
     name: "Jupiter_VSTB_ZapHD"
@@ -367,6 +441,36 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
+  L3_Evo_Tataplay_vSTB_ZapHD_Jupiter_test:
+    name: "Test_Jupiter_ZapHD"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHD_Jupiter]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHD_Jupiter.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Jupiter"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHD_Jupiter"
+          GITHUB_CHECK_NAME: "VSTB-Jupiter-Test"
+        run: python .github/scripts/monitor_downstream_job.py
+
   L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
     name: "Kaon_VSTB_ZapHD"
     runs-on: EngIT
@@ -408,6 +512,36 @@ jobs:
           GITHUB_CHECK_NAME: "Kaon_VSTB"
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
+  
+  L3_Evo_Tataplay_vSTB_ZapHD_Kaon_test:
+    name: "Test_Kaon_ZapHD"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHD_Kaon]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHD_Kaon.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Kaon"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHD_Kaon"
+          GITHUB_CHECK_NAME: "VSTB-Kaon-Test"
+        run: python .github/scripts/monitor_downstream_job.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Nova:
     name: "Nova_VSTB_ZapHD"
@@ -451,6 +585,36 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
+  L3_Evo_Tataplay_vSTB_ZapHD_Nova_test:
+    name: "Test_Nova_ZapHD"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHD_Nova]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHD_Nova.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Nova"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHD_Nova"
+          GITHUB_CHECK_NAME: "VSTB-Nova-Test"
+        run: python .github/scripts/monitor_downstream_job.py
+
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna:
     name: "Panna_VSTB_ZapHDHEVC"
     runs-on: EngIT
@@ -493,6 +657,36 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna_test:
+    name: "Test_panna_ZapHD"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHDHEVC_Panna"
+          GITHUB_CHECK_NAME: "VSTB-panna-Test"
+        run: python .github/scripts/monitor_downstream_job.py
+
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
     name: "Phoenix1_VSTB_ZapHDHEVC"
     runs-on: EngIT
@@ -534,6 +728,37 @@ jobs:
           GITHUB_CHECK_NAME: "Phoenix1_VSTB"
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
+  
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1_test:
+    name: "Test_Phoenix1_ZapHDHEVC"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1"
+          GITHUB_CHECK_NAME: "VSTB-Phoenix1-Test"
+        run: python .github/scripts/monitor_downstream_job.py
+
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
     name: "Phoenix3_VSTB_ZapHDHEVC"
@@ -577,6 +802,36 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3_test:
+    name: "Test_Phoenix3_ZapHDHEVC"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3"
+          GITHUB_CHECK_NAME: "VSTB-Phoenix3-Test"
+        run: python .github/scripts/monitor_downstream_job.py
+
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
     name: "T51_VSTB_ZapHDHEVC"
     runs-on: EngIT
@@ -618,6 +873,36 @@ jobs:
           GITHUB_CHECK_NAME: "T51_VSTB"
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51_test:
+    name: "Test_T51_ZapHDHEVC"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHDHEVC_T51"
+          GITHUB_CHECK_NAME: "VSTB-T51-Test"
+        run: python .github/scripts/monitor_downstream_job.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52:
     name: "T52_VSTB_ZapHDHEVC"
@@ -661,6 +946,36 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52_test:
+    name: "Test_T52_ZapHDHEVC"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHDHEVC_T52"
+          GITHUB_CHECK_NAME: "VSTB-T52-Test"
+        run: python .github/scripts/monitor_downstream_job.py
+
   L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
     name: "Zoran_VSTB_ZapHD"
     runs-on: EngIT
@@ -702,3 +1017,33 @@ jobs:
           GITHUB_CHECK_NAME: "Zoran_VSTB"
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
+
+  L3_Evo_Tataplay_vSTB_ZapHD_Zoran_test:
+    name: "Test_Zoran_ZapHD"
+    runs-on: EngIT
+    needs: [L3_Evo_Tataplay_vSTB_ZapHD_Zoran]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHD_Zoran.result == 'success' }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHD_Zoran"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHD_Zoran"
+          GITHUB_CHECK_NAME: "VSTB-Zoran-Test"
+        run: python .github/scripts/monitor_downstream_job.py
