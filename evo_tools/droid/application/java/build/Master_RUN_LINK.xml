@@ -28,6 +28,8 @@
   <link name="config/TestRuns/StreamState.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
   
   <link name="config/TestRuns/Bmail.xml" desc="Bmail Feature" enable="false" run="Daily"/>
+  
+  <link name="config/TestRuns/favouriteService.xml" desc="Favourite Service Feature" enable="true" run="All"/>
 
   <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="All"/>
 

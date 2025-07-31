@@ -1,0 +1,14 @@
+<!--  Favourite Service TestCases  -->
+<project name="EPG Engine">
+       <suite  name="favouriteService" desc="Test cases for favourite Service " enable="true">
+                <testcase name="S15_T1_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T2_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T3_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T4_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T5_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T6_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T7_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T8_MultiUser_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T9_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+       </suite>
+</project>

@@ -168,6 +168,7 @@
       <include name="**/testcases/event/**" />
       <include name="**/testcases/ServiceInfo/**" />
       <include name="**/testcases/Resolution/**" />
+      <include name="**/testcases/favouriteService/**" />
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
       <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE "/>
