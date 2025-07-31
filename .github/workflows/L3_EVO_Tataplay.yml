@@ -86,17 +86,19 @@ jobs:
     runs-on: EngIT
     needs:
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY
+      - L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY_test
+      - L3_Evo_Tataplay_vSTB_ZapHD_Jade
+      - L3_Evo_Tataplay_vSTB_ZapHD_Jupiter
+      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
+      - L3_Evo_Tataplay_vSTB_PVRHD_Leo
+      - L3_Evo_Tataplay_vSTB_ZapHD_Nova
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51
       - L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52
-      - L3_Evo_Tataplay_vSTB_ZapHD_Jade
-      - L3_Evo_Tataplay_vSTB_ZapHD_Jupiter
-      - L3_Evo_Tataplay_vSTB_ZapHD_Kaon
-      - L3_Evo_Tataplay_vSTB_ZapHD_Nova
       - L3_Evo_Tataplay_vSTB_ZapHD_Zoran
-      - L3_Evo_Tataplay_vSTB_PVRHD_Leo
+
     if: ${{ github.event.pull_request.draft == false }}
     steps:
       - name: Set up Python
@@ -168,7 +170,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY:
-    name: "ZapHDHEVC_IVY_VSTB"
+    name: "IVY_VSTB_ZapHDHEVC"
     runs-on: EngIT
     if: ${{ github.event.pull_request.draft == false }}
     permissions:
@@ -209,10 +211,11 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
-  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna:
-    name: "ZapHDHEVC_Panna_VSTB"
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY_test:
+    name: "Test_IVY_ZapHDHEVC"
     runs-on: EngIT
-    if: ${{ github.event.pull_request.draft == false }}
+    needs: [L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY]
+    if: ${{ github.event.pull_request.draft == false && needs.L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY.result == 'success' }}
     permissions:
       contents: read
       statuses: write
@@ -223,204 +226,23 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          required_packages="python-jenkins requests"
-          for package_name in $required_packages; do
-            echo "Checking for $package_name..."
-            # Use "python -m pip show" which exits with non-zero if package is not found
-            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
-              echo "$package_name not found. Installing $package_name..."
-              python -m pip install "$package_name"
-            else
-              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
-              echo "$package_name is already installed (version $current_version)."
-            fi
-          done
-      - name: Trigger Jenkins Job - Panna_VSTB
+      - name: Install dependencies
+        run: python -m pip install python-jenkins requests
+      - name: Monitor Downstream Jenkins Job
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_CHECK_NAME: "Panna_VSTB"
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python .github/scripts/trigger_jenkins.py
-
-  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
-    name: "ZapHDHEVC_Phoenix1_VSTB"
-    runs-on: EngIT
-    if: ${{ github.event.pull_request.draft == false }}
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          required_packages="python-jenkins requests"
-          for package_name in $required_packages; do
-            echo "Checking for $package_name..."
-            # Use "python -m pip show" which exits with non-zero if package is not found
-            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
-              echo "$package_name not found. Installing $package_name..."
-              python -m pip install "$package_name"
-            else
-              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
-              echo "$package_name is already installed (version $current_version)."
-            fi
-          done
-      - name: Trigger Jenkins Job - Phoenix1_VSTB
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1"
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_CHECK_NAME: "Phoenix1_VSTB"
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python .github/scripts/trigger_jenkins.py
-
-  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
-    name: "ZapHDHEVC_Phoenix3_VSTB"
-    runs-on: EngIT
-    if: ${{ github.event.pull_request.draft == false }}
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          required_packages="python-jenkins requests"
-          for package_name in $required_packages; do
-            echo "Checking for $package_name..."
-            # Use "python -m pip show" which exits with non-zero if package is not found
-            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
-              echo "$package_name not found. Installing $package_name..."
-              python -m pip install "$package_name"
-            else
-              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
-              echo "$package_name is already installed (version $current_version)."
-            fi
-          done
-      - name: Trigger Jenkins Job - Phoenix3_VSTB
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3"
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_CHECK_NAME: "Phoenix3_VSTB"
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python .github/scripts/trigger_jenkins.py
-
-  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
-    name: "ZapHDHEVC_T51_VSTB"
-    runs-on: EngIT
-    if: ${{ github.event.pull_request.draft == false }}
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          required_packages="python-jenkins requests"
-          for package_name in $required_packages; do
-            echo "Checking for $package_name..."
-            # Use "python -m pip show" which exits with non-zero if package is not found
-            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
-              echo "$package_name not found. Installing $package_name..."
-              python -m pip install "$package_name"
-            else
-              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
-              echo "$package_name is already installed (version $current_version)."
-            fi
-          done
-      - name: Trigger Jenkins Job - T51_VSTB
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51"
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_CHECK_NAME: "T51_VSTB"
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python .github/scripts/trigger_jenkins.py
-
-  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52:
-    name: "ZapHDHEVC_T52_VSTB"
-    runs-on: EngIT
-    if: ${{ github.event.pull_request.draft == false }}
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          required_packages="python-jenkins requests"
-          for package_name in $required_packages; do
-            echo "Checking for $package_name..."
-            # Use "python -m pip show" which exits with non-zero if package is not found
-            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
-              echo "$package_name not found. Installing $package_name..."
-              python -m pip install "$package_name"
-            else
-              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
-              echo "$package_name is already installed (version $current_version)."
-            fi
-          done
-      - name: Trigger Jenkins Job - T52_VSTB
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52"
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_CHECK_NAME: "T52_VSTB"
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python .github/scripts/trigger_jenkins.py
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_ZapHDHEVC_IVY"
+          GITHUB_CHECK_NAME: "VSTB-IVY-Test"
+        run: python .github/scripts/monitor_downstream_job.py
 
   L3_Evo_Tataplay_vSTB_PVRHD_Leo:
-    name: "PVRHD_Leo_VSTB"
+    name: "Leo_VSTB_PVRHD"
     runs-on: EngIT
     if: ${{ github.event.pull_request.draft == false }}
     permissions:
@@ -462,7 +284,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Jade:
-    name: "ZapHD_Jade_VSTB"
+    name: "Jade_VSTB_ZapHD"
     runs-on: EngIT
     if: ${{ github.event.pull_request.draft == false }}
     permissions:
@@ -504,7 +326,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Jupiter:
-    name: "ZapHD_Jupiter_VSTB"
+    name: "Jupiter_VSTB_ZapHD"
     runs-on: EngIT
     if: ${{ github.event.pull_request.draft == false }}
     permissions:
@@ -546,7 +368,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Kaon:
-    name: "ZapHD_Kaon_VSTB"
+    name: "Kaon_VSTB_ZapHD"
     runs-on: EngIT
     if: ${{ github.event.pull_request.draft == false }}
     permissions:
@@ -588,7 +410,7 @@ jobs:
         run: python .github/scripts/trigger_jenkins.py
 
   L3_Evo_Tataplay_vSTB_ZapHD_Nova:
-    name: "ZapHD_Nova_VSTB"
+    name: "Nova_VSTB_ZapHD"
     runs-on: EngIT
     if: ${{ github.event.pull_request.draft == false }}
     permissions:
@@ -629,8 +451,218 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python .github/scripts/trigger_jenkins.py
 
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna:
+    name: "Panna_VSTB_ZapHDHEVC"
+    runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          required_packages="python-jenkins requests"
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
+      - name: Trigger Jenkins Job - Panna_VSTB
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Panna"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_CHECK_NAME: "Panna_VSTB"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1:
+    name: "Phoenix1_VSTB_ZapHDHEVC"
+    runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          required_packages="python-jenkins requests"
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
+      - name: Trigger Jenkins Job - Phoenix1_VSTB
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_CHECK_NAME: "Phoenix1_VSTB"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3:
+    name: "Phoenix3_VSTB_ZapHDHEVC"
+    runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          required_packages="python-jenkins requests"
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
+      - name: Trigger Jenkins Job - Phoenix3_VSTB
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_Phoenix3"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_CHECK_NAME: "Phoenix3_VSTB"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51:
+    name: "T51_VSTB_ZapHDHEVC"
+    runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          required_packages="python-jenkins requests"
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
+      - name: Trigger Jenkins Job - T51_VSTB
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T51"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_CHECK_NAME: "T51_VSTB"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52:
+    name: "T52_VSTB_ZapHDHEVC"
+    runs-on: EngIT
+    if: ${{ github.event.pull_request.draft == false }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          required_packages="python-jenkins requests"
+          for package_name in $required_packages; do
+            echo "Checking for $package_name..."
+            # Use "python -m pip show" which exits with non-zero if package is not found
+            if ! python -m pip show "$package_name" > /dev/null 2>&1; then
+              echo "$package_name not found. Installing $package_name..."
+              python -m pip install "$package_name"
+            else
+              current_version=$(python -m pip show "$package_name" | grep Version | awk '{print $2}')
+              echo "$package_name is already installed (version $current_version)."
+            fi
+          done
+      - name: Trigger Jenkins Job - T52_VSTB
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_ZapHDHEVC_T52"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_CHECK_NAME: "T52_VSTB"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python .github/scripts/trigger_jenkins.py
+
   L3_Evo_Tataplay_vSTB_ZapHD_Zoran:
-    name: "ZapHD_Zoran_VSTB"
+    name: "Zoran_VSTB_ZapHD"
     runs-on: EngIT
     if: ${{ github.event.pull_request.draft == false }}
     permissions:

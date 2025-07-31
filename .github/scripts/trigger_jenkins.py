@@ -19,7 +19,7 @@ PR_NUMBER = os.environ.get("PR_NUMBER") # Get PR number
 GITHUB_CHECK_NAME = os.environ.get("GITHUB_CHECK_NAME", f"Jenkins {JENKINS_JOB_NAME or 'Job'}") # e.g., "L1 - Build"
 
 # --- Constants ---
-MAX_QUEUE_WAIT_SECONDS = 600  # 10 minutes
+MAX_QUEUE_WAIT_SECONDS = 1800  # 30 minutes (Considering the CI nodes added to the queue can take time)
 MAX_BUILD_WAIT_SECONDS = 3600 # 1 hour
 POLL_INTERVAL_SECONDS = 20
 
