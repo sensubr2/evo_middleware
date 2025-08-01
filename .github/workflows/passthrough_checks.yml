@@ -34,6 +34,87 @@ jobs:
             exit 78
           fi
 
+  # The following jobs provide a 'success' status for L4_EVO_Tataplay checks if that workflow was skipped.
+  Aslan_HDPVR-passthrough:
+    name: Aslan_HDPVR # This name MUST match the required status check name
+    runs-on: EngIT
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Fetches all history to compare against the base branch
+
+      - name: Check for relevant changes and pass if found
+        run: |
+          echo "Checking for changed files in L4 Tataplay passthrough paths..."
+          if git diff --name-only origin/${{ github.base_ref }} | grep -qE '^(\.github/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)'; then
+            echo "Passing the Aslan_HDPVR check automatically as the PR contains changes that skip the main L4 Tataplay workflow."
+          else
+            echo "No relevant changes for Aslan_HDPVR passthrough. Skipping this job."
+            exit 78
+          fi
+
+  panna_ZapHDHEVC-passthrough:
+    name: panna_ZapHDHEVC # This name MUST match the required status check name
+    runs-on: EngIT
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Fetches all history to compare against the base branch
+
+      - name: Check for relevant changes and pass if found
+        run: |
+          echo "Checking for changed files in L4 Tataplay passthrough paths..."
+          if git diff --name-only origin/${{ github.base_ref }} | grep -qE '^(\.github/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)'; then
+            echo "Passing the panna_ZapHDHEVC check automatically as the PR contains changes that skip the main L4 Tataplay workflow."
+          else
+            echo "No relevant changes for panna_ZapHDHEVC passthrough. Skipping this job."
+            exit 78
+          fi
+
+  Kaon_HDZap-passthrough:
+    name: Kaon_HDZap # This name MUST match the required status check name
+    runs-on: EngIT
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Fetches all history to compare against the base branch
+
+      - name: Check for relevant changes and pass if found
+        run: |
+          echo "Checking for changed files in L4 Tataplay passthrough paths..."
+          if git diff --name-only origin/${{ github.base_ref }} | grep -qE '^(\.github/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)'; then
+            echo "Passing the Kaon_HDZap check automatically as the PR contains changes that skip the main L4 Tataplay workflow."
+          else
+            echo "No relevant changes for Kaon_HDZap passthrough. Skipping this job."
+            exit 78
+          fi
+
+  T51_HDZap_HEVC-passthrough:
+    name: T51_HDZap_HEVC # This name MUST match the required status check name
+    runs-on: EngIT
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Fetches all history to compare against the base branch
+
+      - name: Check for relevant changes and pass if found
+        run: |
+          echo "Checking for changed files in L4 Tataplay passthrough paths..."
+          if git diff --name-only origin/${{ github.base_ref }} | grep -qE '^(\.github/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)'; then
+            echo "Passing the T51_HDZap_HEVC check automatically as the PR contains changes that skip the main L4 Tataplay workflow."
+          else
+            echo "No relevant changes for T51_HDZap_HEVC passthrough. Skipping this job."
+            exit 78
+          fi
+
   # This job provides a 'success' status for the Test_IVY_ZapHDHEVC check if its workflow was skipped.
   Test_IVY_ZapHDHEVC-passthrough:
     name: Test_IVY_ZapHDHEVC # This name MUST match the required status check name

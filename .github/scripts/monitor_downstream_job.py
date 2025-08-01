@@ -9,7 +9,7 @@ import requests
 # How long to wait for the upstream build to appear in Jenkins
 UPSTREAM_SEARCH_TIMEOUT_SECONDS = 5 * 60
 # How long to wait for the downstream build to be triggered
-DOWNSTREAM_SEARCH_TIMEOUT_SECONDS = 5 * 60
+DOWNSTREAM_SEARCH_TIMEOUT_SECONDS = 15 * 60
 # How often to poll Jenkins
 POLL_INTERVAL_SECONDS = 20
 
