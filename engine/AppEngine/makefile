@@ -2599,6 +2599,10 @@ COMPONENT_CC_DEFINES+=FEATURE_CHANNEL_SEGMENTATION
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_appengine)/../code/channelsegmentation/include
 endif
 
+ifeq ($(strip $(FEATURE_DV3_OPENGL_MULTI_PROC)), used)
+COMPONENT_CC_DEFINES+=ENABLE_DV3_OPENGL_MULTI_PROC_MODE
+endif
+
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

@@ -4937,7 +4937,7 @@ STATUS ReadAutoKeyConfigHeader(void)
         CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"ReadAutoKeyConfigHeader", "Loading %s",DEFAULT_AUTO_KEY_POST_CONFIG_FILE));
 #if defined (FEATURE_CMAF_2_0)
         syslog(LOG_INFO, "Loading %s",DEFAULT_AUTO_KEY_POST_CONFIG_FILE);
-#endif /* FEATURE_CMAF_2_0 */		
+#endif /* FEATURE_CMAF_2_0 */
     }
     else if (NULL != (fp = fopen(AUTO_KEY_POST_CONFIG_FILE,"r")))
     {
@@ -4945,7 +4945,7 @@ STATUS ReadAutoKeyConfigHeader(void)
         CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"ReadAutoKeyConfigHeader", "Loading %s",AUTO_KEY_POST_CONFIG_FILE));
 #if defined (FEATURE_CMAF_2_0)
         syslog(LOG_INFO, "Loading %s",AUTO_KEY_POST_CONFIG_FILE);
-#endif /* FEATURE_CMAF_2_0 */		
+#endif /* FEATURE_CMAF_2_0 */
 
     }
 
@@ -5017,7 +5017,7 @@ static void LoadAutoKeyPostConfig(void)
         CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"LoadAutoKeyPostConfig", "Loading %s",DEFAULT_AUTO_KEY_POST_CONFIG_FILE));
 #if defined (FEATURE_CMAF_2_0)
         syslog(LOG_INFO, "Loading %s",DEFAULT_AUTO_KEY_POST_CONFIG_FILE);
-#endif /* FEATURE_CMAF_2_0 */	
+#endif /* FEATURE_CMAF_2_0 */
 
     }
     else if (NULL != (fp = fopen(AUTO_KEY_POST_CONFIG_FILE,"r")))
@@ -5026,7 +5026,7 @@ static void LoadAutoKeyPostConfig(void)
         CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"LoadAutoKeyPostConfig", "Loading %s",AUTO_KEY_POST_CONFIG_FILE));
 #if defined (FEATURE_CMAF_2_0)
         syslog(LOG_INFO, "Loading %s",AUTO_KEY_POST_CONFIG_FILE);
-#endif /* FEATURE_CMAF_2_0 */			
+#endif /* FEATURE_CMAF_2_0 */
     }
 
     if(fp!=NULL)
@@ -5425,11 +5425,11 @@ void GetTicksSinceLastKeyPress(ULONG *num_ticks)
 /************************************************************************************
  *
  *  Function Name : SetTicksSinceLastUpnpEvent
- *  Description   : This function is used for setting the time in ticks since 
+ *  Description   : This function is used for setting the time in ticks since
  *                  last upnp event reached to STB TIME.
  *  Parameters    : void
- *  Changes       : 
- *  Returns       : Nothing  
+ *  Changes       :
+ *  Returns       : Nothing
  *
  ************************************************************************************/
 void SetTicksSinceLastUpnpEvent(void)
@@ -5504,7 +5504,7 @@ static STATUS CMAF_JVM_HandleKey(ULONG event, void *payload, USHORT payload_size
 #endif /* ENABLE_AUTOMATIC_KEY_POSTING */
 
 
-static STATUS gfxKeyEventHandlerCB(GfxKeyEventInfo* event_info) 
+static STATUS gfxKeyEventHandlerCB(GfxKeyEventInfo* event_info)
 {
     OS_STATUS status = OK;
     errno_t err_status = EINVAL;
@@ -5554,7 +5554,10 @@ unsigned int APIRegisterForGFXKeyEvents(void)
         "APIRegisterForGFXKeyEvents",
         "with Window Manager"));
 
+#ifdef ENABLE_DV3_OPENGL_MULTI_PROC_MODE
     f_GFXClientHandle = APIGFXKeyEvent_RegisterKeyEvents(gfxKeyEventHandlerCB, GFX_INPROC_CLIENT_TYPE_ACTIVE);
+#endif /* ENABLE_DV3_OPENGL_MULTI_PROC_MODE */
+
     if(f_GFXClientHandle == 0) {
         retStat = NOT_OK;
         KEYHANDLING_DBG((
@@ -5570,8 +5573,6 @@ unsigned int APIRegisterForGFXKeyEvents(void)
     return (unsigned int)retStat;
 }
 
-
-
 /*******************************************************************************
  *
  *  Function Name : APIUnRegisterGXFKeyEvents
@@ -5584,16 +5585,21 @@ unsigned int APIRegisterForGFXKeyEvents(void)
  ******************************************************************************/
 unsigned int APIUnRegisterGXFKeyEvents(void)
 {
+    STATUS retStat = NOT_OK;
+
     KEYHANDLING_DBG((
         CORE_SEVERITY_NONE, INS_FILE_LINE,
         "APIUnRegisterGXFKeyEvents",
         "with Window Manager"));
+
     /*unregister with graphiocs */
-    return (unsigned int)APIGFXKeyEvent_UnRegisterKeyEvents(f_GFXClientHandle);
+#ifdef ENABLE_DV3_OPENGL_MULTI_PROC_MODE
+    retStat = APIGFXKeyEvent_UnRegisterKeyEvents(f_GFXClientHandle);
+#endif /* ENABLE_DV3_OPENGL_MULTI_PROC_MODE */
 
+    return (unsigned int) retStat;
 }
-#endif
-
+#endif    /*  FEATURE_CMAF_2_0   */
 /*******************************************************************************
  *
  *  Function Name : APIUpdateIRKeyPostingStatus

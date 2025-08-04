@@ -1295,7 +1295,7 @@ int32_t CDIGraphicsDevices_Init(void)
     davinciDebug_init();
 #endif
 
-#if defined (FEATURE_CMAF_2_0) && defined (ADVANCE_KEY_EVENT)
+#if defined (FEATURE_CMAF_2_0) && defined (ADVANCE_KEY_EVENT) && defined(ENABLE_DV3_OPENGL_MULTI_PROC_MODE)
     GFXIPCServer_populateAdvanceKeyList();
 #endif
 

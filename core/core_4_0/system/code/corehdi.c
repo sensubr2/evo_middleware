@@ -443,7 +443,7 @@ OS_STATUS OSQPostToCore(ULONG event, void *payload, USHORT payload_size)
         For debuggins purpose involving Auto key posting, we post the Key to Keyhandling
         & handle it there.
         */
-        #if defined (FEATURE_CMAF_2_0) && !defined (ENABLE_AUTOMATIC_KEY_POSTING)
+        #if defined (FEATURE_CMAF_2_0) && !defined (ENABLE_AUTOMATIC_KEY_POSTING) && defined(ENABLE_DV3_OPENGL_MULTI_PROC_MODE)
              keyInfo.key_origin = KEY_ORIGIN_SHIM;
              status = APIGFXKeyEvent_NofityEvent(&keyInfo);
 #ifdef ENABLE_VC_SUPPORT
@@ -458,7 +458,7 @@ OS_STATUS OSQPostToCore(ULONG event, void *payload, USHORT payload_size)
         /* Dont process the keys. Just block it */
         CORE_DBG((CORE_SEVERITY_WARNING, INS_FILE_LINE, "OSQPostToCore", "IR Key Blocked!!!"));
     }
-    
+
 #ifdef FEATURE_EMS_TEST_FRAME_WORK
     if(EMS_RunLevelState_IsRunning() && (((PL_KEY_HCI* )payload)->key_state == KEY_DOWN))
     {

@@ -2010,7 +2010,7 @@ static void VWSNWMStateUpdateCB( VWS_NWM_CONN_STATUS status, VWS_NWM_CONN_ERROR_
 
             EPGE_DBG(("current wifi strength:%d uuid:%s wifi_status:%d ",wifi_ap_info.ap_info_ex.rx_signal_strength, wifi_ap_info.ap_info_ex.wps_info.wps_registrar.uuid, wifi_status));
         }
-#endif
+
 
         if(wifi_status == OK)
         {
@@ -2021,6 +2021,8 @@ static void VWSNWMStateUpdateCB( VWS_NWM_CONN_STATUS status, VWS_NWM_CONN_ERROR_
         {
             VWS_Format_String_Property_To_JSON(&json_resp, "signal",(const char*)"none");
         }
+
+#endif
 
         if(status == VWS_NWM_CONN_STATUS_CONNECTED)
         {

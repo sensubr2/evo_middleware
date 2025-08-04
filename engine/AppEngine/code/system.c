@@ -838,7 +838,7 @@ STATUS ENGAPISystemSetSTBOperatingMode(OPERATING_MODES operating_mode)
 
 #ifdef FEATURE_RCU_LOW_BATTERY
         if (f_RCU_low_battery_status == RCU_BATTERY_STATE_LOW_SNOOZED && CLIENT_IsRcuLowBatteryNotificationNeededOnStandbyOut())
-        { 
+        {
             // We will reset the timer when in Standby. Once out of Standby, since f_RCU_low_battery_status is set to RCU_BATTERY_STATE_LOW, we will notify to UI, and again RCU_BATTERY_STATE_LOW_SNOOZED state will be set in the notify callback.
             if (operating_mode == STANDBY_MODE)
             {
@@ -8981,8 +8981,11 @@ static STATUS GfxKeyEventCallback(GfxKeyEventInfo *event_info)
 
 static void RegisterGfxKeyEvents(void)
 {
+#ifdef ENABLE_DV3_OPENGL_MULTI_PROC_MODE
     f_gfx_key_client_handle = APIGFXKeyEvent_RegisterKeyEvents(
                                     GfxKeyEventCallback, GFX_INPROC_CLIENT_TYPE_PASSIVE);
+#endif /* ENABLE_DV3_OPENGL_MULTI_PROC_MODE  */
+
     EPGE_DBG(("RegisterGfxKeyEvents: handle: %d", f_gfx_key_client_handle));
     if (f_gfx_key_client_handle != 0)
     {
