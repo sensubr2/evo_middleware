@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S14_T1_ServFilterAndSortByNetworkID Test Case Details &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="EVP L3 ServiceFilterAndSort Test Plan Documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">S14_T1_ServFilterAndSortByNetworkID Test Case Details</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#test-case-s14-t1-servfilterandsortbynetworkid">Test Case: S14_T1_ServFilterAndSortByNetworkID</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#implementation-details">Implementation Details</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#method-breakdown">Method Breakdown</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration-parameters">Configuration Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#error-handling">Error Handling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#performance-considerations">Performance Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#troubleshooting-guide">Troubleshooting Guide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#expected-test-output">Expected Test Output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#related-test-cases">Related Test Cases</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S14_T1_ServFilterAndSortByNetworkID Test Case Details</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/S14_T1_ServFilterAndSortByNetworkID.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="s14-t1-servfilterandsortbynetworkid-test-case-details">
+<span id="s14-t1-servfilterandsortbynetworkid-test-details"></span><h1>S14_T1_ServFilterAndSortByNetworkID Test Case Details<a class="headerlink" href="#s14-t1-servfilterandsortbynetworkid-test-case-details" title="Permalink to this heading"></a></h1>
+<p>This document provides a comprehensive overview of the <code class="docutils literal notranslate"><span class="pre">S14_T1_ServFilterAndSortByNetworkID</span></code> test case, including its scope, test steps, and detailed descriptions.</p>
+<section id="test-case-s14-t1-servfilterandsortbynetworkid">
+<h2>Test Case: S14_T1_ServFilterAndSortByNetworkID<a class="headerlink" href="#test-case-s14-t1-servfilterandsortbynetworkid" title="Permalink to this heading"></a></h2>
+</section>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Test Objectives</p></td>
+<td><ul class="simple">
+<li><p>Validate service list filtering based on network ID.</p></li>
+<li><p>Validate alphabetic sorting functionality in ascending order.</p></li>
+<li><p>Verify the integration of composite service filters with sort criteria.</p></li>
+<li><p>Ensure proper handling of DVB service type filtering excluding interactive services.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Service Types Covered</p></td>
+<td><ul class="simple">
+<li><p>DVB services (excluding pure interactive services)</p></li>
+<li><p>Broadcaster network services</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Dependencies</p></td>
+<td><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ServiceListFactory</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EPGServiceList</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CompositeServiceFilter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EPGServiceListFilter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EnhancedServiceFilter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SortCriteria</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DroidConfig</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ServiceFilterAndSortSuite</span></code> (for configuration parameters)</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Assumptions</p></td>
+<td><ul class="simple">
+<li><p>The system has access to services with the specified network ID.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">ServiceFilterAndSortSuite.DEFAULT_NETWORK_ID</span></code> is properly configured.</p></li>
+<li><p>The DroidConfig file contains a valid mock service list for comparison.</p></li>
+<li><p>The EPG service query system is functional and accessible.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Pass/Fail Criteria</p></td>
+<td><ul class="simple">
+<li><p><strong>Pass:</strong> Service list is successfully retrieved, filtered, and sorted. The resulting list matches the expected mock service list in both size and content order.</p></li>
+<li><p><strong>Fail:</strong> Service list retrieval fails, size mismatch with expected list, service name mismatch, or any exception occurs during execution.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-steps-and-descriptions">
+<h2>Test Steps and Descriptions<a class="headerlink" href="#test-steps-and-descriptions" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test Step</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Initialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Initialize the <code class="docutils literal notranslate"><span class="pre">ServiceListFactory</span></code> instance using <code class="docutils literal notranslate"><span class="pre">ServiceListFactory.getInstance()</span></code>.</p></li>
+<li><p>Set up test logging mechanism for tracking execution progress.</p></li>
+<li><p>Initialize member variables for service list management.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Filter Configuration</p></td>
+<td><ol class="arabic simple">
+<li><p>Create a <code class="docutils literal notranslate"><span class="pre">CompositeServiceFilter</span></code> object using <code class="docutils literal notranslate"><span class="pre">CompositeServiceFilter.getCompositeServiceFilter()</span></code>.</p></li>
+<li><p>Create an array of <code class="docutils literal notranslate"><span class="pre">EPGServiceListFilter</span></code> with one element.</p></li>
+<li><p>Initialize the service filter using <code class="docutils literal notranslate"><span class="pre">EPGServiceListFilter.getEPGServiceListFilter()</span></code>.</p></li>
+<li><p>Configure the filter with:</p>
+<ul class="simple">
+<li><p>Network ID: <code class="docutils literal notranslate"><span class="pre">ServiceFilterAndSortSuite.DEFAULT_NETWORK_ID</span></code></p></li>
+<li><p>Network Type: <code class="docutils literal notranslate"><span class="pre">EnhancedServiceFilter.NETWORK_TYPE_BROADCASTER_NETWORK</span></code></p></li>
+<li><p>DVB Service Type Mask: <code class="docutils literal notranslate"><span class="pre">SVC_TYPE_ALL_MASK</span> <span class="pre">&amp;</span> <span class="pre">~SVC_TYPE_PURE_INTERACTIVE_MASK</span></code></p></li>
+</ul>
+</li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Sort Configuration</p></td>
+<td><ol class="arabic simple">
+<li><p>Create a <code class="docutils literal notranslate"><span class="pre">SortCriteria</span></code> object.</p></li>
+<li><p>Set sort type to <code class="docutils literal notranslate"><span class="pre">SortCriteria.SORT_TYPE_ALPHABETIC</span></code>.</p></li>
+<li><p>Set sort order to <code class="docutils literal notranslate"><span class="pre">SortCriteria.SORT_ORDER_ASCENDING</span></code>.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Service List Retrieval</p></td>
+<td><ol class="arabic simple">
+<li><p>Add the configured service filter to the composite filter using <code class="docutils literal notranslate"><span class="pre">compositeServiceFilter1.add(serviceFilter1[0])</span></code>.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">serviceListFactory.getEPGServiceList(compositeServiceFilter1,</span> <span class="pre">sortCriteria)</span></code> to retrieve the filtered and sorted service list.</p></li>
+<li><p>Log the size of the retrieved service list for verification.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Data Extraction</p></td>
+<td><ol class="arabic simple">
+<li><p>Create a string array <code class="docutils literal notranslate"><span class="pre">droidChannelList</span></code> with size equal to the service list size.</p></li>
+<li><p>Iterate through the <code class="docutils literal notranslate"><span class="pre">epgServiceList1</span></code> using a for loop.</p></li>
+<li><p>For each service, extract the service name using <code class="docutils literal notranslate"><span class="pre">service.getServiceName()</span></code>.</p></li>
+<li><p>Store each service name in the corresponding index of <code class="docutils literal notranslate"><span class="pre">droidChannelList</span></code>.</p></li>
+<li><p>Log each service name with its index for debugging purposes.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Validation</p></td>
+<td><ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">compareWithTempMockServiceList(droidChannelList)</span></code> to compare with expected results.</p></li>
+<li><p>Load the mock service list from DroidConfig using <code class="docutils literal notranslate"><span class="pre">mockServiceList()</span></code> method.</p></li>
+<li><p>Compare the size of both lists.</p></li>
+<li><p>Perform element-by-element comparison of service names.</p></li>
+<li><p>Set test result to <code class="docutils literal notranslate"><span class="pre">PASS</span></code> if all comparisons succeed, otherwise set to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Exception Handling</p></td>
+<td><ol class="arabic simple">
+<li><p>Handle <code class="docutils literal notranslate"><span class="pre">InvalidParameterException</span></code> for invalid filter parameters.</p></li>
+<li><p>Handle <code class="docutils literal notranslate"><span class="pre">ObjectNotCreatedException</span></code> for service creation failures.</p></li>
+<li><p>Handle <code class="docutils literal notranslate"><span class="pre">InvalidServiceException</span></code> for invalid service objects.</p></li>
+<li><p>Handle generic <code class="docutils literal notranslate"><span class="pre">Exception</span></code> for any other unexpected errors.</p></li>
+<li><p>Log detailed exception information including message ID and stack trace.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Mock Data Loading</p></td>
+<td><ol class="arabic simple">
+<li><p>Create a new <code class="docutils literal notranslate"><span class="pre">DroidConfig</span></code> instance.</p></li>
+<li><p>Open the DroidConfig file using <code class="docutils literal notranslate"><span class="pre">openDroidCfgFile()</span></code>.</p></li>
+<li><p>Read the service list size from configuration: <code class="docutils literal notranslate"><span class="pre">getInteger(&quot;SERVICE_LIST&quot;,</span> <span class="pre">&quot;SERVICE_LIST_SIZE&quot;)</span></code>.</p></li>
+<li><p>Iterate through the configured service list length.</p></li>
+<li><p>For each service, read the service name: <code class="docutils literal notranslate"><span class="pre">getString(&quot;SERVICE_LIST&quot;,</span> <span class="pre">&quot;SERVICE_NAME_&quot;</span> <span class="pre">+</span> <span class="pre">(i</span> <span class="pre">+</span> <span class="pre">1))</span></code>.</p></li>
+<li><p>Add each service name to a <code class="docutils literal notranslate"><span class="pre">Vector</span></code> using <code class="docutils literal notranslate"><span class="pre">addElement(serviceName)</span></code>.</p></li>
+<li><p>Close the configuration file and return the service list vector.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Cleanup</p></td>
+<td><ol class="arabic simple">
+<li><p>Check if <code class="docutils literal notranslate"><span class="pre">epgServiceList1</span></code> is not null.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">epgServiceList1.destroy()</span></code> to properly release resources.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">epgServiceList1</span></code> to null.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">serviceListFactory</span></code> to null.</p></li>
+<li><p>Log cleanup completion for verification.</p></li>
+</ol>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="implementation-details">
+<h2>Implementation Details<a class="headerlink" href="#implementation-details" title="Permalink to this heading"></a></h2>
+<section id="method-breakdown">
+<h3>Method Breakdown<a class="headerlink" href="#method-breakdown" title="Permalink to this heading"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">init(String</span> <span class="pre">sequenceId,</span> <span class="pre">TestCaseParam</span> <span class="pre">param)</span></code></p></td>
+<td><p>Initializes the test case by setting up the ServiceListFactory and logging infrastructure. Returns true on successful initialization.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">execute()</span></code></p></td>
+<td><p>Main execution method that orchestrates the test by calling <code class="docutils literal notranslate"><span class="pre">getSatList()</span></code> method and managing the overall test flow.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">getSatList()</span></code></p></td>
+<td><p>Core test logic that configures filters, retrieves service list, extracts service names, and performs validation against mock data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compareWithTempMockServiceList(String[]</span> <span class="pre">droidChannelList)</span></code></p></td>
+<td><p>Compares the retrieved service list with the expected mock service list. Returns true if lists match exactly, false otherwise.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mockServiceList()</span></code></p></td>
+<td><p>Loads the expected service list from DroidConfig file. Returns a Vector containing the expected service names in proper order.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">log(String</span> <span class="pre">msg)</span></code></p></td>
+<td><p>Utility method for consistent logging throughout the test case execution.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unInit()</span></code></p></td>
+<td><p>Cleanup method that calls <code class="docutils literal notranslate"><span class="pre">cleanup()</span></code> and ensures proper resource deallocation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cleanup()</span></code></p></td>
+<td><p>Destroys service list objects and clears references to prevent memory leaks.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="configuration-parameters">
+<h3>Configuration Parameters<a class="headerlink" href="#configuration-parameters" title="Permalink to this heading"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ServiceFilterAndSortSuite.DEFAULT_NETWORK_ID</span></code></p></td>
+<td><p>Network ID used for filtering services. Typically represents a specific broadcaster network.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SERVICE_LIST_SIZE</span></code> (DroidConfig)</p></td>
+<td><p>Number of expected services in the mock service list configuration.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SERVICE_NAME_X</span></code> (DroidConfig)</p></td>
+<td><p>Individual service names stored in DroidConfig for validation purposes, where X is the service index.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="error-handling">
+<h3>Error Handling<a class="headerlink" href="#error-handling" title="Permalink to this heading"></a></h3>
+<p>The test case implements comprehensive error handling for various scenarios:</p>
+<ul class="simple">
+<li><p><strong>Configuration Errors</strong>: DroidConfig file access issues are caught and logged with detailed error messages.</p></li>
+<li><p><strong>Service Query Errors</strong>: Invalid parameters or service creation failures are handled with specific exception types.</p></li>
+<li><p><strong>Data Validation Errors</strong>: Mismatches in service list content are detected and reported through the comparison mechanism.</p></li>
+<li><p><strong>Resource Management</strong>: Proper cleanup ensures no memory leaks occur even when exceptions are thrown.</p></li>
+</ul>
+</section>
+<section id="performance-considerations">
+<h3>Performance Considerations<a class="headerlink" href="#performance-considerations" title="Permalink to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Memory Usage</strong>: Service lists are properly destroyed after use to prevent memory accumulation.</p></li>
+<li><p><strong>Execution Time</strong>: The test measures and logs service retrieval and comparison times for performance monitoring.</p></li>
+<li><p><strong>Resource Cleanup</strong>: Explicit cleanup prevents resource leaks in long-running test suites.</p></li>
+</ul>
+</section>
+<section id="troubleshooting-guide">
+<h3>Troubleshooting Guide<a class="headerlink" href="#troubleshooting-guide" title="Permalink to this heading"></a></h3>
+<p>Common Issues and Solutions:</p>
+<ol class="arabic simple">
+<li><p><strong>Service List Size Mismatch</strong></p>
+<ul class="simple">
+<li><p>Verify DroidConfig SERVICE_LIST_SIZE parameter</p></li>
+<li><p>Check if the configured network ID returns the expected number of services</p></li>
+<li><p>Ensure the DVB service type mask is correctly configured</p></li>
+</ul>
+</li>
+<li><p><strong>Service Name Mismatch</strong></p>
+<ul class="simple">
+<li><p>Verify the alphabetic sorting is working correctly</p></li>
+<li><p>Check if service names in DroidConfig match actual service names</p></li>
+<li><p>Ensure case sensitivity is handled properly in comparisons</p></li>
+</ul>
+</li>
+<li><p><strong>Configuration File Errors</strong></p>
+<ul class="simple">
+<li><p>Verify DroidConfig file exists and is accessible</p></li>
+<li><p>Check file format and ensure all required parameters are present</p></li>
+<li><p>Validate file permissions for read access</p></li>
+</ul>
+</li>
+<li><p><strong>Network or Service Query Errors</strong></p>
+<ul class="simple">
+<li><p>Verify network connectivity and EPG service availability</p></li>
+<li><p>Check if the specified network ID exists in the current service configuration</p></li>
+<li><p>Ensure the ServiceListFactory is properly initialized</p></li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="expected-test-output">
+<h3>Expected Test Output<a class="headerlink" href="#expected-test-output" title="Permalink to this heading"></a></h3>
+<p>Successful test execution should produce logging output similar to:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>S14_T1_ServFilterAndSortByNetworkID init start
+S14_T1_ServFilterAndSortByNetworkID init ends
+S14_T1_ServFilterAndSortByNetworkID --&gt; TEST CASE for getting NILESAT list in sorted order
+S14_T1_ServFilterAndSortByNetworkID execute start
+S14_T1_ServFilterAndSortByNetworkID getSatList start
+S14_T1_ServFilterAndSortByNetworkID , serviceFilter is got
+S14_T1_ServFilterAndSortByNetworkID  composite service filter is added
+S14_T1_ServFilterAndSortByNetworkID ,  EpgServiceList size = [X]
+S14_T1_ServFilterAndSortByNetworkID  service at index [0] = [ServiceName1]
+S14_T1_ServFilterAndSortByNetworkID  service at index [1] = [ServiceName2]
+...
+S14_T1_ServFilterAndSortByNetworkID ---&gt; TEST CASE PASSED
+S14_T1_ServFilterAndSortByNetworkID getSatList ends
+S14_T1_ServFilterAndSortByNetworkID execute ends
+</pre></div>
+</div>
+</section>
+<section id="related-test-cases">
+<h3>Related Test Cases<a class="headerlink" href="#related-test-cases" title="Permalink to this heading"></a></h3>
+<p>This test case is part of the ServiceFilterAndSort test suite and may be related to:</p>
+<ul class="simple">
+<li><p>Other network ID filtering tests with different sort criteria</p></li>
+<li><p>Service type filtering tests</p></li>
+<li><p>Performance tests for service list operations</p></li>
+<li><p>Integration tests combining multiple filter and sort operations</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="EVP L3 ServiceFilterAndSort Test Plan Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

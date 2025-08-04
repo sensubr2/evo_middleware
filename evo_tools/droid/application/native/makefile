@@ -61,6 +61,8 @@ INPUT_BOOKING_PATH:= $(TESTCASE_DIR)/booking/docs
 OUTPUT_BOOKING_PATH:= $(TESTCASE_DIR)/booking/html
 INPUT_RESOLUTION_PATH:= $(TESTCASE_DIR)/Resolution/docs
 OUTPUT_RESOLUTION_PATH:= $(TESTCASE_DIR)/Resolution/html
+INPUT_ServiceFilterAndSort_PATH:= $(TESTCASE_DIR)/ServiceFilterAndSort/docs
+OUTPUT_ServiceFilterAndSort_PATH:= $(TESTCASE_DIR)/ServiceFilterAndSort/docs/html
 INPUT_FAV_PATH:= $(TESTCASE_DIR)/favouriteService/docs
 OUTPUT_FAV_PATH:= $(TESTCASE_DIR)/favouriteService/docs/html
 
@@ -152,6 +154,7 @@ html: venv
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_SIDATA_PATH} ${OUTPUT_SIDATA_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_RESOLUTION_PATH} ${OUTPUT_RESOLUTION_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_BOOKING_PATH} ${OUTPUT_BOOKING_PATH}
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ServiceFilterAndSort_PATH} ${OUTPUT_ServiceFilterAndSort_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_FAV_PATH} ${OUTPUT_FAV_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ALLSUITE_PATH} ${OUTPUT_ALLSUITE_PATH}
 	@echo "HTML files generated in ${OUTPUT_PATH}"
@@ -164,6 +167,8 @@ html: venv
 	cp -r ${OUTPUT_SIDATA_PATH}/_static/ ${INPUT_SIDATA_PATH}/_static/
 	cp ${OUTPUT_RESOLUTION_PATH}/S10_T1_Resolution.html ${INPUT_RESOLUTION_PATH}
 	cp -r ${OUTPUT_RESOLUTION_PATH}/_static/ ${INPUT_RESOLUTION_PATH}/_static/
+	cp ${OUTPUT_ServiceFilterAndSort_PATH}/S14_T1_ServFilterAndSortByNetworkID.html ${INPUT_ServiceFilterAndSort_PATH}
+	cp -r ${OUTPUT_ServiceFilterAndSort_PATH}/_static/ ${INPUT_ServiceFilterAndSort_PATH}/_static/
 	cp ${OUTPUT_FAV_PATH}/*.html ${INPUT_FAV_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/streamState.html ${INPUT_STREAMSTATE_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithLiveCases.html ${INPUT_STREAMSTATE_PATH}
@@ -178,6 +183,7 @@ html: venv
 	rm -rf ${OUTPUT_LIVEVIEW_PATH}
 	rm -rf ${OUTPUT_SIDATA_PATH}
 	rm -rf ${OUTPUT_RESOLUTION_PATH}
+	rm -rf ${OUTPUT_ServiceFilterAndSort_PATH}
 	rm -rf ${OUTPUT_FAV_PATH}
 	rm -rf ${OUTPUT_ALLSUITE_PATH}
 
@@ -363,6 +369,13 @@ ifeq ($(FEATURE_XTV_TWO_STEP_INIT), used)
 else
 	export JAVA_FEATURE_XTV_TWO_STEP_INIT:=off
 endif
+
+ifeq ($(EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED), used)
+	export JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED:=on
+else
+	export JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED:=off
+endif
+
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

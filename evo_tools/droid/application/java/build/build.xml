@@ -31,6 +31,7 @@
   <property name="FEATURE_DRM_ABR_LINEARTV" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_LINEARTV}" />
   <property name="FEATURE_DRM_ABR_VOD" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_VOD}" />
   <property name="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
+  <property name="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
@@ -105,6 +106,12 @@
       <equals arg1="${FEATURE_XTV_TWO_STEP_INIT}" arg2="on" casesensitive="false" trim="true" />
     </and>
    </condition>
+   
+    <condition property="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON">
+    <and>
+      <equals arg1="${EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" arg2="on" casesensitive="false" trim="true" />
+    </and>
+   </condition>
 
   <!-- End of feature-based conditions -->
 
@@ -129,6 +136,7 @@
     <env key="FEATURE_GLOBAL_SEARCH" value="${buildenvironment.JAVA_FEATURE_GLOBAL_SEARCH}" />
     <env key="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
     <env key="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
+    <env key="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>
@@ -168,6 +176,7 @@
       <include name="**/testcases/event/**" />
       <include name="**/testcases/ServiceInfo/**" />
       <include name="**/testcases/Resolution/**" />
+      <include name="**/testcases/ServiceFilterAndSort/**" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" />
       <include name="**/testcases/favouriteService/**" />
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->

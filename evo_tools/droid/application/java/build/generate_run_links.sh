@@ -36,6 +36,13 @@ else
     FEATURE_XTV_TWO_STEP_INIT_ON=false
 fi
 
+if [[ "${EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED,,}" == "on" ]]; then
+    EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON=true
+else
+    EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON=false
+fi
+
+
 echo '<project name="COMMIT_RUN_Link">' > "$COMMIT_XML"
 echo '<project name="DAILY_RUN_Link">' > "$DAILY_XML"
 
@@ -62,6 +69,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
             cond_value="$FEATURE_GSA_ON"
         elif [ "$IF_ATTR" = "FEATURE_XTV_TWO_STEP_INIT_ON" ]; then
             cond_value="$FEATURE_XTV_TWO_STEP_INIT_ON"
+        elif [ "$IF_ATTR" = "EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"]; then
+            cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
         else
             cond_value="true" # Default to true for unknown conditions
         fi
