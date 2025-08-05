@@ -4189,3 +4189,9 @@ ifeq (used, $(strip $(FEATURE_CLOUD_LOGGER)))
 COMPONENT_CC_DEFINES+=ENABLE_CLOUD_LOGGING
 endif
 
+# NOTE: The ENABLE_DV3_OPENGL_MULTI_PROC_MODE define is required for remote control functionality.
+# This has been the source of regressions in the past (see PR description), so do not remove or modify
+# without careful consideration and testing.
+ifeq ($(strip $(FEATURE_DV3_OPENGL_MULTI_PROC)), used)
+COMPONENT_CC_DEFINES+=ENABLE_DV3_OPENGL_MULTI_PROC_MODE
+endif
