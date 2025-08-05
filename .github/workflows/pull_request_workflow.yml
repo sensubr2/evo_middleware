@@ -1,0 +1,100 @@
+name: Pull Request Workflow
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [master]
+
+permissions:
+  statuses: write      # For Jenkins jobs to report status
+  contents: read       # For checkout
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr_checks:
+    name: PR Checks
+    uses: ./.github/workflows/pr_checks.yml
+    with:
+      pr_title: ${{ github.event.pull_request.title }}
+      base_ref: ${{ github.base_ref }}
+      is_draft: ${{ github.event.pull_request.draft }}
+    secrets: inherit
+
+  l1:
+    name: L1
+    uses: ./.github/workflows/L1.yml
+    if: ${{ !github.event.pull_request.draft }}
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      commit_sha: ${{ github.event.pull_request.head.sha }}
+    secrets: inherit
+
+  # l2:
+  #   name: L2
+  #   needs: L1
+  #   uses: ./.github/workflows/L2.yml
+  #   if: ${{ !github.event.pull_request.draft }}
+  #   with:
+  #     pr_number: ${{ github.event.pull_request.number }}
+  #     commit_sha: ${{ github.event.pull_request.head.sha }}
+  #   secrets: inherit
+
+  L3_Tataplay:
+    name: L3_Tataplay
+    uses: ./.github/workflows/L3_tataplay.yml
+    if: ${{ !github.event.pull_request.draft }}
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      commit_sha: ${{ github.event.pull_request.head.sha }}
+    secrets: inherit
+
+  L3_Bein:
+    name: L3_Bein
+    uses: ./.github/workflows/L3_bein.yml
+    if: ${{ !github.event.pull_request.draft }}
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      commit_sha: ${{ github.event.pull_request.head.sha }}
+    secrets: inherit
+ 
+  L3:
+    name: L3
+    runs-on: EngIT
+    needs: [L3_Tataplay, L3_Bein]
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        # This step uses python to parse the results of the jobs this one 'needs'.
+        # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  # l4:
+  #   name: L4
+  #   needs: pr_checks
+  #   uses: ./.github/workflows/L4.yml
+  #   if: ${{ !github.event.pull_request.draft }}
+  #   with:
+  #     pr_number: ${{ github.event.pull_request.number }}
+  #     commit_sha: ${{ github.event.pull_request.head.sha }}
+  #   secrets: inherit

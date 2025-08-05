@@ -1,0 +1,94 @@
+name: L3 Tataplay vSTB
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+    secrets:
+      JENKINS_USER:
+        required: true
+      JENKINS_API_TOKEN:
+        required: true
+
+jobs:
+  build:
+    name: ${{ matrix.type }}_${{ matrix.target }}_VSTB
+    runs-on: EngIT
+    concurrency:
+      group: L3-Tataplay-vSTB-Build-${{ inputs.pr_number || github.ref }}-${{ matrix.target }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: "IVY",      type: "ZapHDHEVC", build_check_name: "VSTB-IVY" }
+          - { target: "Nova",     type: "ZapHD",     build_check_name: "Nova_VSTB" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Build Job for ${{ matrix.target }}
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_CHECK_NAME: ${{ matrix.build_check_name }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  test:
+    name: ${{ matrix.type }}_${{ matrix.target }}_VSTB_Test
+    runs-on: EngIT
+    needs: build
+    concurrency:
+      group: L3-Tataplay-vSTB-Test-${{ inputs.pr_number || github.ref }}-${{ matrix.target }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: "IVY",      type: "ZapHDHEVC" }
+          - { target: "Nova",     type: "ZapHD" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Monitor Test Job for ${{ matrix.target }}
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          GITHUB_CHECK_NAME: "VSTB-${{ matrix.target }}-Test"
+        run: python .github/scripts/monitor_downstream_job.py

@@ -1,23 +1,25 @@
 name: PR_Name_Check
 
 on:
-  pull_request:
-    branches:
-      - master
+  workflow_call:
+    inputs:
+      pr_title:
+        description: 'The title of the pull request'
+        required: true
+        type: string
 
 jobs:
   check-pr-template:
     runs-on: EngIT
 
     steps:
-      - name: Check for JIRA ID in Pull Request
+      - name: Check for JIRA ID in Pull Request Title
         run: |
-          PR_TITLE=$(grep '"title":' "$GITHUB_EVENT_PATH" | sed 's/.*"title": "\(.*\)",/\1/')
-          echo "PR_TITLE: $PR_TITLE"
+          echo "PR_TITLE: ${{ inputs.pr_title }}"
           # Define the regex pattern to match [STBSW-123] or [CR-123]
           JIRA_PATTERN="\\[(STBSW|CR|IPDTH|EVOFOUTATASKY)-[0-9]+\\]|test:|feat:"
-          # Check the entire pull request event payload for the JIRA ID pattern
-          if ! echo "$PR_TITLE" | grep -qE "$JIRA_PATTERN"; then
+          # Check the PR title for the JIRA ID pattern
+          if ! echo "${{ inputs.pr_title }}" | grep -qE "$JIRA_PATTERN"; then
             echo "JIRA ID is missing or incorrect. It must be in the format [STBSW-123] or [CR-123] or [EVOFOUTATASKY-123] or [IPDTH-123] or a conventional commit type (e.g., 'feat:', 'test:')."
             exit 1
           fi

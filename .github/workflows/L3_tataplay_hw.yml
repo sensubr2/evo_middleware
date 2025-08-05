@@ -1,0 +1,71 @@
+name: L3 Tataplay HW
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+    secrets:
+      JENKINS_USER:
+        required: true
+      JENKINS_API_TOKEN:
+        required: true
+
+jobs:
+  build:
+    name: ${{ matrix.display_name }}
+    runs-on: EngIT
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { display_name: "PVRHD_Leo_HW", check_name: "Leo_HW", jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo" }
+          # You can add other HW targets here in the future
+    concurrency:
+      group: L3-Tataplay-HW-Build-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Jenkins Job - ${{ matrix.check_name }}
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.jenkins_job_path }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  tests:
+    name: ${{ matrix.display_name }}_Test
+    runs-on: EngIT
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { display_name: "PVRHD_Leo_HW", check_name: "Leo_HW" }
+    concurrency:
+      group: L3-Tataplay-HW-Test-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
+      cancel-in-progress: true
+    steps:
+      - run: echo "Placeholder for Tataplay HW tests for ${{ matrix.check_name }}. This job would monitor a downstream test job in Jenkins."

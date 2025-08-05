@@ -1,22 +1,16 @@
 name: Cppcheck
 
 on:
-  pull_request:
-    branches:
-      - master
-    paths-ignore: # Ignore changes in these paths
-      - '.github/**' # Ignore any changes within the .github directory
-    types:
-      - opened
-      - ready_for_review
-      - synchronize
-      - reopened
-
+  workflow_call:
+    inputs:
+      base_ref:
+        description: 'The base branch of the pull request'
+        required: true
+        type: string
 jobs:
   cppcheck:
     name: Cppcheck
     runs-on: EngIT
-    if: ${{ github.event.pull_request.draft == false }}
 
     steps:
       - name: Checkout code
@@ -26,13 +20,13 @@ jobs:
 
       - name: Fetch base branch
         run: |
-          echo "Fetching base branch: ${{ github.base_ref }}"
-          git fetch origin ${{ github.base_ref }} --depth=1
+          echo "Fetching base branch: ${{ inputs.base_ref }}"
+          git fetch origin ${{ inputs.base_ref }} --depth=1
       - name: List Changed Files
         id: diff
         run: |
           echo "Getting changed files..."
-          git diff --name-only origin/${{ github.base_ref }} > changed_files.txt || true
+          git diff --name-only origin/${{ inputs.base_ref }} > changed_files.txt || true
           if [[ ! -s changed_files.txt ]]; then
             echo "No changed files to analyze."
             exit 0

@@ -1,0 +1,204 @@
+name: L3_EVO_Tataplay
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+    secrets:
+      JENKINS_USER:
+        required: true
+      JENKINS_API_TOKEN:
+        required: true
+
+concurrency:
+  group: L3-Tataplay-${{ inputs.pr_number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ===================================================================
+  # Final Summary Job
+  # ===================================================================
+  L3_EVO_Tataplay:
+    name: L3_EVO_Tataplay
+    runs-on: EngIT
+    needs: [HW, VSTB]
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        # This step uses python to parse the results of the jobs this one 'needs'.
+        # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  # ===================================================================
+  # Top-Level Group Summaries (L3 Children)
+  # ===================================================================
+  HW:
+    name: HW
+    runs-on: EngIT
+    needs: [L3_Tataplay_HW]
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  VSTB:
+    name: VSTB
+    runs-on: EngIT
+    needs: [L3_Tataplay_vSTB]
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  # ===================================================================
+  # Jenkins Trigger Jobs (L3 Grandchildren)
+  # ===================================================================
+
+  L3_Tataplay_HW:
+    name: "PVRHD_Leo_HW"
+    runs-on: EngIT
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Jenkins Job - Leo_HW
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_CHECK_NAME: "Leo_HW"
+        run: python .github/scripts/trigger_jenkins.py
+
+  L3_Tataplay_vSTB:
+    name: "vSTB - ${{ matrix.target }} (${{ matrix.type }})"
+    runs-on: EngIT
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: "IVY",      type: "ZapHDHEVC", build_check_name: "VSTB-IVY" }
+          - { target: "Jade",     type: "ZapHD",     build_check_name: "Jade_VSTB" }
+          - { target: "Jupiter",  type: "ZapHD",     build_check_name: "Jupiter_VSTB" }
+          - { target: "Kaon",     type: "ZapHD",     build_check_name: "Kaon_VSTB" }
+          - { target: "Leo",      type: "PVRHD",     build_check_name: "Leo_VSTB" }
+          - { target: "Nova",     type: "ZapHD",     build_check_name: "Nova_VSTB" }
+          - { target: "Panna",    type: "ZapHDHEVC", build_check_name: "Panna_VSTB" }
+          - { target: "Phoenix1", type: "ZapHDHEVC", build_check_name: "Phoenix1_VSTB" }
+          - { target: "Phoenix3", type: "ZapHDHEVC", build_check_name: "Phoenix3_VSTB" }
+          - { target: "T51",      type: "ZapHDHEVC", build_check_name: "T51_VSTB" }
+          - { target: "T52",      type: "ZapHDHEVC", build_check_name: "T52_VSTB" }
+          - { target: "Zoran",    type: "ZapHD",     build_check_name: "Zoran_VSTB" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+
+      - name: Trigger Build Job for ${{ matrix.target }}
+        id: build
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_CHECK_NAME: ${{ matrix.build_check_name }}
+        run: python .github/scripts/trigger_jenkins.py
+
+      - name: Monitor Test Job for ${{ matrix.target }}
+        if: steps.build.outcome == 'success'
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          GITHUB_CHECK_NAME: "VSTB-${{ matrix.target }}-Test"
+        run: python .github/scripts/monitor_downstream_job.py
