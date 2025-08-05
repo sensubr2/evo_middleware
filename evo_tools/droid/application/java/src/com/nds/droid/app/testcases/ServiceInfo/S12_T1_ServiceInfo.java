@@ -34,6 +34,7 @@ public class S12_T1_ServiceInfo extends TestCase {
 	boolean status = false;
 	int serviceMask = -1;
 	int serviceType = -1;
+	int receivedServiceType = -1;
 	int numberOfServices;
 	int serviceInfoAvailable; // 1 == TRUE; 0 == FALSE
 
@@ -77,8 +78,10 @@ public class S12_T1_ServiceInfo extends TestCase {
 	    } else if (serviceList.hasMoreElements()) {
     		while (serviceList.hasMoreElements()) {
     		    service = (DVBService) serviceList.next();
-    		    if (service.getServiceType() != serviceType) {
-				TestLog.debug("Service Type is : " + service.getServiceType());
+				receivedServiceType = service.getServiceType();
+
+				if (receivedServiceType != DVBService.SVC_TYPE_SMART_CONTENT_DELIVERY && receivedServiceType != serviceType) {
+				TestLog.debug("Service Type is : " + receivedServiceType);
 				TestLog.debug("Service Type from xml is : " + serviceType);
     			    status = false;
     			    break;

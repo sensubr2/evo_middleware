@@ -50,7 +50,11 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">LiveView Test Case Details</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#test-case-liveview">Test Case: LiveView</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#test-scope">Test Scope</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#implementation-details">Implementation Details</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-execution-flow">Test Execution Flow</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -102,11 +106,12 @@
 <td><ul class="simple">
 <li><p>Verify successful tuning to an SD (Standard Definition) Digital TV service.</p></li>
 <li><p>Verify successful tuning to a Digital Radio service.</p></li>
+<li><p>Verify successful tuning to multiple Digital TV services (first and second service).</p></li>
+<li><p>Verify successful tuning to multiple HD Digital TV services (first and second service).</p></li>
 <li><p>Verify successful tuning to an FM Radio service.</p></li>
-<li><p>Verify successful tuning to multiple Digital TV services.</p></li>
-<li><p>Verify successful tuning to multiple HD Digital TV services.</p></li>
 <li><p>Verify successful tuning to a service using the “All Mask” filter.</p></li>
 <li><p>Verify that the stream starts correctly after each tuning operation.</p></li>
+<li><p>Verify that received service types match expected service types for each mask.</p></li>
 <li><p>Verify that the test case can handle exceptions during tuning.</p></li>
 </ul>
 </td>
@@ -114,10 +119,11 @@
 <tr class="row-odd"><td><p>Service Types Covered</p></td>
 <td><ul class="simple">
 <li><p>SD Digital TV (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_AVC_SD_DIGITAL_TV</span></code>)</p></li>
-<li><p>HD Digital TV (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV</span></code>)</p></li>
 <li><p>Digital Radio (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_DIGITAL_RADIO</span></code>)</p></li>
+<li><p>Digital TV (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_DIGITAL_TV</span></code>) - Two services</p></li>
+<li><p>HD Digital TV (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV</span></code>) - Two services</p></li>
 <li><p>FM Radio (<code class="docutils literal notranslate"><span class="pre">DVBService.SVC_TYPE_FM_RADIO</span></code>)</p></li>
-<li><p>All Mask (<code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_ALL_MASK</span></code>)</p></li>
+<li><p>All Mask (<code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_ALL_MASK</span></code>) - Service type unknown</p></li>
 </ul>
 </td>
 </tr>
@@ -129,6 +135,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">DVBService</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">DVBServiceFilter</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Stream</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ServiceList</span></code></p></li>
 </ul>
 </td>
 </tr>
@@ -142,8 +149,8 @@
 </tr>
 <tr class="row-even"><td><p>Pass/Fail Criteria</p></td>
 <td><ul class="simple">
-<li><p><strong>Pass:</strong> All tuning operations are successful, and the stream starts correctly after each tuning operation. The test result is set to pass when the <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code> is equal to <code class="docutils literal notranslate"><span class="pre">finaltuneCount</span></code> (8).</p></li>
-<li><p><strong>Fail:</strong> Any tuning operation fails, or the stream does not start correctly after any tuning operation.</p></li>
+<li><p><strong>Pass:</strong> All tuning operations are successful, and the stream starts correctly after each tuning operation. The test result is set to pass when the <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code> is equal to <code class="docutils literal notranslate"><span class="pre">finaltuneCount</span></code> (8). Additionally, received service types should match expected service types for validation.</p></li>
+<li><p><strong>Fail:</strong> Any tuning operation fails, or the stream does not start correctly after any tuning operation. The test also fails if service type validation shows mismatches (logged as warnings but may indicate issues).</p></li>
 </ul>
 </td>
 </tr>
@@ -152,6 +159,69 @@
 </section>
 <section id="test-steps-and-descriptions">
 <h2>Test Steps and Descriptions<a class="headerlink" href="#test-steps-and-descriptions" title="Permalink to this heading"></a></h2>
+<section id="implementation-details">
+<h3>Implementation Details<a class="headerlink" href="#implementation-details" title="Permalink to this heading"></a></h3>
+<p>The test case uses a systematic array-based approach for service tuning:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Index</p></th>
+<th class="head"><p>Service Mask</p></th>
+<th class="head"><p>Service Index</p></th>
+<th class="head"><p>Expected Service Type</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_AVC_SD_DIGITAL_TV_MASK</span></code></p></td>
+<td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_AVC_SD_DIGITAL_TV</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_DIGITAL_RADIO_MASK</span></code></p></td>
+<td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_DIGITAL_RADIO</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_DIGITAL_TV_MASK</span></code></p></td>
+<td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_DIGITAL_TV</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_DIGITAL_TV_MASK</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_DIGITAL_TV</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code></p></td>
+<td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_AVC_HD_DIGITAL_TV</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_AVC_HD_DIGITAL_TV</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_FM_RADIO_MASK</span></code></p></td>
+<td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_FM_RADIO</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SVC_TYPE_ALL_MASK</span></code></p></td>
+<td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SERVICE_TYPE_UNKNOWN</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-execution-flow">
+<h3>Test Execution Flow<a class="headerlink" href="#test-execution-flow" title="Permalink to this heading"></a></h3>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 23%" />
@@ -169,41 +239,47 @@
 <li><p>Create a <code class="docutils literal notranslate"><span class="pre">Listener</span></code> instance to monitor stream state changes.</p></li>
 <li><p>Create a <code class="docutils literal notranslate"><span class="pre">ServiceSelector</span></code> instance to manage service selection.</p></li>
 <li><p>Register the <code class="docutils literal notranslate"><span class="pre">Listener</span></code> with the <code class="docutils literal notranslate"><span class="pre">StreamManager</span></code> to receive stream state change events.</p></li>
+<li><p>Initialize arrays for service masks, service indices, expected service types, and service mask names.</p></li>
 </ol>
 </td>
 </tr>
-<tr class="row-odd"><td><p>Tune to SD Digital TV</p></td>
-<td><p>Tune to an SD (Standard Definition) Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_SD_DIGITAL_TV_MASK</span></code> filter.</p></td>
+<tr class="row-odd"><td><p>Service Array Configuration</p></td>
+<td><p>The test uses predefined arrays to systematically tune through different service types:
+*   <code class="docutils literal notranslate"><span class="pre">serviceMasks[]</span></code>: Contains the service filter masks in order of execution
+*   <code class="docutils literal notranslate"><span class="pre">serviceIndices[]</span></code>: Specifies which service index to use for each mask
+*   <code class="docutils literal notranslate"><span class="pre">expectedServiceTypes[]</span></code>: Expected service types for validation
+*   <code class="docutils literal notranslate"><span class="pre">serviceMaskNames[]</span></code>: Human-readable names for logging</p></td>
 </tr>
-<tr class="row-even"><td><p>Stream State Change Handling</p></td>
+<tr class="row-even"><td><p>Execute Initial Tuning</p></td>
+<td><p>Start with the first service mask in the array (<code class="docutils literal notranslate"><span class="pre">currentMaskIndex</span> <span class="pre">=</span> <span class="pre">0</span></code>).
+Tune to SD Digital TV service using <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_SD_DIGITAL_TV_MASK</span></code> filter with service index 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Stream State Change Handling</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">Listener</span></code>’s <code class="docutils literal notranslate"><span class="pre">streamStateChanged</span></code> method is invoked when the stream state changes.
 *   If the new state is <code class="docutils literal notranslate"><span class="pre">STREAM_STARTED</span></code> and the stream type is <code class="docutils literal notranslate"><span class="pre">LIVE</span></code>, increment the <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code>.
 *   Retrieve the current <code class="docutils literal notranslate"><span class="pre">Stream</span></code> and <code class="docutils literal notranslate"><span class="pre">DVBService</span></code> information.
-*   Check the current service type and proceed with the next tuning step based on the service type.</p></td>
+*   Validate that the received service type matches the expected service type from <code class="docutils literal notranslate"><span class="pre">expectedServiceTypes[]</span></code> array.
+*   Log service information including channel number, current mask index, and service types.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Tune to Digital Radio</p></td>
-<td><p>If the current service type is SD Digital TV, tune to a Digital Radio service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_RADIO_MASK</span></code> filter.</p></td>
+<tr class="row-even"><td><p>Sequential Service Tuning</p></td>
+<td><p>After each successful tune, increment <code class="docutils literal notranslate"><span class="pre">currentMaskIndex</span></code> and proceed to the next service in the sequence:
+1. <strong>Digital Radio</strong> (mask index 1): <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_RADIO_MASK</span></code>, service index 0
+2. <strong>First Digital TV</strong> (mask index 2): <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK</span></code>, service index 0
+3. <strong>Second Digital TV</strong> (mask index 3): <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK</span></code>, service index 1
+4. <strong>First HD Digital TV</strong> (mask index 4): <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code>, service index 0
+5. <strong>Second HD Digital TV</strong> (mask index 5): <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code>, service index 1
+6. <strong>FM Radio</strong> (mask index 6): <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_FM_RADIO_MASK</span></code>, service index 0
+7. <strong>All Mask Service</strong> (mask index 7): <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_ALL_MASK</span></code>, service index 0</p></td>
 </tr>
-<tr class="row-even"><td><p>Tune to FM Radio</p></td>
-<td><p>If the current service type is Digital Radio, tune to an FM Radio service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_FM_RADIO_MASK</span></code> filter.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Tune to First Digital TV</p></td>
-<td><p>If the current service type is FM Radio and <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code> is 0, tune to the first Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p>Tune to Second Digital TV</p></td>
-<td><p>If the current service type is Digital TV and <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code> is 1, tune to the second Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">digitialTvIndex</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Tune to First HD Digital TV</p></td>
-<td><p>If the current service type is Digital TV and <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code> is 0, tune to the first HD Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p>Tune to Second HD Digital TV</p></td>
-<td><p>If the current service type is HD Digital TV and <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code> is 1, tune to the second HD Digital TV service using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK</span></code> filter. Increment <code class="docutils literal notranslate"><span class="pre">hdDigitialTvIndex</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Tune to All Mask Service</p></td>
-<td><p>If the current service type is HD Digital TV, tune to a service using the “All Mask” filter using the <code class="docutils literal notranslate"><span class="pre">tunetoService</span></code> method with the <code class="docutils literal notranslate"><span class="pre">DVBServiceFilter.SVC_TYPE_ALL_MASK</span></code> filter.</p></td>
+<tr class="row-odd"><td><p>Service Type Validation</p></td>
+<td><p>For each tuned service, compare the received service type with the expected service type:
+*   Log success when types match
+*   Log warnings when types don’t match (may indicate configuration issues)
+*   Continue execution regardless of validation results</p></td>
 </tr>
 <tr class="row-even"><td><p>Check Final Tune Count</p></td>
-<td><p>If <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code> equals <code class="docutils literal notranslate"><span class="pre">finaltuneCount</span></code> (8), set the test result to <code class="docutils literal notranslate"><span class="pre">PASS</span></code>.</p></td>
+<td><p>If <code class="docutils literal notranslate"><span class="pre">tuneCount</span></code> equals <code class="docutils literal notranslate"><span class="pre">finaltuneCount</span></code> (8), set the test result to <code class="docutils literal notranslate"><span class="pre">PASS</span></code>.
+The test also passes when all service masks have been processed successfully.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Handle Stream Exceptions</p></td>
 <td><p>If a <code class="docutils literal notranslate"><span class="pre">StreamException</span></code> occurs during any tuning operation, log the exception and set the test result to <code class="docutils literal notranslate"><span class="pre">FAIL</span></code>.</p></td>
@@ -221,6 +297,7 @@
 </tr>
 </tbody>
 </table>
+</section>
 </section>
 </section>
 

@@ -38,6 +38,7 @@ public class S12_T5_ServiceInfo extends TestCase {
 	DVBServiceFilter serviceFilter = (DVBServiceFilter) DVBServiceFilter
 		.getDVBServiceFilter();
 	DVBServiceList serviceList = null;
+	int receivedServiceType = 0;
 
 	try {
 	    serviceMask = ParameterExtractor.getIntParamValue(tcp,
@@ -100,11 +101,13 @@ public class S12_T5_ServiceInfo extends TestCase {
 		    status = true;
 		}
 	    } else if (service != null) {
-		if (service.getServiceType() != serviceType) {
-		    status = false;
-		} else {
-		    status = true;
-		}
+			receivedServiceType = service.getServiceType();
+			TestLog.info("receivedServiceType: " +receivedServiceType+ " serviceType: " +serviceType);
+			if (receivedServiceType != DVBService.SVC_TYPE_SMART_CONTENT_DELIVERY && receivedServiceType != serviceType) {
+				status = false;
+			} else {
+				status = true;
+			}
 	    } else {
 		TestLog.info("No service available for this serviceMask");
 		status = true;

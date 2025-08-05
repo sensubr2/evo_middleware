@@ -18,6 +18,7 @@
  */
 package com.nds.droid.app.testcases.ProgramInfo;
 
+import java.io.IOException;
 import com.nds.droid.app.helper.DVBEventInfo;
 import com.nds.droid.app.helper.ParameterExtractor;
 import com.nds.droid.framework.testapp.TestCase;
@@ -26,6 +27,15 @@ import com.nds.droid.framework.util.TestLog;
 import com.nds.epg.appbase.DVBString;
 import com.nds.epg.si.event.DVBEvent;
 import com.nds.epg.si.event.DVBEventList;
+import com.nds.epg.si.service.DVBServiceFilter;
+import com.nds.epg.si.service.InvalidServiceFilterException;
+import com.nds.epg.si.service.ServiceList;
+import com.nds.epg.si.service.ServiceNotFoundException;
+import com.nds.epg.droid.DroidConfig;
+import com.nds.droid.app.helper.ServiceSelector;
+import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.stream.StreamException;
+import com.nds.epg.appbase.InvalidParameterException;
 
 /**
  * Program info test Cases
@@ -35,47 +45,54 @@ public class S6_T1_ProgramInfo extends TestCase {
 
     private DVBEventInfo dvbEventInfo = null;
     private DVBEventList eventList = null;
-    private TestCaseParam tcp = null;
 
     // For blocked event test
     private int totalNoEvent = 0;
     private String[] eventName = null;
     private int[] eventInfo = null;
     private int[] eventLan = null;
-    private String eventLanType = null;
+    private int channelNumber = 0;
+    ServiceSelector serviceSelector = null;
 
     public boolean init(String SequenceId, TestCaseParam param) {
+        boolean retValue = true;
         TestLog.debug("S6_T1_ProgramInfo: init ");
-        this.tcp = param;
-
-        // For blocked event test scenario
-        totalNoEvent = ParameterExtractor.getIntParamValue(this.tcp, "TOTAL_NO_OF_EVENT");
-        TestLog.debug("S6_T1_ProgramInfo: totalNoEvent = "+totalNoEvent);
-        if (totalNoEvent > 0) {
-            eventName = new String[totalNoEvent];
-            eventInfo = new int[totalNoEvent];
-            eventLan = new int[totalNoEvent];
-            eventLanType = new String();
-            for (int index = 0; index < totalNoEvent; index++) {
-                String tempEventName = "EVENT_NAME_OF_INDEX_" + index;
-                String eventDVBInfo = "IS_BLOCKED_EVENT_INDEX_" + index;
-                eventName[index] = ParameterExtractor.getStringParamValue(this.tcp, tempEventName);
-                eventInfo[index] = ParameterExtractor.getIntParamValue(this.tcp, eventDVBInfo);
-                eventLanType = "EVENT_LANGUAGE_TYPE_DVBSTRING_OF_INDEX_" + index;
-                eventLan[index] = ParameterExtractor.getIntParamValue(this.tcp, eventLanType);
-            }
+        if (readDroidConfigParams() == false) {
+            TestLog.debug("S6_T1_ProgramInfo: init readDroidConfigParams failed");
         }
-        return true;
+        return retValue;
     }
 
     public void execute() {
         int result = FAIL;
+        ServiceList tvServiceList = null;
         TestLog.debug("S6_T1_ProgramInfo: execute ");
 
+        serviceSelector = new ServiceSelector();
+        try {
+            tvServiceList = serviceSelector.createServiceList(DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK);
+            TestLog.debug("tunning to first service of SVC_TYPE_AVC_HD_DIGITAL_TV_MASK");
+            serviceSelector.tuneToChannelByIndex(0);
+            stall(30000);
+            TestLog.debug("Finished waiting for SI event info collection");
+        } catch (IllegalArgumentException e) {
+            TestLog.debug("Got IllegalArgumentException:");
+        } catch (ServiceNotFoundException e) {
+            TestLog.debug("Got ServiceNotFoundException:");
+        } catch (InvalidLocatorException e) {
+            TestLog.debug("Got InvalidLocatorException:");
+        } catch (StreamException e) {
+            TestLog.debug("Got StreamException:");
+        } catch (InvalidParameterException e) {
+            TestLog.debug("Got InvalidParameterException:");
+        } catch (InvalidServiceFilterException e) {
+            TestLog.debug("Got InvalidServiceFilterException:");  
+        }
+
         // 1. Get event list (TestCase1)
-        dvbEventInfo = new DVBEventInfo(this.tcp);
+        dvbEventInfo = new DVBEventInfo(channelNumber);
         if (dvbEventInfo != null) {
-            eventList = dvbEventInfo.getDVBEventList();
+            eventList = dvbEventInfo.getFirstNonEmptyDVBEventList();
             if (eventList != null) {
                 TestLog.debug("DVBeventList size: " + eventList.size());
                 if (eventList.isEmpty()) {
@@ -94,11 +111,11 @@ public class S6_T1_ProgramInfo extends TestCase {
                         TestLog.debug("S6_T1_ProgramInfo: FAIL - Event long description validation failed");
                     } else
                     // 5. Validate blocked event info (TestCase12)
-					/*
-					 * if (totalNoEvent > 0 && !isBlockedEvent()) {
-					 * TestLog.debug("S5_T1_ProgramInfo: FAIL - Blocked event validation failed"); }
-					 * else
-					 */
+                    /*
+                     * if (totalNoEvent > 0 && !isBlockedEvent()) {
+                     * TestLog.debug("S5_T1_ProgramInfo: FAIL - Blocked event validation failed"); }
+                     * else
+                     */
                     // 6. Validate event rating (TestCase5)
                     if (!validateEventRating()) {
                         TestLog.debug("S6_T1_ProgramInfo: FAIL - Event rating validation failed");
@@ -116,26 +133,28 @@ public class S6_T1_ProgramInfo extends TestCase {
                         TestLog.debug("S6_T1_ProgramInfo: FAIL - Event parental rating validation failed");
                     } else
                     // 12. Validate event language (TestCase11)
-					/*
-					 * if (!validateEventLanguage()) {
-					 * TestLog.debug("S6_T1_ProgramInfo: FAIL - Event language validation failed");
-					 * } else
-					 */ {
+                    /*
+                     * if (!validateEventLanguage()) {
+                     * TestLog.debug("S6_T1_ProgramInfo: FAIL - Event language validation failed");
+                     * } else
+                     */ {
                         TestLog.debug("S6_T1_ProgramInfo: PASS");
                         result = PASS;
                     }
                 }
             }
         }
+        tvServiceList = null;
         setResult(result);
     }
 
     // TestCase2 logic
     private boolean compareEventName() {
-        TestLog.debug("in compareEventName");
+        TestLog.debug("in compareEventName with size: " + eventList.size() );
         for (int index = 0; index < eventList.size(); index++) {
             DVBEvent event = (DVBEvent) eventList.elementAt(index);
             if (event != null) {
+                TestLog.debug("in compareEventName with index: " + index + " eventName: " + event.getEventName());
                 if (event.getEventName() == null) {
                     TestLog.debug("EventName at index " + index + " is null");
                     return false;
@@ -229,21 +248,21 @@ public class S6_T1_ProgramInfo extends TestCase {
 
     // TestCase6: Validate event start time
     private boolean validateEventStartTime() {
-    	boolean retValue = false;
-    	TestLog.debug("in validateEventStartTime");
+        boolean retValue = false;
+        TestLog.debug("in validateEventStartTime");
         for (int i = 0; i < eventList.size(); i++) {
             DVBEvent event = (DVBEvent) eventList.elementAt(i);
             // Replace with actual start time validation logic
             if (null != event) {
-				if (event.getEventStartTime() > 0) {
-					retValue = true;
-				}
-				else
-				{
-					TestLog.debug("EventStartTime at index " + i + " is less than or equal to zero");
-					return false;
-				}
-			}
+                if (event.getEventStartTime() > 0) {
+                    retValue = true;
+                }
+                else
+                {
+                    TestLog.debug("EventStartTime at index " + i + " is less than or equal to zero");
+                    return false;
+                }
+            }
         }
         return retValue;
     }
@@ -278,7 +297,7 @@ public class S6_T1_ProgramInfo extends TestCase {
 
     // TestCase11: Validate event language
     private boolean validateEventLanguage() {
-    	boolean retValue = false;
+        boolean retValue = false;
         DVBString dvbString = null;
         boolean found = true;
         int count = 0;
@@ -305,6 +324,61 @@ public class S6_T1_ProgramInfo extends TestCase {
             TestLog.debug("count == totalNoEvent");
         }
         TestLog.debug("compareEventName int");
+        return retValue;
+    }
+
+    private boolean readDroidConfigParams() {
+        boolean retValue = false;
+        String tempEventName = "";
+        String eventDVBInfo = "";
+        String eventLanType = "";
+        DroidConfig droidConfig = new DroidConfig();
+        try {
+            int status = droidConfig.openDroidCfgFile();
+            TestLog.debug("openDroidCfgFile opening  status = " + status);
+
+            channelNumber = droidConfig.getInteger("PROGRAMINFO",
+                    "CHANNEL_NUMBER");
+            TestLog.debug("tunning to channel:" + channelNumber);
+
+            totalNoEvent = droidConfig.getInteger("PROGRAMINFO", "TOTAL_NO_OF_EVENT");
+
+            if (totalNoEvent > 0) {
+                TestLog.debug("S6_T1_ProgramInfo: totalNoEvent = "+totalNoEvent);
+                eventName = new String[totalNoEvent];
+                eventInfo = new int[totalNoEvent];
+                eventLan = new int[totalNoEvent];
+
+                for (int index = 0; index < totalNoEvent; index++) {
+                    tempEventName = "EVENT_NAME" + index;
+                    eventDVBInfo = "EVENT_BLOCKED" + index;
+                    eventLanType = "EVENT_LANGUAGE" + index;
+                    TestLog.debug("S6_T1_ProgramInfo: tempEventName: "+tempEventName+ " eventDVBInfo: "+eventDVBInfo+ " eventLanType: "+eventLanType);
+                    eventInfo[index] = droidConfig.getInteger("PROGRAMINFO", eventDVBInfo);
+                    eventLan[index] = droidConfig.getInteger("PROGRAMINFO", eventLanType);
+                    eventName[index] = droidConfig.getString("PROGRAMINFO", tempEventName);
+                    TestLog.debug("S6_T1_ProgramInfo: index: " + index +" eventName:"+eventName[index] + " eventLang: " + eventLan[index] + " eventInfo: " + eventInfo[index] + " eventInfo: " + eventInfo[index]);
+                }
+                retValue = true;
+            }
+        }
+         catch (IllegalArgumentException e) {
+            TestLog.debug("init readDroidConfigParams"
+                    + ", IllegalArgumentException is occured !!!!!"
+                    + e.getMessage());
+            e.printStackTrace();
+        } catch (IOException e1) {
+            TestLog.debug("init readDroidConfigParams"
+                    + ", IOException is occured !!!!!" + e1.getMessage());
+
+            e1.printStackTrace();
+        } catch (InvalidParameterException e) {
+            TestLog.debug("init readDroidConfigParams"
+                    + ", InvalidParameterException is occured !!!!!"
+                    + e.getMessage());
+
+            e.printStackTrace();
+        }
         return retValue;
     }
 

@@ -37,9 +37,17 @@ public class DVBEventInfo{
 	private DVBEventList eventList = null;		
 	private int serviceNumber = 0;
 	
-	public DVBEventInfo(TestCaseParam param){			
-		serviceNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");		
-	}		
+	public DVBEventInfo(TestCaseParam param){
+		serviceNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");
+	}
+
+	/**
+	 * Constructor to create DVBEventInfo object with service number
+	 * @param ChannelNumber
+	 */
+	public DVBEventInfo(int ChannelNumber){
+		serviceNumber = ChannelNumber;
+	}
 	
 	public DVBEventInfo()
 	{

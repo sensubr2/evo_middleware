@@ -31,11 +31,46 @@ public class S1_T1_LiveView extends TestCase {
     private StreamManager streamManager = null;
 
     private int tuneCount = 0;
-    private int serviceIndex = 0;
-    private int digitialTvIndex = 0;
-    private int  hdDigitialTvIndex = 0;
+    private int currentMaskIndex = 0;
 
+    // Array of service masks to tune in order
+    private final int[] serviceMasks = {
+        DVBServiceFilter.SVC_TYPE_AVC_SD_DIGITAL_TV_MASK,
+        DVBServiceFilter.SVC_TYPE_DIGITAL_RADIO_MASK,
+        DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,
+        DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,
+        DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK,
+        DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK,
+        DVBServiceFilter.SVC_TYPE_FM_RADIO_MASK,
+        DVBServiceFilter.SVC_TYPE_ALL_MASK
+    };
 
+    // Array of service indices for each mask
+    private final int[] serviceIndices = {0, 0, 0, 1, 0, 1, 0, 0};
+
+    // Array of expected service types corresponding to each service mask
+    private final int[] expectedServiceTypes = {
+        DVBService.SVC_TYPE_AVC_SD_DIGITAL_TV,
+        DVBService.SVC_TYPE_DIGITAL_RADIO,
+        DVBService.SVC_TYPE_DIGITAL_TV,
+        DVBService.SVC_TYPE_DIGITAL_TV,
+        DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV,
+        DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV,
+        DVBService.SVC_TYPE_FM_RADIO,
+        DVBService.SERVICE_TYPE_UNKNOWN
+    };
+
+    // Array of service mask names for logging
+    private final String[] serviceMaskNames = {
+        "SVC_TYPE_AVC_SD_DIGITAL_TV_MASK",
+        "SVC_TYPE_DIGITAL_RADIO_MASK",
+        "SVC_TYPE_DIGITAL_TV_MASK",
+        "SVC_TYPE_DIGITAL_TV_MASK",
+        "SVC_TYPE_AVC_HD_DIGITAL_TV_MASK",
+        "SVC_TYPE_AVC_HD_DIGITAL_TV_MASK",
+        "SVC_TYPE_FM_RADIO_MASK",
+        "SVC_TYPE_ALL_MASK"
+    };
 
     /** The listener. */
     Listener listener = null;
@@ -62,11 +97,20 @@ public class S1_T1_LiveView extends TestCase {
 	boolean waitStatus = true;
 
 	TestLog.debug("Inside execute");
-	TestLog.debug("tuning to SD_DIGITAL_TV service");
-	waitStatus = tunetoService(DVBServiceFilter.SVC_TYPE_AVC_SD_DIGITAL_TV_MASK,0);
-	if (true == waitStatus) {
+	TestLog.debug("S1_T1_LiveView starting with first service mask");
+
+	// Start with the first service mask in the array
+	if (currentMaskIndex < serviceMasks.length) {
+	    String maskName = (currentMaskIndex < serviceMaskNames.length) ? serviceMaskNames[currentMaskIndex] : "UNKNOWN_MASK";
+	    TestLog.debug("S1_T1_LiveView execute: Starting with mask index " + currentMaskIndex + " (" + maskName + ")");
+	    waitStatus = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
+	    if (true == waitStatus) {
 		stall(18000);
+	    } else {
+		setResult(FAIL);
+	    }
 	} else {
+	    TestLog.debug("No service masks available");
 	    setResult(FAIL);
 	}
     }
@@ -113,7 +157,7 @@ public class S1_T1_LiveView extends TestCase {
 
 	DVBService service = null;
 	int serviceType = 0;
-	int finaltuneCount = 8;
+	int finaltuneCount = serviceMasks.length; // Derived from the number of service masks
 	boolean status = true;
 
 	/*
@@ -124,47 +168,51 @@ public class S1_T1_LiveView extends TestCase {
 	 */
 
 	public void streamStateChanged(int streamType, int newState) {
-	    	TestLog.debug("Inside listner");
-		TestLog.debug("streamType " +  streamType);
-		TestLog.debug("newState " +  newState);
+
+		TestLog.debug("S1_T1_LiveView streamStateChanged streamType " +  streamType + " newState " +  newState);
+
 	    if ((newState == STREAM_STARTED) && (streamType == StreamType.LIVE)) {
-			TestLog.debug("STREAM_STARTED and  StreamType LIVE");
-		tuneCount++;
+			TestLog.debug("S1_T1_LiveView streamStateChanged STREAM_STARTED and  StreamType LIVE");
+			tuneCount++;
 
 		try {
 		     stream = streamManager.getStream();
 		     service = (DVBService) stream.getService();
 		     serviceType = service.getServiceType();
-		     TestLog.debug("service No : " + service.getServiceChannelNumber());
+		     String currentMaskName = (currentMaskIndex < serviceMaskNames.length) ? serviceMaskNames[currentMaskIndex] : "UNKNOWN_MASK";
+		     TestLog.debug("S1_T1_LiveView streamStateChanged service No : " + service.getServiceChannelNumber());
+		     TestLog.debug("S1_T1_LiveView tuneCount: " + tuneCount + ", currentMaskIndex: " + currentMaskIndex + " (" + currentMaskName + ")");
+		     TestLog.debug("S1_T1_LiveView received serviceType: " + serviceType);
 
-		     if (tuneCount == finaltuneCount) {
-			setResult(PASS);
-			status = true;
-		     }else if (serviceType == DVBService.SVC_TYPE_AVC_SD_DIGITAL_TV) {
-			TestLog.debug("tuning to Digital Radio service");
-			status = tunetoService(DVBServiceFilter.SVC_TYPE_DIGITAL_RADIO_MASK,0); // Tune to Digital Radio service
-		     }else if (serviceType == DVBService.SVC_TYPE_DIGITAL_RADIO) {
-			TestLog.debug("tuning to FM Radio service");
-			status = tunetoService(DVBServiceFilter.SVC_TYPE_FM_RADIO_MASK,0); // Tune to FM Radio service
-		     }else if ((serviceType == DVBService.SVC_TYPE_FM_RADIO) && (digitialTvIndex == 0) ) {
-			TestLog.debug("tuning to First DIGITAL_TV service");
-			status = tunetoService(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,digitialTvIndex); // Tune to First Digital service
-			digitialTvIndex++;
-		     }else if ((serviceType == DVBService.SVC_TYPE_DIGITAL_TV) && (digitialTvIndex == 1) ) {
-			TestLog.debug("tuning to Second DIGITAL_TV service");
-			status = tunetoService(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,digitialTvIndex);  // Tune to Second Digital service
-			digitialTvIndex++;
-		     }else if ((serviceType == DVBService.SVC_TYPE_DIGITAL_TV) && (hdDigitialTvIndex == 0)) {
-			TestLog.debug("tuning to First HD_DIGITAL_TV service");
-			status = tunetoService(DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK,hdDigitialTvIndex); // Tune to First HD Digital service
-			hdDigitialTvIndex++;
-		     }else if ((serviceType == DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV) && (hdDigitialTvIndex == 1)) {
-			TestLog.debug("tuning to Second HD_DIGITAL_TV service");
-			status = tunetoService(DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK,hdDigitialTvIndex); // Tune to Second HD Digital service
-			hdDigitialTvIndex++;
-		     }else if (serviceType == DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV) {
-			TestLog.debug("tuning to All mask service");
-			status = tunetoService(DVBServiceFilter.SVC_TYPE_ALL_MASK,0); // Tune to All Mask service
+		     // Check if received service type matches expected service type
+		     if (currentMaskIndex < expectedServiceTypes.length) {
+		         int expectedServiceType = expectedServiceTypes[currentMaskIndex];
+		         TestLog.debug("S1_T1_LiveView expected serviceType: " + expectedServiceType + " for mask " + currentMaskName);
+
+		         if (serviceType == expectedServiceType) {
+		             TestLog.debug("S1_T1_LiveView SUCCESS: Received expected service type " + serviceType + " for mask index " + currentMaskIndex + " (" + currentMaskName + ")");
+		         } else {
+		             TestLog.debug("S1_T1_LiveView WARNING: Service type mismatch! Expected: " + expectedServiceType + ", Received: " + serviceType + " for mask index " + currentMaskIndex + " (" + currentMaskName + ")");
+		         }
+		     } else {
+		         TestLog.debug("S1_T1_LiveView WARNING: currentMaskIndex " + currentMaskIndex + " is out of bounds for expectedServiceTypes array");
+		     }
+
+		     if (tuneCount >= finaltuneCount) {
+				TestLog.debug("S1_T1_LiveView All services tuned successfully");
+				setResult(PASS);
+				status = true;
+		     } else {
+		         // Move to next service mask
+		         currentMaskIndex++;
+		         if (currentMaskIndex < serviceMasks.length) {
+		             String nextMaskName = (currentMaskIndex < serviceMaskNames.length) ? serviceMaskNames[currentMaskIndex] : "UNKNOWN_MASK";
+		             TestLog.debug("S1_T1_LiveView tuning to next service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
+		             status = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
+		         } else {
+		             TestLog.debug("S1_T1_LiveView Reached end of service masks");
+		             setResult(PASS);
+		         }
 		     }
 		} catch (StreamException e) {
 		    TestLog.debug("Got StreamException in listner");

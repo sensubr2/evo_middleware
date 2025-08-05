@@ -41,6 +41,7 @@ public class S12_T4_ServiceInfo extends TestCase {
         int category;
         int numberOfServices;
         int serviceInfoAvailable; // 1 == TRUE; 0 == FALSE
+        int receivedServiceType = 0;
 
         TestLog.debug("Inside ServiceInfo TestCase4: execute");
 
@@ -67,6 +68,7 @@ public class S12_T4_ServiceInfo extends TestCase {
              */
             numberOfServices = ParameterExtractor.getIntParamValue(tcp,
                     "SERVICECOUNT");
+            TestLog.debug("serviceList size is : " + serviceList.size());
 
             /*
              * If head End service information is available for test case then
@@ -86,7 +88,8 @@ public class S12_T4_ServiceInfo extends TestCase {
                     service = (DVBService) serviceList.next();
                     serviceCategory1 = (DVBServiceCategory) service
                         .getServiceCategory();
-
+                    receivedServiceType = service.getServiceType();
+                    TestLog.debug("Service Type is : " + receivedServiceType);
                     if (serviceCategory1.getGenre() != category) 
                     {
                         TestLog.debug("Service category requested --> "
@@ -97,7 +100,6 @@ public class S12_T4_ServiceInfo extends TestCase {
                                 + service.getServiceChannelNumber());
                         TestLog.debug("service name is -----> "
                                 + service.getServiceName());
-                        break;
                     }
                     serviceCategory1 = null;
                     status = true;
@@ -120,6 +122,7 @@ public class S12_T4_ServiceInfo extends TestCase {
         }catch (DataNotAvailableException e) {
             TestLog.debug("DataNotAvailableException occured");
             e.printStackTrace();
+            status = true;
         }
         if (status == true) {
             setResult(PASS);

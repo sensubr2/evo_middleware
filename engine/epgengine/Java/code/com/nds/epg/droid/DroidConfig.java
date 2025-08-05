@@ -55,14 +55,16 @@ public class DroidConfig {
 
 	public int getInteger(String sectionName, String keyName)
 			throws InvalidParameterException {
+		int value = 0;
 
-		int value = natGetIntegerValue(sectionName, keyName);
-
-		if (value == 0) {
+		if (keyName == null || sectionName == null) {
 
 			throw new InvalidParameterException(2,
-					" No Value found for given keyName");
+					" null param error");
 		}
+		/* No Need to throw exception when value from config is zero */
+		value = natGetIntegerValue(sectionName, keyName);
+
 
 		return value;
 	}
