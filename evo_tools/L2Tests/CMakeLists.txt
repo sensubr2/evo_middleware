@@ -54,7 +54,7 @@ cmake_minimum_required(VERSION 3.8)
    endif()
 
 # Read the components names list from components.md file.
-    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../components.md" COMPONENTS_CONTENT)
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../L2components.md" COMPONENTS_CONTENT)
     string(REGEX REPLACE "\n" ";" COMPONENTS "${COMPONENTS_CONTENT}")
 
 #Find the matching "COMPONENT" string value passed as command line argument
