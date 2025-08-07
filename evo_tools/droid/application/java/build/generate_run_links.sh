@@ -69,7 +69,7 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
             cond_value="$FEATURE_GSA_ON"
         elif [ "$IF_ATTR" = "FEATURE_XTV_TWO_STEP_INIT_ON" ]; then
             cond_value="$FEATURE_XTV_TWO_STEP_INIT_ON"
-        elif [ "$IF_ATTR" = "EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"]; then
+        elif [ "$IF_ATTR" = "EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" ]; then
             cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
         else
             cond_value="true" # Default to true for unknown conditions

@@ -32,6 +32,7 @@
   <property name="FEATURE_DRM_ABR_VOD" value="${buildenvironment.JAVA_FEATURE_DRM_ABR_VOD}" />
   <property name="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
   <property name="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
+  <property name="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
@@ -96,11 +97,12 @@
       <equals arg1="${FEATURE_MR_DVR_CLIENT}" arg2="off" casesensitive="false" trim="true" />
     </and>
   </condition>
-  <condition property="PVR_TEST_SUITE_ENABLE ">
+  <condition property="PVR_TEST_SUITE_ENABLE">
     <and>
       <equals arg1="${buildenvironment.BOX_TYPE}" arg2="XTV" casesensitive="false" trim="true" />
+      <equals arg1="${FEATURE_USB_CAM}" arg2="off" casesensitive="false" trim="true" />
     </and>
-   </condition>
+  </condition>
   <condition property="FEATURE_XTV_TWO_STEP_INIT_ON">
     <and>
       <equals arg1="${FEATURE_XTV_TWO_STEP_INIT}" arg2="on" casesensitive="false" trim="true" />
@@ -167,7 +169,6 @@
       <include name="**/testcases/liveView/**" />
       <include name="**/testcases/SignalLock/**" />
       <include name="**/testcases/Graphics/**" />
-      <include name="**/testcases/booking/**" if="FEATURE_XTV_TWO_STEP_INIT_ON"/>
       <include name="**/testcases/SIData/**" if="FEATURE_GSA_ON" />
       <include name="**/testcases/ProgramInfo/**" />
       <include name="**/testcases/StandBy/**" />
@@ -182,6 +183,7 @@
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
       <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE "/>
       <include name="**/testcases/streamState/**" if="PVR_TEST_SUITE_ENABLE "/>
+      <include name="**/testcases/booking/**" if="PVR_TEST_SUITE_ENABLE" />
 
     </javac>
 
