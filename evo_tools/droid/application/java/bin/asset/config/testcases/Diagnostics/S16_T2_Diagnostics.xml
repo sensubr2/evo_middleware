@@ -1,0 +1,35 @@
+<testcase name="S16_T2_Diagnostics" desc="Merged invalid diagnostics scenarios">
+	<sequence name="invalid_stb_property_1" enable="true" desc="Invalid STB property -1">
+		<param name="property" desc="STB property" type="int" value="-1" />
+	</sequence>
+	<sequence name="invalid_stb_property_2" enable="true" desc="Invalid STB property 14">
+		<param name="property" desc="STB property" type="int" value="14" />
+	</sequence>
+	<sequence name="invalid_tabletype_1" enable="true" desc="Invalid TableType -1">
+		<param name="tableType" desc="Table Type" type="int" value="-1" />
+	</sequence>
+	<sequence name="invalid_tabletype_2" enable="true" desc="Invalid TableType 2">
+		<param name="tableType" desc="Table Type" type="int" value="2" />
+	</sequence>
+	<sequence name="invalid_component_1" enable="true" desc="Invalid component -1">
+		<param name="component" desc="Software component" type="int" value="-1" />
+	</sequence>
+	<sequence name="invalid_component_2" enable="true" desc="Invalid component 16">
+		<param name="component" desc="Software component" type="int" value="16" />
+	</sequence>
+	<sequence name="invalid_callbackinfo_1" enable="true" desc="Invalid callbackinfoType">
+		<!-- No param needed, infoType is default -1 in code -->
+	</sequence>
+	<sequence name="invalid_tunerid_1" enable="true" desc="Invalid tunerId -1">
+		<param name="tunerId" desc="Tuner Id" type="int" value="-1" />
+	</sequence>
+	<sequence name="invalid_tunerid_2" enable="true" desc="Invalid tunerId 4">
+		<param name="tunerId" desc="Tuner Id" type="int" value="4" />
+	</sequence>
+	<sequence name="invalid_frontendtype_1" enable="true" desc="Invalid frontEndType -1">
+		<param name="frontEndType" desc="Front End Type" type="int" value="-1" />
+	</sequence>
+	<sequence name="invalid_frontendtype_2" enable="true" desc="Invalid frontEndType 4">
+		<param name="frontEndType" desc="Front End Type" type="int" value="4" />
+	</sequence>
+</testcase>

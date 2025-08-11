@@ -65,6 +65,8 @@ INPUT_ServiceFilterAndSort_PATH:= $(TESTCASE_DIR)/ServiceFilterAndSort/docs
 OUTPUT_ServiceFilterAndSort_PATH:= $(TESTCASE_DIR)/ServiceFilterAndSort/docs/html
 INPUT_FAV_PATH:= $(TESTCASE_DIR)/favouriteService/docs
 OUTPUT_FAV_PATH:= $(TESTCASE_DIR)/favouriteService/docs/html
+INPUT_DIA_PATH:= $(TESTCASE_DIR)/Diagnostics/docs
+OUTPUT_DIA_PATH:= $(TESTCASE_DIR)/Diagnostics/docs/html
 
 include src.mk
 
@@ -156,6 +158,7 @@ html: venv
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_BOOKING_PATH} ${OUTPUT_BOOKING_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ServiceFilterAndSort_PATH} ${OUTPUT_ServiceFilterAndSort_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_FAV_PATH} ${OUTPUT_FAV_PATH}
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_DIA_PATH} ${OUTPUT_DIA_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ALLSUITE_PATH} ${OUTPUT_ALLSUITE_PATH}
 	@echo "HTML files generated in ${OUTPUT_PATH}"
 
@@ -170,6 +173,7 @@ html: venv
 	cp ${OUTPUT_ServiceFilterAndSort_PATH}/S14_T1_ServFilterAndSortByNetworkID.html ${INPUT_ServiceFilterAndSort_PATH}
 	cp -r ${OUTPUT_ServiceFilterAndSort_PATH}/_static/ ${INPUT_ServiceFilterAndSort_PATH}/_static/
 	cp ${OUTPUT_FAV_PATH}/*.html ${INPUT_FAV_PATH}
+	cp ${OUTPUT_DIA_PATH}/*.html ${INPUT_DIA_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/streamState.html ${INPUT_STREAMSTATE_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithLiveCases.html ${INPUT_STREAMSTATE_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithPlaybackCases.html ${INPUT_STREAMSTATE_PATH}
@@ -185,6 +189,7 @@ html: venv
 	rm -rf ${OUTPUT_RESOLUTION_PATH}
 	rm -rf ${OUTPUT_ServiceFilterAndSort_PATH}
 	rm -rf ${OUTPUT_FAV_PATH}
+	rm -rf ${OUTPUT_DIA_PATH}
 	rm -rf ${OUTPUT_ALLSUITE_PATH}
 
 build: html

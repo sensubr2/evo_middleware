@@ -1,0 +1,113 @@
+<testcase name="S16_T1_Diagnostics" desc="Merged valid diagnostics scenarios">
+	<sequence name="stb_property_1" enable="true" desc="Valid STB property 1">
+		<param name="property" desc="STB property" type="int" value="1" />
+	</sequence>
+	<sequence name="stb_property_2" enable="true" desc="Valid STB property 2">
+		<param name="property" desc="STB property" type="int" value="2" />
+	</sequence>
+	<sequence name="stb_property_3" enable="true" desc="Valid STB property 3">
+		<param name="property" desc="STB property" type="int" value="3" />
+	</sequence>
+	<sequence name="stb_property_4" enable="true" desc="Valid STB property 4">
+		<param name="property" desc="STB property" type="int" value="4" />
+	</sequence>
+	<sequence name="stb_property_5" enable="true" desc="Valid STB property 5">
+		<param name="property" desc="STB property" type="int" value="5" />
+	</sequence>
+	<sequence name="stb_property_6" enable="true" desc="Valid STB property 6">
+		<param name="property" desc="STB property" type="int" value="6" />
+	</sequence>
+	<sequence name="stb_property_7" enable="true" desc="Valid STB property 7">
+		<param name="property" desc="STB property" type="int" value="7" />
+	</sequence>
+	<sequence name="stb_property_8" enable="true" desc="Valid STB property 8">
+		<param name="property" desc="STB property" type="int" value="8" />
+	</sequence>
+	<sequence name="stb_property_9" enable="true" desc="Valid STB property 9">
+		<param name="property" desc="STB property" type="int" value="9" />
+	</sequence>
+	<sequence name="stb_property_10" enable="true" desc="Valid STB property 10">
+		<param name="property" desc="STB property" type="int" value="10" />
+	</sequence>
+	<sequence name="stb_property_11" enable="true" desc="Valid STB property 11">
+		<param name="property" desc="STB property" type="int" value="11" />
+	</sequence>
+	<sequence name="tabletype_1" enable="true" desc="Valid TableType 0">
+		<param name="tableType" desc="Table Type" type="int" value="0" />
+	</sequence>
+	<sequence name="tabletype_2" enable="true" desc="Valid TableType 1">
+		<param name="tableType" desc="Table Type" type="int" value="1" />
+	</sequence>
+	<sequence name="component_1" enable="true" desc="Valid component 1">
+		<param name="component" desc="Software component" type="int" value="1" />
+	</sequence>
+	<sequence name="component_2" enable="true" desc="Valid component 2">
+		<param name="component" desc="Software component" type="int" value="2" />
+	</sequence>
+	<sequence name="component_3" enable="true" desc="Valid component 3">
+		<param name="component" desc="Software component" type="int" value="3" />
+	</sequence>
+	<sequence name="component_4" enable="true" desc="Valid component 4">
+		<param name="component" desc="Software component" type="int" value="4" />
+	</sequence>
+	<sequence name="component_5" enable="true" desc="Valid component 5">
+		<param name="component" desc="Software component" type="int" value="5" />
+	</sequence>
+	<sequence name="component_6" enable="true" desc="Valid component 6">
+		<param name="component" desc="Software component" type="int" value="6" />
+	</sequence>
+	<sequence name="component_7" enable="true" desc="Valid component 7">
+		<param name="component" desc="Software component" type="int" value="7" />
+	</sequence>
+	<sequence name="component_8" enable="true" desc="Valid component 8">
+		<param name="component" desc="Software component" type="int" value="8" />
+	</sequence>
+	<sequence name="component_9" enable="true" desc="Valid component 9">
+		<param name="component" desc="Software component" type="int" value="9" />
+	</sequence>
+	<sequence name="component_10" enable="true" desc="Valid component 10">
+		<param name="component" desc="Software component" type="int" value="10" />
+	</sequence>
+	<sequence name="component_11" enable="true" desc="Valid component 11">
+		<param name="component" desc="Software component" type="int" value="11" />
+	</sequence>
+	<sequence name="component_12" enable="true" desc="Valid component 12">
+		<param name="component" desc="Software component" type="int" value="12" />
+	</sequence>
+	<sequence name="component_13" enable="true" desc="Valid component 13">
+		<param name="component" desc="Software component" type="int" value="13" />
+	</sequence>
+	<sequence name="component_14" enable="true" desc="Valid component 14">
+		<param name="component" desc="Software component" type="int" value="14" />
+	</sequence>
+	<sequence name="component_15" enable="true" desc="Valid component 15">
+		<param name="component" desc="Software component" type="int" value="15" />
+	</sequence>
+	<sequence name="callbackinfo_1" enable="true" desc="Valid callbackinfoType 0">
+		<param name="infoType" desc="Callback info type" type="int" value="0" />
+	</sequence>
+	<sequence name="callbackinfo_2" enable="true" desc="Valid callbackinfoType 1">
+		<param name="infoType" desc="Callback info type" type="int" value="1" />
+	</sequence>
+	<sequence name="tunerid_1" enable="true" desc="Valid tunerId 0">
+		<param name="tunerId" desc="Tuner Id" type="int" value="0" />
+	</sequence>
+	<sequence name="tunerid_2" enable="true" desc="Valid tunerId 1">
+		<param name="tunerId" desc="Tuner Id" type="int" value="1" />
+	</sequence>
+	<sequence name="tunerid_3" enable="true" desc="Valid tunerId 2">
+		<param name="tunerId" desc="Tuner Id" type="int" value="2" />
+	</sequence>
+	<sequence name="frontendtype_1" enable="true" desc="Valid frontEndType 0">
+		<param name="frontEndType" desc="Front End Type" type="int" value="0" />
+	</sequence>
+	<sequence name="frontendtype_2" enable="true" desc="Valid frontEndType 1">
+		<param name="frontEndType" desc="Front End Type" type="int" value="1" />
+	</sequence>
+	<sequence name="frontendtype_3" enable="true" desc="Valid frontEndType 2">
+		<param name="frontEndType" desc="Front End Type" type="int" value="2" />
+	</sequence>
+	<sequence name="frontendtype_4" enable="true" desc="Valid frontEndType 3">
+		<param name="frontEndType" desc="Front End Type" type="int" value="3" />
+	</sequence>
+</testcase>
