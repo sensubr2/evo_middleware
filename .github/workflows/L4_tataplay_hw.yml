@@ -18,36 +18,8 @@ on:
         required: true
 
 jobs:
-  # --- Inlined Tataplay Jobs ---
-  l4-tataplay-summary:
-    name: L4 Tataplay
-    runs-on: EngIT
-    needs: [Tataplay_HW]
-    steps:
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Check Dependent Jobs Status
-        env:
-          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
-          GROUP_NAME: ${{ github.job }}
-        run: |
-          python -c '
-          import json, sys, os
-          group_name = os.environ["GROUP_NAME"]
-          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
-          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
-          if not failed_jobs:
-              print(f"All jobs in group ''{group_name}'' passed successfully.")
-              sys.exit(0)
-          else:
-              print(f"Failures in group ''{group_name}'': {failed_jobs}")
-              sys.exit(1)
-          '
-
   Tataplay_HW:
-    name: "${{ matrix.check_name }}"
+    name: Build
     runs-on: EngIT
     concurrency:
       group: L4-Tataplay-HW-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}

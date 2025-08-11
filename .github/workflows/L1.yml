@@ -19,6 +19,7 @@ on:
 
 jobs:
   Test:
+    name: L1
     runs-on: EngIT
     strategy:
       fail-fast: false

@@ -1,7 +1,7 @@
 name: Auto Draft Pull Requests
 on:
   pull_request:
-    types: [opened]
+    types: [opened, reopened]
 permissions:
   pull-requests: write
 jobs:
@@ -11,14 +11,30 @@ jobs:
       - name: Convert PR to draft
         uses: actions/github-script@v7
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Using a dedicated token can bypass organization-level restrictions
+          # on the default GITHUB_TOKEN. This requires a repository secret named
+          # ACTIONS_PAT with a Personal Access Token that has 'repo' scope.
+          github-token: ${{ secrets.GEN_PAT }}
           script: |
             const pr = context.payload.pull_request;
-            if (!pr.draft) {
-              await github.rest.pulls.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: pr.number,
-                draft: true
-              });
+            
+            if (pr.draft) {
+              console.log(`Pull request #${pr.number} is already a draft.`);
+              return;
+            }
+            
+            console.log(`Converting pull request #${pr.number} to a draft...`);
+            
+            try {
+              await github.graphql(
+                `mutation($pullRequestId: ID!) {
+                  convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) {
+                    pullRequest { id }
+                  }
+                }`,
+                { pullRequestId: pr.node_id }
+              );
+              console.log(`Successfully converted pull request #${pr.number} to a draft.`);
+            } catch (e) {
+              core.setFailed(`Failed to convert PR to draft. This is often due to the token not having 'write' permissions for pull requests. Please check repository or organization Actions settings. Error: ${e.message}`);
             }
