@@ -33,5 +33,7 @@
 
   <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="All"/>
   <link name="config/TestRuns/ServiceFilterAndSort.xml" desc="service filter and sort " enable="true" run="All" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"/>
+  
+  <link name="config/TestRuns/Diagnostics.xml"  desc="Diagnostics test cases" enable="true" run="All"/>
 
 </project>
