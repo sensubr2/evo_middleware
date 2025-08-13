@@ -99,6 +99,7 @@ jobs:
               print(f"Failures in group ''{group_name}'': {failed_jobs}")
               sys.exit(1)
           '
+  
   L3_Tataplay:
     name: L3_Tataplay
     uses: ./.github/workflows/L3_tataplay.yml

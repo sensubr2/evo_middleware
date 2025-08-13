@@ -19,7 +19,7 @@ on:
 
 jobs:
   Tataplay_HW:
-    name: Build
+    name: ${{ matrix.check_name }}
     runs-on: EngIT
     concurrency:
       group: L4-Tataplay-HW-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
@@ -28,8 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-           - { check_name: "Phoenix3_HDZap_HEVC", job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Phoenix3_tszskm3_HEVC" }
-           - { check_name: "T51_HDZap_HEVC",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_T51_tszhub1_HEVC" }
+           - { check_name: "ZapHD_Phoenix3_HEVC", job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Phoenix3_tszskm3_HEVC" }
+           - { check_name: "ZapHD_T51_HEVC",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_T51_tszhub1_HEVC" }
     permissions:
       contents: read
       statuses: write

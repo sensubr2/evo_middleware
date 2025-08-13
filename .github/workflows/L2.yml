@@ -19,13 +19,13 @@ on:
 
 jobs:
   Test:
-    name: Test
+    name: ${{ matrix.check_name }}
     runs-on: EngIT
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { check_name: "L2 - Build and Unit Tests", jenkins_job_path: "EVO_PLATFORM_L2" }
+          - { check_name: "L2", jenkins_job_path: "EVO_PLATFORM_L2" }
     concurrency:
       group: L2-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
       cancel-in-progress: true

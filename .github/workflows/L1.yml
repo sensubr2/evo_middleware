@@ -19,13 +19,13 @@ on:
 
 jobs:
   Test:
-    name: L1
+    name: ${{ matrix.check_name }}
     runs-on: EngIT
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { check_name: "L1 - Build and Unit Tests", jenkins_job_path: "EVO_PLATFORM_L1_Daily" }
+          - { check_name: "L1", jenkins_job_path: "EVO_PLATFORM_L1_Daily" }
           # You can add other L1 jobs here in the future
     concurrency:
       group: L1-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}

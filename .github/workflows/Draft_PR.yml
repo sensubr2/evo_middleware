@@ -6,6 +6,7 @@ permissions:
   pull-requests: write
 jobs:
   make-draft:
+    if: github.event.pull_request.draft == false
     runs-on: EngIT
     steps:
       - name: Convert PR to draft
@@ -17,11 +18,6 @@ jobs:
           github-token: ${{ secrets.GEN_PAT }}
           script: |
             const pr = context.payload.pull_request;
-            
-            if (pr.draft) {
-              console.log(`Pull request #${pr.number} is already a draft.`);
-              return;
-            }
             
             console.log(`Converting pull request #${pr.number} to a draft...`);
             

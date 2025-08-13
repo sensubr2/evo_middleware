@@ -81,6 +81,7 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip python-jenkins requests
       - name: Monitor Test Job for ${{ matrix.target }}
+        id: monitor_job
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
@@ -91,4 +92,60 @@ jobs:
           UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
           DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
           GITHUB_CHECK_NAME: "VSTB-${{ matrix.target }}-Test"
-        run: python .github/scripts/monitor_downstream_job.py
+        run: |
+          echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.target }}"
+          # The python script is expected to print BUILD_NUMBER and BUILD_RESULT on success.
+          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
+
+          if [[ $? -ne 0 ]]; then
+            echo "::error::monitor_downstream_job.py script failed. See logs above."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
+          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
+
+          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
+            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
+          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Test Results
+        if: steps.monitor_job.outputs.build_number
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
+          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+        run: |
+          echo "--- Downloading Artifacts ---"
+          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
+          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
+          ARTIFACT1="DroidStreamFile.xml"
+          ARTIFACT2="L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}.xml"
+          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2"
+          echo "Downloaded artifacts:"
+          ls -l "$ARTIFACT1" "$ARTIFACT2"
+          echo "--- Processing Artifacts ---"
+           if [ -f DroidStreamFile.xml ]; then
+            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
+          else
+            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
+          fi
+          echo "--- Checking Final Status ---"
+          echo "Final Jenkins build result was: $BUILD_RESULT"
+          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
+            echo "::error::Jenkins job finished as UNSTABLE. Failing this workflow job."
+            exit 1
+          fi
