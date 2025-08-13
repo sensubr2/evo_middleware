@@ -1,0 +1,396 @@
+name: L3_NightRun
+on:
+  schedule:
+    # For testing, this runs every 15 minutes.
+    # Once testing is complete, change this back to '0 2 * * *'.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Optional commit SHA to run against (defaults to latest on master)'
+        required: false
+        type: string
+
+concurrency:
+  group: L3-DailyRun-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ===================================================================
+  # Final Summary Job
+  # ===================================================================
+  L3_Daily_Summary:
+    name: L3 Daily Run
+    runs-on: EngIT
+    needs:
+      - L3_Tataplay_HW
+      - L3_Tataplay_vSTB
+      - L3_Bein_vSTB
+    if: always() # Ensures this job runs even if some tests fail, to provide a complete summary
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: "L3 Daily Run"
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  # ===================================================================
+  # Tataplay HW Job (from L3_EVO_Tataplay.yml)
+  # ===================================================================
+  L3_Tataplay_HW:
+    name: "PVRHD_Leo_HW"
+    runs-on: EngIT
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.commit_sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Jenkins Job - Leo_HW
+        id: build
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: "L3-Daily-Run" # Using a static identifier
+          GITHUB_CHECK_NAME: "Tataplay_Leo_HW_Build"
+        run: python .github/scripts/trigger_jenkins.py
+      - name: Monitor Test Job for Leo_HW
+        if: steps.build.outcome == 'success'
+        id: monitor_job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
+          # NOTE: Please verify and update the downstream test job name
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Tests/L3Test_Evo_Tataplay_HW_PVRHD_Leo"
+          GITHUB_CHECK_NAME: "Tataplay_Leo_HW_Test"
+        run: |
+          echo "::group::Monitoring Downstream Jenkins Job for Leo_HW"
+          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
+
+          if [[ $? -ne 0 ]]; then
+            echo "::error::monitor_downstream_job.py script failed. See logs above."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
+          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
+
+          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
+            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
+          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Test Results
+        if: steps.monitor_job.outputs.build_number
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Tests/L3Test_Evo_Tataplay_HW_PVRHD_Leo"
+          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
+          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+        run: |
+          echo "--- Downloading Artifacts ---"
+          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
+          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
+          ARTIFACT1="DroidStreamFile.xml"
+          ARTIFACT2="Evo_Tataplay_HW_PVRHD_Leo.xml"
+          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1" || echo "Could not download $ARTIFACT1"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2" || echo "Could not download $ARTIFACT2"
+          echo "Downloaded artifacts:"
+          ls -l
+          echo "--- Processing Artifacts ---"
+          if [ -f DroidStreamFile.xml ]; then
+            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
+          else
+            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
+          fi
+          echo "--- Checking Final Status ---"
+          echo "Final Jenkins build result was: $BUILD_RESULT"
+          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
+            echo "::error::Jenkins job for Leo_HW finished as UNSTABLE. Failing this workflow job."
+            exit 1
+          fi
+
+  # ===================================================================
+  # Tataplay vSTB Jobs (from L3_EVO_Tataplay.yml)
+  # ===================================================================
+  L3_Tataplay_vSTB:
+    name: "Tataplay vSTB - ${{ matrix.target }} (${{ matrix.type }})"
+    needs: L3_Tataplay_HW
+    runs-on: EngIT
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - { target: "IVY",      type: "ZapHDHEVC", build_check_name: "VSTB-IVY" }
+          - { target: "Jade",     type: "ZapHD",     build_check_name: "Jade_VSTB" }
+          - { target: "Jupiter",  type: "ZapHD",     build_check_name: "Jupiter_VSTB" }
+          - { target: "Kaon",     type: "ZapHD",     build_check_name: "Kaon_VSTB" }
+          - { target: "Leo",      type: "PVRHD",     build_check_name: "Leo_VSTB" }
+          - { target: "Nova",     type: "ZapHD",     build_check_name: "Nova_VSTB" }
+          - { target: "Panna",    type: "ZapHDHEVC", build_check_name: "Panna_VSTB" }
+          - { target: "Phoenix1", type: "ZapHDHEVC", build_check_name: "Phoenix1_VSTB" }
+          - { target: "Phoenix3", type: "ZapHDHEVC", build_check_name: "Phoenix3_VSTB" }
+          - { target: "T51",      type: "ZapHDHEVC", build_check_name: "T51_VSTB" }
+          - { target: "T52",      type: "ZapHDHEVC", build_check_name: "T52_VSTB" }
+          - { target: "Zoran",    type: "ZapHD",     build_check_name: "Zoran_VSTB" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.commit_sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Build Job for ${{ matrix.target }}
+        id: build
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: "L3-Daily-Run"
+          GITHUB_CHECK_NAME: "Tataplay_${{ matrix.build_check_name }}_Build"
+        run: python .github/scripts/trigger_jenkins.py
+      - name: Monitor Test Job for ${{ matrix.target }}
+        if: steps.build.outcome == 'success'
+        id: monitor_job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          GITHUB_CHECK_NAME: "Tataplay_${{ matrix.build_check_name }}_Test"
+        run: |
+          # This script is expected to monitor the Jenkins job and print the build number upon success.
+          echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.target }}"
+          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
+
+          if [[ $? -ne 0 ]]; then
+            echo "::error::monitor_downstream_job.py script failed. See logs above."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
+          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
+
+          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
+            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
+          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Test Results
+        if: steps.monitor_job.outputs.build_number
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
+          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
+          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+        run: |
+          echo "--- Downloading Artifacts ---"
+          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
+          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
+          ARTIFACT1="DroidStreamFile.xml"
+          ARTIFACT2="L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}.xml"
+          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2"
+          echo "Downloaded artifacts:"
+          ls -l "$ARTIFACT1" "$ARTIFACT2"
+          echo "--- Processing Artifacts ---"
+          if [ -f DroidStreamFile.xml ]; then
+            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
+          else
+            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
+          fi
+          echo "--- Checking Final Status ---"
+          echo "Final Jenkins build result was: $BUILD_RESULT"
+          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
+            echo "::error::Jenkins job for ${{ matrix.target }} finished as UNSTABLE. Failing this workflow job."
+            exit 1
+          fi
+
+  # ===================================================================
+  # Bein vSTB Jobs (from L3_EVO_Bein.yml)
+  # ===================================================================
+  L3_Bein_vSTB:
+    name: "Bein vSTB - ${{ matrix.check_name }}"
+    runs-on: EngIT
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - { check_name: "ZapHD_Pace",              job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_ZapHD_Pace" }
+          - { check_name: "ZapHD_Tch",               job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_ZapHD_Tch" }
+          - { check_name: "PVRHD_Tch",               job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_PVRHD_Tch" }
+          - { check_name: "DvrliteType2HD_Tch",      job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_DvrliteType2HD_Tch" }
+          - { check_name: "DvrliteType1p5HD_Tch",    job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_DvrliteType1.5HD_Tch" }
+          - { check_name: "DvrliteType1p5HD_Humax",  job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_DvrliteType1.5HD_Humax" }
+          - { check_name: "PVRHD_Pace",              job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_PVRHD_Pace" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.commit_sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Jenkins Job - ${{ matrix.check_name }}
+        id: build
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job_path }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_CHECK_NAME: "Bein_${{ matrix.check_name }}_Build"
+          PR_NUMBER: "L3-Daily-Run"
+        run: python .github/scripts/trigger_jenkins.py
+      - name: Monitor Test Job for ${{ matrix.check_name }}
+        if: steps.build.outcome == 'success'
+        id: monitor_job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          UPSTREAM_JOB_NAME: ${{ matrix.job_path }}
+          # NOTE: Please verify and update the downstream test job name pattern
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Tests/L3Test_Evo_Bein_vSTB_${{ matrix.check_name }}"
+          GITHUB_CHECK_NAME: "Bein_${{ matrix.check_name }}_Test"
+        run: |
+          # This script is expected to monitor the Jenkins job and print the build number upon success.
+          echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.check_name }}"
+          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
+
+          if [[ $? -ne 0 ]]; then
+            echo "::error::monitor_downstream_job.py script failed. See logs above."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
+          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
+
+          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
+            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
+            echo "::endgroup::"
+            exit 1
+          fi
+
+          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
+          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Test Results
+        if: steps.monitor_job.outputs.build_number
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          # NOTE: Please verify and update the downstream test job name pattern
+          DOWNSTREAM_JOB_NAME: "EVP_L3_Tests/L3Test_Evo_Bein_vSTB_${{ matrix.check_name }}"
+          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
+          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+        run: |
+          echo "--- Downloading Artifacts ---"
+          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
+          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
+          # NOTE: You may need to adjust artifact names for Bein jobs
+          ARTIFACT1="DroidStreamFile.xml"
+          ARTIFACT2="L3Test_Evo_Bein_vSTB_${{ matrix.check_name }}.xml"
+          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1" || echo "Could not download $ARTIFACT1"
+          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2" || echo "Could not download $ARTIFACT2"
+          echo "Downloaded artifacts:"
+          ls -l
+          echo "--- Processing Artifacts ---"
+          if [ -f DroidStreamFile.xml ]; then
+            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
+          else
+            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
+          fi
+          echo "--- Checking Final Status ---"
+          echo "Final Jenkins build result was: $BUILD_RESULT"
+          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
+            echo "::error::Jenkins job for ${{ matrix.check_name }} finished as UNSTABLE. Failing this workflow job."
+            exit 1
+          fi
