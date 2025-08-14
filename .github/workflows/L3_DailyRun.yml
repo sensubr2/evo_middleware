@@ -1,9 +1,8 @@
 name: L3_NightRun
 on:
   schedule:
-    # For testing, this runs every 15 minutes.
-    # Once testing is complete, change this back to '0 2 * * *'.
-    - cron: '*/15 * * * *'
+    # Runs every day at 10:00 PM UTC
+    - cron: '0 22 * * *'
   workflow_dispatch:
     inputs:
       commit_sha:
@@ -73,28 +72,27 @@ jobs:
       - name: Trigger Jenkins Job - Leo_HW
         id: build
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
           COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: "L3-Daily-Run" # Using a static identifier
+          PR_NUMBER: "L3-Daily-Run"
           GITHUB_CHECK_NAME: "Tataplay_Leo_HW_Build"
         run: python .github/scripts/trigger_jenkins.py
       - name: Monitor Test Job for Leo_HW
         if: steps.build.outcome == 'success'
         id: monitor_job
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO_FULL_NAME: ${{ github.repository }}
           UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
-          # NOTE: Please verify and update the downstream test job name
           DOWNSTREAM_JOB_NAME: "EVP_L3_Tests/L3Test_Evo_Tataplay_HW_PVRHD_Leo"
           GITHUB_CHECK_NAME: "Tataplay_Leo_HW_Test"
         run: |
@@ -124,7 +122,7 @@ jobs:
       - name: Test Results
         if: steps.monitor_job.outputs.build_number
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           DOWNSTREAM_JOB_NAME: "EVP_L3_Tests/L3Test_Evo_Tataplay_HW_PVRHD_Leo"
@@ -158,8 +156,7 @@ jobs:
   # Tataplay vSTB Jobs (from L3_EVO_Tataplay.yml)
   # ===================================================================
   L3_Tataplay_vSTB:
-    name: "Tataplay vSTB - ${{ matrix.target }} (${{ matrix.type }})"
-    needs: L3_Tataplay_HW
+    name: "${{ matrix.type }}_${{ matrix.target }}"
     runs-on: EngIT
     strategy:
       max-parallel: 1
@@ -195,7 +192,7 @@ jobs:
       - name: Trigger Build Job for ${{ matrix.target }}
         id: build
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
@@ -209,7 +206,7 @@ jobs:
         if: steps.build.outcome == 'success'
         id: monitor_job
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
@@ -246,7 +243,7 @@ jobs:
       - name: Test Results
         if: steps.monitor_job.outputs.build_number
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
@@ -280,7 +277,7 @@ jobs:
   # Bein vSTB Jobs (from L3_EVO_Bein.yml)
   # ===================================================================
   L3_Bein_vSTB:
-    name: "Bein vSTB - ${{ matrix.check_name }}"
+    name: "${{ matrix.check_name }}"
     runs-on: EngIT
     strategy:
       max-parallel: 1
@@ -311,7 +308,7 @@ jobs:
       - name: Trigger Jenkins Job - ${{ matrix.check_name }}
         id: build
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           JENKINS_JOB_NAME: ${{ matrix.job_path }}
@@ -325,7 +322,7 @@ jobs:
         if: steps.build.outcome == 'success'
         id: monitor_job
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
@@ -336,7 +333,6 @@ jobs:
           DOWNSTREAM_JOB_NAME: "EVP_L3_Tests/L3Test_Evo_Bein_vSTB_${{ matrix.check_name }}"
           GITHUB_CHECK_NAME: "Bein_${{ matrix.check_name }}_Test"
         run: |
-          # This script is expected to monitor the Jenkins job and print the build number upon success.
           echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.check_name }}"
           MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
 
@@ -345,16 +341,16 @@ jobs:
             echo "::endgroup::"
             exit 1
           fi
-
+ 
           BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
           BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
-
+ 
           if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
             echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
             echo "::endgroup::"
             exit 1
           fi
-
+ 
           echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
           echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
           echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
@@ -363,7 +359,7 @@ jobs:
       - name: Test Results
         if: steps.monitor_job.outputs.build_number
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           # NOTE: Please verify and update the downstream test job name pattern

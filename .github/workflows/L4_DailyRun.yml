@@ -1,0 +1,103 @@
+name: L4_NightRun
+
+on:
+  schedule:
+    # Runs every day at 11:00 PM UTC
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Optional commit SHA to run against (defaults to latest on master)'
+        required: false
+        type: string
+
+concurrency:
+  group: L4-NightRun-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ===================================================================
+  # Final Summary Job
+  # ===================================================================
+  L4_Nightly_Summary:
+    name: L4 Daily Run
+    runs-on: EngIT
+    needs:
+      - L4_Tataplay_HW
+    if: always() # Ensures this job runs even if some tests fail, to provide a complete summary
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check Dependent Jobs Status
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: "L4 Nightly Run"
+        run: |
+          python -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
+          if not failed_jobs:
+              print(f"All jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  # ===================================================================
+  # Tataplay HW Jobs (from L4_EVO_Tataplay.yml)
+  # ===================================================================
+  L4_Tataplay_HW:
+    name: "L4 Tataplay HW - ${{ matrix.check_name }}"
+    runs-on: EngIT
+    strategy:
+      max-parallel: 1 # Run sequentially to avoid overloading resources
+      fail-fast: false
+      matrix:
+        include:
+          - { check_name: "Aslan_HDPVR",         job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_PVRHD_rel_ASLAN_tsppb1" }
+          - { check_name: "IVY_HEVC_OFF",        job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_IVY_tszskm4_HEVC_Off" }
+          - { check_name: "IVY_HEVC_ON",         job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_IVY_tszskm4_HEVC" }
+          - { check_name: "Jade_HDZap",          job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_JADE_tszhb1" }
+          - { check_name: "Jupiter_HDZap",       job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_JUPITER_tszths1" }
+          - { check_name: "Kaon_HDZap",          job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_KAON_tszkb1" }
+          - { check_name: "Leo_HDPVR",           job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_PVRHD_LEO_tsppb2" }
+          - { check_name: "Nova_HDZap",          job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Nova_tszths3" }
+          - { check_name: "Panna_HEVC_ON",       job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Panna_tszthm1_HEVC" }
+          - { check_name: "Phoenix1_HDZap_HEVC", job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Phoenix1_tszskm1_HEVC" }
+          - { check_name: "Phoenix3_HDZap",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Phoenix3_tszskm3_HEVC_Off" }
+          - { check_name: "Phoenix3_HDZap_HEVC", job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Phoenix3_tszskm3_HEVC" }
+          - { check_name: "T51_HDZap_HEVC",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_T51_tszhub1_HEVC" }
+          - { check_name: "T52_HDZap_HEVC",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_T52_tszhub2_HEVC" }
+          - { check_name: "Zoran_ZapHD",         job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_ZORAN_tszsz1" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.commit_sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Build Job for ${{ matrix.check_name }}
+        id: build
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job_path }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: "L4-Nightly-Run"
+          GITHUB_CHECK_NAME: "L4_Tataplay_HW_${{ matrix.check_name }}_Build"
+        run: python .github/scripts/trigger_jenkins.py
