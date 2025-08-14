@@ -44,7 +44,7 @@ jobs:
         run: python -m pip install --upgrade pip python-jenkins requests
       - name: Trigger Jenkins Job - ${{ matrix.check_name }}
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           JENKINS_JOB_NAME: ${{ matrix.jenkins_job_path }}
@@ -82,7 +82,7 @@ jobs:
       - name: Monitor Test Job for ${{ matrix.check_name }}
         id: monitor_job
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           COMMIT_SHA: ${{ inputs.commit_sha }}
@@ -118,7 +118,7 @@ jobs:
       - name: Test Results
         if: steps.monitor_job.outputs.build_number
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           DOWNSTREAM_JOB_NAME: ${{ matrix.downstream_job_path }}

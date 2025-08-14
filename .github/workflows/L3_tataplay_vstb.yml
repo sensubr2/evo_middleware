@@ -44,7 +44,7 @@ jobs:
         run: python -m pip install --upgrade pip python-jenkins requests
       - name: Trigger Build Job for ${{ matrix.target }}
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
@@ -83,7 +83,7 @@ jobs:
       - name: Monitor Test Job for ${{ matrix.target }}
         id: monitor_job
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           COMMIT_SHA: ${{ inputs.commit_sha }}
@@ -120,7 +120,7 @@ jobs:
       - name: Test Results
         if: steps.monitor_job.outputs.build_number
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci"
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"

@@ -55,7 +55,7 @@ jobs:
     name: "L4 Tataplay HW - ${{ matrix.check_name }}"
     runs-on: EngIT
     strategy:
-      max-parallel: 1 # Run sequentially to avoid overloading resources
+      max-parallel: 5 # Run sequentially to avoid overloading resources
       fail-fast: false
       matrix:
         include:

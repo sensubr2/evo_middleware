@@ -159,7 +159,7 @@ jobs:
     name: "${{ matrix.type }}_${{ matrix.target }}"
     runs-on: EngIT
     strategy:
-      max-parallel: 1
+      max-parallel: 5
       fail-fast: false
       matrix:
         include:
@@ -280,7 +280,7 @@ jobs:
     name: "${{ matrix.check_name }}"
     runs-on: EngIT
     strategy:
-      max-parallel: 1
+      max-parallel: 5
       fail-fast: false
       matrix:
         include:
