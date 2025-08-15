@@ -60,7 +60,7 @@ jobs:
       matrix:
         include:
           - { check_name: "Aslan_HDPVR",         job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_PVRHD_rel_ASLAN_tsppb1" }
-          - { check_name: "IVY_HEVC_OFF",        job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_IVY_tszskm4_HEVC_Off" }
+          - { check_name: "IVY_HEVC_OFF",        job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_IVY_tszskm4_HEVC_off" }
           - { check_name: "IVY_HEVC_ON",         job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_IVY_tszskm4_HEVC" }
           - { check_name: "Jade_HDZap",          job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_JADE_tszhb1" }
           - { check_name: "Jupiter_HDZap",       job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_JUPITER_tszths1" }
