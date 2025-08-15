@@ -179,6 +179,7 @@
       <include name="**/testcases/Resolution/**" />
       <include name="**/testcases/ServiceFilterAndSort/**" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" />
       <include name="**/testcases/favouriteService/**" />
+      <include name="**/testcases/AspectRatio/**" />
       <include name="**/testcases/Diagnostics/**" />
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->

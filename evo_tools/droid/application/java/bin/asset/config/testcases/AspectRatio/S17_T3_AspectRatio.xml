@@ -1,0 +1,62 @@
+<testcase name="S17_T3_AspectRatio" desc="AspectRatio TestCase Parameters">
+  <sequence name="Sequence 1" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="SD Video Channel" type="int" value="101" />
+    <param name="ASPECT_RATIO" desc="Invalid Aspect Ratio" type="int" value="-1" />
+    <param name="DISPLAY_FORMAT" desc="Display Format is FIT_TO_SCREEN" type="int" value="23" />
+  </sequence>
+  <sequence name="Sequence 2" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="SD Video Channel" type="int" value="101" />
+    <param name="ASPECT_RATIO" desc="Invalid Aspect Ratio" type="int" value="3" />
+    <param name="DISPLAY_FORMAT" desc="Display Format is FIT_TO_SCREEN" type="int" value="23" />
+  </sequence>
+  <sequence name="Sequence 3" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="SD Video Channel" type="int" value="101" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 4:3" type="int" value="0" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="19" />
+  </sequence>
+  <sequence name="Sequence 4" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="SD Video Channel" type="int" value="101" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 4:3" type="int" value="0" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="30" />
+  </sequence>
+  <sequence name="Sequence 5" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="HD Video Channel" type="int" value="202" />
+    <param name="ASPECT_RATIO" desc="Invalid Aspect Ratio" type="int" value="-1" />
+    <param name="DISPLAY_FORMAT" desc="Display Format is FIT_TO_SCREEN" type="int" value="23" />
+  </sequence>
+  <sequence name="Sequence 6" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="HD Video Channel" type="int" value="202" />
+    <param name="ASPECT_RATIO" desc="Invalid Aspect Ratio" type="int" value="3" />
+    <param name="DISPLAY_FORMAT" desc="Display Format is FIT_TO_SCREEN" type="int" value="23" />
+  </sequence>
+  <sequence name="Sequence 7" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="HD Video Channel" type="int" value="202" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 4:3" type="int" value="0" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="19" />
+  </sequence>
+  <sequence name="Sequence 8" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="HD Video Channel" type="int" value="202" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 4:3" type="int" value="0" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="30" />
+  </sequence>
+  <sequence name="Sequence 9" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="SD Video Channel" type="int" value="101" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 16:9" type="int" value="1" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="19" />
+  </sequence>
+  <sequence name="Sequence 10" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="SD Video Channel" type="int" value="101" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 16:9" type="int" value="1" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="30" />
+  </sequence>
+  <sequence name="Sequence 11" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="HD Video Channel" type="int" value="202" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 16:9" type="int" value="1" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="19" />
+  </sequence>
+  <sequence name="Sequence 12" enable="true" desc="Set Parameter Values">
+    <param name="INPUT_VIDEO_SERVICE" desc="HD Video Channel" type="int" value="202" />
+    <param name="ASPECT_RATIO" desc="Aspect Ratio is 16:9" type="int" value="1" />
+    <param name="DISPLAY_FORMAT" desc="Invalid Display Format" type="int" value="30" />
+  </sequence>
+</testcase>

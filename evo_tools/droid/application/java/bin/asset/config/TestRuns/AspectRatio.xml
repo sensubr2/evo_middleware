@@ -1,0 +1,8 @@
+<!-- AspectRatio TestCases -->
+<project name="EPG Engine">
+	<suite name="AspectRatio" desc="Test cases for AspectRatio" enable="true">
+		<testcase name="S17_T1_AspectRatio" enable ="true" desc="Positvie case Set preferred AspectRatio and DisplayFormat,tune to channel and verify the same"/>
+		<testcase name="S17_T2_AspectRatio" enable ="true" desc="Try to Set UnSupported AspectRatio and DisplayFormat"/>
+		<testcase name="S17_T3_AspectRatio" enable ="true" desc="Try to Set Invalid AspectRatio and DisplayFormat"/>
+	</suite>
+</project>

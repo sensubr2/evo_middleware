@@ -65,6 +65,8 @@ INPUT_ServiceFilterAndSort_PATH:= $(TESTCASE_DIR)/ServiceFilterAndSort/docs
 OUTPUT_ServiceFilterAndSort_PATH:= $(TESTCASE_DIR)/ServiceFilterAndSort/docs/html
 INPUT_FAV_PATH:= $(TESTCASE_DIR)/favouriteService/docs
 OUTPUT_FAV_PATH:= $(TESTCASE_DIR)/favouriteService/docs/html
+INPUT_ASPECTRATIO_PATH:= $(TESTCASE_DIR)/AspectRatio/docs
+OUTPUT_ASPECTRATIO_PATH:= $(TESTCASE_DIR)/AspectRatio/docs/html
 INPUT_DIA_PATH:= $(TESTCASE_DIR)/Diagnostics/docs
 OUTPUT_DIA_PATH:= $(TESTCASE_DIR)/Diagnostics/docs/html
 
@@ -158,6 +160,7 @@ html: venv
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_BOOKING_PATH} ${OUTPUT_BOOKING_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ServiceFilterAndSort_PATH} ${OUTPUT_ServiceFilterAndSort_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_FAV_PATH} ${OUTPUT_FAV_PATH}
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ASPECTRATIO_PATH} ${OUTPUT_ASPECTRATIO_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_DIA_PATH} ${OUTPUT_DIA_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_ALLSUITE_PATH} ${OUTPUT_ALLSUITE_PATH}
 	@echo "HTML files generated in ${OUTPUT_PATH}"
@@ -178,6 +181,11 @@ html: venv
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithLiveCases.html ${INPUT_STREAMSTATE_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithPlaybackCases.html ${INPUT_STREAMSTATE_PATH}
 	cp ${OUTPUT_STREAMSTATE_PATH}/StreamStateRBWithTrickmodeCases.html ${INPUT_STREAMSTATE_PATH}
+	cp ${OUTPUT_ASPECTRATIO_PATH}/AspectRatioSuite.html ${INPUT_ASPECTRATIO_PATH}
+	cp ${OUTPUT_ASPECTRATIO_PATH}/S17_T1_AspectRatio.html ${INPUT_ASPECTRATIO_PATH}
+	cp ${OUTPUT_ASPECTRATIO_PATH}/S17_T2_AspectRatio.html ${INPUT_ASPECTRATIO_PATH}
+	cp ${OUTPUT_ASPECTRATIO_PATH}/S17_T3_AspectRatio.html ${INPUT_ASPECTRATIO_PATH}
+	cp -r ${OUTPUT_ASPECTRATIO_PATH}/_static/ ${INPUT_ASPECTRATIO_PATH}/_static/
 
 	cp -r ${OUTPUT_STREAMSTATE_PATH}/_static/ ${INPUT_STREAMSTATE_PATH}/_static/
 	cp ${OUTPUT_BOOKING_PATH}/S2_T1_BookReminderDelSortTestCase.html ${INPUT_BOOKING_PATH}
@@ -191,6 +199,7 @@ html: venv
 	rm -rf ${OUTPUT_FAV_PATH}
 	rm -rf ${OUTPUT_DIA_PATH}
 	rm -rf ${OUTPUT_ALLSUITE_PATH}
+	rm -rf ${OUTPUT_ASPECTRATIO_PATH}
 
 build: html
 ifeq ($(EPG_EPGE_OFF), on)
