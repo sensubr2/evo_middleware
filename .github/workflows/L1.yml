@@ -1,59 +1,122 @@
+# Workflow name
 name: L1
 
+# ===================================================================
+# UPDATED: This section now triggers the workflow on a push to ANY branch.
+# ===================================================================
 on:
-  workflow_call:
-    inputs:
-      pr_number:
-        description: 'The PR number'
-        required: true
-        type: string
-      commit_sha:
-        description: 'The commit SHA of the PR head'
-        required: true
-        type: string
-    secrets:
-      JENKINS_USER:
-        required: true
-      JENKINS_API_TOKEN:
-        required: true
+  push:
+  workflow_dispatch:
 
 jobs:
-  Test:
-    name: ${{ matrix.check_name }}
-    runs-on: EngIT
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { check_name: "L1", jenkins_job_path: "EVO_PLATFORM_L1_Daily" }
-          # You can add other L1 jobs here in the future
-    concurrency:
-      group: L1-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
-      cancel-in-progress: true
-    permissions:
-      contents: read    # Required to checkout the repository
-      statuses: write  # Required to update commit statuses
+  # Job
+  build-and-test:
+    name: Build, Test, and Analyze
+    # Runner selection
+    runs-on: [self-hosted, L1-runner-01]
 
     steps:
-      - name: Checkout code
+      # Clean workspace 
+      - name: Clean the workspace
+        run: |
+          rm -rf "$GITHUB_WORKSPACE"/*
+
+      # Checkout the main repo to create a .git context
+      - name: Checkout main repository
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+
+      # Sync all other source repositories using the repo tool.
+      - name: Initialize and Sync Repo Workspace
+        run: |
+          repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
+          repo sync -d -c -q --force-sync
+
+      # Build 
+      - name: Build All Components
+        run: |
+          # Path to component list.
+          COMPONENTS_FILE="${{ github.workspace }}/code/evo_middleware/evo_tools/components.md"
+          test_components=$(paste -sd, "$COMPONENTS_FILE")
+          
+          # Enter build directory.
+          cd ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/
+          mkdir -p build
+          cd build
+          
+          # Loop through components and build them.
+          IFS=','
+          for component in $test_components; do
+            echo "--- Building $component ---"
+            cmake .. -DCOMPONENT=$component
+            cmake --build .
+          done
+
+      # Test 
+      - name: Run Tests and Generate Coverage
+        run: |
+          ARTIFACT_DIR="${{ github.workspace }}/artifacts"
+          mkdir -p $ARTIFACT_DIR
+          
+          # Path to component list.
+          COMPONENTS_FILE="${{ github.workspace }}/code/evo_middleware/evo_tools/components.md"
+          test_components=$(paste -sd, "$COMPONENTS_FILE")
+
+          # Enter the build directory where executables are.
+          cd ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/build
+
+          # Loop through components and test them.
+          IFS=','
+          for component in $test_components; do
+            echo "--- Testing $component ---"
+            ./tests/${component}/Evo_${component}_Test --gtest_output="xml:${ARTIFACT_DIR}/${component}.xml"
+          done
+
+          # Run analysis scripts.
+          bash ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/scripts/gcov_collect_and_report.sh
+          bash ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/scripts/cloc_components.sh
+          bash ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/scripts/Consolidated_Script_Final.sh
+
+      # Publish test results 
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: success() || failure()
         with:
-          python-version: '3.9'
+          name: L1 Test Results
+          path: "${{ github.workspace }}/artifacts/*.xml"
+          reporter: java-junit
 
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
+      # Generate and display summary 
+      # Generate summary table in the workflow
+      - name: Generate Component Summary Table
+        id: generate-summary
+        if: always()
+        run: |
+          ARTIFACT_DIR="${{ github.workspace }}/artifacts"
+          COVERAGE_CSV="${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/Consolidated_Final.csv"
+          
+          TABLE_HTML="<h3>Component-wise Test Summary</h3><table><thead><tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total LoC</th><th>Lines Covered</th><th>Coverage %</th></tr></thead><tbody>"
+          for xml_file in ${ARTIFACT_DIR}/*.xml; do
+            component=$(basename "$xml_file" .xml); passed=$(grep -c '<testcase' "$xml_file"); failed=$(grep -c '<failure' "$xml_file" || echo 0); skipped=$(grep -c '<skipped' "$xml_file" || echo 0)
+            lines_covered="N/A"; coverage_pct="N/A"; total_loc="N/A"
+            if [[ -f "$COVERAGE_CSV" ]]; then
+              match_line=$(awk -F',' -v comp_lc="$(echo "$component" | tr '[:upper:]' '[:lower:]')" 'NR > 1 && tolower($1) == comp_lc {print $0}' "$COVERAGE_CSV")
+              if [[ -n "$match_line" ]]; then
+                total_loc=$(echo "$match_line" | awk -F',' '{print $(NF-2)}'); lines_covered=$(echo "$match_line" | awk -F',' '{print $(NF-1)}'); coverage_pct=$(echo "$match_line" | awk -F',' '{printf "%.2f%%", $NF}')
+              fi
+            fi
+            TABLE_HTML+="<tr><td>$component</td><td>$passed</td><td>$failed</td><td>$skipped</td><td>$total_loc</td><td>$lines_covered</td><td>$coverage_pct</td></tr>"
+          done
+          TABLE_HTML+="</tbody></table>"
+          
+          echo -e "$TABLE_HTML" >> $GITHUB_STEP_SUMMARY
 
-      - name: Trigger L1 Job and Monitor Status
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ matrix.jenkins_job_path }}
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-        run: python .github/scripts/trigger_jenkins.py
+      # Upload final reports.
+      - name: Upload All Reports as Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-and-coverage-reports-${{ github.run_number }}
+          path: |
+            ${{ github.workspace }}/artifacts/
+            ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/comp_wise_html/
+
