@@ -5,9 +5,25 @@ name: L1
 # UPDATED: This section now triggers the workflow on a push to ANY branch.
 # ===================================================================
 on:
-  push:
+  # Trigger when called by another workflow (for PRs)
+  workflow_call:
+    inputs:
+      pr_number:
+        required: false
+        type: number
+      commit_sha:
+        required: false
+        type: string
+        
+  # Trigger manually from the GitHub
   workflow_dispatch:
-
+    inputs:
+      pr_number:
+        description: 'PR number (optional)'
+        required: false
+      commit_sha:
+        description: 'Commit SHA (optional, defaults to latest on master)'
+        required: false
 jobs:
   # Job
   build-and-test:
@@ -119,4 +135,6 @@ jobs:
           path: |
             ${{ github.workspace }}/artifacts/
             ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/comp_wise_html/
+
+
 

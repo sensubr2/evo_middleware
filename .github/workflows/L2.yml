@@ -1,4 +1,4 @@
-name: L1
+name: L2
 
 on:
   workflow_call:
@@ -56,3 +56,4 @@ jobs:
           GITHUB_CHECK_NAME: ${{ matrix.check_name }}
           PR_NUMBER: ${{ inputs.pr_number }}
         run: python .github/scripts/trigger_jenkins.py
+
