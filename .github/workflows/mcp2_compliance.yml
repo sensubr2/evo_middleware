@@ -1,0 +1,21 @@
+name: Run Compliance 
+on:
+  push:
+    tags:
+      - 'master-*'
+  workflow_dispatch:
+    inputs:
+      release_version:
+        type: string
+        required: true
+     
+jobs:
+  mcp2:
+    uses: MTDEVOPS/compliance-mcp-action/.github/workflows/main.yml@master
+    with:
+      release_version: ${{ github.event.inputs.release_version || github.ref_name }}
+      product_id: 'PRODUCT-2081'
+      language: javascript
+      bd_search_depth: 10
+            
+    secrets: inherit
