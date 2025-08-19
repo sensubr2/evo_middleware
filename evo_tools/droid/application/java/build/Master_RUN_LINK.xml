@@ -39,7 +39,7 @@
 
   <link name="config/TestRuns/Diagnostics.xml"  desc="Diagnostics test cases" enable="true" run="All"/>
 
-  <link name="config/TestRuns/Diagnostics.xml"  desc="Diagnostics test cases" enable="true" run="All"/>
+  <link name="config/TestRuns/ServiceGenre.xml"  desc="Service Genre test cases" enable="true" run="All"/>
 
 </project>
 
