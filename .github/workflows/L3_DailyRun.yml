@@ -27,10 +27,59 @@ jobs:
       - L3_Bein_vSTB
     if: always() # Ensures this job runs even if some tests fail, to provide a complete summary
     steps:
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Download test summaries
+        uses: actions/download-artifact@v4
         with:
-          python-version: '3.9'
+          path: summaries
+      - name: Generate L3 Test Summary Table (no Python, no xmllint)
+        run: |
+          set -e
+          results_path="summaries"
+   
+          if [ ! -d "$results_path" ]; then
+            html="<h3>L3 Daily Test Run Summary</h3><p>No artifacts found to generate summary.</p>"
+          else
+            html="<h3>L3 Daily Test Run Summary</h3>
+                <table>
+                <thead>
+                <tr><th>Project Name</th><th>Total Tests</th><th>Passed</th><th>Failed</th><th>Errors</th></tr>
+                </thead>
+                <tbody>"
+   
+            for artifact_dir in $(ls -1 "$results_path"); do
+              xml_file="$results_path/$artifact_dir/DroidStreamFile.xml"
+            for artifact_dir in "$results_path"/*; do
+              xml_file="$artifact_dir/DroidStreamFile.xml"
+              if [ -f "$xml_file" ]; then
+                # Extract attributes from <EndSummary ...>
+                summary_line=$(tr -d '\n' < "$xml_file" | grep -o '<EndSummary[^>]*>' | head -n1)
+   
+                total=$(echo "$summary_line"  | sed -n 's/.*TotalTestCaseCount="\([^"]*\)".*/\1/p')
+                passed=$(echo "$summary_line" | sed -n 's/.*TotalPassCount="\([^"]*\)".*/\1/p')
+                failed=$(echo "$summary_line" | sed -n 's/.*TotalFailCount="\([^"]*\)".*/\1/p')
+                error=$(echo "$summary_line"  | sed -n 's/.*TotalErrorCount="\([^"]*\)".*/\1/p')
+   
+                total=${total:-N/A}
+                passed=${passed:-N/A}
+                failed=${failed:-N/A}
+                error=${error:-N/A}   
+                test_name=$(echo "$artifact_dir" | sed 's/^summary-//; s/-/ /g; s/_/ /g')
+   
+                html="$html
+                <tr><td>$test_name</td><td>$total</td><td>$passed</td><td>$failed</td><td>$error</td></tr>"
+              fi
+            done
+            html="$html </tbody> </table>"
+          fi
+   
+          echo "--------------------------------"
+          echo "$html"
+          echo "--------------------------------"
+   
+          echo -e "$html" >> $GITHUB_STEP_SUMMARY
+          echo "L3 test summary generated ?"
+          echo -e "$html" >> $GITHUB_STEP_SUMMARY
+          echo "L3 test summary generated successfully"
       - name: Check Dependent Jobs Status
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
@@ -48,7 +97,6 @@ jobs:
               print(f"Failures in group ''{group_name}'': {failed_jobs}")
               sys.exit(1)
           '
-
   # ===================================================================
   # Tataplay HW Job (from L3_EVO_Tataplay.yml)
   # ===================================================================
@@ -145,6 +193,20 @@ jobs:
           else
             echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
           fi
+
+      - name: Upload HW Test Summary
+        if: steps.monitor_job.outputs.build_number
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary-Tataplay-HW
+          path: DroidStreamFile.xml
+          if-no-files-found: ignore
+
+      - name: Check Final Status
+        if: steps.monitor_job.outputs.build_number
+        env:
+          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+        run: |
           echo "--- Checking Final Status ---"
           echo "Final Jenkins build result was: $BUILD_RESULT"
           if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
@@ -266,6 +328,20 @@ jobs:
           else
             echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
           fi
+
+      - name: Upload vSTB Test Summary
+        if: steps.monitor_job.outputs.build_number
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary-Tataplay-vSTB-${{ matrix.target }}
+          path: DroidStreamFile.xml
+          if-no-files-found: ignore
+
+      - name: Check Final Status
+        if: steps.monitor_job.outputs.build_number
+        env:
+          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+        run: |
           echo "--- Checking Final Status ---"
           echo "Final Jenkins build result was: $BUILD_RESULT"
           if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
@@ -384,6 +460,20 @@ jobs:
           else
             echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
           fi
+
+      - name: Upload vSTB Test Summary
+        if: steps.monitor_job.outputs.build_number
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary-Bein-vSTB-${{ matrix.check_name }}
+          path: DroidStreamFile.xml
+          if-no-files-found: ignore
+
+      - name: Check Final Status
+        if: steps.monitor_job.outputs.build_number
+        env:
+          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+        run: |
           echo "--- Checking Final Status ---"
           echo "Final Jenkins build result was: $BUILD_RESULT"
           if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
