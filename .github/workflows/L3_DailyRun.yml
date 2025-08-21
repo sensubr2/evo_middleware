@@ -48,8 +48,6 @@ jobs:
    
             for artifact_dir in $(ls -1 "$results_path"); do
               xml_file="$results_path/$artifact_dir/DroidStreamFile.xml"
-            for artifact_dir in "$results_path"/*; do
-              xml_file="$artifact_dir/DroidStreamFile.xml"
               if [ -f "$xml_file" ]; then
                 # Extract attributes from <EndSummary ...>
                 summary_line=$(tr -d '\n' < "$xml_file" | grep -o '<EndSummary[^>]*>' | head -n1)
@@ -75,11 +73,10 @@ jobs:
           echo "--------------------------------"
           echo "$html"
           echo "--------------------------------"
-   
-          echo -e "$html" >> $GITHUB_STEP_SUMMARY
-          echo "L3 test summary generated ?"
+
           echo -e "$html" >> $GITHUB_STEP_SUMMARY
           echo "L3 test summary generated successfully"
+
       - name: Check Dependent Jobs Status
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
