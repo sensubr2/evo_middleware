@@ -41,7 +41,8 @@ on:
 jobs:
   build-and-test:
     name: ${{ matrix.check_name }}
-    runs-on: [self-hosted, L1-runner-01]
+    runs-on:
+      group: CICD
     strategy:
       fail-fast: false
       matrix:
@@ -212,4 +213,5 @@ jobs:
               cmake .. -DCOMPONENT="$t_component"
               cmake --build .
           done
+
 
