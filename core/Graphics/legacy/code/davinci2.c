@@ -3166,16 +3166,16 @@ STATUS APIDavinci_GetOnScreenPlaneID(void **planeID)
 STATUS APIDavinci_CreateCachedCanvasFromImageData( UBYTE *driverName, UBYTE *imageData, LONG imageDataLen, ULONG cachePartitionID, ULONG cacheID, ULONG cachePriority, DavinciCanvas **returnResult )
 {
     STATUS rc = ERR_DAVINCI_BADPARAM;
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Enter"));
+    DBG((CVR_API, MOD_CHE, "%s Enter", __FUNCTION__));
     if ( ( driverName == NULL ) || ( imageData == NULL ) ||( returnResult == NULL ))
     {
-        DBG((CVR_ERR, MOD_CHE, __FUNCTION__ "driverName or imageData or returnResult is NULL"));
+        DBG((CVR_ERR, MOD_CHE, "%s driverName or imageData or returnResult is NULL", __FUNCTION__));
         return ERR_DAVINCI_BADPARAM;
     }
 
     if((cachePriority > 0) && (cachePartitionID >= GRAPHICS_MAX_CACHE_PARTITIONS))
     {
-        DBG((CVR_ERR, MOD_CHE, __FUNCTION__ "cachePartitionID[%d] crossess the limit ",cachePartitionID));
+        DBG((CVR_ERR, MOD_CHE, "%s cachePartitionID[%d] crossess the limit ",__FUNCTION__,cachePartitionID));
         return ERR_DAVINCI_BADPARAM;
     }
     if ((cachePriority > 0) && (DavinciCanvasCache_getTotalSize(cachePartitionID) > 0 ))
@@ -3196,15 +3196,15 @@ STATUS APIDavinci_CreateCachedCanvasFromImageData( UBYTE *driverName, UBYTE *ima
 		DBG((CVR_API, MOD_CHE, "cacheImageData.cacheID = %d\n",cacheImageData.cacheID));
 		DBG((CVR_API, MOD_CHE, "cacheImageData.cachePriority = %d\n",cacheImageData.cachePriority));
 		DBG((CVR_API, MOD_CHE, "cacheImageData.imageType = %d\n",cacheImageData.imageType));
-		DBG((CVR_ERR, MOD_CHE, __FUNCTION__ "Decoding and caching the image"));
+		DBG((CVR_ERR, MOD_CHE, "%s Decoding and caching the image", __FUNCTION__));
         rc = daVinci3_CreateCachedCanvasFromImageData(LGClientID, &cacheImageData);
     }
     else
     {
-        DBG((CVR_ERR, MOD_CHE, __FUNCTION__ "Decoding and not caching the image"));
+        DBG((CVR_ERR, MOD_CHE, "%s Decoding and not caching the image", __FUNCTION__));
         rc = daVinci3_CreateCanvasFromImageData(LGClientID, (char *)driverName, imageData, imageDataLen, (hDavinciCanvas *)returnResult);
     }
-	DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit rc = %d",rc));
+	DBG((CVR_API, MOD_CHE, "%s Exit rc = %d",__FUNCTION__, rc));
     return rc;
 }
 /*APIDavinci_CreateCachedCanvasFromImageDataWithPaletteInfo:
@@ -3221,7 +3221,7 @@ STATUS APIDavinci_CreateCachedCanvasFromImageDataWithPaletteInfo( UBYTE *driverN
     }
     if((cachePriority > 0) && (cachePartitionID >= GRAPHICS_MAX_CACHE_PARTITIONS))
     {
-        DBG((CVR_ERR, MOD_DV3, __FUNCTION__ "cachePartitionID[%d] crossess the limit ",cachePartitionID));
+        DBG((CVR_ERR, MOD_DV3, "%s cachePartitionID[%d] crossess the limit ",__FUNCTION__, cachePartitionID));
         return ERR_DAVINCI_BADPARAM;
     }
     if ((cachePriority > 0) && (DavinciCanvasCache_getTotalSize(cachePartitionID) > 0 ))
@@ -3244,7 +3244,7 @@ STATUS APIDavinci_CreateCachedCanvasFromImageDataEx(DavinciCacheImageData *cache
 {
     STATUS rc = ERROR;
 
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Enter"));
+    DBG((CVR_API, MOD_CHE, "%s Enter",__FUNCTION__));
     if ( ( cacheImageData->driverName == NULL ) || ( cacheImageData->imageData == NULL ) ||( cacheImageData->returnResult == NULL ))
     {
         DBG((CVR_ERR, MOD_CHE, "APIDavinci_CreateCachedCanvasFromImageDataEx driverName or imageData or returnResult is NULL"));
@@ -3273,7 +3273,7 @@ STATUS APIDavinci_CreateCachedCanvasFromImageDataEx(DavinciCacheImageData *cache
         DBG((CVR_FRQ, MOD_CHE, "Entering daVinci3_CreateCanvasFromImageData"));
         rc = daVinci3_CreateCanvasFromImageData(LGClientID, (char *)cacheImageData->driverName, cacheImageData->imageData, cacheImageData->imageDataLen, (hDavinciCanvas)cacheImageData->returnResult);
     }
-	DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit rc = %x ",rc));
+	DBG((CVR_API, MOD_CHE, "%s Exit rc = %x ",__FUNCTION__, rc));
     return rc;
 }
 
@@ -3281,14 +3281,14 @@ STATUS APIDavinci_GetCachedCanvas(CachedCanvasIdentifier *attributes,
 											DavinciCanvas **returnResult)
 {
     STATUS rc = ERROR;
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Enter"));
+    DBG((CVR_API, MOD_CHE, "%s Enter", __FUNCTION__));
 	if((attributes == NULL) || (returnResult == NULL))
 	{
         DBG((CVR_ERR, MOD_CHE, "APIDavinci_GetCachedCanvas attributes or returnResult is NULL"));
         return ERR_DAVINCI_BADPARAM;
 	}
 	rc = daVinci3_GetCachedCanvas(LGClientID, (hCachedCanvasIdentifier)attributes, (hDavinciCanvas*)returnResult);
-	DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit rc = %x ",rc));
+	DBG((CVR_API, MOD_CHE, "%s Exit rc = %x ",__FUNCTION__, rc));
     return rc;
 }
 
@@ -3296,15 +3296,15 @@ STATUS APIDavinci_PurgeCanavsCache(ULONG cacheID[], ULONG listSize)
 {
     DavinciCacheImageList cacheImageList ={0};
 	STATUS  rc = ERR_DAVINCI_BADPARAM;
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Enter"));
+    DBG((CVR_API, MOD_CHE, "%s Enter", __FUNCTION__));
 	if ((cacheID == NULL) && (listSize != 0))
 	{
-	    DBG((CVR_ERR, MOD_CHE, __FUNCTION__ "cacheID == NULL listSize != 0"));
+	    DBG((CVR_ERR, MOD_CHE, "%s cacheID == NULL listSize != 0",__FUNCTION__));
 	    return ERR_DAVINCI_BADPARAM;
 	}
 	if ((cacheID != NULL) && (listSize == 0))
 	{
-	    DBG((CVR_ERR, MOD_CHE, __FUNCTION__ "cacheID != NULL listSize == 0 "));
+	    DBG((CVR_ERR, MOD_CHE, "%s cacheID != NULL listSize == 0 ",__FUNCTION__));
 	    return ERR_DAVINCI_BADPARAM;
 	}
 	if ((cacheID == NULL) && (listSize == 0))
@@ -3323,7 +3323,7 @@ STATUS APIDavinci_PurgeCanavsCache(ULONG cacheID[], ULONG listSize)
 	DBG((CVR_API, MOD_CHE, "cacheImageList.imageListSize = %d\n",cacheImageList.imageListSize));
 	DBG((CVR_API, MOD_CHE, "cacheImageList.partitionId = %d\n",cacheImageList.partitionId));
 	rc = (STATUS)daVinci3_PurgeCanvasCache(LGClientID, (hDavinciCacheImageList)&cacheImageList);
-	DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit rc = %d\n",rc));
+	DBG((CVR_API, MOD_CHE, "%s Exit rc = %d\n",__FUNCTION__, rc));
     return rc ;
 
 }
@@ -3331,7 +3331,7 @@ STATUS APIDavinci_PurgeCanavsCache(ULONG cacheID[], ULONG listSize)
 STATUS APIDavinci_PurgeCanavsCacheEx(DavinciCacheImageList *cacheImageList)
 {
     STATUS rc = ERROR;
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Enter"));
+    DBG((CVR_API, MOD_CHE, "%s Enter",__FUNCTION__));
 
 	if ( cacheImageList == NULL)
 	{

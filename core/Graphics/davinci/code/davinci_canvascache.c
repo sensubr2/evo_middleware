@@ -516,7 +516,7 @@ int32_t  DavinciCanvasCache_dropCanvasReference(DavinciCanvas *canvas)
         }
     }
     daVinciGLOB_OSWrapMutexSemSignal(&(f_CanvasCacheCntx.lock));
-    DBG((CVR_MJR, MOD_CHE, __FUNCTION__ "Exit status rc=%d", rc));
+    DBG((CVR_MJR, MOD_CHE, "%s Exit status rc=%d", __FUNCTION__, rc));
 
     return rc;
 }
@@ -537,7 +537,7 @@ int32_t DavinciCanvasCache_getCanvasReference(DavinciCacheImageData *cacheImageD
             {
                 if (cacheImageData->cacheID == list->entry.cacheID)
                 {
-                    DBG((CVR_FRQ, MOD_CHE, __FUNCTION__ "Success - Canvas with cacheID - %d found",cacheImageData->cacheID));
+                    DBG((CVR_FRQ, MOD_CHE, "%s Success - Canvas with cacheID - %d found",__FUNCTION__, cacheImageData->cacheID));
                     *(cacheImageData->returnResult) = getCanvasReference(&list->entry);
                     rc = ERR_DAVINCI_OK ;
                     break;
@@ -553,7 +553,7 @@ int32_t DavinciCanvasCache_getCanvasReference(DavinciCacheImageData *cacheImageD
             {
                 if ((list->entry.imageName != NULL) && !strcmp((char*)cacheImageData->imageName, (char*)list->entry.imageName))
                 {
-                    DBG((CVR_FRQ, MOD_CHE, __FUNCTION__ "Success - Canvas with imageName - %s found",cacheImageData->imageName));
+                    DBG((CVR_FRQ, MOD_CHE, "%s Success - Canvas with imageName - %s found",__FUNCTION__, cacheImageData->imageName));
                     *(cacheImageData->returnResult) = getCanvasReference(&list->entry);
                     rc = ERR_DAVINCI_OK ;
                 }
@@ -569,7 +569,7 @@ int32_t DavinciCanvasCache_getCanvasReference(DavinciCacheImageData *cacheImageD
     }
 
     daVinciGLOB_OSWrapMutexSemSignal(&(f_CanvasCacheCntx.lock));
-    DBG((CVR_FRQ, MOD_CHE, __FUNCTION__ "Exit status rc = %d", rc));
+    DBG((CVR_FRQ, MOD_CHE, "%s Exit status rc = %d", __FUNCTION__, rc));
     return rc;
 }
 
@@ -585,8 +585,8 @@ int32_t  DavinciCanvasCache_addCanvas(DavinciCacheImageData *cacheImageData)
     currentCanvasSize = daVinci2D_GetCanvasSizeInBytes(*(cacheImageData->returnResult));
     if (currentCanvasSize > f_CanvasCacheCntx.totalCacheSize[cacheImageData->cachePartitionID])
     {
-        DBG((CVR_ERR, MOD_DV3, __FUNCTION__ "Canvas size is bigger than partition currentCanvasSize = %d \
-        totalCacheSize[cacheImageData->cachePartitionID] =%d ",currentCanvasSize, f_CanvasCacheCntx.totalCacheSize[cacheImageData->cachePartitionID]));
+        DBG((CVR_ERR, MOD_DV3, "%s Canvas size is bigger than partition currentCanvasSize = %d \
+        totalCacheSize[cacheImageData->cachePartitionID] =%d ",__FUNCTION__, currentCanvasSize, f_CanvasCacheCntx.totalCacheSize[cacheImageData->cachePartitionID]));
 
         rc = ERR_DAVINCI_NOMEM; /* Cache is not big enough to hold this canvas */
     }
@@ -642,7 +642,7 @@ int32_t  DavinciCanvasCache_addCanvas(DavinciCacheImageData *cacheImageData)
     }
 
     daVinciGLOB_OSWrapMutexSemSignal(&(f_CanvasCacheCntx.lock));
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit status rc =%d ",rc));
+    DBG((CVR_API, MOD_CHE, "%s Exit status rc =%d ",__FUNCTION__, rc));
     return rc;
 }
 
@@ -684,7 +684,7 @@ int32_t DavinciCanvasCache_purgeCanvasCache(DavinciCacheImageList *cacheImageLis
 
     daVinciGLOB_OSWrapMutexSemSignal(&(f_CanvasCacheCntx.lock));
 
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit status rc =%d ",rc));
+    DBG((CVR_API, MOD_CHE, "%s Exit status rc =%d ",__FUNCTION__, rc));
 
     return rc;
 }
@@ -727,7 +727,7 @@ int32_t DavinciCanvasCache_purgeUnused(uint32_t requestedFreeSize)
 
     daVinciGLOB_OSWrapMutexSemSignal(&(f_CanvasCacheCntx.lock));
 
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit status rc =%d ",rc));
+    DBG((CVR_API, MOD_CHE, "%s Exit status rc =%d ",__FUNCTION__, rc));
 
     return rc;
 }
@@ -745,7 +745,7 @@ uint32_t DavinciCanvasCache_getTotalSize(uint32_t cachePartitionID)
 
     daVinciGLOB_OSWrapMutexSemSignal(&(f_CanvasCacheCntx.lock));
 
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exit status rc=%d", rc));
+    DBG((CVR_API, MOD_CHE, "%s Exit status rc=%d", __FUNCTION__, rc));
 
     return rc;
 }
@@ -770,7 +770,7 @@ void DavinciCanvasCache_initPartition(void)
         DBG((CVR_FRQ, MOD_CHE, " DV3 - DavinciCanvasCache_initPartition - totalCacheSize[%d] = %d, \
         count = %d\n",count, f_CanvasCacheCntx.totalCacheSize[count], count));
     }
-    DBG((CVR_API, MOD_CHE, __FUNCTION__ "Exited"));
+    DBG((CVR_API, MOD_CHE, "%s Exited", __FUNCTION__));
 }
 /******************************************************************************
  * Function:      DavinciCanvasCache_purgeAllCanvasCachePartition
