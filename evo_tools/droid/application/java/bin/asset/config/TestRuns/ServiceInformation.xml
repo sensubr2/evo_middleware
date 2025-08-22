@@ -1,0 +1,7 @@
+<project name="ServiceInformation">
+	<suite name="ServiceInformation" desc="service related test cases" enable="true">						
+		<testcase name="S19_T1_ServiceInformationOperations" enable="true" desc=" Test case for block list"/>
+		<testcase name="S19_T2_ServiceInformationRollbackOperations" enable="true" desc=" Tets case for block rollback cases"/>		
+
+	</suite>
+</project>

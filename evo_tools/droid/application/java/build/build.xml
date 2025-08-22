@@ -182,6 +182,7 @@
       <include name="**/testcases/AspectRatio/**" />
       <include name="**/testcases/Diagnostics/**" />
       <include name="**/testcases/ServiceGenre/**" />
+      <include name="**/testcases/ServiceInformation/**" />
       <include name="**/testcases/StressTest/**" />
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
