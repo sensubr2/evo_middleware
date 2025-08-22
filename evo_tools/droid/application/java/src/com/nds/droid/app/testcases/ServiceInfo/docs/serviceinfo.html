@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ServiceInfo Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>ServiceInfo Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S12_T1_ServiceInfo</a></li>
+          <li><a href="#tc-002">4.2 TC-002: S12_T2_ServiceInfo</a></li>
+          <li><a href="#tc-003">4.3 TC-003: S12_T3_ServiceInfo</a></li>
+          <li><a href="#tc-004">4.4 TC-004: S12_T4_ServiceInfo</a></li>
+          <li><a href="#tc-005">4.5 TC-005: S12_T5_ServiceInfo</a></li>
+          <li><a href="#tc-006">4.6 TC-006: S12_T6_ServiceInfo</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the ServiceInfo module test cases with structured details for scope, use cases, steps, and criteria.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>ServiceInfoSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>12</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for ServiceInfo functionality covering service discovery, information retrieval, metadata validation, service parameters verification, configuration management, and service status monitoring.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>6</td>
+          <td>Service discovery and information validation</td>
+        </tr>
+        <tr>
+          <td>Service Mode</td>
+          <td>Enabled</td>
+          <td>Service information retrieval and processing</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains service parameters and information settings</td>
+        </tr>
+        <tr>
+          <td>Discovery Support</td>
+          <td>Required</td>
+          <td>Service discovery and identification capabilities</td>
+        </tr>
+        <tr>
+          <td>Info Types</td>
+          <td>Multiple Formats</td>
+          <td>Support for various service information types</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S12_T1_ServiceInfo</a></td>
+        <td>S12_T1_ServiceInfo.java</td>
+        <td>Validate basic service information retrieval and display.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: S12_T2_ServiceInfo</a></td>
+        <td>S12_T2_ServiceInfo.java</td>
+        <td>Test service metadata validation and accuracy.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: S12_T3_ServiceInfo</a></td>
+        <td>S12_T3_ServiceInfo.java</td>
+        <td>Verify service parameter configuration and settings.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-004">TC-004: S12_T4_ServiceInfo</a></td>
+        <td>S12_T4_ServiceInfo.java</td>
+        <td>Test service discovery and identification processes.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-005">TC-005: S12_T5_ServiceInfo</a></td>
+        <td>S12_T5_ServiceInfo.java</td>
+        <td>Validate service status monitoring and updates.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-006">TC-006: S12_T6_ServiceInfo</a></td>
+        <td>S12_T6_ServiceInfo.java</td>
+        <td>Test service information formatting and presentation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S12_T1_ServiceInfo</h3>
+    <h4>Scope</h4>
+    <p>Validate basic service information retrieval and display functionality.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Retrieve service information</li>
+      <li>Validate data accuracy</li>
+      <li>Test information display</li>
+      <li>Verify content completeness</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize service information system</li>
+      <li>Request service data</li>
+      <li>Validate retrieved information</li>
+      <li>Check display formatting</li>
+      <li>Verify data completeness</li>
+      <li>Test information accuracy</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Service information retrieved successfully</li>
+        <li>Data accuracy validated</li>
+        <li>Display formatting correct</li>
+        <li>Content completeness verified</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Service information retrieval fails</li>
+        <li>Data accuracy issues detected</li>
+        <li>Display formatting errors</li>
+        <li>Incomplete content found</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: S12_T2_ServiceInfo</h3>
+    <h4>Scope</h4>
+    <p>Test service metadata validation and accuracy verification.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Validate service metadata</li>
+      <li>Check information accuracy</li>
+      <li>Test data consistency</li>
+      <li>Verify metadata completeness</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Access service metadata</li>
+      <li>Validate metadata fields</li>
+      <li>Check data consistency</li>
+      <li>Verify accuracy levels</li>
+      <li>Test completeness validation</li>
+      <li>Confirm metadata integrity</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Metadata validation successful</li>
+        <li>Information accuracy confirmed</li>
+        <li>Data consistency maintained</li>
+        <li>Completeness verified</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Metadata validation fails</li>
+        <li>Information accuracy issues</li>
+        <li>Data consistency problems</li>
+        <li>Incomplete metadata detected</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: S12_T3_ServiceInfo</h3>
+    <h4>Scope</h4>
+    <p>Verify service parameter configuration and settings management.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Configure service parameters</li>
+      <li>Validate settings</li>
+      <li>Test parameter updates</li>
+      <li>Verify configuration persistence</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Access service configuration</li>
+      <li>Set service parameters</li>
+      <li>Validate parameter settings</li>
+      <li>Test configuration updates</li>
+      <li>Verify parameter persistence</li>
+      <li>Confirm settings accuracy</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Parameter configuration successful</li>
+        <li>Settings validation passed</li>
+        <li>Updates applied correctly</li>
+        <li>Configuration persistence verified</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Parameter configuration fails</li>
+        <li>Settings validation errors</li>
+        <li>Update application issues</li>
+        <li>Configuration persistence problems</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-004">
+    <h3>4.4 TC-004: S12_T4_ServiceInfo</h3>
+    <h4>Scope</h4>
+    <p>Test service discovery and identification processes.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Discover available services</li>
+      <li>Identify service types</li>
+      <li>Validate discovery accuracy</li>
+      <li>Test identification reliability</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initiate service discovery</li>
+      <li>Identify available services</li>
+      <li>Validate service types</li>
+      <li>Check discovery accuracy</li>
+      <li>Test identification process</li>
+      <li>Verify discovery completeness</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Service discovery successful</li>
+        <li>Service identification accurate</li>
+        <li>Discovery process reliable</li>
+        <li>Identification completeness verified</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Service discovery fails</li>
+        <li>Identification inaccuracies</li>
+        <li>Discovery process unreliable</li>
+        <li>Incomplete identification results</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-005">
+    <h3>4.5 TC-005: S12_T5_ServiceInfo</h3>
+    <h4>Scope</h4>
+    <p>Validate service status monitoring and updates functionality.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Monitor service status</li>
+      <li>Track status changes</li>
+      <li>Validate update mechanisms</li>
+      <li>Test notification systems</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize status monitoring</li>
+      <li>Track service status</li>
+      <li>Monitor status changes</li>
+      <li>Validate update mechanisms</li>
+      <li>Test notification delivery</li>
+      <li>Verify monitoring accuracy</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Status monitoring operational</li>
+        <li>Status changes tracked accurately</li>
+        <li>Update mechanisms functional</li>
+        <li>Notifications delivered correctly</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Status monitoring fails</li>
+        <li>Status change tracking errors</li>
+        <li>Update mechanism failures</li>
+        <li>Notification delivery issues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-006">
+    <h3>4.6 TC-006: S12_T6_ServiceInfo</h3>
+    <h4>Scope</h4>
+    <p>Test service information formatting and presentation capabilities.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Format service information</li>
+      <li>Test presentation layouts</li>
+      <li>Validate display quality</li>
+      <li>Verify formatting consistency</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Access service information</li>
+      <li>Apply formatting rules</li>
+      <li>Test presentation layouts</li>
+      <li>Validate display quality</li>
+      <li>Check formatting consistency</li>
+      <li>Verify presentation accuracy</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Information formatting successful</li>
+        <li>Presentation layouts correct</li>
+        <li>Display quality maintained</li>
+        <li>Formatting consistency verified</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Information formatting fails</li>
+        <li>Presentation layout errors</li>
+        <li>Display quality issues</li>
+        <li>Formatting inconsistencies detected</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

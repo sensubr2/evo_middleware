@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graphics Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Graphics Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: GFX_001_FillRectangle</a></li>
+          <li><a href="#tc-002">4.2 TC-002: GFX_002_DrawTextWithAllignment</a></li>
+          <li><a href="#tc-003">4.3 TC-003: GFX_003_StringWidth</a></li>
+          <li><a href="#tc-005">4.4 TC-005: GFX_005_MoveEffect</a></li>
+          <li><a href="#tc-006">4.5 TC-006: GFX_006_FadeEffect</a></li>
+          <li><a href="#tc-011">4.6 TC-011: GFX_011_AnimationLoopTest</a></li>
+          <li><a href="#tc-012">4.7 TC-012: GFX_012_AnimationProgressionTest</a></li>
+          <li><a href="#tc-013">4.8 TC-013: GFX_013_AnimationLifeCycleTest</a></li>
+          <li><a href="#tc-014">4.9 TC-014: GFX_014_RectangleEffect</a></li>
+          <li><a href="#tc-015">4.10 TC-015: GFX_015_ClipEffect</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the Graphics module test cases with structured details for scope, use cases, steps, and criteria.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>GraphicsSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>NA</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for Graphics functionality covering basic drawing operations, text rendering, animations, visual effects, and graphics utility operations.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Categories</td>
+          <td>4 Categories</td>
+          <td>Drawing, Text, Animation, Effects</td>
+        </tr>
+        <tr>
+          <td>Graphics Mode</td>
+          <td>Enabled</td>
+          <td>Hardware acceleration and rendering support</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains graphics parameters and rendering settings</td>
+        </tr>
+        <tr>
+          <td>Animation Support</td>
+          <td>Required</td>
+          <td>Animation lifecycle and progression management</td>
+        </tr>
+        <tr>
+          <td>Effect Types</td>
+          <td>Multiple Effects</td>
+          <td>Move, Fade, Rectangle, Clip effects</td>
+        </tr>
+        <tr>
+          <td>Utility Support</td>
+          <td>GraphicsUtil</td>
+          <td>Common graphics operations and helper functions</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: GFX_001_FillRectangle</a></td>
+        <td>GFX_001_FillRectangle.java</td>
+        <td>Test basic rectangle filling and drawing operations.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: GFX_002_DrawTextWithAllignment</a></td>
+        <td>GFX_002_DrawTextWithAllignment.java</td>
+        <td>Validate text rendering with various alignment options.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: GFX_003_StringWidth</a></td>
+        <td>GFX_003_StringWidth.java</td>
+        <td>Test string width calculation and measurement.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-005">TC-005: GFX_005_MoveEffect</a></td>
+        <td>GFX_005_MoveEffect.java</td>
+        <td>Validate movement animation effects and transitions.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-006">TC-006: GFX_006_FadeEffect</a></td>
+        <td>GFX_006_FadeEffect.java</td>
+        <td>Test fade in/out effects and opacity transitions.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-011">TC-011: GFX_011_AnimationLoopTest</a></td>
+        <td>GFX_011_AnimationLoopTest.java</td>
+        <td>Verify animation loop functionality and repetition.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-012">TC-012: GFX_012_AnimationProgressionTest</a></td>
+        <td>GFX_012_AnimationProgressionTest.java</td>
+        <td>Test animation progression and timing controls.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-013">TC-013: GFX_013_AnimationLifeCycleTest</a></td>
+        <td>GFX_013_AnimationLifeCycleTest.java</td>
+        <td>Validate animation lifecycle management and states.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-014">TC-014: GFX_014_RectangleEffect</a></td>
+        <td>GFX_014_RectangleEffect.java</td>
+        <td>Test rectangle-based visual effects and transformations.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-015">TC-015: GFX_015_ClipEffect</a></td>
+        <td>GFX_015_ClipEffect.java</td>
+        <td>Verify clipping effects and region management.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: GFX_001_FillRectangle</h3>
+    <h4>Scope</h4>
+    <p>Test basic rectangle filling operations and validate rendering accuracy.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Fill rectangles with solid colors</li>
+      <li>Validate coordinate positioning</li>
+      <li>Check rendering performance</li>
+      <li>Verify color accuracy</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize graphics context</li>
+      <li>Set fill color properties</li>
+      <li>Draw filled rectangles</li>
+      <li>Validate positioning accuracy</li>
+      <li>Check color rendering</li>
+      <li>Verify performance metrics</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Rectangles rendered correctly</li>
+        <li>Color accuracy maintained</li>
+        <li>Positioning is precise</li>
+        <li>Performance within acceptable limits</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Rectangle rendering fails</li>
+        <li>Color distortion occurs</li>
+        <li>Positioning errors detected</li>
+        <li>Performance issues encountered</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: GFX_002_DrawTextWithAllignment</h3>
+    <h4>Scope</h4>
+    <p>Validate text rendering with various alignment options and font properties.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Render text with different alignments</li>
+      <li>Test font size variations</li>
+      <li>Validate text positioning</li>
+      <li>Check character rendering</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Load font resources</li>
+      <li>Set text alignment properties</li>
+      <li>Render text strings</li>
+      <li>Validate alignment accuracy</li>
+      <li>Check font rendering quality</li>
+      <li>Verify text positioning</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Text alignment is correct</li>
+        <li>Font rendering is clear</li>
+        <li>Positioning accuracy maintained</li>
+        <li>Character display is proper</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Alignment errors occur</li>
+        <li>Font rendering issues</li>
+        <li>Text positioning incorrect</li>
+        <li>Character display problems</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: GFX_003_StringWidth</h3>
+    <h4>Scope</h4>
+    <p>Test string width calculation and measurement accuracy for layout purposes.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Calculate string widths</li>
+      <li>Measure character spacing</li>
+      <li>Validate font metrics</li>
+      <li>Test layout calculations</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize font metrics</li>
+      <li>Calculate string widths</li>
+      <li>Measure character dimensions</li>
+      <li>Validate measurement accuracy</li>
+      <li>Test with various fonts</li>
+      <li>Verify layout calculations</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Width calculations are accurate</li>
+        <li>Font metrics are correct</li>
+        <li>Layout measurements precise</li>
+        <li>Character spacing proper</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Width calculation errors</li>
+        <li>Font metric inaccuracies</li>
+        <li>Layout measurement failures</li>
+        <li>Character spacing issues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-005">
+    <h3>4.4 TC-005: GFX_005_MoveEffect</h3>
+    <h4>Scope</h4>
+    <p>Validate movement animation effects and smooth transitions between positions.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Create movement animations</li>
+      <li>Test transition smoothness</li>
+      <li>Validate timing accuracy</li>
+      <li>Check position interpolation</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize animation system</li>
+      <li>Set movement parameters</li>
+      <li>Start animation sequence</li>
+      <li>Monitor transition smoothness</li>
+      <li>Validate timing accuracy</li>
+      <li>Check final positioning</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Movement is smooth</li>
+        <li>Timing accuracy maintained</li>
+        <li>Position interpolation correct</li>
+        <li>Animation completes successfully</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Movement appears jerky</li>
+        <li>Timing inaccuracies occur</li>
+        <li>Position interpolation fails</li>
+        <li>Animation does not complete</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-006">
+    <h3>4.5 TC-006: GFX_006_FadeEffect</h3>
+    <h4>Scope</h4>
+    <p>Test fade in/out effects and opacity transitions for visual elements.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Create fade effects</li>
+      <li>Test opacity transitions</li>
+      <li>Validate timing controls</li>
+      <li>Check visual smoothness</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize fade animation</li>
+      <li>Set opacity parameters</li>
+      <li>Execute fade sequence</li>
+      <li>Monitor opacity changes</li>
+      <li>Validate timing controls</li>
+      <li>Check visual quality</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Fade effects are smooth</li>
+        <li>Opacity transitions accurate</li>
+        <li>Timing controls work properly</li>
+        <li>Visual quality maintained</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Fade effects appear choppy</li>
+        <li>Opacity transition errors</li>
+        <li>Timing control failures</li>
+        <li>Visual quality degradation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-011">
+    <h3>4.6 TC-011: GFX_011_AnimationLoopTest</h3>
+    <h4>Scope</h4>
+    <p>Verify animation loop functionality and repetition behavior.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Test animation loops</li>
+      <li>Validate repetition cycles</li>
+      <li>Check loop termination</li>
+      <li>Verify continuous playback</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Configure loop parameters</li>
+      <li>Start looped animation</li>
+      <li>Monitor repetition cycles</li>
+      <li>Test loop termination</li>
+      <li>Validate continuous playback</li>
+      <li>Check loop consistency</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Loops execute correctly</li>
+        <li>Repetition cycles accurate</li>
+        <li>Termination works properly</li>
+        <li>Playback is consistent</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Loop execution fails</li>
+        <li>Repetition cycle errors</li>
+        <li>Termination issues occur</li>
+        <li>Playback inconsistencies</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-012">
+    <h3>4.7 TC-012: GFX_012_AnimationProgressionTest</h3>
+    <h4>Scope</h4>
+    <p>Test animation progression and timing controls for smooth playback.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Monitor animation progression</li>
+      <li>Test timing controls</li>
+      <li>Validate frame rates</li>
+      <li>Check progression accuracy</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize animation timeline</li>
+      <li>Start progression monitoring</li>
+      <li>Test timing controls</li>
+      <li>Validate frame rates</li>
+      <li>Check progression accuracy</li>
+      <li>Verify completion timing</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Progression is smooth</li>
+        <li>Timing controls responsive</li>
+        <li>Frame rates consistent</li>
+        <li>Progression accuracy maintained</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Progression appears choppy</li>
+        <li>Timing control failures</li>
+        <li>Frame rate inconsistencies</li>
+        <li>Progression accuracy issues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-013">
+    <h3>4.8 TC-013: GFX_013_AnimationLifeCycleTest</h3>
+    <h4>Scope</h4>
+    <p>Validate animation lifecycle management and state transitions.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Test lifecycle states</li>
+      <li>Validate state transitions</li>
+      <li>Check resource management</li>
+      <li>Verify cleanup operations</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize animation lifecycle</li>
+      <li>Test state transitions</li>
+      <li>Monitor resource usage</li>
+      <li>Validate cleanup operations</li>
+      <li>Check memory management</li>
+      <li>Verify state consistency</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Lifecycle states correct</li>
+        <li>State transitions smooth</li>
+        <li>Resource management proper</li>
+        <li>Cleanup operations successful</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Lifecycle state errors</li>
+        <li>State transition failures</li>
+        <li>Resource management issues</li>
+        <li>Cleanup operation failures</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-014">
+    <h3>4.9 TC-014: GFX_014_RectangleEffect</h3>
+    <h4>Scope</h4>
+    <p>Test rectangle-based visual effects and geometric transformations.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Apply rectangle effects</li>
+      <li>Test transformations</li>
+      <li>Validate visual quality</li>
+      <li>Check effect rendering</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize rectangle effects</li>
+      <li>Apply transformations</li>
+      <li>Render effect sequences</li>
+      <li>Validate visual quality</li>
+      <li>Check rendering accuracy</li>
+      <li>Verify effect completion</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Effects render correctly</li>
+        <li>Transformations accurate</li>
+        <li>Visual quality maintained</li>
+        <li>Effect completion successful</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Effect rendering fails</li>
+        <li>Transformation errors occur</li>
+        <li>Visual quality degradation</li>
+        <li>Effect completion issues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-015">
+    <h3>4.10 TC-015: GFX_015_ClipEffect</h3>
+    <h4>Scope</h4>
+    <p>Verify clipping effects and region management for content masking.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Apply clipping effects</li>
+      <li>Test region management</li>
+      <li>Validate content masking</li>
+      <li>Check clipping accuracy</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Define clipping regions</li>
+      <li>Apply clipping effects</li>
+      <li>Test content masking</li>
+      <li>Validate clipping accuracy</li>
+      <li>Check region boundaries</li>
+      <li>Verify effect quality</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Clipping effects work correctly</li>
+        <li>Region management accurate</li>
+        <li>Content masking proper</li>
+        <li>Clipping boundaries precise</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Clipping effect failures</li>
+        <li>Region management errors</li>
+        <li>Content masking issues</li>
+        <li>Clipping boundary inaccuracies</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

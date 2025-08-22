@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StandBy Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>StandBy Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S8_T1_StandByTests</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the StandBy module test cases with structured details for scope, use cases, steps, and criteria.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>StandBySuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>8</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for StandBy functionality covering standby mode transitions, power management, wake-up mechanisms, standby state validation, and system recovery operations.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>1</td>
+          <td>Standby mode testing and validation</td>
+        </tr>
+        <tr>
+          <td>StandBy Mode</td>
+          <td>Enabled</td>
+          <td>Power management and standby operations</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains standby parameters and power settings</td>
+        </tr>
+        <tr>
+          <td>Power Support</td>
+          <td>Required</td>
+          <td>Power management and standby transition capabilities</td>
+        </tr>
+        <tr>
+          <td>Wake Mechanisms</td>
+          <td>Multiple Types</td>
+          <td>Support for various wake-up triggers and methods</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S8_T1_StandByTests</a></td>
+        <td>S8_T1_StandByTests.java</td>
+        <td>Validate standby mode operations and power management.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S8_T1_StandByTests</h3>
+    <h4>Scope</h4>
+    <p>Validate standby mode operations and power management functionality.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Enter standby mode</li>
+      <li>Validate power states</li>
+      <li>Test wake-up mechanisms</li>
+      <li>Verify system recovery</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize standby system</li>
+      <li>Enter standby mode</li>
+      <li>Validate power state transition</li>
+      <li>Test wake-up triggers</li>
+      <li>Verify system recovery</li>
+      <li>Validate standby operations</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Standby mode entered successfully</li>
+        <li>Power state transitions correct</li>
+        <li>Wake-up mechanisms functional</li>
+        <li>System recovery complete</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Standby mode entry fails</li>
+        <li>Power state transition errors</li>
+        <li>Wake-up mechanism failures</li>
+        <li>System recovery issues</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

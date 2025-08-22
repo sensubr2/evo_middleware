@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignalLock Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>SignalLock Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: TestCase1</a></li>
+          <li><a href="#tc-002">4.2 TC-002: TestCase2</a></li>
+          <li><a href="#tc-003">4.3 TC-003: TestCase3</a></li>
+          <li><a href="#tc-004">4.4 TC-004: TestCase4</a></li>
+          <li><a href="#tc-005">4.5 TC-005: TestCase5</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the SignalLock module test cases with structured details for scope, use cases, steps, and criteria.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>SignalLockSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>10</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for SignalLock functionality covering signal acquisition, lock detection, signal strength monitoring, frequency management, signal stability validation, and lock recovery mechanisms.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>5 Components</td>
+          <td>Signal lock detection and management</td>
+        </tr>
+        <tr>
+          <td>Lock Mode</td>
+          <td>Enabled</td>
+          <td>Signal lock acquisition and monitoring</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains signal parameters and lock settings</td>
+        </tr>
+        <tr>
+          <td>Signal Support</td>
+          <td>Required</td>
+          <td>Signal acquisition and lock detection capabilities</td>
+        </tr>
+        <tr>
+          <td>Lock Types</td>
+          <td>Multiple Modes</td>
+          <td>Support for various signal lock mechanisms</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: TestCase1</a></td>
+        <td>TestCase1.java</td>
+        <td>Validate basic signal lock acquisition and detection.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: TestCase2</a></td>
+        <td>TestCase2.java</td>
+        <td>Test signal strength monitoring and measurement.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: TestCase3</a></td>
+        <td>TestCase3.java</td>
+        <td>Verify frequency management and tuning accuracy.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-004">TC-004: TestCase4</a></td>
+        <td>TestCase4.java</td>
+        <td>Test signal stability validation and lock maintenance.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-005">TC-005: TestCase5</a></td>
+        <td>TestCase5.java</td>
+        <td>Validate lock recovery mechanisms and error handling.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: TestCase1</h3>
+    <h4>Scope</h4>
+    <p>Validate basic signal lock acquisition and detection functionality.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Acquire signal lock</li>
+      <li>Detect lock status</li>
+      <li>Validate lock accuracy</li>
+      <li>Test lock response time</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize signal lock system</li>
+      <li>Attempt signal acquisition</li>
+      <li>Monitor lock detection</li>
+      <li>Validate lock status</li>
+      <li>Test lock accuracy</li>
+      <li>Verify response timing</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Signal lock acquired successfully</li>
+        <li>Lock detection accurate</li>
+        <li>Status validation correct</li>
+        <li>Response time within limits</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Signal lock acquisition fails</li>
+        <li>Lock detection inaccurate</li>
+        <li>Status validation errors</li>
+        <li>Response time exceeds limits</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: TestCase2</h3>
+    <h4>Scope</h4>
+    <p>Test signal strength monitoring and measurement capabilities.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Monitor signal strength</li>
+      <li>Measure signal levels</li>
+      <li>Validate measurement accuracy</li>
+      <li>Test strength thresholds</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize strength monitoring</li>
+      <li>Measure signal levels</li>
+      <li>Monitor strength variations</li>
+      <li>Validate measurement accuracy</li>
+      <li>Test threshold detection</li>
+      <li>Verify strength reporting</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Signal strength monitored correctly</li>
+        <li>Measurements accurate</li>
+        <li>Threshold detection functional</li>
+        <li>Reporting reliable</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Signal strength monitoring fails</li>
+        <li>Measurement inaccuracies detected</li>
+        <li>Threshold detection errors</li>
+        <li>Reporting unreliable</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: TestCase3</h3>
+    <h4>Scope</h4>
+    <p>Verify frequency management and tuning accuracy functionality.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Manage frequency settings</li>
+      <li>Test tuning accuracy</li>
+      <li>Validate frequency stability</li>
+      <li>Verify frequency switching</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Configure frequency settings</li>
+      <li>Test tuning operations</li>
+      <li>Validate frequency accuracy</li>
+      <li>Monitor frequency stability</li>
+      <li>Test frequency switching</li>
+      <li>Verify tuning precision</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Frequency management successful</li>
+        <li>Tuning accuracy validated</li>
+        <li>Frequency stability maintained</li>
+        <li>Switching operations correct</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Frequency management fails</li>
+        <li>Tuning accuracy issues</li>
+        <li>Frequency stability problems</li>
+        <li>Switching operation errors</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-004">
+    <h3>4.4 TC-004: TestCase4</h3>
+    <h4>Scope</h4>
+    <p>Test signal stability validation and lock maintenance mechanisms.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Validate signal stability</li>
+      <li>Maintain lock status</li>
+      <li>Test stability thresholds</li>
+      <li>Monitor lock consistency</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Monitor signal stability</li>
+      <li>Validate stability metrics</li>
+      <li>Test stability thresholds</li>
+      <li>Maintain lock status</li>
+      <li>Monitor lock consistency</li>
+      <li>Verify stability reporting</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Signal stability validated</li>
+        <li>Lock maintenance successful</li>
+        <li>Threshold monitoring accurate</li>
+        <li>Consistency maintained</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Signal stability validation fails</li>
+        <li>Lock maintenance issues</li>
+        <li>Threshold monitoring errors</li>
+        <li>Consistency problems detected</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-005">
+    <h3>4.5 TC-005: TestCase5</h3>
+    <h4>Scope</h4>
+    <p>Validate lock recovery mechanisms and error handling functionality.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Test lock recovery</li>
+      <li>Validate error handling</li>
+      <li>Test recovery timing</li>
+      <li>Verify failure detection</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Simulate lock loss</li>
+      <li>Test recovery mechanisms</li>
+      <li>Validate error handling</li>
+      <li>Monitor recovery timing</li>
+      <li>Test failure detection</li>
+      <li>Verify recovery success</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Lock recovery successful</li>
+        <li>Error handling functional</li>
+        <li>Recovery timing acceptable</li>
+        <li>Failure detection accurate</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Lock recovery fails</li>
+        <li>Error handling inadequate</li>
+        <li>Recovery timing excessive</li>
+        <li>Failure detection inaccurate</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
