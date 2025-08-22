@@ -41,5 +41,7 @@
 
   <link name="config/TestRuns/ServiceGenre.xml"  desc="Service Genre test cases" enable="true" run="All"/>
 
+  <link name="config/TestRuns/StressTest.xml"  desc="Stress Tests" enable="true" run="Stress"/>
+
 </project>
 

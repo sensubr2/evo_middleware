@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StressTest Test Cases</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+    .config-section { background: #e9ecef; padding: 15px; border-radius: 5px; margin: 15px 0; }
+    .priority-list { background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 15px 0; }
+    .metrics-section { background: #d1ecf1; padding: 15px; border-left: 4px solid #17a2b8; margin: 15px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>StressTest Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S100_T01_ChannelZapTest</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the StressTest module test cases designed to validate system performance and stability under continuous channel zapping operations across multiple service types and configurations.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>StressTestSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>100</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive stress test suite for channel zapping functionality covering continuous tuning operations across multiple DVB services with configurable iteration counts and timing parameters.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Service Types</td>
+          <td>All DVB Service Types</td>
+          <td>SD Clear, HD Clear, SD Scrambled, HD Scrambled</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains stress test parameters and service configurations</td>
+        </tr>
+        <tr>
+          <td>Config Section</td>
+          <td>STRESS_TEST_TUNE</td>
+          <td>Configuration section for stress test parameters</td>
+        </tr>
+        <tr>
+          <td>Max Channels</td>
+          <td>100</td>
+          <td>Maximum number of channels supported in configuration</td>
+        </tr>
+        <tr>
+          <td>Stream Types</td>
+          <td>LIVE</td>
+          <td>Live stream tuning and validation</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S100_T01_ChannelZapTest</a></td>
+        <td>S100_T01_ChannelZapTest.java</td>
+        <td>Continuous channel zapping across multiple services with configurable iterations and timing parameters.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S100_T01_ChannelZapTest</h3>
+    <h4>Scope</h4>
+    <p>Perform continuous channel zapping operations across multiple DVB services to validate system stability and performance under stress conditions.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Configure stress test parameters from droid.cfg</li>
+      <li>Create service list with all DVB service types</li>
+      <li>Perform iterative channel tuning operations</li>
+      <li>Monitor stream state changes and validate successful tuning</li>
+      <li>Measure and track tuning performance metrics</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize StreamManager and register stream state listener</li>
+      <li>Read configuration parameters from [STRESS_TEST_TUNE] section:
+        <ul>
+          <li>CHANNEL_ZAP_ITERATION_COUNT</li>
+          <li>CHANNEL_NUMBER_COUNT</li>
+          <li>CHANNEL_ZAP_WAIT_TIME</li>
+          <li>SERVICE_NUMBER configurations (SD_CL, HD_CL, SD_SC, HD_SC)</li>
+        </ul>
+      </li>
+      <li>Create service list using DVBServiceFilter.SVC_TYPE_ALL_MASK</li>
+      <li>Validate configuration parameters and service availability</li>
+      <li>Calculate total target tune count (iterations × channel count)</li>
+      <li>Start iterative tuning process with first configured service</li>
+      <li>For each tune operation:
+        <ul>
+          <li>Tune to next service in configured sequence</li>
+          <li>Wait for STREAM_STARTED state notification</li>
+          <li>Apply configured wait time before next tune</li>
+          <li>Increment tune counter and proceed to next service</li>
+        </ul>
+      </li>
+      <li>Continue until target tune count is reached</li>
+      <li>Validate all tuning operations completed successfully</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All configured services successfully tuned</li>
+        <li>Target tune count reached without errors</li>
+        <li>Stream state changes received for all tune operations</li>
+        <li>No service exceptions or invalid locator errors</li>
+        <li>Proper cleanup and resource deallocation completed</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Service list creation fails or returns empty</li>
+        <li>Invalid configuration parameters detected</li>
+        <li>Service tuning exceptions occur repeatedly</li>
+        <li>Target tune count not achieved within timeout</li>
+        <li>Stream state notifications not received</li>
+        <li>Memory leaks or improper resource cleanup detected</li>
+      </ul>
+    </div>
+
+    <h4>Configuration Parameters</h4>
+    <div class="config-section">
+      <p>The test reads the following parameters from droid.cfg [STRESS_TEST_TUNE] section:</p>
+      <ul>
+        <li><strong>CHANNEL_ZAP_ITERATION_COUNT</strong>: Number of complete iterations through all configured services</li>
+        <li><strong>CHANNEL_NUMBER_COUNT</strong>: Total number of different services to test (max 100)</li>
+        <li><strong>CHANNEL_ZAP_WAIT_TIME</strong>: Wait time in milliseconds between tune operations (default 5000ms)</li>
+        <li><strong>SERVICE_NUMBER_X_SD_CL</strong>: Service numbers for SD Clear services</li>
+        <li><strong>SERVICE_NUMBER_X_HD_CL</strong>: Service numbers for HD Clear services</li>
+        <li><strong>SERVICE_NUMBER_X_SD_SC</strong>: Service numbers for SD Scrambled services</li>
+        <li><strong>SERVICE_NUMBER_X_HD_SC</strong>: Service numbers for HD Scrambled services</li>
+      </ul>
+    </div>
+
+    <h4>Service Selection Priority</h4>
+    <div class="priority-list">
+      <p>The test attempts to read service numbers in the following priority order:</p>
+      <ol>
+        <li>SD Clear services (*_SD_CL)</li>
+        <li>HD Clear services (*_HD_CL)</li>
+        <li>SD Scrambled services (*_SD_SC)</li>
+        <li>HD Scrambled services (*_HD_SC)</li>
+      </ol>
+    </div>
+
+    <h4>Performance Metrics</h4>
+    <div class="metrics-section">
+      <ul>
+        <li>Total tune operations completed</li>
+        <li>Average tuning time per service</li>
+        <li>Success rate of tuning operations</li>
+        <li>Stream state notification response time</li>
+        <li>Resource utilization during stress operations</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

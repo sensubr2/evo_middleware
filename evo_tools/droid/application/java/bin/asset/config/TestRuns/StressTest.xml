@@ -1,0 +1,5 @@
+<project name="Stress Test">
+        <suite  name="StressTest" desc="Stress Test cases" enable="true">
+                <testcase name="S100_T01_ChannelZapTest" enable="true" desc="Tune to different Services - SD, HD, clear, scrambled in loop" />
+        </suite>
+</project>

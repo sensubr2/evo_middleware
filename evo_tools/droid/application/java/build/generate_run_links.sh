@@ -4,6 +4,7 @@ MASTER_XML=$(dirname "$0")/Master_RUN_LINK.xml
 OUT_DIR=$(dirname "$0")/../bin/asset/config/CI/masterTargetXML/
 COMMIT_XML=$OUT_DIR/COMMIT_RUN_Link.xml
 DAILY_XML=$OUT_DIR/DAILY_RUN_Link.xml
+STRESS_XML=$OUT_DIR/STRESS_RUN_Link.xml
 
 if [ ! -d "$OUT_DIR" ]; then
     mkdir -p "$OUT_DIR"
@@ -15,6 +16,9 @@ if [ -f "$COMMIT_XML" ]; then
 fi
 if [ -f "$DAILY_XML" ]; then
     rm "$DAILY_XML"
+fi
+if [ -f "$STRESS_XML" ]; then
+    rm "$STRESS_XML"
 fi
 
 #Read environment variables
@@ -45,6 +49,7 @@ fi
 
 echo '<project name="COMMIT_RUN_Link">' > "$COMMIT_XML"
 echo '<project name="DAILY_RUN_Link">' > "$DAILY_XML"
+echo '<project name="STRESS_RUN_Link">' > "$STRESS_XML"
 
  # Extract <link> entries and sort them
 grep '<link ' "$MASTER_XML" | while read -r line; do
@@ -85,6 +90,9 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
         elif [ "$RUN" = "daily" ]; then
             #
             echo "    $line_no_run_if" >> "$DAILY_XML"
+        elif [ "$RUN" = "stress" ]; then
+            #
+            echo "    $line_no_run_if" >> "$STRESS_XML"
         elif [ "$RUN" = "all" ]; then
             #
             echo "    $line_no_run_if" >> "$COMMIT_XML"
@@ -96,3 +104,4 @@ done
  # Write footers
 echo '</project>' >> "$COMMIT_XML"
 echo '</project>' >> "$DAILY_XML"
+echo '</project>' >> "$STRESS_XML"
