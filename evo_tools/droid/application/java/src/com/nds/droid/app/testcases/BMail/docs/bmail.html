@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMail Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>BMail Test Cases</h1>
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S11_T1_BmailTestCase</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the BMail module test cases with structured details for scope, use cases, steps, and criteria.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>BMailSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>11</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for BMail functionality covering BMail reception, status management, urgency levels, and message filtering capabilities.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Services</td>
+          <td>2 Services</td>
+          <td>service1, service2</td>
+        </tr>
+        <tr>
+          <td>BMail Types</td>
+          <td>Regular, Urgent</td>
+          <td>Support for both regular and urgent BMail messages</td>
+        </tr>
+        <tr>
+          <td>Message States</td>
+          <td>Read, Unread</td>
+          <td>Status tracking for BMail messages</td>
+        </tr>
+        <tr>
+          <td>Filter Support</td>
+          <td>NO_FILTER_MASK</td>
+          <td>BMail filtering capabilities</td>
+        </tr>
+        <tr>
+          <td>BMail Messages</td>
+          <td>8 Test Messages</td>
+          <td>BMail0 through BMail7 with various configurations</td>
+        </tr>
+        <tr>
+          <td>Deletability</td>
+          <td>Deletable, Non-Deletable</td>
+          <td>Support for both deletable and non-deletable messages</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S11_T1_BmailTestCase</a></td>
+        <td>S11_T1_BmailTestCase.java</td>
+        <td>Verify BMail status and urgency level validation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S11_T1_BmailTestCase</h3>
+    <h4>Scope</h4>
+    <p>Verify BMail reception status and urgency level validation for received messages.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Validate new BMail reception status</li>
+      <li>Verify BMail urgency levels</li>
+      <li>Check BMail read/unread status</li>
+      <li>Filter BMail messages</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Create BMail filter with NO_FILTER_MASK</li>
+      <li>Get BMail list from BMail Manager</li>
+      <li>Locate BMail0 (regular, non-deletable)</li>
+      <li>Verify BMail0 is unread</li>
+      <li>Locate BMail1 (regular, deletable)</li>
+      <li>Verify BMail1 is not urgent</li>
+      <li>Validate test results</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>BMail0 status is unread</li>
+        <li>BMail1 status is regular (not urgent)</li>
+        <li>BMail messages found successfully</li>
+        <li>No exceptions during processing</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>BMail0 is marked as read</li>
+        <li>BMail1 is marked as urgent</li>
+        <li>BMail messages not found</li>
+        <li>Exceptions encountered during execution</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChannelZapping Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>ChannelZapping Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: TuneToFTAChannelInHomeTS</a></li>
+          <li><a href="#tc-002">4.2 TC-002: ZapFromOneChannelToAnotherChannelAcrossTS</a></li>
+          <li><a href="#tc-003">4.3 TC-003: ZapFromOneChannelToAnotherChannelInHomeTS</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the ChannelZapping module test cases with structured details for scope, use cases, steps, and criteria.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>ChannelZappingSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>7</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for ChannelZapping functionality covering FTA channel tuning, channel switching within transport streams, and cross-transport stream navigation capabilities.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Services</td>
+          <td>Multiple Services</td>
+          <td>FTA channels, Home TS channels, Cross TS channels</td>
+        </tr>
+        <tr>
+          <td>Channel Types</td>
+          <td>FTA, Encrypted</td>
+          <td>Support for both Free-to-Air and encrypted channels</td>
+        </tr>
+        <tr>
+          <td>Transport Streams</td>
+          <td>Home TS, Cross TS</td>
+          <td>Testing within and across transport streams</td>
+        </tr>
+        <tr>
+          <td>Zapping Mode</td>
+          <td>Enabled</td>
+          <td>Channel switching and navigation capabilities</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains channel parameters and zapping settings</td>
+        </tr>
+        <tr>
+          <td>Tuning Support</td>
+          <td>Required</td>
+          <td>Channel tuning and frequency management</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: TuneToFTAChannelInHomeTS</a></td>
+        <td>TuneToFTAChannelInHomeTS.java</td>
+        <td>Tune to Free-to-Air channel within home transport stream.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: ZapFromOneChannelToAnotherChannelAcrossTS</a></td>
+        <td>ZapFromOneChannelToAnotherChannelAcrossTS.java</td>
+        <td>Channel zapping across different transport streams.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: ZapFromOneChannelToAnotherChannelInHomeTS</a></td>
+        <td>ZapFromOneChannelToAnotherChannelInHomeTS.java</td>
+        <td>Channel zapping within the same transport stream.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: TuneToFTAChannelInHomeTS</h3>
+    <h4>Scope</h4>
+    <p>Tune to a Free-to-Air channel within the home transport stream and validate successful tuning.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Tune to FTA channel</li>
+      <li>Validate channel reception</li>
+      <li>Verify audio and video playback</li>
+      <li>Check channel information</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize tuning system</li>
+      <li>Select FTA channel in home TS</li>
+      <li>Execute tuning command</li>
+      <li>Wait for tuning completion</li>
+      <li>Validate channel lock</li>
+      <li>Verify signal quality</li>
+      <li>Check audio/video playback</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Channel tuning successful</li>
+        <li>Signal lock achieved</li>
+        <li>Audio/video playback working</li>
+        <li>Channel information displayed correctly</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Tuning fails</li>
+        <li>No signal lock</li>
+        <li>Audio/video issues</li>
+        <li>Channel information unavailable</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: ZapFromOneChannelToAnotherChannelAcrossTS</h3>
+    <h4>Scope</h4>
+    <p>Perform channel zapping from one channel to another channel located in a different transport stream.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Navigate from source channel</li>
+      <li>Switch to target transport stream</li>
+      <li>Tune to destination channel</li>
+      <li>Validate cross-TS zapping</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Tune to initial channel</li>
+      <li>Identify target channel in different TS</li>
+      <li>Initiate zapping operation</li>
+      <li>Switch transport streams</li>
+      <li>Complete channel change</li>
+      <li>Validate successful zapping</li>
+      <li>Verify channel stability</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Cross-TS zapping successful</li>
+        <li>Channel change completed</li>
+        <li>Target channel tuned correctly</li>
+        <li>No signal interruption</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Zapping operation fails</li>
+        <li>Transport stream switch issues</li>
+        <li>Target channel not accessible</li>
+        <li>Signal quality degradation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: ZapFromOneChannelToAnotherChannelInHomeTS</h3>
+    <h4>Scope</h4>
+    <p>Perform channel zapping between channels within the same home transport stream.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Navigate between channels</li>
+      <li>Switch within home TS</li>
+      <li>Validate fast zapping</li>
+      <li>Check channel consistency</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Tune to source channel in home TS</li>
+      <li>Select target channel in same TS</li>
+      <li>Execute zapping command</li>
+      <li>Monitor zapping speed</li>
+      <li>Validate target channel</li>
+      <li>Check signal continuity</li>
+      <li>Verify channel information</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Fast zapping achieved</li>
+        <li>Channel switch successful</li>
+        <li>Signal continuity maintained</li>
+        <li>Channel information accurate</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Slow zapping performance</li>
+        <li>Channel switch fails</li>
+        <li>Signal interruption occurs</li>
+        <li>Channel information incorrect</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookRecording Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>BookRecording Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S4_T1_CurrentEventBookRecordAndStop</a></li>
+          <li><a href="#tc-002">4.2 TC-002: S4_T2_CurrentEventBookRecordForNonTunedService</a></li>
+          <li><a href="#tc-031">4.3 TC-031: S4_T31_CurrentEventBookRecordForFtaTunedService</a></li>
+          <li><a href="#tc-004">4.4 TC-004: S4_T4_BookedEventListFilterTypes</a></li>
+          <li><a href="#tc-006">4.5 TC-006: S4_T6_Seriesbooking</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the BookRecording module test cases with structured details for scope, use cases, steps, and criteria.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>BookRecordingSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>4</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for BookRecording functionality covering current event recording, non-tuned service recording, FTA services, event filtering, and series booking capabilities.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Services</td>
+          <td>4 Services</td>
+          <td>pseudoNumberService1, pseudoNumberService2, pseudoNumberService3, pseudoNumberService4</td>
+        </tr>
+        <tr>
+          <td>PVR Mode</td>
+          <td>Enabled</td>
+          <td>Two-step PVR initialization required</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains wait times and service parameters</td>
+        </tr>
+        <tr>
+          <td>EIT-PF Support</td>
+          <td>Required</td>
+          <td>Event Information Table - Present/Following</td>
+        </tr>
+        <tr>
+          <td>Recording Types</td>
+          <td>Single, Series</td>
+          <td>Support for both individual and series recordings</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S4_T1_CurrentEventBookRecordAndStop</a></td>
+        <td>S4_T1_CurrentEventBookRecordAndStop.java</td>
+        <td>Book current event, start recording, then stop and validate.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: S4_T2_CurrentEventBookRecordForNonTunedService</a></td>
+        <td>S4_T2_CurrentEventBookRecordForNonTunedService.java</td>
+        <td>Book and record across tuned and non-tuned services.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-031">TC-031: S4_T31_CurrentEventBookRecordForFtaTunedService</a></td>
+        <td>S4_T31_CurrentEventBookRecordForFtaTunedService.java</td>
+        <td>Verify recording functionality for Free-to-Air services.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-004">TC-004: S4_T4_BookedEventListFilterTypes</a></td>
+        <td>S4_T4_BookedEventListFilterTypes.java</td>
+        <td>Test various filter types for booked events.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-006">TC-006: S4_T6_Seriesbooking</a></td>
+        <td>S4_T6_Seriesbooking.java</td>
+        <td>Test series recording booking and management.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S4_T1_CurrentEventBookRecordAndStop</h3>
+    <h4>Scope</h4>
+    <p>Book current event, start recording, then stop recording and validate event information.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Book current event</li>
+      <li>Start recording</li>
+      <li>Stop recording</li>
+      <li>Validate recorded data</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Wait for EIT-PF table acquisition</li>
+      <li>Book current event (event1)</li>
+      <li>Start recording</li>
+      <li>Book second current event (event2)</li>
+      <li>Stop recording of first event</li>
+      <li>Validate name, time, and channel</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Recording notifications received</li>
+        <li>Events recorded successfully</li>
+        <li>Event data matches</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Recording fails</li>
+        <li>Event data mismatch</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: S4_T2_CurrentEventBookRecordForNonTunedService</h3>
+    <h4>Scope</h4>
+    <p>Validate recording across tuned and non-tuned services with dynamic switching.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Book current event on non-tuned service</li>
+      <li>Book future events</li>
+      <li>Switch services</li>
+      <li>Validate recordings</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Tune to service2</li>
+      <li>Book current event on service1</li>
+      <li>Book future events</li>
+      <li>Switch to service1</li>
+      <li>Validate recordings</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Recordings start correctly</li>
+        <li>Cross-service booking works</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Booking fails</li>
+        <li>Recordings not triggered</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-031">
+    <h3>4.3 TC-031: S4_T31_CurrentEventBookRecordForFtaTunedService</h3>
+    <h4>Scope</h4>
+    <p>Verify Free-to-Air service recording functionality.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Tune to FTA service</li>
+      <li>Book current event</li>
+      <li>Validate recording</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Tune to FTA service</li>
+      <li>Acquire EIT-PF data</li>
+      <li>Book event</li>
+      <li>Validate recording</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>FTA service identified</li>
+        <li>Recording successful without DRM issues</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>FTA event not recorded</li>
+        <li>Errors encountered</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-004">
+    <h3>4.4 TC-004: S4_T4_BookedEventListFilterTypes</h3>
+    <h4>Scope</h4>
+    <p>Validate filter functionality for booked events.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Apply filters</li>
+      <li>Retrieve lists</li>
+      <li>Validate results</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Book multiple events</li>
+      <li>Apply filter types</li>
+      <li>Retrieve results</li>
+      <li>Validate filter accuracy</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Correct results returned</li>
+        <li>Empty cases handled</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Incorrect filter results</li>
+        <li>Errors during filtering</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-006">
+    <h3>4.5 TC-006: S4_T6_Seriesbooking</h3>
+    <h4>Scope</h4>
+    <p>Test series recording booking and management.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Identify series</li>
+      <li>Book series</li>
+      <li>Manage individual episodes</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Identify series events</li>
+      <li>Book series</li>
+      <li>Modify and cancel series</li>
+      <li>Validate parameters</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Series identified correctly</li>
+        <li>Episodes booked</li>
+        <li>Cancellation works</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Series booking fails</li>
+        <li>Episodes missing</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
