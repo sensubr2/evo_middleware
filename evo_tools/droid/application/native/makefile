@@ -155,6 +155,7 @@ venv:
 	@echo "Virtual environment created and set up in $(VENV_DIR)"
 
 # Add a target for generating HTML files
+# 25/08/25 Avoiding html generation through build.
 html: venv
 	@echo "Generating HTML files..."
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_STREAMSTATE_PATH} ${OUTPUT_STREAMSTATE_PATH} 
@@ -215,7 +216,7 @@ html: venv
 	rm -rf ${OUTPUT_SERVICEGENRE_PATH}
 	rm -rf ${OUTPUT_SERVICEINFORMATION_PATH}
 
-build: html
+build:
 ifeq ($(EPG_EPGE_OFF), on)
 		@echo "Skipping DROID Java compilation"
 else
