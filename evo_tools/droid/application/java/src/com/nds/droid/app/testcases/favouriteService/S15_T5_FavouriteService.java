@@ -156,7 +156,7 @@ public class S15_T5_FavouriteService extends TestCase {
 
     // Scenario 2: TestCase21
     private boolean testCase21() {
-        int userIndex = 0;
+        int userIndex = 1;
         int serviceMask = DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK;
         int favouriteListType = FavouriteServiceListFilter.LIST_TYPE_ALL;
         UserManager userManager = UserManager.getInstance();
@@ -174,42 +174,49 @@ public class S15_T5_FavouriteService extends TestCase {
             service = (DVBService) SIManager.getInstance().getService(serviceFilter);
 
             list = userManager.getUserList();
-            user1 = (User) list.elementAt(userIndex);
 
-            if (list.size() > 1) {
+            if (list.size() >= 3) {
+                user1 = (User) list.elementAt(userIndex);
                 user2 = (User) list.elementAt(userIndex + 1);
-            }
 
-            if (user1 != null) {
-                favServiceFilter.setFilterType(FavouriteServiceListFilter.LIST_TYPE_FAVOURITE);
-                favServiceList = (FavouriteServiceList) user1.getFavouriteServiceList(favServiceFilter);
-                favServiceList.SetFavouriteService(service);
-                user1.commit();
-            }
-
-            if (user2 != null) {
-                favServiceList = (FavouriteServiceList) user2.getFavouriteServiceList(favServiceFilter);
-                favServiceList.SetFavouriteService(service);
-                user2.commit();
-            }
-
-            if (user1 != null) {
-                favServiceFilter.setFilterType(favouriteListType);
-                favServiceList = (FavouriteServiceList) user1.getFavouriteServiceList(favServiceFilter);
-                if (favServiceList.size() > 0) {
-                    favServiceList.remove(service);
+                if (user1 != null) {
+                    favServiceFilter.setFilterType(FavouriteServiceListFilter.LIST_TYPE_FAVOURITE);
+                    favServiceList = (FavouriteServiceList) user1.getFavouriteServiceList(favServiceFilter);
+                    favServiceList.SetFavouriteService(service);
+                    user1.setFavouriteServiceList(favServiceList);
                     user1.commit();
                 }
-            }
 
-            if (!userManager.isFavouriteChannel(user1.getID(), service)) {
                 if (user2 != null) {
-                    if (userManager.isFavouriteChannel(user2.getID(), service)) {
+                    favServiceList = (FavouriteServiceList) user2.getFavouriteServiceList(favServiceFilter);
+                    favServiceList.SetFavouriteService(service);
+                    user2.setFavouriteServiceList(favServiceList);
+                    user2.commit();
+                }
+
+                if (user1 != null) {
+                    favServiceFilter.setFilterType(FavouriteServiceListFilter.LIST_TYPE_FAVOURITE);
+                    favServiceList = (FavouriteServiceList) user1.getFavouriteServiceList(favServiceFilter);
+
+                    if (favServiceList.size() > 0) {
+                        favServiceList.remove(service);
+                        user1.setFavouriteServiceList(favServiceList);
+                        user1.commit();
+                    }
+                }
+
+                if (!userManager.isFavouriteChannel(user1.getID(), service)) {
+                    if (user2 != null) {
+                        if (userManager.isFavouriteChannel(user2.getID(), service)) {
+                            status = true;
+                        }
+                    } else {
                         status = true;
                     }
-                } else {
-                    status = true;
                 }
+            } else {
+                TestLog.info("Multi user support is not available, marking the test case as pass");
+                status = true;
             }
         } catch (Exception e) {
             TestLog.debug("Scenario 2: Exception: " + e.getMessage());

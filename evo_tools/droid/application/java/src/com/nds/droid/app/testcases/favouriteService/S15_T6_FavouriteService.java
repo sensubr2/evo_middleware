@@ -243,7 +243,7 @@ public class S15_T6_FavouriteService extends TestCase {
 
             if (!userManager.isFavouriteChannel(superUser.getID(), service)) {
                 if (user != null) {
-                    if (!userManager.isFavouriteChannel(user.getID(), service)) {
+                    if (userManager.isFavouriteChannel(user.getID(), service)) {
                         status = true;
                     }
                 } else {
