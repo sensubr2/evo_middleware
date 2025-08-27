@@ -1,0 +1,47 @@
+name: Tataplay_LiveSuite
+on:
+  workflow_call:
+
+jobs:
+  Tataplay_vSTB_LiveSuite:
+    name: "Tataplay vSTB Live Suite"
+    runs-on: EngIT
+    strategy:
+      max-parallel: 5
+      fail-fast: false
+      matrix:
+        include:
+          - { target: "IVY", type: "ZapHDHEVC", build_check_name: "VSTB-IVY", build_command: "export DROID=on; time ./make_evo release tszskm4_v SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF 2>&1 | tee tszskm4_v_droid.log" }
+          # - { target: "Jade",     type: "ZapHD",     build_check_name: "Jade_VSTB", build_command: "echo Building Jade; # TODO: Add Jade build commands" }
+          # - { target: "Jupiter",  type: "ZapHD",     build_check_name: "Jupiter_VSTB", build_command: "echo Building Jupiter; # TODO: Add Jupiter build commands" }
+          # - { target: "Kaon",     type: "ZapHD",     build_check_name: "Kaon_VSTB", build_command: "echo Building Kaon; # TODO: Add Kaon build commands" }
+          # - { target: "Leo",      type: "PVRHD",     build_check_name: "Leo_VSTB", build_command: "echo Building Leo; # TODO: Add Leo build commands" }
+          # - { target: "Nova",     type: "ZapHD",     build_check_name: "Nova_VSTB", build_command: "echo Building Nova; # TODO: Add Nova build commands" }
+          # - { target: "Panna",    type: "ZapHDHEVC", build_check_name: "Panna_VSTB", build_command: "echo Building Panna; # TODO: Add Panna build commands" }
+          # - { target: "Phoenix1", type: "ZapHDHEVC", build_check_name: "Phoenix1_VSTB", build_command: "echo Building Phoenix1; # TODO: Add Phoenix1 build commands" }
+          # - { target: "Phoenix3", type: "ZapHDHEVC", build_check_name: "Phoenix3_VSTB", build_command: "echo Building Phoenix3; # TODO: Add Phoenix3 build commands" }
+          # - { target: "T51",      type: "ZapHDHEVC", build_check_name: "T51_VSTB", build_command: "echo Building T51; # TODO: Add T51 build commands" }
+          # - { target: "T52",      type: "ZapHDHEVC", build_check_name: "T52_VSTB", build_command: "echo Building T52; # TODO: Add T52 build commands" }
+          # - { target: "Zoran",    type: "ZapHD",     build_check_name: "Zoran_VSTB", build_command: "echo Building Zoran; # TODO: Add Zoran build commands" }
+    steps:
+      # Clean workspace 
+      - name: Clean the workspace
+        run: |
+          rm -rf "$GITHUB_WORKSPACE"/*
+
+      # Checkout repo
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      # Repo init and sync
+      - name: Repo init and sync
+        run: |
+          repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
+          repo sync -d -c -q --force-sync
+
+      # Build step for all targets using build_command from matrix
+      - name: Build
+        run: |
+          cd code/build_system/
+          eval "${{ matrix.build_command }}"
+
