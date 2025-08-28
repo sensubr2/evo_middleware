@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: "IVY", type: "ZapHDHEVC", build_check_name: "VSTB-IVY", build_command: "export DROID=on; time ./make_evo release tszskm4_v SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF 2>&1 | tee tszskm4_v_droid.log" }
+          - { target: "IVY", type: "ZapHDHEVC", build_check_name: "VSTB-IVY", build_command: "export DROID=on; time ./make_evo release tszskm4_v SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" }
           # - { target: "Jade",     type: "ZapHD",     build_check_name: "Jade_VSTB", build_command: "echo Building Jade; # TODO: Add Jade build commands" }
           # - { target: "Jupiter",  type: "ZapHD",     build_check_name: "Jupiter_VSTB", build_command: "echo Building Jupiter; # TODO: Add Jupiter build commands" }
           # - { target: "Kaon",     type: "ZapHD",     build_check_name: "Kaon_VSTB", build_command: "echo Building Kaon; # TODO: Add Kaon build commands" }
@@ -28,22 +28,48 @@ jobs:
       # Clean workspace 
       - name: Clean the workspace
         run: |
-          rm -rf "$GITHUB_WORKSPACE"/*
-
-      # Checkout repo
-      - name: Checkout repo
-        uses: actions/checkout@v4
+          echo "Cleaning ${{ github.workspace }}"
+          rm -rf "${{ github.workspace }}"/* "${{ github.workspace }}"/.repo || true
 
       # Repo init and sync
       - name: Repo init and sync
         run: |
-          repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
-          repo sync -d -c -q --force-sync
+            set -e
+            cd "${{ github.workspace }}"
+            repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
+            set +e
+            repo sync -d -c -q --force-sync
+            if [ $? -eq 0 ]; then
+              echo "Repo sync completed successfully in $(pwd)"
+              ls
+              echo "Current path: $(pwd)"
+            else
+              echo "Repo sync failed in $(pwd)"
+              exit 1
+            fi
 
       # Build step for all targets using build_command from matrix
       - name: Build
         run: |
-          cd code/build_system/
-          eval "${{ matrix.build_command }}"
+          echo "Current path: $(pwd)"
+          WORKSPACE_PATH="${GITHUB_WORKSPACE:-$PWD}"
+          cd "./code/build_system" || { echo "build_system not found" >&2; exit 1; }
+          set -e
+          #time "${{ matrix.build_command }}"
+          
+          echo "Current path 2: $(pwd)"
+          echo "Current Folders 2: $(l1)"
+
+          export DROID=on;
+          ./make_evo release tszskm4_v SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF
+
+
+
+
+
+
+
+
+
 
 
