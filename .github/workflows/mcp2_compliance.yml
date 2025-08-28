@@ -11,11 +11,13 @@ on:
      
 jobs:
   mcp2:
-    uses: MTDEVOPS/compliance-mcp-action/.github/workflows/main.yml@master
+    uses: Synamedia/ecm_release_engine/.github/workflows/release_engine_mcp2.yml@main
     with:
       release_version: ${{ github.event.inputs.release_version || github.ref_name }}
       product_id: 'PRODUCT-2081'
+      token_username: infinite-dth.gen
       language: javascript
+      bd_extra_commands: --detect.excluded.directories=deps,core/cloudlogger/code/Server/deps --detect.excluded.directories.search.depth=10 --detect.blackduck.signature.scanner.snippet.matching='SNIPPET_MATCHING'
       bd_search_depth: 10
             
     secrets: inherit
