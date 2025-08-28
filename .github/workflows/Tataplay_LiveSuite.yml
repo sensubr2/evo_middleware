@@ -5,7 +5,8 @@ on:
 jobs:
   Tataplay_vSTB_LiveSuite:
     name: "Tataplay vSTB Live Suite"
-    runs-on: EngIT
+    runs-on:
+      group: CICD
     strategy:
       max-parallel: 5
       fail-fast: false
@@ -44,4 +45,5 @@ jobs:
         run: |
           cd code/build_system/
           eval "${{ matrix.build_command }}"
+
 

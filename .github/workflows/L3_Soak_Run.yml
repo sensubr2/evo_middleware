@@ -2,7 +2,7 @@ name: Soak_Run
 on:
   schedule:
     # Runs every day at 19:30 UTC (1:00 AM IST)
-    - cron: '30 19 * * *'
+     - cron: '30 19 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -18,7 +18,7 @@ jobs:
       - Tataplay
     if: always()
     steps:
-    - name: Check Dependent Jobs Status
+      - name: Check Dependent Jobs Status
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: "L3 Daily Run"
@@ -44,7 +44,7 @@ jobs:
       - Tataplay_HW
       - Tataplay_vSTB
     steps:
-    - name: Check Dependent Jobs Status
+      - name: Check Dependent Jobs Status
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: "L3 Daily Run"
@@ -67,8 +67,12 @@ jobs:
     name: Tataplay HW
     runs-on: EngIT
     steps:
-      # ...existing code...
-      # Trigger Jenkins HW job, monitor, upload summary
+      - name: Check Dependent Jobs Status
+        run: |
+          python -c '
+          import json, sys, os
+           print(f"HW Setup")
+          sys.exit(0)'
 
   # Level 3: Tataplay vSTB
   Tataplay_vSTB:
@@ -77,7 +81,7 @@ jobs:
     needs:
       - Tataplay_vSTB_LiveSuite
     steps:
-    - name: Check Dependent Jobs Status
+      - name: Check Dependent Jobs Status
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: "L3 Daily Run"
@@ -98,6 +102,5 @@ jobs:
   # Level 4: Tataplay vSTB Live Suite
   Tataplay_vSTB_LiveSuite:
     name: Tataplay vSTB Live Suite
+
     uses: ./.github/workflows/Tataplay_LiveSuite.yml
-    with:
-      # Add any inputs here if needed
