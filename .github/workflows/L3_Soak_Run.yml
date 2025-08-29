@@ -1,4 +1,4 @@
-name: Soak_Run
+name: L3_Soak_Run
 on:
   schedule:
     # Runs every day at 19:30 UTC (1:00 AM IST)
@@ -104,3 +104,4 @@ jobs:
     name: Tataplay vSTB Live Suite
 
     uses: ./.github/workflows/Tataplay_LiveSuite.yml
+

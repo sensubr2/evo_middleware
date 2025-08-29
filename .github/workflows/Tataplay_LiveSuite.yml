@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: "IVY", type: "ZapHDHEVC", build_check_name: "VSTB-IVY", build_command: "export DROID=on; time ./make_evo release tszskm4_v SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" }
+          - { target: "IVY", type: "ZapHDHEVC",  output: "tszskm4_v/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS", build_command: "time ./make_evo release tszskm4_v SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" }
           # - { target: "Jade",     type: "ZapHD",     build_check_name: "Jade_VSTB", build_command: "echo Building Jade; # TODO: Add Jade build commands" }
           # - { target: "Jupiter",  type: "ZapHD",     build_check_name: "Jupiter_VSTB", build_command: "echo Building Jupiter; # TODO: Add Jupiter build commands" }
           # - { target: "Kaon",     type: "ZapHD",     build_check_name: "Kaon_VSTB", build_command: "echo Building Kaon; # TODO: Add Kaon build commands" }
@@ -36,7 +36,7 @@ jobs:
         run: |
             set -e
             cd "${{ github.workspace }}"
-            repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
+            repo init -b tatasky -u ssh://gerrit-bgl01.synamedia.com:29418/manifest
             set +e
             repo sync -d -c -q --force-sync
             if [ $? -eq 0 ]; then
@@ -52,16 +52,63 @@ jobs:
       - name: Build
         run: |
           echo "Current path: $(pwd)"
-          WORKSPACE_PATH="${GITHUB_WORKSPACE:-$PWD}"
+          echo "WORKSPACE_PATH=$(pwd)" >> $GITHUB_ENV
+          ARTIFACT_PATH=${{env.WORKSPACE_PATH}}/${{ matrix.target }}_${{ matrix.type }}.tar.gz
           cd "./code/build_system" || { echo "build_system not found" >&2; exit 1; }
-          set -e
-          #time "${{ matrix.build_command }}"
+          set +e
           
-          echo "Current path 2: $(pwd)"
-          echo "Current Folders 2: $(l1)"
-
+          # Build step 
           export DROID=on;
-          ./make_evo release tszskm4_v SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF
+          export TEST_LEVEL=STRESS_RUN;
+          LOG_NAME=${{ matrix.target }}_${{ matrix.type }}.txt
+          ${{ matrix.build_command }}  2>&1 | tee "${{env.WORKSPACE_PATH}}/$LOG_NAME" || true
+          
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "Compilation failed." >&2
+            exit 1
+          fi
+
+          # Updating To Artifact
+          OUT_DIR="${{env.WORKSPACE_PATH}}/build/${{matrix.output}}"
+          echo "$OUT_DIR"
+
+          if [ -z "${OUT_DIR:-}" ] || [ ! -d "$OUT_DIR" ]; then
+            echo "ERROR: Build output (*/fs/NDS) not found." >&2
+            exit 1
+          fi
+          
+          rm -f "$ARTIFACT_PATH"
+          tar -C "$OUT_DIR" -cvpf "$ARTIFACT_PATH" .
+          ABS_PATH="$(readlink -f "$ARTIFACT_PATH")"
+          echo "artifact_path=$ABS_PATH"
+          echo "log_path="${{env.WORKSPACE_PATH}}/$LOG_NAME"
+      
+      - name: "Upload to artifact"
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{matrix.target }}_${{ matrix.type }}
+          path:  |
+              ${{ steps.build.outputs.artifact_path }}
+              ${{ steps.build.outputs.log_path }}
+          retention-days: 7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
