@@ -17,7 +17,7 @@ jobs:
       product_id: 'PRODUCT-2081'
       token_username: infinite-dth.gen
       language: javascript
-      bd_extra_commands: --detect.excluded.directories=deps,core/cloudlogger/code/Server/deps --detect.excluded.directories.search.depth=10 --detect.blackduck.signature.scanner.snippet.matching='SNIPPET_MATCHING'
+      bd_extra_commands: --detect.excluded.directories=deps,core/cloudlogger/code/Server/deps,engine/MH_NOTIFICATION_SERVICES/xmppserver/,engine/MH_NOTIFICATION_SERVICES/RNC/src/xcl/libstrophe/ --detect.excluded.directories.search.depth=10 --detect.blackduck.signature.scanner.snippet.matching='SNIPPET_MATCHING'
       bd_search_depth: 10
             
     secrets: inherit
