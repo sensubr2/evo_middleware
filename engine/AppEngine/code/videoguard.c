@@ -3934,6 +3934,12 @@ void
     MonitorNPChange();
 #endif /* FEATURE_IVG */
 
+#ifdef ENABLE_VSTB_PROFILE
+    /* Application is disabling the AV if card is not authorized */
+    f_current_videguard_ca_data.card_authorised = TRUE;
+    EPGE_DBG(("VIDEOGUARD_Init: Keeping card_authorised as TRUE by default for vSTB"));
+#endif /* ENABLE_VSTB_PROFILE */
+
     EPGE_EXIT_DBG(("VIDEOGUARD_Init"));
 }
 
