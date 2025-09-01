@@ -115,6 +115,18 @@
     </and>
    </condition>
 
+    <!-- Enable suite only for hardware platforms and not for vSTB -->
+    <condition property="STANDBY_SUITE_ENABLE">
+      <or>
+            <equals arg1="${buildenvironment.TARGET}" arg2="tsppb1" casesensitive="false" trim="true" />
+            <equals arg1="${buildenvironment.TARGET}" arg2="tsppb2" casesensitive="false" trim="true" />
+            <equals arg1="${buildenvironment.TARGET}" arg2="tszskm4" casesensitive="false" trim="true" />
+            <equals arg1="${buildenvironment.TARGET}" arg2="aophysb3_IVP" casesensitive="false" trim="true" />
+            <equals arg1="${buildenvironment.TARGET}" arg2="aophysb5_IVP" casesensitive="false" trim="true" />
+            <equals arg1="${buildenvironment.TARGET}" arg2="aozhykb1_IVP" casesensitive="false" trim="true" />
+      </or>
+    </condition>
+
   <!-- End of feature-based conditions -->
 
   <!-- Create output directory for compiled classes -->
@@ -139,6 +151,7 @@
     <env key="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
     <env key="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
     <env key="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
+    <env key="STANDBY_SUITE_ENABLE" value="${STANDBY_SUITE_ENABLE}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>

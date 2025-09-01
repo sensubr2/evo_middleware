@@ -55,7 +55,8 @@ echo '<project name="STRESS_RUN_Link">' > "$STRESS_XML"
 grep '<link ' "$MASTER_XML" | while read -r line; do
     ENABLE=$(echo "$line" | grep -o 'enable="[^"]*"' | cut -d'"' -f2)
     RUN=$(echo "$line" | grep -o 'run="[^"]*"' | cut -d'"' -f2 | tr '[:upper:]' '[:lower:]')
-    IF_ATTR=$(echo "$line" | grep -o 'if="[^"]*"' | cut -d'"' -f2)
+    # Support multiple if attributes (comma or space separated)
+    IF_ATTRS=$(echo "$line" | grep -o 'if="[^"]*"' | sed 's/if="\([^"]*\)"/\1/g')
     # Check if run attribute is missing
     if ! echo "$line" | grep -q 'run="[^"]*"'; then
         echo "[ERROR] <link> entry missing mandatory run attribute: $line" >&2
@@ -64,24 +65,33 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
     # Remove run and if parameters from the line
     line_no_run_if=$(echo "$line" | sed 's/ *run="[^"]*"//g' | sed 's/ *if="[^"]*"//g')
     #
-    # Evaluate if condition using computed values
+    # Evaluate all if conditions (supporting multiple, separated by comma or space)
     include_link=true
-    if [ -n "$IF_ATTR" ]; then
-        cond_value=""
-        if [ "$IF_ATTR" = "PVR_TEST_SUITE_ENABLE" ]; then
-            cond_value="$PVR_TEST_SUITE_ENABLE"
-        elif [ "$IF_ATTR" = "FEATURE_GSA_ON" ]; then
-            cond_value="$FEATURE_GSA_ON"
-        elif [ "$IF_ATTR" = "FEATURE_XTV_TWO_STEP_INIT_ON" ]; then
-            cond_value="$FEATURE_XTV_TWO_STEP_INIT_ON"
-        elif [ "$IF_ATTR" = "EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" ]; then
-            cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
-        else
-            cond_value="true" # Default to true for unknown conditions
-        fi
-        if [ "$cond_value" != "true" ]; then
-            include_link=false
-        fi
+    if [ -n "$IF_ATTRS" ]; then
+        # Split on comma or space
+        OLD_IFS="$IFS"; IFS=','
+        for cond in $IF_ATTRS; do
+            # Also split on space if needed
+            for cond2 in $cond; do
+                cond2=$(echo "$cond2" | xargs) # trim
+                cond_value="true"
+                if [ "$cond2" = "PVR_TEST_SUITE_ENABLE" ]; then
+                    cond_value="$PVR_TEST_SUITE_ENABLE"
+                elif [ "$cond2" = "FEATURE_GSA_ON" ]; then
+                    cond_value="$FEATURE_GSA_ON"
+                elif [ "$cond2" = "FEATURE_XTV_TWO_STEP_INIT_ON" ]; then
+                    cond_value="$FEATURE_XTV_TWO_STEP_INIT_ON"
+                elif [ "$cond2" = "EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" ]; then
+                    cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
+                elif [ "$cond2" = "STANDBY_SUITE_ENABLE" ]; then
+                    cond_value="$STANDBY_SUITE_ENABLE"
+                fi
+                if [ "$cond_value" != "true" ]; then
+                    include_link=false
+                fi
+            done
+        done
+        IFS="$OLD_IFS"
     fi
     if [ "$include_link" = true ] && [ "$ENABLE" = "true" ]; then
         if [ "$RUN" = "commit" ]; then
