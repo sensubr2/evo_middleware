@@ -39,13 +39,14 @@
       <li><a href="#testcases">4. Detailed Test Cases</a>
         <ul>
           <li><a href="#tc-001">4.1 TC-001: S100_T01_ChannelZapTest</a></li>
+          <li><a href="#tc-002">4.2 TC-002: S100_T02_FavouriteZapTest</a></li>
         </ul>
       </li>
     </ul>
   </div>
 
   <h2 id="overview">1. Overview</h2>
-  <p>This document describes the StressTest module test cases designed to validate system performance and stability under continuous channel zapping operations across multiple service types and configurations.</p>
+  <p>This document describes the StressTest module test cases with structured details for scope, use cases, steps, and criteria.</p>
 
   <h2 id="suite-setup">2. Test Suite Details</h2>
   <div class="test-case">
@@ -63,7 +64,7 @@
     </table>
 
     <h4>Test Suite Overview</h4>
-    <p>Comprehensive stress test suite for channel zapping functionality covering continuous tuning operations across multiple DVB services with configurable iteration counts and timing parameters.</p>
+    <p>Comprehensive test suite for stress testing functionality covering rapid channel switching (zapping) and favorite channel zapping to validate system stability under intensive load conditions.</p>
 
     <h4>Suite Configuration</h4>
     <table>
@@ -76,29 +77,29 @@
       </thead>
       <tbody>
         <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains wait times and service parameters</td>
+        </tr>
+        <tr>
           <td>Service Types</td>
           <td>All DVB Service Types</td>
           <td>SD Clear, HD Clear, SD Scrambled, HD Scrambled</td>
         </tr>
         <tr>
-          <td>Configuration File</td>
-          <td>droid.cfg</td>
-          <td>Contains stress test parameters and service configurations</td>
+          <td>Timer Control</td>
+          <td>Enabled</td>
+          <td>Automated timing control for channel switching</td>
         </tr>
         <tr>
-          <td>Config Section</td>
-          <td>STRESS_TEST_TUNE</td>
-          <td>Configuration section for stress test parameters</td>
+          <td>Memory Management</td>
+          <td>Comprehensive</td>
+          <td>Proper cleanup and memory leak prevention</td>
         </tr>
         <tr>
-          <td>Max Channels</td>
-          <td>100</td>
-          <td>Maximum number of channels supported in configuration</td>
-        </tr>
-        <tr>
-          <td>Stream Types</td>
-          <td>LIVE</td>
-          <td>Live stream tuning and validation</td>
+          <td>Test Iterations</td>
+          <td>Configurable</td>
+          <td>Multiple iterations to stress test the system</td>
         </tr>
       </tbody>
     </table>
@@ -117,7 +118,12 @@
       <tr>
         <td><a href="#tc-001">TC-001: S100_T01_ChannelZapTest</a></td>
         <td>S100_T01_ChannelZapTest.java</td>
-        <td>Continuous channel zapping across multiple services with configurable iterations and timing parameters.</td>
+        <td>Rapid channel switching across all available services.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: S100_T02_FavouriteZapTest</a></td>
+        <td>S100_T02_FavouriteZapTest.java</td>
+        <td>Stress test favorite channel zapping functionality.</td>
       </tr>
     </tbody>
   </table>
@@ -151,7 +157,7 @@
       </li>
       <li>Create service list using DVBServiceFilter.SVC_TYPE_ALL_MASK</li>
       <li>Validate configuration parameters and service availability</li>
-      <li>Calculate total target tune count (iterations Ã— channel count)</li>
+      <li>Calculate total target tune count (iterations × channel count)</li>
       <li>Start iterative tuning process with first configured service</li>
       <li>For each tune operation:
         <ul>
@@ -221,6 +227,57 @@
         <li>Success rate of tuning operations</li>
         <li>Stream state notification response time</li>
         <li>Resource utilization during stress operations</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: S100_T02_FavouriteZapTest</h3>
+    <h4>Scope</h4>
+    <p>Stress test favorite channel zapping functionality by rapidly switching between favorite channels.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Favorite service list creation</li>
+      <li>Rapid favorite channel switching</li>
+      <li>User profile management</li>
+      <li>Service locator validation</li>
+      <li>Stream monitoring</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Read configuration parameters from droid.cfg [STRESS_TEST_FAVOURITE_ZAP] section</li>
+      <li>Remove all existing favorite services</li>
+      <li>Create service list and add configured services as favorites</li>
+      <li>Initialize StreamManager and register listeners</li>
+      <li>Start rapid switching between favorite channels</li>
+      <li>Monitor stream state changes and validate tuning</li>
+      <li>Continue iterations based on configuration</li>
+      <li>Validate completion and cleanup resources</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Favorite service list created successfully</li>
+        <li>All configured iterations completed</li>
+        <li>No memory leaks detected</li>
+        <li>Stream state changes properly handled</li>
+        <li>Favorite channels tune successfully</li>
+        <li>User profile operations successful</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Favorite service list creation fails</li>
+        <li>Channel tuning failures exceed threshold</li>
+        <li>Memory leaks detected during cleanup</li>
+        <li>User profile operations fail</li>
+        <li>Stream exceptions not handled properly</li>
+        <li>Service locator errors occur</li>
       </ul>
     </div>
   </div>

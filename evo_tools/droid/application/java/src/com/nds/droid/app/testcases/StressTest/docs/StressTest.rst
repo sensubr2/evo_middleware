@@ -9,7 +9,7 @@ StressTest Test Cases
 1. Overview
 ===========
 
-This document describes the StressTest module test cases designed to validate system performance and stability under continuous channel zapping operations across multiple service types and configurations.
+This document describes the StressTest module test cases with structured details for scope, use cases, steps, and criteria.
 
 2. Test Suite Details
 ======================
@@ -17,7 +17,7 @@ This document describes the StressTest module test cases designed to validate sy
 Test Suite Overview
 --------------------
 
-Comprehensive stress test suite for channel zapping functionality covering continuous tuning operations across multiple DVB services with configurable iteration counts and timing parameters.
+Comprehensive test suite for stress testing functionality covering rapid channel switching (zapping) and favorite channel zapping to validate system stability under intensive load conditions.
 
 Suite Configuration
 --------------------
@@ -29,15 +29,15 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 100                     |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
+| Configuration File| droid.cfg               | Contains wait times and service parameters                      |
++-------------------+-------------------------+------------------------------------------------------------------+
 | Service Types     | All DVB Service Types   | SD Clear, HD Clear, SD Scrambled, HD Scrambled                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Configuration File| droid.cfg               | Contains stress test parameters and service configurations      |
+| Timer Control     | Enabled                 | Automated timing control for channel switching                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Config Section    | STRESS_TEST_TUNE        | Configuration section for stress test parameters               |
+| Memory Management | Comprehensive           | Proper cleanup and memory leak prevention                       |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Max Channels      | 100                     | Maximum number of channels supported in configuration           |
-+-------------------+-------------------------+------------------------------------------------------------------+
-| Stream Types      | LIVE                    | Live stream tuning and validation                              |
+| Test Iterations   | Configurable            | Multiple iterations to stress test the system                   |
 +-------------------+-------------------------+------------------------------------------------------------------+
 
 3. Test Cases Summary
@@ -46,8 +46,9 @@ Suite Configuration
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 | Test Case Name                                                | File Name                                        | Description                                                   |
 +===============================================================+==================================================+===============================================================+
-| TC-001: S100_T01_ChannelZapTest                              | S100_T01_ChannelZapTest.java                    | Continuous channel zapping across multiple services with     |
-|                                                               |                                                  | configurable iterations and timing parameters.               |
+| TC-001: S100_T01_ChannelZapTest                              | S100_T01_ChannelZapTest.java                    | Rapid channel switching across all available services.       |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-002: S100_T02_FavouriteZapTest                            | S100_T02_FavouriteZapTest.java                  | Stress test favorite channel zapping functionality.          |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -81,7 +82,7 @@ Test Steps
    - SERVICE_NUMBER configurations (SD_CL, HD_CL, SD_SC, HD_SC)
 3. Create service list using DVBServiceFilter.SVC_TYPE_ALL_MASK
 4. Validate configuration parameters and service availability
-5. Calculate total target tune count (iterations Ã— channel count)
+5. Calculate total target tune count (iterations × channel count)
 6. Start iterative tuning process with first configured service
 7. For each tune operation:
    - Tune to next service in configured sequence
@@ -142,3 +143,54 @@ Performance Metrics
 * Success rate of tuning operations
 * Stream state notification response time
 * Resource utilization during stress operations
+
+4.2 TC-002: S100_T02_FavouriteZapTest
+-------------------------------------
+
+Scope
+~~~~~
+
+Stress test favorite channel zapping functionality by rapidly switching between favorite channels.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Favorite service list creation
+* Rapid favorite channel switching
+* User profile management
+* Service locator validation
+* Stream monitoring
+
+Test Steps
+~~~~~~~~~~
+
+1. Read configuration parameters from droid.cfg [STRESS_TEST_FAVOURITE_ZAP] section
+2. Remove all existing favorite services
+3. Create service list and add configured services as favorites
+4. Initialize StreamManager and register listeners
+5. Start rapid switching between favorite channels
+6. Monitor stream state changes and validate tuning
+7. Continue iterations based on configuration
+8. Validate completion and cleanup resources
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   * Favorite service list created successfully
+   * All configured iterations completed
+   * No memory leaks detected
+   * Stream state changes properly handled
+   * Favorite channels tune successfully
+   * User profile operations successful
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   * Favorite service list creation fails
+   * Channel tuning failures exceed threshold
+   * Memory leaks detected during cleanup
+   * User profile operations fail
+   * Stream exceptions not handled properly
+   * Service locator errors occur
