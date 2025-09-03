@@ -341,6 +341,7 @@ static const char *f_month_names[12] =
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 };
 #endif /* FEATURE_DEBUG_DIAGNOSTICS */
+static SignalLockCallback f_transient_signal_lock_callback = NULL;
 
 /*******************************************************************************************
                                 STATIC FUNCTIONS
@@ -968,6 +969,7 @@ void
         f_signal_quality_callback = NULL;
         f_signal_quality_ex_callback = NULL;
         f_signal_information_monitoring_callback = NULL;
+        f_transient_signal_lock_callback = NULL;
 
         for(tuner_index=0; tuner_index<EPGE_MAX_NUM_TUNERS; ++tuner_index)
         {
@@ -5865,6 +5867,7 @@ static void SendTunerLockNotification(_in_ USHORT tuner_id, _in_ BOOLEAN is_tune
             f_fallback_ts_scan_triggered = FALSE;
         }
 
+
         EPGE_DBG(("SendTunerLockNotification: Notification Timer started for time_out_value = %d",time_out_value));
         /* Clear the timer if already set */
         ClearTimer(context_index);
@@ -6591,3 +6594,27 @@ static void EnableBouquetId (void)
 }
 #endif
 
+
+/*  Register the Transient Signal lock Event callback.    */
+void
+    ENGAPITransportStreamRegisterTransientSignalLockHandler(_in_ SignalLockCallback handler)
+{
+
+    EPGE_ENTRY_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler"));
+    EPGE_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler: Parameter: handler = [%p]", handler));
+
+    EPGE_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler: Valid Tuner id "));
+    if(handler != NULL)
+    {
+        EPGE_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler: Valid Handler id "));
+        f_transient_signal_lock_callback = handler;
+    }
+    else
+    {
+        EPGE_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler: Handler is NULL "));
+        f_transient_signal_lock_callback = handler;
+    }
+
+    EPGE_EXIT_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler"));
+    return;
+}
