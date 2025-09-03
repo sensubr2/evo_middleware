@@ -200,6 +200,8 @@ static NS_MSG_EVENT_LISTENER_H f_vws_event_changed_hndl = {0};
 
 static NS_MSG_EVENT_LISTENER_H f_commercial_icon_info_changed_hndl = {0};
 
+static NS_MSG_EVENT_LISTENER_H f_transient_signal_status_hndl = {0};
+
 /*******************************************************************************
  *  Function Name : RegisterForNSNotifications
  *  Description   : This function registers event listeners from NSCLIENT
@@ -1162,6 +1164,21 @@ void RegisterForNSNotifications(void)
     else
     {
         NS_DBG_ERROR(("APINSRegsiterEventListener failed for TMS_MSG_TARGET_ID_COMMERCIAL_ICON_INFO_CHANGED, status = 0x%X",
+                            status));
+    }
+
+     status = APINSRegsiterEventListener(TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS,
+                                        NSEventsListener_CB,
+                                        0x00,
+                                        &f_transient_signal_status_hndl);
+    if(NS_STATUS_OK == status)
+    {
+        NS_DBG_INFO(("TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS event listener registered, f_transient_signal_status_hndl = 0x%X",
+                           f_transient_signal_status_hndl));
+    }
+    else
+    {
+        NS_DBG_ERROR(("APINSRegsiterEventListener failed for TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS, status = 0x%X",
                             status));
     }
 
