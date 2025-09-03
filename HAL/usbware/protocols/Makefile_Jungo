@@ -1,0 +1,16 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=..
+include $(TOPDIR)/envir.mak
+
+SUBDIRS+=$(if $(CONFIG_PROTO_PTPR)$(CONFIG_PROTO_PTPI), ptp)
+
+ifeq ($(CONFIG_PROTO_DPS), 1)
+SUBDIRS += dps
+endif
+
+ifdef CONFIG_PROTO_QMI
+SUBDIRS += qmi
+endif
+
+include $(TOPDIR)/rules.mak
+

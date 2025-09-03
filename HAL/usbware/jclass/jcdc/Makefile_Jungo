@@ -1,0 +1,30 @@
+# *  Jungo Confidential, Copyright (c) 2005 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../..
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jcdc_general.$(OBJ_EXT)	 
+
+ifdef CONFIG_JHOST_CDC_UTILS
+	C_OBJS += jcdc_utils_new.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_JHOST_CDC_ECM
+	C_OBJS += jcdc_ecm.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_JHOST_CDC_QMI
+	C_OBJS += jcdc_qmi.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_JHOST_CDC_ACM
+	C_OBJS += jcdc_acm.$(OBJ_EXT)
+
+	ifdef CONFIG_JHOST_CDC_ACM_PL2303
+	    C_OBJS += jcdc_acm_pl2303.$(OBJ_EXT)
+	endif
+endif
+
+L_TARGET = jcdc.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

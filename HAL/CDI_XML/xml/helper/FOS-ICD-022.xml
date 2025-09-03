@@ -1,0 +1,2146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="Storage Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="19">FOS-ICD-022</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface Storage Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_STORAGE_BASE" name="Storage">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description>The Storage Management API library uses calls to the underlying native operating system to provide the required functionality.</description>
+			<apiEntry apiType="singleton">xstore</apiEntry>
+			<helperIncludeFile>CDI/nds/xstore.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>sys/types.h</helperIncludes>
+			<helperIncludes>limits.h</helperIncludes>
+			<helperIncludes>nds/xstd.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<type name="xoff_t">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="xint64_t %s">xint64_t</typeDef>
+			</type>
+			<definition name="XSTORE_STORAGE_TYPE_" definitionType="enum">
+				<name>Storage Device Type Definitions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The following identify storage device types.</description>
+				<define name="XSTORE_STORAGE_TYPE_ATA">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_SATA">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_SCSI">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_FLASH">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The internal flash devices.</description>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_NVRAM">
+					<value base="16">05</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The internal NVRAM devices.</description>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_RAM">
+					<value base="16">06</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The RAM devices.</description>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_ESATA">
+					<value base="16">07</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_USB">
+					<value base="16">09</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="XSTORE_STORAGE_TYPE_MASS_STORAGE">
+					<value base="16">10</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The mass storage device type represents internal and external hard disks and USB flash drives.</description>
+				</define>
+			</definition>
+			<definition name="XSTORE_DEVICE_FEATURE_" definitionType="bitfield">
+				<name>Storage Device Features</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The following definitions are used by the implementation to present specific features of the storage device.</description>
+				<define name="XSTORE_DEVICE_FEATURE_POWER_IDLE">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device supports the 'idle' power saving mode.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_POWER_STANDBY">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device supports the 'standby' power saving mode.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_POWER_SLEEP">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device supports the 'sleep' power saving mode.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_REMOVABLE">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device is a removable device.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_NOT_PARTITIONABLE">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device does not support multiple partitions.  There is a single partition on the device.  The single partition may not be resized or split.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_ATA_PASSTHROUGH">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device supports ATA command passthrough.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_SCSI_PASSTHROUGH">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device supports SCSI command passthrough.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_GPT">
+					<value base="16">00001000</value>
+					<creation>
+						<documentIdentifier issue="14"/>
+					</creation>
+					<description>The storage device has a GPT.</description>
+				</define>
+				<define name="XSTORE_DEVICE_FEATURE_MMC">
+					<value base="16">00002000</value>
+					<creation>
+						<documentIdentifier issue="17"/>
+					</creation>
+					<description>The storage device is of type MMC or eMMC.</description>
+				</define>
+			</definition>
+			<definition name="XSTORE_DEVICE_NOT_PARTITIONABLE" definitionType="bitfield">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<obsoletion>
+					<documentIdentifier issue="13"/>
+				</obsoletion>
+				<define name="XSTORE_DEVICE_NOT_PARTITIONABLE">
+					<value base="ref">XSTORE_DEVICE_FEATURE_NOT_PARTITIONABLE</value>
+					<creation>
+						<documentIdentifier issue=""></documentIdentifier>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSTORE_POWER_" definitionType="bitfield">
+				<name>Power Levels</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="XSTORE_POWER_NORMAL">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device is in Normal state.</description>
+				</define>
+				<define name="XSTORE_POWER_IDLE">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device is in the Idle state.</description>
+				</define>
+				<define name="XSTORE_POWER_STANDBY">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device is in the Standby state.</description>
+				</define>
+				<define name="XSTORE_POWER_SLEEP">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The storage device is in the Sleep state.</description>
+				</define>
+			</definition>
+			<type name="XStoreDeviceInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>The following structure carries information about a specific storage device.</use>
+					<member type="xint64_t" name="sectorCount" direction="both" argPassMode="byVal" modifier="none">
+						<use>The number of sectors on this device available to the system.</use>
+					</member>
+					<member type="DeviceName" name="device" direction="both" argPassMode="byVal" modifier="none">
+						<use>The full path and name of the device node that represents the storage device.</use>
+					</member>
+					<member type="uint32_t" name="sectorSize" direction="both" argPassMode="byVal" modifier="none">
+						<use>Numberof bytes per sector.  Typically, this is 512 bytes.</use>
+					</member>
+					<member type="uint32_t" name="deviceType" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XSTORE_STORAGE_TYPE_">
+						<use>One of the XSTORE_STORAGE_TYPE_* constants.</use>
+					</member>
+					<member type="uint32_t" name="features" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSTORE_DEVICE_FEATURE_">
+						<use>Zero or more of the XSTORE_DEVICE_FEATURE_* constants.</use>
+					</member>
+					<member type="uint32_t" name="powerState" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XSTORE_POWER_">
+						<use>One of the XSTORE_POWER_* constants indicating the current power level of the storage device.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XSTORE_FS_" definitionType="enum">
+				<name>Partition Types</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The following definitions are used to define the types of partitions present on the system:</description>
+				<define name="XSTORE_FS_UNUSED">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This partition is unused.</description>
+				</define>
+				<define name="XSTORE_FS_XTV">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This partition is formatted using XTVFS.</description>
+				</define>
+				<define name="XSTORE_FS_NFS">
+					<value base="16">20</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This partition is formatted for NFS.</description>
+				</define>
+				<define name="XSTORE_FS_UNSUPPORTED">
+					<value base="16">5A</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is not supported by the API library.</description>
+				</define>
+				<define name="XSTORE_FS_EXT_GENERIC">
+					<value base="16">83</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is EXT2 or EXT3.</description>
+				</define>
+				<define name="XSTORE_FS_MHSBFS">
+					<value base="16">89</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is the MediaHighway Super Big File System.</description>
+				</define>
+				<define name="XSTORE_FS_MHFFS">
+					<value base="16">A0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is the MediaHighway Flash File System.</description>
+				</define>
+				<define name="XSTORE_FS_MHNVRAMFS">
+					<value base="16">A2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is the MediaHighway NBRAM File System.</description>
+				</define>
+				<define name="XSTORE_FS_MHPLUGFS">
+					<value base="16">A4</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is the MediaHighway PLUG File System.</description>
+				</define>
+				<define name="XSTORE_FS_JFFS2">
+					<value base="16">A1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is the Journaling Flash File System.</description>
+				</define>
+				<define name="XSTORE_FS_YAFFS">
+					<value base="16">A3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The file system on this partition is the Yet Another Flash File System (YAFFS).</description>
+				</define>
+				<define name="XSTORE_FS_UBIFS">
+					<value base="16">A6</value>
+					<creation>
+						<documentIdentifier issue="12"/>
+					</creation>
+					<description>The file system on this partition is the Unsorted Block Image File System (UBIFS).</description>
+				</define>
+				<define name="XSTORE_FS_MSDOS">
+					<value base="16">0B</value>
+					<creation>
+						<documentIdentifier issue="19"/>
+					</creation>
+					<description>The file system on this partition is mounted using the Linux msdos file system driver.</description>
+				</define>
+				<define name="XSTORE_FS_VFAT">
+					<value base="16">0D</value>
+					<creation>
+						<documentIdentifier issue="19"/>
+					</creation>
+					<description>The file system on this partition is mounted using the Linux vfat file system driver.</description>
+				</define>
+				<define name="XSTORE_FS_BLANK">
+					<value base="16">FF</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This partition is not formatted with any file system.</description>
+				</define>
+				<define name="XSTORE_FS_EXT2">
+					<value base="16" allow_dup="yes">83</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="9">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="XSTORE_FS_EXT3">
+					<value base="16">88</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="9">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+			</definition>
+			<definition name="XSTORE_PARTITION_FEATURE_" definitionType="bitfield">
+				<name>Partition Features</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The following definitions are used by the implementation to report specific features of the partition:</description>
+				<define name="XSTORE_PARTITION_FEATURE_READ_ONLY">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The partition is strictly read-only and cannot be modified.</description>
+				</define>
+				<define name="XSTORE_PARTITION_FEATURE_CHECKABLE">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The partition is capable of being checked for consistency.</description>
+				</define>
+				<define name="XSTORE_PARTITION_FEATURE_EXT3">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The underlying filesystem is EXT3 (that is, the partition is capable of being mounted with journaling enabled).  This flag shall not be used with the xstore_create_partition() function.</description>
+				</define>
+				<define name="XSTORE_PARTITION_FEATURE_ALT_SUPERBLOCK">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="12"/>
+					</creation>
+					<description>The partition is of type XSTORE_EXT_GENERIC and has alternate superblocks.</description>
+				</define>
+				<define name="XSTORE_PARTITION_FEATURE_EXT4">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="14"/>
+					</creation>
+					<description>The underlying filesystem is EXT4 (that is, the partition file system has features specific to EXT4). This flag shall not be used with the xstore_create_partition() function.</description>
+				</define>
+			</definition>
+			<definition name="XSTORE_LV_FEATURE_EA_" definitionType="bitfield">
+				<name>Encryption Algorithms</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description></description>
+				<define name="XSTORE_LV_FEATURE_EA_AES128">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the AES-128 encryption algorithm.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_EA_AES256">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the AES-256 encryption algorithm.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_EA_3DES">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the 3DES encryption algorithm.</description>
+				</define>
+			</definition>
+			<definition name="XSTORE_LV_FEATURE_CC_" definitionType="bitfield">
+				<name>Cipher Chaining Mode</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description></description>
+				<define name="XSTORE_LV_FEATURE_CC_CBC">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the CBC chain mode.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_CC_CTR">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the CTR chain mode.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_CC_XTS">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the XTS chain mode.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_CC_LRW">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the LRW chain mode.</description>
+				</define>
+			</definition>
+			<definition name="XSTORE_LV_FEATURE_IV_" definitionType="bitfield">
+				<name>Initialisation Vectors</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description></description>
+				<define name="XSTORE_LV_FEATURE_IV_NONE">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The encryption system selected does not require an initialisation vector. This value is always supported.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_IV_ESSIV_SHA256">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the ESSIV:SHA256 initialisation vector.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_IV_ESSIV_SHA512">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the ESSIV:SHA512 initialisation vector.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_IV_PLAIN">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the ‘plain’ initialisation vector.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_IV_PLAIN64">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the ‘plain64’ initialisation vector.</description>
+				</define>
+				<define name="XSTORE_LV_FEATURE_IV_BENBI">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>The library supports the BENBI initialisation vector.</description>
+				</define>
+			</definition>
+			<type name="XStorePartitionInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This stucture holds the details relating to a specific partition on a storage device.</use>
+					<member type="xint64_t" name="startSector" direction="both" argPassMode="byVal" modifier="none">
+						<use>The start sector.</use>
+					</member>
+					<member type="xint64_t" name="numSectors" direction="both" argPassMode="byVal" modifier="none">
+						<use>The size of the partition in sectors.</use>
+					</member>
+					<member type="DeviceName" name="device" direction="both" argPassMode="byVal" modifier="none">
+						<use>The full path and name of the device node that represents the partition on the storage device.  If the partition does not have a specific device node associated, this entry shall contain a null string.</use>
+					</member>
+					<member type="uint32_t" name="features" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSTORE_PARTITION_FEATURE_">
+						<use>Zero or more of the XSTORE_PARTITION_FEATURE_* constants.</use>
+					</member>
+					<member type="uint8_t" name="type" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XSTORE_FS_">
+						<use>One of the XSTORE_FS_* constants.  This parameter identifies the partition type (for example: XTVFS, generic EXT, FFS).</use>
+					</member>
+				</struct>
+			</type>
+			<function name="xstore_initialise" offset="1" mandatory="true">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Initialises the Wireless Networking API library.</description>
+				<prerequisite>The API library has not previously been intialised, or the API library has been terminated prior to being intialised again.</prerequisite>
+				<returns>int32_t</returns>
+			</function>
+			<function name="xstore_terminate" offset="2" mandatory="true">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Terminate the Wireless Networking API library.</description>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function name="xstore_get_features" offset="3" mandatory="true">
+				<name>Get Features</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the foeatrues supported by the API library.</description>
+				<prerequisite>The API library is intialised.</prerequisite>
+				<definition name="XSTORE_FEATURE_" definitionType="bitfield">
+					<name>Features Definition</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<define name="XSTORE_FEATURE_REPARTITION_REBOOT">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The implementation requires that the STB is rebooted after a repartition operation on a storage device.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_XTV">
+						<value base="16">00000200</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports XTVFS.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_MHSBFS">
+						<value base="16">00000400</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports the MediaHighway Super Big File System.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_MHFFS">
+						<value base="16">00000800</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports the MediaHighway Flash File System</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_MHNVRAMFS">
+						<value base="16">00001000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports the MediaHighway NVRAM File System.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_NFS">
+						<value base="16">00004000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports the Network File System</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_JFFS2">
+						<value base="16">00008000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports the Journaling Flash File System.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_EXT_GENERIC">
+						<value base="16">00010000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports both the EXT2 and EXT3 filesystems, implmented as a generic EXT partition type (see section 3.12.4.3).</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_XTV_SECTOR">
+						<value base="16">00020000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports both 512 bytes and 4K bytes physical sector sizes for XTVFS (see Appendix B.4).</description>
+					</define>
+					<define name="XSTORE_FEATURE_SMART_ATTRIBUTES">
+						<value base="16">00040000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports the collection of Self-Monitoring, Analysis and Reporting Technology (SMART) atrributes, where supported by the hardware.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_YAFFS">
+						<value base="16">00080000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The library supports YAFFS.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_EXT2">
+						<value base="16">00000100</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description/>
+						<obsoletion>
+							<documentIdentifier issue="9">FOS-ICD-022</documentIdentifier>
+						</obsoletion>
+					</define>
+					<define name="XSTORE_FEATURE_FS_EXT3">
+						<value base="16">00002000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description/>
+						<obsoletion>
+							<documentIdentifier issue="9">FOS-ICD-022</documentIdentifier>
+						</obsoletion>
+					</define>
+					<define name="XSTORE_FEATURE_HOTPLUG_SUPPORT">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The implementation supports dynamic discovery of hot-plugged removable storage devices.</description>
+						<obsoletion>
+							<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+						</obsoletion>
+					</define>
+					<define name="XSTORE_FEATURE_FS_UBIFS">
+						<value base="16">00100000</value>
+						<creation>
+							<documentIdentifier issue="12"/>
+						</creation>
+						<description>The library supports UBIFS.</description>
+					</define>
+					<define name="XSTORE_FEATURE_LOGICAL_VOLUMES">
+						<value base="16">00200000</value>
+						<creation>
+							<documentIdentifier issue="13"/>
+						</creation>
+						<description>The library supports the logical volume APIs.</description>
+					</define>
+					<define name="XSTORE_FEATURE_LV_ENCRYPTION">
+						<value base="16">00400000</value>
+						<creation>
+							<documentIdentifier issue="13"/>
+						</creation>
+						<description>The library supports the storage device encryption APIs.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_EXT3_BARRIER">
+						<value base="16">00800000</value>
+						<creation>
+							<documentIdentifier issue="13"/>
+						</creation>
+						<description>Note	If the feature bit XSTORE_FEATURE_LV_ENCRYPTION is set, then the feature bit XSTORE_FEATURE_LOGICAL_VOLUMES must also be set.
+	The library supports the use of the barrier option when mounting EXT3 or later partitions.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_EXT_GENERIC_4">
+						<value base="16">01000000</value>
+						<creation>
+							<documentIdentifier issue="14"/>
+						</creation>
+						<description>The library supports EXT2, EXT3 and EXT4 file systems, implemented as a generic EXT partition type (see Appendix B.10).</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_GPT_SUPPORT">
+						<value base="16">02000000</value>
+						<creation>
+							<documentIdentifier issue="14"/>
+						</creation>
+						<description>The library supports GPTs (see section 3.1.5).</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_FORCE_REPAIR">
+						<value base="16">04000000</value>
+						<creation>
+							<documentIdentifier issue="15"/>
+						</creation>
+						<description>The library supports the partition checking flag XSTORE_CHECK_REPAIR_FORCE_REPAIR.</description>
+					</define>
+					<define name="XSTORE_FEATURE_FS_XTV_FAST_BOOT">
+						<value base="16">08000000</value>
+						<creation>
+							<documentIdentifier issue="16"/>
+						</creation>
+						<description>The library supports the XTVFS fast boot flag XSTORE_FS_XTVFS_FAST_BOOT_ENABLE.</description>
+					</define>
+                    <define name="XSTORE_FEATURE_FS_EXT4_CHECKSUMS">
+                        <value base="16">10000000</value>
+                        <creation>
+                            <documentIdentifier issue="18"/>
+                        </creation>
+                        <description>The library supports the XTVFS fast boot flag XSTORE_FS_XTVFS_FAST_BOOT_ENABLE.</description>
+                    </define>
+                    <define name="XSTORE_FEATURE_FS_MSDOS">
+                        <value base="16">20000000</value>
+                        <creation>
+                            <documentIdentifier issue="19"/>
+                        </creation>
+                        <description>The library supports the Linux msdos file system.</description>
+                    </define>
+                    <define name="XSTORE_FEATURE_FS_VFAT">
+                        <value base="16">40000000</value>
+                        <creation>
+                            <documentIdentifier issue="19"/>
+                        </creation>
+                        <description>The library supports the Linux vfat file system.</description>
+                    </define>
+				</definition>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="features" argPassMode="byRef" direction="out" allowedValue="bitfield" definitions="XSTORE_FEATURE_">
+					<description>The features supported by the API library.</description>
+				</parameter>
+			</function>
+			<definition name="XSTORE_EVENT_" definitionType="bitfield">
+				<name>API Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The events that are the API library can generate are:</description>
+				<define name="XSTORE_EVENT_DEVICE_PLUGGED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="XSTORE_EVENT_DEVICE_UNPLUGGED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+					</obsoletion>
+				</define>
+			</definition>
+			<function name="xstore_subscribe_events" offset="4" mandatory="false">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Subscribe to the events that the API library can generate.</description>
+				<obsoletion>
+					<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+				</obsoletion>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="events" argPassMode="byVal" direction="in" allowedValue="bitfield" definitions="XSTORE_EVENT_">
+					<description>Zero or more of the XSTORE_EVENT_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xstore_poll" offset="5" mandatory="false">
+				<name>Poll</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Determines which events have been generated.</description>
+				<obsoletion>
+					<documentIdentifier issue="5">FOS-ICD-022</documentIdentifier>
+				</obsoletion>
+				<prerequisite>Events have been subscribed for.</prerequisite>
+				<type name="XStoreEvent">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Contains an event and the device associated with the event.</use>
+						<member type="uint32_t" name="event" argPassMode="byVal" direction="both" modifier="none" allowedValue="enum" definitions="XWIFI_EVENT_">
+							<use>One of the XSTORE_EVENT_* constants.</use>
+						</member>
+						<member type="DeviceName" name="device" argPassMode="byVal" direction="both" modifier="none">
+							<use>The name of the storage device that caused the event.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XStoreEvent" fulltype="XStoreEvent * const %s" name="event" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the event generated by the API library.</description>
+				</parameter>
+				<parameter type="int" fulltype="const int %s" name="timeout" argPassMode="byVal" direction="out">
+					<description>The time in miliseconds to wait for an event before unlocking.  If this value is set to -1, the call shall block indefinitely until an event occurs.</description>
+				</parameter>
+			</function>
+			<type name="XStoreVolumeInfo">
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<struct>
+					<use>This structure carries information about a specific volume and its mapping to the underlying storage device.</use>
+					<member type="DeviceName" direction="out" name="volume" argPassMode="byVal">
+						<use>The name of the encrypted volume.</use>
+					</member>
+					<member type="DeviceName" direction="out" name="device" argPassMode="byVal">
+						<use>The name of the device node that represents the underlying storage device.</use>
+					</member>
+				</struct>
+			</type>
+			<function name="xstore_get_num_devices" offset="6" mandatory="true">
+				<name>Get Number of Devices</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Return the number of local storage devices attached to the system.</description>
+				<prerequisite>The API library is intialised.  All sotrage devices have been found and initialised by the OS.  If any storage devices have been removed since the last call to this function: any mounted partitions ahve been unmounted;  any other resources associated with the removed devices have been released.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numDrives" argPassMode="byRef" direction="out">
+					<description>The number of local storage devices accessible to the STB.</description>
+				</parameter>
+			</function>
+			<function mandatory="true" name="xstore_get_num_encrypted_volumes" offset="23">
+				<name>Get Number of Encrypted Logical Volumes</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description>Return the number of encrypted logical volumes present in the system.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="numVolumes" argPassMode="byRef"/>
+			</function>
+			<function name="xstore_get_device_info_by_num" offset="7" mandatory="true">
+				<name>Get Storage Device Details by Number</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Return the details associated with a particular storage device, specified by a device index number.</description>
+				<prerequisite>The number of attached devices is known via a call to xstore_get_num_devices().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="deviceNumber" argPassMode="byVal" direction="in">
+					<description>The index number of the storage device whose details are to be returned.  The devices are numbered from 0 to (N-1) where N is the number returned by the last call to xstore_get_num_devices().</description>
+				</parameter>
+				<parameter type="XStoreDeviceInfo" fulltype="XStoreDeviceInfo * const %s" name="deviceInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the information about the specified storage device.</description>
+				</parameter>
+			</function>
+			<function name="xstore_get_device_info_by_name" offset="8" mandatory="true">
+				<name>Get Storage Device Details by Name</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Return the details associated with a particular storage device, specified by a device name.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName %s" name="device" argPassMode="byVal" direction="in">
+					<description>The storage device whose details are to be returned.</description>
+				</parameter>
+				<parameter type="XStoreDeviceInfo" fulltype="XStoreDeviceInfo * const %s" name="deviceInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the information about the specified storage device.</description>
+				</parameter>
+			</function>
+			<function mandatory="true" name="xstore_get_encrypted_volume_info" offset="24">
+				<name>Get Encrypted Volume Info</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description>Return the details associated with a particular encrypted volume.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="index" argPassMode="byVal"/>
+				<parameter type="XStoreVolumeInfo" fulltype="XStoreVolumeInfo * const %s" direction="out" name="volumeInfo" argPassMode="byRef"/>
+			</function>
+			<function name="xstore_get_num_partitions" offset="9" mandatory="true">
+				<name>Get Number of Partitions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the number of partitions for a specified storage device.</description>
+				<prerequisite>The device is in XSTORE_POWER_NORMAL power state.  The device name has been found using xstore_get_device_info_by_num() or xstore_get_device_info_by_name().</prerequisite>
+				<returns>int</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName %s" name="device" argPassMode="byVal" direction="in">
+					<description>The storage device whose details are to be returned.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numPartitions" argPassMode="byRef" direction="out">
+					<description>The number of partitions on the specified device.  If the device is a storage device that does not have a partition table (for example, a USB key), then return 1.</description>
+				</parameter>
+			</function>
+			<function name="xstore_get_partition_info" offset="10" mandatory="true">
+				<name>Get Partition Info</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the partition information for a given partition on a given storage device.</description>
+				<prerequisite>The device is in XSTORE_POWER_NORMAL power state.  The partition map of the device has not been changed by a partition editing session during the partition discovery process.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName %s" name="device" argPassMode="byVal" direction="in">
+					<description>The storage device whose details are to be returned.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="partitionNumber" argPassMode="byVal" direction="in">
+					<description>The number of the partition to get information for.  The partition number shall be from 0 to the number returned by (xstore_get_num_partitions()-1).</description>
+				</parameter>
+				<parameter type="XStorePartitionInfo" fulltype="XStorePartitionInfo * const %s" name="partitionInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the partition information for the specified partition.</description>
+				</parameter>
+			</function>
+			<type name="XStorePartitionSessionId">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<function name="xstore_start_partition_session" offset="11" mandatory="true">
+				<name>Start Partition Session</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Start a partition editing session on a particular device.</description>
+				<prerequisite>The device information for the specified device has been queried using xstore_get_device_info_by_num() or xstore_get_device_info_by_name().  The device is in XSTORE_POWER_NORMAL power state.  All file system on the specified device are unmounted.  The XSTORE_DEVICE_NOT_PARTITIONABLE bit was not set in the XStoreDeviceInfo structure.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName %s" name="device" argPassMode="byVal" direction="in">
+					<description>The storage device whose details are to be returned.</description>
+				</parameter>
+				<parameter type="XStorePartitionSessionId" fulltype="XStorePartitionSessionId * const %s" name="sessionId" argPassMode="byRef" direction="out">
+					<description>A handle to the editing sesseion, used for further function calls.  The sessionId shall be uniquely allocated by the API implementation.</description>
+				</parameter>
+			</function>
+			<function name="xstore_finish_partition_session" offset="12" mandatory="true">
+				<name>Finish Partition Session</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Finish a partition editing session, either discarding or committing the changes.</description>
+				<prerequisite>The device is in a XSTORE_POWER_NORMAL power state.  A partition editing session handle has been acquired.</prerequisite>
+				<definition name="XSTORE_PARTITION_SESSION_" definitionType="enum">
+					<name>Commit Definition</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<define name="XSTORE_PARTITION_SESSION_DISCARD" signed="yes">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Discard all changes in the partition editing session.</description>
+					</define>
+					<define name="XSTORE_PARTITION_SESSION_COMMIT" signed="yes">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Commit all changes in the partition editing session.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XStorePartitionSessionId" fulltype="const XStorePartitionSessionId %s" name="sessionId" argPassMode="byVal" direction="in">
+					<description>Identifies the partition editing session.</description>
+				</parameter>
+				<parameter type="int" fulltype="const int %s" name="commit" argPassMode="byVal" direction="in" allowedValue="enum" definitions="XSTORE_PARTITION_SESSION_">
+					<description>If XSTORE_PARTITION_SESSION_DISCARD, discard all changes tothe partition table of the specified device.  If XSTORE_PARTITION_SESSION_COMMIT, commit all changes to the partition table of the specified device.</description>
+				</parameter>
+			</function>
+			<function name="xstore_create_partition" offset="13" mandatory="true">
+				<name>Create Partition</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Create a new partition in a currently free area of the storage device.</description>
+				<prerequisite>The device is in a XSTORE_POWER_NORMAL power state.  A partition editing session handle has been acquired.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XStorePartitionSessionId" fulltype="const XStorePartitionSessionId %s" name="sessionId" argPassMode="byVal" direction="in">
+					<description>Identifies the partition editing session.</description>
+				</parameter>
+				<parameter type="XStorePartitionInfo" fulltype="XStorePartitionInfo * const %s" name="partition" argPassMode="byRef" direction="both">
+					<description>Pointer to a structure containing the data for the partition to be created.  On call, the client shall specify the startSector, numSectors, features and type values for this partition.  On return, the device field shall contain the name of the partition that has been created, as described in Table 4 and the actual startSector and numSectors values used. </description>
+				</parameter>
+			</function>
+			<function name="xstore_delete_partition" offset="14" mandatory="true">
+				<name>Create Partition</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Deletes the specified partition.</description>
+				<prerequisite>The device is in a XSTORE_POWER_NORMAL power state.  A partition editing session handle has been acquired.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XStorePartitionSessionId" fulltype="const XStorePartitionSessionId %s" name="sessionId" argPassMode="byVal" direction="in">
+					<description>Identifies the partition editing session.</description>
+				</parameter>
+				<parameter type="XStorePartitionInfo" fulltype="const XStorePartitionInfo * const %s" name="partition" argPassMode="byRef" direction="in">
+					<description>Pointer to a structure containing the data for the partition to be deleted.</description>
+				</parameter>
+			</function>
+			<function mandatory="true" name="xstore_configure_partition_table" offset="29">
+				<name>Specify Partition Table Type</name>
+				<creation>
+					<documentIdentifier issue="14"/>
+				</creation>
+				<description>Specify the type of partition table to be created in this partition editing session.</description>
+				<definition name="XSTORE_DEVICE_PART_" definitionType="bitfield">
+					<name>Partition Table Type</name>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description></description>
+					<define name="XSTORE_DEVICE_PART_LEGACY">
+						<value base="16">00</value>
+						<creation>
+							<documentIdentifier issue="13"/>
+						</creation>
+						<description>The storage device is to be partitioned with a legacy MBR partition table only.</description>
+					</define>
+					<define name="XSTORE_DEVICE_PART_GPT">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="13"/>
+						</creation>
+						<description>The storage device is to be partitioned with a GPT, including the protective legacy MBR, in accordance with the UEFI specification.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XStorePartitionSessionId" fulltype="const XStorePartitionSessionId %s" direction="in" name="sessionId" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" direction="in" name="partitionType" argPassMode="byVal"/>
+			</function>
+			<type name="XStoreMountPoint">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="char %s[_POSIX_PATH_MAX]">char</typeDef>
+			</type>
+			<function name="xstore_mount_partition" offset="15" mandatory="true">
+				<name>Mount Partition</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Mounts the specified partition at the specified mount point.</description>
+				<prerequisite>The specified mount point directory shall exist.  The following prerequisites apply to file systems which are partition based: the device shall be in XSTORE_POWER_NORMAL power state;  the partition shall exist;  the partition is formatted.</prerequisite>
+				<definition name="XSTORE_MOUNT_" definitionType="bitfield">
+					<name>Mount Flags</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>These define the mount options to be applied when mounting a partition into the file system.</description>
+					<define name="XSTORE_MOUNT_READ_ONLY">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Request the partition to be mounted as read-only, regardless of whether the partition itself has read-write capability or is read-only.</description>
+					</define>
+					<define name="XSTORE_MOUNT_READ_WRITE">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Request the partition to be mounted as read-write.  A read-write capable partition shall be mounted in read-write mode.  A read-only partition shall be mounted in read-only mode.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XStoreMountPoint" fulltype="const XStoreMountPoint %s" name="mountPoint" argPassMode="byVal" direction="in">
+					<description>The full path of the directory that is to be the mount point.</description>
+				</parameter>
+				<parameter type="XStorePartitionInfo" fulltype="const XStorePartitionInfo * const %s" name="partitionInfo" argPassMode="byRef" direction="in">
+					<description>The partition to be mounted.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="mountFlags" argPassMode="byVal" direction="in" allowedValue="bitfield" definitions="XSTORE_MOUNT_">
+					<description>One or more of the XSTORE_MOUNT_* constants.</description>
+				</parameter>
+				<parameter type="void" fulltype="const void * const %s" name="mountData" argPassMode="byRef" direction="in">
+					<description>Pointer to a structure containing data describing how the file system shall be mounted.  The specific mounting options to be used are file system dependent.  See Appendix B for the definition of the mount data structures to be used for each file system type.</description>
+				</parameter>
+			</function>
+			<function name="xstore_unmount_partition" offset="16" mandatory="true">
+				<name>Unount Partition</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Unmount the specified partition from the file system.</description>
+				<prerequisite>A partition has already been mounted at the specified point in the file system.</prerequisite>
+				<definition name="XSTORE_UNMOUNT_" definitionType="bitfield">
+					<name>Unmount Flags</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>These define the unmount options to be applied when unmounting a partition from the file system.</description>
+					<define name="XSTORE_UNMOUNT_FORCE">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The partition is to be forcibly unmounted.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XStoreMountPoint" fulltype="const XStoreMountPoint %s" name="mountPoint" argPassMode="byVal" direction="in">
+					<description>The full path of the directory that is to be the mount point.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="unmountFlags" argPassMode="byVal" direction="in" allowedValue="bitfield" definitions="XSTORE_UNMOUNT_">
+					<description>Zero or more of the XSTORE_UNMOUNT_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xstore_format_partition" offset="17" mandatory="true">
+				<name>Format Partition</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Format the specified partition with the required file system.</description>
+				<prerequisite>A partition editing session is not taking place on the device where the partition is located.  The partition is not mounted.  The device is in XSTORE_POWER_NORMAL power state.  The file system shall be partition based.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XStorePartitionInfo" fulltype="const XStorePartitionInfo * const %s" name="partition" argPassMode="byRef" direction="in">
+					<description>The data for the partition to be formatted.</description>
+				</parameter>
+				<parameter type="void" fulltype="const void * const %s" name="fsData" argPassMode="byRef" direction="in">
+					<description>A pointer to a structure containing file system-specific data.  This data is file system dependent.  See Appendix B for the definition of the structures to be used for each file system type.</description>
+				</parameter>
+			</function>
+			<function mandatory="true" name="xstore_format_encrypted_volume" offset="25">
+				<name>Format Encrypted Volume</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description>Format the specified encrypted volume with the required file system.
+Note	This function is for formatting encrypted volumes created from partitions. If the encrypted volume has been partitioned, the function xstore_format_partition() shall be used.
+</description>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" direction="in" name="volume" argPassMode="byRef"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" direction="in" name="fsType" argPassMode="byVal"/>
+				<parameter type="void" fulltype="const void * const %s" direction="in" name="fsData" argPassMode="byRef"/>
+			</function>
+			<function name="xstore_check_partition" offset="18" mandatory="true">
+				<name>Check Partition</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Check that the file system on the partition is undamaged and consistent.</description>
+				<prerequisite>The file system shall be partition based.  The partition is unmounted.  The device is in a XSTORE_POWER_NORMAL power state.  The partition has the XSTORE_PARTITION_FEATURE_CHECKABLE feature.</prerequisite>
+				<definition name="XSTORE_CHECK_FS_" definitionType="bitfield">
+					<name>Check Flags</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The checkFlags is a bitfield indicating the parameters to the check operation.</description>
+					<define name="XSTORE_CHECK_VERBOSE">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The following flag indicates that the function shall report in verbose mode, via the reporting functionality supported by the API library.</description>
+					</define>
+					<define name="XSTORE_CHECK_AUTO_REPAIR">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The following flag indicates that in the event of errors being found, the function shall attempt to fix them automatically.</description>
+					</define>
+					<define name="XSTORE_CHECK_FORCE_CHECK">
+						<value base="16">00000004</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The following flag indicates that in the event of errors being found, the function shall perform all possible consistency checks</description>
+					</define>
+					<define name="XSTORE_CHECK_REPAIR_USE_ALT_SUPERBLOCK">
+						<value base="16">00000008</value>
+						<creation>
+							<documentIdentifier issue="12"/>
+						</creation>
+						<description>The following flag indicates that the check operation should use the alternate superblock. This flag shall only be used if the partition data reports PARTITION_FEAURE_ALT_SUPERBLOCK.</description>
+					</define>
+					<define name="XSTORE_CHECK_REPAIR_FORCE_REPAIR">
+						<value base="16">00000010</value>
+						<creation>
+							<documentIdentifier issue="15"/>
+						</creation>
+						<description>The following flag indicates that the check operation should behave as if manual intervention was required and the user responded ‘yes’ to all queries. This flag shall only be used if the library supports the feature XSTORE_FEATURE_FS_FORCE_REPAIR.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XStorePartitionInfo" fulltype="const XStorePartitionInfo * const %s" name="partition" argPassMode="byRef" direction="in">
+					<description>Pointer to a structure containing data for the partition to be checked.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="checkFlags" argPassMode="byVal" direction="in" allowedValue="bitfield" definitions="XSTORE_CHECK_FS_">
+					<description>Zero or more of the XSTORE_CHECK_FS_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xstore_passthrough" offset="19" mandatory="true">
+				<name>Command Passthrough</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Pass a device-specific command to the specified device.</description>
+				<prerequisite>The device shall be in a power state which allows the processing of the specific passthrough command, see section 3.1.3.1.  Either the device supports ATA passthrough as indicated by the XSTORE_DEVICE_FEATURE_ATA_PASSTHROUGH feature; or the device supports SCSI passthrough as indicated by the XSTORE_DEVICE_FEATURE_SCSI_PASSTHROUGH feature.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XStoreDeviceInfo" fulltype="const XStoreDeviceInfo * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>The storage device to be controlled.</description>
+				</parameter>
+				<parameter type="void" fulltype="void * const %s" name="deviceCommand" argPassMode="byRef" direction="both">
+					<description>Pointer to a structure containing the command to be passed through and the results of executing the command.  This data is device dependent.  See Appendix A for details of the command sturctures associated with particular device types.</description>
+				</parameter>
+			</function>
+			<function name="xstore_power_control" offset="20" mandatory="true">
+				<name>Power Control</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Put the specified device into the specified power state.</description>
+				<prerequisite>The specified device has been queried to determine the supported power levels using xstore_get_device_info_by_num() or xstore_get_device_info_by_name().  The device is not already in the power state to be set, and the device supports the power state to be set.  The power transition is permitted (see section 3.1.3.1).</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>The storage device to be controlled.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="powerState" argPassMode="byVal" direction="in" allowedValue="enum" definitions="XSTORE_POWER_">
+					<description>One of the XSTORE_POWER_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xstore_get_power_state" offset="21" mandatory="true">
+				<name>Get Power State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the current power state of the specified device.</description>
+				<prerequisite>The device name has been found using xstore_get_device_info_by_num().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>The storage device to be queried for power state.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="powerState" argPassMode="byRef" direction="out" allowedValue="enum" definitions="XSTORE_POWER_">
+					<description>The returned power state.  This shall be one of the XSTORE_POWER_* constants.</description>
+				</parameter>
+			</function>
+			<definition name="XSTORE_SMART_ATTRIBUTE_" definitionType="enum">
+				<name>SMART Attribute</name>
+				<creation>
+					<documentIdentifier issue="11"/>
+				</creation>
+				<description>The SMART attributes supported by this API. Since an HDD vendor is free to implement only a selected set of attributes an individual device may not support all these attributes.</description>
+				<define name="XSTORE_SMART_ATTRIBUTE_READ_ERRORS">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<description>Attribute which provides information about the number of read errors on the disk.</description>
+				</define>
+				<define name="XSTORE_SMART_ATTRIBUTE_REALLOCATED_SECTORS">
+					<value base="16">05</value>
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<description>Attribute which provides information about the number of reallocated sectors on the disk.</description>
+				</define>
+				<define name="XSTORE_SMART_ATTRIBUTE_HDD_TEMPERATURE">
+					<value base="16">C2</value>
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<description>Attribute which provides details of the HDD temperature.</description>
+				</define>
+			</definition>
+			<definition name="XSTORE_SMART_ATTR_FLAGS_" definitionType="bitfield">
+				<name>SMART Attribute Flag</name>
+				<creation>
+					<documentIdentifier issue="11"/>
+				</creation>
+				<description>The attribute flags provide information about the way the disk handles the collecting and reporting of the corresponding attribute.</description>
+				<define name="XSTORE_SMART_ATTR_FLAGS_PREFAILURE">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<description>If this flag is set, then imminent loss of data is predicted to occur when the normalised value of the corresponding attribute is lower than the threshold value.</description>
+				</define>
+				<define name="XSTORE_SMART_ATTR_FLAGS_ONLINE">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<description>If this flag is set, the device collects the corresponding attribute data in online mode, otherwise the device collects the attribute data in offline mode.</description>
+				</define>
+				<define name="XSTORE_SMART_ATTR_FLAGS_ACTUALVALUE_VALID">
+					<value base="16">4000</value>
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<description>If this attribute flag is set, the associated actual value returned for the attribute is valid. Otherwise the client shall ignore this value.</description>
+				</define>
+				<define name="XSTORE_SMART_ATTR_FLAGS_NOT_SUPPORTED">
+					<value base="16">8000</value>
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<description>If this attribute flag is set, the specified attribute is not supported.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="xstore_get_smart_attribute" offset="22">
+				<name>Get SMART Attributes</name>
+				<creation>
+					<documentIdentifier issue="11"/>
+				</creation>
+				<description>Get specific attribute details for a specific device.</description>
+				<prerequisite>The API library reports the XSTORE_FEATURE_SMART_ATTRIBUTES feature.</prerequisite>
+				<prerequisite>The device supports ATA passthrough as indicated by the XSTORE_DEVICE_FEATURE_ATA_PASSTHROUGH feature.</prerequisite>
+				<type name="XStoreSMARTAttribute">
+					<creation>
+						<documentIdentifier issue="11"/>
+					</creation>
+					<struct>
+						<use>This structure holds the details of an attribute.</use>
+						<member type="uint16_t" direction="out" name="attributeFlags" argPassMode="byVal">
+							<use>Zero or more of the XSTORE_SMART_ATTR_FLAGS_* flags.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="normalisedValue" argPassMode="byVal">
+							<use>The normalised value of the attribute. This shall be a value between 1 and 253. where 1 represents the worst case value, 100 a nominal value and 253 the best value.
+This value is only valid if attributeFlags is not XSTORE_SMART_ATTR_FLAGS_NOT_SUPPORTED.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="worstValue" argPassMode="byVal">
+							<use>The smallest normalised value that the disk has recorded at any time during the period(s) when SMART was enabled.
+This value is only valid if attributeFlags is not XSTORE_SMART_ATTR_FLAGS_NOT_SUPPORTED.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="threshold" argPassMode="byVal">
+							<use>Normalised vendor-specific threshold value of the attribute. If the normalised value is less than the threshold value then the attribute is said to have failed.
+This value is only valid if attributeFlags is not XSTORE_SMART_ATTR_FLAGS_NOT_SUPPORTED.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="actualValue" dimension="6" argPassMode="byVal">
+							<use>The actual value of the specified attribute (if available). This value is only valid if attributeFlags is not XSTORE_SMART_ATTR_FLAGS_NOT_SUPPORTED and the XSTORE_SMART_ATTR_FLAGS_ACTUALVALUE_VALID attribute flag bit is set in attributeFlags. This value shall be zero otherwise.
+If available, this is derived from the raw value of the attribute as read directly from the device. The LSB of the actual value is returned in actualValue[0] and the MSB in actualValue[6].
+The interpretation of this value depends on the attribute type, as shown in table 15 below.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XStoreDeviceInfo" fulltype="const XStoreDeviceInfo * %s" direction="in" name="device" argPassMode="byRef"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="attributeID" argPassMode="byVal"/>
+				<parameter type="XStoreSMARTAttribute" fulltype="XStoreSMARTAttribute * const %s" direction="out" name="attributeInfo" argPassMode="byRef"/>
+			</function>
+			<type name="XStoreEncryption">
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<struct>
+					<use>This structure provides details of the encryption algorithm to be used when accessing the encrypted volume. Depending on the selection of the encryption algorithm, this structure also identifies the cipher chaining mode, initialisation vector and hash algorithm.
+Note	The passphrase for the encryption mechanism is not included in this structure.</use>
+					<member type="uint32_t" direction="in" name="encryptionAlgorithm" argPassMode="byVal" allowedValue="enum" definitions="XSTORE_FEATURE_LV_EA_">
+						<use>Identifies the encryption algorithm to be used. This shall be one of the XSTORE_FEATURE_LV_EA_* constants supported by the library.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="chainingMode" argPassMode="byVal" allowedValue="enum" definitions="XSTORE_FEATURE_LV_CC_">
+						<use>Identifies the cipher chaining mode to be used. This shall be one of the XSTORE_FEATURE_LV_CC_* constants supported by the library.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="initialisationVector" argPassMode="byVal" allowedValue="enum" definitions="XSTORE_FEATURE_LV_IV_">
+						<use>Identifies the initialisation vector to be used. This shall be one of the XSTORE_FEATURE_LV_IV_* constants supported by the library.</use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="false" name="xstore_get_volume_encryption_features" offset="26">
+				<name>Get Volume Encryption Features</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description>Return the volume encryption features supported by the API library.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t *const %s" direction="out" name="encryptions" argPassMode="byRef" allowedValue="bitfield" definitions="XSTORE_LV_FEATURE_EA_"/>
+				<parameter type="uint32_t" fulltype="uint32_t *const %s" direction="out" name="ivs" argPassMode="byRef" allowedValue="bitfield" definitions="XSTORE_LV_FEATURE_IV_"/>
+				<parameter type="uint32_t" fulltype="uint32_t *const %s" direction="out" name="chains" argPassMode="byRef" allowedValue="bitfield" definitions="XSTORE_LV_FEATURE_CC_"/>
+			</function>
+			<function mandatory="false" name="xstore_create_encrypted_volume" offset="27">
+				<name>Create an Encrypted Volume</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description>Create an encrypted volume from an underlying storage device or partition.</description>
+				<definition name="XSTORE_LV_SOURCE_" definitionType="enum">
+					<name>Volume Source Type</name>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+					<description>These definitions identify the type of device underlying the logical volume – a physical storage device or a partition.</description>
+					<define name="XSTORE_LV_SOURCE_DEVICE">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="13"/>
+						</creation>
+						<description>The source of the logical volume is a physical storage device.</description>
+					</define>
+					<define name="XSTORE_LV_SOURCE_PARTITION">
+						<value base="16">02</value>
+						<creation>
+							<documentIdentifier issue="13"/>
+						</creation>
+						<description>The source of the logical volume is a partition on a storage device.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="sourceType" argPassMode="byVal"/>
+				<parameter type="DeviceName" fulltype="DeviceName %s" direction="in" name="source" argPassMode="byVal"/>
+				<parameter type="xint64_t" fulltype="xint64_t %s" direction="in" name="sectorStart" argPassMode="byVal"/>
+				<parameter type="xint64_t" fulltype="xint64_t %s" direction="in" name="sectorCount" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t *%s" direction="in" name="clientName" argPassMode="byRef"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="clientNameLength" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t *%s" direction="in" name="passphrase" argPassMode="byRef"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="passphraseLength" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="encryption" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="chain" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="iVector" argPassMode="byVal"/>
+				<parameter type="DeviceName" fulltype="DeviceName *const %s" direction="out" name="volume" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="xstore_delete_encrypted_volume" offset="28">
+				<name>Delete an Encrypted Volume</name>
+				<creation>
+					<documentIdentifier issue="13"/>
+				</creation>
+				<description>Remove a logical volume from the set of encrypted volumes.</description>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName %s" direction="in" name="volume" argPassMode="byVal"/>
+			</function>
+<!-- Note function offset 29 used for xstore_configure_partition_table -->
+			<definition name="XSTORE_ATA_" definitionType="enum">
+				<name>ATA Command</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="XSTORE_ATA_DEVICE_RESET">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_DOWNLOAD_MICROCODE">
+					<value base="16">92</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_DEVICE_DIAGNOSTIC">
+					<value base="16">90</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_FLUSH_CACHE">
+					<value base="16">E7</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_FLUSH_CACHE_EXT">
+					<value base="16">EA</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_GET_MEDIA_STATUS">
+					<value base="16">DA</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_IDENTIFY_DEVICE">
+					<value base="16">EC</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_IDENTIFY_PACKET">
+					<value base="16">A1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_MEDIA_EJECT">
+					<value base="16">ED</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_MEDIA_LOCK">
+					<value base="16">DE</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_MEDIA_UNLOCK">
+					<value base="16">DF</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_PACKET">
+					<value base="16">A0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_SMART">
+					<value base="16">B0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_BUFFER">
+					<value base="16">E4</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_BUFFER">
+					<value base="16">E8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_DMA">
+					<value base="16">C8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_DMA">
+					<value base="16">CA</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_DMA_EXT">
+					<value base="16">25</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_DMA_EXT">
+					<value base="16">35</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_DMA_QUEUED">
+					<value base="16">C7</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_DMA_QUEUED">
+					<value base="16">CC</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_DMA_QUEUED_EXT">
+					<value base="16">26</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_DMA_QUEUED_EXT">
+					<value base="16">36</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_MULTIPLE">
+					<value base="16">C4</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_MULTIPLE">
+					<value base="16">C5</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_MULTIPLE_EXT">
+					<value base="16">29</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_MULTIPLE_EXT">
+					<value base="16">39</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_SECTOR">
+					<value base="16">20</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_SECTOR">
+					<value base="16">30</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_READ_SECTOR_EXT">
+					<value base="16">24</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_ATA_WRITE_SECTOR_EXT">
+					<value base="16">34</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XStoreATAInRegisters">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries images of the ATA registers to be set before the command is executed. In general, the meaning of the registers is command-specific.</use>
+					<member type="uint8_t" direction="in" name="commandReg" argPassMode="byVal">
+						<use>The value to be written to the ATA command register prior to execution of the command. This shall correspond to one of the supported ATA commands listed above. The command values are defined in the ATA specification (see ANSI NCITS T13 1410D – AT Attachment with Packet Interface – 6 (ATA/ATAPI-6)).</use>
+					</member>
+					<member type="uint8_t" direction="in" name="devControlReg" argPassMode="byVal">
+						<use>The value to be written to the device control register prior to the command.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="devHeadReg" argPassMode="byVal">
+						<use>The value to be written to the device head register prior to the command.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="cylHighReg" argPassMode="byVal">
+						<use>The value to be written to the device cylinder high register prior to the command.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="cylLowReg" argPassMode="byVal">
+						<use>The value to be written to the device cylinder low register prior to the command.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="featuresReg" argPassMode="byVal">
+						<use>The value to be written to the features register prior to the command.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="sectorCountReg" argPassMode="byVal">
+						<use>The value to be written to the sector count register prior to the command.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="sectorNumberReg" argPassMode="byVal">
+						<use>The value to be written to the sector number register prior to the command.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreATAOutRegisters">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure holds copies of the ATA registers after the command has completed. In general, the meaning of the registers is command-specific.</use>
+					<member type="uint8_t" direction="out" name="devHeadReg" argPassMode="byVal">
+						<use>The value of the device head register after the command executes.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="errorReg" argPassMode="byVal">
+						<use>The error status of the command.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="cylHighReg" argPassMode="byVal">
+						<use>The value of the cylinder high register after the command executes.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="cylLowReg" argPassMode="byVal">
+						<use>The value of the cylinder low register after the command executes.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="sectorCountReg" argPassMode="byVal">
+						<use>The value of the sector count register after the command executes.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="sectorNumberReg" argPassMode="byVal">
+						<use>The value of the sector number register after the command executes.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="statusReg" argPassMode="byVal">
+						<use>The status register after the command executes.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreATADeviceCommand">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the passthrough command to be sent to the device.</use>
+					<member type="XStoreATAInRegisters" direction="in" name="inAtaRegs" argPassMode="byRef">
+						<use>The ATA register values to be used for the command. Register meanings vary with the command.</use>
+					</member>
+					<member type="XStoreATAOutRegisters" direction="out" name="outAtaRegs" argPassMode="byRef">
+						<use>ATA register values on completion of the command. The validity of these registers depends both on the command being executed, and the success of the command.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="dataLength" argPassMode="byVal">
+						<use>The number of bytes to be transferred during the data in or data out phases of the command.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="inBuffer" argPassMode="byRef">
+						<use>A pointer to the buffer area containing the data to be written to the device during the data in phase of the command (for example, 512 bytes of data for the WRITE SECTOR command). NULL if the command has no write data phase.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="outBuffer" argPassMode="byRef">
+						<use>A pointer to the buffer area where the output data from the data out phase of the command shall be placed (for example, 512 bytes of drive data for the IDENTIFY DEVICE command). The buffer shall always be of sufficient size to hold the output data. NULL if the command has no read data phase.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="packetLength" argPassMode="byVal">
+						<use>The number of bytes in packetCmd.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="packetCmd" argPassMode="byRef">
+						<use>The series of bytes that constitute the ATAPI command packet.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreScsiCdb">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint8_t" direction="in" name="cdbLength" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="uint8_t" direction="in" name="cdb" dimension="16" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreScsiSense">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint8_t" direction="out" name="requestSenseData" dimension="18" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreScsiDeviceCommand">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="XStoreScsiCdb" direction="in" name="command" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="uint32_t" direction="in" name="dataLength" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="uint8_t" direction="out" name="outBuffer" argPassMode="byRef">
+						<use/>
+					</member>
+					<member type="uint8_t" direction="in" name="inBuffer" argPassMode="byRef">
+						<use/>
+					</member>
+					<member type="uint8_t" direction="out" name="status" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="XStoreScsiSense" direction="out" name="sense" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+			<definition name="XSTORE_FS_NFS_" definitionType="enum">
+				<name/>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="XSTORE_FS_NFS_PATH_LEN">
+					<value base="10">256</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XStoreFSNFSMount">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint32_t" direction="in" name="serverIpAddress" argPassMode="byVal">
+						<use>NFS server IP address</use>
+					</member>
+					<member type="uint32_t" direction="in" name="serverPort" argPassMode="byVal">
+						<use>NFS server port number. If 0, the Linux portmapper utility (see Linux documentation) is used to determine the NFS server port number.</use>
+					</member>
+					<member type="char" direction="in" name="serverMountPoint" argPassMode="byVal" dimension="XSTORE_FS_NFS_PATH_LEN">
+						<use>NFS server mount point.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreFSEXT2Format">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint32_t" direction="in" name="blockSize" argPassMode="byVal">
+						<use>The block size to be used when formatting this file system.
+						Block size can be 1024, 2048 or 4096 bytes.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreFSEXT3Format">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint32_t" direction="in" name="blockSize" argPassMode="byVal">
+						<use>The block size to be used when formatting this file system.
+						Block size can be 1024, 2048 or 4096 bytes.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XSTORE_FS_XTVFS_SECTOR_" definitionType="enum">
+				<name/>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="XSTORE_FS_XTVFS_SECTOR_DEFAULT">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_FS_XTVFS_SECTOR_4K">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSTORE_FS_XTVFS_FAST_BOOT_" definitionType="enum">
+				<name>Mounting Parameters</name>
+				<creation>
+					<documentIdentifier issue="16"/>
+				</creation>
+				<description></description>
+				<define name="XSTORE_FS_XTVFS_FAST_BOOT_ENABLE">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="16"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSTORE_FORMAT_EXT_" definitionType="bitfield">
+				<name/>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="XSTORE_FORMAT_EXT_FMT_UPGRADE">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_FORMAT_EXT_FMT_DESTRUCTIVE">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSTORE_FORMAT_EXT_FS_" definitionType="bitfield">
+				<name/>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="XSTORE_FORMAT_EXT_FS_EXT2">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_FORMAT_EXT_FS_EXT3">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_FORMAT_EXT_FS_EXT4">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="14"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XStoreFSEXTFormat">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint32_t" direction="in" name="blockSize" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="uint32_t" direction="in" name="fmtFlags" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="uint32_t" direction="in" name="fsFlags" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+			<definition name="XSTORE_MOUNT_EXT_" definitionType="enum">
+				<name/>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="XSTORE_MOUNT_EXT_NONE">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_MOUNT_EXT_WRITEBACK">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_MOUNT_EXT_ORDERED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_MOUNT_EXT_JOURNALED">
+					<value base="16">00000003</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XSTORE_MOUNT_EXT_BARRIER">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="13"/>
+					</creation>
+				</define>
+				<define name="XSTORE_MOUNT_EXT_EXT4_ASYNC_COMMIT">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="14"/>
+					</creation>
+					<description>Commit blocks can be written to disk without waiting for descriptor blocks.</description>
+				</define>
+				<define name="XSTORE_MOUNT_EXT_EXT4_NOXATTR">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="14"/>
+					</creation>
+					<description>Disable extended user attributes. Extended user attributes are enabled by default.</description>
+				</define>
+				<define name="XSTORE_MOUNT_EXT_EXT4_NO_DEFALLOC">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="14"/>
+					</creation>
+					<description>Disable delayed block allocation. By default, block allocation is deferred until just before the blocks are written to the device. This flag disables this action, such that blocks are allocated when data is transferred from user space.</description>
+				</define>
+                <define name="XSTORE_MOUNT_EXT_EXT4_JOURNAL_CHECKSUM">
+                    <value base="16">00000040</value>
+                    <creation>
+                        <documentIdentifier issue="18"/>
+                    </creation>
+                    <description>Enable journal checksum checks to prevent the replay of corrupt journal data when mounting the partition. This flag shall only be used if the implementation supports the feature XSTORE_FEATURE_FS_EXT4_CHECKSUMS and the partition is being mounted with journaling enabled.</description>
+                </define>                   
+			</definition>
+			<type name="XStoreFSEXTMount">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint32_t" direction="in" name="flags" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreFSEXTMountEx">
+				<creation>
+					<documentIdentifier issue="14"/>
+				</creation>
+				<struct>
+					<use>The mountData parameter in the function xstore_mount_partition() shall point to a structure of this type if the function XStorePartitionInfo structure includes the XSTORE_PARTITION_FEATURE_EXT4 feature flag.</use>
+					<member type="uint32_t" direction="in" name="flags" argPassMode="byVal" allowedValue="bitfield" definitions="XSTORE_MOUNT_EXT_">
+						<use>This field shall be a combination of the XSTORE_MOUNT_EXT_* constants which specify how the partition is to be mounted.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="commitInterval" argPassMode="byVal">
+						<use>The interval in seconds between synchronisation of data and metadata. Lower values reduce data loss in the event of power loss. Larger values improve performance.
+A value of 0 selects the default interval of 5 seconds.
+</use>
+					</member>
+					<member type="uint16_t" direction="in" name="inodeReadahead" argPassMode="byVal">
+						<use>The maximum number of inode table blocks that the read-ahead algorithm will pre-load into the cache.
+A value of 0 selects the default value of 32.
+</use>
+					</member>
+				</struct>
+			</type>
+
+<!-- Undocumented -->
+			<definition name="XSTORE_FS_MHNVRAMFS_FILENAME_SIZE" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"></documentIdentifier>
+				</creation>
+				<description></description>
+				<define name="XSTORE_FS_MHNVRAMFS_FILENAME_SIZE">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1"></documentIdentifier>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSTORE_FS_MHNVRAMFS_FIX_INDICATOR" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"></documentIdentifier>
+				</creation>
+				<description></description>
+				<define name="XSTORE_FS_MHNVRAMFS_FIX_INDICATOR">
+					<value base="16">80</value>
+					<creation>
+						<documentIdentifier issue="1"></documentIdentifier>
+					</creation>
+				</define>
+			</definition>
+			<type name="XStoreFSMHNVRAMFSEntry">
+				<creation>
+					<documentIdentifier issue="1"></documentIdentifier>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="unsigned char" dimension="XSTORE_FS_MHNVRAMFS_FILENAME_SIZE" direction="both" name="filename" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint32_t" direction="both" name="relativeStart" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint32_t" direction="both" name="relativeEnd" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint8_t" direction="both" name="uid" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint8_t" direction="both" name="gid" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint8_t" direction="both" name="relocatable" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreFSMHNVRAMFSFormat">
+				<creation>
+					<documentIdentifier issue="1"></documentIdentifier>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="int32_t" direction="both" name="relativeSuperBlock" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint8_t" direction="both" name="superBlockImmutable" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint32_t" direction="both" name="numFileEntries" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="XStoreFSMHNVRAMFSEntry" direction="both" name="fileEntries" argPassMode="byRef">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="XStoreFSMHNVRAMFSMount">
+				<creation>
+					<documentIdentifier issue="1"></documentIdentifier>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="int32_t" direction="both" name="relativeSuperBlock" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+<!-- End of undocumented -->
+
+		</interface>
+	</group>
+</helper>

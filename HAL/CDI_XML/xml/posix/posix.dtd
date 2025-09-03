@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- The root element of all evil -->
+<!ELEMENT interface ((documentIdentifier, header*))>
+<!ATTLIST interface
+	name CDATA #REQUIRED
+>
+
+<!-- This element traces the lifecycle of other elements, according to the associated interface document.
+The cre/creab elements state when the enclosing element was created.
+	If creab is not present it is assumed to contain the value "0".
+The obs/obsab elements state when the enclosing element was obsoleted.
+	If obsab is not present it is assumed to contain the value "0".
+	If obs is not present it means that the enclosing element has not yet been obsoleted.
+The rem/remab elements state when the enclosing element was removed.
+	If remab is not present it is assumed to contain the value "0".
+	If rem is not present it means that the enclosing element has not yet been removed.
+
+Where an element could contain a status element but does not it means that the enclosing element was created with version 1 AB 0 of the associated document.
+-->
+<!ELEMENT status EMPTY>
+<!ATTLIST status
+	cre CDATA #REQUIRED
+	creab CDATA #IMPLIED
+	obs CDATA #IMPLIED
+	obsab CDATA #IMPLIED
+	rem CDATA #IMPLIED
+	remab CDATA #IMPLIED
+>
+
+<!-- This element is used both to identify the latest document edition that the XML specifies the headers for. -->
+<!ELEMENT documentIdentifier EMPTY>
+<!ATTLIST documentIdentifier
+	issue CDATA #REQUIRED
+	ab CDATA #IMPLIED
+>
+
+<!-- There is one header element for each C header to be created -->
+<!ELEMENT header (status,(includes|function|macro|define|structure|typedef|lvalue|requires|provides|comment|hcomment|declaration)*)>
+<!ATTLIST header
+	non_posix (no|yes) "no"
+ 	name CDATA #REQUIRED
+>
+
+<!-- This is used to indicate that the enclosing header automatically
+includes the header given in the name attribute -->
+<!ELEMENT includes (status)>
+<!ATTLIST includes
+	name CDATA #REQUIRED
+>
+
+<!-- <requires> and <provides> are used to wrap elements that will be called in between header files.
+For instance dirent.h requires ino_t which comes from sys/types.h, and POSIX says that if dirent.h is included then ino_t shall be made available, even though it is properly defined in sys/types.h.
+
+In other words dirent.h must internally #include part but not all of <sys/types.h>, while a later #include of sys/types.h should make the rest of sys/types.h available without duplicating the definition of ino_t
+This is only used in the posix subset, which is a good thing because it ends up creating a maze of #ifdef __need_ino_t__ type macros.
+
+The two elements used are <requires> and <provides>. In the example given the <typedef> that defines ino_t in sys/types.h would be wrapped in <provides tag="ino_t">, while the <header> that defines dirent.h would contain a <requires header="sys/types.h" tag="ino_t"/> element
+ -->
+<!ELEMENT provides (status,(function|macro|define|structure|typedef|lvalue|comment|hcomment)*)>
+<!ATTLIST provides
+	tag CDATA #REQUIRED
+>
+<!ELEMENT requires (status)>
+<!ATTLIST requires
+	header CDATA #REQUIRED
+	tag CDATA #REQUIRED
+>
+
+<!-- Comments can be inserted more or less anywhere. A <comment> is inserted
+both in the C file and in the header file. A <hcomment> is only inserted in
+the header file. -->
+<!ELEMENT comment (#PCDATA|status)*>
+<!ELEMENT hcomment (#PCDATA|status)*>
+
+
+<!-- A function definition -->
+<!ELEMENT function (status,returns, takes*)>
+<!ATTLIST function
+	name CDATA #REQUIRED
+	legacy_only (yes|no) "no"
+>
+
+<!-- A macro definition - i.e. a #define that takes parameters -->
+<!ELEMENT macro (status,((returns?, takes+)| definition))>
+<!ATTLIST macro
+	name CDATA #REQUIRED
+>
+
+<!-- A definition - i.e. a #define that does not take parameters -->
+<!ELEMENT define (status,(definition|returns)?)>
+<!ATTLIST define
+	name CDATA #REQUIRED
+	type CDATA #IMPLIED
+	non_posix (no|yes) "no"
+>
+
+<!-- These should contain the name of a standard type like int/char/const void */etc, or one that
+     is defined elsewhere in the XML. -->
+<!ELEMENT returns (#PCDATA)>
+<!ELEMENT takes (#PCDATA)>
+
+<!-- If the definition of a macro or define is set by POSIX then it is given in a definition element.-->
+<!ELEMENT definition (#PCDATA)>
+
+<!ELEMENT structure (status,(struct_elem|union|inner_struct)*)>
+<!ATTLIST structure
+	name CDATA #REQUIRED
+>
+
+<!ELEMENT inner_struct (struct_elem|union|inner_struct)+>
+<!ATTLIST inner_struct
+	name CDATA #REQUIRED
+>
+
+<!ELEMENT struct_elem EMPTY>
+<!ATTLIST struct_elem
+	name CDATA #REQUIRED
+	type CDATA #REQUIRED
+>
+
+<!ELEMENT union (struct_elem|union|inner_struct)+>
+<!ATTLIST union
+	name CDATA #REQUIRED
+>
+
+<!-- A typedef can either use a definition attribute for typedefs of the form:
+typedef foo bar
+or it can use a structure element for typedefs of the form:
+typedef struct foo{
+    element wib;
+} bar;
+-->
+<!ELEMENT typedef (status, structure?)>
+<!ATTLIST typedef
+	name CDATA #REQUIRED
+	definition CDATA #IMPLIED
+>
+
+<!-- This is the special case for the errno lvalue in the errno.h header file. -->
+<!ELEMENT lvalue (status)>
+<!ATTLIST lvalue
+	name CDATA #REQUIRED
+	type CDATA #REQUIRED
+>
+
+<!ELEMENT declaration (status)>
+<!ATTLIST declaration
+	name CDATA #REQUIRED
+	type CDATA #REQUIRED
+>

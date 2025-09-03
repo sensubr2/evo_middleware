@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<!--<?xml-stylesheet type="text/xsl" href="cdi_headers"?>-->
+
+<!--<?xml-stylesheet type="text/xsl" href="ioctlCheatSheet.xsl" ?>-->
+
+<?xml-stylesheet type="text/xsl" href="cdi_specpdf.xsl" ?>
+<cdi name="">
+	<documentIdentifier ab="" issue="1" oldname="EY.IC.CRX.1172">FOS-ICD-002</documentIdentifier>
+	<name>MediaHighway Fusion OS Common Interface Supplement</name>
+	<group groupID="CDI_DVBCI_ID" name="DVB-CI">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_DVBCICON_BASE" name="DVB-CI Controller">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description/>
+			<deviceEntry deviceType="multiple">dvbcicontroller</deviceEntry>
+			<cdiIncludeFile>CDI/include/dvbcicontroller.h</cdiIncludeFile>
+			<cdiIncludes>dvbci_ioctl.h</cdiIncludes>
+			<cdiIncludes>common.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<customisationType mandatory="true">DVBCIControllerCapsV0</customisationType>
+				<customisationIoctlParam ioctlName="DVBCICONTROLLER_GET_CAPS_EX_VERSIONS" mandatory="true">versions</customisationIoctlParam>
+			</customisations>
+			<definition definitionType="enum" name="DVBCICONTROLLER_CAP_V">
+				<name>Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+The capabilities versions supported by a DVB-CI Controller device.
+				</description>
+				<define name="DVBCICONTROLLER_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="DVBCICONTROLLER_GET_SOURCE_CONNECTION_NAME" offset="0">
+				<name>Get Connection Name</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+Query the name of a source device that this DVB-CI Controller device can connect to.
+				</description>
+				<parameter argPassMode="byRef" direction="both" name="name" type="ConnectionName">
+					<description/>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DVBCICONTROLLER_ATTACH_SOURCE" offset="1">
+				<name>Attach Source</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+Attach a transport stream source device (for example, a Tuner device) to this DVB-CI Controller device.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<prerequisite>The names of the source devices that the DVB-CI Controller device can attach to have been queried with ioctl DVBCICONTROLLER_GET_SOURCE_CONNECTION_NAME.</prerequisite>
+				<parameter argPassMode="byRef" direction="in" name="arg" type="DeviceName ">
+					<description>
+Pointer to a structure containing the name of the source device to attach to this DVB-CI Controller device.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DVBCICONTROLLER_GET_CAPS_EX_VERSIONS" offset="2">
+				<name>Get Extended Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+Query the capabilities version supported by this DVB-CI Controller device.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<parameter argPassMode="byRef" direction="out" name="versions" type="uint32_t" definitions="DVBCICONTROLLER_CAP_V" allowedValue="enum">
+					<description>
+Pointer to the returned bitfield where one of the DVBCICONTROLLER_CAP_V* named bits is set to indicate the available capabilities version supported by this DVB-CI Controller device.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="false" name="DVBCICONTROLLER_GET_CAPS_EX" offset="3">
+				<name>Get Extended Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+Queries the extended capabilities of this DVB-CI Controller device.
+				</description>
+				<definition definitionType="bitfield" name="DVBCICONTROLLER_FEATURE_">
+					<name>DVB-CI Controller Features</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>
+The following define features that the DVB-CI Controller device supports.
+					</description>
+					<define name="DVBCICONTROLLER_FEATURE_SLOT_BYPASS">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>
+If this bit is set, the device allows the Transport Stream Interface bypass of individual slots to be controlled
+						</description>
+					</define>
+				</definition>
+				<type name="DVBCIControllerCapsEx">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>
+A DVBCIControllerCapsEx structure is used to retrieve the capabilities of a DVB-CI Controller device.
+						</use>
+						<member argPassMode="byVal" direction="in" modifier="none" name="version" type="uint32_t" definitions="DVBCICONTROLLER_CAP_V" allowedValue="enum">
+							<use>
+Bitfield where one DVBCICONTROLLER_CAP_V* named bit is set to indicate the capability structure to retrieve from this DVB-CI Controller device.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="out" modifier="none" name="capability" type="void">
+							<use>
+Pointer to a buffer containing the capability structure denoted by the version member. If version is DVBCICONTROLLER_CAP_VO, the capability structure to copy is DVBCIControllerCapsV0.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" modifier="none" name="capabilitySize" type="uint32_t">
+							<use>
+Size of the buffer pointed to by the capability member.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<type name="DVBCIControllerCapsV0">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>
+A DVBCIControllerCapsV0 structure is used to define the DVBCICONTROLLER_CAPS_V0 capabilities of a DVB-CI Controller device.
+						</use>
+						<member argPassMode="byVal" direction="out" modifier="none" name="features" type="uint32_t" definitions="DVBCICONTROLLER_FEATURE_" allowedValue="bitfield">
+							<use>
+Bit field where zero or more of the DVBCICONTROLLER_FEATURE_* named bits are set to indicate the features supported by this DVB-CI controller.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" modifier="none" name="numSourceConnections" type="uint8_t">
+							<use>
+Number of different source devices that this DVB-CI Controller device can attach to. The returned value represents the number of connectable transport stream source devices. This is a capability of the DVB-CI Controller device, not of any module which is inserted.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" modifier="none" name="numSlots" type="uint8_t">
+							<use>
+Number of slots that the DVB-CI Controller device manages and provides data to. These slots are indexed from 0 to numSlots-1.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter argPassMode="byRef" direction="both" name="caps" type="DVBCIControllerCapsEx ">
+					<description>
+Pointer to the returned structure containing the device capabilities.
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+	</group>
+</cdi>
+

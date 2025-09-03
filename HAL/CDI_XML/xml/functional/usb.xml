@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="USB">
+	<documentIdentifier issue="6"/>
+	<header name="nds/xusb.h">
+		<status cre="0"/>
+		<section name="General">
+			<status cre="0"/>
+			<function name="xusb_initialise">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>const int</takes>
+			</function>
+			<function name="xusb_terminate">
+				<status cre="0"/>
+				<returns>void</returns>
+			</function>
+		</section>
+		<section name="Device Discovery">
+			<status cre="0"/>
+			<define name="XUSB_DEVICE_FLAG_DRIVER_AVAILABLE">
+				<status cre="0"/>
+				<definition>(0x00000001)</definition>
+			</define>
+			<define name="XUSB_DEVICE_FLAG_SWITCHABLE">
+				<status cre="6"/>
+				<definition>(0x00000002)</definition>
+			</define>
+			<define name="XUSB_DEVICE_BUS_SPEED_LOW">
+				<status cre="0"/>
+				<definition>(0x01)</definition>
+			</define>
+			<define name="XUSB_DEVICE_BUS_SPEED_FULL">
+				<status cre="0"/>
+				<definition>(0x02)</definition>
+			</define>
+			<define name="XUSB_DEVICE_BUS_SPEED_HIGH">
+				<status cre="0"/>
+				<definition>(0x03)</definition>
+			</define>
+			<define name="XUSB_DEVICE_BUS_SPEED_SUPER">
+				<status cre="3"/>
+				<definition>(0x04)</definition>
+			</define>
+			<typedef name="XUSBDeviceInfo" definition="">
+				<status cre="0"/>
+				<structure name="">
+					<status cre="0"/>
+					<struct_elem type="uint16_t" name="vendorId"/>
+					<struct_elem type="uint16_t" name="productId"/>
+					<struct_elem type="uint8_t" name="class"/>
+					<struct_elem type="uint8_t" name="subClass"/>
+					<struct_elem type="uint8_t" name="protocol"/>
+					<struct_elem type="char" name="serialNumber[256]"/>
+					<struct_elem type="DeviceName" name="device"/>
+					<struct_elem type="uint32_t" name="flags"/>
+					<struct_elem type="uint32_t" name="features"/>
+					<struct_elem type="uint8_t" name="busSpeed"/>
+				</structure>
+			</typedef>
+			<define name="XUSB_DEVICE_STATUS_ACTIVE">
+				<status cre="5"/>
+				<definition>(0x00000001)</definition>
+			</define>
+			<define name="XUSB_DEVICE_STATUS_NO_DEVICE_CONNECTED">
+				<status cre="5"/>
+				<definition>(0x00000002)</definition>
+			</define>
+			<define name="XUSB_DEVICE_STATUS_SELF_POWERED">
+				<status cre="5"/>
+				<definition>(0x00000004)</definition>
+			</define>
+			<define name="XUSB_DEVICE_STATUS_ERROR_PORT_OVERCURRENT">
+				<status cre="5"/>
+				<definition>(0x00000008)</definition>
+			</define>
+			<define name="XUSB_DEFAULT_LANGUAGE">
+				<status cre="5"/>
+				<definition>(0x0000)</definition>
+			</define>
+			<typedef name="XUSBUnicodeString">
+				<status cre="5"/>
+				<structure name="">
+					<status cre="0"/>
+					<struct_elem type="uint8_t %s[256]" name="buf"/>
+					<struct_elem type="uint8_t" name="bufStrLen"/>
+				</structure>
+			</typedef>
+			<typedef name="XUSBExtraDeviceInfo">
+				<status cre="5"/>
+				<structure name="">
+					<status cre="5"/>
+					<struct_elem type="uint32_t" name="parentId"/>
+					<struct_elem type="uint8_t" name="deviceLevel"/>
+					<struct_elem type="uint32_t" name="deviceStatus"/>
+					<struct_elem type="uint8_t" name="portNumber"/>
+					<struct_elem type="uint16_t" name="languageID"/>
+					<struct_elem type="XUSBUnicodeString" name="uSerialNumber"/>
+					<struct_elem type="XUSBUnicodeString" name="uManufacturer"/>
+					<struct_elem type="XUSBUnicodeString" name="uProduct"/>
+				</structure>
+			</typedef>
+			<function name="xusb_get_num_devices">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>uint32_t *const</takes>
+			</function>
+			<function name="xusb_device_info_by_num">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>const uint32_t</takes>
+				<takes>XUSBDeviceInfo * const</takes>
+			</function>
+			<function name="xusb_device_info_by_name">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>const DeviceName * const</takes>
+				<takes>XUSBDeviceInfo * const</takes>
+			</function>
+			<function name="xusb_query_device">
+				<status cre="4"/>
+				<returns>int32_t</returns>
+				<takes>const DeviceName * const</takes>
+				<takes>XUSBDeviceInfo * const</takes>
+			</function>
+			<function name="xusb_get_device_language_ids">
+				<status cre="5"/>
+				<returns>int32_t</returns>
+				<takes>const DeviceName *const</takes>
+				<takes>uint16_t * const</takes>
+				<takes>uint8_t</takes>
+				<takes>uint8_t * const</takes>
+			</function>
+			<function name="xusb_extra_device_info_by_num">
+				<status cre="5"/>
+				<returns>int32_t</returns>
+				<takes>const uint32_t</takes>
+				<takes>const uint16_t</takes>
+				<takes>XUSBExtraDeviceInfo *const</takes>
+			</function>
+			<function name="xusb_extra_device_info_by_name">
+				<status cre="5"/>
+				<returns>int32_t</returns>
+				<takes>const DeviceName *const</takes>
+				<takes>const uint16_t</takes>
+				<takes>XUSBExtraDeviceInfo *const</takes>
+			</function>
+		</section>
+		<section name="Device Management">
+			<status cre="0"/>
+			<function name="xusb_bind_driver">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>const DeviceName * const</takes>
+			</function>
+			<function name="xusb_unbind_driver">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>const DeviceName * const</takes>
+			</function>
+			<function name="xusb_switch_mode">
+				<status cre="6"/>
+				<returns>int32_t</returns>
+				<takes>const DeviceName * const</takes>
+			</function>
+		</section>
+	</header>
+</interface>

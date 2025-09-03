@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="hotplug">
+	<documentIdentifier issue="3"/>
+	<header name="nds/xhotplug.h">
+		<status cre="1"/>
+		<section name="General">
+			<status cre="0"/>
+			<function name="xhotplug_initialise">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int</takes>
+			</function>
+			<function name="xhotplug_terminate">
+				<status cre="1"/>
+				<returns>void</returns>
+			</function>
+		</section>
+		<section name="Event Handling">
+			<status cre="0"/>
+			<define name="XHOTPLUG_EVENT_DEVICE_PLUGGED">
+				<status cre="1"/>
+				<definition>(0x00000001)</definition>
+			</define>
+			<define name="XHOTPLUG_EVENT_DEVICE_UNPLUGGED">
+				<status cre="1"/>
+				<definition>(0x00000002)</definition>
+			</define>
+			<define name="XHOTPLUG_DEVICE_TYPE_USB">
+				<status cre="1"/>
+				<definition>(0x00000001)</definition>
+			</define>
+			<define name="XHOTPLUG_DEVICE_TYPE_STORAGE">
+				<status cre="1"/>
+				<definition>(0x00000002)</definition>
+			</define>
+			<define name="XHOTPLUG_DEVICE_TYPE_NETWORK">
+				<status cre="1"/>
+				<definition>(0x00000004)</definition>
+			</define>
+			<define name="XHOTPLUG_DEVICE_TYPE_TUNER">
+				<status cre="3"/>
+				<definition>(0x00000008)</definition>
+			</define>
+			<define name="XHOTPLUG_DEVICE_TYPE_SERIAL">
+				<status cre="3"/>
+				<definition>(0x00000010)</definition>
+			</define>
+			<function name="xhotplug_open_event_queue">
+				<status cre="1"/>
+				<returns>int</returns>
+			</function>
+			<function name="xhotplug_close_event_queue">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>const int</takes>
+			</function>
+			<function name="xhotplug_subscribe_events">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int</takes>
+				<takes>const uint32_t</takes>
+			</function>
+			<typedef name="XHotplugEvent">
+				<status cre="1"/>
+				<structure name="">
+					<status cre="1"/>
+					<struct_elem type="uint32_t" name="event"/>
+					<struct_elem type="uint32_t" name="deviceType"/>
+					<struct_elem type="DeviceName" name="device"/>
+				</structure>
+			</typedef>
+			<function name="xhotplug_get_event">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int</takes>
+				<takes>XHotplugEvent *const</takes>
+			</function>
+		</section>
+	</header>
+</interface>

@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="DVB-CI Management Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="1">FOS-ICD-002</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface DVB Common Interface Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_NETWORK_BASE" name="Network Configuration">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description></description>
+			<apiEntry apiType="singleton">DVB-CI</apiEntry>
+			<helperIncludeFile>CDI/nds/xdvbci.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<type name="XDVBCIResourceId">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[4]">uint8_t</typeDef>
+			</type>
+			<definition name="XDVBCI_BYPASS_" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XDVBCI_BYPASS_ON">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Indicates that the transport stream shall bypass the DVB-CI slot or controller
+and shall not be presented on the Transport Stream Interface at all.</description>
+				</define>
+				<define name="XDVBCI_BYPASS_OFF">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Indicates that the transport stream shall be routed into the DVB-CI slot (if a
+module is inserted) or controller. If applicable, the processed stream shall then
+be routed to the next slot in the daisy chain.</description>
+				</define>
+			</definition>
+			<definition name="XDVBCI_EVENT_" definitionType="bitfield">
+				<name>API Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The events that the API library can generate are:</description>
+				<define name="XDVBCI_EVENT_MODULE_INSERTED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A compliant DVB-CI module has been inserted and is accessible through this
+DVB-CI slot.</description>
+				</define>
+				<define name="XDVBCI_EVENT_MODULE_REMOVED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A DVB-CI module has been removed and is now inaccessible.</description>
+				</define>
+				<define name="XDVBCI_EVENT_SESSION_REQUESTED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The DVB-CI module has requested the implementation to create a new session
+by sending an open_session_request SPDU (see EN 50221 V1, section 7.2.2). The
+client shall call xdvbci_session_accept() to accept or reject the session.</description>
+				</define>
+				<define name="XDVBCI_EVENT_SESSION_CLOSED">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The DVB-CI module has requested the implementation to delete an existing
+session by sending a close_session_request SPDU (see EN 50221 V1, section
+7.2.2). The session is no longer valid and if the client has resources associated
+with the session, the resources may be released.</description>
+				</define>
+				<define name="XDVBCI_EVENT_APDU_RECEIVED">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>An SPDU has been received containing one or more APDUs. The client shall
+retrieve the APDU or APDUs by a single call to xdvbci_get_APDU().</description>
+				</define>
+			</definition>
+			<function name="xdvbci_initialise" offset="1" mandatory="true">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initialises the DVB-CI API library.</description>
+				<prerequisite>The API library has not previously been initialised, or the API library has been
+terminated prior to being initialised again.</prerequisite>
+				<prerequisite>All DVB‐CI Controller device are in the Opened or Attached states.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="priority" argPassMode="byVal" direction="in"/>
+			</function>
+			<function mandatory="true" name="xdvbci_terminate" offset="2">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Terminate the DVB‐CI API library, including terminating all associated
+threads.</description>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xdvbci_open" offset="3">
+				<name>Open</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get a handle to refer to a DVB-CI slot on a specified DVB-CI Controller.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>The corresponding DVB-CI Controller device has been interrogated to discover
+the number of slots attached to it.</prerequisite>
+				<prerequisite>No handle is currently open to the requested controller and slot.</prerequisite>
+				<returns>void</returns>
+				<parameter type="DeviceName" fulltype="DeviceName %s" direction="in" name="device" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="int32_t *%s" direction="out" name="slot_handle" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdvbci_close" offset="4">
+				<name>Close</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Inform the library that a handle used to refer to a DVB-CI slot is no longer required.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>The handle is a valid open handle.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xdvbci_bypass_slot" offset="5">
+				<name>Bypass Slot</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Controls whether the transport stream is routed through an individual slot or
+bypasses it and is routed to the next slot in the daisy chain.
+NOTE…
+If the DVB-CI Controller devices do not provide the capability of
+bypassing an individual slot (XDVBCI_FEATURE_SLOT_BYPASS) this
+function must still be provided for C language linkage reasons, although
+it shall be non functional and shall not be called by the client in this
+case.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>The DVB-CI Controller device which controls this slot has indicated that it can
+bypass individual slots by setting the DVBCI_FEATURE_BYPASS_SLOT feature
+bit in the device capabilities.</prerequisite>
+				<returns>void</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="control" argPassMode="byVal" allowedValue="enum" definitions="XDVBCI_BYPASS_"/>
+			</function>
+			<function mandatory="true" name="xdvbci_bypass_controller" offset="6">
+				<name>Bypass Controller</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Control whether the transport stream is routed through the daisy chain
+attached to a particular DVB-CI Controller device or bypasses it entirely.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>void</returns>
+				<parameter type="DeviceName" fulltype="DeviceName %s" direction="in" name="device" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="control" argPassMode="byVal" allowedValue="enum" definitions="XDVBCI_BYPASS_"/>
+			</function>
+			<function mandatory="true" name="xdvbci_reset_command_interface" offset="7">
+				<name>Reset Command Interface</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Request that the Command Interface is reset for a slot (see R 206 001 V1 section
+A.2.2.1.1).
+This function shall be called whenever a module is inserted in a slot and at any
+other time the client needs to reset the Command Interface (for example, after a
+communication failure).</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>void</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdvbci_subscribe_events" offset="8">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Subscribe to the events that the API library can generate.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>void</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="events" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdvbci_poll" offset="9">
+				<name>Poll</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Determines which events have been generated.</description>
+				<prerequisite>The library has been initialised.</prerequisite>
+				<type name="XDVBCIEvent">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Contains the type of an event and details associated with it.</use>
+						<member type="uint32_t" direction="out" name="event" argPassMode="byVal" allowedValue="enum" definitions="XDVBCI_EVENT_">
+							<use>One of the XDVBCI_EVENT_* constants.</use>
+						</member>
+						<member type="int32_t" direction="out" name="slot_handle" argPassMode="byVal">
+							<use>A valid slot handle obtained with xdvbci_open(), used to identify the slot
+which originated the event.</use>
+						</member>
+						<member type="int32_t" direction="out" name="session_handle" argPassMode="byVal">
+							<use>Where the event is XDVBCI_EVENT_SESSION_CLOSED, this is the handle of
+the session being closed.
+Where the event is XDVBCI_EVENT_SESSION_REQUESTED, the
+implementation shall provide a new session handle to refer to this session
+in the future.
+Otherwise this field is unused.</use>
+						</member>
+						<member type="int32_t" direction="out" name="APDU_data_length" argPassMode="byVal">
+							<use>Where the event is XDVBCI_EVENT_APDU_RECEIVED, this is the length of the
+APDU data (the sum of the lengths of all APDUs received in one SPDU).
+Otherwise this field is unused.</use>
+						</member>
+						<member type="XDVBCIResourceId" direction="out" name="resource_id" argPassMode="byVal">
+							<use>Where the event is XDVBCI_EVENT_SESSION_REQUESTED, this is the
+resource identifier as specified in EN 50221 section 8.2.2.on which the slot
+is requesting a session.
+Otherwise this field is unused.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XDVBCIEvent" fulltype="XDVBCIEvent *%s" direction="out" name="event" argPassMode="byRef"/>
+				<parameter type="int" fulltype="const int %s" direction="in" name="timeout" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdvbci_session_open" offset="10">
+				<name>Session Open</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Opens a session to a given resource on a DVB‐CI module in a given slot.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+				<parameter type="XDVBCIResourceId" fulltype="const XDVBCIResourceId %s" direction="in" name="resource_id" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdvbci_session_close" offset="11">
+				<name>Closes a given session</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Closes a given session</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>The session has been previously opened using xdvbci_session_open() or
+accepted using xdvbci_session_accept().</prerequisite>
+				<returns>void</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="session_handle" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdvbci_session_accept" offset="12">
+				<name>Session Accept</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Accepts or denies a session request from a DVB-CI module.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>The session handle was received from an XDVBCI_EVENT_SESSION_REQUESTED event.</prerequisite>
+				<definition name="XDVBCI_SESSION_" definitionType="enum">
+					<name></name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>NOTE…
+The following definitions correspond to those in EN 50221, Table 7,
+Section 7.2.6.2 and shall be taken to have the same meanings. The
+description given here is for information only.</description>
+					<define name="XDVBCI_SESSION_ACCEPT">
+						<value base="16">00</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The session is accepted.</description>
+					</define>
+					<define name="XDVBCI_SESSION_DENY_NO_EXIST">
+						<value base="16">F0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The session is denied because the resource requested does not exist.</description>
+					</define>
+					<define name="XDVBCI_SESSION_UNAVAILABLE">
+						<value base="16">F1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The session is denied because although the resource exists it is unavailable.</description>
+					</define>
+					<define name="XDVBCI_SESSION_VERSION">
+						<value base="16">F2</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The session is denied because although the resource exists its version is lower
+than that requested.</description>
+					</define>
+					<define name="XDVBCI_SESSION_BUSY">
+						<value base="16">F3</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The session is denied because the resource is busy.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="session_handle" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" direction="in" name="decision" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdvbci_apdu_send" offset="13">
+				<name>Send APDU</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Sends one or more APDUs on a given session and slot.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="session_handle" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="length" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t *%s" direction="in" name="data" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdvbci_apdu_receive" offset="14">
+				<name>Receive APDU</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Receives one or more APDUs from a given session and slot.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>An XDVBCI_EVENT_APDU_RECEIVED event has been received for the given session and slot.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="slot_handle" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="int32_t *%s" direction="out" name="session_handle" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="length" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t *%s" direction="both" name="data" argPassMode="byVal"/>
+			</function>
+		</interface>
+	</group>
+</helper>
+

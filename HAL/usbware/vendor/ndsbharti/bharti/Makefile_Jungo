@@ -1,0 +1,11 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../../..
+
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jungo_x_nds_if.$(OBJ_EXT) net_dev.$(OBJ_EXT) acm_dev.$(OBJ_EXT) 
+
+L_TARGET = port_nds_wrap.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

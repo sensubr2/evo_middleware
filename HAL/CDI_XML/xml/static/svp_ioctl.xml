@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0">
+    <filename>CDI/include/svp_ioctl.h</filename>
+    <contents>/*
+CDI header file for SVP IOCTL definitions.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_SVP_IOCTL_H__
+#define __NDS_CDI_SVP_IOCTL_H__
+
+#include &lt;common_ioctl.h&gt;
+
+#ifndef CDI_SVP_ID
+#error CDI_SVP_ID not defined.
+#endif
+
+#define CDI_DEV_NSK_BASE          (0x00U)
+#define CDI_DEV_SVPCPMCTRL_BASE   (0x20U)
+#define CDI_DEV_SVPCPMCHAN_BASE   (0x40U)
+
+#endif /* __NDS_CDI_SVP_IOCTL_H__ */
+/* End of File. */
+</contents>
+  </version>
+</staticheader>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0">
+    <filename>CDI/include/cdi_net_if.h</filename>
+    <contents>/*
+CDI header file for net/if.h inclusion.
+Define __NET_IF_HEADER for the platform if net/if.h is not available.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_NET_IF_H__
+#define __NDS_CDI_NET_IF_H__
+
+#ifdef __NET_IF_HEADER
+#include __NET_IF_HEADER
+#else
+#include &lt;net/if.h&gt;
+#endif
+
+#endif /* __NDS_CDI_NET_IF_H__ */
+/* End of File. */</contents>
+  </version>
+</staticheader>
+

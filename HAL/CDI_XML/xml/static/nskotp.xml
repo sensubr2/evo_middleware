@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0" endissue="1">
+    <filename>CDI/include/nskotp.h</filename>
+    <contents>/*
+CDI header file for NSK OTP definitions.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_NSKOTP_H__
+#define __NDS_CDI_NSKOTP_H__
+
+#define OPT_DESC_TAG_NSK_ID           (0x20)
+#define OPT_DESC_TAG_NSK_BULK128_0    (0x21)
+#define OPT_DESC_TAG_NSK_BULK128_1    (0x22)
+#define OPT_DESC_TAG_NSK_BULK128_2    (0x23)
+#define OPT_DESC_TAG_NSK_BULK128_3    (0x24)
+
+#endif /* __NDS_CDI_NSKOTP_H__ */
+</contents>
+  </version>
+</staticheader>

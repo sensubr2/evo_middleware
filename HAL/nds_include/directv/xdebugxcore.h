@@ -1,0 +1,1 @@
+../../xdebug/export/xdebugxcore.h

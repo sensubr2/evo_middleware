@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="utils">
+	<documentIdentifier issue="7"/>
+	<header name="nds/xstd.h">
+		<status cre="0"/>
+		<includes name="stdint.h"><status cre="0"/></includes>
+		<section name="Placeholder">
+			<status cre="0"/>
+			<typedef name="xint64_t" definition="">
+				<status cre="0"/>
+				<structure name="">
+					<status cre="0"/>
+					<struct_elem type="int32_t" name="hi"/>
+					<struct_elem type="uint32_t" name="lo"/>
+				</structure>
+			</typedef>
+			<typedef name="xuint64_t">
+				<status cre="0"/>
+				<structure name="">
+					<status cre="0"/>
+					<struct_elem type="uint32_t" name="hi"/>
+					<struct_elem type="uint32_t" name="lo"/>
+				</structure>
+			</typedef>
+			<macro name="IS_ZERO">
+				<status cre="0"/>
+				<definition>IS_ZERO(aVal) \
+		(! xint64_t_cmp((const xint64_t * const)aVal, \
+		&amp;i64zero))</definition>
+			</macro>
+			<macro name="IS_ONE">
+				<status cre="0"/>
+				<definition>IS_ONE(aVal) \
+		(! xint64_t_cmp((const xint64_t * const)aVal, \
+		&amp;i64one))</definition>
+			</macro>
+			<macro name="IS_MINUS_ONE">
+				<status cre="0"/>
+				<definition>IS_MINUS_ONE(aVal) \
+		(! xint64_t_cmp(aVal, &amp;i64minusone))</definition>
+			</macro>
+			<declaration type="const xint64_t" name="i64zero"><status cre="0"/></declaration>
+			<declaration type="const xint64_t" name="i64one"><status cre="0"/></declaration>
+			<declaration type="const xint64_t" name="i64minus_one"><status cre="0"/></declaration>
+			<declaration type="const xuint64_t" name="u64zero"><status cre="0"/></declaration>
+			<declaration type="const xuint64_t" name="u64one"><status cre="0"/></declaration>
+			<function name="xint64_t_high">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>const xint64_t *</takes>
+			</function>
+			<function name="xint64_t_low">
+				<status cre="0"/>
+				<returns>uint32_t</returns>
+				<takes>const xint64_t *</takes>
+			</function>
+			<function name="i32_to_xint64_t">
+				<status cre="0"/>
+				<returns>xint64_t</returns>
+				<takes>int32_t</takes>
+				<takes>uint32_t</takes>
+			</function>
+			<function name="xint64_t_add">
+				<status cre="0"/>
+				<returns>xint64_t</returns>
+				<takes>const xint64_t *</takes>
+				<takes>const xint64_t *</takes>
+			</function>
+			<function name="xint64_t_sub">
+				<status cre="0"/>
+				<returns>xint64_t</returns>
+				<takes>const xint64_t *</takes>
+				<takes>const xint64_t *</takes>
+			</function>
+			<function name="xint64_t_mult">
+				<status cre="0"/>
+				<returns>xint64_t</returns>
+				<takes>const xint64_t *</takes>
+				<takes>const xint64_t *</takes>
+			</function>
+			<function name="xint64_t_div">
+				<status cre="0"/>
+				<returns>xint64_t</returns>
+				<takes>const xint64_t *</takes>
+				<takes>const xint64_t *</takes>
+			</function>
+			<function name="xint64_t_cmp">
+				<status cre="0"/>
+				<returns>xint64_t</returns>
+				<takes>const xint64_t *</takes>
+				<takes>const xint64_t *</takes>
+			</function>
+			<function name="xuint64_t_high">
+				<status cre="0"/>
+				<returns>uint32_t</returns>
+				<takes>const xuint64_t *</takes>
+			</function>
+			<function name="xuint64_t_low">
+				<status cre="0"/>
+				<returns>uint32_t</returns>
+				<takes>const xuint64_t *</takes>
+			</function>
+			<function name="u32_to_xuint64_t">
+				<status cre="0"/>
+				<returns>xuint64_t</returns>
+				<takes>uint32_t</takes>
+				<takes>uint32_t</takes>
+			</function>
+			<function name="xuint64_t_add">
+				<status cre="0"/>
+				<returns>xuint64_t</returns>
+				<takes>const xuint64_t *</takes>
+				<takes>const xuint64_t *</takes>
+			</function>
+			<function name="xuint64_t_sub">
+				<status cre="0"/>
+				<returns>xuint64_t</returns>
+				<takes>const xuint64_t *</takes>
+				<takes>const xuint64_t *</takes>
+			</function>
+			<function name="xuint64_t_mult">
+				<status cre="0"/>
+				<returns>xuint64_t</returns>
+				<takes>const xuint64_t *</takes>
+				<takes>const xuint64_t *</takes>
+			</function>
+			<function name="xuint64_t_div">
+				<status cre="0"/>
+				<returns>xuint64_t</returns>
+				<takes>const xuint64_t *</takes>
+				<takes>const xuint64_t *</takes>
+			</function>
+			<function name="xuint64_t_cmp">
+				<status cre="0"/>
+				<returns>xuint64_t</returns>
+				<takes>const xuint64_t *</takes>
+				<takes>const xuint64_t *</takes>
+			</function>
+		</section>
+	</header>
+	<header name="nds/xlarge.h">
+		<status cre="0"/>
+		<includes name="sys/types.h"><status cre="0"/></includes>
+		<section name="Placeholer">
+			<status cre="0"/>
+			<hcomment>The xoff_t type should be defined in the document but it is not. BUG BUG BUG.</hcomment>
+			<typedef name="XStoreFileInfo">
+				<status cre="0"/>
+				<structure name="">
+					<status cre="0"/>
+					<struct_elem type="mode_t" name="st_mode"/>
+					<struct_elem type="uid_t" name="st_uid"/>
+					<struct_elem type="gid_t" name="st_gid"/>
+					<struct_elem type="dev_t" name="st_rdev"/>
+					<struct_elem type="xoff_t" name="st_size"/>
+					<struct_elem type="time_t" name="st_ctime"/>
+					<struct_elem type="time_t" name="st_atime"/>
+					<struct_elem type="time_t" name="st_mtime"/>
+					<struct_elem type="blksize_t" name="st_blksize"/>
+					<struct_elem type="blkcnt_t" name="st_blocks"/>
+				</structure>
+			</typedef>
+			<function name="xseek">
+				<status cre="0"/>
+				<returns>int</returns>
+				<takes>const int</takes>
+				<takes>const xoff_t</takes>
+				<takes>xoff_t *</takes>
+				<takes>const unsigned int</takes>
+			</function>
+			<function name="xftruncate">
+				<status cre="0"/>
+				<returns>int</returns>
+				<takes>const int</takes>
+				<takes>xoff_t</takes>
+			</function>
+			<function name="xstat">
+				<status cre="0"/>
+				<returns>int</returns>
+				<takes>const char *</takes>
+				<takes>XStoreFileInfo *</takes>
+			</function>
+			<function name="xfstat">
+				<status cre="0"/>
+				<returns>int</returns>
+				<takes>const int</takes>
+				<takes>XStoreFileInfo</takes>
+			</function>
+		</section>
+	</header>
+	<header name="nds/xdirect.h">
+		<status cre="0"/>
+		<includes name="sys/types.h"><status cre="0"/></includes>
+		<section name="Placeholder">
+			<status cre="0"/>
+			<function name="xdirect_open">
+				<status cre="0"/>
+				<returns>int</returns>
+				<takes>const char *</takes>
+				<takes>int</takes>
+				<takes>...</takes>
+			</function>
+			<function name="xdirect_read">
+				<status cre="0"/>
+				<returns>ssize_t</returns>
+				<takes>int</takes>
+				<takes>void *</takes>
+				<takes>size_t</takes>
+			</function>
+			<function name="xdirect_write">
+				<status cre="0"/>
+				<returns>ssize_t</returns>
+				<takes>int</takes>
+				<takes>const void *</takes>
+				<takes>size_t</takes>
+			</function>
+			<function name="xdirect_close">
+				<status cre="0"/>
+				<returns>int</returns>
+				<takes>int</takes>
+			</function>
+		</section>
+	</header>
+	<header name="nds/xmcast.h">
+		<status cre="0"/>
+		<includes name="stdint.h"><status cre="0"/></includes>
+		<includes name="netinet/in.h"><status cre="0"/></includes>
+		<section name="Placeholder">
+			<status cre="0"/>
+			<macro name="XNET_IPV4_MCAST_IS_MCAST_ADDRESS">
+				<status cre="0"/>
+				<definition>XNET_IPV4_MCAST_IS_MCAST_ADDRESS(a) ((((in_addr_t)(a)) &amp; 0xf0000000) == 0xe0000000)</definition>
+			</macro>
+			<typedef name="XNetIPv4McastRequest">
+				<status cre="0"/>
+				<structure name="">
+					<status cre="0"/>
+					<struct_elem type="struct in_addr" name="groupAddress"/>
+					<struct_elem type="struct in_addr" name="localAddress"/>
+				</structure>
+			</typedef>
+			<function name="xnet_ipv4_mcast_get_ttl">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>int</takes>
+				<takes>uint8_t *</takes>
+			</function>
+			<function name="xnet_ipv4_mcast_set_ttl">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>int</takes>
+				<takes>uint8_t</takes>
+			</function>
+			<function name="xnet_ipv4_mcast_set_outgoing_interface">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>int</takes>
+				<takes>struct in_addr</takes>
+			</function>
+			<function name="xnet_ipv4_mcast_join_group">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>int</takes>
+				<takes>XNetIPv4McastRequest *</takes>
+			</function>
+			<function name="xnet_ipv4_mcast_leave_group">
+				<status cre="0"/>
+				<returns>int32_t</returns>
+				<takes>int</takes>
+				<takes>XNetIPv4McastRequest *</takes>
+			</function>
+		</section>
+	</header>
+	<header name="nds/xproc.h">
+		<status cre="8"/>
+		<includes name="stdint.h"><status cre="8"/></includes>
+		<section name="Placeholder">
+			<status cre="0"/>
+			<define name="XPROC_STATE_UNKNOWN">
+				<status cre="8"/>
+				<definition>(0)</definition>
+			</define>
+			<define name="XPROC_STATE_RUNNABLE">
+				<status cre="8"/>
+				<definition>(1)</definition>
+			</define>
+			<define name="XPROC_STATE_ZOMBIE">
+				<status cre="8"/>
+				<definition>(2)</definition>
+			</define>
+			<function name="xproc_get_pids">
+				<status cre="8"/>
+				<returns>int32_t</returns>
+				<takes>pid_t *</takes>
+				<takes>uint32_t</takes>
+				<takes>uint32_t *</takes>
+			</function>
+			<function name="xproc_get_proc_info">
+				<status cre="8"/>
+				<returns>int32_t</returns>
+				<takes>pid_t</takes>
+				<takes>uint8_t *</takes>
+				<takes>uint32_t</takes>
+				<takes>uint32_t *</takes>
+				<takes>uint32_t</takes>
+				<takes>uint32_t *</takes>
+				<takes>uint32_t *</takes>
+				<takes>uint32_t *</takes>
+			</function>
+			<define name="XPROC_SCHED_POLICY_UNKNOWN">
+				<status cre="8"/>
+				<definition>(0)</definition>
+			</define>
+			<define name="XPROC_SCHED_POLICY_RR">
+				<status cre="8"/>
+				<definition>(1)</definition>
+			</define>
+			<define name="XPROC_SCHED_POLICY_FIFO">
+				<status cre="8"/>
+				<definition>(2)</definition>
+			</define>
+			<define name="XPROC_SCHED_POLICY_OTHER">
+				<status cre="8"/>
+				<definition>(3)</definition>
+			</define>
+			<function name="xproc_get_thread_info">
+				<status cre="8"/>
+				<returns>int32_t</returns>
+				<takes>pid_t</takes>
+				<takes>uint32_t</takes>
+				<takes>uint32_t *</takes>
+				<takes>uint8_t *</takes>
+				<takes>int *</takes>
+				<takes>int *</takes>
+			</function>
+		</section>
+	</header>
+</interface>

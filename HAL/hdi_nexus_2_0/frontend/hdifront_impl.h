@@ -1,0 +1,6 @@
+#ifndef _HDI_FRONT_END_IMPLEMENTATION_
+#define _HDI_FRONT_END_IMPLEMENTATION_
+
+
+#endif /* !defined( _HDI_FRONT_END_IMPLEMENTATION_ ) */
+

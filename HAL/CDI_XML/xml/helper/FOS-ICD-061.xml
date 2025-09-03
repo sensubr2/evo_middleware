@@ -1,0 +1,1731 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="Wireless Networking Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="9">FOS-ICD-061</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface Wireless Networking Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_WIFI_BASE" name="Wireless Networking">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>The Wireless Networking API library is a module bound to the client code which uses calls tothe underlying native operating system to provide the required functionality.  Thie module is often referred to as the Wi-Fi Helper.</description>
+			<apiEntry apiType="multiple">xwifi</apiEntry>
+			<helperIncludeFile>CDI/nds/xwifi.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>net/if.h</helperIncludes>
+			<helperIncludes>nds/xnet.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<customisationType mandatory="true">XWifiCapabilities</customisationType>
+			</customisations>
+			<definition name="XWIFI_ENCRYPTION_" definitionType="bitfield">
+				<name>Encryption Standards</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_ENCRYPTION_UNDEF">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Undefined encryption method.</description>
+				</define>
+				<define name="XWIFI_ENCRYPTION_NONE">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Unencrypted.</description>
+				</define>
+				<define name="XWIFI_ENCRYPTION_UNSUPPORTED">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Unsupported encryption method.</description>
+				</define>
+				<define name="XWIFI_ENCRYPTION_WEP64">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WEP64 encryption.</description>
+				</define>
+				<define name="XWIFI_ENCRYPTION_WEP128">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WEP128 encryption.</description>
+				</define>
+				<define name="XWIFI_ENCRYPTION_WPA">
+					<value base="16">10</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WPA encryption.</description>
+				</define>
+				<define name="XWIFI_ENCRYPTION_WPA2">
+					<value base="16">20</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WPA2 encryption.</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_CIPHER_SUITE_" definitionType="bitfield">
+				<name>Cipher Suites</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_CIPHER_SUITE_NONE">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>No cipher suite.</description>
+				</define>
+				<define name="XWIFI_CIPHER_SUITE_UNSUPPORTED">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Unsupported cipher suite.</description>
+				</define>
+				<define name="XWIFI_CIPHER_SUITE_TKIP">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>TKIP cipher suite.</description>
+				</define>
+				<define name="XWIFI_CIPHER_SUITE_CCMP">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>CCMP cipher suite.</description>
+				</define>
+				<define name="XWIFI_CIPHER_SUITE_GCMP">
+					<value base="16">10</value>
+					<creation>
+						<documentIdentifier issue="9" />
+					</creation>
+					<description>GCMP Cipher suite.</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_AUTHENTICATION_SUITE_" definitionType="bitfield">
+				<name>Authentication Suites</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_AUTHENTICATION_SUITE_NONE">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>No authentication suite.</description>
+				</define>
+				<define name="XWIFI_AUTHENTICATION_SUITE_UNSUPPORTED">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Unsupported authentication suite.</description>
+				</define>
+				<define name="XWIFI_AUTHENTICATION_SUITE_PSK">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>PSK authentication suite.</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_FREQUENCY_BAND_" definitionType="bitfield">
+				<name>Supported Frequency Bands</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_FREQUENCY_BAND_2_4GHZ">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>2.4GHz frequency band.</description>
+				</define>
+				<define name="XWIFI_FREQUENCY_BAND_5GHZ">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>5GHz frequency band.</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_WEP_AUTH_ALG_" definitionType="bitfield">
+				<name>WEP Authentication Algorithms</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_WEP_AUTH_ALG_OPEN">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WEP open authentication.</description>
+				</define>
+				<define name="XWIFI_WEP_AUTH_ALG_SHARED_KEY">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WEP shared key authentication</description>
+				</define>
+			</definition>
+			<type name="XWifiIfName">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="char %s[IF_NAMESIZE]">char</typeDef>
+			</type>
+			<definition name="XWIFI_MAX_SSID_LENGTH" definitionType="enum">
+				<name>Max SSID Length</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_MAX_SSID_LENGTH">
+					<value base="10">33</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The maximum length of the SSID in bytes including NULL character.</description>
+				</define>
+			</definition>
+			<type name="XWifiSSID">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_MAX_SSID_LENGTH]">uint8_t</typeDef>
+			</type>
+			<definition name="XWIFI_MAC_ADDR_LENGTH" definitionType="enum">
+				<name>MAC Address Length</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_MAC_ADDR_LENGTH">
+					<value base="10">6</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The length of MAC address in bytes.</description>
+				</define>
+			</definition>
+			<type name="XWifiMacAddress">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_MAC_ADDR_LENGTH]">uint8_t</typeDef>
+			</type>
+			<type name="XWifiAP">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>This structure holds information to identify a specific AP.</use>
+					<member type="XWifiMacAddress" name="BSSID" direction="both" argPassMode="byVal" modifier="none">
+						<use>MAC address of the AP.</use>
+					</member>
+					<member type="XWifiSSID" name="SSID" direction="both" argPassMode="byVal" modifier="none">
+						<use>NULL terminated name of the AP.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XWIFI_STANDARD_" definitionType="bitfield">
+				<name>Wi-Fi Standard Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_STANDARD_802_11_A">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Wi-Fi standard 802.11a network.</description>
+				</define>
+				<define name="XWIFI_STANDARD_802_11_B">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Wi-Fi standard 802.11b network.</description>
+				</define>
+				<define name="XWIFI_STANDARD_802_11_G">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Wi-Fi standard 802.11g network.</description>
+				</define>
+				<define name="XWIFI_STANDARD_802_11_N">
+					<value base="16">0008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Wi-Fi standard 802.11n network.</description>
+				</define>
+				<define name="XWIFI_STANDARD_802_11_AC">
+					<value base="16">0010</value>
+					<creation>
+						<documentIdentifier issue="6"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XWIFI_OPERATING_MODE_" definitionType="bitfield">
+				<name>Wi-Fi Operating Mode</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_OPERATING_MODE_MANAGED">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The wireless network interface is operating in managed mode (it is a managed STA).</description>
+				</define>
+				<define name="XWIFI_OPERATING_MODE_MASTER">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The wireless network interface is operating in master mode (it is an AP).</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_MAX_NUM_ENCRYPTIONS" definitionType="enum">
+				<name>Maximum encryptions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_MAX_NUM_ENCRYPTIONS">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The maximum number of encryptions supported by a wireless AP.</description>
+				</define>
+			</definition>
+			<type name="XWifiRegulatoryDomain">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[4]">uint8_t</typeDef>
+			</type>
+			<type name="XWifiEncryption">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The encryption details.</use>
+					<member type="uint8_t" name="encryptionType" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_ENCRYPTION_">
+						<use>Encryption type supported by the AP.  Thie shall be one of XWIFI_ENCRYPTION_* constants.</use>
+					</member>
+					<member type="uint8_t" name="groupCiphers" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XWIFI_CIPHER_SUITE_">
+						<use>Bitmap of supported group cipher suites for this encryption type.  This shall be one or more of the XWIFI_CIPHER_SUITE_* constants.  The supported group cipher suites depend on the encryption type, as shown in Table 6.</use>
+					</member>
+					<member type="uint8_t" name="pairwiseCiphers" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XWIFI_CIPHER_SUITE_">
+						<use>Bitmap of supported pairwise cipher suites for this encryption type.  This shall be one or more the XWIFI_CIPHER_SUITE_* constants.  The supported group cipher suites depend on the encryption type, as shown in Table 6.</use>
+					</member>
+					<member type="uint8_t" name="authenticationSuite" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_AUTHENTICATION_SUITE_">
+						<use>Authentication suite supported by the AP.  This shall be one of XWIFI_AUTHENTICATION_SUITE_* constants.  The supported authentication suite depends on the encryption type, as shown in Table 6.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XWIFI_WPS_STATE_" definitionType="bitfield">
+				<name>WPS State</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The Wi-Fi Protected (WPS) state of an AP or registrar.</description>
+				<define name="XWIFI_WPS_STATE_DISABLED">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WPS is disabled on the AP or registrar.</description>
+				</define>
+				<define name="XWIFI_WPS_STATE_NOT_CONFIGURED">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WPS is not configured on the AP or registrar.</description>
+				</define>
+				<define name="XWIFI_WPS_STATE_CONFIGURED">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WPS is configured on the AP or registrar.</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_WPS_PIN_TYPE_" definitionType="enum">
+				<name>WPS PIN Type</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The WPS PIN type to register with a registrar.</description>
+				<define name="XWIFI_WPS_PIN_TYPE_DEFAULT">
+					<value base="16">0000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Default WPS PIN type.</description>
+				</define>
+				<define name="XWIFI_WPS_PIN_TYPE_USER_SPECIFIED">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>User specified WPS PIN type.</description>
+				</define>
+				<define name="XWIFI_WPS_PIN_TYPE_MACHINE_SPECIFIED">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Machine specified WPS PIN type.</description>
+				</define>
+				<define name="XWIFI_WPS_PIN_TYPE_REKEY">
+					<value base="16">0003</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Re-key WPS PIN type.</description>
+				</define>
+				<define name="XWIFI_WPS_PIN_TYPE_PUSH_BUTTON">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Push button WPS PIN type.</description>
+				</define>
+				<define name="XWIFI_WPS_PIN_TYPE_REGISTRAR_SPECIFIED">
+					<value base="16">0005</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Registrar-specified WPS PIN type.</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_WPS_CONFIG_" definitionType="bitfield">
+				<name>WPS Configuration Methods</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The WPS configuration methods supported by a Wi-Fi STA.</description>
+				<define name="XWIFI_WPS_CONFIG_NOT_SUPPORTED">
+					<value base="16">0000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>WPS configuration is not supported.</description>
+				</define>
+				<define name="XWIFI_WPS_CONFIG_LABEL">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Label WPS configuration is supported.</description>
+				</define>
+				<define name="XWIFI_WPS_CONFIG_DISPLAY">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Display WPS configuration is supported.</description>
+				</define>
+				<define name="XWIFI_WPS_CONFIG_PUSH_BUTTON">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Push button WPS configuration is supported.</description>
+				</define>
+				<define name="XWIFI_WPS_CONFIG_KEYPAD">
+					<value base="16">0008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Keypad WPS configuration is supported.</description>
+				</define>
+			</definition>
+			<definition name="XWIFI_UUID_LENGTH" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_UUID_LENGTH">
+					<value base="10">16</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The UUID length in bytes.</description>
+				</define>
+			</definition>
+			<type name="XWifiUUID">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_UUID_LENGTH]">uint8_t</typeDef>
+			</type>
+			<type name="XWifiRegistrarInfo">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>This structure holds the registrar information.</use>
+					<member type="uint16_t" name="wpsDevicePasswordType" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_WPS_PIN_TYPE_">
+						<use>The WPS device password type to be used to register with the AP or registrar.  This shall be one of the XWIFI_WPS_PIN_TYPE_* constants.</use>
+					</member>
+					<member type="uint16_t" name="wpsConfigMethod" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XWIFI_WPS_CONFIG_">
+						<use>The WPS configuration methods supported by the AP or registrar.  This shall be a bitfield containing one or more XWIFI_WPS_CONFIG_* constatns.</use>
+					</member>
+					<member type="uint8_t" name="isUUID" direction="both" argPassMode="byVal" modifier="none">
+						<use>Indicates if the UUID of the AP is available.  The UUID shall be available if the AP supports dual band and push button configuration is available in both bands.  0: the UUID is not available.  1: The UUID is available.</use>
+					</member>
+					<member type="XWifiUUID" name="UUID" direction="both" argPassMode="byVal" modifier="none">
+						<use>UUID of the AP, this is valid only if isUUID is 1.</use>
+					</member>
+					<member type="uint8_t" name="rfBands" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XWIFI_FREQUENCY_BAND_">
+						<use>The RF bands supported for push button configuration.  This shall be a bitfield containing one or more XWIFI_FREQUENCY_BAND_* constants.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XWifiWPSInfo">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>This structure holds the WPS information of an AP or registrar.</use>
+					<member type="uint16_t" name="wpsState" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_WPS_STATE_">
+						<use>Indicates if WPS is configured on the AP or registrar.  This shall be one of the XWIFI_WPS_STATE_* constants.</use>
+					</member>
+					<member type="uint8_t" name="isAPLocked" direction="both" argPassMode="byVal" modifier="none">
+						<use>If set to 1, AP shall not accept any new registrars to be added.  If set to 0, the AP shall accept new registrars to be added.</use>
+					</member>
+					<member type="uint8_t" name="isRegistrarActive" direction="both" argPassMode="byVal" modifier="none">
+						<use>Indicates if the registrar is activated to add new enrollee.  0: Registrar is not active.  1: Registrar is active.</use>
+					</member>
+					<member type="XWifiRegistrarInfo" name="wpsRegistrar" direction="both" argPassMode="byVal" modifier="none">
+						<use>XWifiRegistrarInfo structure containing registrar information.  This is valid only if isRegistrarActive is 1.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XWifiAPInformation">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>This structure holds information about an AP.</use>
+					<member type="uint32_t" name="primaryChannel" direction="both" argPassMode="byVal" modifier="none">
+						<use>Primary channel used by the AP.</use>
+					</member>
+					<member type="uint16_t" name="standards" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XWIFI_STANDARD_">
+						<use>The standards used by the AP.  This shall be one or more of the XWIFI_STANDARD_* constants.</use>
+					</member>
+					<member type="uint8_t" name="operatingMode" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_OPERATING_MODE_">
+						<use>The operation mode of the AP.  This shall be one of the XWIFI_OPERATING_MODE_* constants.</use>
+					</member>
+					<member type="uint8_t" name="rxSignalLevel" direction="both" argPassMode="byVal" modifier="none">
+						<use>The strength of the received signal.  The value is monotonic and is higher for stronger signals.  0 represents no-signal and 255 represent the maximum detectable signal.</use>
+					</member>
+					<member type="XWifiEncryption" name="encryptions" dimension="XWIFI_MAX_NUM_ENCRYPTIONS" direction="both" argPassMode="byVal" modifier="none">
+						<use>Array of encryptions supported by the AP.  Unused entries in the array shall have encryptions.encryptionType set to WIFI_ENCRYPTION_UNDEF.</use>
+					</member>
+					<member type="uint8_t" name="hasWpsInfo" direction="both" argPassMode="byVal" modifier="none">
+						<use>Indicates if WPS is supported by the AP.  0: WPS is not supported.  1: WPS suppport is available.</use>
+					</member>
+					<member type="XWifiWPSInfo" name="wpsInfo" direction="both" argPassMode="byVal" modifier="none">
+						<use>WPS information of the AP.  This is only valid if hasWpsInfo is set to 1.</use>
+					</member>
+					<member type="XWifiRegulatoryDomain" name="regulatoryDomain" direction="both" argPassMode="byVal" modifier="none">
+						<use>A NULL terminated string indicatingthe regulatory domain the AP is currently operating in.  If the regulatory domain information is not available this field shall be the null string.  Refer to section Section 3.2.16 for details.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XWIFI_POWER_" definitionType="bitfield">
+				<name>Power Levels</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XWIFI_POWER_OFF">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The wirleless network interface is disabled and powered off.</description>
+				</define>
+				<define name="XWIFI_POWER_ON">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The wirleless network interface is enabled and powered on.</description>
+				</define>
+			</definition>
+			<declaration fulltype="const XWifiMacAddress %s" name="xwifi_bss_any" value="{0,0,0,0,0,0}">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</declaration>
+			<definition name="XWIFI_WEP64_KEY_LENGTH" definitionType="enum">
+				<name>WEP64 Key Length</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_WEP64_KEY_LENGTH">
+					<value base="10">5</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XWifiWEP64Key">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_WEP64_KEY_LENGTH]">uint8_t</typeDef>
+			</type>
+			<definition name="XWIFI_WEP104_KEY_LENGTH" definitionType="enum">
+				<name>WEP128 Key Length</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_WEP104_KEY_LENGTH">
+					<value base="10">13</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XWifiWEP128Key">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_WEP104_KEY_LENGTH]">uint8_t</typeDef>
+			</type>
+			<definition name="XWIFI_WPA_KEY_LENGTH" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_WPA_KEY_LENGTH">
+					<value base="10">32</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The WPA key length in bytes.</description>
+				</define>
+			</definition>
+			<type name="XWifiWPAKey">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_WPA_KEY_LENGTH]">uint8_t</typeDef>
+			</type>
+			<definition name="XWIFI_WPA_ASCII_KEY_LENGTH" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_WPA_ASCII_KEY_LENGTH">
+					<value base="10">64</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The WPA ASCII key length in bytes, including the null terminator.</description>
+				</define>
+			</definition>
+			<type name="XWifiWPAAsciiKey">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_WPA_ASCII_KEY_LENGTH]">uint8_t</typeDef>
+			</type>
+			<definition name="XWIFI_MAX_NUM_WEP_KEYS" definitionType="enum">
+				<name>Maximum WEP Keys</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_MAX_NUM_WEP_KEYS">
+					<value base="10">4</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The maximum number of WEP keys that can be simultaneously configured on the wireless interface.</description>
+				</define>
+			</definition>
+			<type name="XWiFiWPAPassphrase">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The structure containing the WPA ASCII passphrase.</use>
+					<member type="uint8_t" name="length" direction="both" argPassMode="byVal" modifier="none">
+						<use>Length of the WPA ASCII key in the key member, excluding the null terminator.  This shall be a value between 8 and 63. </use>
+					</member>
+					<member type="XWifiWPAAsciiKey" name="key" direction="both" argPassMode="byVal" modifier="none">
+						<use>The pre-shared ASCII WPA key.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XWifiConnect">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>Structure containing the connection key to use for the connection to the AP.</use>
+					<member type="uint8_t" name="encryptionType" allowedValue="enum" argPassMode="byVal" definitions="XWIFI_ENCRYPTION_" direction="both" modifier="none">
+						<use>One of the supported XWIFI_ENCRYPTION_* types.</use>
+					</member>
+					<union name="u">
+						<use/>
+						<struct name="WEP64">
+							<use></use>
+							<member type="uint8_t" name="authAlg" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_WEP_AUTH_ALG_">
+								<use>WEP authentication algorithm to use.  This shall be one of XWIFI_WEP_AUTH_ALG_* constants.  This field is valid if encryptionType is XWIFI_ENCRYPTION_WEP64.</use>
+							</member>
+							<member type="uint8_t" name="defaultKeyIndex" direction="both" argPassMode="byVal" modifier="none">
+								<use>The index of the default key to store and use for WEP64 encryption.  The u.WEP64 array contains the actual keys to be configured and this fields is an index into that array.  This index shall be a value between 0 and one less thanthe number of valid keys specified in the u.WEP64.key array.  Thie field is valid if encryptionType is XWIFI_ENCRYPTION_WEP64.</use>
+							</member>
+							<member type="XWifiWEP64Key" name="key" direction="both" dimension="XWIFI_MAX_NUM_WEP_KEYS" argPassMode="byVal" modifier="none">
+								<use>The array of WEP64 Keys that can be simultaneously congifured.  The maximum number of keys that can be configured is reported in the capabilities in the numWEP64KeysSupported field.  This array contains the actual keys to be congifured and may contain one or more keys.  All elements of all unused key values shall be set to zero.  This field is valid if encryptionType is XWIFI_ENCRYPTION_WEP64.</use>
+							</member>
+						</struct>
+						<struct name="WEP128">
+							<use></use>
+							<member type="uint8_t" name="authAlg" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_WEP_AUTH_ALG_">
+								<use>WEP authentication algorithm to use.  This shall be one of XWIFI_WEP_AUTH_ALG_* constants.  This field is valid if encryptionType is XWIFI_ENCRYPTION_WEP128.</use>
+							</member>
+							<member type="uint8_t" name="defaultKeyIndex" direction="both" argPassMode="byVal" modifier="none">
+								<use>The index of the default key to store and use for WEP128 encryption.  The u.WEP64 array contains the actual keys to be configured and this fields is an index into that array.  This index shall be a value between 0 and one less thanthe number of valid keys specified in the u.WEP128.key array.  Thie field is valid if encryptionType is XWIFI_ENCRYPTION_WEP128.</use>
+							</member>
+							<member type="XWifiWEP128Key" name="key" direction="both" dimension="XWIFI_MAX_NUM_WEP_KEYS" argPassMode="byVal" modifier="none">
+								<use>The array of WEP64 Keys that can be simultaneously congifured.  The maximum number of keys that can be configured is reported in the capabilities in the numWEP128KeysSupported field.  This array contains the actual keys to be congifured and may contain one or more keys.  All elements of all unused key values shall be set to zero.  This field is valid if encryptionType is XWIFI_ENCRYPTION_WEP128.</use>
+							</member>
+						</struct>
+						<struct name="WPA">
+							<use></use>
+							<member type="uint8_t" name="isAscii" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XWIFI_ENCRYPTION_">
+								<use>0: The WPA key is provided as a pre-shared binary key.  1: The WPA keyis provided as an ASCII passphrase.  Thie field is valid if encryptionType is one of the XWIFI_ENCRYPTION_WPA* modes.</use>
+							</member>
+							<union name="u">
+								<use/>
+								<member type="XWifiWPAKey" name="PSK" argPassMode="byVal" direction="both" modifier="none">
+									<use>The pre-shared binary WPA key.  This field is valid if encryptionType is one of the XWIFI_ENCRYPTION_WPA* modes, and u.WPA.isAscii is 0.</use>
+								</member>
+								<member type="XWiFiWPAPassphrase" name="passphrase" argPassMode="byVal" direction="both" modifier="none">
+									<use>The pre-shared binary WPA key.  This field is valid if encryptionType is one of the XWIFI_ENCRYPTION_WPA* modes, and u.WPA.isAscii is 1.</use>
+								</member>
+							</union>
+						</struct>
+					</union>
+				</struct>
+			</type>
+			<definition name="XWIFI_WPS_MAX_DEVICE_PWD_LENGTH" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XWIFI_WPS_MAX_DEVICE_PWD_LENGTH">
+					<value base="10">8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The maximum device password length in bytes.</description>
+				</define>
+			</definition>
+			<type name="XWifiDevicePwd">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[XWIFI_WPS_MAX_DEVICE_PWD_LENGTH]">uint8_t</typeDef>
+			</type>
+			<function name="xwifi_initialise" offset="1" mandatory="true">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initialises the Wireless Networking API library.</description>
+				<prerequisite>The API library has not previously been intialised, or the API library has been terminated prior to being intialised again.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter name="priority" argPassMode="byVal" direction="in" type="int" fulltype="const int %s">
+					<description>The priority shall be used for any threads created by the API library.  This shall be a value between those returned by the POSIX functions sched_get_priority_min() and sched_get_priority_max(), and within the ranges identified in FOS-ICD-009 - MediaHighway Fusion-OS Operating System Interface POSIX Subset. </description>
+				</parameter>
+			</function>
+			<function name="xwifi_terminate" offset="2" mandatory="true">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Terminate the Wireless Networking API library.</description>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function name="xwifi_get_capabilities" offset="3" mandatory="true">
+				<name>Get Wireless Network Interface Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the capabilities of a wireless network interface.
+				The device capabilities shall be determined not only when first initialising the API library, but also when re-initialising the library after terminating the library.
+				</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<definition name="XWIFI_FEATURE_" definitionType="bitfield">
+					<name>Wi-Fi Capability Bits</name>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The wireless network interface capability bits define the capabilities of a wireless network interface.  Each capability is defined as a single bit in a 32-bit value, to allow combination to be made.</description>
+					<define name="XWIFI_FEATURE_ACL">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>If this flag is set, this wireless network interface supports MAC address based access control lists (ACLs) when the wireless network interface is configured in AP mode.</description>
+						<removal>
+							<documentIdentifier issue="4"/>
+						</removal>
+					</define>
+					<define name="XWIFI_FEATURE_ACL_WHITE_LIST">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include the ability to limit access to just those devices whose MAC address is on a supplied list when the wireless network interface is configured in AP mode.</description>
+					</define>
+					<define name="XWIFI_FEATURE_DENIED_LIST">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>If this flag is set, this wireless network interface supports retrieving a list of MAC address of STAs which have requested a connection but have not been allowed to connect due to access control restrictions.</description>
+					</define>
+					<define name="XWIFI_FEATURE_UUID_AVAILABLE">
+						<value base="16">00000004</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include the UUID.</description>
+					</define>
+					<define name="XWIFI_FEATURE_ESTIMATED_SCAN_TIME">
+						<value base="16">00000008</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include an estimated time for scanning operations to complete.</description>
+					</define>
+					<define name="XWIFI_FEATURE_ESTIMATED_CONNECT_TIME">
+						<value base="16">00000010</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include an estimated time for connection operations to complete.</description>
+					</define>
+					<define name="XWIFI_FEATURE_ACL_BLACK_LIST">
+						<value base="16">00000020</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include the ability to reject access to those devices whose MAC address is on a supplied list when the wireless network interface is configured in AP mode.</description>
+					</define>
+					<define name="XWIFI_FEATURE_SCAN_CONNECTED">
+						<value base="16">00000040</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include the ability of a managed STA to perform a scan for wireless networks while in the Connected state.</description>
+					</define>
+					<define name="XWIFI_FEATURE_GET_CONNECTION_INFO">
+						<value base="16">00000080</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include support for the function xwifi_get_connection_info(), to retrieve the SSID and BSSID of the AP with which the device has established a connection.</description>
+					</define>
+					<define name="XWIFI_FEATURE_EXTENDED_WPS">
+						<value base="16">00000100</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include support for the function xwifi_wps_initiate_registration_ex(), to start WPS registration with the AP.</description>
+					</define>
+					<define name="XWIFI_FEATURE_WEP_AUTH_ALG">
+						<value base="16">00000200</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>If this flag is set, the wireless network interface shall be capable of determining the authentication algorithm to be used with WEP64 and WEP128 encryption during a connection operation. See section 3.7.1.1.</description>
+					</define>
+					<define name="XWIFI_FEATURE_ACL">
+						<value base="ref">XWIFI_FEATURE_ACL_WHITE_LIST</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>If this flag is set, this wireless network interface supports MAC address based access control lists (ACLs) when the wireless network interface is configured in AP mode</description>
+						<obsoletion>
+							<documentIdentifier issue="4"/>
+						</obsoletion>
+					</define>
+					<define name="XWIFI_FEATURE_DIAGNOSTICS">
+						<value base="16">00000400</value>
+						<creation>
+							<documentIdentifier issue="5"/>
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include support for the functions xwifi_get_diagnostics_caps() and xwifi_get_diagnostic(), to retrieve diagnostic information from the Wi-Fi device.</description>
+					</define>
+					<define name="XWIFI_FEATURE_WPA_MIXED_MODE">
+						<value base="16">00001000</value>
+						<creation>
+							<documentIdentifier issue="8"></documentIdentifier>
+						</creation>
+						<description>If this flag is set, the capabilities of the wireless network interface shall include support for the connection protocol enhancement of section 9 of the Wi-Fi Simple Config (WSC) 2.0.2 specification (mixed mode of WPA and WPA2).
+Where necessary, mixed mode is indicated by the presence of both WPA and WPA2 encryption flags.
+						</description>
+					</define>
+				</definition>
+				<type name="XWifiCapabilities">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Defines the capabilities of the wireless network interface.</use>
+						<member type="uint16_t" name="wifiStandards" allowedValue="bitfield" argPassMode="byVal" direction="both" modifier="none" definitions="XWIFI_STANDARD_">
+							<use>Identifies the Wi0Fi standards supported.  This shall contain one or more of XWIFI_STANDARD_* constants.</use>
+						</member>
+						<member type="uint8_t" name="operatingModes" allowedValue="bitfield" argPassMode="byVal" direction="both" modifier="none" definitions="XWIFI_OPERATING_MODE_">
+							<use>Identifies the operating modes the supported by the wireless network interface.  This shall contain one more of XWIFI_OPERATING_MODE_* constants.</use>
+						</member>
+						<member type="uint8_t" name="encryptionTypes" allowedValue="bitfield" argPassMode="byVal" direction="both" modifier="none" definitions="XWIFI_ENCRYPTION_">
+							<use>Identifies the types of encryption the interface supports.  This shall be a bitmask containing one or more of the XWIFI_ENCRYPTION_* constants.</use>
+						</member>
+						<member type="uint8_t" name="frequencyBands" allowedValue="bitfield" argPassMode="byVal" direction="both" modifier="none" definitions="XWIFI_FREQUENCY_BAND_">
+							<use>Identifies the frequency bands the interface supports.  This shall be a bitmask containing one more of the XWIFI_FREQUENCY_BAND_* constants.</use>
+						</member>
+						<member type="uint16_t" name="wpsConfigMethods" allowedValue="bitfield" argPassMode="byVal" direction="both" modifier="none" definitions="XWIFI_WPS_CONFIG_">
+							<use>Identifies the WPS configuration methods the interface supports.  This shall be a bitmask containing one or more of XWIFI_WPS_CONFIG_* constants.</use>
+						</member>
+						<member type="uint32_t" name="features" allowedValue="bitfield" argPassMode="byVal" direction="both" modifier="none" definitions="XWIFI_FEATURE_">
+							<use>Bitfield where one or more XWIFI_FEATURE_* named bits are set to indicate the features supported by this wireless network interface.</use>
+						</member>
+						<member type="uint8_t" name="numWEP64KeysSupported" argPassMode="byVal" direction="both" modifier="none">
+							<use>The maximum number of WEP 64 Keys that can be simultaneously configured on the wireless network interface.</use>
+						</member>
+						<member type="uint8_t" name="numWEP128KeysSupported" argPassMode="byVal" direction="both" modifier="none">
+							<use>The maximum number of WEP 128 Keys that can be simultaneously configured on the wireless network interface.</use>
+						</member>
+						<member type="XWifiUUID" name="UUID" argPassMode="byVal" direction="both" modifier="none">
+							<use>UUID of the wireless network interface.  This is valid only if XWIFI_FEATURE_UUID_AVAILABLE flag is set in features.</use>
+						</member>
+						<member type="uint32_t" name="estimatedScanTime" argPassMode="byVal" direction="both" modifier="none">
+							<use>This provides an estimated scanning time of the wireless network interface in seconds.  This is valid only if the XWIFI_FEATURE_ESTIMATED_SCAN_TIME bit is set in features flag.</use>
+						</member>
+						<member type="uint32_t" name="estimatedConnectTime" argPassMode="byVal" direction="both" modifier="none">
+							<use>This provides an estimated connection time of the wireless network interface in seconds.  This is valid only if the XWIFI_FEATURE_ESTIMATED_CONNECT_TIME bit is set in features flag.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in" >
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiCapabilities" fulltype="XWifiCapabilities * const %s" name="capabilities" argPassMode="byRef" direction="out">
+					<description>Wireless network interface apabilities</description>
+				</parameter>
+			</function>
+			<function name="xwifi_interface_configure" offset="4" mandatory="true">
+				<name>Configure Wireless Network Interface</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Configure the wireless network interface to set the operating mode and regulatory domain.</description>
+				<prerequisite>The API library is intialised.  The capabilities of the wireless network interface have been queried and the operating mode to be set is supported.  The specified wireless network interface is not powered on.</prerequisite>
+				<type name="XWifiInterfaceConfig">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Defines the configuration parameter to be set on wireless network interface.</use>
+						<member type="uint8_t" name="operatingMode" argPassMode="byVal" direction="both" modifier="none" allowedValue="enum" definitions="XWIFI_OPERATING_MODE_">
+							<use>The operating mode to be set on the wireless network interface.  Thi shall be one of XWIFI_OPERATING_MODE_* constants that has been reported as available in the device capabilities.</use>
+						</member>
+						<member type="XWifiRegulatoryDomain" name="regulatoryDomain" argPassMode="byVal" direction="both" modifier="none">
+							<use>Null-terminated string representing the regulatory domain to be set on the wireless network interface.  Refer to section 3.5.13.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiInterfaceConfig" fulltype="XWifiInterfaceConfig %s" name="interfaceConfig" argPassMode="byRef" direction="in">
+					<description>Configuration parameters to be set on the wireless network interface.</description>
+				</parameter>
+			</function>
+			<definition name="XWIFI_EVENT_" definitionType="bitfield">
+				<name>API Events</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The events that the API library can generate are</description>
+				<define name="XWIFI_EVENT_SCAN_COMPLETED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A scan for APs has completed.  This event is not reported if scanning is explicitly cancelled by the client.</description>
+				</define>
+				<define name="XWIFI_EVENT_CONNECTION_ESTABLISHED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A connection to an AP has been established.</description>
+				</define>
+				<define name="XWIFI_EVENT_CONNECTION_DROPPED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A connection to an AP has been dropped.  This event is not reported if the client has explicitly requested the disconnection.</description>
+				</define>
+				<define name="XWIFI_EVENT_WPS_REGISTRATION_SUCCESSFUL">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A WPS registration was successful.</description>
+				</define>
+				<define name="XWIFI_EVENT_WPS_MULTIPLE_PBC_SESSIONS_DETECTED">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A push button WPS registration failed because multiple push button sessions were detected.</description>
+				</define>
+				<define name="XWIFI_EVENT_WPS_REGISTRATION_FAILED">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A WPS registration failed either because the registration could not be negotiated successfully using the supplied parameters or because the registration attempt did not succeed within 120 seconds.  This event is not reported if registration is explicitly cancelled by the client.</description>
+				</define>
+				<define name="XWIFI_EVENT_WPS_INVALID_PIN">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A WPS registration failed because of an invalid PIN.</description>
+				</define>
+				<define name="XWIFI_EVENT_AP_STA_ASSOCIATED">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A managed STA has associated with the AP.</description>
+				</define>
+				<define name="XWIFI_EVENT_AP_STA_DISASSOCIATED">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A managed STA has disassociated with the AP.</description>
+				</define>
+			</definition>
+			<function name="xwifi_open_event_queue" offset="5" mandatory="true">
+				<name>Open the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Open the event queue and return a file descriptor to the client.</description>
+				<prerequisite>The API library is intialised.  The underlying network interface is a wireless network interface.  The event queue is not currently open.</prerequisite>
+				<returns>int</returns>
+				<parameter type="int" fulltype="int * const %s" name="fd" argPassMode="byRef" direction="out">
+					<description>Event queue file descriptor.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_close_event_queue" offset="6" mandatory="true">
+				<name>Close the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Closes the event queue.</description>
+				<prerequisite>The event queue is open.  The client is not polling the event queue file descriptor.</prerequisite>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" argPassMode="byVal" direction="in">
+					<description>Event queue file descriptor.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_subscribe_events" offset="7" mandatory="true">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Subscribe to the events that the API library can generate.</description>
+				<prerequisite>The event queue is open.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" argPassMode="byVal" direction="in">
+					<description>Event queue file descriptor.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="events" argPassMode="byVal" direction="in" allowedValue="bitfield" definitions="XWIFI_EVENT_">
+					<description>A bitmask of events to be subscribed for.  Zero or more of the XWIFI_EVENT_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_get_event" offset="8" mandatory="true">
+				<name>Get Event</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieves an event.</description>
+				<prerequisite>The event queue is open.  The client has polled the event queue file descriptor and detected an event.</prerequisite>
+				<type name="XWifiEvent">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Contains an event and the neme of the wireless network interface associated with the event.</use>
+						<member type="uint32_t" name="event" argPassMode="byVal" direction="out" modifier="none" allowedValue="enum" definitions="XWIFI_EVENT_">
+							<use>One of the XWIFI_EVENT_* constants.</use>
+						</member>
+						<member type="XWifiIfName" name="ifName" argPassMode="byVal" direction="out" modifier="none">
+							<use>The name of the wireless network interface that caused the event.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" argPassMode="byVal" direction="in">
+					<description>Event queue file descriptor.</description>
+				</parameter>
+				<parameter type="XWifiEvent" fulltype="XWifiEvent * const %s" name="event" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the event generated by the API library.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_scan_request" offset="9" mandatory="true">
+				<name>Request Scan</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Start scanning for APs.</description>
+				<prerequisite>The underlying network interface is a wireless network interface.  The specified wireless network interface is not powered off.  The wireless network interface is configured as a managed STA.  No scan is currently in progress.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint8_t" fulltype="uint8_t %s" name="band" argPassMode="byVal" direction="in" allowedValue="bitfield" definitions="XWIFI_FREQUENCY_BAND_">
+					<description>Bitfield where zero or more of the XWIFI_FREQUECNY_BAND_* constants are set to restrict scanning to those bands only.  The values set shall be chosen from those reported as available in the frequencyBands member of capabilities.  If this field is zero then scanning is unrestricted.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_abort_scan_request" offset="10" mandatory="true">
+				<name>Abort Scan</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Cancel a scan operation that is already initiated and in progrress.</description>
+				<prerequisite>The specified wireless network interface is not powered off.  A scan has previously been requested.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_get_num_scan_result_entries" offset="11" mandatory="true">
+				<name>Get Number of Scan Results</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the number of scan result entries to read when scanning is in progress or has completed.</description>
+				<prerequisite>The specified wireless network interface is not powered off.  Scanning is currently in progress, or has previously completed or has been aborted.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numEntries" argPassMode="byRef" direction="out">
+					<description>Pointer to the number of APs detected so far during scanning.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_scan_retrieve_results" offset="12" mandatory="true">
+				<name>Retrieve Scan Results</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the results of a scan for APs.</description>
+				<prerequisite>The specified wireless network interface is not powered off.  Scanning is currently in progress, or has previously completed or has been aborted.  The number of scan results entries has been queried and at least one AP has been discovered.</prerequisite>
+				<type name="XWifiScanInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>The AP identification and scan information data.</use>
+						<member type="XWifiAP" name="AP" argPassMode="byVal" direction="both" modifier="none">
+							<use>Structure identifying the AP.  If the AP is not broadcasting a SSID, the SSID field in this structure shall be the null string.</use>
+						</member>
+						<member type="XWifiAPInformation" name="APInfo" argPassMode="byVal" direction="both" modifier="none">
+							<use>Structure containing information about the AP.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t %s" name="index" argPassMode="byVal" direction="in">
+					<description>Index of the AP to be retrieved.  This shall be a value between 0 and (numEntries - 1) where numEntries is the value returned from the most recent call to xwifi_get_num_scan_result_entries().</description>
+				</parameter>
+				<parameter type="XWifiScanInfo" fulltype="XWifiScanInfo * %s" name="scanInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to the information about the specified AP retrieved by the index.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_get_access_point_info" offset="13" mandatory="true">
+				<name>Get Access Point Info</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the information for the specified AP.</description>
+				<prerequisite>The specified wireless network interface is not powered off.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiMacAddress" fulltype="const XWifiMacAddress %s" name="BSSID" argPassMode="byVal" direction="in">
+					<description>BSSID of the specific AP.</description>
+				</parameter>
+				<parameter type="XWifiAPInformation" fulltype="XWifiAPInformation * const %s" name="APInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to the AP information.</description>
+				</parameter>
+			</function>
+			<definition name="XWIFI_DIAGNOSTIC_TYPE_" definitionType="bitfield">
+				<name>Diagnostic Type</name>
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description>These values identify the diagnostic information supported by the wireless network interface.</description>
+				<define name="XWIFI_DIAGNOSTIC_TYPE_RSSI">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>The current value of received signal strength indication (RSSI) is supported or is being queried.
+This information shall only be requested by the client when the device is in the Connected state.
+</description>
+				</define>
+				<define name="XWIFI_DIAGNOSTIC_TYPE_RF_CHANNEL">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="6"/>
+					</creation>
+					<description>The current RF channel number is supported or is being queried.
+This information may be requested from a device in master mode or managed mode, as follows:
+	When in master mode, the client shall only request this information when the Wi-Fi device is in any state except AP Configured.
+	When in managed mode, the client shall only request this information when the Wi-Fi device is in the Connected or Connected Scanning state.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="xwifi_get_diagnostics_caps" offset="30">
+				<name>Query Supported Diagnostics</name>
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<prerequisite>The specified wireless network interface is not powered off.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="diagnosticTypes" argPassMode="byRef" allowedValue="bitfield" definitions="XWIFI_DIAGNOSTIC_TYPE_"/>
+			</function>
+			<function mandatory="true" name="xwifi_get_diagnostic" offset="31">
+				<name>Get Diagnostic Information</name>
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description>Request a given set of diagnostic information from the wireless network interface.
+This function shall be implemented if the feature XWIFI_FEATURE_DIAGNOSTICS is reported in the device capabilities.
+</description>
+				<prerequisite>The specified wireless network interface is not powered off.</prerequisite>
+				<type name="XWifiDiagnosticData">
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<removal>
+						<documentIdentifier issue="6"/>
+					</removal>
+					<struct>
+						<use>This structure is used to retrieve diagnostic information.</use>
+						<union name="u">
+							<use></use>
+							<member type="uint8_t" direction="out" name="rxSignalLevel" argPassMode="byVal">
+								<use>The received signal strength indication. This union member is valid if the diagnosticType parameter in the xwifi_get_diagnostic() function is XWIFI_DIAGNOSTIC_TYPE_RSSI.
+This value is monotonic and is higher for stronger signals. 0 represents no signal and 255 represents the maximum detectable signal.
+This value has the same meaning as the rxSignalLevel field of the XWifiAPInformation structure. See section 3.2.25.
+</use>
+							</member>
+							<member type="uint8_t" direction="out" name="reserved" argPassMode="byVal" dimension="64">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<type name="XWifiDiagnosticData">
+					<creation>
+						<documentIdentifier issue="6"/>
+					</creation>
+					<struct>
+						<use>This structure is used to retrieve diagnostic information.</use>
+						<union name="u">
+							<use></use>
+							<member type="uint8_t" direction="out" name="rxSignalLevel" argPassMode="byVal">
+								<use>The received signal strength indication. This union member is valid if the diagnosticType parameter in the xwifi_get_diagnostic() function is XWIFI_DIAGNOSTIC_TYPE_RSSI.
+This value is monotonic and is higher for stronger signals. 0 represents no signal and 255 represents the maximum detectable signal.
+This value has the same meaning as the rxSignalLevel field of the XWifiAPInformation structure. See section 3.2.25.
+</use>
+							</member>
+							<member type="uint8_t" direction="out" name="rfChannel" argPassMode="byVal">
+								<use>The RF channel number of the primary channel on which the Wi-Fi interface is operating. This union member is valid if the diagnosticType parameter in the xwifi_get_diagnostic() function is XWIFI_DIAGNOSTIC_TYPE_RF_CHANNEL.</use>
+							</member>
+							<member type="uint8_t" direction="out" name="reserved" argPassMode="byVal" dimension="64">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="diagnosticType" argPassMode="byVal" allowedValue="enum" definitions="XWIFI_DIAGNOSTIC_TYPE_"/>
+				<parameter type="XWifiDiagnosticData" fulltype="XWifiDiagnosticData * const %s" direction="out" name="diagnosticData" argPassMode="byRef"/>
+			</function>
+			<function name="xwifi_connect" offset="14" mandatory="true">
+				<name>Connect to Access Point</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Configure a connection and connect to an AP.</description>
+				<prerequisite>The underlying network interface is a wireless network interface.  The 
+specified wireless network interface is not powered off.  The wireless network interface is configured in managed mode.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiAP" fulltype="const XWifiAP * const %s" name="AP" argPassMode="byRef" direction="in">
+					<description>The AP to connect to.  The client shall set the BSSID and SSID fields in this structure.  The SSID shall be a non-null string.</description>
+				</parameter>
+				<parameter type="XWifiConnect" fulltype="const XWifiConnect * const %s" name="connectionKey" argPassMode="byRef" direction="in">
+					<description>The connection key for the connection.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_disconnect" offset="15" mandatory="true">
+				<name>Disconnect from Access Point</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Disconnect from an AP.</description>
+				<prerequisite>The specified wireless network interface is not powered off.  The wireless network interface is configured in managed mode.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+			</function>
+			<function mandatory="true" name="xwifi_get_connection_info" offset="29">
+				<name>Get Connection Info</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Retrieve the SSID and BSSID of the AP with which the wireless interface device has established a connection.</description>
+				<prerequisite>The specified wireless network interface is a managed device, and is in the Connected or Connected Scanning states.</prerequisite>
+				<prerequisite>The wireless interface device has reported the feature bit XWIFI_FEATURE_GET_CONNECTION_INFO in the device capabilities.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XWifiAP" fulltype="XWifiAP * const %s" direction="out" name="AP" argPassMode="byRef"/>
+			</function>
+			<function name="xwifi_power_control" offset="16" mandatory="true">
+				<name>Power Control</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Put the specified wireless network interface into the specified power state.</description>
+				<prerequisite>If the low power state is specified, the event queue is not open.  If the low power state is specified and the wireless network interface is configured in managed mode, then additionally: a scan is not in progress;  the wireless network interface is not connected to an AP.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="powerState" argPassMode="byVal" direction="in" allowedValue="enum" definitions="XWIFI_POWER_">
+					<description>The power state to set.  Shall be one of the XWIFI_POWER_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_wps_initiate_registration" offset="17" mandatory="true">
+				<name>Initiate WPS Registration</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initiate the WPS registration process.</description>
+				<obsoletion>
+					<documentIdentifier issue="4"/>
+				</obsoletion>
+				<prerequisite>The capabilities of the wireless network interface have been queried and one or more XWIFI_WPS_CONFIG_* bits are reported in the XWifiCapabilities.wpsConfigMethods field.  The specified wireless network interface is not powered off.</prerequisite>
+				<type name="XWifiRegister">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="4"/>
+					</obsoletion>
+					<struct>
+						<use></use>
+						<member type="XWifiUUID" name="UUID" argPassMode="byVal" direction="both" modifier="none">
+							<use>Identifies the UUID of the wireless network interface.  The client shall use the UUID value from the capabilities if available.  If the UUID of the wireless network interface is not available in the capabilities, it is the client's responsibility to generate the UUID and specify in this field.</use>
+						</member>
+						<member type="uint16_t" name="deviceConfigMethod" argPassMode="byVal" direction="both" modifier="none" allowedValue="bitfield" definitions="XWIFI_WPS_CONFIG_">
+							<use>The WPS configuration method to be used.  This shall be one or more of the XWIFI_WPS_CONFIG_* constants.</use>
+						</member>
+						<member type="uint16_t" name="devicePwdType" argPassMode="byVal" direction="both" modifier="none" allowedValue="enum" definitions="XWIFI_WPS_PIN_TYPE_">
+							<use>The device password type. This shall be one of the XWIFI_WPS_PIN_TYPE_* constants.</use>
+						</member>
+						<member type="XWifiDevicePwd" name="devicePwd" argPassMode="byVal" direction="both" modifier="none">
+							<use>The device password.  Refer to Table 25 for more details.</use>
+						</member>
+						<member type="uint8_t" name="devicePwdLength" argPassMode="byVal" direction="both" modifier="none">
+							<use>The length of the devicePwd.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiRegister" fulltype="const XWifiRegister * %s" name="registerInfo" argPassMode="byRef" direction="in">
+					<description>WPS registration information.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_wps_cancel_registration" offset="18" mandatory="true">
+				<name>Cancel WPS Registration</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Cancel a previously initiated WPS registration request.</description>
+				<prerequisite>The specified wireless network interface is not powered off.  WPS registration has been initiated.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_wps_get_credentials" offset="19" mandatory="true">
+				<name>Get Credentials</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve AP credentials after successful registration.</description>
+				<prerequisite>The capabilities of the wireless network interface have been queried and one or more XWIFI_WPS_CONFIG_* bits are reported in the XWifiCapabilities.wpsConfigMethods field.  The specified wireless network interface is not powered off.  The discovered AP supports WPS registration and the client has received the XWIFI_EVENT_WPS_REGISTRATION_SUCCESSFUL event.</prerequisite>
+				<type name="XWifiCredentials">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="XWifiAP" name="AP" argPassMode="byVal" direction="both" modifier="none">
+							<use>AP information received from the registrar.</use>
+						</member>
+						<member type="XWifiConnect" name="connectionKey" argPassMode="byVal" direction="both" modifier="none">
+							<use>The connection key for the connection.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiCredentials" fulltype="XWifiCredentials * const %s" name="credentials" argPassMode="byRef" direction="out">
+					<description>The AP credentials retrieved on successful completion of the registration process.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_wps_generate_dev_pwd" offset="20" mandatory="true">
+				<name>Generate Device Password</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Generate an 8 bytes device password.</description>
+				<prerequisite>The capabilities of the wireless network interface have been queried and one or more XWIFI_WPS_CONFIG_* bits are reported in the XWifiCapabilities.wpsConfigMethods field.  The specified wireless network interface is not powered off.  </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiDevicePwd" fulltype="XWifiDevicePwd * const %s" name="devicePwd" argPassMode="byRef" direction="out">
+					<description>Pointer to the password generated by the interface.  This is an 8-byte password generated by the wireless network interface that shall be used for WPS registration.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_wps_initiate_registration_ex" offset="28" mandatory="true">
+				<name>Initiate Extended WPS Registration</name>
+				<creation>
+					<documentIdentifier issue="4" />
+				</creation>
+				<description>Initiate the WPS registration process.</description>
+				<prerequisite>The capabilities of the wireless network interface have been queried</prerequisite>
+				<prerequisite>the feature bit XWIFI_FEATURE_EXTENDED_WPS is reported in the device capabilities</prerequisite>
+				<prerequisite>One or more XWIFI_WPS_CONFIG_* bits are reported in the XWifiCapabilities.wpsConfigMethods field.  The specified wireless network interface is not powered off.</prerequisite>
+				<type name="XWifiRegisterEx">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="XWifiUUID" name="UUID" argPassMode="byVal" direction="both" modifier="none">
+							<use>Identifies the UUID of the wireless network interface.  The client shall use the UUID value from the capabilities if available.  If the UUID of the wireless network interface is not available in the capabilities, it is the client's responsibility to generate the UUID and specify in this field.</use>
+						</member>
+						<member type="uint16_t" name="deviceConfigMethod" argPassMode="byVal" direction="both" modifier="none" allowedValue="bitfield" definitions="XWIFI_WPS_CONFIG_">
+							<use>The WPS configuration method to be used.  This shall be one or more of the XWIFI_WPS_CONFIG_* constants.</use>
+						</member>
+						<member type="uint16_t" name="devicePwdType" argPassMode="byVal" direction="both" modifier="none" allowedValue="enum" definitions="XWIFI_WPS_PIN_TYPE_">
+							<use>The device password type. This shall be one of the XWIFI_WPS_PIN_TYPE_* constants.</use>
+						</member>
+						<member type="XWifiDevicePwd" name="devicePwd" argPassMode="byVal" direction="both" modifier="none">
+							<use>The device password.  Refer to Table 25 for more details.</use>
+						</member>
+						<member type="uint8_t" name="devicePwdLength" argPassMode="byVal" direction="both" modifier="none">
+							<use>The length of the devicePwd.</use>
+						</member>
+						<member type="XWifiSSID" direction="in" name="SSID" argPassMode="byVal">
+							<use>The SSID of the AP with which to connect. This field shall only be used by the managed STA.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiRegisterEx" fulltype="const XWifiRegisterEx * %s" name="registerInfo" argPassMode="byRef" direction="in">
+					<description>WPS registration information.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_ap_configure" offset="21" mandatory="true">
+				<name>Configure Wi-Fi Access Point</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Configure the AP parameters for a wireless network interface.</description>
+				<prerequisite>The specified wireless network interface is powered off.  The specified wireless network interface operating mode is XWIFI_OPERATING_MODE_MASTER.</prerequisite>
+				<type name="XWifiAPWPSConfig">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" name="wpsConfigMethods" argPassMode="byVal" direction="both" modifier="none" allowedValue="bitfield" definitions="XWIFI_WPS_CONFIG_">
+							<use>WPS configuration methods to be supported by AP.  This shall be one or more of XWIFI_WPS_CONFIG_* constants.  If the wpsConfigMethods field of the wireless network interface capabilities is XWIFI_WPS_CONFIG_NOT_SUPPORTED then this value shall be set to XWIFI_WPS_CONFIG_NOT_SUPPORTED and the remaining fields in this structure shall be ignored.</use>
+						</member>
+						<member type="uint16_t" name="wpsState" argPassMode="byVal" direction="both" modifier="none" allowedValue="enum" definitions="XWIFI_WPS_STATE_">
+							<use>The initial WPS state of the AP.  This shall be one of XWIFI_WPS_STATE_* constants.</use>
+						</member>
+						<member type="uint8_t" name="isAPLocked" argPassMode="byVal" direction="both" modifier="none">
+							<use>0: The AP is not locked and is able to accept the addition of new regstrars.  1: The AP is locked and shall not accept the addition of new registrars.</use>
+						</member>
+						<member type="XWifiUUID" name="UUID" argPassMode="byVal" direction="both" modifier="none">
+							<use>UUID of the AP.  If XWIFI_FEATURE_UUID_AVAILABLE is reported in the capabilities of the wireless network interface, the clinet shall set this field to the UUID value reported in the capabilities.  If the UUID of the wireless network interface is not available in the capabilities, it is the client's responsibility to generate the UUID and specify this field.</use>
+						</member>
+						<member type="uint8_t" name="deviceName" dimension="32" argPassMode="byVal" direction="both" modifier="none">
+							<use>User friendly name of the AP.</use>
+						</member>
+						<member type="XWifiDevicePwd" name="apPin" argPassMode="byVal" direction="both" modifier="none">
+							<use>AP PIN to enrol new registrars.</use>
+						</member>
+						<member type="uint8_t" name="apPinLength" argPassMode="byVal" direction="both" modifier="none">
+							<use>Length of the AP PIN.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="XWifiAPConfig">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint16_t" name="apStandard" argPassMode="byVal" direction="both" modifier="none" allowedValue="bitfield" definitions="XWIFI_STANDARD_">
+							<use>The Wi-Fi standards to be supported on the AP.  This shall be one or more of the XWIFI_STANDARD_802_11_* constants.</use>
+						</member>
+						<member type="XWifiSSID" name="apSSID" argPassMode="byVal" direction="both" modifier="none">
+							<use>SSID of the AP.</use>
+						</member>
+						<member type="uint32_t" name="apChannel" argPassMode="byVal" direction="both" modifier="none">
+							<use>Channel to be used by AP.</use>
+						</member>
+						<member type="uint8_t" name="apBroadcastSSID" argPassMode="byVal" direction="both" modifier="none">
+							<use>0: The AP shall not broadcast its SSID.  1: The AP shall broadcast its SSID.</use>
+						</member>
+						<member type="XWifiEncryption" name="apEncryption" argPassMode="byVal" direction="both" modifier="none">
+							<use>Encryption configuration to be supported by the AP.  See Table 6 for the valid combinations of encryption type, cipher and authentication suite values in this structure.</use>
+						</member>
+						<member type="XWifiConnect" name="apConnectionKey" argPassMode="byVal" direction="both" modifier="none">
+							<use>The connection key for the AP.</use>
+						</member>
+						<member type="XWifiAPWPSConfig" name="apWPSConfig" argPassMode="byVal" direction="both" modifier="none">
+							<use>The WPS configuration for the AP.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="XWifiAPConfig" fulltype="const XWifiAPConfig %s" name="config" argPassMode="byVal" direction="in">
+					<description>The AP Configuration parameters to be set on the wireless network interface.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_ap_get_num_associated_devices" offset="22" mandatory="true">
+				<name>Get Number of Devices Associated with AP</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the number of devices currently associated with an AP.</description>
+				<prerequisite>The specified wireless network interface is not powered off.  The wireless network interface operating mode is XWIFI_OPERATING_MODE_MASTER and the AP has been configured using ap_configure().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numDevices" argPassMode="byRef" direction="out">
+					<description>Pointer to the number of Wi-Fi devices currently associated with the AP.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_ap_get_associated_device_addr" offset="23" mandatory="true">
+				<name>Retrieve Associated Device Address</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieves the MAC address of an associated device.</description>
+				<prerequisite>The specified wireless network interface is not powered off.  The wireless network interface operating mode is XWIFI_OPERATING_MODE_MASTER.  The number of currently associated devices has been queried.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t %s" name="index" argPassMode="byVal" direction="in">
+					<description>Index of the associated Wi-Fi device to be retrieved.  This shall be a value between 0 and (numDevices - 1) where numDevices is the number returned from xwifi_ap_get_num_associated_devices.</description>
+				</parameter>
+				<parameter type="XWifiMacAddress" fulltype="XWifiMacAddress * %s" name="addr" argPassMode="byRef" direction="out">
+					<description>Pointer to the MAC address of the STA corresponding to the specified index.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_ap_configure_access_control_list" offset="24" mandatory="true">
+				<name>Configure Access Control List</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Configures the MAC address based access control list.</description>
+				<prerequisite>The capabilities of the wireless network interface have been queried and XWIFI_FEATURE_ACL is reported.  The wireless network interface operating mode is XWIFI_OPERATING_MODE_MASTER.</prerequisite>
+				<definition name="XWIFI_AP_ACL_TYPE_" definitionType="enum">
+					<name>Access Control List Types</name>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description></description>
+					<define name="XWIFI_AP_ACL_TYPE_BLACK_LIST">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The access control list type is a black list (connections from all MAC addresses which are not in the list shall be accepted).</description>
+					</define>
+					<define name="XWIFI_AP_ACL_TYPE_WHITE_LIST">
+						<value base="16">02</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The access control list type is a white list (connections from all MAC addresses which are not in the list shall be accepted).</description>
+					</define>
+				</definition>
+				<type name="XWifiAPACL">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint16_t" name="aclListType" argPassMode="byVal" direction="both" modifier="none" allowedValue="enum" definitions="XWIFI_AP_ACL_TYPE_">
+							<use>Type of list to be configured.  This shall be one of XWIFI_AP_ACL_TYPE_* constants.</use>
+						</member>
+						<member type="uint32_t" name="numEntriesInList" argPassMode="byVal" direction="both" modifier="none">
+							<use>Number of entries in the list array.</use>
+						</member>
+						<member type="XWifiMacAddress" name="list" argPassMode="byRef" direction="both" modifier="none">
+							<use>Pointer to the MAC addresses in the list.  If numEntriesInList is 0, this shall be a null pointer.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" name="enable" argPassMode="byVal" direction="in">
+					<description>0: Disable the specified access control list.  1: Enable the specified access control list.</description>
+				</parameter>
+				<parameter type="XWifiAPACL" fulltype="XWifiAPACL * const %s" name="accessControlList" argPassMode="byRef" direction="in">
+					<description>Pointer to the access control list.  If the access control list is to be disabled then this field shall be a null pointer.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_ap_get_num_denied_sta" offset="25" mandatory="true">
+				<name>Get Number of Denied STAs</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the number of STAs which were denied a connection because of the access control list restrictions.</description>
+				<prerequisite>The capabilities of the wireless network interface have been queried and XWIFI_FEATURE_DENIED_LIST is reported.  The wireless network interface operating mode is XWIFI_OPERATING_MODE_MASTER.  The specified wireless network interface is not powered off.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * %s" name="numDeniedSTA" argPassMode="byRef" direction="out">
+					<description>The number of STAs which were denied a connection because of the access control list restrictions.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_ap_retrieve_denied_sta_list" offset="26" mandatory="true">
+				<name>Retrieve MAC Addresses of Denied STAs</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the MAC addresses of the STAs which have been denied a connection because of access control list restrictions.</description>
+				<prerequisite>The capabilities of the wireless network interface have been queried and XWIFI_FEATURE_DENIED_LIST is reported.  The wireless network interface operating mode is XWIFI_OPERATING_MODE_MASTER.  The specified wireless network interface is not powered off.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t %s" name="numDeniedSTA" argPassMode="byVal" direction="in">
+					<description>The number of entries in the deniedList array.  This value shall be less than or equal to the number of denied STAs reported by xwifi_ap_get_num_denied_sta().</description>
+				</parameter>
+				<parameter type="XWifiMacAddress" fulltype="XWifiMacAddress * %s" name="deniedList" argPassMode="byRef" direction="out">
+					<description>Pointer to the array of MAC addresses of the STAs for which association is denied.</description>
+				</parameter>
+			</function>
+			<function name="xwifi_ap_reset_denied_sta_list" offset="27" mandatory="true">
+				<name>Reset Denied STA List</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Resets the denied STA list.</description>
+				<prerequisite>The capabilities of the wireless network interface have been queried and XWIFI_FEATURE_DENIED_LIST is reported.  The wireless network interface operating mode is XWIFI_OPERATING_MODE_MASTER.  The specified wireless network interface is not powered off.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XWifiIfName" fulltype="const XWifiIfName %s" name="ifName" argPassMode="byVal" direction="in">
+					<description>The name of the wireless network interface.</description>
+				</parameter>
+			</function>
+			<!-- offsets 28, 29, 30, 31 taken -->
+		</interface>
+	</group>
+</helper>

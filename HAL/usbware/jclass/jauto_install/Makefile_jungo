@@ -1,0 +1,10 @@
+# (c) 2011 Jungo Ltd. All Rights Reserved. Jungo Confidential*
+TOPDIR=../..
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jauto_install.$(OBJ_EXT)
+
+L_TARGET = jauto_install.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

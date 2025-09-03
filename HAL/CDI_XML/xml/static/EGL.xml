@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0">
+    <filename>CDI/EGL/egl.h</filename>
+    <contents>/*
+FOS header file for use with NDS_FOS_MIPS4K_LNUX_01 platform only.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_EGL_H__
+#define __NDS_EGL_H__
+
+#include &lt;stdint.h&gt;
+
+typedef unsigned int EGLBoolean;
+typedef void *EGLSurface;
+typedef void *EGLConfig;
+typedef void *EGLDisplay;
+typedef int32_t EGLint;
+typedef void *EGLNativePixmapType;
+typedef void *EGLSyncKHR;
+#define EGL_FALSE			0
+#define EGL_TRUE			1
+#define EGL_DONT_CARE			((EGLint)-1)
+#define EGLAPIENTRYP
+#define EGL_NONE			0x3038
+#define EGL_NATIVE_VISUAL_TYPE		0x302F
+#define EGL_WIDTH			0x3057
+#define EGL_HEIGHT			0x3056
+#define EGL_RENDERABLE_TYPE		0x3040
+#define EGL_BIND_TO_TEXTURE_RGB		0x3039
+#define EGL_BIND_TO_TEXTURE_RGBA	0x303A
+#define EGL_NATIVE_RENDERABLE		0x302D
+#define EGL_BITMAP_POINTER_KHR 0x30C6
+#define EGL_BITMAP_PITCH_KHR 0x30C7
+#define EGL_NATIVE_VISUAL_ID		0x302E
+#define EGL_OPENGL_ES_BIT		0x0001
+#define EGL_OPENVG_BIT			0x0002
+#define EGL_OPENGL_ES2_BIT		0x0004
+#define EGL_NO_SURFACE			((EGLSurface)0)
+#define EGL_BAD_ALLOC			0x3003
+
+#endif /* __NDS_EGL_H__ */
+/* End of File. */
+</contents>
+  </version>
+</staticheader>

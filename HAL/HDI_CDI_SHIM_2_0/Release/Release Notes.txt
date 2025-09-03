@@ -1,0 +1,2538 @@
+===================================================================================================
+SHIM_2.0 Version CI_620
+[IP Client - DVRShare] Updating the SHIM_PLAYER_TYPE for playing to vertical 
+device, from SHIM_PLAYER_TYPE_PLAY_TO_NETWORK to SHIM_PLAYER_TYPE_PLAY_TO_VERTICAL_DEVICE.
+
+Files changed:
+-----------------
+code/demux/src/shim_playback.c
+code/demux/src/shim_record.c
+code/common/inc/shim_ip.h
+
+Compiled for:
+----------------
+MGW 7252s
+===================================================================================================
+SHIM_2.0 Version CI_619
+Initial implmentation for IP Client DVRShare Feature - Playback scenario.
+
+Files changed:
+-----------------
+code/common/inc/shim_mswrapper.h
+code/demux/src/shim_mswrapper.c
+code/demux/src/shim_playback.c
+code/demux/src/shim_record.c
+
+Compiled for:
+----------------
+MGW 7252s
+===================================================================================================
+SHIM_2.0 Version CI_618
+- Introducing a new shim open param for handling playback to a vertical device.
+
+Files changed:
+-----------------
+shim_ip.h
+
+Compiled for:
+----------------
+MGW 7252s
+===================================================================================================
+SHIM_2.0 Version CI_617
+- US121018- X-HN-AppInfo to store only the latest signal status to be sent to client on CD pause
+
+Files changed:
+-----------------
+hdishim_common.h
+shim_mswrapper.c
+shim_playback.c
+
+Compiled for:
+----------------
+MGW
+===================================================================================================
+SHIM_2.0 Version CI_616
+- Introducing new interfaces for HID(Human Interface Device) device and process the event reports
+   received.(Eg. scroll,Tap and scroll&hold gestures)
+
+Files changed:
+-----------------
+shim_usrio_priv.h
+shim_rf4ce.c
+shim_usrio.c
+
+Compiled for:
+----------------
+OSN(NewCo) 7252S
+
+===================================================================================================
+
+SHIM_2.0 Version CI_615
+- Introducing new interface to notify X-HN-Growing status
+
+Files changed:
+-----------------
+hdishim_common.h
+shim_mswrapper.c
+
+Compiled for:
+----------------
+MGW 7252S
+===================================================================================================
+
+SHIM_2.0 Version CI_614
+- Use New Define in SHIM to handle multiple decoders dynamically. Used in func, HDISHIM_GetClockValue
+
+Files changed:
+-----------------
+shim_dmx_main.c
+
+Compiled for:
+----------------
+MGW 7252S
+===================================================================================================
+
+SHIM_2.0 Version CI_613
+- CSCvb46050 During resume playback, PIN popup comes and disappears
+
+Files changed:
+-----------------
+shim_mswrapper.c
+
+Compiled for:
+----------------
+MGW 7252S
+===================================================================================================
+SHIM_2.0 Version CI_612
+- Shim Changes to support Subtitle Transcoding.
+
+Files changed:
+-----------------
+code/common/inc/hdishim_common.h
+code/demux/inc/shim_dmx_priv.h
+code/demux/src/shim_dmx_main.c
+code/demux/src/shim_dmx_tpid.c
+
+Compiled for:
+----------------
+MGW 7252S
+===================================================================================================
+SHIM_2.0 Version CI_611
+- In SHIMVideoDecoderTask(), On receiving "CLOCK_SYNC_EVENT", ClockSyncIndex was always Decoder 0.
+- In HandleValidPesPackets(), Is clockedsync primed was always checked for Decoder 0. Ideally, It should be checked based on clkSyncIndex.
+- Future use:  Code under "SHIM_PIP_MASTER_CLOCK_SYNC_SUPPORT"  required modifications.  As per CDI spec, parameters passed to MASTER_CLOCK_GET_CLOCK_SYNC_DEVICES is incorrect.
+
+Files changed:
+-----------------
+code/clocksync/src/shim_clocksync.c
+code/common/src/shim_decoder.c
+code/decoders/video/src/shim_videodecoder.c
+code/demux/src/shim_dmx_es_filter.c
+code/demux/src/shim_dmx_main.c
+code/demux/src/shim_dmx_tschannel.c
+code/demux/src/shim_mswrapper.c
+code/demux/src/shim_dmx_clock_filter.c
+
+Compiled for:
+----------------
+DBS 7242, DBS 7449
+
+===================================================================================================
+
+SHIM_2.0 Version CI_610
+- Removal of status check to support boundary setting on all states of xconnection
+
+Files changed:
+-----------------
+shim_mswrapper.c
+
+Compiled for:
+----------------
+MGW 7252S
+
+===================================================================================================
+
+SHIM_2.0 Version CI_609
+- CSCva40086-Junk values in serial,vendor variables causing crash while
+validating the values in core
+
+Files changed:
+-----------------
+osw_pnp.c
+
+Compiled for:
+----------------
+Astro 73565
+
+===================================================================================================
+
+SHIM_2.0 Version CI_608
+- Support for virtual boundary in transcode to disk xcon
+
+Files changed:
+-----------------
+shim_mswrapper.c
+
+Compiled for:
+----------------
+MGW 7252S
+
+===================================================================================================
+
+SHIM_2.0 Version CI_607
+- WI-FI option is not displayed in network menu when bus type is USB and internal wifi
+
+Files changed:
+-----------------
+osw_pnp.c
+
+Compiled for:
+----------------
+Astro 73565
+
+===================================================================================================
+
+SHIM_2.0 Version CI_606
+- Virtual boundary in streaming
+
+Files changed:
+-----------------
+shim_mswrapper.c
+
+Compiled for:
+----------------
+MGW 7252S
+
+
+===================================================================================================
+
+SHIM_2.0 Version CI_605
+- Support for CA record in DRM based recording feature
+
+Files changed:
+-----------------
+shim_ip.h
+shim_mswrapper.h
+shim_mswrapper.c
+shim_record.c
+
+Compiled for:
+----------------
+MGW 7252S
+
+===================================================================================================
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_604
+- Virtual boundary playback support
+
+Files changed:
+-----------------
+hdishim_pvr.h
+shim_mswrapper.h
+shim_mswrapper.c
+shim_playback.c
+
+Compiled for:
+----------------
+MGW 7424
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_603
+- CSCuy37787-STB crashes on playing service from CD after playing an unauthorized service
+
+Files changed:
+-----------------
+shim_transcoder.c
+shim_playback.c
+
+Compiled for:
+----------------
+MGW 7424
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_602
+- Added FD to choose the default ethernet interface.
+
+Files changed:
+-----------------
+code/makefile
+code/frontend/ip/src/shim_ethernet.c
+
+Compiled for:
+----------------
+Videocon4K (7252)
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_601
+- Added mount flags as per LHCR document.
+
+Files changed:
+-----------------
+osw_pnp.h
+
+Compiled for:
+----------------
+Viasat4K
+
+===================================================================================================
+
+===================================================================================================
+SHIM_2.0 Version CI_600
+US92401 =>DRM2Disk error handling: EPG hung observed when failure occus during configuration of playback item
+
+Files changed:
+-----------------
+shim_mswrapper.c
+
+
+Compiled for:
+----------------
+MGW 7424
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_599
+
+Files changed:
+-----------------
+shim_panorama.c
+
+Compiled for:
+----------------
+DBS
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_598
+CQ=>CSCux79563-Box crashes at boot up
+
+Files changed:
+-----------------
+shim_audiodecoder.c
+shim_spdif.c
+
+Compiled for:
+----------------
+Bharti ST 418
+
+===================================================================================================
+
+
+===================================================================================================
+SHIM_2.0 Version CI_597
+
+CQ=>CSCux64851 [VIASAT]: Command LED not glow after standby wakeup
+
+Files changed:
+-----------------
+shim_fpindicator.c
+
+Compiled for:
+----------------
+Viasat
+===================================================================================================
+
+===================================================================================================
+CQ=>CSCux64717 - [VIASAT]: Need to glow RED LED while the box is entering passive standby
+
+Files changed:
+-----------------
+shim_power.c
+
+Compiled for:
+----------------
+Viasat
+===================================================================================================
+SHIM_2.0 Version CI_596
+
+===================================================================================================
+CQ=>CSCux43601- [UHDPVR] - DEMUX_REMUX_RESET to be called before remux_release call
+
+Files changed:
+-----------------
+shim_dmx_rmx.c
+
+Compiled for:
+----------------
+Bharti
+===================================================================================================
+SHIM_2.0 Version CI_595
+
+===================================================================================================
+CQ=>ULive02399860: Deprecated IOCTL DEMUX_TSCHANNEL_GET_CAPS being called under DEMUX_TSCHANNEL_GET_CAPS_EX_VERSIONS
+
+Files changed:
+-----------------
+shim_dmx_main.c
+
+Compiled for:
+----------------
+Bharti
+===================================================================================================
+SHIM_2.0 Version CI_594
+
+CQ=>ULive02396254: LNB Overcurrent implementation
+
+Files changed:
+-----------------
+shim_fe_common.c
+
+Compiled for:
+----------------
+Videocon
+===================================================================================================
+SHIM_2.0 Version CI_593
+
+CQ=>ULive02394658: RF4CE Battery level in Diagnostic is inconsistent
+
+Files changed:
+-----------------
+shim_usrio_priv.h
+shim_rf4ce.c
+
+Compiled for:
+----------------
+Videocon
+===================================================================================================
+SHIM_2.0 Version CI_592
+
+CQ=>ULive02395434: [MStar] STB is not entering into standby on single key press of reset key
+
+Files changed:
+-----------------
+shim_usrio_priv.h
+shim_fpindicator.c
+shim_usrio.c:
+
+Compiled for:
+----------------
+All Targets
+===================================================================================================
+SHIM_2.0 Version CI_591
+
+CQ=>ULive02396254: LNB Overcurrent implementation
+
+Files changed:
+-----------------
+shim_fe_common.c
+
+
+Compiled for:
+----------------
+Videocon
+===================================================================================================
+SHIM_2.0 Version CI_587
+
+CQ=>ULive02392940-Changes for enabling recorded content streaming to CD
+CQ=>ULive02394698-CLONE of 2394461: Transcoding Support for DRM content
+
+Files changed:
+-----------------
+shim_mswrapper.h, shim_ip.h, shim_playback.c, shim_mswrapper.c
+
+Compiled for:
+----------------
+MGW Live Streaming
+===================================================================================================
+SHIM_2.0 Version CI_586
+
+CQ=>ULive02394762: [AJS][PIP] Box crashes while swapping Primary and PIP av components
+
+Files changed:
+-----------------
+shim_audiodecoder.c
+
+Compiled for:
+----------------
+AJS
+
+===================================================================================================
+
+SHIM_2.0 Version CI_584
+
+CQ Fixed:
+--------
+ULive02391802 -CLONE of 2387661: Shall provide and interface to turn ON or OFF EEDID preferences for selecting the pixe ... CI_584
+ULive02391798 - CLONE of 2366800: [DR#18] STB drops audio on changing preferred audio over HDMI from DD+ to DD and vice versa CI_584
+
+
+Files changed:
+--------------
+osw_pnp.c, shim_hdmi.h, shim_hdmi.c, hdishim_av.h, shim_sattelite_fe.c, shim_dmx_sect_filter.c, shim_spdif.c
+
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+tata Sky
+
+===================================================================================================
+
+SHIM_2.0 Version CI_578
+
+CQ Fixed:
+--------
+ULive02385910 : Box crashes on going to standby when GSM/CDMA dongle is connected CI_577
+
+Files changed:
+-----------------
+osw_pnp.c
+
+Compiled for:
+----------------
+Tata sky
+
+===================================================================================================
+
+SHIM_2.0 Version CI_577
+
+
+CQ Fixed:
+--------
+Ulive02387274 - No sound on DTT services [5/10]
+
+Files changed:
+-----------------
+shim_dmx_main.c
+
+Compiled for:
+----------------
+Viasat 7140
+
+===================================================================================================
+===================================================================================================
+
+
+
+SHIM_2.0 Version CI_576
+
+CQ=>ULive02391702-Evo_Middleware MHCore PreRelease-Wifi is not working - AJS internal wifi
+
+Files changed:
+-----------------
+osw_wifi.c
+
+Compiled for:
+----------------
+Viasat Zapper and PVR
+AJS
+
+===================================================================================================
+
+
+SHIM_2.0 Version CI_574
+
+
+CQ Fixed:
+--------
+ULive02390596: CLONE of 2390583: CLONE of 2390553: CLONE of 2390411:
+               Handling Pending Status in SHIM (Incorrect PIN)
+
+Files changed:
+-----------------
+shim_rf4ce.c
+shim_usrio.c
+
+Compiled for:
+----------------
+Videocon - 7362
+
+===================================================================================================
+
+SHIM_2.0 Version CI_572
+
+CQ Fixed:
+--------
+ULive02388094 - Blue colour LED is not glowing
+
+Files changed:
+-----------------
+Shim_fpindicator.c (hdi_cdi_shim_2_0\code\userio\src)
+
+Compiled for:
+----------------
+vnztb1 BCM7362
+Sandbox on all other platforms
+===================================================================================================
+
+SHIM_2.0 Version CI_571
+
+CQ Fixed:
+--------
+ULive02389361 - Complete audio loss
+
+Files changed:
+-----------------
+shim_audiodecoder.c
+
+Compiled for:
+----------------
+biphb1 BCM7335
+bizkb1 BCM7325
+bizhwb2 BCM7358
+
+CQ Fixed:
+--------
+ULive02383978 - Import new toolchain for BLD_REF_BCM7346_02
+
+Files changed:
+-----------------
+swconfig_profile_REF_BCM7346_LNUX_02.cfg
+
+Compiled for:
+----------------
+enphub1 BCM7346
+===================================================================================================
+
+SHIM_2.0 Version CI_561
+
+
+CQ Fixed:
+--------
+ULive02384583 - Removing use of obsolete Ioctl "RF4CE_CTRL_UNPAIR_DEVICE" and
+                replacing with "RF4CE_CTRL_UNPAIR_DEVICE_EX"
+
+Files changed:
+-----------------
+shim_rf4ce.c
+
+Compiled for:
+----------------
+Videocon - 7362
+===================================================================================================
+
+SHIM_2.0 Version CI_560
+
+
+CQ Fixed:
+--------
+ULive02382903 - CLONE of 2382481: CLONE of 2382476: RF4CE Support - Initiating pairing
+                sequence and handle support for upper layers
+
+Files changed:
+-----------------
+shim_rf4ce.c
+
+Compiled for:
+----------------
+Videocon - 7362
+
+===================================================================================================
+
+SHIM_2.0 Version CI_558
+
+
+CQ Fixed:
+--------
+ULive02381759-CLONE of 2379268: Requirement to add RB streaming support
+
+Files changed:
+-----------------
+shim_mswrapper.c
+shim_playbackc.c
+shim_ip.h
+shim_mswrapper.h
+
+Compiled for:
+----------------
+Tatasky PVR 7356
+
+===================================================================================================
+SHIM_2.0 Version CI_551
+
+CQ Fixed:
+--------
+/* ULive02379169: RF4CE Driver Integration in SHIM */
+
+Files changed:
+--------------
+shim_debug.h
+shim_power.c
+shim_usrio_priv.h
+shim_irkeys.c
+shim_rf4ce.c
+shim_usrio.c
+
+Compiled for:
+-------------
+VIDEOCON(vnztb1) - 7362
+
+Tested for:
+-----------
+VIDEOCON(vnztb1) - 7362
+
+==========================================================================================================
+SHIM_2.0 Version CI_550
+
+CQ Fixed:
+--------
+ULIVE02379521-CLONE of 2377580: PDL Playback on MGW Box
+
+Files changed:
+--------------
+shim_mswrapper.c, shim_mswrapper.h
+shim_ip.h,shim_playback.c
+
+Compiled for:
+-------------
+MGW 7356 Box(enphub1)
+
+Tested for:
+-----------
+MGW 7356 Box(enphub1)
+
+==========================================================================================================
+SHIM_2.0 Version CI_549
+
+CQ Fixed:
+--------
+ULive02378583 - CLONE of 2376601: [Videocon 7252] No Audio heard on launching Mosaic Secondary page on highlighting cells
+
+Files changed:
+--------------
+shim_clocksync.c
+shim_clocksync.h
+
+Compiled for:
+-------------
+Videocon 7252 4K Zapper (vnzthb1)
+
+Tested for:
+-----------
+Videocon 7252 4K Zapper (vnzthb1)
+
+==========================================================================================================
+SHIM_2.0 Version CI_548
+
+CQ Fixed:
+--------
+ULive02350009 - Adding support for EIT Canning in all components
+
+Files changed:
+--------------
+shim_dmx_sect_filter.c
+shim_dmx_main.c
+shim_eit_canning.h
+shim_eit_canning.c
+
+Compiled for:
+-------------
+DBS HDPVR - 7335
+
+Tested for:
+-----------
+DBS HDPVR - 7335
+
+==========================================================================================================
+SHIM_2.0 Version CI_545
+
+CQ Fixed:
+--------
+ULive02376386: Menu Hot Key is not launching Home Menu
+
+Files changed:
+--------------
+shim_usrio_inc.h
+
+Compiled for:
+-------------
+Videocon 7252 4K Zapper (vnzthb1)
+
+Tested for:
+-----------
+Videocon 7252 4K Zapper (vnzthb1)
+
+==========================================================================================================
+SHIM_2.0 Version CI_544
+
+CQ Fixed:
+--------
+ULive02374612 CLONE of 2316193 [Porting to Main]: EEDID parsing for Short Video Descriptor and YCbCr420VDB -> CI_0544
+
+Files changed:
+--------------
+Shim_blender.c
+Shim_blender.h
+Shim_video.h
+Shim_hdmi.h
+Shim_hdmi.c
+
+
+Compiled for:
+-------------
+Videocon 7252 4K Zapper (vnzthb1)
+
+Tested for:
+-----------
+Videocon 7252 4K Zapper (vnzthb1)
+
+==========================================================================================================
+SHIM_2.0 Version CI_542
+
+CQ Fixed:
+--------
+ULive02374801 - CLONE of 2323264: 'Transferred icon not updated' for successfully transferred content
+
+Files changed:
+--------------
+shim_mswrapper.c
+
+Compiled for:
+-------------
+Tatasky PVR
+
+Tested for:
+-----------
+Tatasky PVR
+
+==========================================================================================================
+SHIM_2.0 Version CI_540
+
+CQs Fixed:
+----------
+CQ=>ULive02372583-CLONE of 2372513: CLONE of 2371373: Channel not available error is thrown after 5 more than continous channel z ...
+
+Files changed:
+--------------
+shim_mswrapper.c, shim_mswrapper.h
+
+Compiled for:
+-------------
+MGW Live Streaming Product
+
+Tested for:
+-----------
+MGW Live Streaming Product
+
+==========================================================================================================
+SHIM_2.0 Version CI_539
+
+CQs Fixed:
+----------
+CQ=>ULive01952565 - Support For Swipe Key Functionality CI_537_1
+
+Files changed:
+--------------
+shim_irkeys.c, shim_usrio.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+TataSky
+
+==========================================================================================================
+SHIM_2.0 Version CI_538
+
+CQs Fixed:
+----------
+CQ=> ULive02367329-Network jitter Error Handling for live streaming
+
+Files changed:
+--------------
+shim_ip.h, shim_mswrapper.c
+
+Compiled for:
+-------------
+EVO-Live Streaming
+
+Tested for:
+-----------
+EVO-Live Streaming
+==========================================================================================================
+SHIM_2.0 Version CI_537
+
+CQs Fixed:
+----------
+CQ==>ULive02212781 - SWM Support from SHIM
+
+Files changed:
+--------------
+shim_init.c, makefile
+
+Compiled for:
+-------------
+XH2
+
+Tested for:
+-----------
+XH2
+
+==========================================================================================================
+SHIM_2.0 Version CI_536
+
+CQ=>ULive02358009 - [ASTRO][GENIE] Genie changes for Simulation Wifi Dongle Plug-in/Plug-out
+
+Files changed:
+--------------
+shim_genie.c
+
+Compiled for:
+-------------
+Astro
+
+Tested for:
+-----------
+Astro
+
+==========================================================================================================
+SHIM_2.0 Version CI_535
+
+CQs Fixed:
+----------
+CQ=>ULive02344101 - [Sprint-7]IP mode is not working
+
+Files changed:
+--------------
+shim_dmx_main.c
+
+Compiled for:
+-------------
+Astro
+
+Tested for:
+-----------
+Astro
+
+==========================================================================================================
+
+SHIM_2.0 Version CI_534
+
+CQs Fixed:
+----------
+CQ==>ULive02348542 - Attaching SPDIF to the correct source on standby out for Issue 21.
+CQ=>ULive02351622 - Genie Tool Support : Fixing IR/FP Key Issue CI_534
+
+Files changed:
+--------------
+shim_spdif.c, shim_genie.c
+
+Compiled for:
+-------------
+Tatasky, DBS
+
+Tested for:
+-----------
+Tatasky, DBS
+
+==========================================================================================================
+SHIM_2.0 Version CI_533
+
+CQs Fixed:
+----------
+CQ==>ULive02348132 - Attach / Detach the SPDIF device based on the  state for issue 21
+
+Files changed:
+--------------
+shim_spdif.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+
+==========================================================================================================
+SHIM_2.0 Version CI_532
+
+CQs Fixed:
+----------
+CQ=>ULive02347575 - Fixing Compilation issue on CABLE Front End for Genie Tool Support CI_532
+
+Files changed:
+--------------
+shim_genie.c
+
+Compiled for:
+-------------
+
+
+Tested for:
+-----------
+
+==========================================================================================================
+SHIM_2.0 Version CI_530
+
+CQs Fixed:
+----------
+CQ==>ULive02338555 - Fixing Front Panel Text Display Issue
+
+Files changed:
+--------------
+shim_textdisplay.c
+
+Compiled for:
+-------------
+TrueVision
+
+Tested for:
+-----------
+TrueVision
+
+==========================================================================================================
+SHIM_2.0 Version CI_529
+
+CQs Fixed:
+----------
+CQ=>ULive02331417 - Logical device number updation for nSR changes for USB Tuner
+CQ=>ULive02320519 - To fix the issues in Issue 21 driver support
+
+Files changed:
+--------------
+shim_dmx_main.c, shim_fe_common.c, shim_terrestrial_fe.c, shim_dmx_tschannel.c, shim_spdif.c
+
+Compiled for:
+-------------
+Viasat , TataSky
+
+Tested for:
+-----------
+Viasat, TataSky
+
+==========================================================================================================
+
+==========================================================================================================
+SHIM_2.0 Version CI_528
+CQs Fixed:
+----------
+CQ=>ULive02324128 - [Samsung_Reported]Loud audio is heard in composite & component O/P when vol is set to 0, put the box to standby in & out
+
+Files changed:
+--------------
+shim_audiodecoder.c
+
+Compiled for:
+-------------
+MEDIASCAPE
+
+Tested for:
+-----------
+MEDIASCAPE
+
+==========================================================================================================
+
+SHIM_2.0 Version CI_527
+
+
+CQs Fixed:
+----------
+CQ=>ULive02325974 - Fixing compilation issue for genie tool support
+
+Files changed:
+--------------
+shim_genie.c
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+
+==========================================================================================================
+
+SHIM_2.0 Version CI_526
+
+
+CQs Fixed:
+----------
+CQ=>ULive02320519 - To fix the issues in Issue 21 driver support
+CQ=>ULive02325415 - To pass the correct device number to get dummy xconnection for PDT_DTTVFRONTEND
+
+Files changed:
+--------------
+shim_spdif.c, shim_dmx_main.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+TataSky
+
+
+==========================================================================================================
+
+SHIM_2.0 Version CI_525
+
+CQs Fixed:
+----------
+CQ=>ULive02317779 - Returning the correct device number for IP Frontend.
+
+Files changed:
+--------------
+shim_fe_common.c
+
+Compiled for:
+-------------
+Mediascape
+
+Tested for:
+-----------
+Mediascape
+
+==========================================================================================================
+SHIM_2.0 Version CI_524
+
+CQs Fixed:
+----------
+CQ=>ULive02255679 - [HDR5-7111] HDCP Error OSD displayed for 2 or 3 sec. after exiting the Application. CI_524
+CQ=>ULive02317619 - Support for vodafone dongle in SHIM - CI_524
+
+Files changed:
+--------------
+shim_hdmi.c, shim_modem_prv.c, osw_pnp.c
+
+Compiled for:
+-------------
+tata sky
+
+Tested for:
+-----------
+tata sky
+
+
+==========================================================================================================
+SHIM_2.0 Version CI_523
+
+CQs Fixed:
+----------
+CQ=>ULive02312554 - Compilation errors seen on HDMI module for SD only boxes CI_523
+
+Files changed:
+--------------
+shim_hdmi.c
+
+Compiled for:
+-------------
+Bharti
+
+Tested for:
+-----------
+Bharti
+
+==========================================================================================================
+SHIM_2.0 Version CI_522
+
+CQs Fixed:
+----------
+CQ=>ULive02311438 - Video status is not updated properly on getting the parameter change event CI_522
+
+Files changed:
+--------------
+shim_videodecoder.c
+
+Compiled for:
+-------------
+Viasat
+
+Tested for:
+-----------
+Viasat
+
+==========================================================================================================
+
+
+SHIM_2.0 Version CI_521
+
+CQs Fixed:
+----------
+CQ=>ULive02244361 - Composites are not coming back after interruption/close of the media player.
+
+Files changed:
+--------------
+shim_mswrapper.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+Tatasky
+
+==========================================================================================================
+
+SHIM_2.0 Version CI_520
+
+CQs Fixed:
+----------
+CQ=>ULive02224691 - CDI Issue21 changes for Demux and Surface
+
+Files changed:
+--------------
+shim_dmx_main.c,hdishim_demux.h,shim_dmx_sect_filter.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+===============================================================================================================
+=======================================================================================================
+
+SHIM_2.0 Version CI_519
+
+CQs Fixed:
+----------
+
+CQ=>ULive02248962- 4k resolution Support from SHIM CI_519
+CQ=>ULive02249913 - HEVC decoding support and Issue 21 Ammendment 1 for videodecoder changes from SHIM CI_519
+
+Files changed:
+--------------
+shim_hdmi.h, shim_hdmi.c, shim_video_out.h, shim_video.c, shim_videodecoder.c, shim_videodecoder.h, shim_dmx_main.c, shim_dmx_common.h
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+TataSky
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_518
+
+CQs Fixed:
+----------
+CQ=>ULive02252378 -To set the correct attenuation when the user preference is PCM
+
+Files changed:
+--------------
+shim_audiodecoder.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+TataSky
+=======================================================================================================
+SHIM_2.0 Version CI_517
+
+CQs Fixed:
+----------
+CQ=>ULive02253345 - Fixing the compilation issues for genie tool support
+
+Files changed:
+--------------
+shim_genie.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+
+=======================================================================================================
+SHIM_2.0 Version CI_516
+
+CQs Fixed:
+----------
+CQ=>ULive02249467 - Userio configurations are not taken if FP_LED support is not available CI_516
+
+Files changed:
+--------------
+shim_usrio.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_515
+
+CQs Fixed:
+----------
+CQ=>ULive02244982 - Genie Tool Support: Front End Support (CABLE & TERRESTRIAL)
+
+Files changed:
+--------------
+shim_fe_common.c,shim_genie.c,shim_cable_fe.c,shim_terrestrial_fe.c
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_514
+
+CQs Fixed:
+----------
+CQ=>ULive02232437 - Adding a project config to define the number of section filters
+
+Files changed:
+--------------
+shim_dmx_main.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+TataSky
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_513
+
+CQs Fixed:
+----------
+CQ=>ULive02248564 - Using 4th memory front end fails in demux route
+
+Files changed:
+--------------
+shim_dmx_main.c
+
+Compiled for:
+-------------
+Mediascape
+
+Tested for:
+-----------
+Mediascape
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_512
+
+CQs Fixed:
+----------
+CQ=>ULive02092568 - CLONE of 2084479: [TataSky HDPVR][HDR5] AMS log files are not generated on succefull AMS callback CI_512
+
+Files changed:
+--------------
+shim_modem_prv.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+TataSky
+
+
+=======================================================================================================
+SHIM_2.0 Version CI_511
+
+CQs Fixed:
+----------
+Cdi Issue 21 changes for audio setup CI_505
+
+Files changed:
+--------------
+shim_audiodecoder.c
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+
+=======================================================================================================
+
+
+SHIM_2.0 Version CI_510
+
+CQs Fixed:
+----------
+ULive01502019-Implement the Passive Standby Suspend feature
+
+Files changed:
+--------------
+shim_fe_common.c, shim_hdmi.c, drvinit.h, shim_debug.h
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_509
+
+CQs Fixed:
+----------
+ULive01502019-Implement the Passive Standby Suspend feature
+
+Files changed:
+--------------
+shim_fe_common.c,shim_hdmi.c,shim_surface.c,shim_switch.c,shim_usrio.c,shim_usrio_priv.h
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_508
+
+CQs Fixed:
+----------
+ULive02244584 - Changes for assigning device number for nSR.
+
+Files changed:
+--------------
+shim_dmx_main.c,shim_fe_common.c
+
+Compiled for:
+-------------
+Tatasky, Oi
+
+Tested for:
+-----------
+Tatasky,Oi
+
+=======================================================================================================
+SHIM_2.0 Version CI_507
+
+CQs Fixed:
+----------
+ULive01502019-Implement the Passive Standby Suspend feature
+
+Files changed:
+--------------
+osw_pnp.c,osw_wifi.c,shim_blender.c,shim_scart.c,shim_viewport.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_506
+
+CQs Fixed:
+----------
+ULive02224691 - CDI Issue21 changes for Demux and Surface
+
+Files changed:
+--------------
+shim_dmx_main.c,shim_dmx_priv.h,shim_dmx_sect_filter.c,shim_surface.h,shim_surface.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+
+=======================================================================================================
+SHIM_2.0 Version CI_505
+
+CQs Fixed:
+----------
+CQ=>ULive02093322-Cdi Issue 21 changes for audio setup
+
+Files changed:
+--------------
+shim_spdif.c, shim_audiodecoder.c, shim_audiomixer.c,shim_audioout.c, shim_spdif.h, shim_audiodecoder.h, shim_audiomixer.h, shim_audioout.h
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_473
+CQs fixed:
+----------
+CQ=>ULive02092568 - CLONE of 2084479: [TataSky HDPVR][HDR5] AMS log files are not generated on succefull AMS callback CI_473
+
+Files changed:
+--------------
+ shim_modem_prv.c
+
+=========================================================================================================
+SHIM_2.0 Version CI_503
+
+CQs Fixed:
+----------
+CQ=>ULive01502019-Implement the Passive Standby Suspend feature (avoiding the compilation error)
+
+Files changed:
+--------------
+shim_power.c,
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+=======================================================================================================
+
+SHIM_2.0 Version CI_503
+
+CQs Fixed:
+----------
+CQ=>ULive01502019-Implement the Passive Standby Suspend feature
+
+Files changed:
+--------------
+shim_audiodecoder.c,shim_audiomixer.c,shim_pcmplayer.c,shim_power.c,shim_version.c
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+=======================================================================================================
+
+SHIM_2.0 Version CI_502
+
+CQs Fixed:
+----------
+CQ=>ULive02237873-Compilation issue fix for demux caps refactoring changes
+
+Files changed:
+--------------
+shim_terrestrial_fe.c
+
+Compiled for:
+-------------
+OiTV
+
+Tested for:
+-----------
+OiTV
+
+=======================================================================================================
+SHIM_2.0 Version CI_501
+
+CQs Fixed:
+----------
+CQ=>ULive01502019-Implement the Passive Standby Suspend feature
+
+Files changed:
+--------------
+makefile,osw_partition.c,shim_debug.c,shim_decoder.c,shim_decoder.h,shim_init.c,shim_nvram.c,shim_spdif.c,shim_video.c,shim_videodecoder.c
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+=======================================================================================================
+
+SHIM_2.0 Version CI_499
+
+CQs Fixed:
+----------
+CQ=>ULive01945399 - Add the new STB property defines for the model id 2 (BSL2_MODEL_TYPE) in shim Version PropertyMap table
+
+Files changed:
+--------------
+shim_version.c
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+=======================================================================================================
+
+SHIM_2.0 Version CI_499
+
+CQs Fixed:
+----------
+CQ=>ULive02230421  - Genie Tool Support: For USB Device
+
+Files changed:
+--------------
+shim_genie.c,shim_genie.h,osw_pnp.c
+
+Compiled for:
+-------------
+DBS
+
+Tested for:
+-----------
+DBS
+=======================================================================================================
+
+SHIM_2.0 Version CI_498
+
+CQs Fixed:
+----------
+CQ=>ULive02232440- Streaming dos not start while play back is in progress in STB
+
+Files changed:
+--------------
+ shim_dmx_main.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_497
+
+CQs Fixed:
+----------
+CQ=>ULive02231759 - Storing the number of section filters available in the demux group which can be used later while allocation
+
+Files changed:
+--------------
+ shim_dmx_main.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=======================================================================================================
+
+
+SHIM_2.0 Version CI_496
+
+CQs Fixed:
+----------
+CQ=>ULive02225595 - Re initializing a variable value in order to avoid a function call with previous value set.
+
+Files changed:
+--------------
+ shim_dmx_main.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=======================================================================================================
+SHIM_2.0 Version CI_495
+
+CQs Fixed:
+----------
+CQ=>ULive02225595 - Re initializing a variable value in order to avoid a function call with previous value set.
+
+Files changed:
+--------------
+ shim_dmx_main.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=======================================================================================================
+SHIM_2.0 Version CI_494
+
+CQs Fixed:
+----------
+CQ=>ULive02219895 - Depracation of few API's to support changes for nSR
+Removing compilation error and warnings
+
+Files changed:
+--------------
+  shim_dmx_main.c
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+---------
+Tatasky
+=======================================================================================================
+
+SHIM_2.0 Version CI_493
+
+CQs Fixed:
+----------
+CQ=>ULive02219895 - Depracation of few API's to support changes for nSR
+Removing compilation error and warnings
+
+Files changed:
+--------------
+shim_fe_common.c,  shim_dmx_main.c,shim_nvram.c, shim_videodecoder.c
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+---------
+Tatasky
+=======================================================================================================
+
+SHIM_2.0 Version CI_492
+
+CQs Fixed:
+----------
+CQ=>ULive02219895 - Deprecation of few API's to support changes for nSR
+
+Files changed:
+--------------
+shim_fe_common.c, makefile, hdishim_demux.h,shim_dmx_main
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=======================================================================================================
+SHIM_2.0 Version CI_491
+
+CQs Fixed:
+----------
+CQ=>ULive02219895 - Deprecation of few API's to support changes for nSR
+
+Files changed:
+--------------
+shim_fe_common.c, makefile, hdishim_demux.h
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=======================================================================================================
+SHIM_2.0 Version CI_490
+
+CQs Fixed:
+----------
+CQ=>ULive02219895 - Deprecation of few API's to support changes for nSR
+
+Files changed:
+--------------
+shim_fe_common.c, makefile, hdishim_demux.h
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=======================================================================================================
+SHIM_2.0 Version CI_489
+
+CQs Fixed:
+----------
+CQ=>ULive02220309 - Setting the muxer params with devicename initialized
+
+Files changed:
+--------------
+shim_muxer.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+
+SHIM_2.0 Version CI_488
+
+CQs Fixed:
+----------
+CQ=>ULive02217763 -Initializing the device number to avoid  infinite loop on boot up
+
+Files changed:
+--------------
+osw_pnp.c
+
+Compiled for:
+-------------
+HATHWAY
+
+Tested for:
+-----------
+HATHWAY
+
+=======================================================================================================
+SHIM_2.0 Version CI_487
+
+CQ=>ULive02216821 - Audio encoder capabilities not returned properly
+
+Files changed:
+--------------
+shim_audioencoder.c,shim_mswrapper.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+
+
+=======================================================================================================
+SHIM_2.0 Version CI_486
+
+CQ=>ULive02208141 - US5284-Playback implementation for DRM to Disk live streaming
+
+Files changed:
+--------------
+shim_mswrapper.c, shim_dmx_main.c
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=========================================================================================================
+SHIM_2.0 Version CI_485
+
+ULive01929851 - karaoke -When there is a signal loss, SHIM needs to send new notification to core
+
+Files changed:
+--------------
+shim_satellite_fe.c,hdishim_av, makefile
+
+Compiled for:
+-------------
+Tatasky
+
+Tested for:
+-----------
+Tatasky
+=========================================================================================================
+SHIM_2.0 Version CI_484
+
+CQs fixed:
+----------
+CQ=>ULive02213432 - Modify the NVRam size as user configurable
+
+Files changed:
+--------------
+shim_nvram.c
+
+=========================================================================================================
+
+SHIM_2.0 Version CI_483
+
+CQs fixed:
+----------
+CQ=>ULive02210192 - Genie Tool Support: For HDMI , Removed warnings for CI_481,
+To retrigger CI_482
+
+Files changed:
+--------------
+shim_genie.c,shim_hdmi.c,shim_hdmi.h
+
+=========================================================================================================
+
+SHIM_2.0 Version CI_482
+
+CQs fixed:
+----------
+CQ=>ULive02210192 - Genie Tool Support: For HDMI , Removed warnings for CI_481
+
+Files changed:
+--------------
+shim_genie.c,shim_hdmi.c,shim_hdmi.h
+
+=========================================================================================================
+SHIM_2.0 Version CI_481
+
+CQs fixed:
+----------
+CQ=>ULive02210192 - Genie Tool Support: For HDMI
+
+Files changed:
+--------------
+shim_genie.h,shim_genie.c,shim_hdmi.c,shim_dmx_main.c
+
+=========================================================================================================
+
+SHIM_2.0 Version CI_480
+
+CQs fixed:
+----------
+CQ=>ULive02068559 - Genie Tool Support: For (IR & FP) Keys and Front End Support (SAT)
+	Removed Warnings for CI_479
+
+Added Files:
+--------------
+common/inc=>shim_genie.h
+features/genie/src=>shim_genie.c
+
+Files changed:
+--------------
+shim_fe_common.c,shim_satellite_fe.c,shim_usrio.c,shim_usrio_priv.h,src.mk,makefile
+
+=========================================================================================================
+
+SHIM_2.0 Version CI_479
+
+CQs fixed:
+----------
+CQ=>ULive02068559 - Genie Tool Support: For (IR & FP) Keys and Front End Support (SAT)
+
+Added Files:
+--------------
+common/inc=>shim_genie.h
+features/genie/src=>shim_genie.c
+
+Files changed:
+--------------
+shim_fe_common.c,shim_satellite_fe.c,shim_usrio.c,shim_usrio_priv.h,src.mk,makefile
+=========================================================================================================
+
+SHIM_2.0 Version CI_478
+
+CQs fixed:
+----------
+CQ=>ULive02105851 - For FP_TEXT_DISPLAY_CONFIGURE ioctl address has to be passed
+
+Files changed:
+--------------
+shim_testdisplay.c
+=========================================================================================================
+
+
+SHIM_2.0 Version CI_477
+
+CQs fixed:
+----------
+CQ=>ULive02061761 - Display Welcome Image using drivers
+
+Files changed:
+--------------
+shim_init.c
+=========================================================================================================
+
+SHIM_2.0 Version CI_476
+
+CQs fixed:
+----------
+CQ=>ULive02061761 - Display Welcome Image using drivers
+
+Files changed:
+--------------
+shim_hdmi.c
+=========================================================================================================
+SHIM_2.0 Version CI_475
+
+CQs fixed:
+----------
+CQ=>ULive02061761 - Display Welcome Image using drivers
+
+Files changed:
+--------------
+shim_irkeys.c, shim_init.c, shim_hdmi.c, shim_audio.c, shim_video.c, shim_nvram
+=========================================================================================================
+SHIM_2.0 Version CI_474
+
+CQs fixed:
+----------
+CQ=>ULive01952565 - Support For Swipe Key Functionality(compilation error)
+
+Files changed:
+--------------
+hdishim_common.h,hdishim_av.h
+=========================================================================================================
+SHIM_2.0 Version CI_473
+
+CQs fixed:
+----------
+CQ=>ULive01952565 - Support For Swipe Key Functionality
+
+Files changed:
+--------------
+shim_irkeys.c, hdishim_common.h
+=========================================================================================================
+SHIM_2.0 Version CI_472
+
+CQs fixed:
+----------
+ULive02091254 - CLONE of 2091238: [SHIM]: EIT data is not getting acquired on Viasat IPMulticast when ported to StPalma platform
+
+Files changed:
+--------------
+ shim_dmx_main.c
+=========================================================================================================
+SHIM_2.0 Version CI_471
+
+CQs fixed:
+----------
+CQ=>ULive02084122 - Fixing the issues found for  tuner and demux caps refactoring
+
+Files changed:
+--------------
+ shim_dmx_main.c, shim_fe_common.c, shim_dmx_tschannel.c, shim_terrestrial.c, shim_cable.c, shim_satellite_fe.c, hdishim_demux.h
+============================================================================================================
+SHIM_2.0 Version CI_470
+
+
+CQs fixed:
+----------
+
+ULive02085192 - CLONE of 1954086:[SHIM] API Get Position from position origin
+
+Files changed:
+--------------
+shim_mswrapper.c
+
+============================================================================================================
+SHIM_2.0 Version CI_469
+
+
+CQs fixed:
+----------
+ULive02072477 - Streaming failed when STB is having 2SR+PDL download+play from HDD+tranfer in progress
+ULive02085192 - CLONE of 1954086:[SHIM] API Get Position from position origin
+
+Files changed:
+--------------
+shim_mswrapper.h,hdishim_transcoder.h,shim_playback.c
+
+Compiled for:
+-------------
+TataSky
+
+Tested for:
+-----------
+TataSky
+
+
+============================================================================================================
+SHIM_2.0 Version CI_468
+
+CQs fixed:
+----------
+ULive01954559 - Adding a macro for the changes to support Sample Rate 44_1kHz for the PCM Player during run time
+
+Files changed:
+--------------
+shim_pcm_player.c
+
+============================================================================================================
+SHIM_2.0 Version CI_467
+
+CQs fixed:
+----------
+ULive02085192 - CLONE of 1954086:[SHIM] API Get Position from position origin
+
+Files changed:
+--------------
+shim_playback.c,shim_mswrapper.c,shim_mswrapper.h,hdishim_common.h
+
+=============================================================================================================
+
+SHIM_2.0 Version CI_466
+
+CQs fixed:
+----------
+CQ=>ULive01954559 - Adding a macro for the changes to support Sample Rate 44_1kHz for the PCM Player during run time
+
+Files changed:
+--------------
+shim_pcmplayer.c
+=========================================================================================================
+SHIM_2.0 Version CI_465
+
+CQs fixed:
+----------
+CQ=>ULive01954559 - Adding a macro for the changes to support Sample Rate 44_1kHz for the PCM Player during run time
+
+Files changed:
+--------------
+osw_pnp.c, shim_pcmplayer.c
+=========================================================================================================
+
+SHIM_2.0 Version CI_464
+
+CQs fixed:
+----------
+CQ=>ULive02079227 - Modify IP_FE task ethernet sleep time as user configurable
+
+Files changed:
+--------------
+shim_ip_fe.c
+=========================================================================================================
+
+SHIM_2.0 Version CI_463
+
+CQs fixed:
+----------
+CQ=>ULive02079227 - Modify IP_FE task ethernet sleep time as user configurable
+
+Files changed:
+--------------
+shim_ip_fe.c
+=========================================================================================================
+
+SHIM_2.0 Version CI_462
+
+CQs fixed:
+----------
+ULive02079111 - changes to support for PCM_SAMPLE_RATE of 44.1kHz
+
+Files changed:
+--------------
+shim_pcmplayer.c, osw_pnp.c
+=========================================================================================================
+
+SHIM_2.0 Version CI_461
+
+CQs fixed:
+----------
+ULive02078385 - Handling MDI_ERROR for transcoding playback
+
+Files changed:
+--------------
+shim_mswrapper.c,shim_dmx_main.c
+
+
+=========================================================================================================
+SHIM_2.0 Version CI_460
+
+CQs fixed:
+----------
+ULive02073191 - Changes to support  xwifi_wps_initiate_registration_ex()
+
+Files changed:
+--------------
+osw_wifi.c
+
+===========================================================================================================
+SHIM_2.0 Version CI_459
+
+CQs fixed:
+----------
+ULive02073252 - Allow Setposition call even if MS Item is not prepared for transcoding.
+
+Files changed:
+--------------
+shim_mswrapper.c,shim_blender.c
+
+===========================================================================================================
+
+SHIM_2.0 Version CI_458
+
+CQs fixed:
+----------
+CQ=>CQ 2060612 - Video coming in shrunken window in composite output when coming out of standby after streaming CI_458
+
+
+Files changed:
+--------------
+shim_decoder.c,shim_transcoder.c
+
+
+====================================================================================================
+SHIM_2.0 Version CI_457
+
+CQs fixed:
+----------
+CQ=>ULive01952651 - Front panel LED behavior is incorrect CI_457
+
+
+Files changed:
+--------------
+shim_fpindicator.c, shim_fpkeys.c, shim_irkeys.c, shim_usrio.c, shim_usrio_priv.h
+
+======================================================================================================
+
+SHIM_2.0 Version CI_456
+CQ Fixed:
+======
+ULive02069027 - handling the MS error
+Files changed:
+--------------
+shim_mswrapper.c
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_455
+CQ Fixed:
+======
+ULive01946190 - Implementation of Changes for HDMI CEC one touch play and key events.CI_455
+
+Files changed:
+--------------
+shim_init.c, shim_hdmi.c, shim_hdmi.h
+=======================================================================================================
+
+SHIM_2.0 Version CI_454
+CQ Fixed:
+======
+ULive01925091 - Live streaming MS interface updates
+
+Files changed:
+--------------
+shim_dmx_main.c, shim_dmx_rmx.c, shim_mswrapper.c, shim_playback.c
+shim_record.c, shim_dmx_tschannel.c,makefile
+
+=======================================================================================================
+SHIM_2.0 Version CI_453
+CQ=> ULive02066447 - [TataSky HDPVR][HDR5] Pitch calculation is not done and karaoke score is not generated/Mike is not detected immediately
+
+Files changed:
+--------------
+osw_pnp.c,
+shim_spdif.c [changes related to cq ULive02059567]
+
+=======================================================================================================
+SHIM_2.0 Version CI_452
+CQ Fixed:
+======
+CQ=> ULive02059516  - Provide the unique device number while inserting the external devices
+
+Files changed:
+--------------
+osw_pnp.c
+
+=======================================================================================================
+SHIM_2.0 Version CI_451
+CQ Fixed:
+======
+ULive01940773 - Last iframe of video played in device is displayed in STB after streaming is stopped.
+
+Files changed:
+--------------
+shim_videoencoder.c, shim_videodecoder.c, shim_playback.c
+
+=======================================================================================================
+
+SHIM_2.0 Version CI_450
+
+ULive01936743 - [PIP-DevTesting] Unexpected behaviour is seen when PIP is swapped with main window having unauthorized service
+
+Files changed:
+--------------
+shim_decoder.c
+
+========================================================================================================
+SHIM_2.0 Version CI_449
+
+ULive01950713 - Update the Values of Session information while starting MSS
+
+Files changed:
+--------------
+shim_mswrapper.c
+
+==========================================================================================================
+
+SHIM_2.0 Version CI_448
+
+ULive01949258 - Avoid setBlenderZLists for SD blender when transcoding starts
+
+Files changed:
+--------------
+shim_denc.c
+shim_viewport.c
+shim_blender.c
+
+==========================================================================================================
+SHIM_2.0 Version CI_447
+
+ULive01948364 - Removing the viewport disabling at stop video for transcoding scenario
+
+Files changed:
+--------------
+shim_decoder.c
+shim_videodecoder.c
+shim_blender.c
+shim_transcoder.c
+
+============================================================================================================
+
+
+SHIM_2.0 Version CI_446
+
+CQ=>ULive01946572 - Changes to call COREGetLocalTime() API in order to set the timestamp for watermarking
+
+Files changed:
+--------------
+shim_watermark.c
+
+============================================================================================================
+SHIM_2.0 Version CI_445
+
+CQ=>ULive01946572 - Changes to call COREGetLocalTime() API in order to set the timestamp for watermarking
+
+Files changed:
+--------------
+shim_watermark.c
+
+============================================================================================================
+SHIM_2.0 Version CI_444
+
+CQ=>ULive01946572 - Changes to call COREGetLocalTime() API in order to set the timestamp for watermarking
+
+Files changed:
+--------------
+shim_watermark.c
+
+============================================================================================
+SHIM_2.0 Version CI_443
+
+CQ=>ULive01941388 - Changes to allow set position before Route in OTT Live
+
+Files changed:
+--------------
+shim_mswrapper.c
+
+=============================================================================================
+SHIM_2.0 Version CI_442
+
+CQ=> ULive01943783 - Resolve the SHIM warnings
+
+Files changed:
+--------------
+shim_dmx_main.c
+
+=============================================================================================
+SHIM_2.0 Version CI_441
+
+CQ=> ULive01943783 - Resolve the SHIM warnings
+
+Files changed:
+--------------
+shim_fe_common.c, shim_mswrapper.c,shim_clocksync.c,shim_dmx_main.c
+
+=============================================================================================
+
+SHIM_2.0 Version CI_440
+
+CQ=> ULive01942310 - Passive standby off is not working
+
+Files changed:
+--------------
+shim_power.c
+
+=============================================================================================
+SHIM_2.0 Version CI_439
+
+CQ=>ULive01942233 - Changes to Attach the audio decoder to clocksync while setting the Audio PID - CI_439
+
+Files changed:
+--------------
+shim_dmx_main.c
+==================================================================================================
+SHIM_2.0 Version CI_438
+
+CQ=>ULive01942233 - Changes to Attach the audio decoder to clocksync while setting the Audio PID - CI_438
+
+Files changed:
+--------------
+shim_dmx_main.c, shim_decoder.c
+==================================================================================================
+
+SHIM_2.0 Version CI_437
+
+CQ=>ULive01919063 - Changes for nSR feature for cable and terrestrial
+Files changed:shim_fe_common.c, shim_dmx_main.c, shim_sat_fe_lnb.c
+
+CQ=>ULive01942128 - CLONE of 1941912: avoid calling LNB_VOLTAGE_CONTROL IOCTL if SHIM_CONFIG_EUTELSAT_DISEQC_REFACTORING  for SatCR CI_437
+Files changed:shim_sat_fe_lnb.c
+
+Compiled and tested for: CJH, TataSky, AJS
+===================================================================================================
+
+SHIM_2.0 Version CI_436
+
+CQ=>ULive01941955 - CLONE of 312881: Sometimes, after EMM triggering and reset, loader doesn’t download.
+Files changed: shim_nvram.c
+
+===================================================================================================
+
+
+SHIM_2.0 Version CI_435
+
+
+CQs fixed:
+----------
+
+
+CI_435
+CQ=> ULive01941286 - Changes to support boxes with only HDMI and no SPDIF cinch support
+
+
+CI_434
+CQ=> ULive01939003 - PDL->Trailer playback is happening in full screen in composite o/p after streaming is stopped.
+CQ=> ULive01941286 - Changes to support boxes with only HDMI and no SPDIF cinch support
+
+CI_433
+CQ=> ULive01738313 - Watermarking feature support
+CQ=> ULive01916714 - reset usb modem internal structures for every new configuration read
+
+
+Files changed:
+--------------
+
+
+
+CI_434
+ULive01939003: shim_videoencoder.c,shim_viewport.c,shim_denc.c
+ULive01941286: shim_spdif.c
+
+CI_433
+ULive01738313: shim_debug.h, shim_dmx_main.c, shim_debug.c, shim_decoder.c, makefile, hdishim_av.h
+ULive01916714: shim_modem.h, shim_modem_prv.c,
+osw_pnp.c (unplugged event handled for usb modem)
+shim_ethernet.c (support for SHIM_CONFIG_NO_ETH_INTERFACE)
+
+
+Filese Added:
+-------------
+
+
+Compiled for:
+-------------
+ CJH
+
+Tested for:
+-----------
+ CJH
+
+====================================================================================================
+
+SHIM_2.0 Version CI_551
+
+CQ=>ULive02380415-[Genie] Genie Changes for simulating device-unconnected status on stb boot-up
+
+Files changed:
+-----------------
+shim_genie.c
+shim_fe_common.c
+shim_satellite_fe.c
+shim_ip_fe.c
+osw_pnp.c
+osw_wifi.c
+
+Compiled for:
+----------------
+Viasat Zapper and PVR
+
+===================================================================================================
+
+SHIM_2.0 Version CI_553
+
+CQ=>ULive02374399 - [Automation- DTT] Popup for informing the 'DTT tuner is detected' is not displaying while connection the DTT tuner.
+
+Files changed:
+-----------------
+shim_fe_common.c
+shim_terrestrial_fe.c
+
+Compiled for:
+----------------
+Viasat PVR 7140
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_556
+CQ=>ULive02382628 - DROID automation for setting the Wifi restriction Country code.
+
+Files changed:
+-----------------
+osw_wifi.c
+osw_wifi.h
+
+Compiled for:
+----------------
+NewCo PVR 7356
+
+===================================================================================================
+
+===================================================================================================
+
+SHIM_2.0 Version CI_559
+CQ=>ULive02383629-CLONE of 2383531: CLONE of 2383527: US63928 : Shim Changes for MGW stream to High profile Companian device
+
+Files changed:
+-----------------
+shim_mswrapper.c
+shim_playback.c
+shim_record.c
+
+Compiled for:
+----------------
+MGW 7356
+
+===================================================================================================
+
+Please update the latest baseline details at the top of this file.
+
+---Latest baseline details should be at the top ------
+---Latest baseline details should be at the top ------
+---Latest baseline details should be at the top ------

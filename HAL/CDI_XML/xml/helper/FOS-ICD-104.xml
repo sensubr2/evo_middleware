@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="NGI Helper" xmlns:prof="http://com.nds/profilebuilder" type="ngi">
+	<documentIdentifier issue="3">FOS-ICD-104</documentIdentifier>
+	<name>Network Gateway Interface WAN IP Connection</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_DEV_NGI_WAN_IP_EVENT_HANDLING" name="WAN IP Connection" helperSubGroupName="NGI">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description>These API library functions provide access to WAN IP connection events.</description>
+			<apiEntry apiType="singleton">wanipconnection</apiEntry>
+			<helperIncludeFile>CDI/nds/ngi_wanipconnection.h</helperIncludeFile>
+			<helperIncludes>nds/ngi_common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<customisationType mandatory="true">NGIWANIPConnectionCapabilities</customisationType>
+			</customisations>
+			<type name="NGIWANIPConnectionType">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_WANIPCONNECTION_TYPE_" definitionType="bitfield">
+				<name>Connection Type Definitions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="NGI_WANIPCONNECTION_TYPE_UNCONFIGURED">
+					<value base="16">000000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_WANIPCONNECTION_TYPE_IP_ROUTED">
+					<value base="16">000000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_WANIPCONNECTION_TYPE_IP_BRIDGED">
+					<value base="16">000000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIWANIPConnectionStatus">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<enumlist>
+					<enum name="NGI_WANIPCONNECTION_STATUS_UNDEF" value="0"/>
+					<enum name="NGI_WANIPCONNECTION_STATUS_UNCONFIGURED" value="1"/>
+					<enum name="NGI_WANIPCONNECTION_STATUS_CONNECTING" value="2"/>
+					<enum name="NGI_WANIPCONNECTION_STATUS_CONNECTED" value="3"/>
+					<enum name="NGI_WANIPCONNECTION_STATUS_DISCONNECTING" value="4"/>
+					<enum name="NGI_WANIPCONNECTION_STATUS_DISCONNECTED" value="5"/>
+					<enum name="NGI_WANIPCONNECTION_STATUS_LASTVALUE" value="6"/>
+				</enumlist>
+			</type>
+			<type name="NGIWANIPConnectionError">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<enumlist>
+					<enum name="NGI_WANIPCONNECTION_ERROR_UNDEF" value="0"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_NONE" value="1"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_COMMAND_ABORTED" value="2"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_NOT_ENABLED_FOR_INTERNET" value="3"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_USER_DISCONNECT" value="4"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_ISP_DISCONNECT" value="5"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_IDLE_DISCONNECT" value="6"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_FORCED_DISCONNECT" value="7"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_NO_CARRIER" value="8"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_IP_CONFIGURATION" value="9"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_UNKNOWN" value="10"/>
+					<enum name="NGI_WANIPCONNECTION_ERROR_LASTVALUE" value="11"/>
+				</enumlist>
+			</type>
+			<definition name="NGIDNSSRV_MAX_NB" definitionType="enum">
+				<name/>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="NGIDNSSRV_MAX_NB">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIWANIPConnectionConfig">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint8_t" direction="both" name="enable" argPassMode="byVal">
+						<use>0: The connection is disabled.  1: The connection is enabled.</use>
+					</member>
+					<member type="NGIWANIPConnectionType" direction="both" name="connectionType" argPassMode="byVal">
+						<use>The connection type.</use>
+					</member>
+					<member type="uint8_t" direction="both" name="NATEnabled" argPassMode="byVal">
+						<use>0: Network Address Translation (NAT) is disabled.  1: NAT is enabled.  This field is only valid if connectionType is NGI_WANIPCONNECTION_TYPE_IP_ROUTED.</use>
+					</member>
+					<member type="NGIAddressingType" direction="both" name="addressingType" argPassMode="byVal">
+						<use>The method used to assign an address to this WAN interface of the network gateway.</use>
+					</member>
+					<member type="NGIIpAddress" direction="both" name="externalIPAddress" argPassMode="byVal">
+						<use>The external IP address used by NAT for this connection.  If the address has not been acquired or is not configured, this value shall be null. </use>
+					</member>
+					<member type="uint32_t" direction="both" name="prefixLength" argPassMode="byVal">
+						<use>The number of contiguous, higher-order bits of the address that make up the network portion of the address.</use>
+					</member>
+					<member type="NGIIpAddress" direction="both" name="defaultGateway" argPassMode="byVal">
+						<use>The IP address of the default gateway for this connection.</use>
+					</member>
+					<member type="uint8_t" direction="both" name="DNSEnabled" argPassMode="byVal">
+						<use>0: The device cannot query a DNS server across this connection.  1: The device is able to query a DNS server across this connection.</use>
+					</member>
+					<member type="uint32_t" direction="both" name="nbDNSServers" argPassMode="byVal">
+						<use>Number of available DNS servers for this connection.  This value shall be between 0 and NGIDNSSRV_MAX_NB</use>
+					</member>
+					<member type="NGIIpAddress" dimension="NGIDNSSRV_MAX_NB" direction="both" name="DNSServers" argPassMode="byVal">
+						<use>Array of DNS server IP addresses for this connection.  The number of valid addresses in the array is given by NGIDNSSRV_MAX_NB.</use>
+					</member>
+					<member type="NGIMacAddress" direction="both" name="MACAddress" argPassMode="byVal">
+						<use>The physical address of the WAN IP connection.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="NGIWANIPConnectionStatusInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="NGIWANIPConnectionStatus" direction="both" name="connectionStatus" argPassMode="byVal" definitions="NGI_WANIPCONNECTION_STATUS_" allowedValue="enum">
+						<use>The current status of the connection.</use>
+					</member>
+					<member type="NGITime" direction="both" name="uptime" argPassMode="byVal">
+						<use>The time in seconds that this connection has been up.</use>
+					</member>
+					<member type="NGIWANIPConnectionError" direction="both" name="lastConnectionError" argPassMode="byVal" definitions="NGI_WANIPCONNECTION_ERROR_" allowedValue="enum">
+						<use>lastConnectionError</use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="false" name="ngi_wanipconnection_get_capabilities" offset="1" TypedefFuncPtr="yes">
+				<name>WAN IP Connection Capabilities</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>Get the capabilities of a WAN IP device.</description>
+				<prerequisite/>
+				<definition name="NGI_WANIPCONNECTION_FEATURE_" definitionType="bitfield">
+					<name>WAN IP Features</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description/>
+					<define name="NGI_WANIPCONNECTION_FEATURE_EVENTS">
+						<value base="16">000000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="NGI_WANIPCONNECTION_FEATURE_CONTROL">
+						<value base="16">000000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="NGI_WANIPCONNECTION_FEATURE_PORT_MAPPING">
+						<value base="16">000000004</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="NGI_WANIPCONNECTION_FEATURE_PORT_MAPPING_SPEC_REMOTE_HOST">
+						<value base="16">000000008</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="NGIWANIPConnectionCapabilities">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use/>
+						<member type="uint32_t" name="features" argPassMode="byVal" direction="out" definitions="NGI_WANIPCONNECTION_FEATURE_" allowedValue="bitfield">
+							<use>Bitfield where one or more NGI_WANIPCONNECTION_FEATURE_* names bits are set to indicate the features supported by this WAN IP device.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="NGIWANIPConnectionCapabilities" fulltype="NGIWANIPConnectionCapabilities * const %s" name="capabilities" direction="out" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_wanipconnection_get_config" offset="2" TypedefFuncPtr="yes">
+				<name>Get the Connection Configuration</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the WAN IP connection confiuration.</description>
+				<prerequisite/>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice %s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="NGIWANIPConnectionConfig" fulltype="NGIWANIPConnectionConfig * const %s" name="config" direction="out" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_wanipconnection_control" offset="3" TypedefFuncPtr="yes">
+				<name>Control the Connection</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Enable or disable the WAN IP connection</description>
+				<prerequisite/>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" name="enable" direction="in" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="ngi_wanipconnection_get_status_info" offset="4" TypedefFuncPtr="yes">
+				<name>Get the Connection Status</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the WAN IP connection status.</description>
+				<prerequisite/>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="NGIWANIPConnectionStatusInfo" fulltype="NGIWANIPConnectionStatusInfo * const %s" name="statusInfo" direction="out" argPassMode="byRef"/>
+			</function>
+			<type name="NGIPortMapping">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="NGITime" name="leastDuration" direction="both" argPassMode="byVal">
+						<use>The time to live, in seconds, of a port-mapping lease.  A value of 0 means the port mapping is static.  Static port mappings do not necessarily mean persistence of these mappings across device resets or reboots.</use>
+					</member>
+					<member type="NGIIpAddress" name="remoteHost" direction="both" argPassMode="byVal">
+						<use>The IP address of the source of inbound packets.  A null address is a wildcard.  When remoteHost is a wildcard, all traffic sent to the extrernalPort on the WAN interface of the gateway is forwarded to the internalCient on the internalPort.</use>
+					</member>
+					<member type="NGIPort" name="externalPort" direction="both" argPassMode="byVal">
+						<use>The external port that the network gateway shall listen on for connection requests to a corresponding internalPort.  Inbound packets to this external port on the WAN interface shall be forwarded to internalClient on the internalPort.</use>
+					</member>
+					<member type="NGIPort" name="internalPort" direction="both" argPassMode="byVal">
+						<use>The port on internalClient that the gateway forwards connection requests to.  This value shall not be 0.</use>
+					</member>
+					<member type="NGIProtocol" name="protocol" direction="both" argPassMode="byVal">
+						<use>The port mapping protocol.</use>
+					</member>
+					<member type="NGIIpAddress" name="internalClient" direction="both" argPassMode="byVal">
+						<use>The IP address of the internal client (on the LAN).</use>
+					</member>
+					<member type="uint8_t" dimension="NGINAME_SIZE" name="description" direction="both" argPassMode="byVal">
+						<use>User-readable description of this port mapping.</use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="false" name="ngi_wanipconnection_get_port_mapping_num_entries" offset="5" TypedefFuncPtr="yes">
+				<name>Get the Number of Port Maping Entries</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="nbEntries" direction="out" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_wanipconnection_get_port_mapping_table" offset="6" TypedefFuncPtr="yes">
+				<name>Get Port Mapping Entries Table</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="NGIPortMapping" fulltype="NGIPortMapping * const %s" name="portMappingTable" direction="out" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" name="nbEntries" direction="in" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="ngi_wanipconnection_add_port_mapping" offset="7" TypedefFuncPtr="yes">
+				<name>Add a Port Mapping Entry</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="NGIPortMapping" fulltype="const NGIPortMapping * %s" name="portMapping" direction="in" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_wanipconnection_del_port_mapping" offset="8" TypedefFuncPtr="yes">
+				<name>Delete a Port Mapping Entry</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef"/>
+				<parameter type="NGIPortMapping" fulltype="const NGIPortMapping * %s" name="portMapping" direction="in" argPassMode="byRef"/>
+			</function>
+			<definition name="NGI_WANIPCONNECTION_EVENT_" definitionType="bitfield">
+				<name>WAN IP Connection Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="NGI_WANIPCONNECTION_EVENT_UNCONFIGURED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_WANIPCONNECTION_EVENT_CONNECTING">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_WANIPCONNECTION_EVENT_CONNECTED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_WANIPCONNECTION_EVENT_DISCONNECTING">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_WANIPCONNECTION_EVENT_DISCONNECTED">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_WANIPCONNECTION_EVENT_NEW_EXTERNAL_IP_ADDR">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="ngi_wanipconnection_open_event_queue" offset="9" TypedefFuncPtr="yes">
+				<name>Open the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="int * const %s" name="fd" direction="out" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_wanipconnection_close_event_queue" offset="10" TypedefFuncPtr="yes">
+				<name>Close the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" direction="in" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="ngi_wanipconnection_subscribe_events" offset="11" TypedefFuncPtr="yes">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" direction="in" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="events" direction="in" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="ngi_wanipconnection_get_event" offset="12" TypedefFuncPtr="yes">
+				<name>Get Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieves an event</description>
+				<prerequisite>The event queue is open.  The client has polled the event queue file descriptor and detected an event.</prerequisite>
+				<type name="NGIWANIPConnectionEvent">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Contains an event and the WAN IP connection device handle associated with the event.</use>
+						<member name="event" type="uint32_t" argPassMode="byVal" direction="out" definitions="NGI_WANIPCONNECTION_EVENT_" allowedValue="bitfield">
+							<use>One of the NGU_WANIPCONNECTION_EVENT_* constants.</use>
+						</member>
+						<member name="device" type="NGIDevice" argPassMode="byVal" direction="out">
+							<use>The handle of the WAN IP connection device that caused the event.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" direction="in" argPassMode="byVal"/>
+				<parameter type="NGIWANIPConnectionEvent" fulltype="NGIWANIPConnectionEvent * const %s" name="event" direction="out" argPassMode="byVal"/>
+			</function>
+
+			<type name="NGIWANIPConnectionVTable_v1">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="ngi_wanipconnection_get_capabilities" direction="out" name="get_capabilities" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_get_config" direction="out" name="get_config" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_control" direction="out" name="control" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_get_status_info" direction="out" name="get_status_info" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_get_port_mapping_num_entries" direction="out" name="get_port_mapping_num_entries" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_get_port_mapping_table" direction="out" name="get_port_mapping_table" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_add_port_mapping" direction="out" name="add_port_mapping" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_del_port_mapping" direction="out" name="del_port_mapping" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_open_event_queue" direction="out" name="open_event_queue" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_close_event_queue" direction="out" name="close_event_queue" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_subscribe_events" direction="out" name="subscribe_events" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_wanipconnection_get_event" direction="out" name="get_event" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+		</interface>
+	</group>
+</helper>

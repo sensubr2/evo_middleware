@@ -1,0 +1,305 @@
+/***************************************************************************
+ *     Copyright (c) 2005, Broadcom Corporation
+ *     All Rights Reserved
+ *     Confidential Property of Broadcom Corporation
+ *
+ *  THIS SOFTWARE MAY ONLY BE USED SUBJECT TO AN EXECUTED SOFTWARE LICENSE
+ *  AGREEMENT  BETWEEN THE USER AND BROADCOM.  YOU HAVE NO RIGHT TO USE OR
+ *  EXPLOIT THIS MATERIAL EXCEPT SUBJECT TO THE TERMS OF SUCH AN AGREEMENT.
+ *
+ * $brcm_Workfile: bhsm_test.c $
+ * $brcm_Revision: $
+ * $brcm_Date: $
+ *
+ * Module Description: This file was obtained from NDS.
+ *
+ * Copyright (C) 2003  : NDS Ltd.
+ * 
+ * P R O P R I E T A R Y        C O N F I D E N T I A L
+ * 
+ * The copyright of this document is vested in NDS Ltd. without whose prior
+ * written permission its contents must not be published,adapted
+ * or reproduced in any form or disclosed or issued to any third party.
+ * 
+ * ===========================================================================
+ * \Implementation details: 
+ *	IRDSOCKGLUE.C provides socket backend to the standard XTV Communication 
+ *	library.
+ *	This module was developed for XTV Simulator to test NdsCore env, but it is 
+ *	Generic enough to be ported to any other platform with an IP stack available.
+ *	This file implements both the Client Side and the server side.
+ *	The code differentiating client and server is mostly in COM_init()
+ *	surrounded by #ifdef (and a little workaround in NDS_GetCOMmsg, see remarks
+ *	below...)
+ *	The current implementation is over TCP, we get the reliability of the protocol
+ *	(retransmissions are dealt in protocol level)
+ *	However:
+ *	TCP is also maintaining the connection state
+ *	The only reasonable place to connect is in COM_init().
+ *	As the Send and Receive run in independent tasks so a model of per
+ *	'RPC call' connection is harder to implement (especially given the
+ *	fact that the communication layer in the current design is unaware to session 
+ *	so a given Send command could be either a marshal back or a marshal forward
+ *	It's impossible to know when a session begins or ends (seesion_id passed to 
+ *	NDS_SendCOMmsg and NDS_GetCOMmsg might ease the pain...)
+ *
+ *	in order to prevent rebooting the server every time the client is
+ *	crashing I've introduced an auto-detection, if the server gets
+ *	an error indicating connection reset it will re-init itself going back 
+ *	to listen mode, it's a little hacky, but it's the best I could come up with given
+ *	the dictated interface of this module.
+ *	see the server specific part in NDS_SendCOMmsg()
+ *
+ *	Author: Shai Kroner, 2004
+ *
+ * ===========================================================================
+ * 
+ * Revision History:
+ *
+ * $brcm_Log: 
+ ***************************************************************************/
+
+/*****************************************************************************\
+  \Include files
+\*****************************************************************************/
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include "porting.h"
+#include "XtvTypes.h"
+#include "NDSComGlue.h"
+#include "winsock2.h"
+
+/******************************************************************************
+ *
+ * CLIENT / SERVER DEFINITIONS
+ *
+ * the following must be defined correctly.
+ * basically the server is the one that is alive first, that's all the
+ * requirments, as far as this implementation cares!
+ ******************************************************************************/
+/* #define SOCKET_GLUE_CLIENT or #define SOCKET_GLUE_SERVER */
+/******************************************************************************/
+
+/*****************************************************************************\
+  \Definitions
+\*****************************************************************************/
+#ifndef XCOMDBG 
+/*#define XCOMDBG OutputDebugString*/
+#define XCOMDBG printf
+#endif
+
+typedef struct _nds_rpc_protocol
+{	
+	unsigned long		packet_size;
+	unsigned char		header_size;
+	unsigned char		sync_bytes[3];
+	unsigned char		protocol_version;
+	unsigned char		reserved1;
+	unsigned char		reserved2;
+	unsigned char		reserved3;
+	unsigned long		session_id;
+}nds_rpc_protocol_header;
+
+/*****************************************************************************\
+  \Constants
+\*****************************************************************************/
+#define RPC_PROTO_REMOTE_IP		"127.0.0.1"
+#define RPC_PROTO_PORT			20043
+
+/*****************************************************************************\
+  \Variables
+\*****************************************************************************/
+static SOCKET					g_socket;
+static long						g_session_id = 0;
+
+
+/*****************************************************************************\
+  \Functions bodies
+\*****************************************************************************/
+
+/*===========================================================================*/
+XSTATUS NDSCOM_Init(void)
+{
+#ifndef __LINUX__    
+	WSADATA				wsaData;	
+#endif	
+	struct sockaddr_in	service_address, client_address;
+	SOCKET				server_listen_socket;
+#ifndef __LINUX__
+	int					client_address_size;
+	unsigned long		last_error = 0;
+	int mode = 1; /* non zero value is non - blocking */
+#else
+	socklen_t					client_address_size;
+#endif	
+
+#ifdef __LINUX__	
+	printf("Server initializing\n");
+#endif	
+#ifndef __LINUX__
+	int iResult = WSAStartup( MAKEWORD(2,2), &wsaData );
+	
+	if ( iResult != NO_ERROR )
+		return (X_ERROR);
+#endif	
+
+	service_address.sin_family = AF_INET;
+	service_address.sin_port = htons(RPC_PROTO_PORT);
+#ifdef __LINUX__	
+	printf("Port address %d\n", service_address.sin_port);
+#endif	
+#ifdef SOCKET_GLUE_CLIENT
+	/* 
+		if it's a client we must explicitly create the socket
+		we're going to use 
+	*/
+
+	g_socket = socket( AF_INET, SOCK_STREAM, IPPROTO_TCP );
+
+	if ( g_socket == INVALID_SOCKET ) {   
+#ifndef __LINUX__
+    	last_error = WSAGetLastError();
+		WSACleanup();
+#endif		
+		XCOMDBG (" SOCKET_GLUE_CLIENT socket() failed ");
+		return X_ERROR;
+	}
+
+    service_address.sin_addr.s_addr = inet_addr(RPC_PROTO_REMOTE_IP);
+	if(connect(g_socket, (struct sockaddr*)&service_address, sizeof(service_address))<0) {
+#ifndef __LINUX__    	
+		last_error = WSAGetLastError();
+		WSACleanup();
+#endif		
+		XCOMDBG (" SOCKET_GLUE_CLIENT connect() failed ");
+		return X_ERROR;	
+	}
+
+#elif defined SOCKET_GLUE_SERVER
+	service_address.sin_addr.s_addr=htonl(INADDR_ANY);
+#ifdef __LINUX__	
+	printf("Host IP %d\n", service_address.sin_addr.s_addr);
+#endif	
+	server_listen_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+
+#ifndef __LINUX__	
+	if ( server_listen_socket == INVALID_SOCKET ) {     	
+		last_error = WSAGetLastError();
+		WSACleanup();
+		XCOMDBG (" SOCKET_GLUE_SERVER socket() failed ");
+		return X_ERROR;
+	}
+#else
+	if(server_listen_socket<0)
+		printf("ERROR: socket\n");
+#endif
+		
+	if(bind(server_listen_socket, (struct sockaddr*)&service_address, sizeof(service_address))<0) {
+#ifndef __LINUX__    	
+		last_error = WSAGetLastError();
+		WSACleanup();		
+		XCOMDBG (" SOCKET_GLUE_SERVER bind() failed ");
+#else		
+		printf("ERROR: bind\n");
+#endif		
+		return X_ERROR;		
+	}
+	if(listen(server_listen_socket, 5)<0) {
+#ifndef __LINUX__    	
+		last_error = WSAGetLastError();
+		WSACleanup();		
+		XCOMDBG (" SOCKET_GLUE_SERVER listen() failed ");
+#endif		
+		return X_ERROR;
+    }
+
+	/* 
+		if it's a server we get the socket we're going to use 
+		from the system call accept()
+	*/
+	client_address_size = sizeof(client_address);
+	printf("Allow client to run\n");
+	g_socket = accept(server_listen_socket, (struct sockaddr*)&client_address,&client_address_size);
+	printf("Client connected\n");
+	if(g_socket < 0)
+    {
+#ifndef __LINUX__        
+		last_error = WSAGetLastError();
+		WSACleanup();		
+		XCOMDBG (" SOCKET_GLUE_SERVER accept() failed ");
+#else		
+		printf("ERROR: accept socket\n");
+#endif		
+		return X_ERROR;
+    }
+#else
+
+#error "SOCKET_GLUE_SERVER or SOCKET_GLUE_CLIENT mostr be defined!"	
+
+#endif  
+
+#ifndef __LINUX__
+/* If mode != 0, non-blocking mode is enabled */
+	ioctlsocket(g_socket, FIONBIO, (u_long*) &mode);	
+	last_error = WSAGetLastError();
+#endif	
+	return X_OK;
+}
+
+/*===========================================================================*/
+XSTATUS NDSCOM_SendMsg(XUCHAR *msg)
+{	int bytesSent;
+#ifndef __LINUX__
+	unsigned long last_error;
+#endif	
+	bytesSent = send( g_socket, msg, HARM_MSG_DATA_LEN , 0 );
+#ifndef __LINUX__	
+	last_error = WSAGetLastError();
+#endif	
+	return X_OK;
+}
+
+/*===========================================================================*/
+XSTATUS NDSCOM_ReceiveMsg(XUCHAR *msg)
+{
+	int				bytesGot;
+#ifndef __LINUX__	
+	unsigned long	last_error;
+#endif
+	 bytesGot = recv(g_socket, msg, HARM_MSG_DATA_LEN, 0);
+#ifndef __LINUX__	 
+	 last_error = WSAGetLastError();
+	 
+	 if (SOCKET_ERROR == bytesGot)
+	 {
+		 /*	non blocking socket will return WSAEWOULDBLOCK when 
+			the socket buffer is empty */
+		 while (last_error == WSAEWOULDBLOCK)
+		 {
+			 /* wait a bit. this also allows the RT scheduler to kick in */
+			 NDS_OS_Time_Delay (NDS_OS_Time_Tick_Per_Sec() / 100 );
+			 bytesGot = recv(g_socket, msg, HARM_MSG_DATA_LEN, 0);			 
+			 last_error = WSAGetLastError();		 
+		 }	 
+	 }
+#ifdef SOCKET_GLUE_SERVER
+		/* 
+		if the connection was reset it might due to the client
+		has crashed.. so we want to re-establish the TCP connection
+		*/
+	 if (WSAECONNRESET == last_error) {
+    	 
+		 WSACleanup();
+		 NDSCOM_Init();
+		 /* we cant just return error as the 'receive thread' will die.
+		    so we just call ourselves back, hoping we won't get
+			into endless recursion 
+		 */
+		 return NDSCOM_ReceiveMsg (msg);	 
+	 }
+#endif
+
+#endif
+	return X_OK;
+}

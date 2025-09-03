@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="Audio Input Output" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="1">FOS-ICD-193</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface Audio Input Output Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="AUDIO_IO_BASE" name="AUDIO Input Output">
+			<creation>
+				<documentIdentifier issue="1"/>
+            </creation>
+            <description>
+                Describes the functions for XAudio I/O used by a Fusion-OS client to handle audio playback to and capture from external devices.
+            </description>
+			<apiEntry apiType="singleton">Audio Input Output</apiEntry>
+			<helperIncludeFile>CDI/nds/xaudioio.h</helperIncludeFile>
+			<helperIncludes>poll.h</helperIncludes>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>sys/types.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<helperIncludes>pcm_format.h</helperIncludes>
+            <!-- Definition  XAUDIOIO_ERROR_ -->
+            <definition definitionType="enum" name="XAUDIOIO_ERROR_">
+                <name>Error Definitions</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                    Following definitions indicate possible error conditions. These definitions are used as return values by various API functions.
+                </description>
+                <!-- XAUDIOIO_ERROR_OK  -->
+                <define name="XAUDIOIO_ERROR_OK"   signed="yes">
+                    <value base="10">0</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                        This is not an error; it indicates a function returned successfully.
+                    </description>
+                </define>
+                <!-- XAUDIOIO_ERROR_NO_MEMORY -->
+                <define name="XAUDIOIO_ERROR_NO_MEMORY"   signed="yes">
+                    <value base="10">-1</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                        Not enough memory (or other required resources) is available to complete the operation.
+                    </description>
+                </define>
+                <!-- XAUDIOIO_ERROR_NO_DEVICE  -->
+                <define name="XAUDIOIO_ERROR_NO_DEVICE"   signed="yes">
+                    <value base="10">-2</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                        No such device found when enumerating the devices in the system
+                    </description>
+                </define>
+                <!-- XAUDIOIO_ERROR_EVENT_OVERFLOW  -->
+                <define name="XAUDIOIO_ERROR_EVENT_OVERFLOW"   signed="yes">
+                    <value base="10">-3</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                        The event queue associated with the device has overflowed.
+                    </description>
+                </define>
+                <!-- XAUDIOIO_ERROR_UNSPECIFIED  -->
+                <define name="XAUDIOIO_ERROR_UNSPECIFIED"   signed="yes">
+                    <value base="10">-10</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                        Any other error not specified above
+                    </description>
+                </define>
+            </definition>
+            <!-- Definition   XAUDIOIO_INTERFACE_V -->
+			<definition name="XAUDIOIO_INTERFACE_V" definitionType="bitfield">
+				<name>Interface Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+                <description>The interface versions supported by the XAudio I/O interface.</description>
+                <!-- "XAUDIOIO_INTERFACE_V0" -->
+				<define name="XAUDIOIO_INTERFACE_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+                </define>
+                <!-- Definition   XAUDIOIO_INTERFACE_V -->
+            </definition>
+            <!-- function  -->
+			<function mandatory="true" name="xaudio_io_initialise" offset="1">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Initialise the XAudio I/O API library.</description>
+				<returns>int32_t</returns>
+				<parameter fulltype="const int %s" name="priority" argPassMode="byVal" direction="in" type="int">
+                    <description>
+                        The priority shall be used for any threads created by the API library.  This shall be a value between those returned by the POSIX functions sched_get_priority_min() and sched_get_priority_max(), and within the ranges identified in FOS-ICD-009 - MediaHighway Fusion-OS Operating System Interface POSIX Subset. 
+                    </description>
+				</parameter>
+            </function>
+            <!--function xaudio_io_terminate -->
+			<function mandatory="true" name="xaudio_io_terminate" offset="2">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Terminate the XAudio I/O API library.</description>
+				<returns>void</returns>
+			</function>
+            <!-- function xaudio_io_get_interface_versions -->
+			<function mandatory="true" name="xaudio_io_get_interface_versions" offset="3">
+				<name>Get Interface Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Query the interface versions supported by the Audio I/O interface.</description>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="versions" argPassMode="byRef" allowedValue="bitfield" definitions="XAUDIOIO_INTERFACE_V"/>
+			</function>
+            <!-- Function offset="4" is reserved for xaudio_io_get_interface() at the end of the header. -->
+            <!-- Definition XAUDIOIO_DEVICE_MODE_  -->
+            <definition definitionType="enum" name="XAUDIOIO_DEVICE_MODE_">
+                <name>Device Mode Definitions</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                    The following definitions indicate the audio device mode.
+                </description>
+                <!--  XAUDIOIO_DEVICE_MODE_PLAYBACK -->
+                <define name="XAUDIOIO_DEVICE_MODE_PLAYBACK">
+                    <value base="10">0</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                    </description>
+                </define>
+                <!--  XAUDIOIO_DEVICE_MODE_RECORDING -->
+                <define name="XAUDIOIO_DEVICE_MODE_RECORDING">
+                    <value base="10">1</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                    </description>
+                </define>
+            </definition>
+            <type name="XAudioIODeviceInfo">
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <!-- STRUCT  XAudioIODeviceInfo -->
+                <struct>
+                    <use>
+                        Structure defines the details and capabilities of an Audio I/O device
+                    </use>
+                    <!--  device -->
+                    <member type="DeviceName" direction="out" name="device" argPassMode="byVal">
+                        <use>
+                        </use>
+                    </member>
+                    <!-- deviceMode   -->
+                    <member type="uint16_t" direction="out" name="deviceMode" argPassMode="byVal" allowedValue="bitfield" definitions="XAUDIOIO_DEVICE_MODE_" >
+                        <use>
+                        </use>
+                    </member>
+                    <!-- sampleFormats   -->
+                    <member type="uint32_t" direction="out" name="sampleFormats" argPassMode="byVal" allowedValue="bitfield" definitions="PCM_FORMAT_" >
+                        <use>
+                        </use>
+                    </member>
+                    <!-- sampleRates   -->
+                    <member type="uint32_t" direction="out" name="sampleRates" argPassMode="byVal" allowedValue="bitfield" definitions="PCM_SAMPLE_RATE_" >
+                        <use>
+                        </use>
+                    </member>
+                    <!-- sampleSizes   -->
+                    <member type="uint32_t" direction="out" name="sampleSizes" argPassMode="byVal" allowedValue="bitfield" definitions="PCM_SAMPLE_SIZE_" >
+                        <use>
+                        </use>
+                    </member>
+                    <!-- bufferSize   -->
+                    <member type="size_t" direction="out" name="bufferSize" argPassMode="byVal" >
+                        <use>
+                        </use>
+                    </member>
+                </struct>
+            </type>
+            <!-- function xaudio_io_get_num_devices_fp -->
+            <function mandatory="true" name="xaudio_io_get_num_devices_fp" offset="5" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="numDevices" argPassMode="byRef"/>
+            </function>
+            <!-- function xaudio_io_get_device_info_by_num_fp -->
+            <function mandatory="true" name="xaudio_io_get_device_info_by_num_fp" offset="6" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="deviceNumber" argPassMode="byVal"/>
+                <parameter type="XAudioIODeviceInfo" fulltype="XAudioIODeviceInfo * const %s" direction="out" name="deviceInfo" argPassMode="byRef"/>
+            </function>
+            <!-- function xaudio_io_get_device_info_by_name_fp  -->
+            <function mandatory="true" name="xaudio_io_get_device_info_by_name_fp" offset="7" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName %s" direction="in" name="device" argPassMode="byVal"/>
+                <parameter type="XAudioIODeviceInfo" fulltype="XAudioIODeviceInfo * const %s" direction="out" name="deviceInfo" argPassMode="byRef"/>
+            </function>
+            <!-- function xaudio_io_open_fp -->
+			<function mandatory="true" name="xaudio_io_open_fp" offset="8" TypedefFuncPtr="yes">
+                <name>Open Audio I/O Device</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+                <description>
+                    Open an Audio I/O device.
+                </description>
+				<returns>int</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName *%s" direction="in" name="device" argPassMode="byRef"/>
+			</function>
+            <!-- function "xaudio_io_close_fp" -->
+			<function mandatory="true" name="xaudio_io_close_fp" offset="9" TypedefFuncPtr="yes">
+                <name>Close an Audio I/O device.</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+                <description>
+                    Close an Audio I/O device file descriptor.
+                </description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+			</function>
+            <!-- function xaudio_io_configure_fp -->
+			<function mandatory="true" name="xaudio_io_configure_fp" offset="10" TypedefFuncPtr="yes">
+                <name>Configure the Audio I/O Device.</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+                <description>
+                    Configure an Audio I/O device.
+                </description>
+                <type name="XAudioIODeviceConfig">
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <!-- STRUCT  XAudioIODeviceConfig -->
+                    <struct>
+                        <use>
+                            structure specifies the configuration of an Audio I/O device.
+                        </use>
+                        <!-- sampleFormat   -->
+                        <member type="uint32_t" direction="in" name="sampleFormat" argPassMode="byVal" allowedValue="bitfield" definitions="PCM_FORMAT_" >
+                            <use>
+                            </use>
+                        </member>
+                        <!-- sampleRate   -->
+                        <member type="uint32_t" direction="in" name="sampleRate" argPassMode="byVal" allowedValue="bitfield" definitions="PCM_SAMPLE_RATE_" >
+                            <use>
+                            </use>
+                        </member>
+                        <!-- sampleSize   -->
+                        <member type="uint32_t" direction="in" name="sampleSize" argPassMode="byVal" allowedValue="bitfield" definitions="PCM_SAMPLE_SIZE_" >
+                            <use>
+                            </use>
+                        </member>
+                    </struct>
+                </type>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+                <parameter type="XAudioIODeviceConfig" fulltype="XAudioIODeviceConfig * %s" direction="in" name="config" argPassMode="byRef"/>
+			</function>
+            <!-- function xaudio_io_start_fp -->
+            <function mandatory="true" name="xaudio_io_start_fp" offset="11" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+            </function>
+            <!-- function xaudio_io_stop_fp -->
+            <function mandatory="true" name="xaudio_io_stop_fp" offset="12" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+            </function>
+            <!-- function xaudio_io_flush_fp -->
+            <function mandatory="true" name="xaudio_io_flush_fp" offset="13" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+            </function>
+            <!-- Definition  XAUDIOIO_EVENT_ -->
+            <definition definitionType="bitfield" name="XAUDIOIO_EVENT_">
+                <name>Event Definitions</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <!-- XAUDIOIO_EVENT_DEVICE_DATA_OVERFLOW  -->
+                <define name="XAUDIOIO_EVENT_DEVICE_DATA_OVERFLOW">
+                    <value base="16">00000001</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description>
+                    </description>
+                </define>
+            </definition>
+            <!-- function xaudio_io_subscribe_events_fp -->
+            <function mandatory="true" name="xaudio_io_subscribe_events_fp" offset="14" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="eventMask" argPassMode="byVal" allowedValue="bitfield" definitions="XAUDIOIO_EVENT_"/>
+            </function>
+            <!-- function xaudio_io_get_events_fp -->
+            <function mandatory="true" name="xaudio_io_get_events_fp" offset="15" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+                <parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * %s" direction="out" name="events" argPassMode="byVal" allowedValue="bitfield" definitions="XAUDIOIO_EVENT_"/>
+            </function>
+            <!-- function xaudio_io_get_read_fp -->
+            <function mandatory="true" name="xaudio_io_read_fp" offset="16" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+                <parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t * %s" direction="in" name="data" argPassMode="byRef"/>
+				<parameter type="size_t" fulltype="size_t %s" direction="in" name="count" argPassMode="byVal"/>
+            </function>
+            <!-- function xaudio_io_get_write_fp -->
+            <function mandatory="true" name="xaudio_io_write_fp" offset="16" TypedefFuncPtr="yes">
+                <name></name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+                </description>
+                <returns>int32_t</returns>
+                <parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t * %s" direction="in" name="data" argPassMode="byRef"/>
+				<parameter type="size_t" fulltype="size_t %s" direction="in" name="count" argPassMode="byVal"/>
+            </function>
+            <!-- function xaudio_io_get_interface -->
+			<function mandatory="true" name="xaudio_io_get_interface" offset="4">
+				<name>Get Interface Functions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the API library functions to be used for a given interface version.</description>
+                <type name="XAudioIOInterfaceV0">
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <struct>
+                        <use></use>
+                        <member type="uint32_t" direction="out" name="features" argPassMode="byVal">
+                            <use></use>
+                        </member>
+                        <member type="xaudio_io_get_num_devices_fp" direction="out" name="numDevicesFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_get_device_info_by_num_fp" direction="out" name="byNumFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_get_device_info_by_name_fp" direction="out" name="byNameFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_open_fp" direction="out" name="openFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_close_fp" direction="out" name="closeFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_configure_fp" direction="out" name="configureFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_start_fp" direction="out" name="startFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_stop_fp" direction="out" name="stopFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_flush_fp" direction="out" name="flushFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_subscribe_events_fp" direction="out" name="subscribeEventsFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_get_events_fp" direction="out" name="getEventsFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_read_fp" direction="out" name="readFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                        <member type="xaudio_io_write_fp" direction="out" name="writeFunc" argPassMode="byVal">
+                            <use>
+                            </use>
+                        </member>
+                    </struct>
+                </type>
+            <returns>void</returns>
+            <parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="interfaceVersion" argPassMode="byVal"/>
+            <parameter type="void" fulltype="void * const %s" direction="out" name="ptrInterface" argPassMode="byRef"/>
+            </function>
+		</interface>
+	</group>
+</helper>
+

@@ -1,0 +1,1716 @@
+<?xml version="1.0"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<?xml-stylesheet type="text/xsl" href="cdi_headers.xsl"?>
+<cdi name="" xmlns:prof="http://com.nds/profilebuilder">
+	<documentIdentifier issue="8" oldname="EY.IC.CRX.1082">FOS-ICD-012</documentIdentifier>
+	<name>MediaHighway Fusion OS Common Driver Interface [Version 2] Random Access Scrambled Stream Processing (RASP) Supplement</name>
+	<cdiIncludeFile/>
+	<group name="Demultiplexer" groupID="CDI_DEMUX_ID" ioctlBase="CDI_DEV_DMXCOM_BASE" deviceGroupName="demux">
+		<cdiIncludeFile/>
+		<deviceClass name="Demux RASP Control" ioctlBase="CDI_DEV_DMXRASPCTL_BASE" deviceGroupName="rasp">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<deviceEntry deviceType="singleton">control</deviceEntry>
+			<cdiIncludeFile>CDI/include/raspdemuxraspcontrol.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>rasp_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<customisationType mandatory="true">DemuxRaspControlCaps</customisationType>
+			</customisations>
+			<definition name="DEMUX_RASP_MODE_" definitionType="bitfield">
+				<name>Demux RASP control mode</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+The following values are used as bitmask fields in a 32-bit value for reporting the supported modes in the RASP Control device capabilities and setting the mode on it.
+				</description>
+				<define name="DEMUX_RASP_MODE_DUAL">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The RASP device group supports being configured in dual mode. For a description of the RASP dual mode
+					</description>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_MODE_RASP_EXCLUSIVE">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The RASP device group supports being configured in RASP exclusive mode. For a description of the RASP exclusive mode
+					</description>
+				</define>
+				<define name="DEMUX_RASP_MODE_INDEXER_EXCLUSIVE">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The RASP Indexer device supports being configured in RASP Indexer exclusive mode. For a description of the RASP Indexer exclusive mode
+					</description>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_RASP_CONTROL_GET_CAPS" offset="0">
+				<name>Get Capabilities</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Query the Demux RASP Control device capabilities.
+				</description>
+				<prerequisite>The RASP Control device is in the Opened state.</prerequisite>
+				<type name="DemuxRaspControlCaps">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use>
+Structure that holds the device capabilities.
+						</use>
+						<member argPassMode="byVal" direction="out" name="raspModes" type="uint32_t" definitions="DEMUX_RASP_MODE_" allowedValue="bitfield">
+							<use>
+A bitfield where one or more DEMUX_RASP_MODE_* named bits are set to indicate the modes supported on this RASP Control device.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="transportStreamModes" type="uint32_t" definitions="DEMUX_TS_MODE_" allowedValue="bitfield">
+							<use>
+The Transport Stream Modes that this Demux RASP device group can process. The value shall be one or more of the bitfield DEMUX_TS_MODE_*
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter name="caps" argPassMode="byRef" direction="out" type="DemuxRaspControlCaps">
+					<description/>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_CONTROL_SET_MODE" offset="1">
+				<name>Set Mode</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set the mode on this Demux RASP Control device.
+				</description>
+				<prerequisite>The RASP Control device is in the Opened state.</prerequisite>
+				<prerequisite>The device capabilities have been queried to determine the modes supported on this RASP Control device.</prerequisite>
+				<prerequisite>The RASP and RASP Indexer device shall be in the Closed state.</prerequisite>
+				<parameter name="raspMode" argPassMode="byRef" direction="in" type="uint32_t" definitions="DEMUX_RASP_MODE_" allowedValue="enum">
+					<description>
+Pointer to a bitfield where one DEMUX_RASP_MODE_* named bit is set to indicate the mode to set on this Demux RASP Control device.  For a mode to be set on the RASP Control device, it shall be supported (that is, reported in the RASP Control device capabilities).
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+		<deviceClass name="Demux RASP" deviceGroupName="rasp" ioctlBase="CDI_DEV_DMXRASP_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<deviceEntry deviceType="unnumbered">rasp</deviceEntry>
+			<cdiIncludeFile>CDI/include/raspdemuxrasp.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>rasp_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<cdiIncludes>common.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="6"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="7"/>
+				</removal>
+				<customisationType mandatory="true">DemuxRaspCapsV1</customisationType>
+				<customisationType mandatory="false">DemuxRaspCaps</customisationType>
+				<customisationIoctlParam ioctlName="DEMUX_RASP_GET_CAPS_EX_VERSIONS" mandatory="true">versions</customisationIoctlParam>
+			</customisations>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<customisationType mandatory="true">DemuxRaspCapsV1</customisationType>
+				<customisationType mandatory="false">DemuxRaspCaps</customisationType>
+				<customisationType mandatory="false">DemuxRaspTPPayloadCaps</customisationType>
+				<customisationType mandatory="false">DemuxRaspTPPayloadESCaps</customisationType>
+				<customisationIoctlParam ioctlName="DEMUX_RASP_GET_CAPS_EX_VERSIONS" mandatory="true">versions</customisationIoctlParam>
+			</customisations>
+			<!-- Hack; described in definition of 'tag_PTS_do_not_use_in_client' -->
+			<type name="PTS" guardMacro="true">
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<typeDef>tag_PTS_do_not_use_in_client</typeDef>
+			</type>
+			<definition name="DEMUX_RASP_" definitionType="bitfield">
+				<name>Demux RASP notification field</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+The following values are used as bitmask fields in a 32-bit value for configuring the RASP device and notifying RASP events by the RASP device. Fields that start with prefix DEMUX_RASP_TPID_* relate to RASP events on specific TPIDs. For an explanation of terms, see the section on Transport Packets in ISO/IEC 13818-1: MPEG System Specification.
+				</description>
+				<define name="DEMUX_RASP_TPID_PAYLOAD_UNIT_START_INDICATOR">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Payload unit start indicator is present in transport packet header
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_CHANGE_ES_TO_NOT_SCRAMBLED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Elementary Scrambling change to not scrambled in transport packet header
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_CHANGE_ES_TO_EVEN_SCRAMBLED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Elementary Scrambling change to even scrambling in transport packet header
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_CHANGE_ES_TO_ODD_SCRAMBLED">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Elementary Scrambling change to odd scrambling in transport packet header
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_DISCONTINUITY_INDICATOR">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Packet discontinuity occurs in the stream
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_RANDOM_ACCESS_INDICATOR">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Random Access flag in adaptation field
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_ES_PRIORITY_INDICATOR">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Elementary Stream priority indicator flag in adaptation field
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_PCR_FLAG">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+PCR flag in adaptation field
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_OPCR_FLAG">
+					<value base="16">00001000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+OPCR flag in adaptation field
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_SPLICING_POINT_FLAG">
+					<value base="16">00002000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Splicing point flag in adaptation field
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_TRANSPORT_PRIVATE_DATA">
+					<value base="16">00004000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Private Data flag in adaptation field
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_ADAPTATION_FIELD_EXTENSION_FLAG">
+					<value base="16">00008000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Adaptation field flag in adaptation field
+					</description>
+				</define>
+				<define name="DEMUX_RASP_GENERAL_FIRST_PACKET">
+					<value base="16">01000000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The first packet monitored since the device entered Running state
+					</description>
+				</define>
+				<define name="DEMUX_RASP_GENERAL_INTERNAL_TICK">
+					<value base="16">02000000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The RASP internal clock sample when the packet was monitored. If set in the event mask, it must be reported at the device's discretion, either: after every 70 ms of no other event being reported, or every 70 ms regardless of other events.
+					</description>
+				</define>
+				<define name="DEMUX_RASP_TPID_SECTION_FILTER_MATCH">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Entire section filter match
+					</description>
+					<obsoletion>
+						<documentIdentifier issue="5">EY.IC.CRX.1082</documentIdentifier>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_TPID_PACKET_REPLACEMENT">
+					<value base="16">00010000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+Packet replacement
+					</description>
+					<obsoletion>
+						<documentIdentifier issue="5">EY.IC.CRX.1082</documentIdentifier>
+					</obsoletion>
+				</define>
+			</definition>
+			<definition name="DEMUX_RASP_EVENT_" definitionType="bitfield">
+				<name>Demux RASP Event</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+The DemuxRaspEvent definitions are used to indicate changes to the RASP status. They are subscribed to by calling DEMUX_RASP_SUBSCRIBE_EVENTS operation and are signalled by calling the DEMUX_RASP_GET_EVENTS operation.
+				</description>
+				<define name="DEMUX_RASP_EVENT_THRESHOLD_REACHED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The number of RASP data blocks available in the RASP data buffer is greater than the number set by the raspDataThreshold member, or time set by timeThreshold member elapsed as set in DEMUX_RASP_CONFIGURE operation.
+					</description>
+				</define>
+				<define name="DEMUX_RASP_EVENT_OVERFLOW">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The RASP data buffer has overflowed. New data is discarded.
+					</description>
+				</define>
+				<define name="DEMUX_RASP_EVENT_TP_PAYLOAD_THRESHOLD_REACHED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>
+The number of RASP TP payload data blocks available in the RASP TP payload data buffer is greater than the number set by the raspDataThreshold member, or time set by timeThreshold member elapsed as set in DEMUX_RASP_TP_PAYLOAD_CONFIGURE operation.
+					</description>
+				</define>
+				<define name="DEMUX_RASP_EVENT_TP_PAYLOAD_OVERFLOW">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>
+The RASP TP payload data buffer has overflowed. New data is discarded.
+					</description>
+				</define>
+			</definition>
+			<definition name="DEMUX_RASP_CAP_V" definitionType="enum">
+				<name>Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description>
+The versions of capability structures available from the device are:
+				</description>
+				<define name="DEMUX_RASP_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+				</define>
+				<define name="DEMUX_RASP_CAP_V1">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="DEMUX_RASP_PES_" definitionType="bitfield">
+				<name>RASP TP Payload PES Notification Fields</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description>
+The following values are used as bitmask fields in a 32-bit value for configuring the RASP device and notifying RASP TP payload PES events by the RASP device.
+Fields that start with prefix DEMUX_RASP_PES_* relate to RASP TP payload events on specific TPIDs. For an explanation of terms, see the section on PES in ISO/IEC 13818-1: Generic Coding of Moving Pictures and Associated Audio Information: Systems.
+				</description>
+				<define name="DEMUX_RASP_PES_PTS">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>PES header PTS value:</description>
+				</define>
+			</definition>
+			<definition name="DEMUX_RASP_ES_ENCODING_FORMAT_" definitionType="bitfield">
+				<name>RASP Encoding Formats</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description>The following definitions are used to define the encoding of ES data which is to be indexed.</description>
+				<define name="DEMUX_RASP_ES_ENCODING_FORMAT_MPEG2">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>
+The ES data is MPEG2 video format. For an explanation of terms, see the section on ES structure in ISO/IEC 13818-2: Generic Coding of Moving Pictures and Associated Audio Information: Video.
+					</description>
+				</define>
+			</definition>
+			<definition name="DEMUX_RASP_ES_MPEG2_" definitionType="bitfield">
+				<name>MPEG2 ES Encoding Format</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description>
+The following definitions are only valid for use if the RASP TP payload mask esEncodingFormat parameter is set to DEMUX_RASP_ENCODING_FORMAT_MPEG2.
+Fields that start with prefix DEMUX_RASP_ES_MPEG2_* relate to RASP TP payload ES events on specific TPIDs. For an explanation of terms, see the section on ES structure in ISO/IEC 13818-2: Generic Coding of Moving Pictures and Associated Audio Information: Video.
+				</description>
+				<define name="DEMUX_RASP_ES_MPEG2_SEQUENCE_START">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The transport packet contains the start of a sequence header:</description>
+				</define>
+				<define name="DEMUX_RASP_ES_MPEG2_PICTURE_I_START">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The transport packet contains the start of an I picture:</description>
+				</define>
+				<define name="DEMUX_RASP_ES_MPEG2_PICTURE_P_START">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The transport packet contains the start of a P picture:</description>
+				</define>
+				<define name="DEMUX_RASP_ES_MPEG2_PICTURE_B_START">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The transport packet contains the start of a B picture:</description>
+				</define>
+			</definition>
+			<definition name="DEMUX_RASP_ES_MPEG_PIC_TYPE" definitionType="enum">
+				<name>MPEG2 ES Encoding Format</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description>
+If data block reports a DEMUX_RASP_ES_MPEG2_PICTURE* event in the esEventDescriptor field of a RASP TP payload data block, the following definitions are valid for use in the data block's pictureType field.
+Fields that start with prefix DEMUX_RASP_ES_MPEG2_PIC_TYPE_* relate to field or frame data. For an explanation of terms, see the section on ES structure in ISO/IEC 13818-2: Generic Coding of Moving Pictures and Associated Audio Information: Video.
+				</description>
+				<define name="DEMUX_RASP_ES_MPEG2_PIC_TYPE_FIELD_TOP">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The picture is the top field of an interlaced frame.</description>
+				</define>
+				<define name="DEMUX_RASP_ES_MPEG2_PIC_TYPE_FIELD_BOTTOM">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The picture is the bottom field of an interlaced frame.</description>
+				</define>
+				<define name="DEMUX_RASP_ES_MPEG2_PIC_TYPE_FRAME">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The picture is a frame.</description>
+				</define>
+			</definition>
+<!-- Note, the following definitions moved at issue 7 from the DEMUX_RASP_CONFIGURE ioctl to here. -->
+			<definition name="DEMUX_RASP_TRIGGER_" definitionType="enum">
+				<name>Demux Trigger</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description/>
+				<define name="DEMUX_RASP_TRIGGER_BY_TIME">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+				</define>
+				<define name="DEMUX_RASP_TRIGGER_BY_RASP_DATA">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_RASP_SUBSCRIBE_EVENTS" offset="0">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<parameter type="int" direction="in" name="eventMask" argPassMode="byVal" definitions="DEMUX_RASP_EVENT_" allowedValue="bitfield"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_GET_EVENTS" offset="1">
+				<name>Get Events</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<parameter type="int" direction="out" name="events" argPassMode="byRef" definitions="DEMUX_RASP_EVENT_" allowedValue="bitfield"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_GET_CONNECTION_IDS" offset="2">
+				<name>Get Connection IDs</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<parameter type="int" direction="out" name="remuxIds" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_START" offset="3">
+				<name>RASP Start</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This starts monitoring the stream for RASP events.
+				</description>
+				<prerequisite>The RASP device is in the Configured or Stopped state.</prerequisite>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_STOP" offset="4">
+				<name>RASP Stop</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This stops monitoring the stream for RASP events.
+				</description>
+				<prerequisite>The RASP device is in the Running state.</prerequisite>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_GET_CAPS" offset="5">
+				<name>Get Caps</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This operation returns the Demux RASP device capabilities. The customisation process defines the required capabilities.
+				</description>
+				<obsoletion>
+					<documentIdentifier issue="5">EY.IC.CRX.1082.5</documentIdentifier>
+					<replacement>DEMUX_RASP_GET_CAPS_EX</replacement>
+				</obsoletion>
+				<prerequisite>The RASP device is in the Opened state.</prerequisite>
+				<parameter type="DemuxRaspCaps" direction="out" name="caps" argPassMode="byRef">
+					<description>
+Pointer to a structure to receive the RASP capabilities
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_ATTACH_REMUX" offset="6">
+				<name>Attach Remux</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Attach this Demux RASP device to a Demux Remux device.
+				</description>
+				<prerequisite>The device is in the Opened or Attached state.</prerequisite>
+				<prerequisite>The TS mode of the Demux TSchannel device (that the specified Demux Remux device is attached to) is the same as that on the Demux RASP Control device that governs this Demux RASP device.</prerequisite>
+				<prerequisite>The demux Remux devices that can be attached to have been queried via the device capabilities and the ioctl DEMUX_RASP_GET_CONNECTION_IDS.</prerequisite>
+				<parameter type="int" direction="in" name="remuxId" argPassMode="byVal"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_CONFIGURE" offset="7">
+				<name>Configure</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This operation configures the Demux RASP device including setting the threshold for the RASP data buffer.
+				</description>
+				<prerequisite>The Demux RASP device is in the Attached state.</prerequisite>
+				<definition name="DEMUX_RASP_TRIGGER_" definitionType="enum">
+					<name>Demux Trigger</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<removal>
+						<documentIdentifier issue="7"/>
+					</removal>
+					<define name="DEMUX_RASP_TRIGGER_BY_TIME">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<removal>
+							<documentIdentifier issue="7"/>
+						</removal>
+					</define>
+					<define name="DEMUX_RASP_TRIGGER_BY_RASP_DATA">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<removal>
+							<documentIdentifier issue="7"/>
+						</removal>
+					</define>
+				</definition>
+				<type name="DemuxRaspConfiguration">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="thresholdType" type="uint32_t" definitions="DEMUX_RASP_TRIGGER_" allowedValue="enum">
+							<use>
+Set to one of the DEMUX_RASP_TRIGGER_* definitions.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="raspDataThreshold" type="uint32_t">
+							<use>
+Indicates the threshold number of RASP data blocks before the trigger will be issued.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="timeThreshold" type="uint32_t">
+							<use>
+Indicates the threshold time before the trigger will be issued. The tolerance of inaccuracy is plus/minus 10%.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="tpidIndependentEvents" type="uint32_t">
+							<use/>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspConfiguration" direction="in" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_SET_TP_MASK" offset="8">
+				<name>RASP Set TP Mask</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This operation sets up a Transport Packet mask to monitor RASP events on a specified TPID. RASP events are stored in RASP data blocks in the RASP data buffer.
+				</description>
+				<prerequisite>The Demux RASP device is in the Configured, Stopped or Running state.</prerequisite>
+				<prerequisite>The TPID value specified is not already being monitored by a different TP mask on this device.</prerequisite>
+				<type name="DemuxRaspTPMask">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="tpid" type="uint32_t">
+							<use>
+The TPID value that this TP mask should monitor.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="tpMaskID" type="uint32_t">
+							<use>
+Identifier to identify the TP mask used on the TPID. This value shall be between 0 and numTPMasks-1 inclusive (reported in the device capabilities).
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="eventMask" type="uint32_t" definitions="DEMUX_RASP_TPID_" allowedValue="bitfield">
+							<use>
+Bitfield where one or more DEMUX_RASP_TPID_* named bits are set to indicate the RASP events to monitor on this RASP device.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="payloadMask" type="uint32_t" definitions="DEMUX_RASP_TPID_" allowedValue="bitfield">
+							<use/>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTPMask" direction="in" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_GET_TIMER_AND_TP_NUMBER" offset="9">
+				<name>Get Timer and TP Number</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This operation gets a RASP timer and packet number.
+				</description>
+				<prerequisite>The RASP device is in the Stopped or Running state.</prerequisite>
+				<type name="DemuxRaspTimerTPNumber">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="out" name="time" type="uint32_t">
+							<use>
+Current value of the local RASP clock in milliseconds.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="packetNumber" dimension="8" type="uint8_t">
+							<use>
+Current value of the local packet counter.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTimerTPNumber" direction="out" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_GET_TP" offset="10">
+				<name>RASP Get TP</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This operation gets a transport packet from the RASP transport packet buffer.
+				</description>
+				<prerequisite>The RASP device is in the Stopped or Running state.</prerequisite>
+				<type name="DemuxRaspTP">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="packetNumber" dimension="8" type="uint8_t">
+							<use>
+The packet number of the desired packet.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="bufferLength" type="uint8_t">
+							<use>
+Length of the buffer parameter. In MPEG-2 TS streams this shall be 188 bytes.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="out" name="buffer" type="uint8_t">
+							<use/>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTP" direction="both" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_REPLACE_TP" offset="11">
+				<name>RASP Replace TP</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This operation uses the RASP device to start or stop the replacement of packets in the stream.
+				</description>
+				<obsoletion>
+					<documentIdentifier issue="5">EY.IC.CRX.1082.5</documentIdentifier>
+				</obsoletion>
+				<prerequisite>The RASP device is in the Configured, Stopped or Running state.</prerequisite>
+				<prerequisite>The TPID value specified is not already being monitored by a TP replacer on this device.</prerequisite>
+				<type name="DemuxRaspReplaceTP">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier ab="" issue="5">EY.IC.CRX.1082.5</documentIdentifier>
+					</obsoletion>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="tpid" type="uint32_t">
+							<use>
+The transport packet ID of the required transport stream to replace.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="tpReplacerID" type="uint32_t">
+							<use>
+Client-provided identifier to identify the TP mask used on the TPID. This value shall be between 0 and numTPreplacers-1 inclusive (reported in the device capabilities).
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="fromByte" type="uint8_t">
+							<use>
+The byte from which to start replacing the packet.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="numBytes" type="uint8_t">
+							<use>
+The number of bytes in the packet to be replaced starting from the fromByte.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="in" name="replaceData" type="void" modifier="const">
+							<use>
+Pointer to memory block of size numBytes storing the bytes to replace.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspReplaceTP" direction="in" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_READ" offset="12">
+				<name>RASP Read</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This function is used to read RASP data from the head of the RASP data buffer.
+				</description>
+				<prerequisite>The RASP device is in the Stopped or Running states.</prerequisite>
+				<type name="DemuxRaspDataBlock">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="out" name="eventDescriptor" type="uint32_t">
+							<use>
+The RASP events detected in the monitored packet. One or more of the DEMUX_RASP_TPID_* and DEMUX_RASP_GENERAL_* definitions.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="tpid" type="uint32_t">
+							<use>
+The TPID of the packet that was set with the filter. This parameter is only valid if at least one event in eventDescription is TPID-specific.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="packetNumber" dimension="8" type="uint8_t">
+							<use>
+The number of the packet that caused the event.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="timer" type="uint32_t">
+							<use>
+The  is the local  of the Demux RASP device when the event occurs (that is, the Demux RASP device internal time). The frequency of this time is reported via a call to DEMUX_RASP_GET_CAPS. See section 1.3.7.9.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="streamClock" type="uint32_t">
+							<use>
+In an MPEG system, this is the most significant 32 bits of the PCR extracted from the packet.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<type name="DemuxRaspRead">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member type="uint32_t" direction="in" name="numDataBlocksToRead" argPassMode="byVal">
+							<use/>
+						</member>
+						<member type="DemuxRaspDataBlock" direction="both" name="dataBlocks" argPassMode="byRef">
+							<use/>
+						</member>
+						<member type="uint32_t" direction="out" name="numDataBlocksReturned" argPassMode="byVal">
+							<use/>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspRead" direction="both" name="arg" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_GET_CAPS_EX_VERSIONS" offset="13">
+				<name>Get Extended Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description>
+Query the version of capabilities available on this device.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<parameter type="uint32_t" direction="out" name="versions" argPassMode="byRef" definitions="DEMUX_RASP_CAP_V" allowedValue="enum"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_GET_CAPS_EX" offset="14">
+				<name>Get Extended Caps</name>
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description>
+This operation returns the Demux RASP device capabilities. The customisation process defines the required capabilities.
+				</description>
+				<prerequisite>The Demux RASP device is in the Opened state.</prerequisite>
+				<type name="DemuxRaspCapsEx">
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<struct>
+						<use>
+A RASPCapsEx structure is used to retrieve the capabilities of a RASP device.
+						</use>
+						<member argPassMode="byVal" direction="in" name="version" type="uint32_t" definitions="DEMUX_RASP_CAP_V" allowedValue="enum">
+							<use>
+Bitfield where one DEMUX_RASP_CAP_* named bit is set to indicate the capabilities structure to retrieve from this Demux RASP device.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="out" name="capability" type="void">
+							<use/>
+						</member>
+						<member argPassMode="byVal" direction="in" name="capabilitySize" type="uint32_t">
+							<use>
+Size of the buffer pointed to by the capability member.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<definition name="DEMUX_RASP_FEATURE_" definitionType="bitfield">
+					<name>Demux RASP features</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_RASP_FEATURE_EVERY_SLOT_TIME">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+The RASP device supports internal RASP ticks in every RASP data block
+						</description>
+					</define>
+					<define name="DEMUX_RASP_FEATURE_STREAM_CLOCK_STAMP">
+						<value base="16">02</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+The RASP device supports Stream Clock stamp in RASP data blocks. In MPEG the Stream Clock is PCR
+						</description>
+					</define>
+					<define name="DEMUX_RASP_FEATURE_LOCAL_CLOCK_STAMP">
+						<value base="16">04</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+The RASP device supports local clock stamps to trigger a RASP data block
+						</description>
+					</define>
+					<define name="DEMUX_RASP_FEATURE_TRIGGER_BY_RASP_DATA">
+						<value base="16">08</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+The RASP device supports triggering according to number of RASP data blocks in the RASP data buffer
+						</description>
+					</define>
+					<define name="DEMUX_RASP_FEATURE_TRIGGER_BY_TIME">
+						<value base="16">10</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+The RASP device supports triggering according to time
+						</description>
+					</define>
+					<define name="DEMUX_RASP_FEATURE_GET_TIMER_IN_TICKS">
+						<value base="16">20</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>The RASP device reports RASP time in ticks in ioctl DEMUX_RASP_GET_TIMER_AND_TP_NUMBER:</description>
+					</define>
+					<define name="DEMUX_RASP_FEATURE_TP_PAYLOAD_INDEXING">
+						<value base="16">40</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>The RASP device supports indexing events on the payload:</description>
+					</define>
+				</definition>
+				<definition name="DEMUX_RASP_CAP_" definitionType="bitfield">
+					<name>Demux RASP capability</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier issue="5">EY.IC.CRX.1082.5</documentIdentifier>
+						<replacement>DEMUX_RASP_FEATURE_</replacement>
+					</obsoletion>
+					<define name="DEMUX_RASP_CAP_EVERY_SLOT_TIME">
+						<value base="ref">DEMUX_RASP_FEATURE_EVERY_SLOT_TIME</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="DEMUX_RASP_CAP_STREAM_CLOCK_STAMP">
+						<value base="ref">DEMUX_RASP_FEATURE_STREAM_CLOCK_STAMP</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="DEMUX_RASP_CAP_LOCAL_CLOCK_STAMP">
+						<value base="ref">DEMUX_RASP_FEATURE_LOCAL_CLOCK_STAMP</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="DEMUX_RASP_CAP_TRIGGER_BY_RASP_DATA">
+						<value base="ref">DEMUX_RASP_FEATURE_TRIGGER_BY_RASP_DATA</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="DEMUX_RASP_CAP_TRIGGER_BY_TIME">
+						<value base="ref">DEMUX_RASP_FEATURE_TRIGGER_BY_TIME</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="DemuxRaspCaps">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="5">EY.IC.CRX.1082.5</documentIdentifier>
+						<replacement>DemuxRASPCapsV1</replacement>
+					</obsoletion>
+					<struct>
+						<use>
+DemuxRASPCapsV0 structure is used to define the DEMUX_RASP_CAPS_V0 capabilities of a RASP device.
+						</use>
+						<member type="uint32_t" direction="out" name="raspEvents" argPassMode="byVal" definitions="DEMUX_RASP_" allowedValue="bitfield">
+							<use>
+A bitmask showing which RASP events prefixed by DEMUX_RASP_TPID_* and DEMUX_RASP_GENERAL_* are supported by the Demux RASP device.
+							</use>
+						</member>
+						<member type="uint32_t" direction="out" name="clockRate" argPassMode="byVal">
+							<use>
+Clock rate of reported time in ticks per second.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numConnections" argPassMode="byVal">
+							<use>
+The number of devices that support connecting to this device. This will be used for the maximum number in the enumeration of ioctl DEMUX_RASP_GET_CONNECTION_IDS.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numRaspDataBlocks" argPassMode="byVal">
+							<use>
+The maximum number of RASP data blocks in the RASP data buffer.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numTPs" argPassMode="byVal">
+							<use>
+The number of transport packets that the transport packet buffer can hold.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numTPMasks" argPassMode="byVal">
+							<use>
+Number of TP masks.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numTPreplacers" argPassMode="byVal">
+							<use>
+Number of TP replacers.
+							</use>
+						</member>
+						<member type="uint8_t" direction="out" name="functionalityMask" argPassMode="byVal" definitions="DEMUX_RASP_CAP_" allowedValue="bitfield">
+							<use>
+A combination of the following constants:
+DEMUX_RASP_CAP_EVERY_SLOT_TIME
+DEMUX_RASP_CAP_STREAM_CLOCK_STAMP
+DEMUX_RASP_CAP_LOCAL_CLOCK_STAMP
+DEMUX_RASP_CAP_TRIGGER_BY_RASP_DATA
+DEMUX_RASP_CAP_TRIGGER_BY_TIME
+							</use>
+						</member>
+					</struct>
+				</type>
+				<type name="DemuxRaspCapsV0">
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="5"/>
+					</obsoletion>
+					<typeDef>DemuxRaspCaps</typeDef>
+				</type>
+				<type name="DemuxRaspCapsV1">
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<struct>
+						<use>
+RASPCapsV1 structure is used to define the RASP_CAPS_V1 capabilities of a RASP device.
+						</use>
+						<member type="uint32_t" direction="out" name="raspEvents" argPassMode="byVal" definitions="DEMUX_RASP_" allowedValue="bitfield">
+							<use>
+A bitmask showing which RASP events prefixed by DEMUX_RASP_TPID_* and DEMUX_RASP_GENERAL_* are supported by the Demux RASP device
+							</use>
+						</member>
+						<member type="uint32_t" direction="out" name="clockRate" argPassMode="byVal">
+							<use>
+Clock rate of reported time in ticks per second.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numConnections" argPassMode="byVal">
+							<use>
+The number of devices that support connecting to this device. This will be used for the maximum number in the enumeration of ioctl DEMUX_RASP_GET_CONNECTION_IDS.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numRaspDataBlocks" argPassMode="byVal">
+							<use>
+The maximum number of RASP data blocks in the RASP data buffer.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numTPs" argPassMode="byVal">
+							<use>
+The number of transport packets that the transport packet buffer can hold.
+							</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numTPMasks" argPassMode="byVal">
+							<use>
+Number of TP masks.
+							</use>
+						</member>
+						<member type="uint8_t" direction="out" name="features" argPassMode="byVal" definitions="DEMUX_RASP_FEATURE_" allowedValue="bitfield">
+							<use>
+A combination of DEMUX_RASP_FEATURE_* constants.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspCapsEx" direction="both" name="caps" argPassMode="byRef">
+					<description>
+Pointer to a structure to receive the RASP capabilities.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="false" name="DEMUX_RASP_GET_TP_PAYLOAD_CAPS" offset="15" >
+				<name>Get TP Payload Caps</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+<description>
+Query the Demux RASP device for TP payload indexing capabilities.
+This ioctl shall be implemented if the device supports DEMUX_RASP_CAP_V1 extended capabilities or greater and the feature DEMUX_RASP_FEATURE_TP_PAYLOAD_INDEXING is reported.
+</description>
+				<definition name="DEMUX_RASP_TP_PAYLOAD_DATABLOCK_" definitionType="bitfield">
+					<name>TP Payload Data Block Version</name>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>The following defines the version of RASP TP payload data block structure that is available from the device:</description>
+					<define name="DEMUX_RASP_TP_PAYLOAD_DATABLOCK_V0">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+					</define>
+				</definition>
+				<definition name="DEMUX_RASP_TP_PAYLOAD_FEATURE_" definitionType="bitfield">
+					<name>RASP TP Payload Feature Definitions</name>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description></description>
+					<define name="DEMUX_RASP_TP_PAYLOAD_FEATURE_LOCAL_CLOCK_STAMP">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>The RASP device supports local clock stamps to trigger a RASP TP payload data block:</description>
+					</define>
+					<define name="DEMUX_RASP_TP_PAYLOAD_FEATURE_TRIGGER_BY_RASP_DATA">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>The RASP device supports triggering according to number of RASP TP header data blocks in the RASP TP header data buffer:</description>
+					</define>
+					<define name="DEMUX_RASP_TP_PAYLOAD_FEATURE_TRIGGER_BY_TIME">
+						<value base="16">00000004</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>The RASP device supports triggering in the RASP TP payload data buffer according to time :</description>
+					</define>
+					<define name="DEMUX_RASP_TP_PAYLOAD_FEATURE_ES_MPEG2_FRAME_FIELD">
+						<value base="16">00000008</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>The RASP device can resolve whether the pictures indexed are fields or frames, and can report this information in the RASP data block.</description>
+					</define>
+				</definition>
+				<type name="DemuxRaspTPPayloadCaps">
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<struct>
+						<use>The DemuxRaspTPPayloadCaps structure is used to define the capabilities of TP payload indexing.</use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_TP_PAYLOAD_FEATURE_">
+							<use>A combination of DEMUX_RASP_TP_PAYLOAD_FEATURE_* constants.</use>
+						</member>
+						<!-- This <member> breaks the DTD because the definitions allowed have two different prefixes, DEMUX_RASP_PES_ and DEMUX_RASP_GENERAL_ -->
+						<member type="uint32_t" direction="out" name="pesEvents" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_">
+							<use>A bitmask showing which RASP TP Payload events prefixed by DEMUX_RASP_PES_* and DEMUX_RASP_GENERAL_* are supported by the Demux RASP device. See sections 3.3.6.5 and 3.3.6.2.
+This value shall not include DEMUX_RASP_GENERAL_INTERNAL_TICK.
+</use>
+						</member>
+						<member type="uint32_t" direction="out" name="esEncodingFormats" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_ES_ENCODING_FORMAT_">
+							<use>A bitmask showing which encoding formats are supported for ES events. Shall be one or more of the DEMUX_RASP_ES_ENCODING_FORMAT_* definitions (See section 3.3.6.7.</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numRaspTPPayloadDataBlocks" argPassMode="byVal">
+							<use>The maximum number of RASP TP payload data blocks in the RASP TP payload data buffer.</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numTPPayloadMasks" argPassMode="byVal">
+							<use>Number of TP payload masks.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="tpPayloadDataBlockVersion" argPassMode="byVal" allowedValue="enum" definitions="DEMUX_RASP_TP_PAYLOAD_DATABLOCK_V">
+							<use>Bitfield where one DEMUX_RASP_TP_PAYLOAD_DATABLOCK_V* named bit is set to indicate the RASP TP payload data block structure supported by this Demux RASP device.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTPPayloadCaps" direction="out" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="false" name="DEMUX_RASP_GET_TP_PAYLOAD_ES_CAPS" offset="16">
+				<name>Get TP Payload ES Caps</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<type name="DemuxRaspTPPayloadESCaps">
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<struct>
+						<use>The DemuxRaspTPPayloadESCaps structure is used to define the capabilities for a specific ES encoding format.</use>
+						<member type="uint32_t" direction="in" name="esEncodingFormat" argPassMode="byVal" allowedValue="enum" definitions="DEMUX_RASP_ES_ENCODING_FORMAT_">
+							<use>Bitfield where one DEMUX_RASP_ES_ENCODING_FORMAT_* named bit is set to indicate the ES encoding format to retrieve the capabilities for.
+Shall be one of the ES encoding formats supported by this device, as reported in the device TP payload capabilities.
+</use>
+						</member>
+<!-- Presumably in the future this member will also be able to take DEMUX_RASP_ES_MPEG4_* defines etc as necessary... -->
+						<member type="uint32_t" direction="out" name="esEvents" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_ES_MPEG2_">
+							<use>If esEncodingFormat is DEMUX_RASP_ES_ENCODING_FORMAT_MPEG2, this is a bitfield where one or more DEMUX_RASP_ES_MPEG2* named bits are set to indicate the RASP ES events for MPEG2 supported by this RASP device.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTPPayloadESCaps" direction="both" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="false" name="DEMUX_RASP_TP_PAYLOAD_CONFIGURE" offset="17">
+				<name>TP Payload Configure</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<type name="DemuxRaspTPPayloadConfiguration">
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<struct>
+						<use>The DemuxRaspTPPayloadConfiguration structure is used to configure the RASP device TP payload queue.</use>
+						<member type="uint32_t" direction="in" name="thresholdType" argPassMode="byVal" allowedValue="enum" definitions="DEMUX_RASP_TRIGGER_">
+							<use>Set to one of the DEMUX_RASP_TRIGGER_* definitions.
+Indicates whether the trigger is called by number of RASP TP payload data blocks or time.
+If set to DEMUX_RASP_TRIGGER_BY_RASP_DATA then the RASP TP Payload data buffer threshold will cause the trigger.
+If set to DEMUX_RASP_TRIGGER_BY_TIME then the time threshold will cause the trigger.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="raspDataThreshold" argPassMode="byVal">
+							<use>Indicates the threshold number of RASP TP Payload data blocks before the trigger will be issued.
+This parameter is only relevant if the threshold is triggered by RASP data (DEMUX_RASP_TRIGGER_BY_RASP_DATA was set in the thresholdType parameter).
+If the value is zero, the operation should be called for every RASP TP Payload data block placed in the RASP TP Payload data buffer.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="timeThreshold" argPassMode="byVal">
+							<use>Indicates the threshold time before the trigger will be issued. The tolerance of inaccuracy is plus/minus 10%.
+This parameter is only relevant if the threshold is triggered by time (that is, DEMUX_RASP_TRIGGER_BY_TIME was set in the thresholdType parameter).
+The value of this parameter may be:
+1 - signifies 50 milliseconds before the trigger is issued;
+2 - signifies 200 milliseconds before the trigger is issued;
+3 - signifies 500 milliseconds before the trigger is issued.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="tpidIndependentEvents" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_GENERAL_">
+							<use>A bitmask showing RASP TPID-independent events prefixed by DEMUX_RASP_GENERAL_* that should be reported that are not related to any particular TPID.
+The events set shall have been reported in the device TP payload capabilities.
+</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTPPayloadConfiguration" direction="in" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="false" name="DEMUX_RASP_TP_PAYLOAD_SET_MASK" offset="18">
+				<name>RASP TP Payload Set Mask</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<type name="DemuxRaspTPPayloadMask">
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<struct>
+						<use>The DemuxRaspTPPayloadMask structure is used to define the RASP TP payload mask.</use>
+						<member type="uint32_t" direction="in" name="tpid" argPassMode="byVal">
+							<use>The TPID value that this TP payload mask should monitor.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="tpPayloadMaskID" argPassMode="byVal">
+							<use>Identifies the TP payload mask used on the TPID. This value shall be between 0 and numTPPayloadMasks-1 inclusive (reported in the device TP payload capabilities).</use>
+						</member>
+						<member type="uint32_t" direction="in" name="pesEventMask" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_PES_TPID_">
+							<use>Bitfield where one or more DEMUX_RASP_PES_TPID_* named bits are set to indicate the RASP PES events to monitor on this RASP device.
+The events set shall have been reported in the device TP payload capabilities.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="esEncodingFormat" argPassMode="byVal" allowedValue="enum" definitions="DEMUX_RASP_ES_ENCODING_FORMAT_">
+							<use>One of DEMUX_RASP_ES_ENCODING_FORMAT_* which are supported by the device.
+The encoding format set shall have been reported in the device TP payload capabilities.
+A value of 0 shall be set if no ES event is requested in the field esEventMask.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="esEventMask" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_ES_MPEG2_">
+							<use>If esEncodingFormat is DEMUX_RASP_ES_ENCODING_FORMAT_MPEG2, this is a bitfield where one or more DEMUX_RASP_ES_MPEG2* named bits are set to indicate the RASP ES events for MPEG2 to monitor on this RASP device.
+The events set shall have been reported in the device TP payload capabilities.
+The value of 0 shall be set if esEncodingFormat is 0.
+</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTPPayloadMask" direction="in" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="false" name="DEMUX_RASP_TP_PAYLOAD_READ" offset="19">
+				<name>RASP TP Payload Read</name>
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<type name="DemuxRaspTPPayloadDataBlockV0">
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<struct>
+						<use>The DemuxRaspTPPayloadDataBlockV0 structure is used for a TP payload event reported by a RASP device. This structure is used when the RASP device reports DEMUX_RASP_TP_PAYLOAD_DATABLOCK_V0 as the version of the data block supported in the device TP payload capabilities.</use>
+						<!-- Again the DTD is broken by the spec here. The "definitions" attribute should name DEMUX_RASP_PES_ ***and*** DEMUX_RASP_GENERAL_. -->
+						<member type="uint32_t" direction="out" name="pesEventDescriptor" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_">
+							<use>The RASP PES and TPID-independent events detected in the packet. One or more of the DEMUX_RASP_PES_* and DEMUX_RASP_GENERAL_* definitions.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="esEventDescriptor" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_ES_">
+							<use>The RASP ES events detected in the packet. Zero or more of the DEMUX_RASP_ES_* definitions.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="tpid" argPassMode="byVal">
+							<use>The TPID of the packet that was set with the filter. This parameter is only valid if at least one event in pesEventDescriptor or esEventDescriptor is TPID-specific.
+If none of the reported events are TPID-specific then a value of INVALID_TPID will be sent instead.
+</use>
+						</member>
+						<member type="uint8_t" direction="out" name="packetNumber" argPassMode="byVal" dimension="8">
+							<use>The number of the packet that caused the event.
+This parameter is a 64-bit unsigned integer value packed in big-endian format in an 8-byte array (that is, packed with the most significant byte of the value at array index 0 in an 8-byte array).
+</use>
+						</member>
+						<member type="uint32_t" direction="out" name="timer" argPassMode="byVal">
+							<use>The value of the local timer of the Demux RASP device when the event occurs (that is, the Demux RASP device internal time). This time is reported in ticks where the frequency of the tick is specified by the clockRate field reported by the device capabilities. See section 3.3.7.18. </use>
+						</member>
+						<member type="PTS" direction="out" name="pts" argPassMode="byVal">
+							<use>In an MPEG system, the PTS extracted from the PES header.
+This field is only valid if the DEMUX_RASP_PES_PTS bit is set in the pesEventDescriptor field.
+The PTS structure is defined in section 1.19 of FOS-ICD-039 (EY.IC.CRX.1160) - MediaHighway Fusion-OS Common Driver Interface.
+</use>
+						</member>
+						<member type="uint8_t" direction="out" name="pictureType" argPassMode="byVal" allowedValue="bitfield" definitions="DEMUX_RASP_ES_MPEG2_PIC_TYPE_">
+							<use>This field is valid only if:
+The RASP device reports the feature DEMUX_RASP_TP_PAYLOAD_FEATURE_ES_MPEG2_FRAME_FIELD in the TP payload capabilities;
+The esEventDescriptor field is set to one of the DEMUX_RASP_ES_MPEG2_PICTURE* constants.
+Where valid, this field shall be one of the DEMUX_RASP_ES_MPEG2_PIC_TYPE* constants.
+Where not valid, this field shall be set to 0.
+</use>
+						</member>
+					</struct>
+				</type>
+				<type name="DemuxRaspTPPayloadRead">
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="in" name="numDataBlocksToRead" argPassMode="byVal">
+							<use>The number of RASP events to read.</use>
+						</member>
+						<member type="void" direction="out" name="dataBlocks" argPassMode="byRef">
+							<use>Pointer to an array of DemuxRaspTPPayloadDataBlockV* structures. The specific structure used depends on the data block structure version reported in the device capabilities.
+The array size shall be numDataBlocksToRead.
+</use>
+						</member>
+						<member type="uint32_t" direction="out" name="numDataBlocksReturned" argPassMode="byVal">
+							<use>The number of array elements that have been filled with data. This shall never exceed numDataBlocksToRead.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspTPPayloadRead" direction="both" name="arg" argPassMode="byRef"/>
+			</ioctl>
+			<connection direction="source" type="numbered">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+				<target>Demux Remux</target>
+			</connection>
+		</deviceClass>
+		<deviceClass name="Demux RASP Indexer" deviceGroupName="rasp" ioctlBase="CDI_DEV_DMXRASPIDX_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<obsoletion>
+				<documentIdentifier issue="7"/>
+			</obsoletion>
+			<deviceEntry deviceType="unnumbered">indexer</deviceEntry>
+			<cdiIncludeFile>CDI/include/raspdemuxraspindexer.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>rasp_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<customisationType mandatory="true">DemuxRaspIndexerCaps</customisationType>
+			</customisations>
+			<definition name="DEMUX_RASP_INDEXER_TPID_" definitionType="bitfield">
+				<name>RASP Indexer Notification Fields</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+The following values are used as bitmask fields in a 32-bit value for configuring the RASP Indexer device and notifying RASP indexing events by the RASP Indexer device.Fields that start with prefix DEMUX_RASP_INDEXER_TPID_* relate to RASP indexing events on specific TPIDs.
+				</description>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+				<define name="DEMUX_RASP_INDEXER_TPID_IFRAME_START">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_PFRAME_START">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_BFRAME_START">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_IDRFRAME_START">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_IFIELD_START">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_PFIELD_START">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_BFIELD_START">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_IDRFIELD_START">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+				<define name="DEMUX_RASP_INDEXER_TPID_SEQUENCE_START">
+					<value base="16">00010000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</define>
+<!--
+				Here is a problem: DemuxRaspIndexerCaps::raspIndexingEvents uses the above indexer definitions AND the below GENERAL_
+				defines, which are ALREADY DEFINED. In other words, this member has two different definitions. This is highly irregular and 
+				the only member in CDI that currently does this.
+
+				For the meantime, these are remmed out for header generation. The impact is that they cannot be selected for header generation
+				they are specificaly defined for profile builder that needs to be able to edit them
+				-->
+				<prof:define name="DEMUX_RASP_GENERAL_FIRST_PACKET">
+					<value base="16">01000000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The first packet monitored since the device entered Running state
+					</description>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</prof:define>
+				<prof:define name="DEMUX_RASP_GENERAL_INTERNAL_TICK">
+					<value base="16">02000000</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The RASP internal clock sample when the packet was monitored. If set in the event mask, it must be reported at the device's discretion, either: after every 70 ms of no other event being reported, or every 70 ms regardless of other events.
+					</description>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+				</prof:define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="6"/>
+				</creation>
+				<description/>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_RASP_INDEXER_GET_CAPS" offset="0">
+				<name>Get Caps</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This operation returns the Demux RASP Indexer device capabilities. The customisation process defines the required capabilities.
+				</description>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+				<prerequisite>The Demux RASP Indexer device is in the Opened state.</prerequisite>
+				<type name="DemuxRaspIndexerCaps">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="out" name="raspIndexingEvents" type="uint32_t" definitions="DEMUX_RASP_INDEXER_TPID_" allowedValue="bitfield">
+							<use>
+A bitmask showing which RASP indexing events prefixed by DEMUX_RASP_INDEXER_TPID_* and DEMUX_RASP_GENERAL_* are supported by the Demux RASP device
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="clockRate" type="uint32_t">
+							<use>
+Clock rate of reported time in ticks per second.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="numConnections" type="uint16_t">
+							<use>
+The number of devices that support connecting to this device. This will be used for the maximum number in the enumeration of ioctl DEMUX_RASP_GET_CONNECTION_IDS.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="numRaspDataBlocks" type="uint16_t">
+							<use>
+The maximum number of RASP data blocks in the RASP data buffer.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="numTPMasks" type="uint16_t">
+							<use>
+Number of TP masks.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="functionalityMask" type="uint8_t" allowedValue="bitfield" definitions="DEMUX_RASP_CAP_">
+							<use>
+A combination of DEMUX_RASP_CAP_* constants
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspIndexerCaps" direction="out" name="caps" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_RASP_INDEXER_READ" offset="1">
+				<name>RASP Indexer Read</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This function is used to read RASP indexing data from the head of the RASP Indexer device data buffer.
+				</description>
+				<obsoletion>
+					<documentIdentifier issue="7"/>
+				</obsoletion>
+				<prerequisite>The RASP Indexer device is in the Stopped or Running states.</prerequisite>
+				<type name="DemuxRaspIndexerDataBlock">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="out" name="eventDescriptor" type="uint32_t">
+							<use>
+The RASP indexing events detected in the monitored packet. One or more of the DEMUX_RASP_INDEXER_TPID_* and DEMUX_RASP_GENERAL_* definitions.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="tpid" type="uint32_t">
+							<use>
+The TPID of the packet that was set with the filter. This parameter is only valid if at least one event in eventDescription is TPID-specific.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="packetNumber" dimension="8" type="uint8_t">
+							<use>
+The number of the packet that caused the event.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="timer" type="uint32_t">
+							<use>
+The  is the local  of the Demux RASP Indexer device when the event occurs (that is, the Demux RASP Indexer device internal time). The frequency of this time is reported via a call to DEMUX_RASP_INDEXER_GET_CAPS. See section 1.4.7.13.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<type name="DemuxRaspIndexerRead">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="7"/>
+					</obsoletion>
+					<struct>
+						<use/>
+						<member type="uint32_t" direction="in" name="numDataBlocksToRead" argPassMode="byVal">
+							<use/>
+						</member>
+						<member type="DemuxRaspIndexerDataBlock" direction="both" name="dataBlocks" argPassMode="byRef">
+							<use/>
+						</member>
+						<member type="uint32_t" direction="out" name="numDataBlocksReturned" argPassMode="byVal">
+							<use/>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxRaspIndexerRead" direction="both" name="arg" argPassMode="byRef"/>
+			</ioctl>
+			<connection direction="source" type="numbered">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<target>Demux Remux</target>
+			</connection>
+		</deviceClass>
+	</group>
+</cdi>

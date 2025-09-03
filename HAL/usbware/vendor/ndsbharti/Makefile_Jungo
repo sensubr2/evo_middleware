@@ -1,0 +1,15 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../..
+COMPILE_USER=1
+include $(TOPDIR)/envir.mak
+
+ifdef CONFIG_VENDOR_NDS_DTV
+    SUBDIRS=dtv
+endif
+
+ifdef CONFIG_VENDOR_NDS_BHARTI
+    SUBDIRS=bharti
+endif
+
+include $(TOPDIR)/rules.mak
+

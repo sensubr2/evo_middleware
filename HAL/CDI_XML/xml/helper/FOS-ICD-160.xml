@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="NGI Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="1">FOS-ICD-160</documentIdentifier>
+	<name>Network Gateway Interface IPv6 Firewall</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_DEV_NGI_IPV6_FIREWALL" name="Device Information" helperSubGroupName="NGI">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>This document describes the Network Gateway Interface functionality for WAN IPv6 firewall configuration support.</description>
+			<apiEntry apiType="singleton">IPv6Firewall</apiEntry>
+			<helperIncludeFile>CDI/nds/ngi_wanipv6firewall.h</helperIncludeFile>
+			<helperIncludes>nds/ngi_common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<customisationType mandatory="true">NGIWANIPv6FirewallCapabilities</customisationType>
+			</customisations>
+			<function mandatory="true" name="ngi_wanipv6firewall_get_capabilities" offset="1" TypedefFuncPtr="yes">
+				<name>Get the WAN IPv6 Firewall Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the capabilities of the WAN IPv6 firewall on a given device.</description>
+				<definition name="NGI_WANIPV6FIREWALL_FEATURE_" definitionType="bitfield">
+					<name>WAN IPv6 Firewall Feature</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="NGI_WANIPV6FIREWALL_FEATURE_PORT_WILDCARD">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The WAN IPv6 firewall supports a port number wildcard for pinholes.</description>
+					</define>
+					<define name="NGI_WANIPV6FIREWALL_FEATURE_PROTOCOL_WILDCARD">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The WAN IPv6 firewall supports a protocol wildcard for pinholes.</description>
+					</define>
+				</definition>
+				<type name="NGIWANIPv6FirewallCapabilities">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>The capabilities of the WAN IPv6 firewall on this device.</use>
+						<member type="int32_t" direction="out" name="features" argPassMode="byVal">
+							<use>Bitfield where zero or more NGI_WANIPV6FIREWALL_FEATURE_* named bits are set to indicate the features supported by the WAN IPv6 firewall on this device.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIWANIPv6FirewallCapabilities" fulltype="NGIWANIPv6FirewallCapabilities * const %s" direction="out" name="capabilities" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_wanipv6firewall_get_enabled" offset="2" TypedefFuncPtr="yes">
+				<name>Get WAN IPv6 Firewall Enable State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the enable state of the WAN IPv6 firewall on a given device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint8_t" fulltype="uint8_t * %s" direction="out" name="isEnabled" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_wanipv6firewall_add_pinhole" offset="3" TypedefFuncPtr="yes">
+				<name>Add Inbound Pinhole in the Firewall</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Add a pinhole in the WAN IPv6 firewall on a given device, to allow incoming traffic.</description>
+				<type name="NGIWANIPv6FirewallPinhole">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="NGITime" direction="in" name="leaseDuration" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIIpAddress" direction="in" name="remoteHost" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIPort" direction="in" name="remotePort" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIPort" direction="in" name="internalPort" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIProtocol" direction="in" name="protocol" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIIpAddress" direction="in" name="internalClient" argPassMode="byVal">
+							<use></use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIWANIPv6FirewallPinhole" fulltype="const NGIWANIPv6FirewallPinhole * %s" direction="in" name="pinhole" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t * %s" direction="out" name="pinholeID" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_wanipv6firewall_del_pinhole" offset="4" TypedefFuncPtr="yes">
+				<name>Delete Existing Inbound Pinhole in the Firewall</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Delete an inbound pinhole in the WAN IPv6 firewall on a given device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="pinholeID" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="ngi_wanipv6firewall_update_pinhole" offset="5" TypedefFuncPtr="yes">
+				<name>Update Existing Inbound Pinhole in the Firewall</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Update the lease duration of an existing inbound pinhole in the WAN IPv6 firewall on a given device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="pinholeID" argPassMode="byVal"/>
+				<parameter type="NGITime" fulltype="NGITime %s" direction="in" name="leaseDuration" argPassMode="byVal"/>
+			</function>
+
+			<type name="NGIWANIPv6FirewallVTable_v1">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="ngi_wanipv6firewall_get_capabilities" direction="both" name="get_capabilities" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_wanipv6firewall_get_enabled" direction="both" name="get_enabled" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_wanipv6firewall_add_pinhole" direction="both" name="add_pinhole" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_wanipv6firewall_del_pinhole" direction="both" name="del_pinhole" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_wanipv6firewall_update_pinhole" direction="both" name="update_pinhole" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+		</interface>
+	</group>
+</helper>

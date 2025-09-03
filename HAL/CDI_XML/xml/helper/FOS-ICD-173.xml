@@ -1,0 +1,808 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="User Input" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="1">FOS-ICD-173</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface User Input Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="USER_INPUT_BASE" name="general">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description>This document describes the functions for user input used by a Fusion-OS client to interrogate and receive events from user input devices.</description>
+			<apiEntry apiType="singleton">User Input</apiEntry>
+			<helperIncludeFile>CDI/nds/xuserinput.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>sys/types.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<definition name="USER_INPUT_EVENT_" definitionType="enum">
+				<name>Event Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These defines are used to indicate what type of user input data has arrived.</description>
+				<define name="USER_INPUT_EVENT_SYN">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used as markers to separate events.</description>
+				</define>
+				<define name="USER_INPUT_EVENT_KEY">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used to describe state changes of buttons [keyboards, remotes, mouse buttons]</description>
+				</define>
+				<define name="USER_INPUT_EVENT_REL">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used to describe relative axis value changes. E.g. mouse movement.</description>
+				</define>
+				<define name="USER_INPUT_EVENT_ABS">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used to describe absolute axis value changes. E.g. describing touch on a touchscreen.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_REL_" definitionType="enum">
+				<name>Relative Axis</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These defines are used to indicate what relative axis of input data has arrived.
+	Note	
+	These define relative movement, where the absolute position in space is unknown.
+	</description>
+				<define name="USER_INPUT_REL_X">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>X axis relative movement.</description>
+				</define>
+				<define name="USER_INPUT_REL_Y">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Y axis relative movement.</description>
+				</define>
+				<define name="USER_INPUT_REL_Z">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Z axis relative movement.</description>
+				</define>
+				<define name="USER_INPUT_REL_WHEEL">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Mouse wheel movement.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_ABS_" definitionType="enum">
+				<name>Absolute Axis</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These defines are used to:
+	*	indicate what absolute axis of input data has arrived;
+	*	query the current state of an absolute axis and it range of values.
+	</description>
+				<define name="USER_INPUT_ABS_X">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>X axis absolute value.</description>
+				</define>
+				<define name="USER_INPUT_ABS_Y">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Y axis absolute value.</description>
+				</define>
+				<define name="USER_INPUT_ABS_Z">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Z axis absolute value.</description>
+				</define>
+				<define name="USER_INPUT_ABS_RX">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Rotational X axis absolute value.</description>
+				</define>
+				<define name="USER_INPUT_ABS_RY">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Rotational Y axis absolute value.</description>
+				</define>
+				<define name="USER_INPUT_ABS_RZ">
+					<value base="16">05</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Rotational Z axis absolute value.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_INTERFACE_V" definitionType="bitfield">
+				<name>Interface Version</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The interface versions supported by user interface.</description>
+				<define name="USER_INPUT_INTERFACE_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xuser_input_initialise" offset="1">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Initialises the XUser Input API library.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="priority" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xuser_input_terminate" offset="2">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Terminate the XUser Input API library.</description>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xuser_input_get_interface_versions" offset="3">
+				<name>Get Interface Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Query the interface versions supported by the user input.</description>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="versions" argPassMode="byRef" allowedValue="enum" definitions="USER_INPUT_INTERFACE_V"/>
+			</function>
+			<function mandatory="true" name="xuser_input_load_mapping_fp" offset="5" TypedefFuncPtr="yes">
+				<name>Load User Input Mapping Files</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Load all the user input mapping configuration files, in the specified directory.
+The user input mapping files are used by the input helper to map implementation dependant key codes to either:
+*	“Keystroke Event Code” definitions, refer to [1], [when a remote is in use];
+*	their equivalent USB HID Keyboard Usage ID’s, as defined in [1], [when a keyboard is used].
+</description>
+				<returns>int32_t</returns>
+				<parameter type="char" fulltype="const char *%s" direction="in" name="name" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="length" argPassMode="byVal"/>
+			</function>
+			<type name="XUserInputDeviceInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure defines the details of a User Input Event device.</use>
+					<member type="DeviceName" direction="out" name="device" argPassMode="byVal">
+						<use>The device name.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="vendorId" argPassMode="byVal">
+						<use>VendorID.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="productId" argPassMode="byVal">
+						<use>ProductID.</use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="true" name="xuser_input_get_num_devices_fp" offset="6" TypedefFuncPtr="yes">
+				<name>Get Number of User Interface Devices</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the number of user interface devices currently operating.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="numDevices" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xuser_input_get_device_info_by_num_fp" offset="7" TypedefFuncPtr="yes">
+				<name>Get User Input device details By Index</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the details of a user input device specified by device index.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="deviceNumber" argPassMode="byVal"/>
+				<parameter type="XUserInputDeviceInfo" fulltype="XUserInputDeviceInfo * const %s" direction="out" name="deviceInfo" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xuser_input_get_device_info_by_name_fp" offset="8" TypedefFuncPtr="yes">
+				<name>Get Input Device Information by Name</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the details of the input device specified by device name.</description>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName %s" direction="in" name="device" argPassMode="byVal"/>
+				<parameter type="XUserInputDeviceInfo" fulltype="XUserInputDeviceInfo * const %s" direction="out" name="deviceInfo" argPassMode="byRef"/>
+			</function>
+			<definition name="USER_INPUT_EVENT_TYPE_" definitionType="bitfield">
+				<name>Supported Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These defines are used to indicate what type of events the Input Event device will send.</description>
+				<define name="USER_INPUT_EVENT_TYPE_SYN">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The device supports sending event separators.</description>
+				</define>
+				<define name="USER_INPUT_EVENT_TYPE_KEY">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The device supports sending button events [keyboards, remote controls, mouse buttons]</description>
+				</define>
+				<define name="USER_INPUT_EVENT_TYPE_REL">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The device supports sending relative axis value changes. E.g. mouse movement.</description>
+				</define>
+				<define name="USER_INPUT_EVENT_TYPE_ABS">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The device supports sending absolute axis value changes. E.g. describing touch on a touchscreen.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_DEVICE_FEATURE_" definitionType="bitfield">
+				<name>Supported Feature</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="USER_INPUT_DEVICE_FEATURE_KEY_REPEAT">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The device supports key auto repeat.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_PROP_" definitionType="bitfield">
+				<name>Device Property</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="USER_INPUT_PROP_POINTER">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Indicates that the device requires an on screen pointer.</description>
+				</define>
+				<define name="USER_INPUT_PROP_DIRECT">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Indicates that the device coordinates should be directly mapped to screen coordinates. </description>
+				</define>
+				<define name="USER_INPUT_PROP_BUTTONPAD">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Where the button is placed beneath the surface.</description>
+				</define>
+			</definition>
+			<type name="XUserInputAbsInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure defines the current value and capabilities of an absolute axis:</use>
+					<member type="int32_t" direction="in" name="value" argPassMode="byVal">
+						<use>The last reported value of the axis.</use>
+					</member>
+					<member type="int32_t" direction="in" name="minimum" argPassMode="byVal">
+						<use>The minimum limit value.</use>
+					</member>
+					<member type="int32_t" direction="in" name="maximum" argPassMode="byVal">
+						<use>The maximum limit value.</use>
+					</member>
+					<member type="int32_t" direction="in" name="fuzz" argPassMode="byVal">
+						<use>Specifies the fuzz value used to filter noise from the event stream.
+Example a value of 4, would indicate noise in the data of up to +- 4.
+Can be set to zero if not needed.
+</use>
+					</member>
+					<member type="int32_t" direction="in" name="flat" argPassMode="byVal">
+						<use>The size of the center flat position (used in a joysticks)</use>
+					</member>
+					<member type="int32_t" direction="in" name="resolution" argPassMode="byVal">
+						<use>Specifies the resolution of the axis.
+USER_INPUT_ABS_X/Y/Z are in units per millimetre.
+USER_INPUT_ABS_RX/RY/RZ are reported in units per radian.
+</use>
+					</member>
+				</struct>
+			</type>
+			<verbatim>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<verbatim_text>/* Keywords that can be searched for within a loaded mapping file definitions. */
+#define USER_INPUT_KEYWORD_DEVICE_TYPE     "DEVICE_TYPE"
+#define USER_INPUT_KEYWORD_PHYSICAL_BUS    "PHYSICAL_BUS"
+#define USER_INPUT_KEYWORD_MT_NO_SLOTS     "MT_NO_SLOTS"
+</verbatim_text>
+			</verbatim>
+<!--
+			<definition name="USER_INPUT_KEYWORD_" definitionType="enum">
+				<name>Keywords that can be searched for within a loaded mapping file</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="USER_INPUT_KEYWORD_DEVICE_TYPE">
+					<value base="ref">"DEVICE_TYPE"</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The HID device type.</description>
+				</define>
+				<define name="USER_INPUT_KEYWORD_PHYSICAL_BUS">
+					<value base="ref">"PHYSICAL_BUS"</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>How the HID device is communicates with the STB.</description>
+				</define>
+				<define name="USER_INPUT_KEYWORD_MT_NO_SLOTS">
+					<value base="ref">"MT_NO_SLOTS"</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used in Multitouch devices that use slots, it details the maximum number of slots that can be used concurrently.</description>
+				</define>
+			</definition>
+-->
+			<function mandatory="true" name="xuser_input_get_unique_id_fp" offset="9" TypedefFuncPtr="yes">
+				<name>Get the unique ID of the device</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the unique identifier of the device.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="size_t" fulltype="const size_t %s" direction="in" name="length" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t * const %s" direction="out" name="buffer" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xuser_input_get_capabilities_fp" offset="10" TypedefFuncPtr="yes">
+				<name>Get the capabilities of a device</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the capabilities of the input event device.</description>
+				<type name="XUserInputDeviceCaps">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal" allowedValue="bitfield" definitions="USER_INPUT_FEATURE_">
+							<use>Bitfield in which one or more of USER_INPUT_FEATURE_* named bits are set to indicate what features are supported by this device.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="events" argPassMode="byVal" allowedValue="bitfield" definitions="USER_INPUT_EVENT_TYPE_">
+							<use>Bitfield in which one or more of USER_INPUT_EVENT_TYPE_* named bits are set to indicate what type of events are supported by this device.</use>
+						</member>
+						<member type="uint16_t" direction="out" name="properties" argPassMode="byVal" allowedValue="bitfield" definitions="USER_INPUT_PROP_">
+							<use>Bitfield in which one or more of USER_INPUT_PROP_* named bits are set to indicate what properties are supported by this device.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="XUserInputDeviceCaps" fulltype="XUserInputDeviceCaps * const %s" direction="out" name="capabilities" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xuser_input_get_multitouch_state_fp" offset="11" TypedefFuncPtr="yes">
+				<name>Get the current multitouch state</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the current state of several multitouch slots.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="code" argPassMode="byVal"/>
+				<parameter type="size_t" fulltype="size_t * %s" direction="both" name="length" argPassMode="byRef"/>
+				<parameter type="int32_t" fulltype="int32_t * const %s" direction="out" name="buffer" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xuser_input_get_abs_fp" offset="12" TypedefFuncPtr="yes">
+				<name>Get the abs value and limits</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the specified current/last reported value, and the limits of that axis.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="int32_t" fulltype="const int32_t %s" direction="in" name="axis" argPassMode="byVal"/>
+				<parameter type="XUserInputAbsInfo" fulltype="XUserInputAbsInfo * const %s" direction="out" name="info" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xuser_input_get_keyword_fp" offset="13" TypedefFuncPtr="yes">
+				<name>Get a Keyword from a loaded map file</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get a keyword from the map file associated with this device [matching vendorID/productID].</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="char" fulltype="const char *%s" direction="in" name="keyword" argPassMode="byRef" allowedValue="enum" definitions="USER_INPUT_KEYWORD_"/>
+				<parameter type="size_t" fulltype="size_t %s" direction="in" name="length" argPassMode="byVal"/>
+				<parameter type="char" fulltype="char * const %s" direction="out" name="buffer" argPassMode="byRef"/>
+			</function>
+			<definition name="USER_INPUT_BTN_" definitionType="enum">
+				<name>Mouse button press</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="USER_INPUT_BTN_LEFT">
+					<value base="16">110</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Left button press.</description>
+				</define>
+				<define name="USER_INPUT_BTN_RIGHT">
+					<value base="16">111</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Right button press.</description>
+				</define>
+				<define name="USER_INPUT_BTN_MIDDLE">
+					<value base="16">112</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Middle button press.</description>
+				</define>
+				<define name="USER_INPUT_BTN_SIDE">
+					<value base="16">113</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Side button press.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_ABS_" definitionType="enum">
+				<name>Multi-Touch</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="USER_INPUT_ABS_MT_SLOT">
+					<value base="16">2F</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Identifies the container of a contact.(1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_TOUCH_MAJOR">
+					<value base="16">30</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The length of the major axis of the touching ellipse. The length is in surface units. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_TOUCH_MINOR">
+					<value base="16">31</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The length in surface units, of the minor axis of the contact. If the contact is circular this event can be omitted. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_WIDTH_MAJOR">
+					<value base="16">32</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The length of the major axis of the approaching ellipse. The length is in surface units. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_WIDTH_MINOR">
+					<value base="16">33</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The length in surface units, of the minor axis of the approaching contact tool. If the contact is circular this event can be omitted. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_ORIENTATION">
+					<value base="16">34</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The orientation of the touch ellipse.  The value should describe half a revolution clockwise around the touch centre. The scale of the value is arbitrary, but zero should be returned for an ellipse aligned along the Y axis of the surface.
+If the contact is circular this event can be omitted. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_POSITION_X">
+					<value base="16">35</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The surface X coordinate of the centre of the touching ellipse.</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_POSITION_Y">
+					<value base="16">36</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The surface Y coordinate of the centre of the touching ellipse.</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_TOOL_TYPE">
+					<value base="16">37</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The type of touch. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_BLOB_ID">
+					<value base="16">38</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Groups several packets together into an arbitrarily shaped contact. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_TRACKING_ID">
+					<value base="16">39</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Identifies an initiated contact throughout its life cycle. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_PRESSURE">
+					<value base="16">3A</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The pressure, in arbitrary units on the contact area. (1)</description>
+				</define>
+				<define name="USER_INPUT_ABS_MT_DISTANCE">
+					<value base="16">3B</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The distance in surface units between the contact and the surface. Zero distance means the contact is touching the surface, a positive number means the contact is hovering above the surface. (1)</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_MT_TOOL_" definitionType="enum">
+				<name>Multi-Touch - Touch Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These defines detail the type of touch approaching/detected. 
+Note	Where the drivers do not support distinguishing between the tool  types no event of these types will be sent. 
+</description>
+				<define name="USER_INPUT_MT_TOOL_FINGER">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Touch type Finger.</description>
+				</define>
+				<define name="USER_INPUT_MT_TOOL_PEN">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Touch type pen.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_KEY_VALUE_" definitionType="bitfield">
+				<name>Key State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="USER_INPUT_KEY_VALUE_UP">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The key has been released.</description>
+				</define>
+				<define name="USER_INPUT_KEY_VALUE_DOWN">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The key has been pressed.</description>
+				</define>
+				<define name="USER_INPUT_KEY_VALUE_REPEAT">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The key has repeated.</description>
+				</define>
+			</definition>
+			<definition name="USER_INPUT_SYN_" definitionType="enum">
+				<name>Synchronisation</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="USER_INPUT_SYN_REPORT">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used to synchronise and separate events into packets of input data changes that occur at the same moment in time. Example: mouse movement would generate USER_INPUT_REL_X and USER_INPUT_REL_Y and then emit one USER_INPUT_SYN_REPORT.</description>
+				</define>
+				<define name="USER_INPUT_SYN_MT_REPORT">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used to synchronise and separate multi touch events.</description>
+				</define>
+				<define name="USER_INPUT_SYN_DROPPED">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Used to indicate buffer overrun, the client should ignore all events up to and including the next USER_INPUT_SYN_REPORT.</description>
+				</define>
+			</definition>
+			<type name="XUserInputEvent">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure defines the structure of the data that can be read/written to the User Input event devices.</use>
+					<member type="struct timeval" direction="both" name="time" argPassMode="byVal">
+						<use>The time the user input occurred.
+No meaning when used in writes.
+</use>
+					</member>
+					<member type="uint16_t" direction="both" name="type" argPassMode="byVal">
+						<use>One of the USER_INPUT_EVENT_* definitions.</use>
+					</member>
+					<member type="uint16_t" direction="both" name="code" argPassMode="byVal">
+						<use>If type is USER_INPUT_EVENT_KEY then code will be either:
+USER_INPUT_KEY_xx for remote controls;
+USER_INPUT_HID_KB_xx for keyboards;
+USER_INPUT_BTN_xx for mouse/button presses.
+
+If type is USER_INPUT_EVENT_REL then code will be one of USER_INPUT_REL_*.
+If type is USER_INPUT_EVENT_ABS then code will be one of USER_INPUT_ABS_*.
+</use>
+					</member>
+					<member type="int32_t" direction="both" name="value" argPassMode="byVal">
+						<use>Value interpretation dependent on type and code.</use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="true" name="xuser_input_open_fp" offset="14" TypedefFuncPtr="yes">
+				<name>Open an Input Event device</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Open an Input Event device.</description>
+				<returns>int</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * %s" direction="in" name="device" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xuser_input_close_fp" offset="15" TypedefFuncPtr="yes">
+				<name>Close an Input Event file descriptor</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xuser_input_read_fp" offset="16" TypedefFuncPtr="yes">
+				<name>Read from an Input Event File descriptor</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Read from an Input Event file descriptor.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="XUserInputEvent" fulltype="XUserInputEvent * const %s" direction="out" name="buffer" argPassMode="byRef"/>
+				<parameter type="size_t" fulltype="const size_t %s" direction="in" name="count" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xuser_input_set_auto_repeat_fp" offset="17" TypedefFuncPtr="yes">
+				<name>Set the auto repeat rate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the auto repeat rate.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="delay" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="period" argPassMode="byVal"/>
+			</function>
+			
+			<!-- This function has to be last because the structure requires the signature of all other functions -->
+			<function mandatory="true" name="xuser_input_get_interface" offset="4">
+				<name>Get Interface Functions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the API library functions to be used for a given interface version.</description>
+				<type name="XUserInputInterfaceV0">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure defines the API library functions that can be used for interface version 0.</use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_load_mapping_fp" direction="out" name="loadMappingFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_num_devices_fp" direction="out" name="numDevicesFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_device_info_by_num_fp" direction="out" name="byNumFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_device_info_by_name_fp" direction="out" name="byNameFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_open_fp" direction="out" name="openFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_close_fp" direction="out" name="closeFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_read_fp" direction="out" name="readFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_set_auto_repeat_fp" direction="out" name="setAutoRepeatFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_unique_id_fp" direction="out" name="getUniqueIdFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_multitouch_state_fp" direction="out" name="getMultitouchStateFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_capabilities_fp" direction="out" name="getCapabilitiesFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_abs_fp" direction="out" name="getAbsFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xuser_input_get_keyword_fp" direction="out" name="getKeywordFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="interfaceVersion" argPassMode="byVal"/>
+				<parameter type="void" fulltype="void * const %s" direction="out" name="ptrInterface" argPassMode="byRef"/>
+			</function>
+		</interface>
+	</group>
+</helper>

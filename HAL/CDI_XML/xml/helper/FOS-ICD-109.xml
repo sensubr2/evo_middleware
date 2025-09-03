@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="NGI Helper" xmlns:prof="http://com.nds/profilebuilder" type="ngi">
+	<documentIdentifier issue="1">FOS-ICD-109</documentIdentifier>
+	<name>Network Gateway Interface Device Information</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_DEV_NGI_DEVICE_INFO" name="Device Information" helperSubGroupName="NGI">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>
+				This chapter documents the device information service APIs used by a FusionOS client to retrieve generic information about a network gateway in an perating system-independent manner.
+			</description>
+			<apiEntry apiType="singleton">deviceinfo</apiEntry>
+			<helperIncludeFile>CDI/nds/ngi_deviceinfo.h</helperIncludeFile>
+			<helperIncludes>nds/ngi_common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<!-- customisationType mandatory="false"></customisationType-->
+			</customisations>
+			<definition name="NGI_DEVICEINFO_NAME_SIZE" definitionType="enum">
+				<name>Name Size</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="NGI_DEVICEINFO_NAME_SIZE">
+					<value base="10">64</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Size of a device information name string including the terminating NULL character.</description>
+				</define>
+			</definition>
+			<type name="NGIDeviceInfoOUI">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="uint8_t %s[3]"/>
+			</type>
+			<type name="NGIDeviceInfoUseStatus">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_DEVICEINFO_USE_STATUS_" definitionType="bitfield">
+				<name>Use Status Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description/>
+				<define name="NGI_DEVICEINFO_USE_STATUS_IDLE">
+					<value base="16">000000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_DEVICEINFO_USE_STATUS_LAN_TRAFFIC">
+					<value base="16">000000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_DEVICEINFO_USE_STATUS_WAN_TRAFFIC">
+					<value base="16">000000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_DEVICEINFO_USE_STATUS_VOICE_CALL">
+					<value base="16">000000008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIDeviceInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="uint8_t" dimension="NGI_DEVICEINFO_NAME_SIZE" direction="both" name="manufacturer" argPassMode="byVal">
+						<use>The manufacturer of the network gateway (human readable string)</use>
+					</member>
+					<member type="NGIDeviceInfoOUI" direction="both" name="manufacturerOUI" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint8_t" dimension="NGI_DEVICEINFO_NAME_SIZE" direction="both" name="modelName" argPassMode="byVal">
+						<use>Model name of the network gateway (human readable string)</use>
+					</member>
+					<member type="uint8_t" dimension="NGINAME_SIZE" direction="both" name="description" argPassMode="byVal">
+						<use>A full description of the network gateway device (human readable string)</use>
+					</member>
+					<member type="uint8_t" dimension="NGI_DEVICEINFO_NAME_SIZE" direction="both" name="serialNumber" argPassMode="byVal">
+						<use>Serial number of the network gateway.</use>
+					</member>
+					<member type="uint8_t" dimension="NGI_DEVICEINFO_NAME_SIZE" direction="both" name="hardwareVersion" argPassMode="byVal">
+						<use>A string identifying the particular network gateway hardware version.</use>
+					</member>
+					<member type="uint8_t" dimension="NGI_DEVICEINFO_NAME_SIZE" direction="both" name="softwareVersion" argPassMode="byVal">
+						<use>A string identifying the software version currently installed in the network gateway.</use>
+					</member>
+				</struct>
+			</type>
+
+
+			<function mandatory="true" name="ngi_deviceinfo_get_info" offset="1" TypedefFuncPtr="yes">
+				<name>Read the Device Information</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve general device information about the network gateway.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDeviceInfo" fulltype="NGIDeviceInfo * const %s" name="deviceInfo" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_deviceinfo_get_uptime" offset="2" TypedefFuncPtr="yes">
+				<name>Read the Device Uptime</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGITime" fulltype="NGITime * const %s" name="uptime" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_deviceinfo_get_use_status" offset="3" TypedefFuncPtr="yes">
+				<name>Read the Current Use Status</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDeviceInfoUseStatus" fulltype="NGIDeviceInfoUseStatus * const %s" name="useStatus" direction="out" argPassMode="byRef" allowedValue="bitfield" definitions="NGI_DEVICEINFO_USE_STATUS_" />
+			</function>
+			<type name="NGIDeviceInfoVTable_v1">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="ngi_deviceinfo_get_info" direction="out" name="get_info" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_deviceinfo_get_uptime" direction="out" name="get_uptime" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_deviceinfo_get_use_status" direction="out" name="get_use_status" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+		</interface>
+	</group>
+</helper>

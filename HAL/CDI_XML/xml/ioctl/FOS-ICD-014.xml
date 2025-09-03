@@ -1,0 +1,823 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<?xml-stylesheet type="text/xsl" href="cdi_headers.xsl"?>
+<!--<?xml-stylesheet type="text/xsl" href="ioctlCheatSheet.xsl" ?>-->
+
+<!--<?xml-stylesheet type="text/xsl" href="cdi_specpdf.xsl" ?>-->
+
+<cdi name="">
+	<documentIdentifier ab="" issue="4" oldname="EY.IC.CRX.1166">FOS-ICD-014</documentIdentifier>
+	<name>MediaHighway Fusion OS Common Driver Interface [Version 2] SVP (NSK) Supplement</name>
+	<group groupID="CDI_SVP_ID" name="SVP">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_NSK_BASE" name="NSK">
+			<creation>
+				<documentIdentifier issue="2"/>
+			</creation>
+			<description>
+The NSK is independent of demux groups and is used to update descrambler keys independently of any other hardware or software. The device is issued a command or command sequence which the NSK hardware processes. This effect of each command may affect the operation of other system devices, in particular demux descrambler devices. There are asynchronous events that are periodically generated from the NSK that require the attention of the client software. These events may alter the state of the NSK, but it shall not affect the processing of commands.
+			</description>
+			<deviceEntry deviceType="multiple">nsk</deviceEntry>
+			<cdiIncludeFile>CDI/include/svpnsk.h</cdiIncludeFile>
+			<cdiIncludes>svp_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<cdiIncludes>cdi_sys_types.h</cdiIncludes>
+			<definition name="NSK_EVENT_" definitionType="bitfield">
+				<name>NSK Event</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>
+This section defines the events that can be sent from the NSK device. The event values closely link with the values returned by the hardware.
+				</description>
+				<define name="NSK_EVENT_CMD_COMPLETE_OCCURED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>
+The following event is sent when a command completes execution in the NSK hardware.
+					</description>
+				</define>
+				<define name="NSK_EVENT_SECTION_TO_SVP_MODE">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>
+The following events are sent when the NSK hardware has received a special MPEG section. These sections may affect the status of the NSK.
+					</description>
+				</define>
+				<define name="NSK_EVENT_LKGI_UPDATED_FROM_CRL_SECTION">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="NSK_EVENT_ABSOLUTE_TIME_OVERFLOW">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="NSK_EVENT_CRL_GRACE_PERIOD">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="NSK_EVENT_ASYNC_TQ_DECREASE">
+					<value base="16">00001000</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="NSK_EVENT_PERIOD_KEY_GENERATION">
+					<value base="16">00002000</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="NSK_INFO_REG_" definitionType="enum">
+				<name>Structure Constant</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description/>
+				<define name="NSK_INFO_REG_ERROR_SIZE">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>
+The following constant is used to indicate the size of the error register within the NSK hardware.
+					</description>
+				</define>
+				<define name="NSK_INFO_REG_STATUS_SIZE">
+					<value base="10">7</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>
+The following constant is used to indicate the size of the status register within the NSK hardware.
+					</description>
+				</define>
+			</definition>
+			<type name="NskInfoRegisters">
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<struct>
+					<use>
+This structure is used to return the current internal state of the NSK. This includes any command errors or warnings, asynchronous events and other internal status information.
+					</use>
+					<member type="uint32_t" direction="out" name="errorMap" argPassMode="byVal" dimension="NSK_INFO_REG_ERROR_SIZE">
+						<use>
+Contains error bits that identify specific errors that have occurred during the processing of a command. Error definitions are defined in document reference IC-T053.
+						</use>
+					</member>
+					<member type="uint32_t" direction="out" name="warning" argPassMode="byVal">
+						<use>
+Contains warnings that may be set by the processing of a command or an asynchronous event. Warnings are defined in document reference IC-T053.
+						</use>
+					</member>
+					<member type="uint32_t" direction="out" name="status" argPassMode="byVal" dimension="NSK_INFO_REG_STATUS_SIZE">
+						<use>
+Current internal status of the NSK. Status is defined in document reference IC-T053.
+						</use>
+					</member>
+					<member type="uint32_t" direction="out" name="controlOut" argPassMode="byVal">
+						<use>
+Contains information require for further processing of additional NSK commands. Control information defined in document reference IC-T053.
+						</use>
+					</member>
+				</struct>
+			</type>
+			<type name="NskCommandBlock">
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<struct>
+					<use>
+This structure defines an NSK command.
+					</use>
+					<member type="uint32_t" direction="in" name="command" argPassMode="byVal">
+						<use>
+Defines the command that will be executed in the NSK hardware. Valid commands are identified in document reference IC-T053.
+						</use>
+					</member>
+					<member type="uint32_t" direction="in" name="control" argPassMode="byVal">
+						<use>
+Defines the control information to be used with the command. Control information defined in document reference IC-T053.
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="data" argPassMode="byRef">
+						<use>
+Pointer to the data buffer to be used for reading or writing data to the NSK hardware.
+						</use>
+					</member>
+					<member type="size_t" direction="both" name="length" argPassMode="byVal">
+						<use>
+The length of the data to read or write to the NSK. For a write operation, the client shall set this field to the amount of data pointed to by data. For a read operation, the client shall set this field to the size of the data buffer pointed to by data. Once data has been read, the device shall set this to the actual length of the data read.
+						</use>
+					</member>
+					<member type="uint8_t" direction="in" name="direction" argPassMode="byVal">
+						<use>
+Used to determine whether the command is used for input or output. 1 = command used for input. 2 = command used for output. 3 = command used for input and output.
+						</use>
+					</member>
+				</struct>
+			</type>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+			</function>
+			<function name="select">
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="NSK_SUBSCRIBE_EVENTS" offset="0">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description/>
+				<prerequisite/>
+				<parameter argPassMode="byVal" direction="in" name="eventMask" type="int">
+					<description/>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_GET_EVENTS" offset="1">
+				<name>Get Events</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description/>
+				<prerequisite/>
+				<parameter argPassMode="byRef" direction="out" type="int" name="events">
+					<description/>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_EXECUTE_COMMAND" offset="2">
+				<name>Execute Command</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>
+This allows the client to submit a single command for processing in the NSK
+				</description>
+				<prerequisite>The NSK device is in the Opened state.</prerequisite>
+				<parameter argPassMode="byRef" direction="both" name="command" type="NskCommandBlock">
+					<description>
+Pointer to the input command information and returned data.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_PIPELINE_COMMANDS" offset="3">
+				<name>Pipeline Commands</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>
+This allows the client to submit multiple commands for processing in the NSK. This is required in cases where multiple commands need to be executed in a time critical operation.
+				</description>
+				<prerequisite>The NSK device is in the Opened state.</prerequisite>
+				<type name="NskPipelineCommands">
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<struct>
+						<use/>
+						<member type="NskCommandBlock" direction="both" name="commands" argPassMode="byRef">
+							<use>
+Defines the array of command structures to be used when loading and reading from the NSK Hardware.
+							</use>
+						</member>
+						<member type="uint8_t" direction="in" name="numCommands" argPassMode="byVal">
+							<use>
+Defines the number of commands in the buffer.
+							</use>
+						</member>
+						<member type="uint8_t" direction="out" name="errorInCommand" argPassMode="byVal">
+							<use>
+Zero if all commands succeeded, otherwise indicates the command number that failed. The numbering of commands in the list starts at 1.
+							</use>
+						</member>
+						<member type="uint32_t" direction="out" name="completeStatus" argPassMode="byVal">
+							<use>
+Status returned by low level drivers at the completion of the last command in the pipeline.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter argPassMode="byRef" direction="both" name="commands" type="NskPipelineCommands">
+					<description>
+Pointer to the input command information and returned data.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_GET_STATUS" offset="4">
+				<name>Get Status</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>
+This allows the client to retrieve information on the current state of the NSK hardware.
+				</description>
+				<prerequisite>The NSK device is in the Opened state.</prerequisite>
+				<parameter argPassMode="byRef" direction="out" name="infoRegisters" type="NskInfoRegisters">
+					<description>
+Pointer to the structure where the state of the NSK is to be saved.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_GET_LAST_COMMAND_STATUS" offset="5">
+				<name>Get Last Command Status</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>
+This allows the client to retrieve information and status after the execution of a command. The information is static and reflects the information at the time the command completed.
+				</description>
+				<prerequisite>The NSK device is in the Opened state.</prerequisite>
+				<type name="NskCommandStatus">
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<struct>
+						<use>
+This structure is used to return the internal state of the NSK at the time the last command was completed. This includes any command errors or warnings, asynchronous events, other internal status information and drivers completion status.
+						</use>
+						<member type="NskInfoRegisters" direction="out" name="infoRegisters" argPassMode="byVal">
+							<use>
+Contains the information registers from the NSK at the time thee command was completed.
+							</use>
+						</member>
+						<member type="uint32_t" direction="out" name="completeStatus" argPassMode="byVal">
+							<use>
+Status returned by low level drivers at the completion of the last command.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter argPassMode="byRef" direction="out" name="commandstatus" type="NskCommandStatus">
+					<description>
+Pointer to the structure where the state of the NSK, at the completion of the last command, is to be saved.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_READ_SERIAL_DATA" offset="6">
+				<name>Read Serial Data</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>
+Read the SVP serialisation data from the system. This data is stored in non-volatile storage as part of the serialisation process that occurs during manufacturing. It is the responsibility of the device to know the location of the serialized data in non-volatile storage.
+				</description>
+				<prerequisite>The NSK device is in the Opened state.</prerequisite>
+				<type name="NskSerialData">
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<struct>
+						<use>
+Structure that contains the system serialisation data.
+						</use>
+						<member type="uint32_t" direction="in" name="offset" argPassMode="byVal">
+							<use>
+The offset from where read the serialised data. An offset of zero corresponds to the start of the serialised data.
+							</use>
+						</member>
+						<member type="uint32_t" direction="in" name="length" argPassMode="byVal">
+							<use>
+The number of bytes of serialised data to read into the buffer pointed to by the data pointer.
+							</use>
+						</member>
+						<member type="uint8_t" direction="out" name="data" argPassMode="byRef">
+							<use>
+The pointer to the buffer where the device shall copy the serialised data requested.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NskSerialData" direction="both" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the structure that specifies what is to be read and where it should be read into.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_READ_NSK_DATA" offset="7">
+				<name>Read NSK  Data</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>
+Read the data from the NSK data register on this device.
+				</description>
+				<prerequisite>The NSK device is in the Opened state.</prerequisite>
+				<type name="NskReadData">
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<struct>
+						<use>
+Structure that contains the data.
+						</use>
+						<member type="uint8_t" direction="out" name="data" argPassMode="byRef">
+							<use>
+The pointer to the buffer where the device shall copy the data requested. The buffer size shall be length bytes.
+							</use>
+						</member>
+						<member type="uint32_t" direction="in" name="length" argPassMode="byVal">
+							<use>
+The number of bytes of data to read into the buffer pointed to by the data pointer. This shall be at least 1, at most 256 and shall be the correct size for the data from the command that has been executed.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NskReadData" direction="both" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the structure that specifies what is to be read and where it should be read into.
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+	</group>
+	<group name="Demux SVPCPM" groupID="CDI_SVP_ID" deviceGroupName="svpcpm">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_SVPCPMCTRL_BASE" name="Demux SVPCPM Control">
+			<creation>
+				<documentIdentifier issue="3"/>
+			</creation>
+			<deviceEntry deviceType="singleton">control</deviceEntry>
+			<cdiIncludeFile>CDI/include/svpcpmcontrol.h</cdiIncludeFile>
+			<cdiIncludes>svp_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<cdiIncludes>cdi_sys_types.h</cdiIncludes>
+			<definition name="DEMUX_SVPCPMCONTROL_CAP_" definitionType="bitfield">
+				<name>Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+The versions of capability structures available from the device are:
+				</description>
+				<define name="DEMUX_SVPCPMCONTROL_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCONTROL_GET_CAPS_EX_VERSIONS" offset="0">
+				<name>Get Extended Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Query the version of capabilities available on this Demux SVPCPM Control device.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<parameter type="uint32_t" direction="out" name="versions" argPassMode="byRef" definitions="DEMUX_SVPCPMCONTROL_CAP_" allowedValue="enum">
+					<description>
+Pointer to the bitfield where one DEMUX_SVPCPMCONTROL_CAP_* named bit is set to indicate the available capabilities structure supported by this Demux SVPCPM Control device.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCONTROL_GET_CAPS_EX" offset="1">
+				<name>Get Extended Capabilities</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Query the capabilities of this Demux SVPCPM Control device.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<prerequisite>The available capabilities versions have been queried with ioctl DEMUX_SVPCPMCONTROL_GET_CAPS_EX_VERSIONS.</prerequisite>
+				<type name="DemuxSVPCPMControlCapsEx">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+A DemuxSVPCPMControlCapsEx structure is used to retrieve the capabilities of a Demux SVPCPM Control device.
+						</use>
+						<member name="version" type="uint32_t" argPassMode="byVal" direction="in" definitions="DEMUX_SVPCPMCONTROL_CAP_" allowedValue="bitfield">
+							<use>
+Bitfield where one DEMUX_SVPCPMCONTROL_CAP_* named bit is set to indicate the capabilities structure to retrieve from this Demux SVPCPM Control device.
+							</use>
+						</member>
+						<member name="capability" type="void" argPassMode="byRef" direction="out">
+							<use>
+Pointer to buffer containing the  structure denoted by version member.If version is DEMUX_SVPCPMCONTROL_CAP_V0, the structure used is DemuxSVPCPMControlCapsV0.
+							</use>
+						</member>
+						<member name="capabilitySize" type="uint32_t" argPassMode="byVal" direction="in">
+							<use>
+Size of the buffer pointed to by the capability member.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<definition name="DEMUX_SVPCPMCONTROL_FEATURE_" definitionType="bitfield">
+					<name>Demux SVPCPM Features</name>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>
+The following define features of the Demux SVPCPM group.
+					</description>
+					<define name="DEMUX_SVPCPMCONTROL_FEATURE_FORCE_SCB">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>
+The group supports Force SCB functionality for all Demux SVPCPM Channel devices.
+						</description>
+					</define>
+				</definition>
+				<type name="DemuxSVPCPMControlCapsV0">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+A DemuxSVPCPMControlCapsV0 structure is used to define the DEMUX_SVPCPMCONTROL_CAP_V0 capabilities of a Demux SVPCPM Control device.
+						</use>
+						<member name="features" type="uint32_t" argPassMode="byVal" direction="both" definitions="DEMUX_SVPCPMCONTROL_FEATURE_" allowedValue="bitfield">
+							<use>
+Bitfield where zero or more DEMUX_SVPCPMCONTROL_FEATURE_* named bits are set to indicate the  supported by this Demux SVPCPM group.
+							</use>
+						</member>
+						<member name="numChannels" type="uint8_t" argPassMode="byVal" direction="both">
+							<use>
+The number of Demux SVPCPM Channel devices available in this Demux SVPCPM group.
+							</use>
+						</member>
+						<member name="numTpidsPerChannelMax" type="uint8_t" argPassMode="byVal" direction="both">
+							<use>
+The maximum number of TPIDs that can be added to a single Demux SVPCPM Channel device in this group.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxSVPCPMControlCapsEx" direction="both" name="caps" argPassMode="byRef">
+					<description>
+Pointer to the returned structure containing the capabilities of this Demux SVPCPM group.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCONTROL_ATTACH_NSK" offset="2">
+				<name>Attach NSK</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Attach an NSK device to this Demux SVPCPM group.
+				</description>
+				<prerequisite>The device is in the Configured state.</prerequisite>
+				<parameter type="uint8_t" direction="in" name="nskId" argPassMode="byRef">
+					<description>
+Pointer to the NSK identifier to attach this Demux SVPCPM group.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCONTROL_GET_PROPERTIES" offset="3">
+				<name>Get Properties</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Get the properties of the Demux SVPCPM group required to build a chip id.
+				</description>
+				<prerequisite>The device shall be in the Opened state.</prerequisite>
+				<type name="DemuxSVPCPMControlGetProperties">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+This structure contains the input and output parameters for this call.
+						</use>
+						<member name="propertiesLength" type="uint8_t" argPassMode="byVal" direction="in">
+							<use>
+The size of the chip properties data in the array pointed to by the properties field. If this is set to 0, the device shall not copy any data into the array.
+							</use>
+						</member>
+						<member name="propertiesLengthReturned" type="uint8_t" argPassMode="byRef" direction="out">
+							<use>
+On return, this field shall contain the actual size of the chip properties data.If propertiesLength is not 0, this is the also amount of valid data returned in the properties array.
+							</use>
+						</member>
+						<member name="properties" type="uint8_t" argPassMode="byRef" direction="out">
+							<use>
+Pointer to an array containing the chip  data. If Length is 0, no data shall be written to this array.This data consists of a series of descriptors and associated data. The format of each descriptor is defined in NSK-ICD-482 - NSK Hardware Abstraction Layer and Support Driver Interface, Issue L, section 6.9 for variable cm_properties.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxSVPCPMControlGetProperties" direction="both" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the properties structure.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCONTROL_CONFIGURE" offset="4">
+				<name>Configure</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Set the configuration for the Demux SVPCPM group.
+				</description>
+				<prerequisite>The device shall be in the Opened state.</prerequisite>
+				<type name="DemuxSVPCPMControlConfiguration">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+This structure contains the input and output parameters for this call.
+						</use>
+						<member name="esaSelect" type="uint32_t" argPassMode="byVal" direction="in">
+							<use>
+Defines the value for the External Scrambling Algorithm (ESA). This is defined in NSK-Q-0633 - SVP Chip Verification: Methodology and Implementation, section 7.2.1 (Write KTE).If the content license defines an esaSelect value other than 0xF, the content licence value takes precedence over the value here.
+							</use>
+						</member>
+						<member name="esaSubselect" type="uint32_t" argPassMode="byVal" direction="in">
+							<use>
+Defines the chaining mode for the ESA.The mapping is supplied by the chip manufacturer. See NSK-Q-0633 - SVP Chip Verification: Methodology and Implementation.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxSVPCPMControlConfiguration" direction="in" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the configuration structure.
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+		<deviceClass ioctlBase="CDI_DEV_SSCHAN_BASE" name="Demux SVPCPM Channel">
+			<creation>
+				<documentIdentifier issue="3"/>
+			</creation>
+			<description>
+The Demux SVPCPM Channel device descrambles or rescrambles transport packets on a group of specified TPID values. The device retrieves the descrambling or rescrambling keys from the NSK device attached to the Demux SVPCPM group. A Demux SVPCPM Channel device can be attached to a single TSchannel device in the same demux group. Each TSchannel device can have multiple Demux SVPCPM Channel devices attached to it. Demux SVPCPM Channel devices attached to the same TSchannel device shall use unique TPID values - the same TPID value cannot be entered on two or more Demux SVPCPM Channel devices simultaneously. Demux SVPCPM Channel devices may have TPID values added to or removed from them even if the TPID values have not been assigned to a TPIDfilter.
+The Demux SVPCPM Control device for a group shall be configured before any Demux SVPCPM Channel devices in the group are opened.
+			</description>
+			<deviceEntry deviceType="singleton">channel</deviceEntry>
+			<cdiIncludeFile>CDI/include/svpcpmchannel.h</cdiIncludeFile>
+			<cdiIncludes>svp_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<cdiIncludes>cdi_sys_types.h</cdiIncludes>
+			<definition name="DEMUX_SVPCPMCHANNEL_POLARITY_" definitionType="bitfield">
+				<name>Polarity Definitions</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description/>
+				<define name="DEMUX_SVPCPMCHANNEL_POLARITY_CLEAR">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>
+Polarity ClearIndicates that the key is loaded into the Clear Key slot.
+					</description>
+				</define>
+				<define name="DEMUX_SVPCPMCHANNEL_POLARITY_EVEN">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>
+Indicates that the parity is even.
+					</description>
+				</define>
+				<define name="DEMUX_SVPCPMCHANNEL_POLARITY_ODD">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>
+Indicates that the parity is odd.
+					</description>
+				</define>
+				<define name="DEMUX_SVPCPMCHANNEL_POLARITY_ALL">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>
+Indicates that the key shall be loaded to all key slots.
+					</description>
+				</define>
+				<define name="DEMUX_SVPCPMCHANNEL_POLARITY_CLEAR_SCB">
+					<value base="16">80</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>
+When set, causes the scrambling control to be set to zero on output. See NSK-T-022 - NSK 1.1 Secure Video Process or Chip Requirements, Section 9.3 Scrambling Control Bits for more details about this flag.
+					</description>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCHANNEL_ADD_TPID" offset="0">
+				<name>Add TPID</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Add a TPID value to the Demux SVPCPM Channel device.
+				</description>
+				<prerequisite>The device shall be in the Stopped state.</prerequisite>
+				<parameter type="uint32_t" direction="in" name="tpid" argPassMode="byRef">
+					<description>
+A pointer to the TPID value to be set on the device.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPM_SVPCHANNEL_REMOVE_TPID" offset="1">
+				<name>Remove TPID</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Remove a TPID value from the Demux SVPCPM Channel device.
+				</description>
+				<prerequisite>The device shall be in the Stopped state.</prerequisite>
+				<prerequisite>The specified TPID value was previous added to this device.</prerequisite>
+				<parameter type="uint32_t" direction="in" name="tpid" argPassMode="byRef">
+					<description>
+A pointer to the TPID value required to be removed from the device.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCHANNEL_WRITE_KEYS" offset="2">
+				<name>Write Keys</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Retrieve the keys for this Demux SVPCPM Channel device from the NSK device and load them into the key slots.
+				</description>
+				<prerequisite>The device shall be in the Stopped or Running state.</prerequisite>
+				<prerequisite>The client has previously loaded the NSK device with a content licence.</prerequisite>
+				<type name="DemuxSVPCPMChannelWriteKeys">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+This structure contains the information needed to retrieve the appropriate keys from the NSK device and load them into the key slots.
+						</use>
+						<member name="keyPolarity" type="uint8_t" argPassMode="byVal" direction="both" definitions="DEMUX_SVPCPMCHANNEL_POLARITY_" allowedValue="enum">
+							<use>
+The polarity of the key(s). One of the DEMUX_SVPCPMCHANNEL_POLARITY_* constants.
+							</use>
+						</member>
+						<member name="scramblingSettingLength" type="size_t" argPassMode="byVal" direction="both">
+							<use>
+Defines the length, in bytes, of the array scramblingSetting.
+							</use>
+						</member>
+						<member name="scramblingSetting" type="uint8_t" argPassMode="byRef" direction="both">
+							<use>
+Pointer to an array containing the settings for descrambling or rescrambling. This data consists of a series of descriptors and associated data.The format of each descriptor is defined in NSK-ICD-482 - NSK Hardware Abstraction Layer and Support Driver Interface, section 6.8 (SVPHDI_WriteKey, scrambling_settings parameter).
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxSVPCPMChannelWriteKeys" direction="in" name="params" argPassMode="byRef">
+					<description>
+Pointer to the write keys structure.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCHANNEL_FORCE_SCB" offset="3">
+				<name>Force SCB</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Start the Force SCB operation on this Demux SVPCPM Channel device for the specified input and output key polarities.This call shall only be implemented if the Demux SVPCPM device group capabilities report DEMUX_SVPCPMCONTROL_FEATURE_FORCE_SCB.
+				</description>
+				<prerequisite>The device shall be in the Stopped or Running state.</prerequisite>
+				<prerequisite>The device has been configured to perform a rescrambling operation using ioctl DEMUX_SVPCPMCHANNEL_WRITE_KEYS.</prerequisite>
+				<prerequisite/>
+				<type name="DemuxSVPCPMChannelForceSCB">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+This structure is used to define the input and output key polarities affected by the Force SCB operation.
+						</use>
+						<member name="inputKeyPolarity" type="uint8_t" argPassMode="byVal" direction="both">
+							<use>
+The polarity of the packets to be modified. This shall be one of the following constants:DEMUX_SVPCPMCHANNEL_POLARITY_CLEAR DEMUX_SVPCPMCHANNEL_POLARITY_ODD DEMUX_SVPCPMCHANNEL_POLARITY_EVEN
+							</use>
+						</member>
+						<member name="outputKeyPolarity" type="uint8_t" argPassMode="byVal" direction="both">
+							<use>
+The output polarity of the packets. This shall be one of the following constants:DEMUX_SVPCPMCHANNEL_POLARITY_CLEAR DEMUX_SVPCPMCHANNEL_POLARITY_ODD DEMUX_SVPCPMCHANNEL_POLARITY_EVEN
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxSVPCPMChannelForceSCB" direction="in" name="params" argPassMode="byRef">
+					<description>
+Pointer to the Force SCB operation settings.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_SVPCPMCHANNEL_CANCEL_FORCE_SCB" offset="4">
+				<name>Cancel Force SCB</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Cancel all Force SCB operations on this Demux SVPCM Channel device. This call shall only be implemented if the Demux SVPCPM device group capabilities report DEMUX_SVPCPMCONTROL_FEATURE_FORCE_SCB.
+				</description>
+				<prerequisite>The device shall be in the Stopped or Running state.</prerequisite>
+				<prerequisite>The Force SCB operation is currently in effect for an input key polarity.</prerequisite>
+			</ioctl>
+		</deviceClass>
+	</group>
+</cdi>
+

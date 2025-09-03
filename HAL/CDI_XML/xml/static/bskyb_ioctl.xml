@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0">
+    <filename>CDI/include/bskyb_ioctl.h</filename>
+    <contents>/*
+CDI header file for BSKYB IOCTL definitions.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_BSKYB_IOCTL_H__
+#define __NDS_CDI_BSKYB_IOCTL_H__
+
+#include &lt;common_ioctl.h&gt;
+
+#ifndef CDI_BSKYB_ID
+#error CDI_BSKYB_ID not defined.
+#endif
+
+#define CDI_DEV_BSKYB_SCR_BASE        (0x00U)
+#define CDI_DEV_BSKYB_SWDLD_BASE      (0x10U)
+
+/* Front end chapter devices. */
+/* 0x90-0x9F are reserved for BSkyB supplement. */
+#define CDI_DEV_TUNER_BSKYB_BASE      (0x90U)
+
+#endif /* __NDS_CDI_BSKYB_IOCTL_H__ */
+/* End of File. */
+</contents>
+  </version>
+</staticheader>

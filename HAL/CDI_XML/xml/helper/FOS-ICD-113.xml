@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="Serial Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="3">FOS-ICD-113</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface Serial Interface Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_SERIAL_BASE" name="Serial Interface">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>The STB and serial communication port shall be considered a Data Terminal Equipment (DTE), and the device at the other end of the link shall be considered a Data Circuit-terminating Equipment (DCE).</description>
+			<apiEntry apiType="singleton">xserial</apiEntry>
+			<helperIncludeFile>CDI/nds/xserial.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<customisations >
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</customisations>
+			<definition name="XSERIAL_FLOW_CONTROL_" definitionType="bitfield">
+				<name>Flow Control</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following flow control definitions are used to query capabilities of the serial port and to set the serial port configuration.</description>
+				<define name="XSERIAL_FLOW_CONTROL_NONE">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_FLOW_CONTROL_XON_XOFF">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_FLOW_CONTROL_RTS_CTS">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_FLOW_CONTROL_DSR_DTR">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSERIAL_STOP_BITS_" definitionType="bitfield">
+				<name>Stop Bits</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following stop bits definitions are used to query capabilities of the serial port and to set the serial port configuration.</description>
+				<define name="XSERIAL_STOP_BITS_0_5">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_STOP_BITS_1">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_STOP_BITS_1_5">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_STOP_BITS_2">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSERIAL_PARITY_" definitionType="bitfield">
+				<name>Parity</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following parity definitions are used to query capabilities of the serial port and to set the serial port configuration.</description>
+				<define name="XSERIAL_PARITY_NONE">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_PARITY_ODD">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_PARITY_EVEN">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSERIAL_DATA_BITS_" definitionType="bitfield">
+				<name>Data Bits</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following data bits definitions are used to query capabilities of the serial port and to set the serial port configuration.</description>
+				<define name="XSERIAL_DATA_BITS_7">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_DATA_BITS_8">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSERIAL_BAUD_RATE_" definitionType="bitfield">
+				<name>Baud Rate</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following are the baud rate data types used to query capabilities of the serial port and to set the serial port configuration.</description>
+				<define name="XSERIAL_BAUD_RATE_110">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_300">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_600">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_1200">
+					<value base="16">0008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_2400">
+					<value base="16">0010</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_4800">
+					<value base="16">0020</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_9600">
+					<value base="16">0040</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_19200">
+					<value base="16">0080</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_38400">
+					<value base="16">0100</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_57600">
+					<value base="16">0200</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_115200">
+					<value base="16">0400</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_230400">
+					<value base="16">0800</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_BAUD_RATE_460800">
+					<value base="16">1000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<definition name="XSERIAL_LINE_" definitionType="bitfield">
+				<name>Serial Line</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following definitions are used to indicate the bit position occupied by a line state in a bitfield, and to indicate which serial lines are supported.  When used to set or read serial lines, if a bit is set to 1 the line is asserted: if it is set to 0 the line is not asserted.  If a line is asserted it means that a condition is true.</description>
+				<define name="XSERIAL_LINE_DSR">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_LINE_DTR">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_LINE_RTS">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="XSERIAL_LINE_CTS">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="XSerialDeviceInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>Contains the details of a serial port. </use>
+					<member type="DeviceName" name="device" direction="both" argPassMode="byVal" modifier="none">
+						<use>The serial port device name, as defined in section 3.6.1</use>
+					</member>
+					<member type="uint8_t" name="stopBits" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSERIAL_STOP_BITS_">
+						<use>A bitfield containing one or more of the XSERIAL_STOP_BITS_* constants indicating whether the serial port supports each number of stop bits per character.</use>
+					</member>
+					<member type="uint8_t" name="parities" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSERIAL_PARITY_">
+						<use>A bitfield containing one or more of the XSERIAL_PARITY_* constants indicating whether the serial port supports each form of parity checking.</use>
+					</member>
+					<member type="uint8_t" name="dataBits" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSERIAL_DATA_BITS_">
+						<use>A bitfield containing one or more of the XSERIAL_DATA_BITS_* constants indicating whether the serial port supports each number of data bits per character.</use>
+					</member>
+					<member type="uint8_t" name="flowControls" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSERIAL_FLOW_CONTROL_">
+						<use>A bitfield containing one or more of the XSERIAL_FLOW_CONTROL_* constants indicating whether the serial port supports each method of flow control.</use>
+					</member>
+					<member type="uint16_t" name="baudRates" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSERIAL_BAUD_RATE_">
+						<use>A bitfield containing one more of the XSERIAL_BAUD_RATE_* constants indicating the baud rates supported by the serial port.</use>
+					</member>
+					<member type="uint8_t" name="readableLines" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSERIAL_LINE_">
+						<use>A bitfield containing zero or more of the XSERIAL_LINE_* constants listed in Table 5 indicating the serial lines whose values can be read.</use>
+					</member>
+					<member type="uint8_t" name="writeableLines" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XSERIAL_LINE_">
+						<use>A bitfield containing zero or more of the SERIAL_LINE_* constants listed in Table 6 indicating the serial lines whose values can be set.</use>
+					</member>
+				</struct>
+			</type>
+			<function name="xserial_initialise" offset="1" mandatory="true">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initialises the serial API library.</description>
+				<prerequisite>The API library has not previously been intialised, or the API library has been terminated prior to being intialised again.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter name="priority" argPassMode="byVal" direction="in" type="int" fulltype="const int %s">
+					<description>The priority shall be used for any threads created by the API library.  This shall be a value between those returned by the POSIX functions sched_get_priority_min() and sched_get_priority_max(), and within the ranges identified in FOS-ICD-009 - MediaHighway Fusion-OS Operating System Interface POSIX Subset. </description>
+				</parameter>
+			</function>
+			<function name="xserial_terminate" offset="2" mandatory="true">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="2" />
+				</creation>
+				<description>Terminate the API library.</description>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function name="xserial_get_num_devices" offset="3" mandatory="true">
+				<name>Get Number of Devices</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the number of serial port devices currently attached to the system.</description>
+				<prerequisite>The API library has been initialised.  All serial port devices have been found and initialised by the OS.  If any serial port devices have been removed since the last call of this function, all resource associated with the removed devices have been released.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numDevices" argPassMode="byRef" direction="out">
+					<description>The number of serial port devices currently attached.</description>
+				</parameter>
+			</function>
+			<function name="xserial_get_device_info_by_num" offset="4" mandatory="true">
+				<name>Get Serial Device Details by Number</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the device details for a particular attached serial port device, specified by a device index number.</description>
+				<prerequisite>The number of attached serial port devices is known via a call to xserial_get_num_devices ().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="index" argPassMode="byVal" direction="in">
+					<description>The index number of the serial port device whose details are to be returned.  The devices are numbered from 0 to (N-1) where N is the number returned by the last call to xserial_get_num_devices (). </description>
+				</parameter>
+				<parameter type="XSerialDeviceInfo" fulltype="XSerialDeviceInfo * const %s" name="serialDeviceInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the information about the specified serial port device.</description>
+				</parameter>
+			</function>
+			<function name="xserial_get_device_info_by_name" offset="5" mandatory="true">
+				<name>Get Serial Device Details by Name</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the device details for a particular attached serial port device, specified by a device name.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>Pointer to the serial port device name of the serial port device whose details are to be returned.</description>
+				</parameter>
+				<parameter type="XSerialDeviceInfo" fulltype="XSerialDeviceInfo * const %s" name="serialDeviceInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the information about the specified serial port device.</description>
+				</parameter>
+			</function>
+			<function name="xserial_open" offset="6" mandatory="true">
+				<name>Open Device</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Open the serial port device.</description>
+				<prerequisite>The API library has been initialised, and the serial devices enumerated.  The specified serial port is in the Closed state.</prerequisite>
+				<returns>int</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>Operating system device name.</description>
+				</parameter>
+			</function>
+			<function name="xserial_close" offset="7" mandatory="true">
+				<name>Close Device</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Close the serial port device.</description>
+				<prerequisite>The device is in the Opened or Configured state.</prerequisite>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" argPassMode="byVal" direction="in">
+					<description>Device instance file descriptor, as returned by xserial_open().</description>
+				</parameter>
+			</function>
+<!--
+			<function name="read" offset="8" mandatory="true">
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description />
+				<prerequisite />
+			</function>
+			<function name="write" offset="9" mandatory="true">
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description />
+				<prerequisite />
+			</function>
+			<function name="poll" offset="10" mandatory="true">
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<description />
+				<prerequisite />
+			</function>
+-->
+			<function name="xserial_configure_device" offset="11" mandatory="true">
+				<name>Serial Port Configuration</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Configure the specified serial port.</description>
+				<prerequisite>The serial port shall be in the Opened state.</prerequisite>
+				<type name="XSerialConfiguration">
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<struct>
+						<use />
+						<member type="uint8_t" name="stopBits" argPassMode="byVal" direction="in" modifier="none" definitions="XSERIAL_STOP_BITS_" allowedValue="enum">
+							<use>One of the XSERIAL_STOP_BITS_* constants indicating how many stop bits should be used.</use>
+						</member>
+						<member type="uint8_t" name="parity" argPassMode="byVal" direction="in" modifier="none" definitions="XSERIAL_PARITY_" allowedValue="enum">
+							<use>One of the XSERIAL_PARITY_* constants indicating the parity checking mode.</use>
+						</member>
+						<member type="uint8_t" name="dataBits" argPassMode="byVal" direction="in" modifier="none" definitions="XSERIAL_DATA_BITS_" allowedValue="enum">
+							<use>One of the XSERIAL_DATA_BITS_* constants indicating the number of data bits per character.</use>
+						</member>
+						<member type="uint8_t" name="flowControl" argPassMode="byVal" direction="in" modifier="none" definitions="XSERIAL_FLOW_CONTROL_" allowedValue="enum">
+							<use>One of the XSERIAL_FLOW_CONTROL_* constants indicating the flow control method the serial device should use.</use>
+						</member>
+						<member type="uint16_t" name="baudRate" argPassMode="byVal" direction="in" modifier="none" definitions="XSERIAL_BAUD_RATE_" allowedValue="enum">
+							<use>One of the XSERIAL_BAUD_RATE_* constants indicating the baud rate to use.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" argPassMode="byVal" direction="in">
+					<description>Device instance file descriptor, as returned by xserial_open().</description>
+				</parameter>
+				<parameter type="XSerialConfiguration" fulltype="const XSerialConfiguration * const %s" name="serialConfig" argPassMode="byRef" direction="in">
+					<description>Configuration parameters.</description>
+				</parameter>
+			</function>
+			<function name="xserial_get_lines" offset="12" mandatory="true">
+				<name>Query Serial Port Lines</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Queries the state of the serial port lines.</description>
+				<prerequisite>The device shall be in the Opened or Configured state.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" argPassMode="byVal" direction="in">
+					<description>Device instance file descriptor, as returned by xserial_open().</description>
+				</parameter>
+				<parameter type="uint8_t" fulltype="uint8_t * const %s" name="lines" argPassMode="byRef" direction="out" allowedValue="bitfield" definitions="XSERIAL_LINE_">
+					<description>Pointer to a bitfield containing the returned line values.  This shall be a combination of zero or more of the XSERIAL_LINE_* constants given in Table 5.  If a bit is set, then this means that the corresponding line is asserted, and if the bit is clear, the corresponding line is not asserted.  Valid values shall only be reported for lines which are reported in the device information as readable.  The values for all other lines shall be ignored.</description>
+				</parameter>
+			</function>
+			<function name="xserial_set_lines" offset="13" mandatory="true">
+				<name>Set Serial Port Lines</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Sets the state of the serial port lines.</description>
+				<prerequisite>The device shall be in the Configured state.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" argPassMode="byVal" direction="in">
+					<description>Device instance file descriptor, as returned by xserial_open().</description>
+				</parameter>
+				<parameter type="uint8_t" fulltype="const uint8_t * const %s" name="lines" argPassMode="byRef" direction="in" allowedValue="bitfield" definitions="XSERIAL_LINE_">
+					<description>Pointer to a bitfield containing the returned line values.  This shall be a combination of zero or more of the XSERIAL_LINE_* constants given in Table 6.  If a bit is set, then this means that the corresponding line is to be set to the asserted state, and if the bit is clear, the corresponding line is to be set to the not asserted state.  Values shall only be set for lines, which are reported in the serial port device information as settable.  The serial port device shall ignore the values supplied for all other lines.  If the serial port device has been configured to use XSERIAL_FLOW_CONTROL_RTS_CTS, the device shall ignore the value of the XSERIAL_LINE_RTS bit in this bitfield.  If the serial port device has been configured to use XSERIAL_FLOW_CONTROL_DSR_DTR the device shall ignore the value of the XSERIAL_LINE_DTR bit in this bitfield.</description>
+				</parameter>
+			</function>
+		</interface>
+	</group>
+</helper>

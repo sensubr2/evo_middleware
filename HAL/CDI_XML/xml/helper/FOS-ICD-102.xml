@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="NGI Helper" xmlns:prof="http://com.nds/profilebuilder" type="ngi">
+	<documentIdentifier issue="5">FOS-ICD-102</documentIdentifier>
+	<name>Network Gateway Interface Overview</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_DEV_NGI_MAIN" name="NGI Main" helperSubGroupName="NGI">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<apiEntry apiType="singleton">ngi</apiEntry>
+			<helperIncludeFile>CDI/nds/ngi_common.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>sys/socket.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1" />
+					<!-- customisationType mandatory="false"></customisationType-->
+				</creation>
+			</customisations>
+			<definition name="NGINAME_SIZE" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="NGINAME_SIZE">
+					<value base="10">256</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIPort">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s"/>
+			</type>
+			<type name="NGITime">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s"/>
+			</type>
+			<type name="NGIIpAddress">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="struct sockaddr_storage %s"/>
+			</type>
+			<type name="NGISubnetMask">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s"/>
+			</type>
+			<type name="NGIMacAddress">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[6]"/>
+			</type>
+			<type name="NGIMacAddress64">
+				<creation>
+					<documentIdentifier issue="4" />
+				</creation>
+				<typeDef fulltype="uint8_t %s[8]"/>
+			</type>
+			<type name="NGI_STATUS">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s"/>
+			</type>
+			<definition name="NGI_STATUS_" definitionType="enum">
+				<name>Status Code Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_COMMON_STATUS">
+					<value base="16">FF000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_STATUS_OK">
+					<value base="ref">NGI_COMMON_STATUS | 0x00U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_FAILURE">
+					<value base="ref">NGI_COMMON_STATUS | 0x01U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_NO_MEMORY">
+					<value base="ref">NGI_COMMON_STATUS | 0x02U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_CONNECTION_ERROR">
+					<value base="ref">NGI_COMMON_STATUS | 0x03U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_INVALID_PARAMS">
+					<value base="ref">NGI_COMMON_STATUS | 0x04U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_NOT_SUPPORTED">
+					<value base="ref">NGI_COMMON_STATUS | 0x05U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_UNKNOWN_DEVICE">
+					<value base="ref">NGI_COMMON_STATUS | 0x06U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_ARRAY_OUT_OF_BOUNDS">
+					<value base="ref">NGI_COMMON_STATUS | 0x07U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_EVENT_QUEUE_OVERFLOW">
+					<value base="ref">NGI_COMMON_STATUS | 0x08U</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_NOT_FOUND">
+					<value base="ref">NGI_COMMON_STATUS | 0x09U</value>
+					<creation>
+						<documentIdentifier issue="3" />
+					</creation>
+				</define>
+				<define name="NGI_STATUS_NO_KEY">
+					<value base="ref">NGI_COMMON_STATUS | 0x0AU</value>
+					<creation>
+						<documentIdentifier issue="5" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIDevice">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>The structure for a device.</use>
+					<member type="uint32_t" direction="both" name="handle" argPassMode="byVal">
+						<use>Device handle, used to identify a device to the Network Gateway interface functions.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="NGI_INVALID_HANDLE" definitionType="enum">
+				<name>Invalid Device Handle</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="NGI_INVALID_HANDLE">
+					<value base="16">FFFFFFFF</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIProtocol">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s"/>
+			</type>
+			<definition name="NGI_PROTOCOL_" definitionType="enum">
+				<name>Protocol</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_PROTOCOL_UDP">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_PROTOCOL_TCP">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIAddressingType">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s"/>
+			</type>
+			<definition name="NGI_ADDRESSING_TYPE" definitionType="enum">
+				<name>Addressing Type Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_ADDRESSING_TYPE_UNCONFIGURED">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="3" />
+					</creation>
+				</define>
+				<define name="NGI_ADDRESSING_TYPE_DHCP">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_ADDRESSING_TYPE_STATIC">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_ADDRESSING_TYPE_AUTOIP">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_ADDRESSING_TYPE_AUTOCONF">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="3" />
+					</creation>
+				</define>
+				<define name="NGI_ADDRESSING_TYPE_DHCP6">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="3" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGIService">
+				<creation>
+					<documentIdentifier issue="1"></documentIdentifier>
+				</creation>
+				<removal>
+					<documentIdentifier issue="3"></documentIdentifier>
+				</removal>
+				<enumlist>
+					<enum name="NGI_SERVICE_UNDEF" value="0"/>
+					<enum name="NGI_SERVICE_DEVICE_INFO" value="1"/>
+					<enum name="NGI_SERVICE_WAN_IP_CONNECTION" value="2"/>
+					<enum name="NGI_SERVICE_CABLE_LINK_CONFIG" value="3"/>
+					<enum name="NGI_SERVICE_LAN_HOST_CONFIG" value="4"/>
+					<enum name="NGI_SERVICE_WIFI_CONFIGURATION" value="5"/>
+					<enum name="NGI_SERVICE_POWER_MANAGEMENT" value="6"/>
+					<enum name="NGI_SERVICE_QOS_MANAGEMENT" value="7"/>
+					<enum name="NGI_SERVICE_LAYER_3_FORWARDING" value="8"/>
+					<enum name="NGI_SERVICE_LAN_ETH_CONFIG" value="9"/>
+					<enum name="NGI_SERVICE_BRIDGE_CONFIG" value="10"/>
+					<enum name="NGI_SERVICE_LASTVALUE" value="11"/>
+				</enumlist>
+			</type>
+			<type name="NGIService">
+				<creation>
+					<documentIdentifier issue="3"></documentIdentifier>
+				</creation>
+				<removal>
+					<documentIdentifier issue="4"></documentIdentifier>
+				</removal>
+				<enumlist>
+					<enum name="NGI_SERVICE_UNDEF" value="0"/>
+					<enum name="NGI_SERVICE_DEVICE_INFO" value="1"/>
+					<enum name="NGI_SERVICE_WAN_IP_CONNECTION" value="2"/>
+					<enum name="NGI_SERVICE_CABLE_LINK_CONFIG" value="3"/>
+					<enum name="NGI_SERVICE_LAN_HOST_CONFIG" value="4"/>
+					<enum name="NGI_SERVICE_WIFI_CONFIGURATION" value="5"/>
+					<enum name="NGI_SERVICE_POWER_MANAGEMENT" value="6"/>
+					<enum name="NGI_SERVICE_QOS_MANAGEMENT" value="7"/>
+					<enum name="NGI_SERVICE_LAYER_3_FORWARDING" value="8"/>
+					<enum name="NGI_SERVICE_LAN_ETH_CONFIG" value="9"/>
+					<enum name="NGI_SERVICE_BRIDGE_CONFIG" value="10"/>
+					<enum name="NGI_SERVICE_WAN_IPV6_FIREWALL" value="11"/>
+					<enum name="NGI_SERVICE_LASTVALUE" value="12"/>
+				</enumlist>
+			</type>
+			<type name="NGIService">
+				<creation>
+					<documentIdentifier issue="4"></documentIdentifier>
+				</creation>
+				<removal>
+					<documentIdentifier issue="5"></documentIdentifier>
+				</removal>
+				<enumlist>
+					<enum name="NGI_SERVICE_UNDEF" value="(0U)"/>
+					<enum name="NGI_SERVICE_DEVICE_INFO" value="(1U)"/>
+					<enum name="NGI_SERVICE_WAN_IP_CONNECTION" value="(2U)"/>
+					<enum name="NGI_SERVICE_CABLE_LINK_CONFIG" value="(3U)"/>
+					<enum name="NGI_SERVICE_LAN_HOST_CONFIG" value="(4U)"/>
+					<enum name="NGI_SERVICE_WIFI_CONFIGURATION" value="(5U)"/>
+					<enum name="NGI_SERVICE_POWER_MANAGEMENT" value="(6U)"/>
+					<enum name="NGI_SERVICE_QOS_MANAGEMENT" value="(7U)"/>
+					<enum name="NGI_SERVICE_LAYER_3_FORWARDING" value="(8U)"/>
+					<enum name="NGI_SERVICE_LAN_ETH_CONFIG" value="(9U)"/>
+					<enum name="NGI_SERVICE_BRIDGE_CONFIG" value="(10U)"/>
+					<enum name="NGI_SERVICE_WAN_IPV6_FIREWALL" value="(11U)"/>
+					<enum name="NGI_SERVICE_NETINTERFACE_CONFIGURATION" value="(12U)"/>
+					<enum name="NGI_SERVICE_LASTVALUE" value="(13U)"/>
+				</enumlist>
+			</type>
+			<type name="NGIService">
+				<creation>
+					<documentIdentifier issue="5"></documentIdentifier>
+				</creation>
+				<enumlist>
+					<enum name="NGI_SERVICE_UNDEF" value="(0U)"/>
+					<enum name="NGI_SERVICE_DEVICE_INFO" value="(1U)"/>
+					<enum name="NGI_SERVICE_WAN_IP_CONNECTION" value="(2U)"/>
+					<enum name="NGI_SERVICE_CABLE_LINK_CONFIG" value="(3U)"/>
+					<enum name="NGI_SERVICE_LAN_HOST_CONFIG" value="(4U)"/>
+					<enum name="NGI_SERVICE_WIFI_CONFIGURATION" value="(5U)"/>
+					<enum name="NGI_SERVICE_POWER_MANAGEMENT" value="(6U)"/>
+					<enum name="NGI_SERVICE_QOS_MANAGEMENT" value="(7U)"/>
+					<enum name="NGI_SERVICE_LAYER_3_FORWARDING" value="(8U)"/>
+					<enum name="NGI_SERVICE_LAN_ETH_CONFIG" value="(9U)"/>
+					<enum name="NGI_SERVICE_BRIDGE_CONFIG" value="(10U)"/>
+					<enum name="NGI_SERVICE_WAN_IPV6_FIREWALL" value="(11U)"/>
+					<enum name="NGI_SERVICE_NETINTERFACE_CONFIGURATION" value="(12U)"/>
+					<enum name="NGI_SERVICE_RESET_DEVICE" value="(13U)"/>
+					<enum name="NGI_SERVICE_MESH_CONFIGURATION" value="(14U)"/>
+					<enum name="NGI_SERVICE_LASTVALUE" value="(15U)"/>
+				</enumlist>
+			</type>
+			<type name="NGIServiceVersion">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="uint32_t %s"/>
+			</type>
+			<function mandatory="true" name="ngi_initialise" offset="1">
+				<name>Initialise the API</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="priority" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="ngi_terminate" offset="2">
+				<name>Terminate the API</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+			</function>
+			<function mandatory="true" name="ngi_connect" offset="3">
+				<name>Connect to the Network Gateway</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="struct sockaddr_storage" fulltype="const struct sockaddr_storage * %s" name="addr" direction="in" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_disconnect" offset="4">
+				<name>Disconnect from the Network Gateway</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+			</function>
+			<function mandatory="true" name="ngi_get_num_devices" offset="5">
+				<name>Get the Number of Devices</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="nbDev" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_get_device" offset="6">
+				<name>Get the Device Structure</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="NGIDevice * const %s" name="dev" direction="out" argPassMode="byRef" />
+				<parameter type="uint32_t" fulltype="uint32_t %s" name="idx" direction="in" argPassMode="byVal" />
+			</function>
+			<function mandatory="true" name="ngi_get_device_num_services" offset="7">
+				<name>Get Number of Device Service</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef" />
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="nbServ" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_get_device_services" offset="8">
+				<name>Get Device Services</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef" />
+				<parameter type="NGIService" fulltype="NGIService * const %s" name="services" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_get_service_version" offset="9">
+				<name>Get Service Implementation Version</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIService" fulltype="NGIService %s" name="service" direction="in" argPassMode="byVal" allowedValue="enum" definitions="NGI_SERVICE_" />
+				<parameter type="NGIServiceVersion" fulltype="NGIServiceVersion * const %s" name="version" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_get_service_vt" offset="10">
+				<name>Get Virtual Table of Functions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIService" fulltype="NGIService %s" name="service" direction="in" argPassMode="byVal" allowedValue="enum" definitions="NGI_SERVICE_" />
+				<parameter type="void" fulltype="void * const %s" name="vt" direction="out" argPassMode="byRef" />
+				<parameter type="uint32_t" fulltype="uint32_t %s" name="vt_size" direction="in" argPassMode="byVal" />
+			</function>
+		</interface>
+	</group>
+</helper>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+	<version startissue="0">
+		<filename>CDI/EGL/eglplatform.h</filename>
+			<contents>/*
+FOS header file for use with NDS_FOS_MIPS4K_LNUX_01 platform only.
+This file is immutable. Do not edit.
+*/
+
+#include &lt;EGL/egl.h&gt;
+
+</contents>
+	</version>
+</staticheader>
+	

@@ -1,0 +1,2020 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="Networking Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="14">FOS-ICD-015</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface Networking Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_NETWORK_BASE" name="Network Configuration">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>This chapter documents the Network management APIs used by the Fusion-OS client to configure and use a TCP/IP network stack on IPv4 and IPv6 networks.
+The Network Management API library uses calls to the underlying native operating system to provide the required functionality.
+Such functionality is not offered by the operating system defined by IEEE Std 1003.1-2004 which is the basis of Fusion-OS.</description>
+			<apiEntry apiType="singleton">xnet</apiEntry>
+			<helperIncludeFile>CDI/nds/xnet.h</helperIncludeFile>
+			<helperIncludes>sys/types.h</helperIncludes>
+			<helperIncludes>sys/socket.h</helperIncludes>
+			<helperIncludes>netinet/in.h</helperIncludes>
+			<helperIncludes>net/if.h</helperIncludes>
+			<helperIncludes>limits.h</helperIncludes>
+			<definition name="XNET_HW_ADDR_TYPE_" definitionType="enum">
+				<name>Hardware Address Types</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XNET_HW_ADDR_TYPE_ETHERNET">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The following definition is used to specify the type of a hardware address.  Hardware address for Ethernet interfaces.  This is the MAC address.</description>
+				</define>
+			</definition>
+			<definition name="XNET_FILTER_" definitionType="bitfield">
+				<name>Hardware Address Types</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following definitions are used for filtering entries returned by the functions xnet_route_get_table_entries() and xnet_if_get_addresses().</description>
+				<define name="XNET_FILTER_IPV4">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Return IPv4 entries.</description>
+				</define>
+				<define name="XNET_FILTER_IPV6">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Return IPv6 entries.</description>
+				</define>
+				<define name="XNET_FILTER_REACHABLE_ENTRIES">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Only return reachable entries.</description>
+				</define>
+			</definition>
+			<definition name="XNET_ROUTE_FLAG_" definitionType="bitfield">
+				<name>XNetRouteEntry Flags Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The following definitions are used to indicate which fields shall be considered in the XNetRouteEntry and XNetRouteEntryEx structures.</description>
+				<define name="XNET_ROUTE_FLAG_NET">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The destination field represents a net address.</description>
+				</define>
+				<define name="XNET_ROUTE_FLAG_HOST">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The diestination field represents a host address.</description>
+				</define>
+				<define name="XNET_ROUTE_FLAG_GATEWAY">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The gateway field is to be used.</description>
+				</define>
+				<define name="XNET_ROUTE_FLAG_INTERFACE">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The interface field is to used.</description>
+				</define>
+				<define name="XNET_ROUTE_FLAG_MTU">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The MTU field is to be used.</description>
+				</define>
+				<define name="XNET_ROUTE_FLAG_IRTT">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The initialRTT field is to be used.</description>
+				</define>
+				<define name="XNET_ROUTE_FLAG_SOURCE">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="8" />
+					</creation>
+					<description>The source field in the XNetRouteEntryEx structure presents a net address, and is to be used as part of the routing strategy.</description>
+				</define>
+			</definition>
+			<definition name="XNET_ROUTE_TYPE_" definitionType="bitfield">
+				<name>XNetRouteEntry Type Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>These definitions are specified by the client to determine the route type in the type field of the XNetRouteEntry and XNetRouteEntryEx structures:</description>
+				<define name="XNET_ROUTE_TYPE_PROHIBIT">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A packet matching the route is dropped and na ICMP reject is sent to the source.</description>
+				</define>
+				<define name="XNET_ROUTE_TYPE_BLACKHOLE">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A packet matching the route is silently dropped.</description>
+				</define>
+				<define name="XNET_ROUTE_TYPE_BROADCAST">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A packet matching the route is for a bradcast address.</description>
+				</define>
+				<define name="XNET_ROUTE_TYPE_MULTICAST">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A packet matching the route is for a multicast address.</description>
+				</define>
+				<define name="XNET_ROUTE_TYPE_UNREACH">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A packet matching the route is dropped and an ICMP error unreachable destination is sent to the source.</description>
+				</define>
+			</definition>
+			<definition name="XNET_IP_ADDRESS_FLAG_" definitionType="bitfield">
+				<name>XNetIpAddress Flags Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>These definitions are used to indicate which fields shall be considered in the XNetIpAddress structure.</description>
+				<define name="XNET_IP_ADDRESS_FLAG_STATE">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The state member is to be used.</description>
+				</define>
+				<define name="XNET_IP_ADDRESS_FLAG_DESTINATION">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The destination member is to be used.  This cannot be used if XNET_IP_ADDRESS_BROADCAST is specified.</description>
+				</define>
+				<define name="XNET_IP_ADDRESS_FLAG_BROADCAST">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The broadcast member is to be used.  This cannot be used if XNET_IP_ADDRESS_DESTINATION is specified.</description>
+				</define>
+				<define name="XNET_IP_ADDRESS_FLAG_LIFETIMES">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The lifetimes sub-structure is to be used.</description>
+				</define>
+			</definition>
+			<definition name="XNET_IP_ADDRESS_STATE_" definitionType="enum">
+				<name>XNetIpAddress State Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>These definitions are used to indicate the state of the IPv6 address.  The definitions are mutually exclusive.</description>
+				<define name="XNET_IP_ADDRESS_STATE_NORMAL">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Indicates the normal address state.</description>
+				</define>
+				<define name="XNET_IP_ADDRESS_STATE_TENTATIVE">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Indicates the state when an address has just been added and the Duplicated Address Detection protocol has not completed yet.</description>
+				</define>
+				<define name="XNET_IP_ADDRESS_STATE_DUPLICATED">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Indicates that the address is already in use on the network.</description>
+				</define>
+				<define name="XNET_IP_ADDRESS_STATE_DEPRECATED">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Indicates that the address lifetime has expired.</description>
+				</define>
+			</definition>
+			<definition name="XNET_INTERFACE_FLAG_" definitionType="bitfield">
+				<name>Interface Flags</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The flags of an interface are defined as a bitmask of the following values.</description>
+				<define name="XNET_INTERFACE_FLAG_UP">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The interface is running.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_BROADCAST">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A valid broadcast address has been set.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_DEBUG">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>This is an internal debuggin flag.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_LOOPBACK">
+					<value base="16">0008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The interface is a loopback interface.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_POINTOPOINT">
+					<value base="16">0010</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The interface is a point-to-point link.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_RUNNING">
+					<value base="16">0040</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Resourrces have been allocated.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_NOARP">
+					<value base="16">0080</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>No ARP protocol, hardware destination address not set.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_PROMISC">
+					<value base="16">0100</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The interface is in promiscuous mode.</description>
+				</define>
+				<define name="XNET_INTERFACE_FLAG_ALLMULTI">
+					<value base="16">0200</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The interface is receiving all multicast packets.</description>
+				</define><define name="XNET_INTERFACE_FLAG_MULTICAST">
+					<value base="16">8000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The network supports multicast.</description>
+				</define>
+			</definition>
+			<definition name="XNET_IF_STATISTICS_TYPE_" definitionType="bitfield">
+				<name>Statistics Types</name>
+				<creation>
+					<documentIdentifier issue="14" />
+				</creation>
+				<description>These definitions are used to specify a particular statistics type in the extended statistics support functions.</description>
+				<define name="XNET_IF_STATISTICS_TYPE_TX_RX_STATS">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="14" />
+					</creation>
+					<description>The API library supports packet statistics. The client may retrieve or reset the packet statistics using this type.</description>
+				</define>
+			</definition>			
+			<definition name="XNET_MEDIA_SPEED_" definitionType="bitfield">
+				<name>XNetPhysicalMediaSettings Speed Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XNET_MEDIA_SPEED_UNDEFINED">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical Ethernet media speed is undefined or unknown.</description>
+				</define>
+				<define name="XNET_MEDIA_SPEED_ETHERNET_10BASE_T">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical Ethernet media is 10baseT.</description>
+				</define>
+				<define name="XNET_MEDIA_SPEED_ETHERNET_100BASE_TX">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical Ethernet media is 100baseTX.</description>
+				</define>
+				<define name="XNET_MEDIA_SPEED_ETHERNET_1000BASE_TX">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The phyical Ethernet media is 1000baseTX.</description>
+				</define>
+				<define name="XNET_MEDIA_SPEED_ETHERNET_AUTO">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical Ethernet media speed is negotiated automatically.</description>
+				</define>
+				<define name="XNET_MEDIA_SPEED_ETHERNET_1000BASE_T">
+					<value base="16" allow_dup="yes">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<obsoletion>
+						<documentIdentifier issue="3"/>
+					</obsoletion>
+				</define>
+			</definition>
+			<definition name="XNET_MEDIA_DUPLEX_" definitionType="bitfield">
+				<name>XNetPhysicalMediaSettings Duplex Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XNET_MEDIA_DUPLEX_UNDEFINED">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical media duplex configuration is undefined or unknown.</description>
+				</define>
+				<define name="XNET_MEDIA_DUPLEX_HALF">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical media is in half duplex.</description>
+				</define>
+				<define name="XNET_MEDIA_DUPLEX_FULL">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical media is in full duplex.</description>
+				</define>
+				<define name="XNET_MEDIA_DUPLEX_AUTO">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The physical media duplex configuration is netogiated automatically.</description>
+				</define>
+			</definition>
+			<definition name="XNET_MEDIA_CARRIER_" definitionType="enum">
+				<name>Carrier Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="XNET_MEDIA_CARRIER_DETECTED">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The carrier is detected.</description>
+				</define>
+				<define name="XNET_MEDIA_CARRIER_OFF">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>There is no carrier.</description>
+				</define>
+			</definition>
+			<definition name="XNET_OPCODE_" definitionType="enum">
+				<name>Operation Code Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+				<define name="XNET_OPCODE_CMP_W_ABS_EQ">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a word at an absolute offset in the packet data with a value and determin whether they are equal.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_HW_ABS_EQ">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a half-word at an absolute offset in the packet data with a value and determin whether they are equal.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_B_ABS_EQ">
+					<value base="16">00000003</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a byte at an absolute offset in the packet data with a value and determin whether they are equal.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_W_ABS_GT">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a word at an absolute offset in the packet data with a value and determine whether the packet data is greater than the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_HW_ABS_GT">
+					<value base="16">00000005</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a half-word at an absolute offset in the packet data with a value and determine whether the packet data is greated than the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_B_ABS_GT">
+					<value base="16">00000006</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a byte at an absolute offset in the packet data with a value and determine whether the packet data is greater than the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_W_ABS_GE">
+					<value base="16">00000007</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a word at an absolute offset in the packet data with a value and determine whether the packet data is greater than or equal to the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_HW_ABS_GE">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a half-word at an absolute offset in the packet data with a value and determine whether the packet data is greater than or equal to he value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_B_ABS_GE">
+					<value base="16">00000009</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a byte at an absolute offset in the packet data with a value and determine whether the packet data is greater than or equal to the value.</description>
+				</define>
+				<define name="XNET_OPCODE_MASK_W_ABS">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Perform a logical AND operation between a word at an absolute offset in the packet data and a mask, then compare the result to zero.</description>
+				</define>
+				<define name="XNET_OPCODE_MASK_HW_ABS">
+					<value base="16">00000011</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Perform a logical AND operation between a half-word at an absolute offset in the packet data and a mask, then compare the result to zero.</description>
+				</define>
+				<define name="XNET_OPCODE_MASK_B_ABS">
+					<value base="16">00000012</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Perform a logical AND operation between a byte at an absolute offset in the packet data and a mask, then compare the result to zero.</description>
+				</define>
+				<define name="XNET_OPCODE_LOADX_W">
+					<value base="16">00000013</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Load the inedex register with a word from the packet data.</description>
+				</define>
+				<define name="XNET_OPCODE_LOADX_HW">
+					<value base="16">00000014</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Load the index register with a half-word from the packet data.</description>
+				</define>
+				<define name="XNET_OPCODE_LOADX_B">
+					<value base="16">00000015</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Load the index register with a byte from the packet data.</description>
+				</define>
+				<define name="XNET_OPCODE_LOADX_IP_HDLEN">
+					<value base="16">00000016</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Load the index register with IP header length of the packet.</description>
+				</define>
+				<define name="XNET_OPCODE_LOADX_CONST">
+					<value base="16">00000017</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Load the index register with a constant value.</description>
+				</define>
+				<define name="XNET_OPCODE_LOADX_LEN">
+					<value base="16">00000018</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Load the index register with the packet length.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_W_IND_EQ">
+					<value base="16">00000019</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a word at a relative offset in the packet data with a value and determine whether they are equal.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_HW_IND_EQ">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a half-word at a relative offset in the packet data with a value and determine whether they are equal.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_B_IND_EQ">
+					<value base="16">00000021</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a byte at a relative offset in the packet data with a value and edetermine whether they are equal.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_W_IND_GT">
+					<value base="16">00000022</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a word at a relative offset in the packet data with a value and deetermine whether the packet data is greater thatn the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_HW_IND_GT">
+					<value base="16">00000023</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a half-word at a relative offset in the packet data with a value and determine whether the packet data is greater than the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_B_IND_GT">
+					<value base="16">00000024</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a byte at a relative offset in the packet data with a value and determine whether the packet data is greater than the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_W_IND_GE">
+					<value base="16">00000025</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a word at a relative offset in the packet data with a value and edetermine whether the packet data is greater than or equal to the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_HW_IND_GE">
+					<value base="16">00000026</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a half-word at a relative offset in the packet data with a value and determine whether the packet data is greater than or equal to the value.</description>
+				</define>
+				<define name="XNET_OPCODE_CMP_B_IND_GE">
+					<value base="16">00000027</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Compare a byte at a relative offset in the packet data with a value and determine whether the packet data is greater than or equal to the value.</description>
+				</define>
+				<define name="XNET_OPCODE_MASK_W_IND">
+					<value base="16">00000028</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Perform a logical AND operation between a word at a relative offset in the packet data and a mask, then compare the result to zero.</description>
+				</define>
+				<define name="XNET_OPCODE_MASK_HW_IND">
+					<value base="16">00000029</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Perform a logical AND operation between a half-word at a relative offset in the packet data and a mask, then compare the result to zero.</description>
+				</define>
+				<define name="XNET_OPCODE_MASK_B_IND">
+					<value base="16">00000030</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Perform a logical AND operation between a byte at a relative offset in the packet data and a mask, then compare the result to zero.</description>
+				</define>
+				<define name="XNET_OPCODE_ACCEPT_PACKET">
+					<value base="16">00000031</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Accept the whole packet.</description>
+				</define>
+				<define name="XNET_OPCODE_REJECT_PACKET">
+					<value base="16">00000032</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Reject the packet.</description>
+				</define>
+			</definition>
+			<definition name="XNET_EVENT_" definitionType="bitfield">
+				<name>Events</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>The events that the API library can generate are:</description>
+				<define name="XNET_EVENT_ROUTE_ADDED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A route has been added.</description>
+				</define>
+				<define name="XNET_EVENT_ROUTE_DELETED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A route has been deleted.</description>
+				</define>
+				<define name="XNET_EVENT_IPADDRESS_ADDED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The interface has acquired a new IP address.</description>
+				</define>
+				<define name="XNET_EVENT_IPADDRESS_DELETED">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>An IP address has been deleted from the interface.</description>
+				</define>
+				<define name="XNET_EVENT_IPADDRESS_PARAMS_MODIFIED">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>An interface has had its parameters modified.</description>
+				</define>
+				<define name="XNET_EVENT_MTU_MODIFIED">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The MTU of an interface has been changed.</description>
+				</define>
+				<define name="XNET_EVENT_DNS_UPDATED">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The list of DNS servers has been altered.</description>
+				</define>
+				<define name="XNET_EVENT_AUTOCONF_DNS_RECEIVED">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="8" />
+					</creation>
+					<description>An auto-configuration DNS server change notification has been received, after the auto-configuration feature of the API library is enabled. The event is only available if the API library reports feature XNET_FEATURE_AUTOCONF_RA_DNS_PROCESSED (see section 3.6.4.4).
+Note The list of DNS servers held by the implementation is not altered by this notification.</description>
+				</define>
+				<define name="XNET_EVENT_AUTOCONF_DNS_RECEIVED_EX">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="10"/>
+					</creation>
+					<description>The extended form of DNS server change notification has been received. The event is only available if the API library reports feature XNET_FEATURE_AUTOCONF_RA_DNS_PROCESSED_EX (see section 3.6.4.4).
+Note	RA messages that do not include the DNS option shall not cause the event XNET_EVENT_AUTOCONF_DNS_RECEIVED_EX to be raised.
+</description>
+				</define>
+			</definition>
+			<definition name="XNET_DNS_RA_LIFETIME_" definitionType="enum">
+				<name>DNS Entry Lifetime</name>
+				<creation>
+					<documentIdentifier issue="10"/>
+				</creation>
+				<description>These definitions identify the lifetime associated with an RA DNS entry.</description>
+				<define name="XNET_DNS_RA_LIFETIME_INFINITE">
+					<value base="16">FFFFFFFF</value>
+					<creation>
+						<documentIdentifier issue="10"/>
+					</creation>
+					<description>The DNS entry is permanently valid.</description>
+				</define>
+				<define name="XNET_DNS_RA_LIFETIME_DEAD">
+					<value base="16">0</value>
+					<creation>
+						<documentIdentifier issue="10"/>
+					</creation>
+					<description>The DNS entry is to be removed immediately.</description>
+				</define>
+			</definition>
+			<type name="XNetIfName">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="char %s[IF_NAMESIZE]">char</typeDef>
+			</type>
+			<type name="XNetHWAddress">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The following structure is used for hardware address.</use>
+					<member type="uint32_t" name="addressType" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_HW_ADDR_TYPE_">
+						<use>Identifies the type of hardware address represented by address union.  This shall be one of XNET_HW_ADDR_TYPE_* constants.</use>
+					</member>
+					<union name="address">
+						<use>Union of all possible hardware addresses.</use>
+						<member type="uint8_t" dimension="6" name="ethernet" argPassMode="byVal" direction="both" modifier="none">
+							<use>The union member to use when addressType is XNET_HW_ADDR_TYPE_ETHERNET.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<type name="XNetRouteEntry">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use></use>
+					<member type="uint32_t" name="flags" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_HW_ADDR_TYPE_">
+						<use>One or more of the XNET_ROUTE_FLAG_* constants, including either XNET_ROUTE_FLAG_NET or XNET_ROUTE_FLAG_HOST, but not both.</use>
+					</member>
+					<externStruct type="sockaddr_storage" name="destination" direction="both" argPassMode="byVal">
+						<use>Destination address (see section 3.5.2).  If flags contains XNET_ROUTE_FLAG_NET, this is a sub-network address.  If flags contains XNET_ROUTE_FLAGS_HOST, this is a host address.</use>
+					</externStruct>
+					<externStruct type="sockaddr_storage" name="netmask" direction="both" argPassMode="byVal">
+						<use>Destination network mask of destination (see section 3.5.2).  If flags contains XNET_ROUTE_FLAG_NET, the network mask shall identify the significant parts of the sub-network address.  If flags contains XNET_ROUTE_FLAG_HOST, the network mask is ignored.</use>
+					</externStruct>
+					<externStruct type="sockaddr_storage" name="gateway" direction="both" argPassMode="byVal">
+						<use>Gateway address (see section 3.5.2). is valid only if flags contains XNET_ROUTE_FLAG_GATEWAY.</use>
+					</externStruct>
+					<member type="XNetIfName" name="interface" direction="both" argPassMode="byVal" modifier="none">
+						<use>Outgoing interface. Is valid only if flags contains XNET_ROUTE_FLAG_INTERFACE.</use>
+					</member>
+					<member type="uint32_t" name="MTU" direction="both" argPassMode="byVal" modifier="none">
+						<use>Per route MTU. Is valid only if flags contains XNET_ROUTE_FLAG_MTU.  If this is not supplied, the implementation shall use the default value associated with the interface.</use>
+					</member>
+					<member type="uint32_t" name="initialRTT" direction="both" argPassMode="byVal" modifier="none">
+						<use>Initial RTT.  Is valid only if flags contains XNET_ROUTE_FLAG_IRTT.  If this is not supported, the implementation shall use a default value of 300 ms.</use>
+					</member>
+					<member type="uint32_t" name="type" direction="both" argPassMode="byVal" modifier="none">
+						<use>Route type.  One of the XNET_ROUTE_TYPE_* constants.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XNetIpAddress">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>This structure contains the IP address information associated with an interface.</use>
+					<externStruct type="sockaddr_storage" name="address" direction="both" argPassMode="byVal">
+						<use>The IP address.</use>
+					</externStruct>
+					<union name="associatedAddress">
+						<use>Union of all possible associated addresses.</use>
+						<externStruct type="sockaddr_storage" name="broadcast" argPassMode="byVal" direction="both">
+							<use>Broadcast address associated with the IP address.  Reserved for broadcast interfaces.  Only valid if flags contains XNET_IP_ADDRESS_FLAG_BROADCAST.</use>
+						</externStruct>
+						<externStruct type="sockaddr_storage" name="destination" argPassMode="byVal" direction="both">
+							<use>Destination address associated with the IP address.  Reserved for broadcast interfaces.  Only valid if flags contains XNET_IP_ADDRESS_FLAG_DESTINATION.</use>
+						</externStruct>
+					</union>
+					<member type="uint32_t" name="prefixLength" direction="both" argPassMode="byVal" modifier="none">
+						<use>Length of the address prefix in bits.  From 0 to 32 for an IPv4 address.  From 0 to 128 for IPv6 address.</use>
+					</member>
+					<member type="uint32_t" name="flags" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XNET_IP_ADDRESS_FLAG_">
+						<use>A bitfield where zero or more of XNET_IP_ADDRESS_FLAG_* constants are set.</use>
+					</member>
+					<member type="uint32_t" name="state" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_IP_ADDRESS_STATE_">
+						<use>State of the IPv6 address.  One of XNET_IP_ADDRESS_STATE_* constants.  Reserved for IPv6 addresses.</use>
+					</member>
+					<struct name="lifetimes">
+						<use></use>
+						<member type="uint32_t" name="preferred" direction="both" argPassMode="byVal" modifier="none">
+							<use>Preferred lifetime in seconds.  Reserved for IPv6 addresses.</use>
+						</member>
+						<member type="uint32_t" name="valid" direction="both" argPassMode="byVal" modifier="none">
+							<use>Valid lifetime in seconds.  Reserved for IPv6 addresses.</use>
+						</member>
+					</struct>
+				</struct>
+			</type>
+			<type name="XNetPhysicalMediaSettings">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The XNetPhysicalMediaSettings structure defines the settings of the physical media of an interface.</use>
+					<member type="uint32_t" name="speed" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_MEDIA_SPEED_">
+						<use>The speed of the physical media.  One of the XNET_MEDIA_SPEED_* constants.</use>
+					</member>
+					<member type="uint32_t" name="duplex" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_MEDIA_DUPLEX_">
+						<use>The physical media may be half of full duplex.  One of the XNET_MEDIA_DUPLEX_* constants.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XNetInstruction">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+				<struct>
+					<use>The XNetInstruction structure defines a filter instruction to be applied by the virtual machine when receiving packets on a raw socket.</use>
+					<member type="uint32_t" name="operationCode" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_OPCODE_">
+						<use>The operation code of the fileter instruction.  One of the XNET_OPCODE_* constants.  This value shall be specified in network byte order.</use>
+					</member>
+					<member type="uint32_t" name="operand1" direction="both" argPassMode="byVal" modifier="none">
+						<use>The value of the first operand for this operation code, if applicable for the specified filter instruction (see section 3.13.1.4).  If the size of the operand is less than the size of this field, then the least significant byte(s) shall be used for the operand and the high bytes shall be zero.  This value shall be specified in network byte order.  If the speficied filter instruction does not require this field, any value here shall be ifnored by the virtual machine.</use>
+					</member>
+					<member type="uint32_t" name="operand2" direction="both" argPassMode="byVal" modifier="none">
+						<use>The value of the second operand for this operation code, if applicable for the specified filter instruction (see section 3.13.1.4).  If the size of the operand is less than the size of this field, then the least significant byte(s) shall be used for the operand and the high bytes shall be zero.  This value shall be specified in network byte order.  If the speficied filter instruction does not require this field, any value here shall be ifnored by the virtual machine.</use>
+					</member>
+					<member type="uint8_t" name="jumpTrue" direction="both" argPassMode="byVal" modifier="none">
+						<use>The number of filter instruction to skip if filter instruction test result is true, if applicable for the specified filter instruction (see section 3.13.1.4).  If the specified filter instruction does not require this field, any value here shall be ignored by the virtual machine.</use>
+					</member>
+					<member type="uint8_t" name="jumpFalse" direction="both" argPassMode="byVal" modifier="none">
+						<use>The number of filter instruction to skip if test result if false if applicable for the specified filter instruction (see section 3.13.1.4).  If the specified filter instruction does not require this field, any value here shall be ignored by the virtual machine.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XNetRouteEntryEx">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The XNetRouteEntryEx structure defines a route.</use>
+					<member type="uint32_t" name="flags" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XNET_ROUTE_FLAG_">
+						<use>One or more of the XNET_ROUTE_FLAG_* constants, including either XNET_ROUTE_FLAG_NET or XNET_ROUTE_FLAG_HOST, but not both.</use>
+					</member>
+					<externStruct type="sockaddr_storage" name="source" direction="both" argPassMode="byVal">
+						<use>Sourcess address (see section 3.5.2).  This field is valid if flags contains XNET_ROUTE_FLAG_SOURCE.</use>
+					</externStruct>
+					<externStruct type="sockaddr_storage" name="destination" direction="both" argPassMode="byVal">
+						<use>Destination address (see section 3.5.2).  If flags contains XNET_ROUTE_FLAG_NET, this is a sub-network address.  If flags contains XNET_ROUTE_FLAG_HOST, this is a host address.</use>
+					</externStruct>
+					<externStruct type="sockaddr_storage" name="netmask" direction="both" argPassMode="byVal">
+						<use>Destination network mask of destination (see section 3.5.2).  If flags contains XNET_ROUTE_FLAG_NET, the network mask shall be identify the significant parts of the sub-network address.  If flags contains XNET_ROUTE_FLAG_HOST, this network mask is ignored.</use>
+					</externStruct>
+					<externStruct type="sockaddr_storage" name="gateway" direction="both" argPassMode="byVal">
+						<use>Gateway address (see section 3.5.2).  Is valid only if flags contains XNET_ROUTE_FLAG_GATEWAY.</use>
+					</externStruct>
+					<member type="XNetIfName" name="interface" direction="both" argPassMode="byVal" modifier="none">
+						<use>Outgoing interfavce.  Is valid only if flags contains XNET_ROUTE_FLAG_INTERFACE.</use>
+					</member>
+					<member type="uint32_t" name="MTU" direction="both" argPassMode="byVal" modifier="none">
+						<use>Per route MTU.  Is valid only if flags contains XNET_ROUTE_FLAG_MTU.  If this is not supplied, the implementation shall use the default value associated with the interface.</use>
+					</member>
+					<member type="uint32_t" name="initialRTT" direction="both" argPassMode="byVal" modifier="none">
+						<use>Initial RTT.  Is valid only if flags contains XNET_ROUTE_FLAG_IRTT.  If this is not supplied, the implementation shall use a default value of 300ms.</use>
+					</member>
+					<member type="uint32_t" name="type" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_ROUTE_TYPE_">
+						<use>Route type.  One of XNET_ROUTE_TYPE_* constants (see section 3.5.6).</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XNetRouteEntryEvent">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The XNetRouteEntryEvent structure defines the route information asociated with an event.</use>
+					<member type="XNetRouteEntryEx" name="routeEntry" direction="both" argPassMode="byVal" modifier="none">
+						<use>The route information associated with the event.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XNetIPAddressEvent">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The XNetIPAddressEvent structure defines the IP address asociated with an IP address event.</use>
+					<member type="XNetIfName" name="ifName" direction="both" argPassMode="byVal" modifier="none">
+						<use>The interface to which the event applies.</use>
+					</member>
+					<member type="XNetIpAddress" name="ipAddress" direction="both" argPassMode="byVal" modifier="none">
+						<use>The IP address associated with the event.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XNetIfMTUEvent">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The XNetIfMTUEvent structure defines the interface name and maximum trasmission unit associated with an MTU event.</use>
+					<member type="XNetIfName" name="ifName" direction="both" argPassMode="byVal" modifier="none">
+						<use>The interface to which the event applies.</use>
+					</member>
+					<member type="uint32_t" name="mtu" direction="both" argPassMode="byVal" modifier="none">
+						<use>The MTU associated with the event.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XNetDNSEvent">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The XNetDNSEvent structure defines the IP address of the DNS server associated with a DNS event.</use>
+					<externStruct type="sockaddr_storage" name="address" direction="both" argPassMode="byVal">
+						<use>The IP address of the DNS server associated with the event.</use>
+					</externStruct>
+				</struct>
+			</type>
+			<type name="XNetDNSEventEx">
+				<creation>
+					<documentIdentifier issue="10"/>
+				</creation>
+				<struct>
+					<use>The XNetDNSEventEx structure defines the IP addresses of the DNS servers associated with a DNS event.
+The structure shall contain up to 3 DNS entries. The DNSEntry structures that contain DNS entries shall occur first in the array.
+</use>
+					<member type="uint8_t" direction="out" name="dnsEntryCount" argPassMode="byVal">
+						<use>The number of valid DNSEntry structures that follow. The number shall be in the range 1 – 3, and represent the number of DNS entries found in the RA message.</use>
+					</member>
+					<struct name="DNSEntry[3]"><!-- Drat, we can't have a dimension here. -->
+						<use></use>
+						<member type="struct sockaddr_storage" direction="out" name="address" argPassMode="byVal">
+							<use>The IP address of the DNS server associated with the event.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="lifetime" argPassMode="byVal">
+							<use>One of the XNET_DNS_RA_LIFETIME_* definitions, or the length of time in seconds for which this DNS entry is valid, relative to the time at which the message was sent.
+This is the “lifetime” field from the option in the RA message. See RFC 6106 - IPv6 Router Advertisement Options for DNS Configuration.
+</use>
+						</member>
+					</struct>
+				</struct>
+			</type>
+			<type name="XNetEvent">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<removal>
+					<documentIdentifier issue="10"/>
+				</removal>
+				<struct>
+					<use>The XNetEvent structure carries the data associated with an event.</use>
+					<member type="uint32_t" name="event" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_EVENT_">
+							<use>The network event recieved.  This will be one of XNET_EVENT_* values above, and identifies which member of union is used in the rest of the structure.</use>
+						</member>
+					<union name="eventInfo">
+						<use></use>
+						<member type="XNetIPAddressEvent" name="ipEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event is XNET_EVENT_IPADDRESS_ADDED, XNET_EVENT_IPADDRESS_DELETED or XNET_EVENT_IPADDRESS_PARAMS_MODIFIED.</use>
+						</member>
+						<member type="XNetRouteEntryEvent" name="routeEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event is XNET_EVENT_ROUTE_ADDED or XNET_EVENT_ROUTE_DELETED.</use>
+						</member>
+						<member type="XNetIfMTUEvent" name="mtuEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event if XNET_EVENT_MTU_MODIFIED.</use>
+						</member>
+						<member type="XNetDNSEvent" name="dnsEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event is XNET_EVENT_DNS_UPDATED.</use>
+						</member>
+						<member type="uint8_t" name="reserved" direction="both" argPassMode="byRef" modifier="none" dimension="600">
+							<use>Reserved for future use.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<type name="XNetEvent">
+				<creation>
+					<documentIdentifier issue="10" />
+				</creation>
+				<struct>
+					<use>The XNetEvent structure carries the data associated with an event.</use>
+					<member type="uint32_t" name="event" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XNET_EVENT_">
+							<use>The network event recieved.  This will be one of XNET_EVENT_* values above, and identifies which member of union is used in the rest of the structure.</use>
+						</member>
+					<union name="eventInfo">
+						<use></use>
+						<member type="XNetIPAddressEvent" name="ipEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event is XNET_EVENT_IPADDRESS_ADDED, XNET_EVENT_IPADDRESS_DELETED or XNET_EVENT_IPADDRESS_PARAMS_MODIFIED.</use>
+						</member>
+						<member type="XNetRouteEntryEvent" name="routeEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event is XNET_EVENT_ROUTE_ADDED or XNET_EVENT_ROUTE_DELETED.</use>
+						</member>
+						<member type="XNetIfMTUEvent" name="mtuEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event if XNET_EVENT_MTU_MODIFIED.</use>
+						</member>
+						<member type="XNetDNSEvent" name="dnsEvent" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event is XNET_EVENT_DNS_UPDATED.</use>
+						</member>
+						<member type="XNetDNSEventEx" name="dnsEventEx" direction="both" argPassMode="byVal" modifier="none">
+							<use>The structure to be used if event is XNET_EVENT_AUTOCONF_DNS_RECEIVED_EX.</use>
+						</member>
+						<member type="uint8_t" name="reserved" direction="both" argPassMode="byVal" modifier="none" dimension="600">
+							<use>Reserved for future use.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<function name="xnet_initialise" offset="1" mandatory="true">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initialises the Network API library.</description>
+				<prerequisite>The API library has not previously been intialised, or the API library has been terminated prior to being intialised again.</prerequisite>
+				<returns>int32_t</returns>
+			</function>
+			<function name="xnet_terminate" offset="2" mandatory="true">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Terminate the Network library.</description>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function name="xnet_initialise_ex" offset="3" mandatory="true">
+				<name>Extended Initialise</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initialise theNetwork API library and set thread priority.</description>
+				<prerequisite>The API library has not previously been intialised, or the API library has been terminated prior to being intialised again.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="priority" argPassMode="byVal" direction="in">
+					<description>The priority with wich any threads are to be created..  This shall be a value between those returned by the POSIX functions sched_get_priority_min() and sched_get_priority_max().</description>
+				</parameter>
+			</function>
+			<function name="xnet_get_features" offset="4" mandatory="true">
+				<name>Get Features</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the features supported by the API library.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<definition name="XNET_FEATURE_" definitionType="bitfield">
+					<name>Network Feature Definitions</name>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description></description>
+					<define name="XNET_FEATURE_IPV6_SUPPORT">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The API library supports IPv6.  If this feature is reported, the client may use IPv4 or IPv6 addressing and functionality.  If this feature is not set, the client shall only use IPv4 addressing and functionality.</description>
+					</define>
+					<define name="XNET_FEATURE_AUTOCONF_SUPPORT">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The API library supports IPv6 auto-configuration.  This feature shall only be reported if feature XNET_FEATURE_IPV6_SUPPORT is also reported.</description>
+					</define>
+					<define name="XNET_FEATURE_AUTOCONF_RA_DNS_PROCESSED">
+						<value base="16">00000004</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The DNS addresses supplied in the router advertisement message can be used to set DNS address for the name resolver.  This feature shall only be reported if feature XNET_FEATURE_IPV6_SUPPORT is also reported.</description>
+					</define>
+					<define name="XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS">
+						<value base="16">00000008</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The API Library provides extended routing functions.  If this feature is reported, the client shall use the extended routing functions provided in section 3.16, otherwise the client shall use the routing functions provided in section 3.8.</description>
+					</define>
+					<define name="XNET_FEATURE_AUTOCONF_RA_DNS_PROCESSED_EX">
+						<value base="16">00000010</value>
+						<creation>
+							<documentIdentifier issue="10"/>
+						</creation>
+						<description>If this feature is reported, the client shall use the extended RA DNS event XNET_EVENT_AUTOCONF_DNS_RECEIVED_EX in preference to XNET_EVENT_AUTOCONF_DNS_RECEIVED.
+This feature shall only be reported if feature XNET_FEATURE_IPV6_SUPPORT is also reported.
+</description>
+					</define>
+					<define name="XNET_FEATURE_GET_STATISTICS_EX">
+						<value base="16">00000020</value>
+						<creation>
+							<documentIdentifier issue="14"/>
+						</creation>
+						<description>If this feature is reported, the client shall use the extended statistics functions xnet_if_get_statistics_types(), xnet_if_get_statistics_ex() and xnet_if_reset_statistics_ex() in preference to the functions xnet_if_get_statistics() and xnet_if_reset_statistics() to fetch and reset statistics data.</description>
+					</define>
+				</definition>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="features" argPassMode="byRef" direction="out" allowedValue="bitfield" definitions="XNET_FEATURE_">
+					<description>Bitfield containing the features supported by this library.  Shall be zero or more of the XNET_FEATURE_* bits.</description>
+				</parameter>
+			</function>
+			<function name="xnet_dns_set_hostname" offset="5" mandatory="true">
+				<name>Set Host and Domain Names</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Change the host and domain names.</description>
+				<prerequisite>The API library has been initialised.</prerequisite>
+				<type name="XNetHostName">
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<typeDef fulltype="char %s[HOST_NAME_MAX]">char</typeDef>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XNetHostName" fulltype="const XNetHostName %s" name="hostName" argPassMode="byRef" direction="in">
+					<description>The full qualified domain name for the host.</description>
+				</parameter>
+			</function>
+			<function name="xnet_dns_set_servers" offset="6" mandatory="true">
+				<name>Set DNS Servers</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Set the new DNS server list.</description>
+				<prerequisite>The API library has been intialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="sockaddr_storage" fulltype="const struct sockaddr_storage * const %s" name="addresses" direction="in" argPassMode="byRef">
+						<description>Pointer to an array of the server addresses.  Each member of the array shall specify the server IP address (see section 3.5.2).</description>
+				</parameter>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" name="numAddresses" argPassMode="byVal" direction="in">
+					<description>The number of server addresses. This is the length of the addresses array.  This shall be no more than 3.</description>
+				</parameter>
+			</function>
+			<function name="xnet_dns_get_servers" offset="7" mandatory="true">
+				<name>Get DNS Servers</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the new DNS server address list.</description>
+				<prerequisite>The API library has been intialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="sockaddr_storage" fulltype="struct sockaddr_storage * const %s" name="addresses" direction="out" argPassMode="byRef">
+					<description>Pointer to the array containing the DNS server addresses retrieved.</description>
+				</parameter>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" name="numAddresses" argPassMode="byVal" direction="in">
+					<description>The number of entries in the addresses array provided by the client.  This shall be at most 3.</description>
+				</parameter>
+				<parameter type="uint8_t" fulltype="uint8_t * const %s" name="numAddressesReturned" argPassMode="byRef" direction="out">
+					<description>Pointer to the actual number of DNS server addresses available.  This shall be at most three.</description>
+				</parameter>
+			</function>
+			<function name="xnet_route_add_entry" offset="8" mandatory="true">
+				<name>Add a Route</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Add a new route to the routing table.</description>
+				<prerequisite>The API library has been intialised.  The API library does not report the XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS feature.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetRouteEntry" fulltype="const XNetRouteEntry * const %s" name="routeEntry" direction="in" argPassMode="byRef">
+					<description>Pointer to the structure defining the route to add.</description>
+				</parameter>
+			</function>
+			<function name="xnet_route_del_entry" offset="9" mandatory="true">
+				<name>Remove a Route</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Delete an existing route.</description>
+				<prerequisite>The API library has been intialised.  The API library does not report the XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS feature.  The route entry specification must match one given via a previous call to xnet_route_add_entry().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetRouteEntry" fulltype="const XNetRouteEntry * const %s" name="routeEntry" direction="in" argPassMode="byRef">
+					<description>Pointer to the structure defining the route to delete.</description>
+				</parameter>
+			</function>
+			<function name="xnet_route_get_table_entries" offset="10" mandatory="true">
+				<name>Get Routing Table</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the contents of the routing table.</description>
+				<prerequisite>The API library has been intialised.  The API library does not report the XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS feature. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetRouteEntry" fulltype="XNetRouteEntry * const %s" name="tabEntries" direction="out" argPassMode="byRef">
+					<description>Pointer to array of XNetRouteEntry structures which contain the routing table entries.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="numEntries" direction="in" argPassMode="byVal">
+					<description>The number of entries allocated in the tabEntries array.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numEntriesReturned" direction="out" argPassMode="byRef">
+					<description>Pointer to the actual number of routing table entries available.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="tabFilter" direction="in" argPassMode="byVal">
+					<description>Optional route filtering flags.  This is a bitfield where zero or more of XNET_FILTER_* constants are set.  If the bitfield contains XNET_FILTER_REACHABLE_ENTRIES then the following route types are excluded from the result: XNET_ROUTE_TYPE_PROHIBIT XNET_ROUTE_TYPE_BLACKHOLE XNET_ROUTE_TYPE_UNREACH</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_get_hw_address" offset="11" mandatory="true">
+				<name>Get Hardware Address</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the hardware address (layer 2 address) for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="XNetHWAddress" fulltype="XNetHWAddress * const %s" name="hwAddress" direction="out" argPassMode="byRef">
+					<description>Pointer to hardware address and type of the interface.  See section 3.5.3.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_get_addresses" offset="12" mandatory="true">
+				<name>Get Interface Addresses</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the IP addresses for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="XNetIpAddress" fulltype="XNetIpAddress * const %s" name="ifIpAddresses" direction="out" argPassMode="byRef">
+					<description>Pointer to an array of XNetIpAddress structures which contain the IP addresses for the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="numAddresses" direction="in" argPassMode="byVal">
+					<description>The number of addresses allocated in the array ifIpAddresses.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numAddressesReturned" direction="out" argPassMode="byRef">
+					<description>Pointer to the actual number of IP addresses for the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="ifFilter" direction="in" argPassMode="byVal">
+					<description>Optional address filtering.  This is a bitfield where zero or more of XNET_FILTER_* constants are set.  If the bitmask contains XNET_FILTER_REACHABLE_ENTRIES flag, the function only returned addresses in the XNET_IF_ADDRESS_NORMAL state.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_add_address" offset="13" mandatory="true">
+				<name>Add an Interface Address</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Add an IP address for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="XNetIpAddress" fulltype="const XNetIpAddress * const %s" name="ifIpAddress" direction="in" argPassMode="byRef">
+					<description>Address to add on the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_del_address" offset="14" mandatory="true">
+				<name>Delete an Interface Address</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Delete the IP address of a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="XNetIpAddress" fulltype="const XNetIpAddress * const %s" name="ifIpAddress" direction="in" argPassMode="byRef">
+					<description>Address to delete on the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_get_MTU" offset="15" mandatory="true">
+				<name>Get MTU</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the MTU for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="mtu" direction="out" argPassMode="byRef">
+					<description>the MTU value retrieved.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_set_MTU" offset="16" mandatory="true">
+				<name>Get MTU</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Set the MTU for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="mtu" direction="in" argPassMode="byVal">
+					<description>the MTU value set.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_get_flags" offset="17" mandatory="true">
+				<name>Get Flags</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the flags for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="flags" direction="out" argPassMode="byRef" allowedValue="bitfield" definitions="XNET_INTERFACE_FLAG_">
+					<description>Pointer to the flags value retrieved.  This is a bitmask of the XNET_INTERFACE_FLAG_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_set_flags" offset="18" mandatory="true">
+				<name>Set Flags</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Set the flags for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="flags" direction="in" argPassMode="byVal" allowedValue="bitfield" definitions="XNET_INTERFACE_FLAG_">
+					<description>This is a bitmask of zero or more of the following constants: XNET_INTERFACE_FLAG_UP XNET_INTERFACE_FLAG_DEBUG XNET_INTERFACE_FLAG_PROMISC.  The other XNET_INTERFACE_FLAG_* constants are ignored if set.  If a bit is set in the bitmask, the corresponding lfag is set, otherwise the flag is cleared.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_get_statistics" offset="19" mandatory="true">
+				<name>Get Statistics</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the statistics for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<type name="XNetIfStatistics">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<struct name="tx">
+							<use></use>
+							<member type="uint32_t" name="bytes" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of bytes trasmitted.</use>
+							</member>
+							<member type="uint32_t" name="packetsSent" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets sent.</use>
+							</member>
+							<member type="uint32_t" name="packetErrors" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of erroneous transmissions.</use>
+							</member>
+							<member type="uint32_t" name="packetsDropped" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets dropped due to the transmission queue being full.</use>
+							</member>
+							<member type="uint32_t" name="collisions" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of collisions on transmission.</use>
+							</member>
+						</struct>
+						<struct name="rx">
+							<use></use>
+							<member type="uint32_t" name="bytes" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of bytes received.</use>
+							</member>
+							<member type="uint32_t" name="packetsReceived" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets received.</use>
+							</member>
+							<member type="uint32_t" name="packetErrors" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of erroneous receptions.</use>
+							</member>
+							<member type="uint32_t" name="packetsDropped" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets dropped due to the receive queue being full.</use>
+							</member>
+							<member type="uint32_t" name="multicast" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of multicast packets received.</use>
+							</member>
+						</struct>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="XNetIfStatistics" fulltype="XNetIfStatistics * const %s" name="stats" direction="in" argPassMode="byRef">
+					<description>The gathered statistics of the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_reset_statistics" offset="20" mandatory="true">
+				<name>Reset Statistics</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Reset the statistics gathering process.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_hw_addr_lookup" offset="21" mandatory="true">
+				<name>Address Lookup</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the hardware address (layer 2 address) that matches an IP address.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="sockaddr_storage" fulltype="const struct sockaddr_storage * const %s" name="ipAddress" direction="in" argPassMode="byRef">
+					<description>The IP address of the host to look up.</description>
+				</parameter>
+				<parameter type="XNetHWAddress" fulltype="XNetHWAddress * const %s" name="hwAddress" direction="out" argPassMode="byRef">
+					<description>The hardware address associated with the given IP address.  See section 3.5.3.</description>
+				</parameter>
+			</function>
+			<function name="xnet_hw_addr_flush" offset="22" mandatory="true">
+				<name>Flush Address Cache</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the hardware address (layer 2 address) that matches an IP address.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<definition name="XNET_HW_ADDR_CACHE_" definitionType="bitfield">
+					<name>Address Cache Definitions</name>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description></description>
+					<define name="XNET_HW_ADDR_CACHE_ARP">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The cache of IPv4 address resolved with MAC address is the ARP one:</description>
+					</define>
+					<define name="XNET_HW_ADDR_CACHE_NDP">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The cache of IPv6 address resolved with MAC address is the NDP one:</description>
+					</define>
+				</definition>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="hwAddrCache" direction="in" argPassMode="byVal" allowedValue="bitfield" definitions="XNET_HW_ADDR_CACHE_">
+					<description>Cache to flush.  A bitfield where one or more of XNET_HW_ADDR_CACHE_* constants is set.</description>
+				</parameter>
+			</function>
+			<function name="xnet_media_get_physical_status" offset="23" mandatory="true">
+				<name>Get Physical Media Status</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the physical media status of an interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface.</description>
+				</parameter>
+				<parameter type="XNetPhysicalMediaSettings" fulltype="XNetPhysicalMediaSettings * const %s" name="settings" direction="out" argPassMode="byRef">
+					<description>The physical media settings.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="carrier" direction="out" argPassMode="byRef" allowedValue="enum" definitions="XNET_MEDIA_CARRIER_">
+					<description>The carrier status of the physical media.  One of the XNET_MEDIA_CARRIER_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xnet_media_get_supported_physical_settings" offset="24" mandatory="true">
+				<name>Get Supported Media Settings</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the supported physical media settings of an interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface.</description>
+				</parameter>
+				<parameter type="XNetPhysicalMediaSettings" fulltype="XNetPhysicalMediaSettings * const %s" name="settings" direction="out" argPassMode="byRef">
+					<description>Pointer to an array of supported physical media settings.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="numSettings" direction="in" argPassMode="byVal">
+					<description>The number of entries in the settings array provided by the client.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numSettingsReturned" direction="out" argPassMode="byRef">
+					<description>Pointer to the actual number of supported physical media settings for the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_media_set_physical_settings" offset="25" mandatory="true">
+				<name>Set Media Settings</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Set the physical media settings of an interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface.</description>
+				</parameter>
+				<parameter type="XNetPhysicalMediaSettings" fulltype="const XNetPhysicalMediaSettings * const %s" name="settings" direction="in" argPassMode="byRef">
+					<description>The physical media settings to apply.</description>
+				</parameter>
+			</function>
+			<function name="xnet_ipdatagram_tunnel_open" offset="26" mandatory="true">
+				<name>Open IP Datagram Tunnel</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Opens a IP datagram tunnel into the IP stack and returns a file descriptor.</description>
+				<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+				<prerequisite>The API library has been intialised.  The IP datagram tunnel is not already in use.</prerequisite>
+				<returns>int</returns>
+			</function>
+			<function name="xnet_ipdatagram_tunnel_close" offset="27" mandatory="true">
+				<name>Close IP Datagram Tunnel</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Closes a IP datagram tunnel.</description>
+				<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+				<prerequisite>The API library has been intialised.  The IP datagram tunnel is not being used (that is, read, written or polled).</prerequisite>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" name="tunnelFd" direction="in" argPassMode="byVal">
+					<description>The file descriptor of the IP datagram tunnel to close.</description>
+				</parameter>
+			</function>
+			<function name="xnet_ipdatagram_tunnel_get_if" offset="28" mandatory="true">
+				<name>Get IP Datagram Tunnel Interface Name</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the name of the interface associated with the IP datagram tunnel.</description>
+				<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+				<prerequisite>The IP datagram tunnel has been opened.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="tunnelFd" direction="in" argPassMode="byVal">
+					<description>The file descriptor associated with the open IP datagram tunnel.</description>
+				</parameter>
+				<parameter type="XNetIfName" fulltype="XNetIfName * const %s" name="ifName" direction="out" argPassMode="byRef">
+					<description>The name of the interface associated with the IP datagram tunnel.</description>
+				</parameter>
+			</function>
+			<function name="xnet_create_raw_socket" offset="29" mandatory="true">
+				<name>Create Layer 2 Raw Network Socket</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Create a raw network socket that bypasses the TCP/IP stack.</description>
+				<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+				<prerequisite>The API library has been intialised.</prerequisite>
+				<type name="XNetFiltterSettings">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<removal>
+						<documentIdentifier issue="8"/>
+					</removal>
+					<struct>
+						<use>The XNetFilterSettings structure holds the sequence of virtual machine instructions used to filter the incoming packets.</use>
+						<member type="uint32_t" name="numInstructions" argPassMode="byVal" direction="both" modifier="none">
+							<use>The number of filter instructions in the filter sequence.  A value of 0 indicates that no filtering is to be applied.</use>
+						</member>
+						<member type="XNetInstruction" name="instructions" argPassMode="byRef" direction="both" modifier="none">
+							<use>A pointer to an array of filter instructions to be applied to the incoming packets by the virtual machine.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface associated with the raw socket.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="flags" direction="in" argPassMode="byVal">
+					<description>The POSIX flags to be applied to the socket.  This value shall be zero or or O_NONBLOCK.</description>
+				</parameter>
+				<parameter type="XNetFilterSettings" fulltype="const XNetFilterSettings * const %s" name="socketFilter" direction="in" argPassMode="byRef">
+					<description>A pointer to the filter parameters to be applied to incoming packets on this socket.</description>
+				</parameter>
+			</function>
+			<function name="xnet_close_raw_socket" offset="30" mandatory="true">
+				<name>CClose Raw Layer 2 Socket</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Close a raw socket and release any resources.</description>
+								<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+
+				<prerequisite>The API library has been intialised.  The socket has rpeviously been created by a call to xnet_create_raw_socket().</prerequisite>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" name="socket" direction="in" argPassMode="byVal">
+					<description>The raw socket to be closed.</description>
+				</parameter>
+			</function>
+			<function name="xnet_autoconf_enable" offset="31" mandatory="true">
+				<name>Enable IPv6 Auto-Configuration</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Enable the interface auto_configuration process.</description>
+				<prerequisite>The features supported by the API library have been queried and feature XNET_AUTOCONF_SUPPORT is reported.</prerequisite>
+				<definition name="XNET_AUTOCONF_FLAG_" definitionType="bitfield">
+					<name>Auto-Configuration Flags</name>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description></description>
+					<define name="XNET_AUTOCONF_FLAG_PRIVACY_EXTENSION">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>The privacy extension feature is to be used.</description>
+					</define>
+					<define name="XNET_AUTOCONF_FLAG_IGNORE_PREFIX">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>If the following flag is set, the implementation shall not parse the prefix information (so no IPv6 address is generated), and shall only configure the default gateway.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="flags" direction="in" argPassMode="byVal" allowedValue="bitfield" definitions="XNET_AUTOCONF_FLAG_">
+					<description>Zero or more of the XNET_AUTOCONF_FLAG_* flags to be applied to the operation.</description>
+				</parameter>
+			</function>
+			<function name="xnet_autoconf_disable" offset="32" mandatory="true">
+				<name>Disable IPv6 Auto-Configuration</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Disable the interface auto_configuration process.</description>
+				<prerequisite>The features supported by the API library have been queried and feature XNET_AUTOCONF_SUPPORT is reported.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_autoconf_get_status" offset="33" mandatory="true">
+				<name>Get Auto-Configuration Status</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the status of the auto_configuration operation.</description>
+				<prerequisite>The features supported by the API library have been queried and feature XNET_AUTOCONF_SUPPORT is reported.</prerequisite>
+				<definition name="XNET_AUTOCONF_STATUS_" definitionType="enum">
+					<name>Auto-Configuration Status Flags</name>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description></description>
+					<define name="XNET_AUTOCONF_STATUS_ENABLE">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>Auto-configuration is enabled.  This is the initial status when the API library is intialised.</description>
+						<removal>
+							<documentIdentifier issue="8"/>
+						</removal>
+					</define>
+					<define name="XNET_AUTOCONF_STATUS_DISABLE">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+						<description>Auto-configuration is disabled.</description>
+						<removal>
+							<documentIdentifier issue="8"/>
+						</removal>
+					</define>
+					<define name="XNET_AUTOCONF_STATUS_ENABLED" signed="yes">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<description>Auto-configuration is enabled. This is the initial status when the API library is initialised.</description>
+					</define>
+					<define name="XNET_AUTOCONF_STATUS_DISABLED" signed="yes">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<description>Auto-configuration is disabled.</description>
+					</define>
+					<define name="XNET_AUTOCONF_STATUS_ENABLE">
+						<value base="ref">XNET_AUTOCONF_STATUS_ENABLED</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<obsoletion>
+							<documentIdentifier issue="8"/>
+						</obsoletion>
+					</define>
+					<define name="XNET_AUTOCONF_STATUS_DISABLE">
+						<value base="ref">XNET_AUTOCONF_STATUS_DISABLED</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<obsoletion>
+							<documentIdentifier issue="8"/>
+						</obsoletion>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface.</description>
+				</parameter>
+				<parameter type="int32_t" fulltype="int32_t * const %s" name="status" direction="out" argPassMode="byRef" allowedValue="enum" definitions="XNET_AUTOCONF_STATUS_">
+					<description>One of the XNET_AUTOCONF_STATUS_* flags identifying the current state of auto-configuration on the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_autoconf_send_router_solicitation" offset="34" mandatory="true">
+				<name>Send IPv7 Router Solicitation Message</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Start the router solicitation process for IPv6 routers on the network interface.</description>
+				<prerequisite>The features supported by the API library have been queried and feature XNET_AUTOCONF_SUPPORT is reported.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>The name of the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_open_event_queue" offset="35" mandatory="true">
+				<name>Open the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Open the event queue and return a file descriptor to the client.</description>
+				<prerequisite>The features supported by the API library have been queried using xnet_get_feature() and the XNET_FEATURE_IPV6_SUPPORT feature is reported.  The event queue is not currently open.</prerequisite>
+				<returns>int</returns>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" name="queueLength" direction="in" argPassMode="byVal">
+					<description>Event queue length.</description>
+				</parameter>
+			</function>
+			<function name="xnet_close_event_queue" offset="36" mandatory="true">
+				<name>Close the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Close the event queue.</description>
+				<prerequisite>The event queue is open. The client is not polling the event queue file descriptor.</prerequisite>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" direction="in" argPassMode="byVal">
+					<description>Event queue file descriptor.</description>
+				</parameter>
+			</function>
+			<function name="xnet_get_supported_events" offset="37" mandatory="true">
+				<name>Get Supported Events</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the list of events supported by the API library.</description>
+				<prerequisite> The event queue is open. </prerequisite>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="eventMask" direction="out" argPassMode="byRef" allowedValue="bitfield" definitions="XNET_EVENT_">
+					<description>A bitmask of the events that are supported by this API library.  Zero or more of the XNET_EVENT_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xnet_subscribe_events" offset="38" mandatory="true">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Subscribe to the events that the API library ca generate.</description>
+				<prerequisite> The event queue is open.  The list of supported events has been queried using xnet_get_supported_events().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" direction="in" argPassMode="byVal">
+					<description>Event queue file descriptor.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="eventMask" direction="in" argPassMode="byVal" allowedValue="bitfield" definitions="XNET_EVENT_">
+					<description>A bitmask of the events to be subscribed for.  Zero or more of the XNET_EVENT_* constants.</description>
+				</parameter>
+			</function>
+			<function name="xnet_get_event" offset="39" mandatory="true">
+				<name>Get Event</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the event.</description>
+				<prerequisite> The event queue is open.  The client has polled the event queue file descriptor and detected an event.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="fd" direction="in" argPassMode="byVal">
+					<description>Event queue file descriptor.</description>
+				</parameter>
+				<parameter type="XNetEvent" fulltype="XNetEvent * const %s" name="event" direction="out" argPassMode="byRef">
+					<description>Pointer to a structure containing the event generated by the API library.</description>
+				</parameter>
+			</function>
+			<function name="xnet_route_add_entry_ex" offset="40" mandatory="true">
+				<name>Extended Add a Route</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Add a new route to the routing table.</description>
+				<prerequisite>The API library has been initialised.  The features supported by the API library have been queried usin xnet_get_features() and the XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS feature is reported.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetRouteEntryEx" fulltype="const XNetRouteEntryEx * const %s" name="routeEntry" direction="in" argPassMode="byRef">
+					<description>Pointer to the structure defining the route to add.</description>
+				</parameter>
+			</function>
+			<function name="xnet_route_del_entry_ex" offset="41" mandatory="true">
+				<name>Extended Remove a Route</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Delete an existing route.</description>
+				<prerequisite>The API library has been initialised.  The features supported by the API library have been queried usin xnet_get_features() and the XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS feature is reported.  The route entry specification must match one given via a previous call to xnet_route_add_entry() or xnet_route_add_entry_ex().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetRouteEntryEx" fulltype="const XNetRouteEntryEx * const %s" name="routeEntry" direction="in" argPassMode="byRef">
+					<description>Structure defining a route to delete.</description>
+				</parameter>
+			</function>
+			<function name="xnet_route_get_table_entries_ex" offset="42" mandatory="true">
+				<name>Extended Get Routing Table</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the contents of the routing table.</description>
+				<prerequisite>The API library has been initialised.  The features supported by the API library have been queried usin xnet_get_features() and the XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS feature is reported.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetRouteEntryEx" fulltype="XNetRouteEntryEx * const %s" name="tabEntries" direction="out" argPassMode="byRef">
+					<description>Pointer to array of XNetRouteEntryEx structures which contain therouting table entries.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="numEntries" direction="in" argPassMode="byVal">
+					<description>The number of entries allocated inthe tabEntries array.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numEntriesReturned" direction="out" argPassMode="byRef">
+					<description>Pointer to the actual number of routing table entries available.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="tabFilter" direction="in" argPassMode="byVal">
+					<description>Optional route filtering flags.  This is a bitfield where zero or more of XNET_FILTER_* contants are set.  If the bitfield contains XNET_FILTER_REACHABLE_ENTRIES then the following route types are excluded from the result:  XNET_ROUTE_TYPE_PROHIBIT XNET_ROUTE_TYPE_BLACKHOLE XNET_ROUTE_TYPE_UNREACH.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_get_statistics_types" offset="43" mandatory="true">
+				<name>Get Statistics Types</name>
+				<creation>
+					<documentIdentifier issue="14" />
+				</creation>
+				<description>Get the statistics types supported by the API library.
+This function shall be implemented if the feature XNET_FEATURE_GET_STATISTICS_EX is reported by the API library.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="statsTypes" direction="out" argPassMode="byRef" allowedValue="bitfield" definitions="XNET_IF_STATISTICS_TYPE_">
+					<description>Pointer to a bitfield where zero or more XNET_IF_STATISTICS_TYPE_* named bits are set to indicate the statistics types supported by this API library.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_get_statistics_ex" offset="44" mandatory="true">
+				<name>Get Extended Statistics</name>
+				<creation>
+					<documentIdentifier issue="14" />
+				</creation>
+				<description>Get the extended statistics for a given interface.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<type name="XNetIfPacketStatistics">
+					<creation>
+						<documentIdentifier issue="14"/>
+					</creation>
+					<struct>
+						<use>This structure contains the packet statistics retrieved from the interface.</use>
+						<struct name="tx">
+							<use></use>
+							<member type="uint32_t" name="bytes" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of bytes trasmitted.</use>
+							</member>
+							<member type="uint32_t" name="packetsSent" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets sent.</use>
+							</member>
+							<member type="uint32_t" name="packetErrors" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of erroneous transmissions.</use>
+							</member>
+							<member type="uint32_t" name="packetsDropped" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets dropped due to the transmission queue being full.</use>
+							</member>
+							<member type="uint32_t" name="collisions" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of collisions on transmission.</use>
+							</member>
+							<member type="uint32_t" name="overruns" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of transmitted packets that experienced data overruns.</use>
+							</member>
+							<member type="uint32_t" name="carriers" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of transmitted packets that experienced loss of carriers.</use>
+							</member>						
+						</struct>
+						<struct name="rx">
+							<use></use>
+							<member type="uint32_t" name="bytes" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of bytes received.</use>
+							</member>
+							<member type="uint32_t" name="packetsReceived" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets received.</use>
+							</member>
+							<member type="uint32_t" name="packetErrors" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of erroneous receptions.</use>
+							</member>
+							<member type="uint32_t" name="packetsDropped" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of packets dropped due to the receive queue being full.</use>
+							</member>
+							<member type="uint32_t" name="multicast" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of multicast packets received.</use>
+							</member>
+							<member type="uint32_t" name="overruns" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of received packets that experienced data overruns.</use>
+							</member>
+							<member type="uint32_t" name="frames" argPassMode="byVal" direction="both" modifier="none">
+								<use>Number of received packets that experienced frame errors.</use>
+							</member>
+						</struct>
+					</struct>
+				</type>
+				<type name="XNetIfStatisticsEx">
+					<creation>
+						<documentIdentifier issue="14" />
+					</creation>
+					<struct>
+						<use>This structure contains the statistics retrieved from the interface.</use>
+						<union name="statsData">
+							<use></use>
+							<member type="XNetIfPacketStatistics" name="ifStats" direction="both" argPassMode="byVal" modifier="none">
+								<use>Packet statistics retrieved from the interface. This union member is valid if the statsType parameter in the xnet_if_get_statistics_ex() function is XNET_IF_STATISTICS_TYPE_TX_RX_STATS.</use>
+							</member>
+							<member type="uint8_t" name="reserved" direction="both" argPassMode="byVal" modifier="none" dimension="256">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+					</struct>
+				</type>				
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface to retrieve the statistics for.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="statsType" direction="in" argPassMode="byVal">
+					<description>Bitfield where one XNET_IF_STATISTICS_TYPE_* named bit is set to specify the type of statistics to retrieve.</description>
+				</parameter>
+				<parameter type="XNetIfStatisticsEx" fulltype="XNetIfStatisticsEx * const %s" name="stats" direction="out" argPassMode="byRef">
+					<description>Pointer to the gathered extended statistics of the interface.</description>
+				</parameter>
+			</function>
+			<function name="xnet_if_reset_statistics_ex" offset="45" mandatory="true">
+				<name>Reset Extended Statistics</name>
+				<creation>
+					<documentIdentifier issue="14" />
+				</creation>
+				<description>Reset the extended statistics gathering process for a given interface.
+This function shall be implemented if the feature XNET_FEATURE_GET_STATISTICS_EX is reported by the API library.</description>
+				<prerequisite>The API library has been intialised. </prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XNetIfName" fulltype="const XNetIfName %s" name="ifName" direction="in" argPassMode="byVal">
+					<description>Name of the interface.</description>
+				</parameter>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="statsType" direction="in" argPassMode="byVal" allowedValue="bitfield" definitions="XNET_IF_STATISTICS_TYPE_">
+					<description>Bitfield where one or more XNET_IF_STATISTICS_TYPE_* named bits are set to specify the type(s) of statistics to reset.</description>
+				</parameter>
+			</function>
+		</interface>
+	</group>
+</helper>

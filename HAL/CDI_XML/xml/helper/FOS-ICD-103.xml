@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="NGI LAN Host Configuration Helper" xmlns:prof="http://com.nds/profilebuilder" type="ngi">
+	<documentIdentifier issue="2">FOS-ICD-103</documentIdentifier>
+	<name>Network Gateway Interface LAN Host Configuration</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_DEV_NGI_MAIN" name="NGI Main" helperSubGroupName="NGI">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<apiEntry apiType="singleton">ngi</apiEntry>
+			<helperIncludeFile>CDI/nds/ngi_lanhost.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>sys/socket.h</helperIncludes>
+			<helperIncludes>nds/ngi_common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+					<!-- customisationType mandatory="false"></customisationType-->
+				</creation>
+			</customisations>
+			<definition name="NGI_STATUS_LANHOST" definitionType="enum">
+				<name>Status Code</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="NGI_STATUS_LANHOST">
+					<value base="16">FC00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Prefix for LAN host errors.</description>
+				</define>
+				<define name="NGI_STATUS_LANHOST_DHCP_ALG_UNSUPPORTED_CONFIG">
+					<value base="ref">NGI_STATUS_LANHOST | 0x01U</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The LAN host DHCP ALG does not support this configuration.</description>
+				</define>
+				<define name="NGI_STATUS_LANHOST_DHCP_ALG_BUSY">
+					<value base="ref">NGI_STATUS_LANHOST | 0x02U</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The LAN host DHCP ALG is busy.</description>
+				</define>
+			</definition>
+			<definition name="NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_" definitionType="bitfield">
+				<name>DHCP ALG Device Configuration Method</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>This defines the configuration methods supported by a DHCP ALG interface.</description>
+				<define name="NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_NONE">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This interface does not support a configuration method.</description>
+				</define>
+				<define name="NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_WIFI_PBC">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This interface supports the Wi-Fi Protected Setup (WPS) push button configuration method.</description>
+				</define>
+				<define name="NGI_LANHOST_DHCP_ALG_DEVICE_CONFIG_METHOD_WIFI_PIN">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This interface supports the WPS PIN code configuration method.</description>
+				</define>
+			</definition>
+			<type name="NGIDHCPAlgDeviceInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure contains the information and capabilities of a device used as interface by the LAN host DHCP ALG.</use>
+					<member type="NGIDevice" direction="both" name="device" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="uint32_t" direction="both" name="configMethod" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="true" name="ngi_lanhost_get_capabilities" offset="1" TypedefFuncPtr="yes">
+				<name>Get LAN Host Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the capabilities of a LAN host device.</description>
+				<definition name="NGI_DHCP_ALG_DEVICE_MAX_NB" definitionType="enum">
+					<name>DHCP ALG Max Number of Devices</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="NGI_DHCP_ALG_DEVICE_MAX_NB">
+						<value base="10">10</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+				</definition>
+				<definition name="NGI_LANHOST_FEATURE_" definitionType="bitfield">
+					<name>LAN Host Capability Bit</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The capabilities of a LAN host device.</description>
+					<define name="NGI_LANHOST_FEATURE_IP_ADDRESS_CONFIGURATION">
+						<value base="16">000000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The LAN host device interface supports IP address configuration functions.</description>
+					</define>
+					<define name="NGI_LANHOST_FEATURE_DHCPS_CONFIGURATION">
+						<value base="16">000000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The LAN host device interface supports DHCP server configuration functions.</description>
+					</define>
+					<define name="NGI_LANHOST_FEATURE_DHCPS_PREASSIGNED_ADDRESSES">
+						<value base="16">000000004</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The LAN host device interface supports DHCP server configuration functions for IP address pre-assignation.</description>
+					</define>
+					<define name="NGI_LANHOST_FEATURE_DHCP_ALG_METHODS">
+						<value base="16">000000008</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The LAN host device interface supports DHCP ALG methods.</description>
+					</define>
+					<define name="NGI_LANHOST_FEATURE_DHCP_ALG_SEARCH_METHODS">
+						<value base="16">000000010</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The LAN host device interface supports DHCP ALG search methods.</description>
+					</define>
+				</definition>
+				<type name="NGILANHostCapabilities">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure contains the capabilities supported by the LAN host configuration.</use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal">
+							<use>Bits field where one or more NGI_LANHOST_FEATURE_* named bits are set to indicate the features supported by this LAN host device.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="ipConfigurationMaxNb" argPassMode="byVal">
+							<use>Maximum number of IP addresses the LAN host device supports. The LAN host device shall support at least one IP address.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="maxDHCPAlgDevicesInConfig" argPassMode="byVal">
+							<use>The maximum number of devices in a DHCP ALG configuration. This value shall be between 1 and NGI_DHCP_ALG_DEVICE_MAX_NB.
+This field is only valid if the NGI_LANHOST_FEATURE_DHCP_ALG_METHODS bit is set in features.
+</use>
+						</member>
+						<member type="uint32_t" direction="out" name="numSupportedDHCPAlgDevices" argPassMode="byVal">
+							<use>Number of DHCP ALG devices in the supportedDHCPAlgDevices array. This value shall be between 1 and NGI_DHCP_ALG_DEVICE_MAX_NB.
+This field is only valid if the NGI_LANHOST_FEATURE_DHCP_ALG_METHODS bit is set in features.
+</use>
+						</member>
+						<member type="NGIDHCPAlgDeviceInfo" dimension="NGI_DHCP_ALG_DEVICE_MAX_NB" direction="out" name="supportedDHCPAlgDevices" argPassMode="byVal">
+							<use>Array of supported DHCP ALG devices and their configuration method capabilities for the DHCP ALG functionality.
+These devices are used by the DHCP ALG to connect to an existing DHCP server.
+This field is only valid if the NGI_LANHOST_FEATURE_DHCP_ALG_METHODS bit is set in features.
+</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGILANHostCapabilities" fulltype="NGILANHostCapabilities * const %s" direction="out" name="capabilities" argPassMode="byRef"/>
+			</function>
+			<definition name="NGI_LANHOST_DNSSRV_MAX_NB" definitionType="enum">
+				<name>Maximum Number of DNS Servers</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Maximum number of DNS servers in list.</description>
+				<define name="NGI_LANHOST_DNSSRV_MAX_NB">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="NGI_LANHOST_ROUTERS_MAX_NB" definitionType="enum">
+				<name>Maximum Number of Routers</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Maximum number of routers in list.</description>
+				<define name="NGI_LANHOST_ROUTERS_MAX_NB">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="NGILANHostDHCPServer">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This defines the structure for DHCP server configuration of a LAN host device.</use>
+					<member type="uint8_t" direction="both" name="enable" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint32_t" direction="both" name="prefixLength" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIIpAddress" dimension="NGI_LANHOST_DNSSRV_MAX_NB" direction="both" name="DNSServers" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint8_t" dimension="NGINAME_SIZE" direction="both" name="domainName" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIIpAddress" direction="both" name="minAddress" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIIpAddress" direction="both" name="maxAddress" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIIpAddress" dimension="NGI_LANHOST_ROUTERS_MAX_NB" direction="both" name="IPRouters" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGITime" direction="both" name="DHCPLeaseTime" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="NGIDHCPServerPreassignedAddr">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="NGIIpAddress" direction="both" name="ipAddress" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIMacAddress" direction="both" name="macAddress" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="false" name="ngi_lanhost_get_dhcp_server_config" offset="2" TypedefFuncPtr="yes">
+				<name>Read the DHCP Server Configuration</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the DHCP server configuration on this LAN interface.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGILANHostDHCPServer" fulltype="NGILANHostDHCPServer * const %s" direction="out" name="conf" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_set_dhcp_server_config" offset="3" TypedefFuncPtr="yes">
+				<name>Set the DHCP Server Configuration</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the DHCP server configuration on this LAN interface.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGILANHostDHCPServer" fulltype="const NGILANHostDHCPServer * %s" direction="in" name="conf" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_get_preassigned_addr_num_entries" offset="4" TypedefFuncPtr="yes">
+				<name>Get the Number of Pre-assigned Addresses</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the number of pre-assigned address entries in the DHCP server addresses pool.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="nbEntries" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_get_preassigned_addr_entries" offset="5" TypedefFuncPtr="yes">
+				<name>Read Pre-assigned Addresses</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the pre-assigned address entries.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIDHCPServerPreassignedAddr" fulltype="NGIDHCPServerPreassignedAddr * const %s" direction="out" name="preassignation" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="nbEntries" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_add_preassigned_addr" offset="6" TypedefFuncPtr="yes">
+				<name>Add a Pre-assigned Address</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Add a pre-assigned address entry.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIDHCPServerPreassignedAddr" fulltype="const NGIDHCPServerPreassignedAddr *%s" direction="in" name="preassignation" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_del_preassigned_addr" offset="7" TypedefFuncPtr="yes">
+				<name>Delete a Pre-assigned Address</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Delete a pre-assigned address entry.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIDHCPServerPreassignedAddr" fulltype="const NGIDHCPServerPreassignedAddr * %s" direction="in" name="preassignation" argPassMode="byRef"/>
+			</function>
+			<type name="NGILANHostIPInterface">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="NGIIpAddress" direction="both" name="ipAddress" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="uint32_t" direction="both" name="prefixLength" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIAddressingType" direction="both" name="addressingType" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="false" name="ngi_lanhost_get_ip_interfaces_num_entries" offset="8" TypedefFuncPtr="yes">
+				<name>Get the Number of IP Interfaces</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the number of IP interfaces on this LAN host device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="nbEntries" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_get_ip_interfaces" offset="9" TypedefFuncPtr="yes">
+				<name>Get IP Interface Configurations</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the IP interface configurations of a LAN host device. </description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGILANHostIPInterface" fulltype="NGILANHostIPInterface * const %s" direction="out" name="ipInterfaces" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="ngEntries" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_add_ip_interface" offset="10" TypedefFuncPtr="yes">
+				<name>Add an IP Interface</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Add an IP interface on a LAN host device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGILANHostIPInterface" fulltype="const NGILANHostIPInterface * %s" direction="in" name="ipInterface" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_del_ip_interface" offset="11" TypedefFuncPtr="yes">
+				<name>Delete an IP Interface</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Delete an IP interface on a LAN host device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGILANHostIPInterface" fulltype="const NGILANHostIPInterface * %s" direction="in" name="ipInterface" argPassMode="byRef"/>
+			</function>
+			<type name="NGIDHCPAlgStatus">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<enumlist>
+					<enum name="NGI_DHCP_ALG_STATUS_UNDEF" value="0"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_DISABLED" value="1"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_SUCCESS" value="2"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_FAILURE" value="3"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_CONFLICT" value="4"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_DISCONNECTED" value="5"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_SEARCHING" value="6"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_WIFI_PIN_PAIRING" value="7"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_WIFI_PBC_PAIRING" value="8"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_WIFI_ASSOCIATING" value="9"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_LINK_ERROR" value="10"></enum>
+					<enum name="NGI_DHCP_ALG_STATUS_LASTVALUE" value="11"></enum>
+				</enumlist>
+			</type>
+			<type name="NGIDHCPAlgSearchStatus">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="NGIDHCPAlgDeviceInfo" direction="both" name="device" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIDHCPAlgStatus" direction="both" name="status" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="NGIIpAddress" direction="both" name="dhcpServerAddr" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="false" name="ngi_lanhost_dhcp_alg_get_info" offset="12" TypedefFuncPtr="yes">
+				<name>Get Current DHCP ALG Information</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve current configuration and status about the DHCP ALG mode.</description>
+				<type name="NGIDHCPAlgInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="NGIDHCPAlgStatus" direction="out" name="status" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIIpAddress" direction="out" name="dhcpServerAddr" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="uint32_t" direction="out" name="isEnabled" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIDevice" direction="out" name="currentActiveDevice" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="uint32_t" direction="out" name="numConfiguredDevices" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIDHCPAlgDeviceInfo" dimension="NGI_DHCP_ALG_DEVICE_MAX_NB" direction="out" name="configuredDevices" argPassMode="byVal">
+							<use></use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIDHCPAlgInfo" fulltype="NGIDHCPAlgInfo * const %s" direction="out" name="info" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_dhcp_alg_set_config" offset="13" TypedefFuncPtr="yes">
+				<name>Set the DHCP ALG Configuration</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the DHCP ALG mode configuration.</description>
+				<type name="NGIDHCPAlgConfig">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint8_t" direction="in" name="useLastSearch" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="uint8_t" direction="in" name="isEnabled" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="uint32_t" direction="in" name="numDevices" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="NGIDHCPAlgDeviceInfo" dimension="NGI_DHCP_ALG_DEVICE_MAX_NB" direction="in" name="devices" argPassMode="byVal">
+							<use></use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIDHCPAlgConfig" fulltype="const NGIDHCPAlgConfig *%s" direction="in" name="config" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_dhcp_alg_initiate_search" offset="14" TypedefFuncPtr="yes">
+				<name>Initiate a DHCP ALG Search</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>This function initiates a DHCP ALG search without affecting the current configuration.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="numDevices" argPassMode="byVal"/>
+				<parameter type="NGIDHCPAlgDeviceInfo" fulltype="NGIDHCPAlgDeviceInfo * const %s" direction="in" name="devices" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_dhcp_alg_cancel_search" offset="15" TypedefFuncPtr="yes">
+				<name>Cancel a DHCP ALG Search</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Cancel the search for an external DHCP server and leave the DHCP ALG configuration in the current state.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="ngi_lanhost_dhcp_alg_get_search_status" offset="16" TypedefFuncPtr="yes">
+				<name>Get DHCP ALG Search Status</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Read the current search status.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIDHCPAlgSearchStatus" fulltype="NGIDHCPAlgSearchStatus * const %s" direction="out" name="searchStatus" argPassMode="byRef"/>
+			</function>
+
+			<type name="NGILANHostVTable_v1">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This defines the virtual table of functions for the NGI_SERVICE_LAN_HOST_CONFIG service, for service version 1.</use>
+					<member type="ngi_lanhost_get_capabilities" direction="out" name="get_capabilities" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_get_dhcp_server_config" direction="out" name="get_dhcp_server_config" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_set_dhcp_server_config" direction="out" name="set_dhcp_server_config" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_get_preassigned_addr_num_entries" direction="out" name="get_preassigned_addr_num_entries" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_get_preassigned_addr_entries" direction="out" name="get_preassigned_addr_entries" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_add_preassigned_addr" direction="out" name="add_preassigned_addr" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_del_preassigned_addr" direction="out" name="del_preassigned_addr" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_get_ip_interfaces_num_entries" direction="out" name="get_ip_interfaces_num_entries" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_get_ip_interfaces" direction="out" name="get_ip_interfaces" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_add_ip_interface" direction="out" name="add_ip_interface" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_del_ip_interface" direction="out" name="del_ip_interface" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_dhcp_alg_set_config" direction="out" name="dhcp_alg_set_config" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_dhcp_alg_get_info" direction="out" name="dhcp_alg_get_info" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_dhcp_alg_initiate_search" direction="out" name="dhcp_alg_initiate_search" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_dhcp_alg_cancel_search" direction="out" name="dhcp_alg_cancel_search" argPassMode="byVal">
+						<use/>
+					</member>
+					<member type="ngi_lanhost_dhcp_alg_get_search_status" direction="out" name="dhcp_alg_get_search_status" argPassMode="byVal">
+						<use/>
+					</member>
+				</struct>
+			</type>
+		</interface>
+	</group>
+</helper>

@@ -1,0 +1,15 @@
+
+CDIDB Version 1.00
+ 
+CQs Fixed
+----------
+ULive00774630 - Development of CDI DB to support Master Slave feature in XH1
+
+Modified Files: 
+Initial Release
+
+Compiled for:
+XH1
+
+Tested for:
+XH1

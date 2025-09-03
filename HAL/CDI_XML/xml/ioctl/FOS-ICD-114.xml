@@ -1,0 +1,1034 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<cdi name="nsk" xmlns:prof="http://com.nds/profilebuilder">
+	<documentIdentifier issue="3">FOS-ICD-114</documentIdentifier>
+	<name>MediaHighway Fusion OS Common Driver Interface [Version 2] NSK 2.0 Supplement</name>
+	<cdiIncludeFile/>
+	<group name="NSK" groupID="CDI_NSK_ID">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_NSKNSK_BASE" name="NSK" deviceGroupName="soc">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="singleton">nsk</deviceEntry>
+			<cdiIncludeFile>CDI/include/nsk.h</cdiIncludeFile>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>nsk_ioctl.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<customisationType mandatory="true">NSKCapsV0</customisationType>
+				<customisationIoctlParam mandatory="true" ioctlName="NSK_GET_CAPS_EX_VERSIONS">versions</customisationIoctlParam>
+			</customisations>
+			<definition name="NSK_CAP_V" definitionType="bitfield">
+				<name>Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The capabilities versions supported by this NSK device.</description>
+				<define name="NSK_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="NSK_EVENT_" definitionType="bitfield">
+				<name>NSK Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="NSK_EVENT_STANDARD">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>An event was raised by the NSK device:</description>
+				</define>
+			</definition>
+			<type name="NSKData32Block">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is used to control 32 bit data transfers.</use>
+					<member type="uint32_t" direction="in" name="offset" argPassMode="byVal">
+						<use>The offset in bytes within the NSK 2.0 memory space where the data transfer should begin. This must be on a 4 byte boundary.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="length" argPassMode="byVal">
+						<use>The length of the data transfer in 4 byte words. For example, a value of 2 means that 8 bytes of data are transferred.</use>
+					</member>
+					<member type="uint32_t" direction="both" name="buffer" argPassMode="byRef">
+						<use>A pointer to the buffer containing the data to be written to the device or which has been read from the device.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="NSKData8Block">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is used to control 8 bit data transfers.</use>
+					<member type="uint32_t" direction="in" name="offset" argPassMode="byVal">
+						<use>The offset within the NSK 2.0 memory space where the data transfer should begin. This must be on a 4 byte boundary.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="length" argPassMode="byVal">
+						<use>The length of the data transfer in bytes. This value shall be a multiple of 4. For example, a value of 8 means that 8 bytes of data are transferred.</use>
+					</member>
+					<member type="uint8_t" direction="both" name="buffer" argPassMode="byRef">
+						<use>A pointer to the buffer containing the data to be written to the device or which has been read from the device.</use>
+					</member>
+				</struct>
+			</type>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="NSK_SUBSCRIBE_EVENTS" offset="0">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="int" direction="in" name="eventMask" argPassMode="byVal"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_GET_CAPS_EX_VERSIONS" offset="1">
+				<name>Get Extended Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="uint32_t" direction="out" name="versions" argPassMode="byRef" allowedValue="enum" definitions="NSK_CAP_V"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_GET_CAPS_EX" offset="2">
+				<name>Get Extended Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="NSKCapsEx">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="in" name="version" argPassMode="byVal">
+							<use>Bitfield where one NSK_CAP_* named bit is set to indicate the capabilities structure to retrieve from this NSK device.</use>
+						</member>
+						<member type="void" direction="out" name="capability" argPassMode="byRef">
+							<use>Pointer to buffer containing the capability structure denoted by the version member.
+If version is NSK_CAP_V0, the structure used is NSKCapsV0.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="capabilitySize" argPassMode="byVal">
+							<use>Size of the buffer pointed to by the capability member.</use>
+						</member>
+					</struct>
+				</type>
+				<definition name="NSK_FEATURE_" definitionType="bitfield">
+					<name>NSK Device Feature</name>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>The following definitions indicate whether optional functionality is implemented by the NSK device.</description>
+					<define name="NSK_FEATURE_NSK_2_1">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="2"/>
+						</creation>
+						<description>The device supports NSK 2.1 functionality.</description>
+					</define>
+					<define name="NSK_FEATURE_NV_COUNTER">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="2"/>
+						</creation>
+						<description>The device supports ioctl NSK_INCREMENT_NV_COUNTER.</description>
+					</define>
+					<define name="NSK_FEATURE_WRITE_OTP_KEY">
+						<value base="16">00000004</value>
+						<creation>
+							<documentIdentifier issue="2"/>
+						</creation>
+						<description>The device supports ioctl NSK_WRITE_OTP_KEY.</description>
+					</define>
+					<define name="NSK_FEATURE_ONE_SHOT_BITS">
+						<value base="16">00000008</value>
+						<creation>
+							<documentIdentifier issue="2"/>
+						</creation>
+						<description>The device supports ioctl NSK_SET_ONE_SHOT_BITS.</description>
+					</define>
+					<define name="NSK_FEATURE_INDEPENDENT_UPPER_LOWER_SCB_OUT">
+						<value base="16">00000010</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The device supports independent control of CM Channel upper and lower path parityOut scrambling control bits.</description>
+					</define>
+				</definition>
+				<type name="NSKCapsV0">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal" allowedValue="bitfield" definitions="NSK_FEATURE_">
+							<use>Bitfield in which zero or more NSK_FEATURE_* named bits are set to indicate the features supported by this NSK device.
+
+</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NSKCapsEx" direction="both" name="arg" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_GET_EVENT_EX" offset="3">
+				<name>Get Extended Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="NSKEventEx">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure contains the event information from the NSK device.</use>
+						<member type="uint32_t" direction="out" name="acpuInt" argPassMode="byVal">
+							<use>Contains the contents of the acpuInt register (see NSK-ICD-253 Command Reference Manual).</use>
+						</member>
+						<member type="uint32_t" direction="out" name="acpuError" argPassMode="byVal">
+							<use>Contains the contents of the acpuError register (see NSK-ICD-253 Command Reference Manual).</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NSKEventEx" direction="out" name="event" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_ACKNOWLEDGE_KTE" offset="4">
+				<name>Acknowledge KTE</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_READ_DATA32" offset="5">
+				<name>32 Bit Data Read</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="NSKData32Block" direction="both" name="data" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_WRITE_DATA32" offset="6">
+				<name>32 Bit Data Write</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="NSKData32Block" direction="in" name="data" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_READ_DATA8" offset="7">
+				<name>8 Bit Data Read</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="NSKData8Block" direction="both" name="data" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_WRITE_DATA8" offset="8">
+				<name>8 Bit Data Write</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="NSKData8Block" direction="in" name="data" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_CONFIGURATION_COMPLETE" offset="9">
+				<name>Configuration Complete</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="uint32_t" direction="in" name="reserved" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSK_EXECUTE_COMMAND" offset="10">
+				<name>Execute Command</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="NSKExecCommand">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="in" name="command" argPassMode="byVal">
+							<use>The command to write to the NSK AcpuCmd register (see (see NSK-ICD-253 Command Reference Manual).</use>
+						</member>
+						<member type="uint32_t" direction="in" name="control" argPassMode="byVal">
+							<use>The parameters of the command to write to the NSK AcpuCtrlBlock register (see NSK-ICD-253 Command Reference Manual).</use>
+						</member>
+						<member type="NSKData8Block" direction="in" name="data" argPassMode="byVal">
+							<use>Structure containing data to be written to the memory map of the NSK device before the command is executed.
+If there is no data associated with the command, data.length member shall be zero.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NSKExecCommand" direction="in" name="arg" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="false" name="NSK_INCREMENT_NV_COUNTER" offset="11">
+				<name>Increment Non-Volatile Counter</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>The NSK device contains a counter implemented in non-erasable non-volatile memory, whose value can only be increased. The value of the counter is available to the NSK device but may not be visible to the client, and can be incremented a fixed number of times as given by the output of the OTP_REQUEST_MAX_NVCOUNTER_UPDATES request on the OTP device (see section 6.1.4.3). Being non-volatile, the counter retains its value when the STB is reset or powered off, and therefore the maximum number of increments is fixed over the lifetime of the STB. This function increments the NSK device’s non-volatile counter.
+This ioctl shall be implemented if the feature NSK_FEATURE_NV_COUNTER is reported in the device capabilities.
+</description>
+			<prerequisite>The device capabilities have been queried and the feature NSK_FEATURE_NV_COUNTER is reported.</prerequisite>
+			</ioctl>
+			<ioctl mandatory="false" name="NSK_WRITE_OTP_KEY" offset="12">
+				<name>Write OTP Key</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>Write the contents of the NSK KTE to an on-chip OTP secret slot.
+This ioctl shall be implemented if the feature NSK_FEATURE_WRITE_OTP_KEY is reported in the device capabilities.
+</description>
+				<prerequisite>The device capabilities have been queried and the feature NSK_FEATURE_WRITE_OTP_KEY is reported.</prerequisite>
+				<parameter type="DescriptorList" direction="in" name="descs" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="false" name="NSK_SET_ONE_SHOT_BITS" offset="13">
+				<name>Set One Shot v_GenIn Bits</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>The NSK v_GenIn signal contains four bits which on STB power up each have the value 0, but which can be individually set to the value 1 by this function. Once any one of these bits is set, that bit cannot be cleared except by power-cycling the STB. These bits can be used to register a “taint” on the system, for example to indicate to the NSK that unsecured code has been run on the STB since the last cold boot.
+This ioctl shall be implemented if the feature NSK_FEATURE_ONE_SHOT_BITS is reported in the device capabilities.
+</description>
+				<prerequisite>The device capabilities have been queried and the feature NSK_FEATURE_ONE_SHOT_BITS is reported.</prerequisite>
+				<parameter type="uint32_t" direction="in" name="bits" argPassMode="byRef"/>
+			</ioctl>
+		</deviceClass>
+		<deviceClass ioctlBase="CDI_DEV_NSKEMM_BASE" name="EMM">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="singleton">nskemmfilter</deviceEntry>
+			<cdiIncludeFile>CDI/include/nskemmfilter.h</cdiIncludeFile>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>nsk_ioctl.h</cdiIncludes>
+			<cdiIncludes>common.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<customisationType mandatory="true">NskEmmCapsV0</customisationType>
+				<customisationIoctlParam mandatory="true" ioctlName="NSKEMM_GET_CAPS_EX_VERSIONS">versions</customisationIoctlParam>
+			</customisations>
+			<definition name="NSKEMM_EVENT_" definitionType="bitfield">
+				<name>EMM Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="NSKEMM_EVENT_DATA_DISCARDED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This event is raised when an EMM has been received by the device but has been discarded because there is not room for it in the buffer.</description>
+				</define>
+				<define name="NSKEMM_EVENT_EMM_READY">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This event is raised when there is an EMM stored in the buffer. After the client has called NSKEMM_GET_EMM to retrieve the EMM, if there are still one or more EMMs in the buffer, this event shall be raised again until the client has removed all EMMs from the buffer.
+#define NSKEMM_</description>
+				</define>
+			</definition>
+			<definition name="NSKEMM_CAP_V" definitionType="bitfield">
+				<name>Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The versions of capability structures available from the device are:</description>
+				<define name="NSKEMM_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="NSKEMM_GET_CAPS_EX_VERSIONS" offset="0">
+				<name>Get Extended Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="uint32_t" direction="out" name="versions" argPassMode="byRef" allowedValue="enum" definitions="NSKEMM_CAP_V"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_GET_CAPS_EX" offset="1">
+				<name>Get Extended Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="NskEmmCapsEx">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="in" name="version" argPassMode="byVal">
+							<use>Bitfield where one NSKEMM_CAP_V* named bit is set to indicate the capabilities structure to retrieve from this NSK EMM Filter device.</use>
+						</member>
+						<member type="void" direction="out" name="capability" argPassMode="byRef">
+							<use>Pointer to buffer containing the capability structure denoted by version member.
+If version is NSKEMM_CAP_V0, the structure used is NskEmmCapsV0.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="capabilitySize" argPassMode="byVal">
+							<use>Size of the buffer pointed to by the capability member.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="NskEmmCapsV0">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>The NskEmmCapsV0 structure is used to define the NSKEMM_CAPS_V0 capabilities of the NSK EMM Filter device.</use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal">
+							<use>Reserved for future use. Shall be set to zero.</use>
+						</member>
+						<member type="uint16_t" direction="out" name="numEmmsMax" argPassMode="byVal">
+							<use>The maximum number of EMMs that the device can buffer.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NskEmmCapsEx" direction="both" name="arg" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_START" offset="2">
+				<name>Start</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_STOP" offset="3">
+				<name>Stop</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_SET_BUFFER_SIZE" offset="4">
+				<name>Set Buffer Size</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="uint16_t" direction="in" name="numEmms" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_ATTACH_SOURCE" offset="5">
+				<name>Attach Source</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="DeviceName" direction="in" name="source" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_SUBSCRIBE_EVENTS" offset="6">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="int" direction="in" name="events" argPassMode="byVal"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_GET_EVENTS" offset="7">
+				<name>Get Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="int" direction="out" name="events" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_SET_FILTER" offset="8">
+				<name>Set Filter</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<definition name="NSKEMM_ADDRESS_REGISTER_" definitionType="enum">
+					<name>Address Register Group Labels</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="NSKEMM_ADDRESS_REGISTER_00">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>This label is used to mark an address/mask filter pair as unused:</description>
+					</define>
+					<define name="NSKEMM_ADDRESS_REGISTER_01">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>These labels are used to group address/mask filter pairs into groups.</description>
+					</define>
+					<define name="NSKEMM_ADDRESS_REGISTER_10">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>These labels are used to group address/mask filter pairs into groups.</description>
+					</define>
+					<define name="NSKEMM_ADDRESS_REGISTER_11">
+						<value base="10">3</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>These labels are used to group address/mask filter pairs into groups.</description>
+					</define>
+				</definition>
+				<definition name="NSKEMM_MODE_" definitionType="enum">
+					<name>EMM Table ID Filtering Modes</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Filter modes to control the Table ID (TID) filtering.</description>
+					<define name="NSKEMM_MODE_DISABLE_TID">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Reject all packets with the specified TID.</description>
+					</define>
+					<define name="NSKEMM_MODE_ENABLE_TID">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Accept all packets with the specified TID.</description>
+					</define>
+					<define name="NSKEMM_MODE_ENABLE_TID_NDS">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Pass all packets with the specified TID to NDS proprietary filtering.</description>
+					</define>
+				</definition>
+				<type name="NskEmmFilterDefinition">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>An NskEmmFilterDefinition structure contains an address/mask/label filter definition for use with NDS proprietary filtering (see section 5.1.1.8).</use>
+						<member type="uint8_t" direction="in" name="address" dimension="4" argPassMode="byVal">
+							<use>The four byte address to match against the EMM address fields if an EMM packet matches the conditions on the registerLabel member (see section 5.1.1.8)).</use>
+						</member>
+						<member type="uint8_t" direction="in" name="mask" dimension="4" argPassMode="byVal">
+							<use>The four byte address mask to apply if the EMM packet matches the conditions on the registerLabel member and indicates that ID addressing is used (see section 5.1.1.8)).</use>
+						</member>
+						<member type="uint8_t" direction="in" name="registerLabel" argPassMode="byVal" allowedValue="enum" definitions="NSKEMM_MODE_">
+							<use>The address register label to use to determine whether this filter definition, applies to an EMM packet (see section 5.1.1.8)).
+Shall be one of the NSKEMM_ADDRESS_REGISTER_* definitions. If this member has value NSKEMM_ADDRESS_REGISTER_00, the address/mask pair is marked as unused.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="NskEmmFilter">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>An NskEmmFilter structure is used to pass the TID and NDS proprietary filter parameters to the device.</use>
+						<member type="uint8_t" direction="in" name="tableId" dimension="16" argPassMode="byVal">
+							<use>An array of 16 TIDs.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="tableIdFlag" dimension="16" argPassMode="byVal" allowedValue="enum" definitions="NSKEMM_MODE_">
+							<use>An array of 16 flags defining how to filter on the TID in the corresponding position in the tableID array. Each element shall be one of the NSKEMM_MODE_* definitions.
+If all entries in the array are NSKEMM_MODE_DISABLE_TID, the tableID field shall be ignored and packets with any TID shall be passed to NDS proprietary filtering.</use>
+						</member>
+						<member type="NskEmmFilterDefinition" direction="in" name="filterDefinition" dimension="8" argPassMode="byVal">
+							<use>The array of filter definitions for use with NDS proprietary filtering.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="numFilterDefs" argPassMode="byVal">
+							<use>The number of valid filter definitions in the filterDefinition array. The device shall use the first numFilterDefs entries and ignore the remaining entries as if their registerLabel members had value NSKEMM_ADDRESS_REGISTER_00.
+If this value is zero, then NSK proprietary filtering is not used.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NskEmmFilter" direction="in" name="params" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_GET_EMM" offset="9">
+				<name>Get EMM</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="NskEmmData">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint8_t" direction="out" name="emm" dimension="180" argPassMode="byVal">
+							<use>EMM data, without the MPEG header, pointer field or section header.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="NskEmmData" direction="out" name="data" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="NSKEMM_CHOOSE_CMCHANNEL_PATH" offset="10">
+				<name>Choose CmChannel Path</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="uint8_t" direction="in" name="path" argPassMode="byRef"/>
+			</ioctl>
+			<connection type="named" direction="source">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<target>Demux TPIDfilter</target>
+			</connection>
+		</deviceClass>
+	</group>
+	<group name="Smartcard Reader" groupID="CDI_SCREADER_ID">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_NSKSCRDR_BASE" name="Smartcard Reader">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="multiple">screader</deviceEntry>
+			<cdiIncludeFile>CDI/include/nskscreader.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>nsk_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<definition definitionType="bitfield" name="SCREADER_CONFIG_">
+				<name>Smartcard Reader Device Configuration</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description/>
+				<define name="SCREADER_CONFIG_NDS_EXTENSIONS">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The following defines the ability for a Smartcard Reader device to support ISO7816 smartcards with NDS extensions including flow control.</description>
+				</define>
+			</definition>
+			<definition name="SCREADER_NSK_PIN_C" definitionType="bitfield">
+				<name>Pin Usage Definitions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="SCREADER_NSK_PIN_C4_ISO7816">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Use pin C4 for ISO7816 data transfer.</description>
+				</define>
+				<define name="SCREADER_NSK_PIN_C7_ISO7816">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Use pin C7 for ISO7816 data transfer.</description>
+				</define>
+				<define name="SCREADER_NSK_PIN_C8_ISO7816">
+					<value base="16">10</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Use pin C8 for ISO7816 data transfer.</description>
+				</define>
+				<define name="SCREADER_NSK_PIN_C4_HIGH">
+					<value base="16">20</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Pin C4 floats high.</description>
+				</define>
+				<define name="SCREADER_NSK_PIN_C7_HIGH">
+					<value base="16">80</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Pin C7 floats high.</description>
+				</define>
+				<define name="SCREADER_NSK_PIN_C8_HIGH">
+					<value base="16">40</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Pin C8 floats high.</description>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="SCREADER_NSK_SET_PINS" offset="0">
+				<name>Set Pins</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="uint8_t" direction="in" name="pins" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_NSK_GET_PINS" offset="1">
+				<name>Get Pins</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="uint8_t" direction="out" name="pins" argPassMode="byRef"/>
+			</ioctl>
+		</deviceClass>
+	</group>
+	<group name="Crypto Devices" groupID="CDI_SECSCRAM_ID" deviceGroupName="soc">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="" name="Content Management Group" deviceGroupName="cmt">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="multiple">cmgroup</deviceEntry>
+			<cdiIncludeFile>CDI/include/nskcmgroup.h</cdiIncludeFile>
+			<cdiIncludes>cmgroup.h</cdiIncludes>
+			<definition name="CMGROUP_ALG_FEATURE_" definitionType="bitfield">
+				<name>Content Management Group Feature</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="CMGROUP_ALG_FEATURE_WRITE_NSK_TRANSPORT_KEY">
+					<value base="16">01000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Associated CM Channel devices support ioctl CMCHANNEL_WRITE_NSK_TRANSPORT_KEY.</description>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+		</deviceClass>
+		<deviceClass ioctlBase="CDI_DEV_NSKCMCHANNEL_BASE" name="Content Management Channel" deviceGroupName="cmt">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="unnumbered">cmchannel</deviceEntry>
+			<cdiIncludeFile>CDI/include/nskcmchannel.h</cdiIncludeFile>
+			<cdiIncludes>nsk_ioctl.h</cdiIncludes>
+			<cdiIncludes>cmchannel.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="CMCHANNEL_WRITE_NSK_TRANSPORT_KEY" offset="0">
+				<name>Write NSK Transport Key</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="CmChannelNskKeyInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Structure containing the key information.</use>
+						<member type="uint8_t" direction="in" name="parityControlEntries" argPassMode="byVal">
+							<use>The number of bytes in the parityIn and parityOut arrays. This value shall be 1, 2, or 3.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="parityIn" argPassMode="byRef">
+							<use>An array of length parityControlEntries bytes, defining the input part of the parity mapping to use when scrambling and descrambling packets. Each element of the array shall be set to one of CM_PARITIES_CLEAR, CM_PARITIES_EVEN or CM_PARITIES_ODD.
+This array shall not contain duplicate values.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="parityOut" argPassMode="byRef">
+							<use>An array of length parityControlEntries bytes, defining the output part of the parity mapping to use when scrambling and descrambling packets. Each element of the array shall be set to one of CM_PARITIES_CLEAR, CM_PARITIES_EVEN or CM_PARITIES_ODD. This array may contain duplicate values if required.
+Each item in this array is paired with the corresponding item from the parityIn array to control the scrambling and descrambling of packets.</use>
+						</member>
+						<member type="DescriptorList" direction="in" name="localDescramDesc" argPassMode="byVal">
+							<use>A descriptor list containing the NSK key information for the local descrambling processing stage. See notes below.</use>
+						</member>
+						<member type="DescriptorList" direction="in" name="esaDescramDesc" argPassMode="byVal">
+							<use>A descriptor list containing the NSK key information for the EAS descrambling processing stage. See notes below.</use>
+						</member>
+						<member type="DescriptorList" direction="in" name="localScramDesc" argPassMode="byVal">
+							<use>A descriptor list containing the NSK key information for the local scrambling processing stage. See notes below.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="CmChannelNskKeyInfo" direction="in" name="keyInfo" argPassMode="byRef"/>
+			</ioctl>
+		</deviceClass>
+		<deviceClass ioctlBase="CDI_DEV_NSKTPIDPROXY_BASE" name="TPID Proxy" deviceGroupName="cmt">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="unnumbered">tpidproxy</deviceEntry>
+			<cdiIncludeFile>CDI/include/nsktpidproxy.h</cdiIncludeFile>
+			<cdiIncludes>nsk_ioctl.h</cdiIncludes>
+			<cdiIncludes>tpidproxy.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="TPIDPROXY_NSK_ATTACH_SECONDARY_CMCHANNEL" offset="0">
+				<name>Attach Secondary CmChannel</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<definition name="TPIDPROXY_NSK_MERGE_MODE_" definitionType="enum">
+					<name>Merge Mode</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The definitions in this section describe how the continuity counters of primary and secondary TPID packets should be handled when the packets are merged.</description>
+					<define name="TPIDPROXY_NSK_MERGE_MODE_IGNORE_CC">
+						<value base="16">00000000</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>If this value is set, packets shall only be merged if the continuity counter value is correct. The device shall not change the continuity counters of processed packets. If the continuity counter value is not correct, the packets shall be discarded.</description>
+					</define>
+					<define name="TPIDPROXY_NSK_MERGE_MODE_CORRECT_CC">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>If this value is set the device shall insert its own correct continuity counter in the output packets.</description>
+					</define>
+				</definition>
+				<type name="TpidProxyNskAttachSecondaryCmChannel">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to set the TPID and merge mode of the packets to be filtered through an attached secondary CM Channel device, and to identify the CM Channel device.</use>
+						<member type="DeviceInstance" direction="in" name="cmChannel" argPassMode="byVal">
+							<use>The device instance of the secondary CM Channel device that the TPID Proxy device shall attach to. This shall be found on the CM Channel device by the use of ioctl CMCHANNEL_GET_DEVICE_INSTANCE.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="mergeMode" argPassMode="byVal">
+							<use>Bitmap containing zero or more of the TPIDPROXY_NSK_MERGE_MODE_* definitions.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="tpid" argPassMode="byVal">
+							<use>The TPID of the packets that the TPID Proxy device shall filter though the secondary CM Channel device.</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="TpidProxyNskAttachSecondaryCmChannel" direction="in" name="info" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="TPIDPROXY_NSK_DETACH_SECONDARY_CMCHANNEL" offset="1">
+				<name>Detach Secondary CmChannel</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</ioctl>
+		</deviceClass>
+		<deviceClass ioctlBase="" name="M2MGroup" deviceGroupName="m2mt">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="multiple">m2mgroup</deviceEntry>
+			<cdiIncludeFile>CDI/include/nskm2mgroup.h</cdiIncludeFile>
+			<cdiIncludes>nsk_ioctl.h</cdiIncludes>
+			<cdiIncludes>common.h</cdiIncludes>
+			<cdiIncludes>m2mgroup.h</cdiIncludes>
+			<definition name="M2MGROUP_ALG_FEATURE_" definitionType="bitfield">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="M2MGROUP_ALG_FEATURE_WRITE_NSK_KEY">
+					<value base="16">01000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The keys for this algorithm may be loaded from the NSK device by using the M2MCHANNEL_WRITE_NSK_KEY function.</description>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+		</deviceClass>
+		<deviceClass ioctlBase="CDI_DEV_NSKM2MCHANNEL_BASE" name="M2MChannel" deviceGroupName="m2mt">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="unnumbered">m2mchannel</deviceEntry>
+			<cdiIncludeFile>CDI/include/nskm2mchannel.h</cdiIncludeFile>
+			<cdiIncludes>common.h</cdiIncludes>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>nsk_ioctl.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="M2MCHANNEL_WRITE_NSK_KEY" offset="0">
+				<name>Write NSK Key</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<parameter type="DescriptorList" direction="in" name="keyInfo" argPassMode="byRef"/>
+			</ioctl>
+		</deviceClass>
+		<deviceClass ioctlBase="" name="OTP">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="singleton">otp</deviceEntry>
+			<cdiIncludeFile>CDI/include/nskotp.h</cdiIncludeFile>
+			<definition name="OTP_DESC_TAG_" definitionType="enum">
+				<name>NSK Tag Definitions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="OTP_DESC_TAG_NSK_ID">
+					<value base="16">20</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The descriptor is the NDS ID.</description>
+				</define>
+				<define name="OTP_DESC_TAG_NSK_BULK128_0">
+					<value base="16">21</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The descriptor contains the first 128-bit bulk OTP field allocated to NDS.</description>
+				</define>
+				<define name="OTP_DESC_TAG_NSK_BULK128_1">
+					<value base="16">22</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The descriptor contains the second 128-bit bulk OTP field allocated to NDS.</description>
+				</define>
+				<define name="OTP_DESC_TAG_NSK_BULK128_2">
+					<value base="16">23</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The descriptor contains the third 128-bit bulk OTP field allocated to NDS.</description>
+				</define>
+				<define name="OTP_DESC_TAG_NSK_BULK128_3">
+					<value base="16">24</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The descriptor contains the fourth 128-bit bulk OTP field allocated to NDS.</description>
+				</define>
+				<define name="OTP_DESC_TAG_NVCOUNTER">
+					<value base="16">25</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>The descriptor contains the maximum number of times the NSK device non-volatile counter can be updated and the number of updates remaining (see section 4.1.7.15 for details).</description>
+				</define>
+			</definition>
+			<verbatim>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<verbatim_text>/* The definitions below which start OPT are compatibility definitions which
+   should not be used in new code, and are included only for compatibility
+   with a previous issue of this header which contained definitions with
+   this spelling mistake */
+
+</verbatim_text>
+			</verbatim>
+			<definition name="OPT_DESC_TAG_" definitionType="enum">
+				<name>Compatibility</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description></description>
+				<define name="OPT_DESC_TAG_NSK_ID">
+					<value base="ref">OTP_DESC_TAG_NSK_ID</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="OPT_DESC_TAG_NSK_BULK128_0">
+					<value base="ref">OTP_DESC_TAG_NSK_BULK128_0</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="OPT_DESC_TAG_NSK_BULK128_1">
+					<value base="ref">OTP_DESC_TAG_NSK_BULK128_1</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="OPT_DESC_TAG_NSK_BULK128_2">
+					<value base="ref">OTP_DESC_TAG_NSK_BULK128_2</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="OPT_DESC_TAG_NSK_BULK128_3">
+					<value base="ref">OTP_DESC_TAG_NSK_BULK128_3</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="OTP_REQUEST_" definitionType="enum">
+				<name>Request Identifier</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>The following request identifiers are in addition to the request identifiers defined in FOS-ICD-039 - MediaHighway Fusion-OS Common Driver Interface, Chapter 5.</description>
+				<define name="OTP_REQUEST_READ_FULLCHIPCONFIGURATION">
+					<value base="ref">OTP_REQUEST_RESERVED_A</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>Chip Configuration Request
+The drivers shall return the chip configuration as hashed by the chip and provided to the NSK. That is, calculating the hash of the data returned by the OTP device for this request ID shall result in the same value as input to the NSK on the v_ChipConfigurationHash lines. See NSK-ICD-282 for more information.
+The client shall only use this request if the NSK device reports the feature NSK_FEATURE_NSK_2_1 in its capabilities structure.
+Note
+The output for this request to ioctl OTP_GET_DATA is not returned in the form of a list of descriptors, but as a pointer to a block of raw data.
+The DescriptorList->descriptors member points to the array where the raw data will be stored instead of pointing to an array where a list of descriptors would be stored.
+On input, the DescriptorList->length member gives the length of the array pointed to by DescriptorList->descriptors, and on output gives the length of raw data that would be written into the array if the array is large enough.</description>
+				</define>
+				<define name="OTP_REQUEST_MAX_NVCOUNTER_UPDATES">
+					<value base="ref">OTP_REQUEST_RESERVED_B</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<description>Non-Volatile Counter Request
+The drivers shall return the maximum supported number of increments and the remaining increments available to the NSK device’s non-volatile counter value. See section 4.1.7.15 for more information on the NSK device non-volatile counter and section 6.1.4.2 for the structure of the descriptor that returns this information.
+The client shall only use this request if the NSK device reports the feature NSK_FEATURE_NSK_2_1 in its capabilities structure.</description>
+				</define>
+			</definition>
+		</deviceClass>
+	</group>
+</cdi>

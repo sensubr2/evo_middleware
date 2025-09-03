@@ -1,0 +1,63 @@
+# Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com
+TOPDIR=../../..
+include $(TOPDIR)/envir.mak
+
+ifdef CONFIG_JHOST_HID_GENERAL
+SUBDIRS = hid
+endif
+
+ifdef CONFIG_COMMON_MASS
+SUBDIRS += mass
+endif
+
+ifdef CONFIG_JHOST_CDC_ACM_APP
+ENTER_CDC=1
+endif
+
+ifdef CONFIG_JHOST_CDC_ECM_APP
+ENTER_CDC=1
+endif
+
+ifdef CONFIG_JHOST_CDC_QMI_APP
+ENTER_CDC=1
+endif
+
+ifdef ENTER_CDC
+SUBDIRS += cdc
+endif
+
+ifdef CONFIG_HOST_UTIL
+SUBDIRS += util 
+endif
+
+ifdef CONFIG_JHOST_BLUETOOTH_APP
+SUBDIRS += bluetooth
+endif
+
+ifdef CONFIG_JHOST_SICD_APP
+SUBDIRS += sicd
+endif
+
+ifdef CONFIG_JHOST_AUDIO_APP
+ENTER_AUDIO=1
+endif
+
+ifdef CONFIG_JHOST_AUDIO_LOOPBACK
+ENTER_AUDIO=1
+endif
+
+ifdef ENTER_AUDIO
+SUBDIRS += audio
+endif
+
+ifdef CONFIG_JHOST_IPOD_APP
+SUBDIRS += ipod
+endif
+
+SUBDIRS += $(if $(CONFIG_JHOST_WIFI_APP),wifi)
+
+ifdef CONFIG_JHOST_VIDEO_APP
+SUBDIRS += video
+endif
+
+include $(TOPDIR)/rules.mak

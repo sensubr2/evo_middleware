@@ -1,0 +1,3050 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="MoCA helper" xmlns:prof="http://com.nds/profilebuilder" type="ngi">
+	<documentIdentifier issue="1">FOS-ICD-121</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface MoCA Networking Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="MOCA_STORAGE_BASE" name="general">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>This document describes the Fusion-OS functionality for:
+			configuring the MoCA network interface;
+			monitoring the MoCA network interface;
+			getting statistics associated with the MoCA network interface;
+			managing devices on the MoCA network.</description>
+			<apiEntry apiType="singleton">MoCA</apiEntry>
+			<helperIncludeFile>CDI/nds/xmoca.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>net/if.h</helperIncludes>
+			<definition name="XMOCA_GUID_LENGTH" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XMOCA_GUID_LENGTH">
+					<value base="10">8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XMoCAGuid">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="uint8_t %s[XMOCA_GUID_LENGTH]"/>
+			</type>
+			<definition name="XMOCA_SPEC_VERSION_" definitionType="bitfield">
+				<name>MoCA Version</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Indicates a MoCA specification version.</description>
+				<define name="XMOCA_SPEC_VERSION_1_0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_SPEC_VERSION_1_1">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_SPEC_VERSION_2_0">
+					<value base="16">00000003</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="MAX_MOCA_NODES" definitionType="enum">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The maximum number of MoCA nodes in a network.</description>
+				<define name="MAX_MOCA_NODES">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XMOCA_CHANNEL_FREQUENCY" definitionType="bitfield">
+				<name>MoCA Channel Frequency</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Indicates the centre frequency of the MoCA channel.</description>
+				<define name="XMOCA_CHANNEL_FREQUENCY_AUTO">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_875MHZ">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_900MHZ">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_925MHZ">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_950MHZ">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_975MHZ">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1000MHZ">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1150MHZ">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1200MHZ">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1250MHZ">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1300MHZ">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1350MHZ">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1400MHZ">
+					<value base="16">00001000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1450MHZ">
+					<value base="16">00002000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_1500MHZ">
+					<value base="16">00004000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_500MHZ">
+					<value base="16">00008000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_525MHZ">
+					<value base="16">00010000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_550MHZ">
+					<value base="16">00020000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_575MHZ">
+					<value base="16">00040000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_600MHZ">
+					<value base="16">00080000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_675MHZ">
+					<value base="16">00100000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_700MHZ">
+					<value base="16">00200000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_725MHZ">
+					<value base="16">00400000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_750MHZ">
+					<value base="16">00800000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_775MHZ">
+					<value base="16">01000000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_800MHZ">
+					<value base="16">02000000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_825MHZ">
+					<value base="16">04000000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CHANNEL_FREQUENCY_850MHZ">
+					<value base="16">08000000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XMOCA_FREQUENCY_BAND_" definitionType="bitfield">
+				<name>MoCA Operating Band</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Indicates a MoCA operating band as identified in section 4.6 of the MoCA v1.1 specification. They are also used by the client to specify the required band of operation in the xmoca_configure() function.</description>
+				<define name="XMOCA_FREQUENCY_BAND_A">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_B">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_C1">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_C2">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_D">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_E">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_C3">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_C4">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_F">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_D_LOW">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_D_HIGH">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_D_PLUS">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+				<define name="XMOCA_FREQUENCY_BAND_E_PLUS">
+					<value base="16">00001000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XMOCA_BEACON_BACKOFF_" definitionType="bitfield">
+				<name>Beacon Backoff</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions are used to set the transmit power level backoff for beacon transmissions, in the case where the device supports beacon backoff control and the device is the MoCA network controller.</description>
+				<define name="XMOCA_BEACON_BACKOFF_NONE" exclusive="true">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_BEACON_BACKOFF_3DB">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_BEACON_BACKOFF_6DB">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_BEACON_BACKOFF_9DB">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_BEACON_BACKOFF_12DB">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_BEACON_BACKOFF_15DB">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XMoCAIfName">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="char %s[IF_NAMESIZE]"/>
+			</type>
+			<definition name="XMOCA_INTERFACE_STATE_LINK_" definitionType="enum">
+				<name>MoCA Interface State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions are used to identify the current state of a MoCA interface. See the interface state model. The MoCA interface status is returned by the xmoca_get_status() function.</description>
+				<define name="XMOCA_INTERFACE_STATE_LINK_UP">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA network interface state is Up and connected to a MoCA network. Network IP data may be sent and received. This is power state M0 (Up) for MoCA 2.0 nodes.</description>
+				</define>
+				<define name="XMOCA_INTERFACE_STATE_LINK_DOWN">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA network interface state is Down and not connected to a MoCA network. IP data can neither be sent nor received.</description>
+				</define>
+				<define name="XMOCA_INTERFACE_STATE_LINK_SEARCHING">
+					<value base="16">00000003</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA interface is searching for an existing MoCA network, or searching for a node with which to create a network. IP data can neither be sent nor received.</description>
+				</define>
+				<define name="XMOCA_INTERFACE_STATE_LINK_CLOSING">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA interface is in the process of closing in response to the function xmoca_disable(). IP data can neither be sent nor received.</description>
+				</define>
+				<define name="XMOCA_INTERFACE_STATE_LINK_RESETTING">
+					<value base="16">00000005</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The interface is in the process of resetting, in response to the function xmoca_l2me_start(XMOCA_L2ME_RESET_REQUEST). This state is only applicable if the interface supports MoCA v1.1 Band E or Band F extensions, or MoCA 2.0. IP data may neither be sent nor received.</description>
+				</define>
+				<define name="XMOCA_INTERFACE_STATE_LINK_IDLE">
+					<value base="16">00000006</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The interface is in MoCA 2.0 power state M1 (Idle).</description>
+				</define>
+				<define name="XMOCA_INTERFACE_STATE_LINK_STANDBY">
+					<value base="16">00000007</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The interface is in MoCA 2.0 power state M2 (Standby).</description>
+				</define>
+				<define name="XMOCA_INTERFACE_STATE_LINK_SLEEP">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The interface is in MoCA 2.0 power state M3 (Sleep).</description>
+				</define>
+			</definition>
+			<definition name="XMOCA_SOFTWARE_STRING_LENGTH" definitionType="enum">
+				<name>Software String Length</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XMOCA_SOFTWARE_STRING_LENGTH">
+					<value base="10">25</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The length of the MoCA software version string. The length includes the NULL character that terminates the string.</description>
+				</define>
+			</definition>
+			<type name="XMoCA1xProfile">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is an array of 32 words of subcarrier modulation information, comprising 256 4-bit QAM types, one per subcarrier. The meaning of each 4-bit field, and the allocation of subcarrier index to position in the array, is defined in SC_MOD of table 3.14 of the MoCA MAC/PHY v1.1 specification.</use>
+					<member type="uint32_t" direction="both" name="scMod" argPassMode="byVal" dimension="32">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCABroadcastProfile">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="3"></documentIdentifier>
+				</removal>
+				<struct>
+					<use>This structure holds the broadcast modulation profile used when transmitting to all other MoCA nodes in the network. The structure is an array of 32 words of subcarrier modulation information, comprising 256 4-bit QAM types, one per subcarrier. The meaning of each 4-bit field, and the allocation of subcarrier index to position in the array, is defined in SC_MOD of table 3.11 of the MoCA v1.1 specification.</use>
+					<member type="uint32_t" direction="both" name="scMod" argPassMode="byVal" dimension="32">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCABroadcastProfile">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<typeDef fulltype="XMoCA1xProfile %s"/>
+			</type>
+			<type name="XMoCAModulationProfile">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="3"></documentIdentifier>
+				</removal>
+				<struct>
+					<use>This structure holds the unicast modulation profile used when transmitting to one other MoCA node in the network. The structure is an array of 32 words of subcarrier modulation information, comprising 256 4-bit QAM types, one per subcarrier. The meaning of each 4-bit field, and the allocation of subcarrier index to position in the array, is defined in SC_MOD of table 3.11 of the MoCA v1.1 specification.</use>
+					<member type="uint32_t" direction="both" name="scMod" argPassMode="byVal" dimension="32">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAModulationProfile">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<typeDef fulltype="XMoCA1xProfile %s"/>
+			</type>
+			<type name="XMoCA20Profile">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is an array of 64 words of subcarrier modulation information, comprising 512 4-bit QAM types, one per subcarrier. The meaning of each 4-bit field, and the allocation of subcarrier index to position in the array, is defined in section 14.3.6.2 of the MoCA MAC/PHY v2.0 specification.</use>
+					<member type="uint32_t" direction="both" name="scMod" argPassMode="byVal" dimension="64">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCA20BroadcastProfile">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<typeDef fulltype="XMoCA20Profile %s"/>
+			</type>
+			<type name="XMoCA20ModulationProfile">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<typeDef fulltype="XMoCA20Profile %s"/>
+			</type>
+			<type name="XMoCAFlowId">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure holds a flow identifier, which is used in conjunction with an ingress node identifier to uniquely identify a PQoS flow within the network.</use>
+					<member type="uint8_t" direction="in" name="flowId" argPassMode="byVal" dimension="6">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XMOCA_CAP_V" definitionType="bitfield">
+				<name>MoCA Device Capability Version</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The versions of capability structures available from the MoCA device.</description>
+				<define name="XMOCA_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XMOCA_CAP_V1">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xmoca_initialise" offset="1">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library has not previously been initialised, or the API library has been terminated prior to being initialised again.</prerequisite>
+				<returns>int32_t</returns>
+			</function>
+			<function mandatory="true" name="xmoca_terminate" offset="2">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<prerequisite>All MoCA interfaces controlled through this library are in the state Down, or are in a low power ready for a Wake-on-Beacon/Wake-on-Network-Event event.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xmoca_get_caps_ex_versions" offset="3">
+				<name>Get MoCA Network Interface Capability Version</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Query the version of capabilities available on a MoCA network interface.</description>
+				<prerequisite>The API library has been initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="version" argPassMode="byRef" allowedValue="enum" definitions="XMOCA_CAP_V"/>
+			</function>
+			<function mandatory="true" name="xmoca_get_caps_ex" offset="4">
+				<name>Get MoCA Network Interface Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the capabilities of a MoCA network interface</description>
+				<prerequisite>The device capability version has been queried with the function xmoca_get_caps_ex_versions().</prerequisite>
+				<type name="XMoCACapsEx">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to retrieve the capabilities of a MoCA device</use>
+						<member type="uint32_t" direction="in" name="version" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_CAP_">
+							<use>Bitfield where one XMOCA_CAP_* named bit is set to indicate the capabilities structure to retrieve from this MoCA device.</use>
+						</member>
+						<member type="void" direction="out" name="capability" argPassMode="byRef">
+							<use>Pointer to buffer containing the capability structure denoted by the version member.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="capabilitySize" argPassMode="byVal">
+							<use>Size of the buffer pointed to by the capability member.</use>
+						</member>
+					</struct>
+				</type>
+				<definition name="XMOCA_STRING_LENGTH" definitionType="enum">
+					<name>String Length</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="XMOCA_VENDOR_STRING_LENGTH">
+						<value base="10">25</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="XMOCA_HARDWARE_STRING_LENGTH">
+						<value base="10" allow_dup="yes">25</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+				</definition>
+				<definition name="XMOCA_FEATURE_" definitionType="bitfield">
+					<name>MoCA Capability Bit</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA interface capability bits definitions cover all the known capabilities for a MoCA network interface. The values are all defined using a single bit in a 32-bit cell, to allow combinations to be made.</description>
+					<define name="XMOCA_FEATURE_NC_SUPPORTED">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device supports being configured as a preferred NC node.</description>
+					</define>
+					<define name="XMOCA_FEATURE_BEACON_POWER_CONTROL">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device supports client configuration of the beacon power level.</description>
+					</define>
+					<define name="XMOCA_FEATURE_QAM_256_CONSTELLATION">
+						<value base="16">00000004</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device supports using QAM-256 as a subcarrier constellation mapping when operating on a MoCA 1.x network.</description>
+					</define>
+					<define name="XMOCA_FEATURE_QAM_1024_CONSTELLATION">
+						<value base="16">00100000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The MoCA device supports the reception of QAM-1024 as a subcarrier constellation mapping in MoCA 2.0 networks.</description>
+					</define>
+					<define name="XMOCA_FEATURE_MANAGED_DEV">
+						<value base="16">00000008</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device reports the set of operational parameters defined for a managed device. If this flag is not set, this is an unmanaged device.</description>
+					</define>
+					<define name="XMOCA_FEATURE_OSP_DEV">
+						<value base="16">00000010</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device is capable of operating as an OSP device.</description>
+					</define>
+					<define name="XMOCA_FEATURE_NON_OSP_DEV">
+						<value base="16">00000020</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device is capable of operating as a non-OSP device.</description>
+					</define>
+					<define name="XMOCA_FEATURE_OSP_TURBO_DEV">
+						<value base="16">00008000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The MoCA device is capable of operating in OSP Turbo (point-to-point) mode. If this is the case, the device must also support OSP non-turbo mode. Turbo mode is only available to MoCA 2.0 compliant devices.</description>
+					</define>
+					<define name="XMOCA_FEATURE_INTERMEDIATE_DEV">
+						<value base="16">00000040</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>See section 2.5 of the MoCA v1.1 specification for the definition of OSP and non-OSP devices.</description>
+					</define>
+					<define name="XMOCA_FEATURE_AUTO_RECONNECT">
+						<value base="16">00000080</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device will automatically attempt to reconnect to the same MoCA network in the event of becoming disconnected.</description>
+					</define>
+					<define name="XMOCA_FEATURE_HANDOFF_ON_DISABLE">
+						<value base="16">00000100</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device will perform an NC handoff operation when disabled.</description>
+					</define>
+					<define name="XMOCA_FEATURE_L2ME_SUPPORTED">
+						<value base="16">00000200</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device supports Layer 2 Management Entity (L2ME) operations via the xmoca_l2me_* functions.</description>
+					</define>
+					<define name="XMOCA_FEATURE_L2ME_MULTIPLE">
+						<value base="16">00000400</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>CAUTION!
+The following definition is considered obsolete as of Issue 3 of FOS-ICD-121 - OSI MoCA Networking Supplement.
+The Layer 2 Management Entity in MoCA specification versions 1.x and 2.0 may only perform a single L2ME operation at a time.
+This definition will be removed from a future version of this specification.
+The MoCA device supports multiple concurrent L2ME operations via the xmoca_l2me_* functions.</description>
+						<obsoletion>
+							<documentIdentifier issue="3"/>
+						</obsoletion>
+					</define>
+					<define name="XMOCA_FEATURE_BAD_CRC_TOTAL">
+						<value base="16">00000800</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The MoCA device is not able to provide a breakdown of received packets with bad CRCs by source node. Only an aggregate count of bad CRC packets received is available.</description>
+					</define>
+					<define name="XMOCA_FEATURE_WAKE_ON_BEACON">
+						<value base="16">00001000</value>
+						<creation>
+							<documentIdentifier issue="2"/>
+						</creation>
+						<description>The MoCA implementation is able to cause the STB to exit the low power state when Beacon frames are received.</description>
+					</define>
+					<define name="XMOCA_FEATURE_SEARCH_MAY_HALT">
+						<value base="16">00002000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>If this feature bit is set, the MoCA implementation *may* stop searching for a network to join at an implementation-defined point once the defined network search algorithm has been completed, or *may* still continue the network search operation indefinitely.
+If this feature bit is not set, the implementation *shall* continue to search for a MoCA network until halted by the client, or power is removed.</description>
+					</define>
+					<define name="XMOCA_FEATURE_ADMISSION_FAILURE">
+						<value base="16">00004000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The implementation is able to indicate that a MoCA network was found, but that the node failed to gain admission due to password incompatibility.</description>
+					</define>
+					<define name="XMOCA_FEATURE_PROFILE_A">
+						<value base="16">00010000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The MoCA device is capable of operating as Profile A and is not capable of bridging user data between the MoCA network and an external interface such as Ethernet or USB.</description>
+					</define>
+					<define name="XMOCA_FEATURE_PROFILE_B">
+						<value base="16">00020000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The MoCA device is capable of operating as Profile B using a 100 MHz PHY layer, and is capable of bridging user data through an external interface.</description>
+					</define>
+					<define name="XMOCA_FEATURE_PROFILE_C">
+						<value base="16">00040000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The MoCA device is capable of operating as Profile C using a bonded PHY layer, and is capable of bridging user data through an external interface.</description>
+					</define>
+					<define name="XMOCA_FEATURE_CONCATENATED">
+						<value base="16">00080000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The MoCA device supports concatenated PDUs.</description>
+					</define>
+					<define name="XMOCA_FEATURE_802_1AVB">
+						<value base="16">00200000</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The MoCA device supports IEEE 802.1AVB (Audio Video Bridging) when operating in a MoCA 2.0 or mixed mode network.</description>
+					</define>
+				</definition>
+				<type name="XMoCACapsV0">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to report the V0 capabilities of the MoCA device.</use>
+						<member type="uint32_t" direction="out" name="supportedMoCAVersion" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_SPEC_VERSION">
+							<use>Indicates the MoCA specification version the MoCA interface can support. This shall be one of the XMOCA_SPEC_VERSION_* constants.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="supportedBands" argPassMode="byVal" allowedValue="bitfield" definitions="XMOCA_FREQUENCY_BAND">
+							<use>Bitfield where one or more XMOCA_FREQUENCY_BAND_* named bits are set to indicate the channels supported.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal" allowedValue="bitfield" definitions="XMOCA_FEATURE">
+							<use>Bitfield where one or more XMOCA_FEATURE_* named bits are set to indicate the features supported by this MoCA device.</use>
+						</member>
+						<member type="uint8_t" dimension="XMOCA_VENDOR_STRING_LENGTH" direction="out" name="vendor" argPassMode="byVal">
+							<use>A null terminated ASCII string that identifies the vendor of the MoCA interface.</use>
+						</member>
+						<member type="uint8_t" dimension="XMOCA_HARDWARE_STRING_LENGTH" direction="out" name="hwRevision" argPassMode="byVal">
+							<use>A null terminated ASCII string that identifies the MoCA interface hardware revision level.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="XMoCACapsV1">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>This structure is used to report the V1 capabilities of the MoCA device.</use>
+						<member type="uint32_t" direction="out" name="supportedMoCAVersion" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_SPEC_VERSION">
+							<use>Indicates the MoCA specification version the MoCA interface can support. This shall be one of the XMOCA_SPEC_VERSION_* constants.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="supportedBands" argPassMode="byVal" allowedValue="bitfield" definitions="XMOCA_FREQUENCY_BAND">
+							<use>Bitfield where one or more XMOCA_FREQUENCY_BAND_* named bits are set to indicate the channels supported.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="basicFeatures" argPassMode="byVal" allowedValue="bitfield" definitions="XMOCA_FEATURE">
+							<use>Bitfield where one or more XMOCA_FEATURE_* named bits are set to indicate the features supported by this MoCA device.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="managedFeatures" argPassMode="byVal">
+							<use>Reserved for future use. Shall be set to zero.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="pqosFeatures" argPassMode="byVal">
+							<use>Reserved for future use. Shall be set to zero.</use>
+						</member>
+						<member type="uint8_t" dimension="XMOCA_VENDOR_STRING_LENGTH" direction="out" name="vendor" argPassMode="byVal">
+							<use>A null terminated ASCII string that identifies the vendor of the MoCA interface.</use>
+						</member>
+						<member type="uint8_t" dimension="XMOCA_HARDWARE_STRING_LENGTH" direction="out" name="hwRevision" argPassMode="byVal">
+							<use>A null terminated ASCII string that identifies the MoCA interface hardware revision level.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCACapsEx" fulltype="XMoCACapsEx * const %s" direction="both" name="capabilities" argPassMode="byRef"/>
+			</function>
+			<definition name="XMOCA_EVENT_" definitionType="bitfield">
+				<name>API Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions are for the events that the API library can generate.</description>
+				<define name="XMOCA_EVENT_NODE_JOINED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This MoCA node has joined a MoCA network, or has successfully created a network with another MoCA node.</description>
+				</define>
+				<define name="XMOCA_EVENT_NODE_DROPPED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This MoCA node has lost connection with the MoCA network.</description>
+				</define>
+				<define name="XMOCA_EVENT_NETWORK_TOPOLOGY_CHANGED">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA network topology has changed.</description>
+				</define>
+				<define name="XMOCA_EVENT_NETWORK_NC_HANDOFF">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA NC node has changed.</description>
+				</define>
+				<define name="XMOCA_EVENT_NETWORK_RESET">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA network has reset in response to the function xmoca_l2me_start(XMOCA_L2ME_RESET_REQUEST) or an equivalent L2ME operation started by another MoCA node.</description>
+				</define>
+				<define name="XMOCA_EVENT_RESET_FAILED">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA network has failed to reset in response to the function xmoca_l2me_start(XMOCA_L2ME_RESET_REQUEST).</description>
+				</define>
+				<define name="XMOCA_EVENT_ADMISSION_FAILED_PWD">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>This MoCA node has found a network as part of the network search process, but failed admission due to a wrong or missing password.</description>
+				</define>
+				<define name="XMOCA_EVENT_ADMISSION_FAILED_TURBO">
+					<value base="16">00001000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>This MoCA node has found a network as part of the network search process, but failed admission as the network is in Turbo mode and already has 2 nodes.</description>
+				</define>
+				<define name="XMOCA_EVENT_SEARCH_FAILED">
+					<value base="16">00002000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>This MoCA node has completed the MoCA network search algorithm, failed to find a network to join, and has stopped searching at an implementation-defined point.</description>
+				</define>
+				<define name="XMOCA_EVENT_L2ME_SUCCESS">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The pending L2ME operation has completed successfully.</description>
+				</define>
+				<define name="XMOCA_EVENT_L2ME_FAILED">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The pending L2ME operation has completed unsuccessfully.</description>
+				</define>
+				<define name="XMOCA_EVENT_POWER_STATE_UP">
+					<value base="16">00008000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MoCA interface has successfully returned to power state M0 in response to a client request.</description>
+				</define>
+				<define name="XMOCA_EVENT_POWER_STATE_DOWN">
+					<value base="16">00010000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MoCA interface has successfully changed to power state M1, M2 or M3 in response to a client request.</description>
+				</define>
+				<define name="XMOCA_EVENT_POWER_STATE_WAKEUP">
+					<value base="16">00020000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MoCA interface has made an unexpected transition to power state M0 in response to a network event from the NC.</description>
+				</define>
+				<define name="XMOCA_EVENT_POWER_STATE_FAIL">
+					<value base="16">00040000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The client requested power state transition has failed.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="xmoca_open_event_queue" offset="5">
+				<name>Open an Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Open an event queue and return a file descriptor to the client. The file descriptor can be used to poll for events from this API library.</description>
+				<returns>int</returns>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="queueLength" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xmoca_close_event_queue" offset="6">
+				<name>Close the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Close the event queue.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xmoca_subscribe_events" offset="7">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Subscribe to events that the API library can generate.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="events" argPassMode="byVal" allowedValue="bitfield" definitions="XMOCA_EVENT_"/>
+			</function>
+			<function mandatory="true" name="xmoca_get_event" offset="8">
+				<name>Get Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="XMoCAEvent">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Retrieve the event at the head of the event queue.</use>
+						<member type="uint32_t" direction="out" name="event" argPassMode="byVal">
+							<use>The event, identified by one of the XMOCA_EVENT_* constants.</use>
+						</member>
+						<member type="XMoCAIfName" direction="out" name="ifName" argPassMode="byVal">
+							<use>The name of the MoCA network interface that raised the event.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="XMoCAEvent" fulltype="XMoCAEvent * const %s" direction="out" name="event" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_configure" offset="9">
+				<name>Configure MoCA Interface</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Configure the MoCA interface.</description>
+				<definition name="XMOCA_DEVICE_" definitionType="bitfield">
+					<name>Device Type Option</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="XMOCA_DEVICE_NORMAL">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The device is a conventional MoCA device.</description>
+					</define>
+					<define name="XMOCA_DEVICE_OSP">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The device is an Operator Service Provider (OSP) MoCA device.</description>
+					</define>
+					<define name="XMOCA_DEVICE_TURBO">
+						<value base="16">00000003</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>The device is an OSP MoCA device in Turbo (point-to-point) mode.</description>
+					</define>
+				</definition>
+				<definition name="XMOCA_PRIVACY_MAX_PASSWORD_LENGTH" definitionType="enum">
+					<name>MoCA Password Length</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="XMOCA_PRIVACY_MAX_PASSWORD_LENGTH">
+						<value base="10">17</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The maximum length of a MoCA password.</description>
+					</define>
+				</definition>
+				<type name="XMoCAConfig">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Defines the configuration parameters for the MoCA network interface.</use>
+						<member type="uint32_t" direction="in" name="deviceType" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_DEVICE_">
+							<use>The MoCA device type. This shall be one of the XMOCA_DEVICE_* constants.
+The device may be capable of being only an OSP device (optionally operating in Turbo mode) or a non-OSP device, or being either type of device, as signalled in the MoCA interface capabilities.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="channelFrequency" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_CHANNEL_FREQUENCY_">
+							<use>MoCA 1.x Implementations: The MoCA channel frequency to use. This shall be one of the XMOCA_CHANNEL_FREQUENCY_* constants, selected from the set of XMOCA_FREQUENCY_BAND_* that the device supports.
+If the MoCA device is to operate in the single channel mode, this is the channel on which to join or create a network. This value will always identify a single specific MoCA channel (channel A1 to F8).
+If the MoCA device is not operating in the single channel mode, this is the 'last operating frequency' (LOF) as defined in the MoCA specification for network search behaviour. This may take the value NULL as the factory reset value.
+MoCA 2.0 Implementations: This is the LOF. This may take the value NULL as the factory reset value.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="isSingleChannel" argPassMode="byVal">
+							<use>0: The device shall obey the MoCA channel search protocol.
+1: The device shall operate in the OSP single channel mode, as described in section 3.4.4 of the MoCA v1.1 specification. The frequency to use is specified by the channelFrequency member.
+The value 1 shall only be used if the XMOCA_FEATURE_OSP_DEV feature bit is set in the device capabilities.
+For MoCA 2.0 implementations, the client shall always set this field to 0.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="operatingBand" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_FREQUENCY_BAND_">
+							<use>The MoCA band in which the device shall operate. This shall be one of the XMOCA_FREQUENCY_BAND_* constants supported by the MoCA device .</use>
+						</member>
+						<member type="uint32_t" direction="in" name="beaconChannel" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_CHANNEL_FREQUENCY_">
+							<use>When operating in Band E or Band F, this is the beacon channel for a MoCA 1.x compliant implementation, as required by section 3.4.3 of the MoCA v1.1 specification. This shall be one of the XMOCA_CHANNEL_FREQUENCY_* definitions for MoCA channels E1 - E5 or F1 - F8.
+If not operating in Band E or Band F, or if a MoCA 2.0 compliant implementation, this field shall be 0.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="isPreferredNC" argPassMode="byVal">
+							<use>Whether this MoCA interface is to be a preferred NC node:
+0: The MoCA interface is not to be a preferred NC node.
+1: The MoCA interface is to be a preferred NC node.
+This field is valid only if the XMOCA_FEATURE_NC_SUPPORTED bit is set in the features flag of the MoCA interface capabilities.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="enableBridging" argPassMode="byVal">
+							<use>Whether to enable or disable bridging (where the MoCA interface can act as an intermediate device):
+0: Disable bridging.
+1: Enable bridging.
+The client will only enable bridging if the MoCA interface has indicated that it supports bridging in the interface capabilities, that it is able to function as an intermediate device, and that it is required in the implementation.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="passwordLength" argPassMode="byVal">
+							<use>The length of the password to enable encryption on the MoCA interface.
+If this field has the value 0, the node shall only join or create a MoCA network where the privacy option is not used.
+If this field has a value other than 0, the node shall only join or create a MoCA network where the privacy option is used, and the password is the specified value.
+</use>
+						</member>
+						<member type="uint8_t" dimension="XMOCA_PRIVACY_MAX_PASSWORD_LENGTH" direction="in" name="password" argPassMode="byVal">
+							<use>Password for encrypting and decrypting the transmit and receive packets respectively, most significant digit first. The password shall be between 12 and 17 numeric digits in ASCII format, and shall not contain any letters or special characters. The node shall only join (or create) networks that match the password exactly.
+This field shall be ignored if the passwordLength field is set to 0.
+</use>
+						</member>
+						<member type="int32_t" direction="in" name="txBeaconPowerLevel" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_BEACON_BACKOFF_">
+							<use>The beacon power level. This shall be one of the XMOCA_BEACON_BACKOFF_* constants.
+If the device does not support beacon backoff control, this shall be XMOCA_BEACON_BACKOFF_NONE.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="tabooStart" argPassMode="byVal">
+							<use>The RF channel number of the lowest frequency channel covered by the taboo channel mask.
+The MoCA RF channel number is defined as the transmission centre frequency in multiples of 25 MHz. A frequency of 600 MHz has a MoCA RF channel number of 24.
+If the taboo channels are not yet known, for example they have not yet been dynamically gathered from the existing network, or the interface is not yet part of a MoCA network, this field shall be set to 0.
+</use>
+						</member>
+						<member type="uint32_t" direction="in" name="tabooMask" argPassMode="byVal">
+							<use>A bitmask identifying the taboo channels, as defined in section 3.4 of the MoCA v1.1 specification. A bit value of 1 identifies an unusable channel.
+The most significant 24 bits of this value are significant. The most significant bit represents the lowest frequency in the range (starting at the channel number specified by the tabooStart member). The least significant 8 bits shall be 0.
+If the taboo channels are not yet known, for example they have not yet been dynamically gathered from the existing network, or the interface is not yet part of a MoCA network, this field shall be set to 0.
+</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCAConfig" fulltype="const XMoCAConfig *%s" direction="in" name="config" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_get_status" offset="10">
+				<name>Get MoCA Interface Status</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the current MoCA interface status for this node.</description>
+				<type name="XMoCAStatus">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to get the current MoCA interface status.</use>
+						<member type="uint8_t" direction="out" name="interfaceState" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_INTERFACE_STATE_LINK_">
+							<use>Identifies the current state of the interface. This shall be one of the XMOCA_INTERFACE_STATE_LINK_* constants.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="isNC" argPassMode="byVal">
+							<use>Indicates if the MoCA interface is the NC:
+0: The node is not the NC.
+1: The node is the NC.
+This field is only valid if the interface state is XMOCA_INTERFACE_STATE_LINK_UP (or XMOCA_INTERFACE_STATE_LINK_IDLE, XMOCA_INTERFACE_STATE_LINK_STANDBY or XMOCA_INTERFACE_STATE_LINK_SLEEP if the implementation is MoCA 2.0 complaint and the node is not the NC). In any other state, the client shall ignore this field.
+</use>
+						</member>
+						<member type="uint8_t" direction="out" name="failedAdmissions" argPassMode="byVal">
+							<use>The number of failed admission attempts made by this node in trying to join an existing network. This count is reset when the node enters the Searching state. </use>
+						</member>
+						<member type="uint32_t" direction="out" name="currentFrequency" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_CHANNEL_FREQUENCY_">
+							<use>MoCA 1.x Implementations: Indicates the MoCA channel frequency in use. This shall be one of the XMOCA_CHANNEL_FREQUENCY_* constants other than XMOCA_CHANNEL_FREQUENCY_AUTO.
+This field is only valid if the interface state is XMOCA_INTERFACE_STATE_LINK_UP. In any other state, the client shall ignore this field.
+MoCA 2.0 Implementations: This field shall be ignored if the implementation is MoCA 2.0 compliant.
+</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCAStatus" fulltype="XMoCAStatus * const %s" direction="out" name="status" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_enable" offset="11">
+				<name>Enable MoCA Interface</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Enable the MoCA interface on a MoCA network.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xmoca_disable" offset="12">
+				<name>Disable MoCA Interface</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Disable the MoCA interface on a MoCA network.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+			</function>
+			<definition name="XMOCA_AGGREGATION_BYTES_" definitionType="enum">
+				<name>Protocol Data Unit Aggregation</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>These definitions identify the maximum size of aggregated PDUs.</description>
+				<define name="XMOCA_AGGREGATION_BYTES_NONE">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The implementation does not support aggregated PDUs.</description>
+				</define>
+				<define name="XMOCA_AGGREGATION_BYTES_12KB">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The implementation supports aggregated PDUs up to 12 Kbytes in size.</description>
+				</define>
+				<define name="XMOCA_AGGREGATION_BYTES_16KB">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The implementation supports aggregated PDUs up to 16 Kbytes in size.</description>
+				</define>
+				<define name="XMOCA_AGGREGATION_BYTES_24KB">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The implementation supports aggregated PDUs up to 24 Kbytes in size.</description>
+				</define>
+				<define name="XMOCA_AGGREGATION_BYTES_32KB">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The implementation supports aggregated PDUs up to 32 Kbytes in size.</description>
+				</define>
+				<define name="XMOCA_AGGREGATION_BYTES_48KB">
+					<value base="16">05</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The implementation supports aggregated PDUs up to 48 Kbytes in size.</description>
+				</define>
+				<define name="XMOCA_AGGREGATION_BYTES_64KB">
+					<value base="16">06</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The implementation supports aggregated PDUs up to 64 Kbytes in size.</description>
+				</define>
+			</definition>
+			<definition name="XMOCA_MANAGED_" definitionType="bitfield">
+				<name>Managed Data Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>This definition identifies the type of data structure to be read from the managed node.</description>
+				<define name="XMOCA_MANAGED_STATS_PHY">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>PHY layer statistics for 'this' node are to be read - the XMoCAPhyStats structure. This corresponds to table 7-1 in the MoCA v1.1 specification.</description>
+				</define>
+				<define name="XMOCA_MANAGED_MAC_CTRL">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MAC layer control parameters for 'this' node are to be read - the XMoCAMacCtrl structure. This corresponds to table 7-2 in the MoCA v1.1 specification.</description>
+				</define>
+				<define name="XMOCA_MANAGED_PHY_CTRL_1">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The PHY layer control parameters for 'this' node are to be read - the XMoCAPhyCtrl_1 structure. This corresponds to the first part of table 7-3 in the MoCA v1.1 specification.</description>
+				</define>
+				<define name="XMOCA_MANAGED_PHY_CTRL_2">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>PHY control parameters relating to how 'this' node communicates with a specified destination node within the MoCA network are to be read - the XMoCAPhyCtrl_2 structure. This corresponds to the later part of table 7-3 in the MoCA v1.1 specification.</description>
+				</define>
+				<define name="XMOCA_MANAGED_PHY_CTRL_3">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MoCA 2.0 PHY layer control parameters for 'this' node are to be read - the XMoCAPhyCtrl_3 structure.</description>
+				</define>
+				<define name="XMOCA_MANAGED_PHY_CTRL_4">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MoCA 2.0 PHY layer control parameters relating to how 'this' node communicates with a specified destination node within the MoCA network are to be read - the XMoCAPhyCtrl_4 structure.</description>
+				</define>
+				<define name="XMOCA_MANAGED_PHY_STATUS">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>PHY layer status information for 'this' node is to be read - the XMoCAPhyStatus structure.</description>
+				</define>
+				<define name="XMOCA_MANAGED_TPC_READ">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The current state of transmission power control (TPC) is to be read.</description>
+				</define>
+				<define name="XMOCA_MANAGED_TPC_WRITE">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>TPC is to be enabled or disabled, as described in sections 7.11 and 17 of the MoCA v2.0 specification.</description>
+				</define>
+				<define name="XMOCA_MANAGED_AVB_ENABLE">
+					<value base="16">00000200</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Enable IEEE 802.1AVB support and set the Designated MSRPDU Node (DMN).</description>
+				</define>
+				<define name="XMOCA_MANAGED_PRIVACY_READ">
+					<value base="16">00000400</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Read the current state of MoCA network privacy.</description>
+				</define>
+				<define name="XMOCA_MANAGED_UPF_RETRANS_READ">
+					<value base="16">00000800</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Read the state of MPDU retransmission for unicast prioritised flows.</description>
+				</define>
+				<define name="XMOCA_MANAGED_UPF_RETRANS_WRITE">
+					<value base="16">00001000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Enable or disable MPDU retransmission for unicast prioritised flows.</description>
+				</define>
+				<define name="XMOCA_MANAGED_PER_READ">
+					<value base="16">00002000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Read the error rate mode for MPDUs belonging to non-PQoS flows.</description>
+				</define>
+				<define name="XMOCA_MANAGED_PER_WRITE">
+					<value base="16">00004000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Set the error rate mode for MPDUs belonging to non-PQoS flows.</description>
+				</define>
+				<define name="XMOCA_MANAGED_QOS_POLICING_READ">
+					<value base="16">00008000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Read the current setting for QoS policing.</description>
+				</define>
+				<define name="XMOCA_MANAGED_QOS_POLICING_WRITE">
+					<value base="16">00010000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Enable or disable QoS policing.</description>
+				</define>
+				<define name="XMOCA_MANAGED_TLP_READ">
+					<value base="16">00020000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Read the current minimum and maximum values for the 'time in the listening phase' (TLP) when performing a network search.</description>
+				</define>
+				<define name="XMOCA_MANAGED_TLP_WRITE">
+					<value base="16">00040000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Write the minimum and maximum values for TLP.</description>
+				</define>
+				<define name="XMOCA_MANAGED_MR_SEQUENCE_READ">
+					<value base="16">00080000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The sequence number associated with the Master Reset (MR) transaction is to be read.</description>
+				</define>
+				<define name="XMOCA_MANAGED_MR_SEQUENCE_WRITE">
+					<value base="16">00100000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The sequence number associated with the MR transaction is to be written.</description>
+				</define>
+				<define name="XMOCA_MANAGED_AGGREGATION_READ">
+					<value base="16">00200000</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The packet aggregation capability is being queried.</description>
+				</define>
+			</definition>
+			<type name="XMoCAPhyStats">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure holds the PHY layer statistics for a managed device, as defined in table 7-1 of the MoCA v1.1 specification.</use>
+					<member type="uint32_t" direction="out" name="txPktCount" argPassMode="byVal">
+						<use>The count of packets transmitted at the PHY layer by this node.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="rxPktCount" argPassMode="byVal">
+						<use>The count of packets received at the PHY layer by this node.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="totalErrPkts" argPassMode="byVal">
+						<use>If the MoCA device is unable to identify the source of packets with bad CRCs, as identified by the XMOCA_FEATURE_BAD_CRC_TOTAL feature bit in the device capabilities, this field is the total count of PHY layer packets received with a bad CRC.
+If the MoCA device is able to provide a breakdown of bad packets by source node, this field shall be ignored, and the errPktCount array used instead.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="errPktCount" dimension="MAX_MOCA_NODES" argPassMode="byVal">
+						<use>An array of the count of PHY layer packets that were received with a bad CRC or that were scheduled to be received but never arrived.
+The array contains the bad packet counts from each node on the network, and is indexed by MoCA node ID. Not present nodes, and the host node generate counts of 0.
+This field is only used if the MoCA device is capable of providing a breakdown of bad packets by source node. Otherwise, this field shall be ignored, and the totalErrPkts field used instead.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAMacCtrl">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure holds the MAC layer control information for a managed device, as defined in table 7-2 of the MoCA v1.1 specification.</use>
+					<member type="XMoCAGuid" direction="out" name="nodeGuid" dimension="MAX_MOCA_NODES" argPassMode="byVal">
+						<use>An array of GUIDs, identifying the GUID/MAC address of the nodes on the network.
+Absent nodes shall have a GUID of { 0, 0, 0, 0, 0, 0, 0, 0 }.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAPhyCtrl_1">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure holds the PHY layer control information, part 1, for a managed device, as defined in the first part of table 7-3 of the MoCA v1.1 specification.
+The information in this structure relates to the node on which the query is being made.
+</use>
+					<member type="uint32_t" direction="out" name="qam256Flag" argPassMode="byVal">
+						<use>Whether this node is able to transmit a QAM-256 constellation on its subcarriers:
+0: QAM-256 support cannot be determined.
+1: QAM-256 is not supported.
+2: QAM-256 is supported.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="tabooStart" argPassMode="byVal">
+						<use>The RF channel number of the lowest frequency channel covered by the taboo channel mask. It is derived from the TABOO_MASK_START field of the current Beacon frame.
+The MoCA RF channel number is defined as the transmission centre frequency in multiples of 25 MHz. A frequency of 600 MHz has a MoCA RF channel number of 24.
+See section 3.3.6 of the MoCA v1.1 specification.
+If the taboo channels are not yet known, for example they have not yet been dynamically gathered from the existing network, or the interface is not yet part of a MoCA network, this field shall be set to 0.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="tabooMask" argPassMode="byVal">
+						<use>A bitmask identifying the taboo channels, as defined in section 3.4 of the MoCA v1.1 specification. A bit value of 1 identifies an unusable channel.
+The most significant 24 bits of this value are significant. The most significant bit represents the lowest frequency in the range (starting at the channel number specified by the tabooStart member). The least significant 8 bits of this value shall be 0.
+If the taboo channels are not yet known, for example they have not yet been dynamically gathered from the existing network, or the interface is not yet part of a MoCA network, this field shall be set to 0.
+</use>
+					</member>
+					<member type="XMoCABroadcastProfile" direction="out" name="broadcastProfile" argPassMode="byVal">
+						<use>The PHY layer transmit profile used by this node when broadcasting to all other nodes on the MoCA network.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="beaconBackoff" argPassMode="byVal">
+						<use>The power level reduction applied to beacon transmissions when this node is the NC. This shall be one of the XMOCA_BEACON_BACKOFF_* constants.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAPhyCtrlNodeInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure holds the data queried as part of MoCA v1.1 specification Managed Device Node Management Parameters of Type PHY Control that vary depending on the destination node.</use>
+					<member type="XMoCAModulationProfile" direction="out" name="modulationProfile" argPassMode="byVal">
+						<use>The unicast modulation profile used by the host node when communicating with the destination node.</use>
+					</member>
+					<member type="int8_t" direction="out" name="estimatedRxLevel" argPassMode="byVal">
+						<use>The estimated receive power level from the destination node.
+This value is in dBm, estimated ±1 dBm.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="txPowerReduction" argPassMode="byVal">
+						<use>The transmit power level reduction applied by the host node when communicating with the destination node.
+This value is in dB. A value of '1' represents a power reduction of 1 dB.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAPhyCtrl_2">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure holds the PHY layer control information, part 2, for a managed device, as defined in table 7-3 of the MoCA v1.1 specification.
+The information in this structure relates to how 'this' node communicates with a specified destination node within the MoCA network.
+</use>
+					<member type="uint8_t" direction="out" name="nodeId" argPassMode="byVal">
+						<use>The destination node to query for the PHY layer control information. This is specified by the client when calling the function.</use>
+					</member>
+					<member type="XMoCAPhyCtrlNodeInfo" direction="out" name="phyInfo" argPassMode="byVal">
+						<use>The PHY layer control information relating to the specified destination node.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAPhyCtrl_3">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure holds the PHY layer control information for a managed MoCA 2.0 compliant device.
+The information in this structure relates to the node on which the query is being made.
+</use>
+					<member type="uint8_t" direction="out" name="nodeId" argPassMode="byVal">
+						<use>The MoCA node number of this interface.</use>
+					</member>
+					<member type="int32_t" direction="out" name="txPower" argPassMode="byVal">
+						<use>The transmit power of this MoCA interface, in units of 0.1 dBm.</use>
+					</member>
+					<member type="XMoCA20BroadcastProfile" direction="out" name="bcProfile" argPassMode="byVal">
+						<use>The MoCA 2.0 broadcast transmission profile used by this MoCA node.</use>
+					</member>
+					<member type="uint8_t" dimension="XMOCA_SOFTWARE_STRING_LENGTH" direction="out" name="swRevision" argPassMode="byVal">
+						<use>A null-terminated ASCII string identifying the MoCA interface software version.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAPhyCtrl_4">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>The information in this structure relates to how 'this' MoCA 2.0 node communicates with a specified destination node within the MoCA network.</use>
+					<member type="uint8_t" direction="in" name="nodeId" argPassMode="byVal">
+						<use>The destination node to query for the PHY layer control information. This is specified by the client when calling the function.</use>
+					</member>
+					<member type="int8_t" direction="out" name="rxPower" argPassMode="byVal">
+						<use>The estimated receive power level from the destination node.
+This value is in dBm, estimated ±1 dBm.
+</use>
+					</member>
+					<member type="uint8_t" direction="out" name="txBackoff" argPassMode="byVal">
+						<use>The transmit power level reduction applied by the host node when communicating with the destination node.
+This value is in dB. A value of '1' represents a power reduction of 1 dB.
+</use>
+					</member>
+					<member type="XMoCA20ModulationProfile" direction="out" name="txProfile" argPassMode="byVal">
+						<use>The unicast modulation profile used by the host node when transmitting to the destination node, on the primary PHY.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="isRxQam1024" argPassMode="byVal">
+						<use>Whether the destination node supports QAM-1024 reception:
+0: the destination node does not support QAM-1024 reception.
+1: the destination node does support QAM-1024 reception.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAPhyStatus">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure holds PHY layer status information.
+The information in this structure relates to the node on which the query is being made.
+</use>
+					<member type="uint8_t" direction="out" name="channelNumber" argPassMode="byVal">
+						<use>The RF channel number on which beacons are being transmitted, in multiples of 25 MHz.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="primaryOffset" argPassMode="byVal">
+						<use>The offset (if any) between the centre frequency specified by the channelNumber field and the centre frequency of the primary channel.
+0: The centre frequency of the primary channel is the same as the frequency specified by the channelNumber field.
+1: The centre frequency of the primary channel is 25 MHz above the frequency specified by the channelNumber field.
+2: The centre frequency of the primary channel is 25 MHz below the frequency specified by the channelNumber field.
+</use>
+					</member>
+					<member type="uint8_t" direction="out" name="secondaryOffset" argPassMode="byVal">
+						<use>The offset between the frequencies of the primary and secondary channels.
+0: There is no secondary channel.
+1: The frequency of the secondary channel is below the frequency of the primary channel. The channel number of the secondary channel is the primary channel number minus 5.
+2: The frequency of the secondary channel is above the frequency of the primary channel. The channel number of the secondary channel is the primary channel number plus 5.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAMacUpfCtrl">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure determines which unicast prioritised QoS flows are to have the MPDUs retransmitted in the event of uncorrectable errors, as required by section 17 of the MoCA MAC/PHY v2.0 specification.</use>
+					<member type="uint8_t" direction="both" name="flowCount" argPassMode="byVal">
+						<use>The number of unicast prioritised flows that are to have retransmission enabled.
+0: Disable retransmission for unicast prioritised flows. Ignore the flows field.
+All other values: The number of flow IDs pointed to by the flows field.
+</use>
+					</member>
+					<member type="XMoCAFlowId" direction="both" name="flows" argPassMode="byRef">
+						<use>Pointer to an array of PQoS flow IDs. These flows are to have retransmission enabled. All other flows are unchanged.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAPhyTlp">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure holds the minimum and maximum time, in seconds, that the node should spend in the listening phase when performing a network search, as required by section 17 of the MoCA MAC/PHY v2.0 specification.</use>
+					<member type="uint8_t" direction="both" name="minTlp" argPassMode="byVal">
+						<use>The minimum number of seconds a node is required to stay in the listening phase of a network search.</use>
+					</member>
+					<member type="uint8_t" direction="both" name="maxTlp" argPassMode="byVal">
+						<use>The maximum number of seconds a node is required to stay in the listening phase of a network search.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAAggregation">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure holds the PDU and byte counts for the packet aggregation operations supported by this interface.</use>
+					<member type="uint8_t" direction="out" name="pdu" argPassMode="byVal">
+						<use>The maximum number of PDUs in one aggregate that can be received by this node.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="bytes" argPassMode="byVal">
+						<use>The maximum number of bytes in one aggregate that can be received by this node. This shall be one of the XMOCA_AGGREGATION_BYTES_* constants.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAManagedInfo">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="3"/>
+				</removal>
+				<struct>
+					<use>This structure contains a union of the MoCA managed information data structures.</use>
+					<union name="u">
+						<use></use>
+						<member type="XMoCAPhyStats" direction="out" name="phyStats" argPassMode="byVal">
+							<use>Information about the MoCA PHY layer statistics.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_STATS_PHY.
+</use>
+						</member>
+						<member type="XMoCAMacCtrl" direction="out" name="macCtrl" argPassMode="byVal">
+							<use>Information about the MoCA MAC layer control.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_MAC_CTRL.
+</use>
+						</member>
+						<member type="XMoCAPhyCtrl_1" direction="out" name="phyCtrl1" argPassMode="byVal">
+							<use>Information about the MoCA PHY layer of 'this' node that is common to all destination nodes.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PHY_CTRL_1.
+</use>
+						</member>
+						<member type="XMoCAPhyCtrl_2" direction="out" name="phyCtrl2" argPassMode="byVal">
+							<use>Information about the MoCA PHY layer that is specific to a particular destination node.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PHY_CTRL_2.
+</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<type name="XMoCAManagedInfo">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure contains a union of the MoCA managed information data structures.</use>
+					<union name="u">
+						<use></use>
+						<member type="XMoCAPhyStats" direction="out" name="phyStats" argPassMode="byVal">
+							<use>Information about the MoCA PHY layer statistics.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_STATS_PHY.
+</use>
+						</member>
+						<member type="XMoCAMacCtrl" direction="out" name="macCtrl" argPassMode="byVal">
+							<use>Information about the MoCA MAC layer control.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_MAC_CTRL.
+</use>
+						</member>
+						<member type="XMoCAPhyCtrl_1" direction="out" name="phyCtrl1" argPassMode="byVal">
+							<use>Information about the MoCA PHY layer of 'this' node that is common to all destination nodes.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PHY_CTRL_1.
+</use>
+						</member>
+						<member type="XMoCAPhyCtrl_2" direction="out" name="phyCtrl2" argPassMode="byVal">
+							<use>Information about the MoCA PHY layer that is specific to a particular destination node.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PHY_CTRL_2.
+</use>
+						</member>
+						<member type="XMoCAPhyCtrl_3" direction="out" name="phyCtrl3" argPassMode="byVal">
+							<use>MoCA 2.0 information about the PHY layer of 'this' node.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PHY_CTRL_3.
+</use>
+						</member>
+						<member type="XMoCAPhyCtrl_4" direction="both" name="phyCtrl4" argPassMode="byVal">
+							<use>Information about how 'this' MoCA 2.0 node communicates with a specified destination node within the MoCA network.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PHY_CTRL_4.
+</use>
+						</member>
+						<member type="XMoCAPhyStatus" direction="out" name="phyStatus" argPassMode="byVal">
+							<use>Status information for the PHY layer(s).
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PHY_STATUS.
+</use>
+						</member>
+						<member type="XMoCAGuid" direction="in" name="avbDmn" argPassMode="byVal">
+							<use>The MAC address of the designated MSRPDU node expressed as a GUID, to enable and configure IEEE 802.1AVB operation, or the address { 0, 0, 0, 0, 0, 0, 0, 0 } to disable IEEE 802.1AVB operation.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_AVB_ENABLE.
+</use>
+						</member>
+						<member type="uint8_t" direction="out" name="privacy" argPassMode="byVal">
+							<use>The state of the privacy setting of the MoCA network.
+0: The privacy state is not known. For example, the node is not part of a MoCA network.
+1: The network is operating in non-privacy mode.
+2: The node is a member of a network with privacy enabled.
+This field is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PRIVACY_READ.
+</use>
+						</member>
+						<member type="XMoCAMacUpfCtrl" direction="both" name="retrans" argPassMode="byVal">
+							<use>Read or set the unicast prioritised QoS flows whose retransmission is to be enabled.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_UPF_RETRANS_READ or XMOCA_MANAGED_UPF_RETRANS_WRITE.
+</use>
+						</member>
+						<member type="uint8_t" direction="both" name="perMode" argPassMode="byVal">
+							<use>Read or set the error rate profile to be used with all non-PQoS flow MPDUs.
+0: Use Normal Packet Error Ratio (NPER) mode.
+1: Use Very Low Packet Error Ratio (VLPER) mode.
+This field is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_PER_READ or XMOCA_MANAGED_PER_WRITE.
+</use>
+						</member>
+						<member type="uint8_t" direction="both" name="tpcCtrl" argPassMode="byVal">
+							<use>Read or set the state of closed loop transmit power control.
+0: Disable TPC.
+1: Enable TPC.
+This field is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_TPC_READ or XMOCA_MANAGED_TPC_WRITE.
+</use>
+						</member>
+						<member type="uint8_t" direction="both" name="qosPolicing" argPassMode="byVal">
+							<use>Read or set the state of QoS policing.
+0: Disable QoS policing.
+1: Enable QoS policing.
+This field is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_QOS_POLICING_READ or XMOCA_MANAGED_QOS_POLICING_WRITE.
+</use>
+						</member>
+						<member type="XMoCAPhyTlp" direction="both" name="tlpMinMax" argPassMode="byVal">
+							<use>Read or set the limits for the listening phase of the network search operation. Refer to section 20.2 of the MoCA MAC/PHY v2.0 specification.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_TLP_READ or XMOCA_MANAGED_TLP_WRITE.
+</use>
+						</member>
+						<member type="uint16_t" direction="both" name="seqNum" argPassMode="byVal">
+							<use>On reading, the sequence number used in the last MR transaction.
+On writing, the sequence number to be used in the next MR transaction.
+This field is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_MR_SEQUENCE_READ or XMOCA_MANAGED_MR_SEQUENCE_WRITE.
+</use>
+						</member>
+						<member type="XMoCAAggregation" direction="out" name="aggregation" argPassMode="byVal">
+							<use>The PDU aggregation capabilities of the implementation.
+This structure is valid if the function parameter in function xmoca_managed_query() is XMOCA_MANAGED_AGGREGATION_READ.
+</use>
+						</member>
+						<member type="uint8_t" dimension="100" direction="both" name="reserved" argPassMode="byVal">
+							<use>Reserved for future use.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<definition name="XMOCA_L2ME_FMR_QUERY" definitionType="enum">
+				<name>Query</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>				
+				<obsoletion>
+					<documentIdentifier issue="3"/>
+				</obsoletion>
+				<define name="XMOCA_L2ME_FMR_QUERY">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The Full Mesh Rate (FMR) information for the network may be read.</description>
+					<removal>
+						<documentIdentifier issue="3"></documentIdentifier>
+					</removal>
+				</define>
+				<define name="XMOCA_L2ME_FMR_QUERY">
+					<value base="ref">XMOCA_L2ME_FMR_QUERY_1_X</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>CAUTION!
+The following definition is considered obsolete as of Issue 3 of FOS-ICD-121 - OSI MoCA Networking Supplement.
+This definition will be removed from a future version of this specification.
+The Full Mesh Rate (FMR) information for the network may be read.
+</description>
+					<obsoletion>
+						<documentIdentifier issue="3"/>
+					</obsoletion>
+				</define>
+			</definition>
+			<definition name="XMOCA_L2ME_" definitionType="bitfield">
+				<name>L2ME Transaction</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>The L2ME transaction to be performed.</description>
+				<define name="XMOCA_L2ME_FMR_QUERY_1_X">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The FMR information for the network is to be read.</description>
+				</define>
+				<define name="XMOCA_L2ME_FMR_QUERY_2_0">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The FMR information for the network is to be read.</description>
+				</define>
+				<define name="XMOCA_L2ME_RESET_REQUEST">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MoCA network reset transaction is to be started, with the aim of causing the Network Search algorithm to be restarted.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_CREATE_REQUEST">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Create a PQoS flow.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_UPDATE_REQUEST">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Update the parameters of a PQoS flow.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_QUERY_REQUEST">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Query the parameters of a PQoS flow present in the MoCA network.</description>
+				</define>
+			</definition>
+			<type name="XMoCAL2meNodeFmr">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is used to hold the FMR information for a single MoCA node, for NPER profiles.</use>
+					<member type="uint16_t" direction="out" name="ofdmb" argPassMode="byVal">
+						<use>The least significant 11 bits of this field represent the FMR OFDMB field of a node, as defined in section 3.16.3.2 of the MoCA v1.1 specification.
+The most significant 5 bits shall be 0.
+</use>
+					</member>
+					<member type="uint8_t" direction="out" name="gap" argPassMode="byVal">
+						<use>The least significant 5 bits of this field are the inter-symbol gap, as defined in section 3.16.3.2 of the MoCA v1.1 specification.
+The most significant 3 bits shall be 0.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAL2meFmrResult">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is used to hold the FMR data for a MoCA 1.x node, or a MoCA 2.0 node operating in a MoCA 1.x network. The structure is used as the response to the L2ME transaction XMOCA_L2ME_FMR_QUERY_1_X.</use>
+					<member type="XMoCAL2meNodeFmr" dimension="MAX_MOCA_NODES" direction="out" name="nodeFmr" argPassMode="byVal">
+						<use>An array of FMR data elements, identifying the inter-symbol gaps and number of bits per OFDM symbol.
+Element nodeFmr[0] refers to MoCA node 0, and so on.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAL2meFmrNodeResult">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is used to hold the FMR query results for a single node.</use>
+					<struct name="rxNode[MAX_MOCA_NODES]">
+						<use/>
+						<member type="uint8_t" direction="out" name="gapNper" argPassMode="byVal">
+							<use>Normal PER gap, as defined by GAP_NPER of table 6-62 of the MoCA v2.0 specification.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="gapVlper" argPassMode="byVal">
+							<use>Very low PER gap, as defined by GAP_VLPER of table 6-62 of the MoCA v2.0 specification.
+This value shall be 0 for a MoCA 1.x node in a mixed network, or a MoCA 2.0 node operating in a MoCA 1.x network.
+</use>
+						</member>
+						<member type="uint16_t" direction="out" name="ofdmbNper" argPassMode="byVal">
+							<use>Bits per symbol for the normal PER profile, as defined by OFDMB_NPER of table 6-62 of the MoCA v2.0 specification.</use>
+						</member>
+						<member type="uint16_t" direction="out" name="ofdmbVler" argPassMode="byVal">
+							<use>Bits per symbol for the very low PER profile, as defined by OFDMB_VLPER of table 6-62 of the MoCA v2.0 specification.
+This value shall be 0 for a MoCA 1.x node in a mixed network, or a MoCA 2.0 node operating in a MoCA 1.x network.
+</use>
+						</member>
+					</struct>
+					<member type="uint8_t" direction="out" name="gapGcd" argPassMode="byVal">
+						<use>Gap for the GCD profile, as defined by table 6-62 of the MoCA v2.0 specification.</use>
+					</member>
+					<member type="uint16_t" direction="out" name="ofdmbGcd" argPassMode="byVal">
+						<use>Bits per symbol for the GCD profile, as defined by table 6-62 of the MoCA v2.0 specification.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAL2meFmrNodeResult20">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is used to hold the FMR data for a MoCA 2.0 network. The structure is used as the response to the L2ME transaction XMOCA_L2ME_FMR_QUERY_2_0.</use>
+					<member type="XMoCAL2meFmrNodeResult" direction="out" name="txNodeData" argPassMode="byVal" dimension="MAX_MOCA_NODES">
+						<use>The OFDM bit loading data associated with the sending node.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XMOCA_L2ME_PQOS_DESTINATION_" definitionType="enum">
+				<name>PQoS Flow Destination Type</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>These definitions identify the destination type of a PQoS flow that is being created.</description>
+				<define name="XMOCA_L2ME_PQOS_DESTINATION_UNICAST">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>A unicast flow is being requested. The MSDUs are directed toward a single destination host.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DESTINATION_MULTICAST">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>A multicast flow is being requested. The MSDUs are directed toward multiple hosts, all of whom are members of the multicast group.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DESTINATION_BROADCAST">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>A broadcast flow is being requested. The MSDUs are directed to all hosts on the MoCA LAN segment.</description>
+				</define>
+			</definition>
+			<definition name="XMOCA_L2ME_PQOS_PROTOCOL_" definitionType="enum">
+				<name>PQoS Flow Protocol Type</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>These definitions identify the Layer 2 network protocol associated with a PQoS flow.</description>
+				<define name="XMOCA_L2ME_PQOS_PROTOCOL_UNSPECIFIED">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The protocol is unspecified.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_PROTOCOL_UDP">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The protocol is UDP.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_PROTOCOL_TCP">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The protocol is TCP.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_PROTOCOL_RTP">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The protocol is RTP over UDP.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_PROTOCOL_MPEG2">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The protocol is UDP carrying MPEG-2 transport stream packets.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_PROTOCOL_HTTP">
+					<value base="16">05</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The protocol is HTTP over TCP.</description>
+				</define>
+			</definition>
+			<definition name="XMOCA_L2ME_PQOS_RULE_" definitionType="enum">
+				<name>PQoS Flow Ingress Classification Rule Type</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>These definitions identify the rule used by the MoCA PHY driver to associate MSDUs with a PQoS flow. All ingress MSDUs matching the selected criteria will be considered to be part of the given flow.</description>
+				<define name="XMOCA_L2ME_PQOS_RULE_ETHERNET_DA">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Match MSDUs using the destination address of the Ethernet frame only.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_RULE_DSCP_DA">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Match MSDUs using the Ethernet destination address and IP DSCP bits only. MSDUs shall not have a VLAN tag.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_RULE_VLAN_DA">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Match MSDUs using the Ethernet destination address and VLAN priority bits. The DSCP bits shall be ignored.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_RULE_VLAN_DSCP">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>If the MSDU carries a VLAN priority tag, then use it with the Ethernet destination address to decide if the PQoS flow applies. If no VLAN tag is present, then use rule XMOCA_L2ME_PQOS_RULE_DSCP_DA.</description>
+				</define>
+			</definition>
+			<definition name="XMOCA_L2ME_PQOS_DECISION_" definitionType="enum">
+				<name>PQoS Response Decision</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>These definitions identify the response of the L2ME to a client request.</description>
+				<define name="XMOCA_L2ME_PQOS_DECISION_SUCCESS">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The request was successful.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_EXISTS">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The request failed. The specified PQoS flow already exists. This response shall not be used for the Update Flow request.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_INGRESS_BW">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The request failed. The PQoS flow cannot be created or updated as the ingress node has insufficient bandwidth.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_EGRESS_BW">
+					<value base="16">05</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The request failed. The PQoS flow cannot be created or updated as the egress node has insufficient bandwidth.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_FLOWS">
+					<value base="16">06</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The request failed. The PQoS flow cannot be created as too many flows already exist at the ingress or egress nodes.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_TSPEC">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The request failed. The PQoS flow cannot be created or updated as either the ingress or egress nodes cannot support the TSPEC value (the set of parameters defining the quality of service of a traffic flow).</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_INVALID_DA">
+					<value base="16">09</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The request failed. The PQoS flow cannot be created as the destination MAC address does not exist.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_EXPIRED">
+					<value base="16">0A</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow update operation failed as the flow no longer exists, or is within 10 seconds of expiring.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_BURST_SIZE">
+					<value base="16">0B</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create or update operation failed as the specified burstSize is too large.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_RETRANSMIT">
+					<value base="16">0C</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create operation failed as the specified retries cannot be supported.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_MULTICAST_FLOWS">
+					<value base="16">0D</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create operation failed as the ingress node is unable to support additional multicast flows.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_INGRESS_RULE">
+					<value base="16">0E</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create operation failed due to a violation of the classification rules at the ingress node.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_INGRESS_M1">
+					<value base="16">0F</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create operation failed as the ingress node is in power state M1.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_NOT_FOUND">
+					<value base="16">10</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow update operation failed as the specified flow does not exist in the MoCA network.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_AGGREGATED_STPS">
+					<value base="16">11</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create or update operation failed due to lack of transmission slots on the MoCA network.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_AGGREGATED_TXPS">
+					<value base="16">12</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create or update operation failed due to lack of PQoS transmission slots on the MoCA network.</description>
+				</define>
+				<define name="XMOCA_L2ME_PQOS_DECISION_AGGREGATED_UNUSABLE">
+					<value base="16">13</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The PQoS flow create or update operation failed as the link between the ingress and egress nodes is unusable.</description>
+				</define>
+			</definition>
+			<type name="XMoCAL2mePqosFlowCreateRequest">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is used to request the creation of a PQoS flow.</use>
+					<member type="uint8_t" direction="in" name="flowType" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_L2ME_PQOS_DESTINATION_">
+						<use>The destination address type for the flow. This shall be one of the XMOCA_L2ME_PQOS_DESTINATION_* constants.</use>
+					</member>
+					<member type="XMoCAFlowId" direction="in" name="flowId" argPassMode="byVal">
+						<use>The unique flow identifier to be assigned to this flow. This value is used to identify the flow if subsequently updating the flow.
+For multicast flows, this is the MAC multicast group address.
+</use>
+					</member>
+					<member type="uint16_t" direction="in" name="packetSize" argPassMode="byVal">
+						<use>The Ethernet frame size (in octets, including the VLAN tag but excluding the FCS) used in the PQoS flow admission/rejection criteria.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="maxLatency" argPassMode="byVal">
+						<use>The maximum latency associated with this flow.
+0: Unspecified.
+1 - 255: latency in milliseconds.
+This field shall be ignored by the L2ME if the network is operating in MoCA 1.x mode, or in mixed mode and the destination node is a MoCA 1.x node.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="averageRate" argPassMode="byVal">
+						<use>If maxLatency greater than or equal to 10, this field is used to calculate the average rate (in Kbits/s) of the flow over the maxLatency interval according to the following equation:
+average rate = (averageRate/255) * peakRate
+If maxLatency less than 10, this field is ignored.
+</use>
+					</member>
+					<member type="uint32_t" direction="in" name="flowTag" argPassMode="byVal">
+						<use>An ID value supplied by the client to identify the request.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="destination" argPassMode="byVal" dimension="6">
+						<use>The Ethernet destination MAC address for the MSDUs that comprise the PQoS flow.
+This field is used to match the Ethernet destination address (DA) of MSDUs when applying the relevant ingress classification rule.
+</use>
+					</member>
+					<member type="uint32_t" direction="in" name="peakRate" argPassMode="byVal">
+						<use>The least significant 24 bits of this field specify the requested peak flow rate in Kbits/s.
+The most significant 8 bits of this field shall be zero.
+</use>
+					</member>
+					<member type="uint32_t" direction="in" name="leaseTime" argPassMode="byVal">
+						<use>The number of seconds for which this flow is requested. A value of 0 specifies 'forever'.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="burstSize" argPassMode="byVal">
+						<use>The maximum number of Kbits to be transmitted in any 1 second interval.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="retries" argPassMode="byVal">
+						<use>The maximum number of retries for each MSDU of the flow.
+Only 0, 1, 2 or 3 retries are allowed. Other values shall not be used.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="perType" argPassMode="byVal">
+						<use>Identifies the robustness of the message.
+0: Normal packet error rate (NPER).
+1: Very low packet error rate(VLPER).
+Other values shall not be used.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="inOrder" argPassMode="byVal">
+						<use>In order delivery flag.
+0: The client has not specified any preference about the MSDU delivery order.
+1: The MSDUs may be delivered out of order.
+2: The client prefers that MSDUs be delivered in the same order as transmitted.
+Other values shall not be used.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="protocol" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_L2ME_PQOS_PROTOCOL_">
+						<use>The Layer 2 network protocol associated with the PQoS flow. This shall be one of the XMOCA_L2ME_PQOS_PROTOCOL_* constants.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="ingressClass" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_L2ME_PQOS_RULE_">
+						<use>The ingress classification rule. This shall be one of the XMOCA_L2ME_PQOS_RULE_* constants.
+This value cannot be changed by the function XMOCA_L2ME_PQOS_UPDATE_REQUEST.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="vlanTag" argPassMode="byVal">
+						<use>If ingressClass is XMOCA_L2ME_PQOS_RULE_VLAN_DA or XMOCA_L2ME_PQOS_RULE_VLAN_DSCP, the least significant 3 bits of this field are matched against the MSDU VLAN priority tag field. The most significant 5 bits of this field shall be zero.
+This field shall be ignored for other ingressClass values.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="dscpTag" argPassMode="byVal">
+						<use>If ingressClass is XMOCA_L2ME_PQOS_RULE_DSCP_DA or XMOCA_L2ME_PQOS_RULE_VLAN_DSCP, the least significant 3 bits of this field are matched against the most significant 3 bits of the MSDU DSCP field. The most significant 5 bits of this field shall be zero.
+This field shall be ignored for other ingressClass values.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAL2mePqosFlowDataResponse">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is the L2ME response to a request to create, update or query a PQoS flow.</use>
+					<member type="uint8_t" direction="out" name="responseCode" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_L2ME_PQOS_DECISION_">
+						<use>The L2ME response to the client request. This shall be one of the XMOCA_L2ME_PQOS_DECISION_* constants.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="leaseLeft" argPassMode="byVal">
+						<use>The remaining PQoS flow lease time, in seconds. A value of 0xFFFFFFFF specifies that the lease does not expire.</use>
+					</member>
+					<member type="XMoCAFlowId" direction="out" name="flowId" argPassMode="byVal">
+						<use>The flow ID of the requested flow.
+For multicast flows, this is the MAC multicast group address.
+</use>
+					</member>
+					<member type="uint16_t" direction="out" name="packetSize" argPassMode="byVal">
+						<use>The packet size (in octets) associated with the original PQoS flow creation request.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="maxLatency" argPassMode="byVal">
+						<use>The maximum latency associated with this flow.
+0: Unspecified.
+1 - 255: latency in milliseconds.
+</use>
+					</member>
+					<member type="uint8_t" direction="out" name="averageRate" argPassMode="byVal">
+						<use>If maxLatency greater than or equal to 10, this field is used to calculate the average rate (in Kbits/s) of the flow over the maxLatency interval according to the following equation:
+average rate = (averageRate/255) * peakRate
+If maxLatency less than 10, this field is ignored.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="flowTag" argPassMode="byVal">
+						<use>The identification value supplied by the client.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="destination" argPassMode="byVal" dimension="6">
+						<use>The Ethernet destination MAC address for the MSDUs that comprise the PQoS flow.
+This field is used to match the Ethernet DA of MSDUs when applying the relevant ingress classification rule.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="peakRate" argPassMode="byVal">
+						<use>The least significant 24 bits of this field specify the requested peak rate in Kbits/s.
+The most significant 8 bits of this field shall be zero.
+The value of this field is from the most recent Create or Update operation on the flow specified by the flowId field.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="leaseTime" argPassMode="byVal">
+						<use>The number of seconds for which this flow was requested. A value of 0 specifies 'forever'.
+The value of this field is from the most recent Create or Update operation on the flow specified by the flowId field.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="burstSize" argPassMode="byVal">
+						<use>The maximum number of Kbits transmitted in any 1 second interval, as determined from the TSPEC parameters.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="ingressClass" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_L2ME_PQOS_RULE_">
+						<use>The ingress classification rule. This shall be one of the XMOCA_L2ME_PQOS_RULE_* constants.
+This value cannot be changed by the function XMOCA_L2ME_PQOS_UPDATE_REQUEST.
+</use>
+					</member>
+					<member type="uint8_t" direction="out" name="vlanTag" argPassMode="byVal">
+						<use>If ingressClass is XMOCA_L2ME_PQOS_RULE_VLAN_DA or XMOCA_L2ME_PQOS_RULE_VLAN_DSCP, the least significant 3 bits of this field are matched against the MSDU VLAN priority tag field. The most significant 5 bits of this field shall be zero.
+This field shall be ignored for other ingressClass values.
+</use>
+					</member>
+					<member type="uint8_t" direction="out" name="dscpTag" argPassMode="byVal">
+						<use>If ingressClass is XMOCA_L2ME_PQOS_RULE_DSCP_DA or XMOCA_L2ME_PQOS_RULE_VLAN_DSCP, the least significant 3 bits of this field are matched against the most significant 3 bits of the MSDU DSCP field. The most significant 5 bits of this field shall be zero.
+This field shall be ignored for other ingressClass values.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAL2mePqosFlowUpdateRequest">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is used to request the update of a PQoS flow.</use>
+					<member type="XMoCAFlowId" direction="in" name="flowId" argPassMode="byVal">
+						<use>The flow identifier of the flow to update. The specified flow must already exist.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="packetSize" argPassMode="byVal">
+						<use>The Ethernet frame size (in octets, including VLAN tag but excluding the FCS) used in the calculations to admit or update the PQoS flow.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="flowTag" argPassMode="byVal">
+						<use>An ID value supplied by the client to identify the request.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="destination" argPassMode="byVal" dimension="6">
+						<use>The Ethernet destination MAC address for the MSDUs that comprise the PQoS flow.
+This field is used to match the Ethernet destination address (DA) of MSDUs when applying the relevant ingress classification rule.
+</use>
+					</member>
+					<member type="uint32_t" direction="in" name="peakRate" argPassMode="byVal">
+						<use>The least significant 24 bits of this field specify the requested peak flow rate in Kbits/s.
+The most significant 8 bits of this field shall be zero.
+</use>
+					</member>
+					<member type="uint32_t" direction="in" name="leaseTime" argPassMode="byVal">
+						<use>The number of additional seconds for which this flow is requested. A value of 0 specifies 'forever'.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="burstSize" argPassMode="byVal">
+						<use>The maximum number of Kbits to be transmitted in any 1 second interval.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XMoCAL2meQuery">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="3"></documentIdentifier>
+				</removal>
+				<struct>
+					<use>This structure provides input parameters for the MoCA L2ME operation required.</use>
+					<member type="uint32_t" direction="in" name="operation" argPassMode="byVal">
+						<use>The L2ME operation to be performed. This shall be one of the XMOCA_L2ME_* constants.</use>
+					</member>
+					<union name="u">
+						<use></use>
+						<member type="XMoCAGuid" direction="in" name="node" argPassMode="byVal">
+							<use>The MoCA node whose FMR data is being queried. This structure is valid if the operation member is XMOCA_L2ME_FMR_QUERY.</use>
+						</member>
+						<member type="uint8_t" dimension="80" direction="in" name="reserved" argPassMode="byVal">
+							<use>Reserved for future use.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<type name="XMoCAL2meQuery">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure provides input parameters for the MoCA L2ME operation required.</use>
+					<member type="uint32_t" direction="in" name="operation" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_L2ME_">
+						<use>The L2ME operation to be performed. This shall be one of the XMOCA_L2ME_* transaction definition constants.</use>
+					</member>
+					<union name="u">
+						<use></use>
+						<member type="XMoCAGuid" direction="in" name="node" argPassMode="byVal">
+							<use>The MoCA node whose FMR data is being queried.
+This structure is valid if the operation member is XMOCA_L2ME_FMR_QUERY_1_X.
+</use>
+						</member>
+						<member type="uint16_t" direction="in" name="nodeMask" argPassMode="byVal">
+							<use>The set of MoCA nodes whose FMR data is to be queried. Set bit 0 to 1 to query nodeId 0, set bit 1 to 1 to query nodeId 1, and so on.
+This field is valid if the operation member is XMOCA_L2ME_FMR_QUERY_2_0.
+</use>
+						</member>
+						<member type="XMoCAL2mePqosFlowCreateRequest" direction="in" name="create" argPassMode="byVal">
+							<use>Defines the PQoS flow to be created.
+This structure is valid if the operation member is XMOCA_L2ME_PQOS_CREATE_REQUEST.
+</use>
+						</member>
+						<member type="XMoCAL2mePqosFlowUpdateRequest" direction="in" name="update" argPassMode="byVal">
+							<use>Defines the PQoS flow to be updated.
+This structure is valid if the operation member is XMOCA_L2ME_PQOS_UPDATE_REQUEST.
+</use>
+						</member>
+						<member type="XMoCAFlowId" direction="in" name="query" argPassMode="byVal">
+							<use>The PQoS flow to query.
+This structure is valid if the operation member is XMOCA_L2ME_PQOS_QUERY_REQUEST.
+</use>
+						</member>
+						<member type="uint8_t" dimension="80" direction="in" name="reserved" argPassMode="byVal">
+							<use>Reserved for future use.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<type name="XMoCAL2meResult">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="3"></documentIdentifier>
+				</removal>
+				<struct>
+					<use>This structure is used to hold the result of a MoCA L2ME operation.</use>
+					<member type="uint32_t" direction="out" name="operation" argPassMode="byVal">
+						<use>The L2ME operation whose results are being retrieved. This shall be one of the XMOCA_L2ME_* constants </use>
+					</member>
+					<union name="u">
+						<use></use>
+						<member type="XMoCAL2meFmrResult" direction="out" name="fmr" argPassMode="byVal">
+							<use>The FMR data of the MoCA node that was queried. This structure is valid if the operation member is XMOCA_L2ME_FMR_QUERY.</use>
+						</member>
+						<member type="uint8_t" dimension="80" direction="out" name="reserved" argPassMode="byVal">
+							<use>Reserved for future use.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<type name="XMoCAL2meResult">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>This structure is used to hold the result of a MoCA L2ME operation.</use>
+					<member type="uint32_t" direction="in" name="operation" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_L2ME_">
+						<use>The L2ME operation whose results are being retrieved. This shall be one of the XMOCA_L2ME_* transaction definition constants </use>
+					</member>
+					<union name="u">
+						<use></use>
+						<member type="XMoCAL2meFmrResult" direction="out" name="fmr" argPassMode="byVal">
+							<use>The FMR data for the MoCA node that was queried.
+This structure is valid if the operation member is XMOCA_L2ME_FMR_QUERY_1_X.
+</use>
+						</member>
+						<member type="XMoCAL2meFmrNodeResult20" direction="out" name="fmr20" argPassMode="byVal">
+							<use>The FMR data for the MoCA 2.0 nodes that were queried.
+This structure is valid if the operation member is XMOCA_L2ME_FMR_QUERY_2_0.
+</use>
+						</member>
+						<member type="XMoCAL2mePqosFlowDataResponse" direction="out" name="create" argPassMode="byVal">
+							<use>The status and PQoS flow data for the created flow.
+This structure is valid if the operation member is XMOCA_L2ME_PQOS_CREATE_REQUEST.
+</use>
+						</member>
+						<member type="XMoCAL2mePqosFlowDataResponse" direction="out" name="update" argPassMode="byVal">
+							<use>The status and PQoS flow data for the updated flow.
+This structure is valid if the operation member is XMOCA_L2ME_PQOS_UPDATE_REQUEST.
+</use>
+						</member>
+						<member type="XMoCAL2mePqosFlowDataResponse" direction="out" name="query" argPassMode="byVal">
+							<use>The status and PQoS flow data for the queried flow.
+This structure is valid if the operation member is XMOCA_L2ME_PQOS_QUERY_REQUEST.
+</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<definition name="XMOCA_RLAPM_ENTRIES" definitionType="enum">
+				<name>XMoCARlapm</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XMOCA_RLAPM_ENTRIES">
+					<value base="10">66</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The number of Receive Level Added PHY Margin (RLAPM) entries in the rlapmValue array.</description>
+				</define>
+			</definition>
+			<type name="XMoCARlapm">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is an array of 66 values. Each value is the Receive Level Added PHY Margin (RLAPM) for one value of Global Aggregate Received Power Level (GARPL).</use>
+					<member type="uint8_t" dimension="XMOCA_RLAPM_ENTRIES" direction="both" name="rlapmValue" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="true" name="xmoca_get_interface_info" offset="13">
+				<name>Get MoCA Interface Info</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the MoCA interface information for this node.</description>
+				<type name="XMoCAInterfaceInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure defines the MoCA network interface information.</use>
+						<member type="uint32_t" direction="out" name="nodeId" argPassMode="byVal">
+							<use>The MoCA node number of this interface.</use>
+						</member>
+						<member type="int32_t" direction="out" name="txPower" argPassMode="byVal">
+							<use>The transmit power of this MoCA interface, in units of 0.1 dBm.</use>
+						</member>
+						<member type="uint8_t" direction="out" name="privacyEnabled" argPassMode="byVal">
+							<use>Indicates if privacy is enabled on this MoCA interface:
+0: Privacy is not enabled.
+1: Privacy is enabled.
+</use>
+						</member>
+						<member type="XMoCABroadcastProfile" direction="out" name="bcProfile" argPassMode="byVal">
+							<use>MoCA 1.x Implementations: The broadcast transmission profile used by this MoCA node.
+MoCA 2.0 Implementations: This field shall be ignored.
+</use>
+						</member>
+						<member type="uint8_t" dimension="XMOCA_SOFTWARE_STRING_LENGTH" direction="out" name="swRevision" argPassMode="byVal">
+							<use>A null-terminated ASCII string identifying the MoCA interface software version.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCAInterfaceInfo" fulltype="XMoCAInterfaceInfo * const %s" direction="out" name="info" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_get_network_info" offset="14">
+				<name>Get MoCA Network Info</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the MoCA network information.</description>
+				<type name="XMoCANetworkInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure defines the MoCA network information.</use>
+						<member type="uint32_t" direction="out" name="ncNodeId" argPassMode="byVal">
+							<use>Identifier of the NC node within the MoCA network.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="numConnectedNodes" argPassMode="byVal">
+							<use>The total number of MoCA nodes connected in the network. The count includes 'this' node and the NC.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="specVersion" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_SPEC_VERSION_">
+							<use>The version of the MoCA specification to which the network is operating. This shall be one of the XMOCA_SPEC_VERSION_* constants, and is derived from the MOCA_VERSION field of the most recent Beacon frame.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCANetworkInfo" fulltype="XMoCANetworkInfo * const %s" direction="out" name="info" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_get_node_info" offset="15">
+				<name>Get MoCA Node Information</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get node-level statistics for this MoCA node.</description>
+				<type name="XMoCAMacStats">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure carries the MoCA node MAC GUID and statistics.</use>
+						<member type="uint32_t" direction="out" name="txPktCount" argPassMode="byVal">
+							<use>The count of packets transmitted at the MAC layer by this node.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="rxPktCount" argPassMode="byVal">
+							<use>The count of packets received at the MAC layer by this node.</use>
+						</member>
+						<member type="XMoCAGuid" direction="out" name="nodeGuid" argPassMode="byVal">
+							<use>The MAC address of this node, expressed as an XMoCAGuid.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCAMacStats" fulltype="XMoCAMacStats * const %s" direction="out" name="info" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_managed_get_caps" offset="16">
+				<name>Query supported Managed Device Operations</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Determine the set of managed device operations available from this MoCA node.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="supported" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_managed_query" offset="17">
+				<name>Make a Managed Device Query</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve managed device information from this MoCA node.</description>
+			    <returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="function" argPassMode="byVal"/>
+				<parameter type="XMoCAManagedInfo" fulltype="XMoCAManagedInfo * %s" direction="both" name="data" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="xmoca_l2me_get_caps" offset="18">
+				<name>Query Supported L2ME Operations</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Determine the set of L2ME operations available from this MoCA node and the completion timeout value.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="timeout" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="operations" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="xmoca_l2me_start" offset="19">
+				<name>Start an Asynchronous L2ME Operation</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Start an asynchronous L2ME operation.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCAL2meQuery" fulltype="XMoCAL2meQuery * %s" direction="in" name="data" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="xmoca_l2me_get_results" offset="20">
+				<name>retrieve the results From a Completed L2ME Operation</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the results from a completed L2ME operation.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCAL2meResult" fulltype="XMoCAL2meResult * const %s" direction="both" name="result" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="xmoca_l2me_cancel" offset="21">
+				<name>Cancel a Pending L2ME Operation</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Cancel the pending L2ME operation.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xmoca_get_phy_margin" offset="22">
+				<name>Get Subcarrier Added PHY Margin</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Read the SAPM values for the ACMT subcarriers.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t * const %s" direction="out" name="addMarginArray" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_set_phy_margin" offset="23">
+				<name>Set Subcarrier Added PHY Margin</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the SAPM values for the ACMT subcarriers.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t *%s" direction="in" name="addMarginArray" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_enable_sapm" offset="24">
+				<name>Enable Subcarrier Added PHY Margin</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Enable or disable the SAPM functionality.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" direction="in" name="enable" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_set_arpl" offset="25">
+				<name>Set Aggregate Received Power Level Threshold</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the threshold for the aggregate receive power level during the Link Maintenance Operation (LMO) cycle. See section 8.6 of the MoCA v1.1 specification.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="int8_t" fulltype="const int8_t %s" direction="in" name="arpl" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_get_rlapm" offset="26">
+				<name>Get Receive Level Added PHY Margin Values</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the values used in the RLAPM table.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCARlapm" fulltype="XMoCARlapm * const %s" direction="out" name="rlapm" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_set_rlapm" offset="27">
+				<name>Set Receive Level Added PHY Margin Values</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the values used in the RLAPM table.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="XMoCARlapm" fulltype="const XMoCARlapm * %s" direction="in" name="rlapm" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_enable_rlapm" offset="28">
+				<name>Enable Receive Level Added PHY Margin</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Enable or disable the RLAPM functionality.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" direction="in" name="enable" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xmoca_bande_function" offset="29">
+				<name>Perform Band E Extension Function</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>CAUTION!
+The following function is considered obsolete as of Issue 3 of FOS-ICD-121  MoCA Networking Supplement Interface Control Document.
+This function is replaced by the L2ME functions.
+This function will be removed from a future version of this specification.
+Perform a specified Band E function.</description>
+				<obsoletion>
+					<documentIdentifier issue="3"/>
+				</obsoletion>
+				<definition name="XMOCA_BAND_E_" definitionType="enum">
+					<name>Operation Type</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This value identifies the function to be performed.</description>
+					<obsoletion>
+						<documentIdentifier issue="3"/>
+					</obsoletion>	
+					<define name="XMOCA_BAND_E_RESET">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>A MAC/PHY layer reset is to be performed, followed by a network search. This operation may only be performed if operating in Band E on a MoCA 1.x network, but applies to any band for a MoCA 2.0 network.</description>
+					</define>
+				</definition>
+				<type name="XMoCABandEInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="3"/>
+					</obsoletion>	
+					<union name="">
+						<use>This structure is used to pass the parameters associated with the function. The member of the union to be accessed is determined by the requirements of the specific function.</use>
+						<member type="void" direction="in" name="unused" argPassMode="byRef">
+							<use>This union member is associated with the MoCA reset function, which has no parameters. The value of this field shall always be ((void*)0).</use>
+						</member>
+						<member type="void" direction="in" name="reserved" argPassMode="byRef">
+							<use>This field is reserved for future use.</use>
+						</member>
+					</union>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="function" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_BAND_E_"/>
+				<parameter type="XMoCABandEInfo" fulltype="XMoCABandEInfo * %s" direction="both" name="info" argPassMode="byRef"/>
+			</function>
+			<definition name="XMOCA_TEST_" definitionType="bitfield">
+				<name>Test Functions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XMOCA_TEST_CONTINUOUS_TX">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA device supports the continuous transmit power test function.</description>
+				</define>
+				<define name="XMOCA_TEST_MAC_LOOPBACK">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA device supports the MAC loopback test function.</description>
+				</define>
+				<define name="XMOCA_TEST_BRIDGING_TEST">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA device supports the bridging test function.</description>
+				</define>
+				<define name="XMOCA_TEST_RX_ONLY">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The MoCA device supports the receive only test function.</description>
+				</define>
+				<define name="XMOCA_TEST_SET_CHANNEL">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MoCA device supports the set channel test function.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="xmoca_test_get_caps" offset="30">
+				<name>Query Supported Test Functions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="functions" argPassMode="byRef" allowedValue="bitfield" definitions="XMOCA_TEST_"/>
+			</function>
+			<function mandatory="true" name="xmoca_test_function" offset="31">
+				<name>Execute Test Function</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The set of test functions supported by this device has been queried by calling function xmoca_test_get_caps().
+The MoCA network interface is in a state in which the specified test function can be executed, as detailed in table 31.
+</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="function" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xmoca_set_phy_margin_ex" offset="32">
+				<name>Extended Set Subcarrier Added PHY Margin</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>Set the SAPM values for the ACMT subcarriers for the primary and secondary PHYs.</description>
+				<definition name="XMOCA_SAPM_" definitionType="enum">
+					<name>PHY Layer Segment Group</name>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>These definitions specify the PHY layer segment group of carriers to which to apply the array of SAPM values.</description>
+					<define name="XMOCA_SAPM_PRIMARY_LOW">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>Apply the SAPM array to the lower 240 carriers in the primary PHY.</description>
+					</define>
+					<define name="XMOCA_SAPM_PRIMARY_HIGH">
+						<value base="16">02</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>Apply the SAPM array to the higher 240 carriers in the primary PHY.</description>
+					</define>
+					<define name="XMOCA_SAPM_SECONDARY_LOW">
+						<value base="16">03</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>Apply the SAPM array to the lower 240 carriers in the secondary PHY.</description>
+					</define>
+					<define name="XMOCA_SAPM_SECONDARY_HIGH">
+						<value base="16">04</value>
+						<creation>
+							<documentIdentifier issue="3"/>
+						</creation>
+						<description>Apply the SAPM array to the higher 240 carriers in the secondary PHY.</description>
+					</define>
+				</definition>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s" direction="in" name="phySegment" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_SAPM_"/>
+				<parameter type="uint8_t" fulltype="const uint8_t * %s" direction="in" name="addMarginArray" argPassMode="byRef"/>
+			</function>
+			<definition name="XMOCA_POWER_WAKEUP_REASON_" definitionType="bitfield">
+				<name>Node Wake Up Cause</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>These definitions identify the possible network events that can cause the Wake-on-Network-Event function to be triggered. Refer to section 12.1 of MoCA v2.0 specification for further details.</description>
+				<define name="XMOCA_POWER_WAKEUP_REASON_UNICAST">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>Unicast data has been addressed to this node. This corresponds to POWER_STATE(UCST_PEN).</description>
+				</define>
+				<define name="XMOCA_POWER_WAKEUP_REASON_TOPOLOGY">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>There has been a change in network topology. This corresponds to POWER_STATE(WUP_NT).</description>
+				</define>
+				<define name="XMOCA_POWER_WAKEUP_REASON_OTHER">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The NC has requested wake-up for other reasons. This corresponds to POWER_STATE(WUP_UR).</description>
+				</define>
+				<define name="XMOCA_POWER_WAKEUP_REASON_BROADCAST">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The NC is about to relay broadcast data to the node. This corresponds to POWER_STATE(BCST_REC).</description>
+				</define>
+				<define name="XMOCA_POWER_WAKEUP_REASON_VERSION">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The MOCA_VERSION field in the Beacon messages has changed. This corresponds to POWER_STATE(NET_VER).</description>
+				</define>
+				<define name="XMOCA_POWER_WAKEUP_REASON_MOCA_1X">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The NC has changed to a MoCA 1.x compliant node. This corresponds to POWER_STATE(NC_1x).</description>
+				</define>
+			</definition>
+			<definition name="XMOCA_POWER_STATE_" definitionType="bitfield">
+				<name>Node Power State</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>These definitions identify the node power states. They are defined in section 12 of the MoCA v2.0 specification.</description>
+				<define name="XMOCA_POWER_STATE_M0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The node is in power state M0 (Up).</description>
+				</define>
+				<define name="XMOCA_POWER_STATE_M1">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The node is in power state M1 (Idle).</description>
+				</define>
+				<define name="XMOCA_POWER_STATE_M2">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The node is in power state M2 (Standby).</description>
+				</define>
+				<define name="XMOCA_POWER_STATE_M3">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>The node is in power state M3 (Sleep).</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="xmoca_request_power_state" offset="33">
+				<name>Request Power State</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>Request a change of power state of the MoCA interface.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="state" argPassMode="byVal" allowedValue="enum" definitions="XMOCA_POWER_STATE_"/>
+			</function>
+			<function mandatory="true" name="xmoca_query_power_state" offset="34">
+				<name>Query Power State</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>Determine the current power state of the MoCA interface.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * %s" direction="out" name="state" argPassMode="byRef" allowedValue="enum" definitions="XMOCA_POWER_STATE_"/>
+			</function>
+			<function mandatory="true" name="xmoca_power_set_wake_up_mask" offset="35">
+				<name>Configure the Wake-Up Causes</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>Specify the network event(s) that shall cause the node to wake up.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="causes" argPassMode="byVal" allowedValue="bitfield" definitions="XMOCA_POWER_WAKEUP_REASON_"/>
+			</function>
+			<function mandatory="true" name="xmoca_power_get_wake_up_cause" offset="36">
+				<name>Get the Wake-Up Causes</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>Get the network event(s) that caused the node to wake up.</description>
+				<returns>int32_t</returns>
+				<parameter type="XMoCAIfName" fulltype="const XMoCAIfName %s" direction="in" name="ifName" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="cause" argPassMode="byRef" allowedValue="bitfield" definitions="XMOCA_POWER_WAKEUP_REASON_"/>
+			</function>
+		</interface>
+	</group>
+</helper>

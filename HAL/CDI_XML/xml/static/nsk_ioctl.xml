@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+	<version startissue="0">
+		<filename>CDI/include/nsk_ioctl.h</filename>
+		<contents>/*
+CDI header file for NSK IOCTL definitions.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_NSK_IOCTL_H__
+#define __NDS_CDI_NSK_IOCTL_H__
+
+/* NSK Supplement devices */
+#ifndef CDI_NSK_ID
+#ifdef __NDS_CDI_STRICT_IOCTL
+#error CDI_NSK_ID not defined.
+#else
+#define CDI_NSK_ID CDI_INVALID_ID
+#endif
+#endif
+
+
+#define CDI_DEV_NSKEMM_BASE   (0x00U)
+#define CDI_DEV_NSKNSK_BASE   (0x10U)
+
+/* Smartcard Reader reserved range in common_ioctl.h: 0x60 to 0x7f */
+#define CDI_DEV_NSKSCRDR_BASE  (0x60U)
+
+/* CmChannel reserved range in common_ioctl.h: 0x58 to 0x5f */
+#define CDI_DEV_NSKCMCHANNEL_BASE  (0x58U)
+
+/* TpidProxy reserved range in common_ioctl.h: 0x68 to 0x6f */
+#define CDI_DEV_NSKTPIDPROXY_BASE  (0x68U)
+
+/* M2MChannel reserved range in common_ioctl.h: 0x88 to 0x8f */
+#define CDI_DEV_NSKM2MCHANNEL_BASE   (0x88U)
+
+#endif /* __NDS_CDI_NSK_IOCTL_H__ */
+/* End of File. */
+
+		</contents>
+	</version>
+</staticheader>

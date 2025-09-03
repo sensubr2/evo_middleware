@@ -1,0 +1,80 @@
+COMPILER  = /cygdrive/k/toolchain-7401/bin
+ICC       = $(COMPILER)/mipsel-linux-uclibc-g++
+ICC_C      = $(COMPILER)/mipsel-linux-uclibc-gcc
+ILIBR     = $(COMPILER)/mipsel-linux-uclibc-ar.exe -r
+RM        = rm -f
+MKDIR     = mkdir -p
+
+TARGET    = BCRM
+#DEBUG_TARGET   = Debug
+#RELEASE_TARGET = Release
+DEBUG_OUTPUT    =  $(NDS_BUILD_ROOT)/$(DEBUG_TARGET)
+RELEASE_OUTPUT    =  $(NDS_BUILD_ROOT)/$(RELEASE_TARGET)
+LIB_SUFFIX=a
+LIB_TARGET = $(RELEASE_OUTPUT)/lib$(LIB_TARGET_NAME).$(LIB_SUFIX)
+LIB_TARGET_DEBUG = $(DEBUG_OUTPUT)/lib$(LIB_TARGET_NAME)_debug.$(LIB_SUFFIX)
+
+INCDIRS = -I../ucos_wrap/inc -I./inc -I../hdi4/inc
+
+
+
+CFLAGS = -c -DPLATFORM_bcm97038 -DPLAYBACK_SUPPORTED -DCDI_IOCTL_DEFINITIONS=\"ioctl_magic.h\" -DCDI -D_XOPEN_SOURCE=600 -DMIPS -DCQ74069 -DIS_LITTLE_ENDIAN -D__LITTLE_ENDIAN -DPLAYBACK_SUPPORTED -g
+
+DEBUG_CFLAGS = -c -DPLATFORM_bcm97038 -DPLAYBACK_SUPPORTED -DCDI_IOCTL_DEFINITIONS=\"ioctl_magic.h\" -DCDI -D_XOPEN_SOURCE=600 -DMIPS -DCQ74069 -DIS_LITTLE_ENDIAN -D__LITTLE_ENDIAN -DPLAYBACK_SUPPORTED -g
+
+OBJECTS  = $(addsuffix .o, $(basename $(SOURCES)))
+
+RELEASE_OBJECTS = $(addprefix $(RELEASE_OUTPUT)/,$(OBJECTS))
+DEBUG_OBJECTS = $(addprefix $(DEBUG_OUTPUT)/,$(OBJECTS))
+
+
+.PHONY : all mkdirs debug release clean cleanAll
+
+all : mkdirs $(MODULES) $(LIB_TARGET) $(LIB_TARGET_DEBUG)
+
+mkdirs:
+	@echo "*** making directories: $(RELEASE_OUTPUT) $(DEBUG_OUTPUT)"
+	$(MKDIR) $(RELEASE_OUTPUT) $(DEBUG_OUTPUT)
+
+$(LIB_TARGET) : $(RELEASE_OBJECTS)
+	echo   "*** creating library $@: modules=$(MODULES) release_objects=$(RELEASE_OBJECTS)"
+	echo "wildcard=$(wildcard $(NDS_BUILD_ROOT)/$(RELEASE_TARGET)/$@/*.o)"
+	$(ILIBR) $@ $(RELEASE_OBJECTS) $(wildcard $(NDS_BUILD_ROOT)/$(RELEASE_TARGET)/$@/*.o)
+
+$(LIB_TARGET_DEBUG) : $(DEBUG_OBJECTS)
+	echo   "*** creating library $@: modules=$(MODULES), debug_objects=$(DEBUG_OBJECTS), o-files=$(DEBUG_TARGET)/$(module)/*.o"	
+	$(ILIBR) $@ $(DEBUG_OBJECTS) \
+	$(foreach module, $(MODULES), \
+	$(wildcard $(NDS_BUILD_ROOT)/$(DEBUG_TARGET)/$(module)/*.o))
+
+
+$(MODULES):
+	echo   "*** recursing into module $@"
+	echo $(MAKE) -C $@ $(MAKECMDGOALS)
+	$(MAKE) -C $@ $(MAKECMDGOALS)
+# 	@echo "@=$@, wildcard returned: $(wildcard $(NDS_BUILD_ROOT)/$(DEBUG_TARGET)/$@/*.o)"
+# 	/cygdrive/k/toolchain-7401/bin/mipsel-linux-uclibc-ar.exe -r $(LIB_TARGET_DEBUG) $(wildcard $@/*.o)
+
+$(RELEASE_OUTPUT)/%.o : src/%.cpp
+	$(ICC) $(INCDIRS) $(CFLAGS) -o $@ $^ 
+
+$(DEBUG_OUTPUT)/%.o : src/%.cpp
+	$(ICC) $(INCDIRS) $(DEBUG_CFLAGS) -o $@ $^ 
+
+$(RELEASE_OUTPUT)/%.o : src/%.c
+	$(ICC_C) $(INCDIRS) $(CFLAGS) -o $@ $^ 
+
+$(DEBUG_OUTPUT)/%.o : src/%.c
+	$(ICC_C) $(INCDIRS) $(DEBUG_CFLAGS) -o $@ $^ 
+
+$(RELEASE_OUTPUT)/%.o : src/%.s
+	$(ICC_C) $(INCDIRS) $(CFLAGS) -o $@ $^ 
+
+$(DEBUG_OUTPUT)/%.o : src/%.s
+	$(ICC_C) $(INCDIRS) $(DEBUG_CFLAGS) -o $@ $^ 
+
+clean :
+	$(RM) $(LIB_TARGET) $(LIB_TARGET_DEBUG)
+	$(RM) $(RELEASE_OBJECTS) $(DEBUG_OBJECTS)
+
+cleanAll : clean

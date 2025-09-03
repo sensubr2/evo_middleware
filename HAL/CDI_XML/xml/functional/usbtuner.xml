@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="usbtuner">
+	<documentIdentifier issue="1"/>
+	<header name="nds/xusbtuner.h">
+		<status cre="1"/>
+		<section name="Placeholder">
+			<status cre="1"/>
+		</section>
+	</header>
+</interface>

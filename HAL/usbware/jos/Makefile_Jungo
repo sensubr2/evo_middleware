@@ -1,0 +1,41 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=..
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jos_mem.$(OBJ_EXT) jos_sync.$(OBJ_EXT) jos_general.$(OBJ_EXT) \
+	 jos_entry.$(OBJ_EXT) jinit.$(OBJ_EXT) jos_driver.$(OBJ_EXT) \
+	 jos_device.$(OBJ_EXT) jos_bus.$(OBJ_EXT)
+	 
+ifdef DEBUG
+    C_OBJS += debug_init.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_BUS_PCI
+    C_OBJS += jos_pci.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_JHOST
+    C_OBJS += jhost_init.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_JOS_MBUF
+    C_OBJS += jos_mbuf.$(OBJ_EXT)
+endif
+
+ifdef CONFIG_USB_TESTING
+    NEED_TEST_PARAM=1
+endif
+
+ifdef CONFIG_TEST
+    NEED_TEST_PARAM=1
+    C_INCLUDES += -I$(TOPDIR)/test
+endif
+
+ifdef NEED_TEST_PARAM
+    C_OBJS += test_param.$(OBJ_EXT)
+endif
+
+L_TARGET = jos.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

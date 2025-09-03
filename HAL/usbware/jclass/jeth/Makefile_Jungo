@@ -1,0 +1,20 @@
+# Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com
+TOPDIR=../..
+include $(TOPDIR)/envir.mak
+
+C_OBJS = jeth.$(OBJ_EXT) \
+	jeth_utils.$(OBJ_EXT) \
+	jeth_mii.$(OBJ_EXT) \
+	jeth_iface.$(OBJ_EXT) \
+	jeth_adapter.$(OBJ_EXT)
+
+L_TARGET = jeth.$(LIB_EXT)
+
+SUBDIRS+=generic
+SUBDIRS+=asix
+
+ifdef CONFIG_JHOST_ETH_PEGASUS_SUPPORT
+    SUBDIRS+=pegasus
+endif
+
+include $(TOPDIR)/rules.mak

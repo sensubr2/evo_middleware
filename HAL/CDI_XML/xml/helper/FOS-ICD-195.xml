@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="DSG" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="2">FOS-ICD-193</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface DSG Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="DSG_BASE" name="DSG">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description>This document describes the functions for DSG used by a Fusion-OS client to communicate with the Docsis System Gateway modem.</description>
+			<apiEntry apiType="singleton">DSG</apiEntry>
+			<helperIncludeFile>CDI/nds/xdsg.h</helperIncludeFile>
+			<helperIncludes>poll.h</helperIncludes>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>sys/types.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<definition name="XDSG_INTERFACE_V" definitionType="bitfield">
+				<name>Interface Version</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The interface versions supported by the XDSG interface.</description>
+				<define name="XDSG_INTERFACE_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xdsg_initialise" offset="1">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Initialise the XDSG API library.</description>
+				<returns>int32_t</returns>
+			</function>
+			<function mandatory="true" name="xdsg_terminate" offset="2">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Terminate the XDSG API library.</description>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xdsg_get_interface_versions" offset="3">
+				<name>Get Interface Versions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Query the interface versions supported by the XDSG interface.</description>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="versions" argPassMode="byRef" allowedValue="bitfield" definitions="XDSG_INTERFACE_V"/>
+			</function>
+<!-- Function offset="4" is reserved for xdsg_get_interface() at the end of the header. -->
+			<function mandatory="true" name="xdsg_get_num_devices_fp" offset="5" TypedefFuncPtr="yes">
+				<name>Get Number of eCM/DSG Devices</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the number of eCM/DSG devices currently operating.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="numDevices" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_get_device_info_by_num_fp" offset="6" TypedefFuncPtr="yes">
+				<name>Get eCM/DSG Device Details by Index</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the details of an eCM/DSG device specified by device index.</description>
+				<type name="XDSGDeviceInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure define the details of an eCM/DSG device.</use>
+						<member type="DeviceName" direction="out" name="device" argPassMode="byVal">
+							<use>The device name.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="deviceNumber" argPassMode="byVal"/>
+				<parameter type="XDSGDeviceInfo" fulltype="XDSGDeviceInfo * const %s" direction="out" name="deviceInfo" argPassMode="byRef"/>
+			</function>
+			<definition name="XDSG_TIMEOUT_" definitionType="enum">
+				<name>DSG Timeout</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Notes
+An eCM/DSG device must apply timers in accordance with the state diagrams detailed in CM-SP-DSG-I23-130404 - Data-Over-Cable Service Interface Specifications - DOCSIS Set-top Gateway (DSG) Interface Specification, and raise the timeout events as subscribed to by the client.
+Refer to CM-SP-DSG-I23-130404 for further details of the timeout periods listed below, and details of the expected behaviour of the client when a timer expires.
+</description>
+				<define name="XDSG_TIMEOUT_TDSG1">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The timeout period for the DSG channel during initialisation of the eCM/DSG device. The default value is 2 seconds.</description>
+				</define>
+				<define name="XDSG_TIMEOUT_TDSG2">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The timeout period for the DSG channel during normal operation of the eCM/DSG device. The default value is 600 seconds.</description>
+				</define>
+				<define name="XDSG_TIMEOUT_TDSG3">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The two-way retry timer which determines when the eCM/DSG device attempts to reconnect with the CMTS and establish two-way connectivity. The default value is 300 seconds.</description>
+				</define>
+				<define name="XDSG_TIMEOUT_TDSG4">
+					<value base="16">00000003</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The one-way retry timer which determines when the eCM/DSG device attempts to rescan for a downstream DOCSIS channel that contains DSG packets after a XDSG_TIMEOUT_TDSG2 timeout. The default value is 1800 seconds.</description>
+				</define>
+			</definition>
+			<definition name="XDSG_OPERATING_MODE_" definitionType="enum">
+				<name>DSG Operating Mode</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XDSG_OPERATING_MODE_DISABLED">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Disabled mode of operation. DSG is not operational in the STB.</description>
+				</define>
+				<define name="XDSG_OPERATING_MODE_BASIC">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>DSG Basic operating mode.</description>
+				</define>
+				<define name="XDSG_OPERATING_MODE_ADVANCED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>DSG Advanced operating mode.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="xdsg_open_fp" offset="7" TypedefFuncPtr="yes">
+				<name>Open an eCM/DSG Device Communications Pipe</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Open a communications pipe to an eCM/DSG device.</description>
+				<returns>int</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName *%s" direction="in" name="device" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_close_fp" offset="8" TypedefFuncPtr="yes">
+				<name>Close an eCM/DSG Device Communications Pipe</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Close a communications pipe to an eCM/DSG device.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_set_mode_fp" offset="9" TypedefFuncPtr="yes">
+				<name>Set DSG Operating Mode</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the DSG mode of operation.
+In the case that several scans have failed, the client can set the DSG state to XDSG_OPERATING_MODE_DISABLED.
+</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="dsgMode" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_set_timeout_fp" offset="10" TypedefFuncPtr="yes">
+				<name>Set Timeout Value</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set a specified DSG timeout value in the eCM/DSG device.
+Notes
+If this function is not called, the eCM/DSG device will use the DOCSIS default timeout values as specified in section 3.6.3.1.
+On timer expiry the corresponding XDSG_EVENT_TIMEOUT_* event shall be raised.
+</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="timer" argPassMode="byVal" allowedValue="enum" definitions="XDSG_TIMEOUT_"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="timeout" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_get_timeout_fp" offset="11" TypedefFuncPtr="yes">
+				<name>Get Timeout Value</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get a specified DSG timeout value from the eCM/DSG device.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="timer" argPassMode="byVal" allowedValue="enum" definitions="XDSG_TIMEOUT_"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="timeout" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_set_channel_list_fp" offset="12" TypedefFuncPtr="yes">
+				<name>Set Channel List</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the list of channels the eCM/DSG device shall search for a valid downstream channel.
+Note	A default list of downstream channel frequencies to scan is defined during the customisation process (see section 3.2.2).
+</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="numChannels" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="in" name="channelList" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_set_basic_tunnel_fp" offset="13" TypedefFuncPtr="yes">
+				<name>Set Basic Tunnel Filtering</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the tunnel filtering for when the DSG is operating in Basic mode.</description>
+				<type name="XDSGBasicTunnelSettings">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure specifies up to 8 tunnel MAC addresses upon which to base tunnel filtering when operating in Basic mode.</use>
+						<member type="uint8_t" direction="in" name="num" argPassMode="byVal">
+							<use>The number of tunnel MAC addresses. This shall be a value between 0 and 7.</use>
+						</member>
+						<member type="uint8_t" dimension="48" direction="in" name="mac" argPassMode="byVal">
+							<use>An array of up to eight, 6-byte tunnel MAC addresses.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="XDSGBasicTunnelSettings" fulltype="XDSGBasicTunnelSettings * const %s" direction="in" name="settings" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_set_advanced_tunnel_fp" offset="14" TypedefFuncPtr="yes">
+				<name>Set Advanced Tunnel Filtering</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the tunnel filtering for when the DSG is operating in Advanced mode.</description>
+				<type name="XDSGClassification">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure defines a filter classifier to be used when operating in Advanced mode.
+For further information about the fields in this structure, refer to CM-SP-DSG-I23-130404 - Data-Over-Cable Service Interface Specifications DOCSIS Set-top Gateway (DSG) Interface Specification.</use>
+						<member type="uint16_t" direction="in" name="classifierId" argPassMode="byVal">
+							<use>The unique ID of this classifier assigned by the client.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="priority" argPassMode="byVal">
+							<use>The priority of the classifier. This shall be a value in the range 0 to 255. The default value 0 indicates the lowest priority.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="sourceIPAddr" argPassMode="byVal">
+							<use>Source IP address. A value of zero shall indicate that source IP address filtering shall not apply.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="sourceIPMask" argPassMode="byVal">
+							<use>Source IP mask. A value of zero shall indicate that source IP mask filtering does not apply.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="destinationIPAddr" argPassMode="byVal">
+							<use>Destination IP address.</use>
+						</member>
+						<member type="uint16_t" direction="in" name="portUsed" argPassMode="byVal">
+							<use>Whether port filtering is to be used:
+0: Port filtering is not to be used.
+1: Port filtering is to be used.
+</use>
+						</member>
+						<member type="uint16_t" direction="in" name="portStart" argPassMode="byVal">
+							<use>Destination port start number (inclusive) to filter on.</use>
+						</member>
+						<member type="uint16_t" direction="in" name="portEnd" argPassMode="byVal">
+							<use>Destination port end number (inclusive) to filter on.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s[6]" direction="in" name="mac" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="clientIdType" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="clientIdValue" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="numClassifiers" argPassMode="byVal"/>
+				<parameter type="XDSGClassification" fulltype="XDSGClassification * const %s" direction="in" name="settings" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_close_tunnel_fp" offset="15" TypedefFuncPtr="yes">
+				<name>Close Tunnel</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Close a DSG tunnel.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="const uint8_t %s[6]" direction="in" name="mac" argPassMode="byVal"/>
+			</function>
+			<definition name="XDSG_EVENT_" definitionType="bitfield">
+				<name>Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XDSG_EVENT_SCAN_COMPLETED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The XDSG Helper is in the Basic Scanning or Advanced Scanning state, and has completed a scan of the downstream channel frequencies without being able to identify a valid DSG channel.</description>
+				</define>
+				<define name="XDSG_EVENT_ONE_WAY">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The XDSG Helper is in the Basic Scanning or Advanced Scanning state and has acquired a valid DSG channel, or the XDSG Helper is in the Basic Two-Way or Advanced Two-Way state and the upstream channel is lost.</description>
+				</define>
+				<define name="XDSG_EVENT_TWO_WAY">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The XDSG Helper is in the Basic One-Way or Advanced One-Way state and the eCM/DSG device completes registration with the CMTS to create an upstream channel.</description>
+				</define>
+				<define name="XDSG_EVENT_DCC">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The XDSG Helper is in the Basic Two-Way or Advanced Two-Way state and a DCC notification has been received.</description>
+				</define>
+				<define name="XDSG_EVENT_DCD_RECEIVED">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The XDSG Helper is in the Advanced One-Way or Advanced Two-Way state and a new DCD fragment has been received.</description>
+				</define>
+				<define name="XDSG_EVENT_TIMEOUT_TDSG1">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Notes
+With regards the following timeout events, an eCM/DSG device must apply timers in accordance with the state diagrams detailed in CM-SP-DSG-I23-130404 - Data-Over-Cable Service Interface Specifications - DOCSIS Set-top Gateway (DSG) Interface Specification, and raise the timeout events as subscribed to by the client.
+Refer to CM-SP-DSG-I23-130404 for further details of the timer events listed below, and details of the expected behaviour of the client when a timer expires.
+Timeout - did not find DSG information on current channel.</description>
+				</define>
+				<define name="XDSG_EVENT_TIMEOUT_TDSG2">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Timeout - DSG information lost from current channel.</description>
+				</define>
+				<define name="XDSG_EVENT_TIMEOUT_TDSG3">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Timeout when attempting to establish DOCSIS two-way connection.</description>
+				</define>
+				<define name="XDSG_EVENT_TIMEOUT_TDSG4">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Timeout of one-way retry timer.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="xdsg_subscribe_events_fp" offset="16" TypedefFuncPtr="yes">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Subscribe to specified events.
+Refer to FOS-ICD-039 - MediaHighway Fusion-OS, Common Driver Interface, Chapter 1 for a general description of the required functionality.
+</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="eventMask" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_get_events_fp" offset="17" TypedefFuncPtr="yes">
+				<name>Get Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the current event mask.
+Refer to FOS-ICD-039 - MediaHighway Fusion-OS, Common Driver Interface, Chapter 1 for a general description of the required functionality.
+</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="events" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_scan_start_fp" offset="18" TypedefFuncPtr="yes">
+				<name>Start Scan</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Start scanning the downstream channel frequencies to acquire a valid DSG channel.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_scan_continue_fp" offset="19" TypedefFuncPtr="yes">
+				<name>Continue Scan</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Continue scanning the downstream channel frequencies to acquire a valid DSG channel.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_get_dcd_fp" offset="20" TypedefFuncPtr="yes">
+				<name>Get Downstream Channel Descriptor (DCD) Fragment</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Copy the DCD fragment last received by the eCM/DSG device.
+Note
+The eCM/DSG device shall notify and supply a copy of a DCD fragment to the XDSG Helper only if:
+* the DCD fragment is part of the first DCD table received since acquiring the downstream channel; or
+* the DCD fragment is part of a new DCD table, signified by having a different change_count field from the previously received DCD table.
+Prerequisites
+The API library has been initialised.
+The DSG operating mode has been set to Advanced mode.
+A valid DSG channel has been found (a DCD fragment has been received on the DSG channel), or the event XDSG_EVENT_DCD_RECEIVED has been raised (a new DCD fragment has been received).
+</description>
+				<type name="XDSGDCDFragment">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure holds a DCD fragment.</use>
+						<member type="uint16_t" direction="both" name="size" argPassMode="byVal">
+							<use>The size of the DCD fragment, in bytes.
+On input, this is the size of the buffer. This must be at least 1522 bytes, which is the maximum DCD fragment size as defined in CM-SP-DSG-I23-130404.
+On output, this is the actual size of the returned DCD fragment.
+</use>
+						</member>
+						<member type="uint8_t" direction="out" name="data" argPassMode="byRef">
+							<use>Pointer to the buffer to copy the DCD fragment data into. This buffer shall be allocated by the client.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="XDSGDCDFragment" fulltype="XDSGDCDFragment * const %s" direction="both" name="frag" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_get_ucid_fp" offset="21" TypedefFuncPtr="yes">
+				<name>Get Upstream Channel ID (UCID)</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the UCID value corresponding to the last XDSG_EVENT_TWO_WAY event received.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t * const %s" direction="out" name="ucid" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_get_dcc_fp" offset="22" TypedefFuncPtr="yes">
+				<name>Get Dynamic Channel Change (DCC) Details</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the DCC initialisation type of the DCC notification corresponding to the last XDSG_EVENT_DCC event received.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t * const %s" direction="out" name="value" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xdsg_read_fp" offset="23" TypedefFuncPtr="yes">
+				<name>Read DSG Packet Data</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Copy the data from the last received DSG packet. This is a wrapper of the read() function for DSG packet access.
+Refer to FOS-ICD-039 - MediaHighway Fusion-OS, Common Driver Interface, Chapter 1 for a general description of the required functionality.
+Note	If a DSG packet has not been read by the time a new DSG packet arrives, the previous DSG packet shall be overwritten.
+</description>
+				<returns>ssize_t</returns>
+				<parameter type="int" fulltype="int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="void" fulltype="void *%s" direction="out" name="buf" argPassMode="byRef"/>
+				<parameter type="size_t" fulltype="size_t %s" direction="in" name="count" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_poll_fp" offset="24" TypedefFuncPtr="yes">
+				<name>Poll for DSG Packets</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>This is a wrapper of the poll() function for DSG packet access.
+This function is used for:
+* read (POLLIN);
+* event notifications (POLLPRI).
+Refer to FOS-ICD-039 – MediaHighway Fusion-OS, Common Driver Interface, Chapter 1 for a general description of the required functionality.
+</description>
+				<returns>int</returns>
+				<parameter type="struct pollfd" fulltype="struct pollfd *%s" direction="both" name="fds" argPassMode="byRef"/>
+				<parameter type="nfds_t" fulltype="nfds_t %s" direction="in" name="nfds" argPassMode="byVal"/>
+				<parameter type="int" fulltype="int %s" direction="in" name="timeout" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xdsg_get_interface" offset="4">
+				<name>Get Interface Functions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve the API library functions to be used for a given interface version.</description>
+				<type name="XDSGInterfaceV0">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_get_num_devices_fp" direction="out" name="numDevicesFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_get_device_info_by_num_fp" direction="out" name="byNumFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_open_fp" direction="out" name="openFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_close_fp" direction="out" name="closeFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_set_mode_fp" direction="out" name="setDsgModeFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_set_timeout_fp" direction="out" name="setTimeoutFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_get_timeout_fp" direction="out" name="getTimeoutFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_set_channel_list_fp" direction="out" name="setChannelListFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_set_basic_tunnel_fp" direction="out" name="setBasicTunnelFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_set_advanced_tunnel_fp" direction="out" name="setAdvancedTunnelFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_close_tunnel_fp" direction="out" name="closeTunnelFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_subscribe_events_fp" direction="out" name="subscribeEventsFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_get_events_fp" direction="out" name="getEventsFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_scan_start_fp" direction="out" name="scanStartFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_scan_continue_fp" direction="out" name="scanContinueFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_get_dcd_fp" direction="out" name="getDcdFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_get_ucid_fp" direction="out" name="getUcidFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_get_dcc_fp" direction="out" name="getDccFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_read_fp" direction="out" name="readFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="xdsg_poll_fp" direction="out" name="pollFunc" argPassMode="byVal">
+							<use></use>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="interfaceVersion" argPassMode="byVal"/>
+				<parameter type="void" fulltype="void *const %s" direction="out" name="ptrInterface" argPassMode="byRef"/>
+			</function>
+		</interface>
+	</group>
+</helper>

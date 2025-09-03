@@ -1,0 +1,1762 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<?xml-stylesheet type="text/xsl" href="cdi_headers.xsl"?>
+<cdi name="vgdemuxcommon">
+	<documentIdentifier issue="9" oldname="EY.IC.CRX.0587">FOS-ICD-040</documentIdentifier>
+	<name>MediaHighway Fusion OS Common Driver Interface [Version 2] VideoGuard Supplement</name>
+	<cdiIncludeFile>CDI/include/vgdemuxcommon.h</cdiIncludeFile>
+	<definition definitionType="bitfield" name="DEMUX_EVENT_">
+		<name>Videoguard Demux Device Events</name>
+		<creation>
+			<documentIdentifier issue="4"/>
+		</creation>
+		<description/>
+		<define name="DEMUX_EVENT_ECM_ARRIVED">
+			<value base="16">00010000</value>
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description>
+This even is sent by an IcamEcmfilter device when an ECM has arrived.
+			</description>
+		</define>
+	</definition>
+	<group name="Demultiplexer" groupID="CDI_DEMUX_ID" deviceGroupName="demux" ioctlBase="CDI_DEV_DMXCOM_BASE">
+		<cdiIncludeFile/>
+		<cdiIncludes/>
+		<deviceClass name="Demux Control" ioctlBase="CDI_DEV_VGDMXCTRL_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<deviceEntry deviceType="singleton">control</deviceEntry>
+			<cdiIncludeFile>CDI/include/vgdemuxcontrol.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<customisationType mandatory="true">DemuxControlVGCorruptorCaps</customisationType>
+			</customisations>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_CONTROL_VIDEOGUARD_GET_CAPS" offset="0">
+				<name>Get Capabilities</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This function queries capabilities of this device and related demux VideoGuard devices in this demux block.
+				</description>
+				<obsoletion>
+					<documentIdentifier ab="" issue="3">EY.IC.CRX.0587.3</documentIdentifier>
+					<replacement>DEMUX_CONTROL_VG_GET_CORRUPTOR_CAPS</replacement>
+				</obsoletion>
+				<prerequisite>The device shall be in Opened state.</prerequisite>
+				<definition name="DEMUX_CONTROL_VIDEOGUARD_" definitionType="bitfield">
+					<name>Videoguard Flag</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_CONTROL_VIDEOGUARD_SUPPORT_CA_VALUE">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="DemuxControlVideoGuardCaps">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier ab="" issue="3">EY.IC.CRX.0587.3</documentIdentifier>
+						<replacement>DEMUX_CONTROL_VG_GET_CORRUPTOR_CAPS</replacement>
+					</obsoletion>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="both" name="numIcamEmmFilters" type="uint8_t">
+							<use>
+The total number of IcamEmmfilter devices supported by this demux block for all transport streams connected to it.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="both" name="numIcamEcmFilters" type="uint8_t">
+							<use>
+The total number of IcamEcmfilter devices supported by this demux block for all transport streams connected to it.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="both" name="functionalityMask" type="uint32_t">
+							<use>
+One or more of the DEMUX_CONTROL_VIDEOGUARD_* flags.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="both" name="numConnections" type="uint8_t">
+							<use>
+The number of demux TSchannel devices that the IcamEcmfilter and IcamEmmfilter devices can be connected to.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="both" name="numEcmCorruptorTpidsMax" type="uint8_t">
+							<use>
+The maximum number of TPIDs that an ECM corruptor device can corrupt. This should be less than or equal to numIcamEcmFilters.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxControlVideoGuardCaps" direction="out" name="caps" argPassMode="byRef"/>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_CONTROL_VG_GET_CORRUPTOR_CAPS" offset="1">
+				<name>Get ECM Corruptor Capabilities</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This function queries the capabilities of this device and related demux VideoGuard devices in this demux block.
+				</description>
+				<prerequisite>The device shall be in the Opened state.</prerequisite>
+				<type name="DemuxControlVGCorruptorCaps">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="both" name="numEcmCorruptorTpidsMax" type="uint8_t">
+							<use>
+The maximum number of TPIDs that an ECM Corruptor device can corrupt. This should be less than or equal to the total number of ICAM ECM filters available from the ICAM groups within this demux group.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxControlVGCorruptorCaps" direction="out" name="caps" argPassMode="byRef">
+					<description>
+Pointer to the structure for the capabilities.
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+		<deviceClass name="Demux IcamEmmfilter" deviceGroupName="icam" ioctlBase="CDI_DEV_DMXICAMEMM_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description>
+This device is used by the client (Verifier) to filter EMM sections from a transport stream for NDS CA information (see section 2), at a specified levels.
+Only complete, valid EMM sections are available in the buffer. Clients do not have to read complete EMM sections from the buffer in one read() operation. Overflows are not allowed in the read() buffer. If part of an EMM section was to cause an overflow when put into the buffer, then a DEMUX_EVENT_DATA_DISCARDED event shall be raised if it has been subscribed for. The partial EMM section shall not be written. Demux IcamEmmfilter devices have internal TPID filters and therefore require no demux TPIDfilter devices to be used.
+			</description>
+			<deviceEntry deviceType="unnumbered">icamemmfilter</deviceEntry>
+			<cdiIncludeFile>CDI/include/vgdemuxicamemmfilter.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="read">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description/>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_ICAMEMMFILTER_SET_FILTER" offset="0">
+				<name>Set Filter</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This sets the EMM filter up.
+				</description>
+				<definition name="DEMUX_ICAMEMM_" definitionType="enum">
+					<name>EMM Table ID Filtering Modes</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_ICAMEMM_DISABLE_TID">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMEMM_ENABLE_TID">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMEMM_ENABLE_TID_NDS">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="DemuxIcamEmmfilter">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="tpid" type="uint32_t">
+							<use/>
+						</member>
+						<member argPassMode="byVal" direction="in" name="tableId" type="uint8_t" dimension="16">
+							<use>
+An array of 16 Table IDs. If all entries in the array Flag are DEMUX_ICAMEMM_DISABLE_TID, this field should be ignored.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="tableIdFlag" dimension="16" type="uint8_t" definitions="DEMUX_ICAMEMM_" allowedValue="enum">
+							<use>
+There is one flag for each Table ID. The flag can have one of three possible values:
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="uniqueAddress" dimension="4" type="uint8_t">
+							<use>
+An array of 4 bytes indicating the unique address.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="uniqueAddressMask" dimension="4" type="uint8_t">
+							<use>
+An array of 4 bytes indicating which bits of the unique address should be used.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="groupAddress" dimension="4" type="uint8_t">
+							<use>
+An array of 4 bytes indicating the group address.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="groupAddressMask" dimension="4" type="uint8_t">
+							<use>
+An array of 4 bytes indicating which bits of the group
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="bitmapAddress" dimension="4" type="uint8_t">
+							<use>
+An array of 4 bytes indicating the bitmap address.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="bitmapAddressMask" dimension="4" type="uint8_t">
+							<use>
+An array of 4 bytes indicating which bits of the bitmap
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxIcamEmmfilter" direction="in" name="params" argPassMode="byRef">
+					<description>
+Pointer to the filter parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<connection direction="source" type="numbered">
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<target>Demux TSchannel</target>
+			</connection>
+		</deviceClass>
+		<deviceClass name="Demux IcamEcmfilter" deviceGroupName="icam" ioctlBase="CDI_DEV_DMXICAMECM_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description>
+The demux IcamEcmfilter device is a special filter that filters for ECM sections within the transport stream. It notifies the client of an ECM arriving by sending the event DEMUX_EVENT_ECM_ARRIVED to the client via poll() or select(). The client then retrieves the ECM and the packet number using ioctl DEMUX_ICAMECMFILTER_GET_ECM. The ECM packet retrieved is taken from an internal driver queue of ECMs, which must buffer two ECMs. Once it has acquired an ECM, the driver will acquire the next ECM with the opposite polarity to the current ECM. Demux IcamEcmfilter devices have internal TPID filters and therefore require no demux Tpidfilter devices to be used.
+			</description>
+			<deviceEntry deviceType="unnumbered">icamecmfilter</deviceEntry>
+			<cdiIncludeFile>CDI/include/vgdemuxicamecmfilter.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description/>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_ICAMECMFILTER_SET_TPID" offset="0">
+				<name>Set TPID</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Sets the TPID for this filter device.
+				</description>
+				<prerequisite>The device shall be in either the Stopped or Running states.</prerequisite>
+				<parameter type="uint32_t" direction="in" name="tpid" argPassMode="byRef">
+					<description>
+Pointer to the TPID value.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMECMFILTER_GET_ECM" offset="1">
+				<name>Get ECM</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This call retrieves an ECM and packet number from the device.
+				</description>
+				<prerequisite>The device shall be in either the Stopped or Running states.</prerequisite>
+				<prerequisite>The event DEMUX_EVENT_ECM_ARRIVED has been received by the client.</prerequisite>
+				<definition name="DEMUX_ICAMECMFILTER_POLARITY_" definitionType="enum">
+					<name>Polarity</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_ICAMECMFILTER_POLARITY_ODD">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+This indicates that the ECM is for the odd polarity:
+						</description>
+					</define>
+					<define name="DEMUX_ICAMECMFILTER_POLARITY_EVEN">
+						<value base="16">02</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+This indicates that the ECM is for the even polarity:
+						</description>
+					</define>
+				</definition>
+				<type name="DemuxIcamEcmfilter">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="out" name="tpid" type="uint32_t">
+							<use>
+The transport packet identifier of the packet required to be filtered.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="packetNumber" dimension="8" type="uint8_t">
+							<use>
+This parameter is a 64-bit unsigned integer value packed in big-endian format in an 8-byte array (that is, packed with the most significant byte of the value at array index 0 in the 8-byte array).
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="out" name="ecm" type="uint8_t">
+							<use>
+A pointer to the buffer which the device has to copy the ECM payload into (180 bytes) The buffer supplied shall be sufficient to accommodate the whole ECM.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="flags" type="uint8_t" definitions="DEMUX_ICAMECMFILTER_POLARITY_" allowedValue="enum">
+							<use>
+Flags to indicate if the ECM is odd or even, and shall be one of the DEMUX_ICAMECMFILTER_POLARITY_* definitions.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxIcamEcmfilter" direction="out" name="params" argPassMode="byRef">
+					<description>
+Pointer to the ECM data retrieved.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMECMFILTER_GET_NEXT_EVENT" offset="2">
+				<name>Get Next Event</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+The IcamEcmfilter device must process events in the driver in a different way to standard CDI devices in order to preserve the ordering of events over time. The DEMUX_GET_EVENTS ioctl is replaced by the DEMUX_ICAMECMFILTER_GET_NEXT_EVENT ioctl in this case, and provides the next event from an internal driver queue of events.The valid events to receive from this device are:DEMUX_EVENT_ECM_ARRIVED
+				</description>
+				<prerequisite>The device shall be in the Configured state.</prerequisite>
+				<prerequisite>An event is known to be available through a poll() or select() call. See EY.IC.CRX.1160 MediaHighway Fusion OS CDI - Chapter 1 for more information.</prerequisite>
+				<parameter type="int" direction="out" name="event" argPassMode="byRef" definitions="DEMUX_EVENT_" allowedValue="enum">
+					<description>
+Pointer to the returned event. Shall be the next event in the internal driver event queue.
+					</description>
+				</parameter>
+			</ioctl>
+			<connection direction="source" type="numbered">
+				<creation>
+					<documentIdentifier issue="7"/>
+				</creation>
+				<target>Demux TSchannel</target>
+			</connection>
+		</deviceClass>
+		<deviceClass name="Demux EcmCorruptor" ioctlBase="CDI_DEV_DMXECMCRPT_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description>
+The ECMCorruptor device allows control of the ECM corruption process during the re-multiplexing carried out by the demux Remux device.
+An ECMCorruptor device can be attached to any remux in the same demux block.
+It is not possible to attach more than one EcmCorruptor device per demux Remux device.
+The number of ECMCorruptor devices shall be the same as the number of demux Remux devices on the same demux group.
+To corrupt the ECMs, bytes in each transport packet that have the required TPID are replaced with a defined filler byte, starting from a specified offset. If the TPID is not being re-multiplexed by the demux Remux device, no corruption shall take place. If the demux Remux device is not operating, no corruption shall take place.
+			</description>
+			<deviceEntry deviceType="unnumbered">ecmcorruptor</deviceEntry>
+			<cdiIncludeFile>CDI/include/vgdemuxecmcorruptor.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_ECM_CORRUPTOR_CONFIGURE" offset="0">
+				<name>Configure</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set the parameters for the ECM corruption process.This sets up the device ready for corruption to be turned on and off by the ioctl DEMUX_ECM_CORRUPTOR_CONTROL.
+				</description>
+				<prerequisite>The device shall be in the Opened state.</prerequisite>
+				<type name="ECMCorruptorConfiguration">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="corruptDataByte" type="uint8_t">
+							<use>
+Defines the filler byte that the ECM shall be corrupted with.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="fromByte" type="uint8_t">
+							<use>
+The offset in the transport packet. From the beginning of the transport packet up to the fromByte-1 byte, the ECM is left intact. From the fromByte byte until the end of the transport packet, the content is replaced with the corruptDataByte data. Valid values of this parameter are multiples of 4. A value of 0 means that the ECM in the transport packet shall not be corrupted.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="ECMCorruptorConfiguration" direction="in" name="arg" argPassMode="byRef">
+					<description>
+The ECM corruption control parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ECM_CORRUPTOR_CONTROL" offset="1">
+				<name>Control</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Enables or disables corruption of the ECM packets in the re-multiplexed transport stream according to settings defined by the ioctl DEMUX_ECM_CORRUPTOR_CONFIGURE, on the attached demux Remux device.
+				</description>
+				<prerequisite>The device shall be in the Attached state.</prerequisite>
+				<type name="ECMCorruptorControl">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="ecmTpid" type="uint32_t">
+							<use>
+Identifier of the ECM TPID to be corrupted if it is being re-multiplexed on the attached Remux device.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="control" type="uint8_t">
+							<use>
+Value of 1 means that the ECM on the specified ecmTpid shall be corrupted.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="ECMCorruptorControl" direction="in" name="arg" argPassMode="byRef">
+					<description>
+The ECM corruption control parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ECM_CORRUPTOR_ATTACH_REMUX" offset="2">
+				<name>Attach Remux</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Attaches this device to a demux Remux device.
+				</description>
+				<prerequisite>The device shall be in the Configured state.</prerequisite>
+				<prerequisite>The Remux device being attached to has itself already been connected to a TSchannel device. No other ECMCorruptor devices are attached to the specified Remux device.</prerequisite>
+				<parameter type="int" direction="in" name="remuxId" argPassMode="byVal">
+					<description>
+The device identifier of the demux Remux device to connect this device to.
+					</description>
+				</parameter>
+			</ioctl>
+			<connection type="numbered" direction="source">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<target>Demux Remux</target>
+			</connection>
+		</deviceClass>
+		<deviceClass name="Demux Descrambler" deviceGroupName="" ioctlBase="CDI_DEV_VGDMXDESC_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description/>
+			<deviceEntry deviceType="unnumbered"/>
+			<cdiIncludeFile>CDI/include/vgdemuxdescrambler.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_DESCRAMBLER_VIDEOGUARD_SET_CA_VALUE" offset="0">
+				<name>Set CA Value</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Sets the VideoGuard CA value. This value is set per transport stream; the client (Verifier) will ensure that consistent values are set on all descrambler devices connected to the same transport stream.
+				</description>
+				<obsoletion>
+					<documentIdentifier ab="" issue="3">EY.IC.CRX.0587.3</documentIdentifier>
+				</obsoletion>
+				<prerequisite>The device shall be in the Stopped state.</prerequisite>
+				<prerequisite>The demux block shall support setting the CA Value (that is, the demux control device shall have returned the DEMUX_CONTROL_VIDEOGUARD_SUPPORT_CA_VALUE flag from the ioctl DEMUX_CONTROL_VIDEOGUARD_GET_CAPS (see section 3.3.7.1).</prerequisite>
+				<parameter type="uint8_t" direction="in" name="value" argPassMode="byRef">
+					<description>
+The CA value to be set. This shall only be set if the device capabilities allow it.
+					</description>
+				</parameter>
+			</ioctl>
+<!-- MOM : No need to describe this connection, it has already been done in 1160 -->
+<!--
+			<connection direction="source" type="numbered">
+				<target>Demux TSchannel</target>
+			</connection>
+			-->
+		</deviceClass>
+		<deviceClass name="Demux ICAM Descrambler" ioctlBase="CDI_DEV_DMXICAMDESC_BASE" deviceGroupName="icam">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description>
+The demux ICAM Descrambler device descrambles transport packets on a group of specified TPID values, when set with descrambling keys. ICAM Descramblers are attached to a single TSchannel device in the same demux block. Each TSchannel can have multiple ICAM descramblers attached to it. ICAM Descramblers attached to the same TSchannel shall use unique TPID values - the same TPID value cannot be entered on two or more ICAM descramblers simultaneously. ICAM descramblers may have TPID values set on them even if the TPID values have not been assigned to a TPIDfilter. The capabilities under the demux ICAM Control device specify how many descrambler instances can be opened.
+			</description>
+			<deviceEntry deviceType="unnumbered">descrambler</deviceEntry>
+			<cdiIncludeFile>CDI/include/vgdemuxicamdescrambler.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_ICAMDESCRAMBLER_SET_TPID" offset="0">
+				<name>Set TPID</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set a TPID value on the ICAM Descrambler device.
+				</description>
+				<prerequisite>The device shall be in the Attached state.</prerequisite>
+				<parameter type="uint32_t" direction="in" name="tpid" argPassMode="byRef">
+					<description>
+A pointer to the TPID required to be set on the filter.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMDESCRAMBLER_SET_CA_VALUE" offset="1">
+				<name>Set CA Value</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Sets the VideoGuard CA value.This value is set per transport stream; the client (Verifier) will ensure that consistent values are set on all Descrambler devices connected to the same TSchannel device.NOTE: Setting the CA value on an instance of an ICAM descrambler sets the value for all the descramblers in this Demux ICAM group.
+				</description>
+				<prerequisite>The device shall be in the Opened, Attached, Stopped or Running state.</prerequisite>
+				<prerequisite>The demux ICAM block shall support setting the CA Value (that is, the demux ICAM control device shall have returned the DEMUX_ICAMCONTROL_FEATURE_SUPPORT_CA_VALUE flag from ioctl DEMUX_ICAMCONTROL_GET_CAPS).</prerequisite>
+				<parameter type="uint8_t" direction="in" name="value" argPassMode="byRef">
+					<description>
+The CA value to be set. This shall be set only if the device capabilities allow it.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMDESCRAMBLER_SET_CONTROL_WORD" offset="2">
+				<name>Set Control Word</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set the key(s) for the ICAM Descrambler device. The new configuration takes effect after the current packet has been processed.
+				</description>
+				<prerequisite>The device shall be in either the Stopped or Running state.</prerequisite>
+				<prerequisite>The descrambling algorithm has been set with ioctl DEMUX_ICAMDESCRAMBLER_SET_ALGORITHM, if required.</prerequisite>
+				<definition name="DEMUX_ICAMDESCRAMBLER_KEYSIZE_" definitionType="enum">
+					<name/>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEYSIZE_DVB">
+						<value base="10">8</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+The size of a DVB key in bytes.
+						</description>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEYSIZE_NSA">
+						<value base="10">16</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+The size of an NSA key in bytes.
+						</description>
+					</define>
+				</definition>
+				<definition name="DEMUX_ICAMDESCRAMBLER_KEYFLAG_" definitionType="enum">
+					<name>Key Flags</name>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEYFLAG_NONE">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="5"/>
+						</creation>
+						<description>
+The default key flag for normal operation.
+						</description>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEYFLAG_CWE">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="5"/>
+						</creation>
+						<description>
+The keys passed are encrypted with control word encryption.
+						</description>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEYFLAG_AVCHIP">
+						<value base="10">4</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<description>
+The keys passed are encrypted with AVChip pairing.
+						</description>
+					</define>
+				</definition>
+				<definition name="DEMUX_ICAMDESCRAMBLER_KEY_TAG_" definitionType="enum">
+					<name>Descriptor Tag</name>
+					<creation>
+						<documentIdentifier issue="7"></documentIdentifier>
+					</creation>
+					<description>The descriptor tags to be used for control word encryption.</description>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEY_TAG_CLEAR_CW">
+						<value base="16">1</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEY_TAG_ENCRYPTED_CW">
+						<value base="16">2</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEY_TAG_ENCRYPTED_KEY">
+						<value base="16">3</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEY_TAG_ENCRYPTION_SCHEME">
+						<value base="16">4</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEY_TAG_AV_ENCRYPTED_CW">
+						<value base="16">5</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_KEY_TAG_PARTNER_KEY">
+						<value base="16">6</value>
+						<creation>
+							<documentIdentifier issue="9"/>
+						</creation>
+					</define>
+				</definition>
+				<definition name="DEMUX_ICAMDESCRAMBLER_SCH_" definitionType="enum">
+					<name>Encryption Scheme</name>
+					<creation>
+						<documentIdentifier issue="7"></documentIdentifier>
+					</creation>
+					<description>The encryption schemes to be used for control word encryption.</description>
+					<define name="DEMUX_ICAMDESCRAMBLER_SCH_3DES_2KEY">
+						<value base="16">2</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_SCH_3DES_2KEY_TWIST">
+						<value base="16">3</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_SCH_3DES_2KEY_HALF_TWIST">
+						<value base="16">4</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_SCH_AES_128_BITS">
+						<value base="16">10</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+				</definition>
+				<definition name="DEMUX_ICAMDESCRAMBLER_PARITY_" definitionType="bitfield">
+					<name>Parity</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_ICAMDESCRAMBLER_PARITY_ODD">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+Indicates that the parity is odd.
+						</description>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_PARITY_EVEN">
+						<value base="16">02</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+Indicates that the parity is even.
+						</description>
+					</define>
+				</definition>
+				<type name="DemuxIcamDescramblerControlWord">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="in" name="keyParity" type="uint8_t" definitions="DEMUX_ICAMDESCRAMBLER_PARITY_" allowedValue="bitfield">
+							<use>
+The parity of the key(s). One or both of the DEMUX_ICAMDESCRAMBLER_PARITY_* constants.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="keyLength" type="uint8_t" definitions="DEMUX_ICAMDESCRAMBLER_KEYSIZE_" allowedValue="enum">
+							<use>
+The number of bytes of the supplied key(s).
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="keyFlags" type="uint8_t" definitions="DEMUX_ICAMDESCRAMBLER_KEYFLAG_" allowedValue="bitfield">
+							<use>
+Flags to indicate the type of key.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="in" name="keyOdd" type="uint8_t">
+							<use>
+A pointer to an array of bytes that contains the odd key. Only used if DEMUX_ICAMDESCRAMBLER_PARITY_ODD is set in the keyParity field.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="in" name="keyEven" type="uint8_t">
+							<use/>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxIcamDescramblerControlWord" direction="in" name="params" argPassMode="byRef">
+					<description>
+Pointer to the control word parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="false" name="DEMUX_ICAMDESCRAMBLER_VGS_GET_PUBLIC_ID" offset="3">
+				<name>Get Public ID</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This ioctl has been removed from CDI and should not be used
+				</description>
+				<removal>
+					<documentIdentifier issue="4">EY.IC.CRX.0587</documentIdentifier>
+				</removal>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMDESCRAMBLER_GET_CHALLENGE_RESPONSE" offset="4">
+				<name>Get Response to Challenge</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Get the chip response for a challenge received from the interactive server for authentication purposes.This ioctl is unique to the VGK system and shall be implemented only if DEMUX_ICAMCONTROL_FEATURE_SUPPORT_VGK is set in the ICAM group capabilities.
+				</description>
+				<prerequisite>The device shall be in the Opened state.</prerequisite>
+				<type name="DemuxIcamDescramblerVGKChallenge">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byRef" direction="in" name="nonce" type="uint8_t">
+							<use>
+Pointer to a random number identifying the session.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="nonceLength" type="uint8_t">
+							<use>
+Length of the nonce field.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="in" name="keyDescriptors" type="uint8_t">
+							<use>
+Pointer to a series of descriptors defining the descrambling key.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="in" name="keyDescriptorsLength" type="uint32_t">
+							<use/>
+						</member>
+						<member argPassMode="byRef" direction="out" name="response" type="uint8_t">
+							<use>
+The authentication  generated by the chip.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="both" name="responseLength" type="uint8_t">
+							<use>
+Input/Output	On entry, this is the length of the response buffer.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxIcamDescramblerVGKChallenge" direction="both" name="params" argPassMode="byRef">
+					<description>
+Pointer to the challenge parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMDESCRAMBLER_ENCRYPT_DATA" offset="5">
+				<name>Encrypt Data</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Process the data supplied to an encrypted output, or supply the size of the output that would be generated by the encryption process.
+				</description>
+				<prerequisite>The device shall be in the Opened, Attached, Stopped or Running state.</prerequisite>
+				<definition name="DEMUX_ICAMDESCRAMBLER_DATA_" definitionType="enum">
+					<name>Encryption Flag Definitions</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The following flags define whether to encrypt the supplied data or not.
+					</description>
+					<define name="DEMUX_ICAMDESCRAMBLER_DATA_ENCRYPT">
+						<value base="16">00</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_DATA_SIZING">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="DemuxIcamDescramblerEncryptData">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use>
+This structure contains the input and output parameters for this call.
+						</use>
+						<member argPassMode="byVal" direction="in" name="inputDataLength" type="uint8_t">
+							<use>
+The length of the array inputData.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="in" name="inputData" type="uint8_t">
+							<use>
+A pointer to an array of bytes that contains data to be processed.
+							</use>
+						</member>
+						<member name="flags" type="uint8_t" argPassMode="byVal" direction="in" definitions="DEMUX_ICAMDESCRAMBLER_DATA_" allowedValue="enum">
+							<use>
+If the value is DEMUX_ICAMDESCRAMBLER_DATA_ENCRYPT, the input data is encrypted and the result is placed in the output data array. If the value is DEMUX_ICAMDESCRAMBLER_DATA_SIZING, the input data is processed to determine the size of the encrypted output, which is returned to the client in outputDataLength.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="both" name="outputDataLength" type="uint8_t">
+							<use>
+If the value of flags is DEMUX_ICAMDESCRAMBLER_DATA_ENCRYPT, this is an input parameter that is the length of the output data array supplied by the client. This shall be at least as large as inputDataLength. If the value of flags is DEMUX_ICAMDESCRAMBLER_DATA_SIZING, this is an output parameter that describes the length of the output data array required by the device for the given input data. This shall be the same as inputDataLength.
+							</use>
+						</member>
+						<member argPassMode="byRef" direction="out" name="outputData" type="uint8_t">
+							<use>
+If the value of flags is DEMUX_ICAMDESCRAMBLER_DATA_ENCRYPT, this is a pointer to an array of size Length, containing the encrypted data. If the value of flags is DEMUX_ICAMDESCRAMBLER_DATA_SIZING, this is NULL.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxIcamDescramblerEncryptData" direction="both" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the encrypt data parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMDESCRAMBLER_GET_PROPERTIES" offset="6">
+				<name>Get Properties</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Get the properties of device required to build a chip id.NOTE: This ioctl shall be implemented only if DEMUX_ICAMCONTROL_FEATURE_CHIP_SERIALISED is set in the ICAM group capabilities.
+				</description>
+				<prerequisite>The device shall be in either the Stopped or Running state.</prerequisite>
+				<definition name="DEMUX_ICAMDESCRAMBLER_PROP_TAG_" definitionType="enum">
+					<name>Properties Tags Definitions</name>
+					<creation>
+						<documentIdentifier issue="7"></documentIdentifier>
+					</creation>
+					<description>The descriptor tags to be used to describe chip properties.</description>
+					<define name="DEMUX_ICAMDESCRAMBLER_PROP_TAG_CHIP_TYPE">
+						<value base="16">11</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_PROP_TAG_CHIP_ID">
+						<value base="16">12</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_PROP_TAG_HASH_KEY">
+						<value base="16">13</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_PROP_TAG_KEY_LADDER_DEPTH">
+						<value base="16">14</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMDESCRAMBLER_PROP_TAG_ENABLE_FLAGS">
+						<value base="16">15</value>
+						<creation>
+							<documentIdentifier issue="7"></documentIdentifier>
+						</creation>
+					</define>
+				</definition>
+				<type name="DemuxIcamDescramblerGetProperties">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use>
+Struct DemuxIcamDescramblerGetPropertiesThis structure contains the input and output parameters for this call.
+						</use>
+						<member name="propertiesLength" type="uint8_t" argPassMode="byVal" direction="in">
+							<use>
+If 0, the device shall place the length of the chip properties into Returned field.If any other value, this is the size of the array pointed to be the properties field.
+							</use>
+						</member>
+						<member name="propertiesLengthReturned" type="uint8_t" argPassMode="byVal" direction="out">
+							<use>
+If propertiesLength is 0, the device shall place the length of the chip properties array it holds here.For any other value of propertiesLength, this is the amount of valid data contained in the properties array.
+							</use>
+						</member>
+						<member name="properties" type="uint8_t" argPassMode="byRef" direction="out">
+							<use>
+Pointer to an array of length Length which contains the chip  on output. This data consists of a series of descriptors and associated data. The format of each descriptor data is described in N3-T082 (VideoGuard Harmonizer, CA Hardware Driver Low-Level Interface, Multi-stream Functionality) Issue K, section 12.1.If propertiesLength is 0, this is NULL.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxIcamDescramblerGetProperties" direction="both" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the get properties parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="DEMUX_ICAMDESCRAMBLER_SET_ALGORITHM" offset="7">
+				<name>Set Algorithm</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Sets the descrambling algorithm to be used by the device.This value is set per transport stream; the client (Verifier) will ensure that consistent values are set on all Descrambler devices connected to the same TSchannel device.NOTE: Setting the descrambler type on an instance of an ICAM descrambler sets the value for all the descramblers in this Demux ICAM group.
+				</description>
+				<prerequisite>The device shall be in the Opened state.</prerequisite>
+				<definition name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_" definitionType="bitfield">
+					<name>Descrambler Types</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The following definitions describe the type of descrambling algorithm to be used.
+					</description>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_DVB_CSA">
+						<value base="16">01</value>
+						<creation>
+							<documentIdentifier issue="5"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA flag, the following definition may be used with this call to select DVB-CSA as the descrambling algorithm.
+						</description>
+					</define>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_DVB_CSA2">
+						<value base="16" allow_dup="yes">01</value>
+						<creation>
+							<documentIdentifier issue="5"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA flag, the following definition may be used with this call to select DVB-CSA as the descrambling algorithm.
+						</description>
+					</define>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_NSA">
+						<value base="16">02</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_NSA flag, the following definition may be used with this call to select NSA as the descrambling algorithm.
+						</description>
+					</define>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_DES">
+						<value base="16">03</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_DES flag, the following definition may be used with this call to select DES as the descrambling algorithm.
+						</description>
+					</define>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_SYN_AES">
+						<value base="16">04</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_SYN_AES flag, the following definition may be used with this call to select AES as the descrambling algorithm.
+						</description>
+					</define>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_DVB_CSA_CONFORMANCE">
+						<value base="16">05</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA_CONFORMANCE flag, the following definition may be used with this call to select DVB CSA conformance as the descrambling algorithm.
+						</description>
+					</define>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_DVB_CSA3">
+						<value base="16">06</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA3 flag, the following definition may be used with this call to select DVB CSA 3 as the descrambling algorithm.
+						</description>
+					</define>
+					<define name="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_AVCHIP_AES">
+						<value base="16">07</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<description>
+If the ICAM control capabilities include the DEMUX_ICAMCONTROL_FEATURE_ESA_AVCHIP_AES flag, the following definition may be used with this call to select AVChip AES as the descrambling algorithm.
+						</description>
+					</define>
+				</definition>
+				<parameter type="uint8_t" direction="in" name="type" argPassMode="byRef" definitions="DEMUX_ICAM_DESCRAMBLER_ALGORITHM_" allowedValue="enum">
+					<description>
+One of the DEMUX_ICAM_DESCRAMBLER_ALGORITHM_* constants.
+					</description>
+				</parameter>
+			</ioctl>
+<!-- MOM : moving this connection to ICAM control !! -->
+<!--
+			<connection direction="source" type="numbered">
+				<target>Demux TSchannel</target>
+			</connection>
+			-->
+		</deviceClass>
+		<deviceClass name="Demux ICAM Control" deviceGroupName="icam" ioctlBase="CDI_DEV_DMXICAMCTRL_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description>
+The ICAM Control device allows the retrieval of the capabilities of an ICAM group of devices.
+			</description>
+			<deviceEntry deviceType="singleton">control</deviceEntry>
+			<cdiIncludeFile>CDI/include/vgdemuxicamcontrol.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<customisationType mandatory="true">DemuxIcamControlCaps</customisationType>
+			</customisations>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+			</function>
+			<ioctl mandatory="true" name="DEMUX_ICAMCONTROL_GET_CAPS" offset="0">
+				<name>Get Capabilities</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+This function queries the capabilities of this device and related ICAM VideoGuard devices in this ICAM block.
+				</description>
+				<prerequisite>The device shall be in the Opened state.</prerequisite>
+				<definition name="DEMUX_ICAMCONTROL_FEATURE_" definitionType="bitfield">
+					<name>ICAM Feature Definitions</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_SUPPORT_CA_VALUE">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the following value is set, the client may set a CA value on the demux ICAM Descrambler device
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_SUPPORT_VGK">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the following value is set, the ICAM group supports VGK functionality
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_CHIP_SERIALISED">
+						<value base="16">00000004</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the following value is set, the chip has been serialised
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ENCRYPT_DATA">
+						<value base="16">00000008</value>
+						<creation>
+							<documentIdentifier issue="5"/>
+						</creation>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_AVCHIP">
+						<value base="16">00000010</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<description>
+If the following value is set, the device supports AVChip functionality:
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_PARTNER_KEY">
+						<value base="16">00000020</value>
+						<creation>
+							<documentIdentifier issue="9"/>
+						</creation>
+						<description>If the following value is set, the device supports partner key functionality:</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA">
+						<value base="16">00010000</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports DVB-CSA as ES
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ESA_NSA">
+						<value base="16">00020000</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports NSA as ESA
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ESA_DES">
+						<value base="16">00040000</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports DES as ESA
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ESA_SYN_AES">
+						<value base="16">00080000</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports AES as ESA
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA_CONFORMANCE">
+						<value base="16">00100000</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports DVB CSA conformance as ESA
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA3">
+						<value base="16">00200000</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports DVB CSA 3 as ESA
+						</description>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_ESA_AVCHIP_AES">
+						<value base="16">00400000</value>
+						<creation>
+							<documentIdentifier issue="8"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports AVChip AES as ESA:
+						</description>
+					</define>
+<!-- The following are compatability macros.
+These macros are defined as originally misspelt in issue 11 and previous headers.
+New code should use the correctly spelt versions above. -->
+					<define name="DEMUX_ICAMCONTROL_FEATURE_FEATURE_ESA_DVB_CSA">
+						<value base="16" allow_dup="yes">00010000</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports DVB-CSA as ES
+						</description>
+						<obsoletion>
+							<documentIdentifier ab="" issue="6">EY.IC.CRX.0587.6</documentIdentifier>
+<!-- MOM : Adding remplacement -->
+							<replacement>DEMUX_ICAMCONTROL_FEATURE_ESA_DVB_CSA</replacement>
+						</obsoletion>
+					</define>
+					<define name="DEMUX_ICAMCONTROL_FEATURE_FEATURE_ESA_NSA">
+						<value base="16" allow_dup="yes">00020000</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>
+If the following value is set, the chip supports NSA as ESA
+						</description>
+						<obsoletion>
+							<documentIdentifier ab="" issue="6">EY.IC.CRX.0587.6</documentIdentifier>
+<!-- MOM : Adding remplacement -->
+							<replacement>DEMUX_ICAMCONTROL_FEATURE_ESA_NSA</replacement>
+						</obsoletion>
+					</define>
+				</definition>
+				<type name="DemuxIcamControlCaps">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use>
+Struct DemuxIcamControl Caps
+						</use>
+						<member name="features" type="uint32_t" argPassMode="byVal" direction="out" definitions="DEMUX_ICAMCONTROL_FEATURE_" allowedValue="bitfield">
+							<use>
+One or more of the DEMUX_ICAMCONTROL_FEATURE_* constants.
+							</use>
+						</member>
+						<member name="numEmmFilters" type="uint8_t" argPassMode="byVal" direction="out">
+							<use>
+The total number of Demux IcamEmmfilter devices supported by this ICAM block for all transport streams connected to it.
+							</use>
+						</member>
+						<member name="numEcmFilters" type="uint8_t" argPassMode="byVal" direction="out">
+							<use>
+The total number of Demux IcamEcmfilter devices supported by this ICAM block for all transport streams connected to it.
+							</use>
+						</member>
+						<member name="numDescramblers" type="uint8_t" argPassMode="byVal" direction="out">
+							<use>
+The total number of Demux ICAM Descrambler devices supported by this ICAM block for all transport streams connected to it.
+							</use>
+						</member>
+						<member name="numSCReaders" type="uint8_t" argPassMode="byVal" direction="out">
+							<use>
+The number of SCReader devices supported by this ICAM clock. Shall be zero or one.
+							</use>
+						</member>
+						<member name="numConnections" type="uint8_t" argPassMode="byVal" direction="out">
+							<use>
+The number of TSchannel devices that the devices in this Demux ICAM group can be connected to.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="DemuxIcamControlCaps" direction="out" name="caps" argPassMode="byRef">
+					<description>
+Pointer to the structure for the capabilities.
+					</description>
+				</parameter>
+			</ioctl>
+<!-- MOM : Adding connection in the control -->
+<!-- DMW: Why?
+			<connection direction="source" type="numbered">
+				<target>Demux TSchannel</target>
+			</connection>
+			-->
+		</deviceClass>
+	</group>
+	<group groupID="CDI_SCREADER_ID" name="Smartcard Reader" deviceGroupName="demux" ioctlBase="CDI_SCREADER_ID">
+		<cdiIncludeFile/>
+		<deviceClass name="Smartcard Reader" newName="VideoGuard SCReader" deviceGroupName="icam" ioctlBase="CDI_DEV_VGSCRDR_BASE">
+			<creation>
+				<documentIdentifier issue="4"/>
+			</creation>
+			<description/>
+			<deviceEntry deviceType="singleton">screader</deviceEntry>
+			<cdiIncludeFile>CDI/include/vgscreader.h</cdiIncludeFile>
+			<cdiIncludes>common_ioctl.h</cdiIncludes>
+			<cdiIncludes>vg_ioctl.h</cdiIncludes>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<customisationType mandatory="true">SCReaderVideoGuardUARTHardwareInfo</customisationType>
+			</customisations>
+			<definition name="SCREADER_CONFIG_" definitionType="bitfield">
+				<name>SCReader Configuration Definitions</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+The following constant adds to the list of known smartcard reader configurations:
+				</description>
+				<define name="SCREADER_CONFIG_NDS_VIDEOGUARD">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="SCREADER_EVENT_" definitionType="bitfield">
+				<name>SCReader Event Definitions</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+				<define name="SCREADER_EVENT_CARD_ERROR">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>
+The following constant adds to the list of events that may be generated by the Smartcard Reader device. The device shall send this event when a hardware error occurs. For example, a hardware error will occur when chips such as the TDA8004 detect certain electrical problems in the smartcard interface, such as high power consumption.
+					</description>
+				</define>
+			</definition>
+			<definition name="SCREADER_VIDEOGUARD_CONVENTION_" definitionType="enum">
+				<name>Convention Type Definition</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description/>
+				<define name="SCREADER_VIDEOGUARD_CONVENTION_INVERSE">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+				</define>
+				<define name="SCREADER_VIDEOGUARD_CONVENTION_DIRECT">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="SCReaderVideoGuardUARTParams">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<struct>
+					<use/>
+					<member type="uint8_t" direction="both" name="cardClock" argPassMode="byVal">
+						<use>
+Value of the high nibble of the TA1 byte in the Answer-to-Reset.
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="cardBaudRate" argPassMode="byVal">
+						<use>
+Value of the low nibble of the TA1 byte in the Answer-to-Reset.
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="nakRetries" argPassMode="byVal">
+						<use>
+Retries on transmit NAK error.
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="parityRetries" argPassMode="byVal">
+						<use>
+Retries on receive parity error.
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="workWaitTime" argPassMode="byVal">
+						<use>
+Value in 10s of milliseconds (that is, centiseconds).
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="guardTime" argPassMode="byVal">
+						<use>
+Guard time to card in ETU.
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="convention" argPassMode="byVal" definitions="SCREADER_VIDEOGUARD_CONVENTION_" allowedValue="enum">
+						<use>
+One of the SCREADER_VIDEOGUARD_CONVENTION_* definitions.
+						</use>
+					</member>
+					<member type="uint8_t" direction="both" name="protocol" argPassMode="byVal" definitions="SCREADER_PROTOCOL_" allowedValue="enum">
+						<use>
+Shall be SCREADER_PROTOCOL_T0
+						</use>
+					</member>
+				</struct>
+			</type>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+			</function>
+			<function name="poll">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_SET_VCC_LEVEL" offset="0">
+				<name>Set VCC Level</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set the VCC level in use by the VideoGuard smartcard interface.
+				</description>
+				<obsoletion>
+					<documentIdentifier ab="" issue="3">EY.IC.CRX.0587.3</documentIdentifier>
+					<replacement>SCREADER_SET_VCC_LEVEL</replacement>
+				</obsoletion>
+				<prerequisite>The device shall be in the Configured state.</prerequisite>
+				<definition name="SCREADER_VIDEOGUARD_VCC_" definitionType="bitfield">
+					<name>SCReader VCC Level</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<obsoletion>
+						<documentIdentifier ab="" issue="3">EY.IC.CRX.0587.3</documentIdentifier>
+						<replacement>SCREADER_SET_VCC_LEVEL</replacement>
+					</obsoletion>
+					<define name="SCREADER_VIDEOGUARD_VCC_3V">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="SCREADER_VIDEOGUARD_VCC_5V">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+				</definition>
+				<parameter type="int" direction="in" name="arg" argPassMode="byVal">
+					<description>
+The new Vcc level. One of the SCREADER_VIDEOGUARD_VCC_* values.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_SET_CARD_ID" offset="1">
+				<name>Set Card ID</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set the ICAM smartcard ID.
+				</description>
+				<prerequisite>The device shall be in the Inserted, Ready or Removed state.</prerequisite>
+				<parameter type="uint32_t" direction="in" name="id" argPassMode="byRef">
+					<description>
+The VideoGuard card ID.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_SET_IRD_ID" offset="2">
+				<name>Set IRD ID</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set the ICAM IRD ID.
+				</description>
+				<prerequisite>The device shall be in the Inserted, Ready or Removed state.</prerequisite>
+				<parameter type="uint32_t" direction="in" name="id" argPassMode="byRef">
+					<description>
+The VideoGuard card ID to set
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_SET_UART_COMMAND" offset="3">
+				<name>Set UART Command</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Controls pin settings in the VideoGuard smartcard interface.
+				</description>
+				<prerequisite>The device shall be in the Inserted, Ready or Removed states.</prerequisite>
+				<definition name="SCREADER_VIDEOGUARD_UART_COMMAND_" definitionType="bitfield">
+					<name>Command pin mask</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="SCREADER_VIDEOGUARD_UART_COMMAND_C4_COMMS_ON">
+						<value base="16">08</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+					</define>
+					<define name="SCREADER_VIDEOGUARD_UART_COMMAND_C8_COMMS_ON">
+						<value base="16">10</value>
+						<creation>
+							<documentIdentifier issue="7"/>
+						</creation>
+					</define>
+					<define name="SCREADER_VIDEOGUARD_UART_COMMAND_C4_ON">
+						<value base="16">20</value>
+						<creation>
+							<documentIdentifier issue="6"/>
+						</creation>
+					</define>
+					<define name="SCREADER_VIDEOGUARD_UART_COMMAND_C8_ON">
+						<value base="16">40</value>
+						<creation>
+							<documentIdentifier issue="6"/>
+						</creation>
+					</define>
+				</definition>
+				<parameter type="uint8_t" direction="in" name="pin_mask" argPassMode="byRef" allowedValue="bitfield" definitions="SCREADER_VIDEOGUARD_UART_COMMAND_">
+					<description>
+Pin mask to be set on the UART command register.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_GET_UART_HARDWARE_INFO" offset="4">
+				<name>Get UART Hardware Info</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Get the type of hardware and CA driver version in use in the consumer device.
+				</description>
+				<prerequisite>The device shall be in the Configured state.</prerequisite>
+				<definition name="SCREADER_VIDEOGUARD_CAMODULE_" definitionType="enum">
+					<name>CA Module Type</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="SCREADER_VIDEOGUARD_CAMODULE_ICAM">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+				</definition>
+				<definition name="SCREADER_VIDEOGUARD_CAMODULE_VER_" definitionType="enum">
+					<name>CA Module Version</name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description/>
+					<define name="SCREADER_VIDEOGUARD_CAMODULE_VER_ICAM_1_1">
+						<value base="16">1</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="SCREADER_VIDEOGUARD_CAMODULE_VER_ICAM_2">
+						<value base="16">2</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+					<define name="SCREADER_VIDEOGUARD_CAMODULE_VER_ICAM_2_1">
+						<value base="16">21</value>
+						<creation>
+							<documentIdentifier issue="6"/>
+						</creation>
+					</define>
+					<define name="SCREADER_VIDEOGUARD_CAMODULE_VER_ICAM_2_2">
+						<value base="16">22</value>
+						<creation>
+							<documentIdentifier issue="6"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="SCReaderVideoGuardUARTHardwareInfo">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use/>
+						<member argPassMode="byVal" direction="out" name="caModuleType" type="uint8_t" definitions="SCREADER_VIDEOGUARD_CAMODULE_" allowedValue="enum">
+							<use>
+Type of CA module. One of SCREADER_VIDEOGUARD_CAMODULE_* definitions.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="caModuleVersion" type="uint8_t" definitions="SCREADER_VIDEOGUARD_CAMODULE_VER_" allowedValue="enum">
+							<use>
+Version number of the CA module One of SCREADER_VIDEOGUARD_CAMODULE_VER_* definitions.
+							</use>
+						</member>
+						<member argPassMode="byVal" direction="out" name="uartModuleVersion" type="uint8_t">
+							<use>
+Version number of the CA driver software.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="SCReaderVideoGuardUARTHardwareInfo" direction="out" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the returned structure.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_GET_UART_PARAMS" offset="5">
+				<name>Get UART Parameters</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Get the current UART communication parameters (which may be the default settings for the hardware).
+				</description>
+				<prerequisite>The device shall be in the Inserted, Removed or Ready state.</prerequisite>
+				<parameter type="SCReaderVideoGuardUARTParams" direction="out" name="arg" argPassMode="byRef">
+					<description>
+Pointer to the returned structure.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_SET_UART_PARAMS" offset="6">
+				<name>Set UART Parameters</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+Set the UART communication parameters.
+				</description>
+				<prerequisite>The device shall be in the Inserted, Removed or Ready state.</prerequisite>
+				<parameter type="SCReaderVideoGuardUARTParams" direction="in" name="arg" argPassMode="byRef">
+					<description>
+The structure containing the new parameters.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="SCREADER_VIDEOGUARD_GET_NEXT_EVENT" offset="7">
+				<name>Get Next Event</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>
+The VideoGuard configuration of the SCReader device must process events in the driver in a different way to standard CDI devices, in order to preserve the ordering of events over time. The SCREADER_GET_EVENTS ioctl is replaced by the SCREADER_VIDEOGUARD_GET_NEXT_EVENT ioctl in this case, and provides the next event from an internal driver queue of events.
+				</description>
+				<prerequisite>The device shall be in the Configured state.</prerequisite>
+				<prerequisite>An event is known to be available through a poll() or select() call. See EY.IC.CRX.1160 - MediaHighway Fusion OS CDI, Chapter 1.</prerequisite>
+				<parameter type="int" direction="out" name="event" argPassMode="byRef" allowedValue="enum" definitions="SCREADER_EVENT_">
+					<description>
+Pointer to the returned event. Shall be the next event in the internal driver event queue.
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+	</group>
+</cdi>
+

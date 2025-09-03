@@ -1,0 +1,1 @@
+../../HDI_CDI_SHIM_2_0/code/common/inc/mdm_device.h

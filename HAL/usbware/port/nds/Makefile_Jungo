@@ -1,0 +1,36 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../..
+COMPILE_PORT=1
+include $(TOPDIR)/envir.mak
+
+
+C_OBJS = mem.$(OBJ_EXT) sync.$(OBJ_EXT) bus.$(OBJ_EXT) general.$(OBJ_EXT) \
+	 entry.$(OBJ_EXT) stdlib.$(OBJ_EXT) jungo_x_nds_if.$(OBJ_EXT)
+
+ifdef CONFIG_HAL
+	C_OBJS += $(CONFIG_HAL).$(OBJ_EXT)
+endif
+
+ifdef CONFIG_XTVFS
+	C_OBJS += block_dev.$(OBJ_EXT)
+endif
+
+NET_DEV_ENABLED = $(if $(CONFIG_TEST_NET)$(CONFIG_PORT_NET_DEV),y)
+
+ifneq ($(NET_DEV_ENABLED),)
+	ifdef CONFIG_JHOST_WIFI
+		C_OBJS += wifi_scan_app.$(OBJ_EXT)	    
+	endif
+
+	ifdef CONFIG_PORT_NET_DEV
+		C_OBJS += net_dev.$(OBJ_EXT)
+	endif
+endif
+
+ifdef CONFIG_CDC_ACM_DEV
+        C_OBJS += acm_dev.$(OBJ_EXT)
+endif
+
+L_TARGET = port.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak

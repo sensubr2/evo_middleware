@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="NGI Helper" xmlns:prof="http://com.nds/profilebuilder" type="ngi">
+	<documentIdentifier issue="2">FOS-ICD-108</documentIdentifier>
+	<name>Network Gateway Interface Cable Link</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_DEV_NGI_CABLE_LINK_CONFIGURATION" name="Cable Link" helperSubGroupName="NGI">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>
+				These functions allow the client to read information about the cable link, andto configure a custom scan list of frequencies.
+			</description>
+			<apiEntry apiType="singleton">cablelink</apiEntry>
+			<helperIncludeFile>CDI/nds/ngi_cablelink.h</helperIncludeFile>
+			<helperIncludes>nds/ngi_common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<customisationType mandatory="true">NGICableLinkCapabilities</customisationType>
+			</customisations>
+			<type name="NGICableLinkFrequency">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_CABLELINK_FREQUENCY_" definitionType="bitfield">
+				<name>Cable Link Frequency Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_CABLELINK_FREQUENCY_INVALID">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGICableLinkSymbolRate">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_CABLELINK_SYMBOL_RATE_" definitionType="bitfield">
+				<name>Cable Link Symbol Rate Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_CABLELINK_SYMBOL_RATE_INVALID">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGICableLinkPowerLevel">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_CABLELINK_POWER_LEVEL_" definitionType="bitfield">
+				<name>Cable Link Power Level Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_CABLELINK_POWER_LEVEL_INVALID">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGICableLinkSNR">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_CABLELINK_SNR_" definitionType="bitfield">
+				<name>Cable Link SNR Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_CABLELINK_SNR_INVALID">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGICableLinkState">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<enumlist>
+					<enum name="NGI_CABLELINK_STATE_UNDEF" value="0"/>
+					<enum name="NGI_CABLELINK_STATE_OTHER" value="1"/>
+					<enum name="NGI_CABLELINK_STATE_NOT_READY" value="2"/>
+					<enum name="NGI_CABLELINK_STATE_NOT_SYNCHRONIZED" value="3"/>
+					<enum name="NGI_CABLELINK_STATE_PHY_SYNCHRONIZED" value="4"/>
+					<enum name="NGI_CABLELINK_STATE_DS_TOPOLOGY_RESOLUTION_IN_PROGRESS" value="5"/>
+					<enum name="NGI_CABLELINK_STATE_US_PARAMETERS_ACQUIRED" value="6"/>
+					<enum name="NGI_CABLELINK_STATE_RANGING_IN_PROGRESS" value="7"/>
+					<enum name="NGI_CABLELINK_STATE_RANGING_COMPLETE" value="8"/>
+					<enum name="NGI_CABLELINK_STATE_EAE_IN_PROGRESS" value="9"/>
+					<enum name="NGI_CABLELINK_STATE_DHCPV4_IN_PROGRESS" value="10"/>
+					<enum name="NGI_CABLELINK_STATE_DHCPV6_IN_PROGRESS" value="11"/>
+					<enum name="NGI_CABLELINK_STATE_DHCPV4_COMPLETE" value="12"/>
+					<enum name="NGI_CABLELINK_STATE_DHCPV6_COMPLETE" value="13"/>
+					<enum name="NGI_CABLELINK_STATE_TOD_ESTABLISHED" value="14"/>
+					<enum name="NGI_CABLELINK_STATE_SECURITY_ESTABLISHED" value="15"/>
+					<enum name="NGI_CABLELINK_STATE_CONFIG_FILE_DOWNLOAD_COMPLETE" value="16"/>
+					<enum name="NGI_CABLELINK_STATE_REGISTRATION_IN_PROGRESS" value="17"/>
+					<enum name="NGI_CABLELINK_STATE_REGISTRATION_COMPLETE" value="18"/>
+					<enum name="NGI_CABLELINK_STATE_ACCESS_DENIED" value="19"/>
+					<enum name="NGI_CABLELINK_STATE_OPERATIONAL" value="20"/>
+					<enum name="NGI_CABLELINK_STATE_BPI_INIT" value="21"/>
+					<enum name="NGI_CABLELINK_STATE_FORWARDING_DISABLED" value="22"/>
+					<enum name="NGI_CABLELINK_STATE_RF_MUTE_ALL" value="23"/>
+					<enum name="NGI_CABLELINK_STATE_LASTVALUE" value="24"/>
+				</enumlist>
+			</type>
+			<type name="NGICableLinkModulation">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_CABLELINK_MODULATION_" definitionType="bitfield">
+				<name>Modulation Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_CABLELINK_MODULATION_INVALID">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_MODULATION_QPSK">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_MODULATION_8QAM">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_MODULATION_16QAM">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_MODULATION_32QAM">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_MODULATION_64QAM">
+					<value base="16">000000040</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_MODULATION_128QAM">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_MODULATION_256QAM">
+					<value base="16">00000100</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="NGICableLinkAnnex">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<typeDef fulltype="uint32_t %s">uint32_t</typeDef>
+			</type>
+			<definition name="NGI_CABLELINK_ANNEX_" definitionType="bitfield">
+				<name>Annex Type Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_CABLELINK_ANNEX_INVALID">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_ANNEX_A">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+				<define name="NGI_CABLELINK_ANNEX_B">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<definition name="NGI_CABLELINK_CHANNEL_ID_" definitionType="bitfield">
+				<name>Channel ID Definitions</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description></description>
+				<define name="NGI_CABLELINK_CHANNEL_ID_INVALID">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+				</define>
+			</definition>
+			<type name="NGICableLinkScanStatus">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<enumlist>
+					<enum name="NGI_CABLELINK_SCAN_STATUS_UNDEF" value="0"/>
+					<enum name="NGI_CABLELINK_SCAN_STATUS_RUNNING" value="1"/>
+					<enum name="NGI_CABLELINK_SCAN_STATUS_COMPLETED_OK" value="2"/>
+					<enum name="NGI_CABLELINK_SCAN_STATUS_COMPLETED_FAILED" value="3"/>
+					<enum name="NGI_CABLELINK_SCAN_STATUS_RUNNING_LIST" value="4"/>
+					<enum name="NGI_CABLELINK_SCAN_STATUS_COMPLETED_LIST_OK" value="5"/>
+					<enum name="NGI_CABLELINK_SCAN_STATUS_LASTVALUE" value="6"/>
+				</enumlist>
+			</type>
+			<function mandatory="true" name="ngi_cablelink_get_capabilities" offset="1" TypedefFuncPtr="yes">
+				<name>Read the Cable Link Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Get the capabilities of the cable link device.</description>
+				<prerequisite>A connection to the network gateway has been established.  The virtual table of functions for the cable link configuration service has been retrieved.  The device supports the NGI_SERVICE_CABLE_LINK_CONFIG service.</prerequisite>
+				<definition name="NGI_CABLELINK_FEATURE_" definitionType="bitfield">
+					<name>Cable Link Features</name>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description></description>
+					<define name="NGI_CABLELINK_FEATURE_SCANLIST">
+						<value base="16">000000001</value>
+						<creation>
+							<documentIdentifier issue="1" />
+						</creation>
+					</define>
+				</definition>
+				<type name="NGICableLinkCapabilities">
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" name="features" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_FEATURE_" allowedValue="bitfield">
+							<use>Bitfield where one or more NGI_CABLELINK_FEATURE_* names bits are set to indicate the features supported by this cable link device.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" name="dev" direction="in" argPassMode="byRef" />
+				<parameter type="NGICableLinkCapabilities" fulltype="NGICableLinkCapabilities * const %s" name="capabilities" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_cablelink_get_info" offset="2" TypedefFuncPtr="yes">
+				<name>Read the Cable Link Information</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Retrieve the current information about the cable link.</description>
+				<prerequisite>A connection to the network gateway has been established.  The virtual table of functions for the cable link configuration service has been retrieved.  The device supports the NGI_SERVICE_CABLE_LINK_CONFIG service.</prerequisite>
+				<type name="NGICableLinkInfo">
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" name="state" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_STATE_" allowedValue="enum">
+							<use>The current status of the DOCSIS cable connection.</use>
+						</member>
+						<member type="uint32_t" name="scanStatus" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_SCAN_STATUS_" allowedValue="enum">
+							<use>The current frequencies scan status.</use>
+						</member>
+						<member type="NGICableLinkAnnex" name="annex" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_ANNEX_" allowedValue="bitfield">
+							<use>One of the NGI_CABLELINK_ANNEX_* constants to indicate the version of the annex ITU-R J.0083 to be used by the modem.  If the value is not avilable, this field shall be set to NGI_CABLELINK_ANNEX_INCALID.</use>
+						</member>
+						<member type="NGICableLinkSNR" name="downstreamSNR" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_SNR_" allowedValue="bitfield">
+							<use>The signal-tonoise ratio.  If the value is not available, this field shall be set to NGI_CABLELINK_SNR_INVALID.</use>
+						</member>
+						<member type="NGICableLinkFrequency" name="downstreamFrequency" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_FREQUENCY_" allowedValue="bitfield">
+							<use>The centre frequency for the downstream channel to be used by the modem.  If the value is not available, this field shall be set to NGI_CABLELINK_FREQUENCY_INVALID.</use>
+						</member>
+						<member type="NGICableLinkModulation" name="downstreamModulation" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_MODULATION_" allowedValue="bitfield">
+							<use>One of the NGI_CABLELINK_MODULATION_* constants to indicate the modulation type associated with the downstream channel.  If the value is not available, this field shall be set to NGI_CABLELINK_MODULATION_INVALID.</use>
+						</member>
+						<member type="uint32_t" name="downstreamChannelID" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_CHANNEL_ID_" allowedValue="bitfield">
+							<use>The channel ID for the downstream channel to be used by the modem.  If the value is not avilable, this field shall be set to NGI_CABLELINK_CHANNEL_ID_INVALID.</use>
+						</member>
+						<member type="NGICableLinkSymbolRate" name="downstreamSymbolRate" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_SYMBOL_RATE_" allowedValue="bitfield">
+							<use>The downstream symbol rate be used by the modem.  If the value is not avilable, this field shall be set to NGI_CABLELINK_SYMBOL_RATE_INVALID.</use>
+						</member>
+						<member type="NGICableLinkPowerLevel" name="downstreamPowerLevel" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_POWER_LEVEL_" allowedValue="bitfield">
+							<use>The downstream power level be used by the modem.  If the value is not avilable, this field shall be set to NGI_CABLELINK_POWER_LEVEL_INVALID.</use>
+						</member>
+						<member type="NGICableLinkFrequency" name="upstreamFrequency" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_FREQUENCY_" allowedValue="bitfield">
+							<use>The centre frequency for the upstream channel to be used by the modem.  If the value is not available, this field shall be set to NGI_CABLELINK_FREQUENCY_INVALID.</use>
+						</member>
+						<member type="NGICableLinkModulation" name="upstreamModulation" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_MODULATION_" allowedValue="bitfield">
+							<use>One of the NGI_CABLELINK_MODULATION_* constants to indicate the modulation type associated with the upstream channel.  If the value is not available, this field shall be set to NGI_CABLELINK_MODULATION_INVALID.</use>
+						</member>
+						<member type="uint32_t" name="upstreamChannelID" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_CHANNEL_ID_" allowedValue="bitfield">
+							<use>The channel ID for the upstream channel to be used by the modem.  If the value is not avilable, this field shall be set to NGI_CABLELINK_CHANNEL_ID_INVALID.</use>
+						</member>
+						<member type="NGICableLinkSymbolRate" name="upstreamSymbolRate" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_SYMBOL_RATE_" allowedValue="bitfield">
+							<use>The upstream symbol rate be used by the modem.  If the value is not avilable, this field shall be set to NGI_CABLELINK_SYMBOL_RATE_INVALID.</use>
+						</member>
+						<member type="NGICableLinkPowerLevel" name="upstreamPowerLevel" argPassMode="byVal" direction="out" definitions="NGI_CABLELINK_POWER_LEVEL_" allowedValue="bitfield">
+							<use>The upstream power level be used by the modem.  If the value is not avilable, this field shall be set to NGI_CABLELINK_POWER_LEVEL_INVALID.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef" />
+				<parameter type="NGICableLinkInfo" fulltype="NGICableLinkInfo * const %s" name="info" direction="out" argPassMode="byRef" />
+			</function>
+			<function mandatory="true" name="ngi_cablelink_set_scanlist" offset="3" TypedefFuncPtr="yes">
+				<name>Set a Custom Scan List</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Configure a custom frequencies list to scan.</description>
+				<prerequisite />
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice * %s" name="dev" direction="in" argPassMode="byRef" />
+				<parameter type="NGICableLinkFrequency" fulltype="const NGICableLinkFrequency * %s" name="frequencies" direction="in" argPassMode="byRef" />
+				<parameter type="uint8_t" fulltype="uint8_t %s" name="nbFreq" direction="in" argPassMode="byVal" />
+			</function>
+
+			<type name="NGICableLinkVTable_v1">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This defines the virtual table of functions for the NGI_SERVICE_CABLE_LINK_CONFIG service, for service version 1.</use>
+					<member type="ngi_cablelink_get_capabilities" direction="out" name="get_capabilities" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_cablelink_get_info	" direction="out" name="get_info" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_cablelink_set_scanlist" direction="out" name="set_scanlist" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+		</interface>
+	</group>
+</helper>

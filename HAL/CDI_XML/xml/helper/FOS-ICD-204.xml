@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="NGI Helper" xmlns:prof="http://com.nds/profilebuilder" type="ngi">
+	<documentIdentifier issue="2">FOS-ICD-204</documentIdentifier>
+	<name>Network Gateway Interface Generic network Interface Configuration</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_DEV_NGI_GENERIC" name="Generic Config" helperSubGroupName="NGI">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description>This document describes the Network Gateway Interface functionality for Generic Network Interface Configuration support.</description>
+			<apiEntry apiType="singleton">ngi_generic</apiEntry>
+			<helperIncludeFile>CDI/nds/ngi_netinterface.h</helperIncludeFile>
+			<helperIncludes>stdbool.h</helperIncludes>
+			<helperIncludes>nds/ngi_common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<customisationType mandatory="true">NGINetInterfaceCapabilities</customisationType>
+				<customisationIoctlParam mandatory="true" ioctlName="ngi_netinterface_get_diagnostics_caps">diagnosticTypes</customisationIoctlParam>
+			</customisations>
+			<function mandatory="true" name="ngi_netinterface_get_capabilities" offset="0" TypedefFuncPtr="yes">
+				<name>Get Generic Network Interface Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the capabilities of a generic network interface on a given device.</description>
+				<definition name="NGI_NETINTERFACE_FEATURE_" definitionType="bitfield">
+					<name>Generic Network Interface Feature</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The generic network interface feature definitions describe the features supported by a generic network interface on a given device. Each feature is indicated by a single bit in a 32-bit bitfield.</description>
+					<define name="NGI_NETINTERFACE_FEATURE_EVENTS">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>NGI_NETINTERFACE_FEATURE_EVENTS
+The generic network interface supports the generation of events.</description>
+					</define>
+					<define name="NGI_NETINTERFACE_FEATURE_CONTROL_ENABLED">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>NGI_NETINTERFACE_FEATURE_CONTROL_ENABLED
+The generic network interface supports setting the enabled state of the interface.</description>
+					</define>
+				</definition>
+				<type name="NGINetInterfaceCapabilities">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure defines the capabilities of a generic network interface.</use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal" allowedValue="bitfield" definitions="NGI_NETINTERFACE_FEATURE_">
+							<use>Bitfield where zero or more NGI_NETINTERFACE_FEATURE_* named bits are set to indicate the features supported by the generic network interface on this device.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGINetInterfaceCapabilities" fulltype="NGINetInterfaceCapabilities * const %s" direction="out" name="capabilities" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_get_enabled" offset="1" TypedefFuncPtr="yes">
+				<name>Get Generic network Interface Enabled State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the enabled state of a generic network interface on a given device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="bool" fulltype="bool * const %s" direction="out" name="isEnabled" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_set_enabled" offset="2" TypedefFuncPtr="yes">
+				<name>Set Generic Network Interface Enabled State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the enabled state of a generic network interface on a given device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="bool" fulltype="const bool %s" direction="in" name="isEnabled" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_get_connected" offset="3" TypedefFuncPtr="yes">
+				<name>Get Generic Network Interface Connection State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the connection state of a generic network interface on a given device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="bool" fulltype="bool * const %s" direction="out" name="isConnected" argPassMode="byRef"/>
+				<parameter type="NGITime" fulltype="NGITime * const %s" direction="out" name="uptime" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_get_hw_address" offset="4" TypedefFuncPtr="yes">
+				<name>Get Generic Network Interface Connection Hardware Address</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the hardware address of a generic network interface on a given device.</description>
+				<definition name="NGI_NETINTERFACE_HWADDRESS_TYPE_MAC_EUI" definitionType="enum">
+					<name>Hardware Address Type</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="NGI_NETINTERFACE_HWADDRESS_TYPE_MAC_EUI48">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The hardware address is an EUI-48 formed MAC address.</description>
+					</define>
+					<define name="NGI_NETINTERFACE_HWADDRESS_TYPE_MAC_EUI64">
+						<value base="16">00000002</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The hardware address is an EUI-64 formed MAC address.</description>
+					</define>
+				</definition>
+				<type name="NGINetInterfaceHWAddress">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure holds the hardware address of a generic network interface.</use>
+						<member type="uint32_t" direction="out" name="addressType" argPassMode="byVal" allowedValue="enum" definitions="NGI_NETINTERFACE_HWADDRESS_TYPE_">
+							<use>The hardware address type. This shall be one of the NGI_NETINTERFACE_HWADDRESS_TYPE_* constants.</use>
+						</member>
+						<union name="u">
+							<use></use>
+							<member type="NGIMacAddress" direction="out" name="mac" argPassMode="byVal">
+								<use>The EUI-48 formed MAC address of the generic network interface.
+	This field shall be valid if the addressType member is NGI_NETINTERFACE_HWADDRESS_TYPE_MAC_EUI48.
+	</use>
+							</member>
+							<member type="NGIMacAddress64" direction="out" name="mac64" argPassMode="byVal">
+								<use>The EUI-64 formed MAC address of the generic network interface.
+	This field shall be valid if the addressType member is NGI_NETINTERFACE_HWADDRESS_TYPE_MAC_EUI64.
+	</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGINetInterfaceHWAddress" fulltype="NGINetInterfaceHWAddress * const %s" direction="out" name="hwAddress" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_get_phy_type" offset="11" TypedefFuncPtr="yes">
+				<name>Get Generic Network Interface PHY Layer Type</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>Get the PHY layer type of the generic network interface on a given device.</description>
+				<type name="NGIPHYType">
+					<creation>
+						<documentIdentifier issue="2"></documentIdentifier>
+					</creation>
+					<enumlist>
+						<enum name="NGI_NETINTERFACE_PHY_TYPE_UNDEF" value="0"/>
+						<enum name="NGI_NETINTERFACE_PHY_TYPE_NOT_PRESENT" value="1"/>
+						<enum name="NGI_NETINTERFACE_PHY_TYPE_COMPOSITE" value="2"/>
+						<enum name="NGI_NETINTERFACE_PHY_TYPE_ETHERNET" value="3"/>
+						<enum name="NGI_NETINTERFACE_PHY_TYPE_WIFI" value="4"/>
+						<enum name="NGI_NETINTERFACE_PHY_TYPE_POWERLINE" value="5"/>
+						<enum name="NGI_NETINTERFACE_PHY_TYPE_LASTVALUE" value="6"/>
+					</enumlist>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="NGIPHYType" fulltype="NGIPHYType * const %s" direction="out" name="phyType" argPassMode="byRef"/>
+			</function>
+			<definition name="NGI_NETINTERFACE_EVENT_" definitionType="bitfield">
+				<name>API Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The events that the API library can generate are:</description>
+				<define name="NGI_NETINTERFACE_EVENT_CONNECTED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The generic network interface connected to a network.</description>
+				</define>
+				<define name="NGI_NETINTERFACE_EVENT_DISCONNECTED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The generic network interface lost the network connection.</description>
+				</define>
+				<define name="NGI_NETINTERFACE_EVENT_CONFIG_MODIFIED_BY_MANAGEMENT">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The configuration of the generic network interface has been modified by a management entity other than the NGI.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="ngi_netinterface_open_event_queue" offset="5" TypedefFuncPtr="yes">
+				<name>Open the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Open the event queue and return a file descriptor to the client. The file descriptor can be used to poll for events from this API library.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="int * const %s" direction="out" name="fd" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_close_event_queue" offset="6" TypedefFuncPtr="yes">
+				<name>Close the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Closes the event queue.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_subscribe_events" offset="7" TypedefFuncPtr="yes">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Subscribe to the events that the API library can generate.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="events" argPassMode="byVal" allowedValue="bitfield" definitions="NGI_NETINTERFACE_EVENT_"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_get_event" offset="8" TypedefFuncPtr="yes">
+				<name>Get Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieve an event from the event queue.</description>
+				<type name="NGINetInterfaceEvent">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure contains an event and the generic network device handle associated with that event.</use>
+						<member type="uint32_t" direction="out" name="event" argPassMode="byVal" allowedValue="enum" definitions="NGI_NETINTERFACE_EVENT_">
+							<use>One of the NGI_NETINTERFACE_EVENT_* constants.</use>
+						</member>
+						<member type="NGIDevice" direction="out" name="device" argPassMode="byVal">
+							<use>The handle of the generic network device that caused the event.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="NGINetInterfaceEvent" fulltype="NGINetInterfaceEvent * const %s" direction="out" name="event" argPassMode="byRef"/>
+			</function>
+			<definition name="NGI_NETINTERFACE_DIAGNOSTIC_TYPE_" definitionType="bitfield">
+				<name>Diagnostic Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These values identify the diagnostic information supported by a generic network interface.</description>
+				<define name="NGI_NETINTERFACE_DIAGNOSTIC_TYPE_STATISTICS">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The generic network interface supports sent and received byte/packet statistics.
+Note	The client shall only request sent and received byte/packet statistics when the generic network interface is connected to the network.</description>
+				</define>
+			</definition>
+			<function mandatory="true" name="ngi_netinterface_get_diagnostics_caps" offset="9" TypedefFuncPtr="yes">
+				<name>Query Supported Diagnostics</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Request the set of diagnostic information supported by a generic network interface on a given device.</description>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="diagnosticTypes" argPassMode="byRef" allowedValue="bitfield" definitions="NGI_NETINTERFACE_DIAGNOSTIC_TYPE_"/>
+			</function>
+			<function mandatory="true" name="ngi_netinterface_get_diagnostic" offset="10" TypedefFuncPtr="yes">
+				<name>Get Diagnostic Information</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Request a given set of diagnostic information from a generic network interface on a given device.</description>
+				<type name="NGINetInterfaceStatistics">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure holds the sent and received byte/packet statistics of a generic network interface.
+Notes
+1.	The byte/packet counts are cumulative from the time at which the network interface was enabled. The client shall be responsible for handling the roll-over of values.
+2.	For each statistic variable in the structure, if the variable is not supported, the value shall be given as (0xFFFFFFFFU) for a 32-bit variable or (0xFFFFFFFFFFFFFFFFU) for a 64-bit variable.</use>
+						<member type="uint64_t" direction="out" name="bytesSent" argPassMode="byVal">
+							<use>The total number of bytes transmitted out of the interface.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="bytesReceived" argPassMode="byVal">
+							<use>The total number of bytes received on the interface.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="packetsSent" argPassMode="byVal">
+							<use>The total number of packets transmitted out of the interface.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="packetsReceived" argPassMode="byVal">
+							<use>The total number of packets received on the interface.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="errorsSent" argPassMode="byVal">
+							<use>The total number of outbound packets that could not be transmitted because of errors.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="errorsReceived" argPassMode="byVal">
+							<use>The total number of inbound packets that contained errors preventing them from being delivered to a higher-layer protocol.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="unicastPacketsSent" argPassMode="byVal">
+							<use>The total number of outbound packets that higher-level protocols requested for transmission and that were not addressed to a multicast or broadcast address at this layer, including those packets that were discarded or not sent.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="unicastPacketsReceived" argPassMode="byVal">
+							<use>The total number of inbound packets delivered by this layer to a higher layer, that were not addressed to a multicast or broadcast address at this layer.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="discardedPacketsSent" argPassMode="byVal">
+							<use>The total number of outbound packets that were discarded even though no errors had been detected to prevent them being transmitted. One possible reason for discarding such a packet could be to free up buffer space.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="discardedPacketsReceived" argPassMode="byVal">
+							<use>The total number of inbound packets that were discarded even though no errors had been detected to prevent them from being delivered to a higher-level protocol. One possible reason for discarding such a packet could be to free up buffer space.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="multicastPacketsSent" argPassMode="byVal">
+							<use>The total number of outbound packets that higher-level protocols requested for transmission and that were addressed to a multicast address at this layer, including those packets that were discarded or not sent.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="multicastPacketsReceived" argPassMode="byVal">
+							<use>The total number of inbound packets delivered by this layer to a higher layer, that were addressed to a multicast address at this layer.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="broadcastPacketsSent" argPassMode="byVal">
+							<use>The total number of outbound packets that higher-level protocols requested for transmission and that were addressed to a broadcast address at this layer, including those packets that were discarded or not sent.</use>
+						</member>
+						<member type="uint64_t" direction="out" name="broadcastPacketsReceived" argPassMode="byVal">
+							<use>The total number of inbound packets delivered by this layer to a higher layer, that were addressed to a broadcast address at this layer.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="unknownProtoPacketsReceived" argPassMode="byVal">
+							<use>The total number of inbound packets received that were discarded because of an unknown or unsupported protocol.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="NGINetInterfaceDiagnosticData">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to retrieve diagnostic information.</use>
+						<union name="u">
+							<use></use>
+							<member type="NGINetInterfaceStatistics" direction="out" name="statistics" argPassMode="byVal">
+								<use>The received network interface statistics.
+This field shall be valid if the diagnosticType parameter in the ngi_netinterface_get_diagnostic() function is NGI_NETINTERFACE_DIAGNOSTIC_TYPE_STATISTICS.
+</use>
+							</member>
+							<member type="uint8_t" direction="out" name="reserved" argPassMode="byVal" dimension="128">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>NGI_STATUS</returns>
+				<parameter type="NGIDevice" fulltype="const NGIDevice *%s" direction="in" name="dev" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="diagnosticType" argPassMode="byVal" allowedValue="bitfield" definitions="NGI_NETINTERFACE_DIAGNOSTIC_TYPE_"/>
+				<parameter type="NGINetInterfaceDiagnosticData" fulltype="NGINetInterfaceDiagnosticData * const %s" direction="out" name="diagnosticData" argPassMode="byRef"/>
+			</function>
+			<type name="NGINetInterfaceVTable_v1">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<obsoletion>
+					<documentIdentifier issue="2"></documentIdentifier>
+				</obsoletion>
+				<struct>
+					<use>This structure defines the virtual table of functions for the NGI_SERVICE_NETINTERFACE_CONFIG service, for service version 1.</use>
+					<member type="ngi_netinterface_get_capabilities" direction="out" name="get_capabilities" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_enabled" direction="out" name="get_enabled" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_set_enabled" direction="out" name="set_enabled" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_connected" direction="out" name="get_connected" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_hw_address" direction="out" name="get_hw_address" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_open_event_queue" direction="out" name="open_event_queue" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_close_event_queue" direction="out" name="close_event_queue" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_subscribe_events" direction="out" name="subscribe_events" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_event" direction="out" name="get_event" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_diagnostics_caps" direction="out" name="get_diagnostics_caps" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_diagnostic" direction="out" name="get_diagnostic" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<type name="NGINetInterfaceVTable_v2">
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<struct>
+					<use>This structure defines the virtual table of functions for the NGI_SERVICE_NETINTERFACE_CONFIG service, for service version 2.</use>
+					<member type="ngi_netinterface_get_capabilities" direction="out" name="get_capabilities" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_enabled" direction="out" name="get_enabled" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_set_enabled" direction="out" name="set_enabled" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_connected" direction="out" name="get_connected" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_hw_address" direction="out" name="get_hw_address" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_phy_type" direction="out" name="get_phy_type" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_open_event_queue" direction="out" name="open_event_queue" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_close_event_queue" direction="out" name="close_event_queue" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_subscribe_events" direction="out" name="subscribe_events" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_event" direction="out" name="get_event" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_diagnostics_caps" direction="out" name="get_diagnostics_caps" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="ngi_netinterface_get_diagnostic" direction="out" name="get_diagnostic" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+		</interface>
+	</group>
+</helper>

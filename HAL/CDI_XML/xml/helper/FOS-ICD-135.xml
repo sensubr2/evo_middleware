@@ -1,0 +1,888 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="XEGL helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="9">FOS-ICD-135</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface XEGL Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="XEGL_STORAGE_BASE" name="general" helperSubGroupName="XEGL">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>The functions in the XEGL API library provide advanced (hardware accelerated) graphics support</description>
+			<apiEntry apiType="singleton">xegl</apiEntry>
+			<helperIncludeFile>CDI/nds/xegl.h</helperIncludeFile>
+			<helperIncludes>EGL/egl.h</helperIncludes>
+			<helperIncludes>EGL/eglext.h</helperIncludes>
+			<helperIncludes>blitter.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="3"/>
+				</removal>
+				<customisationType mandatory="true">XeglCapsV0</customisationType>
+				<customisationIoctlParam mandatory="true" ioctlName="xeglGetCapabilitiesExtendedVersions">versions</customisationIoctlParam>
+			</customisations>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<customisationType mandatory="true">XeglCapsV0</customisationType>
+				<customisationIoctlParam mandatory="true" ioctlName="xeglGetCapabilitiesExtendedVersions">versions</customisationIoctlParam>
+			</customisations>
+			<definition name="XEGL_TEXTURE_COMPONENT_" definitionType="enum">
+				<name>Texture Component</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XEGL_TEXTURE_COMPONENT_NOT_USED" signed="yes">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_U" signed="yes">
+					<value base="16">55</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_V" signed="yes">
+					<value base="16">56</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_Y0" signed="yes">
+					<value base="16">59</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_Y1" signed="yes">
+					<value base="16">5A</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_A" signed="yes">
+					<value base="16">41</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_R" signed="yes">
+					<value base="16">52</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_G" signed="yes">
+					<value base="16">47</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_COMPONENT_B" signed="yes">
+					<value base="16">42</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XEGL_VEC_USE">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use></use>
+					<member type="EGLint" direction="out" name="x" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="EGLint" direction="out" name="y" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="EGLint" direction="out" name="z" argPassMode="byVal">
+						<use></use>
+					</member>
+					<member type="EGLint" direction="out" name="w" argPassMode="byVal">
+						<use></use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XEGL_VIEWPORT_ATTACHMENT" definitionType="bitfield">
+				<name>Direct Attachment to Viewport Attribute Definition</name>
+				<creation>
+					<documentIdentifier issue="8"/>
+				</creation>
+				<description></description>
+				<define name="XEGL_VIEWPORT_ATTACHMENT">
+					<value base="16">4000</value>
+					<creation>
+						<documentIdentifier issue="8"/>
+					</creation>
+					<description>This attribute indicates whether the XEGL native pixmap or XEGL stream image buffer is required to be directly attachable to a viewport.</description>
+				</define>
+			</definition>
+			<definition name="XEGL_CAP_V" definitionType="bitfield">
+				<name>Capabilities Version</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<description>The capability versions supported by XEGL</description>
+				<define name="XEGL_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="XEGL_CAP_V1">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xeglInitialise" offset="1">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library has not previously been initialised, or the API library has been terminated prior to being initialised again.</prerequisite>
+				<returns>EGLBoolean</returns>
+			</function>
+			<function mandatory="true" name="xeglTerminate" offset="2">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xeglQueryString" offset="3">
+				<name>Query String</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<definition name="XEGL_QUERY_" definitionType="enum">
+					<name></name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="XEGL_QUERY_EXTENSIONS">
+						<value base="16">1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Query the available XEGL extensions .</description>
+					</define>
+					<define name="XEGL_QUERY_VENDOR">
+						<value base="16">2</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Query the XEGL vendor.</description>
+					</define>
+					<define name="XEGL_QUERY_VERSION">
+						<value base="16">3</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Query the XEGL version string.</description>
+					</define>
+				</definition>
+				<returns>const char *</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="name" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xeglGetProcAddress" offset="4">
+				<name>Get Extension Address</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library is initialised</prerequisite>
+				<prerequisite>The client has queried the supported extensions, and the extension which includes the required function is available. </prerequisite>
+				<returns>void *</returns>
+				<parameter type="char" fulltype="const char * %s" direction="in" name="name" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xeglGetError" offset="5">
+				<name>Get Error</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>EGLint</returns>
+			</function>
+			<function mandatory="true" name="xeglCreateWindowSurface" offset="6">
+				<name>Get Window Surface</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>An EGL surface has not already been created from the specified CDI Surface.</prerequisite>
+				<returns>EGLSurface</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLConfig" fulltype="EGLConfig %s" direction="in" name="config" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="surface_id" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="const EGLint *%s" direction="in" name="attrib_list" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xeglDestroyWindowSurface" offset="7">
+				<name>Destroy Window Surface</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLSurface" fulltype="EGLSurface %s" direction="in" name="surface" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xeglGetCapabilitiesExtendedVersions" offset="8">
+				<name>Get Extended Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t *%s" direction="out" name="versions" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xeglGetCapabilitiesExtended" offset="9">
+				<name>Get Extended Capabilities</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<type name="XeglCapsEx">
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<struct>
+						<use>A XeglCapsEx structure is used to retrieve the capabilities of XEGL.</use>
+						<member type="uint32_t" direction="in" name="version" argPassMode="byVal" allowedValue="enum" definitions="XEGL_CAP_V">
+							<use>Bitfield where one XEGL_CAP_V* named bit is set to indicate the capability version to be retrieved from XEGL.</use>
+						</member>
+						<member type="void" direction="both" name="capability" argPassMode="byRef">
+							<use>Pointer to a buffer allocated by the client where XEGL shall copy the required capabilities denoted by version member.</use>
+						</member>
+						<member type="uint32_t" direction="in" name="capabilitySize" argPassMode="byVal">
+							<use>Size of the buffer pointed to by capability member.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="XeglCapsV0">
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+					<obsoletion>
+						<documentIdentifier issue="3"/>
+					</obsoletion>
+					<struct>
+						<use>A XeglCapsV0 structure is used to define the XEGL_CAP_V0 capabilites of XEGL.</use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal">
+							<use>Reserved for future use. Shall be set to zero.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="textureCdiPixelFormats" argPassMode="byVal" allowedValue="bitfield" definitions="PIXEL_FORMAT_">
+							<use>Bitfield in which one or more of PIXEL_FORMAT_* named bits are set to indicate that these pixel formats can be associated to an EGLImage and then to an OpenGL ES texture, which can be read directly by the GPU during the rendering process.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="XeglCapsV1">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>A XeglCapsV1 structure is used to define the XEGL_CAP_V1 capabilites of XEGL.</use>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal">
+							<use>Reserved for future use. Shall be set to zero.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="textureCdiPixelFormats" argPassMode="byVal" allowedValue="bitfield" definitions="PIXEL_FORMAT_">
+							<use>Bitfield in which one or more of PIXEL_FORMAT_* named bits are set to indicate that these pixel formats can be associated to an EGLImage and then to an OpenGL ES texture, which can be read directly by the GPU during the rendering process.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="totalStorageNativePixmap" argPassMode="byVal">
+							<use>The total amount of memory available (in bytes) for use as native pixmaps. If the native pixmap extension is not supported, this value shall be zero.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="XeglCapsEx" fulltype="XeglCapsEx *%s" direction="both" name="caps" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xeglGetTextureFormatFromCDIPixelFormat" offset="10">
+				<name>Get Texture CDI Pixel Format</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="cdiPixelFormat" argPassMode="byVal" allowedValue="enum" definitions="PIXEL_FORMAT_"/>
+				<parameter type="XEGL_VEC_USE" fulltype="XEGL_VEC_USE *%s" direction="out" name="vec_use" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLGETAREARESTRICTIONSPROC" offset="11" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Get Area Restrictions</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<type name="XEGL_AREA_RESTRICTIONS_FUNCS">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<enumlist>
+						<enum name="XEGL_AREA_RESTRICTIONS_EGL_KHR_IMAGE" value="0"/>
+					</enumlist>
+				</type>
+				<returns>EGLBoolean</returns>
+				<parameter type="XEGL_AREA_RESTRICTIONS_FUNCS" fulltype="XEGL_AREA_RESTRICTIONS_FUNCS %s" direction="both" name="func" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="width" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="height" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint *%s" direction="out" name="resize_width" argPassMode="byRef"/>
+				<parameter type="EGLint" fulltype="EGLint *%s" direction="out" name="resize_height" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLCDISURFACEASSOCIATIONPROC" offset="12" isEGL="yes" TypedefFuncPtr="yes">
+				<name>CDI Surface Association</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="src_surface_id" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="dest_surface_id" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLCDISURFACEDEASSOCIATEPROC" offset="13" isEGL="yes" TypedefFuncPtr="yes">
+				<name>CDI Surface De-associate</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="src_surface_id" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="dest_surface_id" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLCDISURFACEASSOCIATEAREAPROC" offset="14" isEGL="yes" TypedefFuncPtr="yes">
+				<name>CDI Surface Associate Area</name>
+				<creation>
+					<documentIdentifier issue="2"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="x" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="y" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="width" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="height" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLCREATENATIVEPIXMAPPROC" offset="15" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Create Native Pixmap</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLNativePixmapType</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="const EGLint *%s" direction="in" name="attrib_list" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLFLUSHNATIVEPIXMAPPROC" offset="16" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Flush Native Pixmap</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLNativePixmapType" fulltype="EGLNativePixmapType %s" direction="in" name="nativePixmap" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLDESTROYNATIVEPIXMAPPROC" offset="17" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Destroy Native Pixmap</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLNativePixmapType" fulltype="EGLNativePixmapType %s" direction="in" name="nativePixmap" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLQUERYNATIVEPIXMAPPROC" offset="18" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Query Native Pixmap</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter  type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLNativePixmapType" fulltype="EGLNativePixmapType %s" direction="in" name="nativePixmap" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="attribute" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint *%s" direction="out" name="value" argPassMode="byRef"/>
+			</function>
+			<definition name="XEGL_TEXTURE_LAYOUT_" definitionType="bitfield">
+				<name>Texture Format</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XEGL_TEXTURE_LAYOUT_1IMG_YUV_CONTIGUOUS" signed="yes">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_LAYOUT_1IMG_SPLIT_50Y_50UV" signed="yes">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_LAYOUT_2IMG_Y_UV" signed="yes">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_LAYOUT_1IMG_RGB_CONTIGUOUS" signed="yes">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="2"/>
+					</creation>
+				</define>
+				<define name="XEGL_TEXTURE_LAYOUT_3IMG_Y_U_V" signed="yes">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="false" name="PFNXEGLGETNUMBERTEXTUREFORMATSPROC" offset="19" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Get Number of Texture Formats</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLint" fulltype="EGLint *%s" direction="out" name="num_textureformats" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLGETTEXTUREFORMATPROC" offset="20" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Get Texture Format</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="index" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint *%s" direction="out" name="data_layout" argPassMode="byRef"/>
+				<parameter type="XEGL_VEC_USE" fulltype="XEGL_VEC_USE *%s" direction="out" name="vec_use" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLGETVIDEOIMAGESPROC" offset="21" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Get Video Images</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="data_layout" argPassMode="byVal"/>
+				<parameter type="EGLImageKHR" fulltype="EGLImageKHR *%s" direction="out" name="images_array" argPassMode="byRef"/>
+				<parameter type="EGLint" fulltype="const EGLint *%s" direction="in" name="attrib_list" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLRELEASEVIDEOIMAGESPROC" offset="22" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Release Video Images</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLImageKHR" fulltype="EGLImageKHR *%s" direction="in" name="images_array" argPassMode="byRef"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="data_layout" argPassMode="byVal"/>
+			</function>
+			<type name="XEGLStream">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<typeDef fulltype="void *%s"/>
+			</type>
+			<definition name="XEGL_TOKENS" definitionType="enum">
+				<name>Token</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>This attribute is used to set the FIFO depth of an XEGLStream.</description>
+				<define name="XEGL_STREAM_FIFO_LENGTH_KHR">
+					<value base="16">31FC</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+				</define>
+				<define name="XEGL_PRODUCER_FRAME">
+					<value base="16">3212</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>This attribute indicates how many image frames have been inserted into the XEGLStream by the producer.</description>
+				</define>
+				<define name="XEGL_CONSUMER_FRAME">
+					<value base="16">3213</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>This attribute indicates the frame number of the image frame that the consumer most recently retrieved. This is the value that XEGL_PRODUCER_FRAME contained just after this image frame was inserted into the XEGLStream.</description>
+				</define>
+				<define name="XEGL_STREAM_STATE">
+					<value base="16">3214</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>This attribute indicates the state of the XEGLStream.</description>
+				</define>
+				<define name="XEGL_STREAM_STATE_CREATED">
+					<value base="16">3215</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>The XEGLStream state may be in one of the following states:
+The XEGLStream has been created but not yet connected to a producer or consumer.XEGL Extensions</description>
+				</define>
+				<define name="XEGL_STREAM_STATE_CONNECTING">
+					<value base="16">3216</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>The XEGLStream has been connected to a consumer but not yet connected to a producer.</description>
+				</define>
+				<define name="XEGL_STREAM_STATE_EMPTY">
+					<value base="16">3217</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>The XEGLStream has been connected to a consumer and producer, but the producer has not yet inserted any image frames.</description>
+				</define>
+				<define name="XEGL_STREAM_STATE_NEW_FRAME_AVAILABLE">
+					<value base="16">3218</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>The producer has inserted at least one image frame into the XEGLStream that the consumer has not yet retrieved.</description>
+				</define>
+				<define name="XEGL_STREAM_STATE_OLD_FRAME_AVAILABLE">
+					<value base="16">3219</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>The producer has inserted at least one image frame into the XEGLStream and the consumer has already retrieved the most recently inserted image frame.</description>
+				</define>
+				<define name="XEGL_STREAM_STATE_DISCONNECTED">
+					<value base="16">321A</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description>Either the producer or the consumer (or both) are no longer connected to the XEGLStream.
+					Once the XEGLStream is in this state, it will remain in this state until the XEGLStream is destroyed. In this state, only the xeglQueryStream() and xeglDestroyStream() functions are valid.</description>
+				</define>
+				<define name="XEGL_BAD_STREAM">
+					<value base="16">321B</value>
+					<creation>
+						<documentIdentifier issue="7"/>
+					</creation>
+					<description>Either the producer or the consumer (or both) are no longer connected to the XEGLStream.</description>
+				</define>
+			</definition>
+			<function mandatory="false" name="PFNXEGLCREATESTREAMPROC" offset="23" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Create an XEGL Stream</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Create a new XEGLStream.</description>
+				<definition name="XEGL_NO_STREAM" definitionType="enum">
+					<name></name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>The following definition indicates an error with the XEGLStream.</description>
+					<define name="XEGL_NO_STREAM">
+						<value base="ref">(XEGLStream)0</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+					</define>
+				</definition>
+				<returns>XEGLStream</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="const EGLint *%s" direction="in" name="attrib_list" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLDESTROYSTREAMPROC" offset="24" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Destroy an XEGL Stream</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Destroy an XEGLStream.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLQUERYSTREAMPROC" offset="34" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Query an XEGL Stream Attribute</name>
+				<creation>
+					<documentIdentifier issue="5"/>
+				</creation>
+				<description>Query the value of an XEGLStream attribute.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint %s" direction="in" name="attribute" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="EGLint *%s" direction="out" name="value" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERGLTEXTUREPROC" offset="25" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Configure Consumer Connection - Texture</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Connect the texture object currently bound to the active texture units as the consumer of an XEGLStream.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERACQUIREPROC" offset="26" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Consumer Acquire Image - Texture</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Latch the most recent image frame from an XEGLStream into the texture object that is the consumer of the XEGLStream.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERRELEASEPROC" offset="27" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Consumer Release Image - Texture</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Release the image frame latched into a texture object back to the XEGLStream.
+Notes
+This function will prevent the XEGLStream and producer from re-using and/or modifying the image frame until all the preceding commands that use the image frame as a texture have been completed. *** Isn’t this actually applicable to the acquire image function? By releasing the image frame, it can then be re-used/modified? ***
+If the function XEGLStreamConsumerAcquire() is called twice on the same XEGLStream without an intervening call to XEGLStreamConsumerRelease(), then XEGLStreamConsumerRelease() shall be implicitly called at the start of XEGLStreamConsumerAcquire().
+</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERBITMAPPROC" offset="28" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Configure Consumer Connection - Bitmap</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Connect/configure a bitmap as the consumer of an XEGLStream.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERACQUIREBITMAPPROC" offset="29" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Consumer Acquire Image - Bitmap</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Latch the most recent image frame from an XEGLStream into the bitmap that is the consumer of the XEGLStream.</description>
+				<returns>BlitterBitmapEx *</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERRELEASEBITMAPPROC" offset="30" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Consumer Release Image - Bitmap</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Release the image frame latched into a bitmap back to the XEGLStream.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLCREATESTREAMPRODUCERSURFACEPROC" offset="31" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Create Surface Producer</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Create an EGLSurface and connect it as a producer of images to an XEGLStream.
+The XEGLSurface producer inserts an image frame into the XEGLStream once each time it is passed to eglSwapBuffers. The image frame is inserted after the GL has finished previous rendering commands.
+</description>
+				<definition name="XEGL_TOKENS" definitionType="enum">
+					<name></name>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description></description>
+					<define name="XEGL_BACK_BUFFER_COUNT" signed="yes">
+						<value base="16">FF01</value>
+						<creation>
+							<documentIdentifier issue="4"/>
+						</creation>
+						<description>This attribute is used to control the number of window back buffers used. EGL window surfaces *** that? *** are OpenGL ES are by default double buffered.</description>
+					</define>
+					<define name="XEGL_ALPHA_PREMULTIPLIED_COLOUR_COMPONENTS" signed="yes">
+						<value base="16">FF02</value>
+						<creation>
+							<documentIdentifier issue="9"/>
+						</creation>
+					<description>This attribute is used to control whether the surface buffers will contain pre-multiplied Alpha colour components or not, by default they do.</description>
+					</define>
+				</definition>
+				<returns>EGLSurface</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="EGLConfig" fulltype="EGLConfig %s" direction="in" name="config" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+				<parameter type="EGLint" fulltype="const EGLint *%s" direction="in" name="attrib_list" argPassMode="byRef"/>
+			</function>
+			<type name="XEGLCrossProcessID">
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<removal>
+					<documentIdentifier issue="8"/>
+				</removal>
+				<typeDef fulltype="int %s"/>
+			</type>
+			<definition name="XEGL_CROSS_PROCESS_" definitionType="enum">
+				<name>Cross Process Type</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description></description>
+				<define name="XEGL_CROSS_PROCESS_STREAM">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>A cross process stream request.</description>
+				</define>
+				<define name="XEGL_CROSS_PROCESS_NATIVE_PIXMAP">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description>A cross process native pixmap request.</description>
+				</define>
+			</definition>
+			<function mandatory="false" name="PFNXEGLTOCROSSPROCESSIDPROC" offset="32" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Stream Handle or Native Pixmap Object to Cross Process Identifier</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Obtain a cross process identifier from either a:
+*	stream handle;
+*	native pixmap object.
+</description>
+				<type name="XEGLToCrossProcess">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use>This structure specifies the cross process identifier to create.</use>
+						<member type="uint8_t" direction="in" name="requestType" argPassMode="byVal" allowedValue="enum" definitions="XEGL_CROSS_PROCESS_">
+							<use>The type of cross process identifier to create. This shall be one of the XEGL_CROSS_PROCESS_* constants.</use>
+						</member>
+							<union name="u">
+								<use></use>
+							<member type="XEGLStream" direction="out" name="stream" argPassMode="byVal">
+								<use>This field is valid if the requestType member is XEGL_CROSS_PROCESS_STREAM.
+The handle of the stream to share.
+</use>
+							</member>
+							<member type="EGLNativePixmapType" direction="out" name="nativePixmap" argPassMode="byVal">
+								<use>This field is valid if the requestType member is set to XEGL_CROSS_PROCESS_NATIVE_PIXMAP.
+The native pixmaps object to share.
+</use>
+							</member>
+							<member type="uint8_t" dimension="64" direction="out" name="reserved" argPassMode="byVal">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>XEGLCrossProcessID</returns>
+				<parameter type="XEGLToCrossProcess" fulltype="XEGLToCrossProcess *%s" direction="both" name="request" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLFROMCROSSPROCESSIDPROC" offset="33" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Stream Handle or Native Pixmap Object from Cross Process Identifier</name>
+				<creation>
+					<documentIdentifier issue="4"/>
+				</creation>
+				<description>Obtain from a cross process identifier, either a:
+*	stream handle;
+*	native pixmap object.
+Note
+Cross process identifiers must be used symmetrically:
+*	A cross process identifier created from a stream handle must be de-referenced back to a stream handle.
+*	A cross process identifier created from a native pixmap object must be de-referenced back to a native pixmap object.
+</description>
+				<type name="XEGLFromCrossProcess">
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<struct>
+						<use>This structure specifies the cross process identifier to de-reference.</use>
+						<member type="XEGLCrossProcessID" direction="in" name="id" argPassMode="byVal">
+							<use>The cross process identifier to de-reference.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="requestType" argPassMode="byVal">
+							<use>The type of cross process identifier to de-reference. This shall be one of the XEGL_CROSS_PROCESS_* constants.</use>
+						</member>
+						<union name="u">
+							<use></use>
+							<member type="XEGLStream" direction="out" name="stream" argPassMode="byVal">
+								<use>This field is valid if the requestType member is XEGL_CROSS_PROCESS_STREAM.
+	The handle of the stream that the cross process identifier refers to.
+	</use>
+							</member>
+							<member type="EGLNativePixmapType" direction="out" name="nativePixmap" argPassMode="byVal">
+								<use>This field is valid if the requestType member is set to XEGL_CROSS_PROCESS_NATIVE_PIXMAP.
+	The native pixmap object that the cross process identifier refers to.
+	</use>
+							</member>
+							<member type="uint8_t" dimension="64" direction="out" name="reserved" argPassMode="byVal">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>EGLBoolean</returns>
+				<parameter type="XEGLFromCrossProcess" fulltype="XEGLFromCrossProcess *%s" direction="both" name="request" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERBUFFERPROC" offset="34" isEGL="yes" TypedefFuncPtr="yes">
+				<name>4.8.3.1	Configure Consumer Connection – Buffer</name>
+				<creation>
+					<documentIdentifier issue="8"/>
+				</creation>
+				<description>Configure an XEGLStream to be consumed as a series of image frame buffers which will be supplied to a viewport, and that are suitable for blitting operations.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERACQUIREBUFFERPROC" offset="35" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Consumer Acquire Image - Buffer</name>
+				<creation>
+					<documentIdentifier issue="8"/>
+				</creation>
+				<description>Latch the most recent image frame buffer from an XEGLStream, and supply its cross processes identifier.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+				<parameter type="XEGLCrossProcessID " fulltype="XEGLCrossProcessID *%s" direction="out" name="buffer" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERRELEASEBUFFERPROC" offset="36" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Consumer Release Image - Buffer</name>
+				<creation>
+					<documentIdentifier issue="8"/>
+				</creation>
+				<description>Release a latched image frame buffer back into the XEGLStream.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+				<parameter type="XEGLCrossProcessID " fulltype="XEGLCrossProcessID %s" direction="in" name="buffer" argPassMode="byVal"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMCONSUMERBUFFERTOBITMAPPROC" offset="37" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Consumer Buffer To Bitmap</name>
+				<creation>
+					<documentIdentifier issue="8"/>
+				</creation>
+				<description>Retrieve a bitmap of an image frame buffer specified by its cross process identifier.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="XEGLCrossProcessID " fulltype="XEGLCrossProcessID %s" direction="in" name="buffer" argPassMode="byVal"/>
+				<parameter type="BlitterBitmapEx" fulltype="BlitterBitmapEx *%s" direction="out" name="bitmap" argPassMode="byRef"/>
+			</function>
+			<function mandatory="false" name="PFNXEGLSTREAMSETCHANGESTATESYNCPROC" offset="38" isEGL="yes" TypedefFuncPtr="yes">
+				<name>Set Change State Synchronisation</name>
+				<creation>
+					<documentIdentifier issue="8"/>
+				</creation>
+				<description>Enable EGL sync object notifications for XEGLStream state transitions.</description>
+				<returns>EGLBoolean</returns>
+				<parameter type="EGLDisplay" fulltype="EGLDisplay %s" direction="in" name="display" argPassMode="byVal"/>
+				<parameter type="XEGLStream" fulltype="XEGLStream %s" direction="in" name="stream" argPassMode="byVal"/>
+				<parameter type="EGLSyncKHR" fulltype="EGLSyncKHR %s" direction="in" name="sync" argPassMode="byVal"/>
+			</function>	
+		</interface>
+	</group>
+</helper>

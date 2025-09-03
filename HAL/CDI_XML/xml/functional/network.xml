@@ -1,0 +1,813 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="network">
+<documentIdentifier issue="7" ab=""/>
+<header name="nds/xnet.h">
+	<status cre="1"/>
+	<includes name="nds/xmcast.h"><status cre="0"/></includes>
+	<section name="Common Definitions and Types">
+		<status cre="0"/>
+		<typedef name="XNetIfName" definition="char %s[IF_NAMESIZE]"><status cre="0"/></typedef>
+		<define name="XNET_HW_ADDR_TYPE_ETHERNET">
+			<status cre="0"/>
+			<definition>(1)</definition>
+		</define>
+		<typedef name="XNetHWAddress">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem name="addressType" type="uint32_t"/>
+				<union name="address">
+					<struct_elem name="ethernet" type="uint8_t %s[6]"/>
+				</union>
+			</structure>
+		</typedef>
+		<define name="XNET_FILTER_IPV4">
+			<status cre="0"/>
+			<definition>(0x0001)</definition>
+		</define>
+		<define name="XNET_FILTER_IPV6">
+			<status cre="0"/>
+			<definition>(0x0002)</definition>
+		</define>
+		<define name="XNET_FILTER_REACHABLE_ENTRIES">
+			<status cre="0"/>
+			<definition>(0x0004)</definition>
+		</define>
+	</section>
+	<section name="General">
+		<status cre="0"/>
+		<function name="xnet_initialise">
+			<status cre="0" obs="7"/>
+			<returns>int32_t</returns>
+		</function>
+		<function name="xnet_initialise_ex">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+		</function>
+		<function name="xnet_terminate">
+			<status cre="0"/>
+			<returns>void</returns>
+		</function>
+		<define name="XNET_FEATURE_IPV6_SUPPORT">
+			<status cre="7"/>
+			<definition>(0x00000001U)</definition>
+		</define>
+		<define name="XNET_FEATURE_AUTOCONF_SUPPORT">
+			<status cre="7"/>
+			<definition>(0x00000002U)</definition>
+		</define>
+		<define name="XNET_FEATURE_AUTOCONF_RA_DNS_PROCESSED">
+			<status cre="7"/>
+			<definition>(0x00000004U)</definition>
+		</define>
+		<define name="XNET_FEATURE_EXTENDED_ROUTING_FUNCTIONS">
+			<status cre="7"/>
+			<definition>(0x00000008U)</definition>
+		</define>
+		<function name="xnet_get_features">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>uint32_t * const</takes>
+		</function>
+	</section>
+	<section name="Domain Name Services">
+		<status cre="0"/>
+		<typedef name="XNetHostName" definition="char %s[HOST_NAME_MAX]"><status cre="0"/></typedef>
+		<function name="xnet_dns_set_hostname">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetHostName</takes>
+		</function>
+		<function name="xnet_dns_set_servers">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const struct sockaddr_storage *const</takes>
+			<takes>const uint8_t</takes>
+		</function>
+		<function name="xnet_dns_get_servers">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>struct sockaddr_storage *const</takes>
+			<takes>const uint8_t</takes>
+			<takes>uint8_t *const</takes>
+		</function>
+	</section>
+	<section name="Routing Table Management">
+		<status cre="0"/>
+		<define name="XNET_ROUTE_FLAG_NET">
+			<status cre="0"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XNET_ROUTE_FLAG_HOST">
+			<status cre="0"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XNET_ROUTE_FLAG_GATEWAY">
+			<status cre="0"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XNET_ROUTE_FLAG_INTERFACE">
+			<status cre="0"/>
+			<definition>(0x00000010)</definition>
+		</define>
+		<define name="XNET_ROUTE_FLAG_MTU">
+			<status cre="0"/>
+			<definition>(0x00000020)</definition>
+		</define>
+		<define name="XNET_ROUTE_FLAG_IRTT">
+			<status cre="0"/>
+			<definition>(0x00000040)</definition>
+		</define>
+		<define name="XNET_ROUTE_FLAG_SOURCE">
+			<status cre="7"/>
+			<definition>(0x00000080)</definition>
+		</define>
+		<define name="XNET_ROUTE_TYPE_PROHIBIT">
+			<status cre="0"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XNET_ROUTE_TYPE_BLACKHOLE">
+			<status cre="0"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XNET_ROUTE_TYPE_BROADCAST">
+			<status cre="0"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XNET_ROUTE_TYPE_MULTICAST">
+			<status cre="0"/>
+			<definition>(0x00000008)</definition>
+		</define>
+		<define name="XNET_ROUTE_TYPE_UNREACH">
+			<status cre="0"/>
+			<definition>(0x00000010)</definition>
+		</define>
+		<typedef name="XNetRouteEntry">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem name="flags" type="uint32_t"/>
+				<struct_elem name="destination" type="struct sockaddr_storage"/>
+				<struct_elem name="netmask" type="struct sockaddr_storage"/>
+				<struct_elem name="gateway" type="struct sockaddr_storage"/>
+				<struct_elem name="interface" type="XNetIfName"/>
+				<struct_elem name="MTU" type="uint32_t"/>
+				<struct_elem name="initialRTT" type="uint32_t"/>
+				<struct_elem name="type" type="uint32_t"/>
+			</structure>
+	</typedef>
+		<function name="xnet_route_add_entry">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetRouteEntry *const</takes>
+		</function>
+		<function name="xnet_route_del_entry">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetRouteEntry *const</takes>
+		</function>
+		<function name="xnet_route_get_table_entries">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>XNetRouteEntry *const</takes>
+			<takes>const uint32_t</takes>
+			<takes>uint32_t *</takes>
+			<takes>const uint32_t</takes>
+		</function>
+	</section>
+	<section name="Interface Management">
+		<status cre="0"/>
+		<define name="XNET_IP_ADDRESS_FLAG_STATE">
+			<status cre="0"/>
+			<definition>(0x0001)</definition>
+		</define>
+		<define name="XNET_IP_ADDRESS_FLAG_DESTINATION">
+			<status cre="0"/>
+			<definition>(0x0002)</definition>
+		</define>
+		<define name="XNET_IP_ADDRESS_FLAG_BROADCAST">
+			<status cre="0"/>
+			<definition>(0x0004)</definition>
+		</define>
+		<define name="XNET_IP_ADDRESS_FLAG_LIFETIMES">
+			<status cre="0"/>
+			<definition>(0x0008)</definition>
+		</define>
+		<define name="XNET_IP_ADDRESS_STATE_NORMAL">
+			<status cre="0"/>
+			<definition>(0)</definition>
+		</define>
+		<define name="XNET_IP_ADDRESS_STATE_TENTATIVE">
+			<status cre="0"/>
+			<definition>(1)</definition>
+		</define>
+		<define name="XNET_IP_ADDRESS_STATE_DUPLICATED">
+			<status cre="0"/>
+			<definition>(2)</definition>
+		</define>
+		<define name="XNET_IP_ADDRESS_STATE_DEPRECATED">
+			<status cre="0"/>
+			<definition>(3)</definition>
+		</define>
+		<typedef name="XNetIpAddress">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem name="address" type="struct sockaddr_storage"/>
+				<union name="associatedAddress">
+					<struct_elem name="broadcast" type="struct sockaddr_storage"/>
+					<struct_elem name="destination" type="struct sockaddr_storage"/>
+				</union>
+				<struct_elem name="prefixLength" type="uint32_t"/>
+				<struct_elem name="flags" type="uint32_t"/>
+				<struct_elem name="state" type="uint32_t"/>
+				<inner_struct name="lifetimes">
+					<struct_elem name="preferred" type="uint32_t"/>
+					<struct_elem name="valid" type="uint32_t"/>
+				</inner_struct>
+			</structure>
+		</typedef>
+		<define name="XNET_INTERFACE_FLAG_UP">
+			<status cre="0"/>
+			<definition>(0x0001)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_BROADCAST">
+			<status cre="0"/>
+			<definition>(0x0002)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_DEBUG">
+			<status cre="0"/>
+			<definition>(0x0004)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_LOOPBACK">
+			<status cre="0"/>
+			<definition>(0x0008)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_POINTTOPOINT">
+			<status cre="0"/>
+			<definition>(0x0010)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_RUNNING">
+			<status cre="0"/>
+			<definition>(0x0040)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_NOARP">
+			<status cre="0"/>
+			<definition>(0x0080)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_PROMISC">
+			<status cre="0"/>
+			<definition>(0x0100)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_ALLMULTI">
+			<status cre="0"/>
+			<definition>(0x0200)</definition>
+		</define>
+		<define name="XNET_INTERFACE_FLAG_MULTICAST">
+			<status cre="0"/>
+			<definition>(0x8000)</definition>
+		</define>
+		<function name="xnet_if_get_hw_address">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>XNetHWAddress *const</takes>
+		</function>
+		<function name="xnet_if_get_addresses">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>XNetIpAddress *const</takes>
+			<takes>const uint32_t</takes>
+			<takes>uint32_t *const</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<function name="xnet_if_add_address">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>const XNetIpAddress *const</takes>
+		</function>
+		<function name="xnet_if_del_address">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>const XNetIpAddress *const</takes>
+		</function>
+		<function name="xnet_if_get_MTU">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>uint32_t *const</takes>
+		</function>
+		<function name="xnet_if_set_MTU">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<function name="xnet_if_get_flags">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>uint32_t *const</takes>
+		</function>
+		<function name="xnet_if_set_flags">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<typedef name="XNetIfStatistics">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<inner_struct name="tx">
+					<struct_elem name="bytes" type="uint32_t"/>
+					<struct_elem name="packetsSent" type="uint32_t"/>
+					<struct_elem name="packetErrors" type="uint32_t"/>
+					<struct_elem name="packetsDropped" type="uint32_t"/>
+					<struct_elem name="collisions" type="uint32_t"/>
+				</inner_struct>
+				<inner_struct name="rx">
+					<struct_elem name="bytes" type="uint32_t"/>
+					<struct_elem name="packetsReceived" type="uint32_t"/>
+					<struct_elem name="packetErrors" type="uint32_t"/>
+					<struct_elem name="packetsDropped" type="uint32_t"/>
+					<struct_elem name="multicast" type="uint32_t"/>
+				</inner_struct>
+			</structure>
+		</typedef>
+		<function name="xnet_if_get_statistics">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>XNetIfStatistics *const</takes>
+		</function>
+		<function name="xnet_if_reset_statistics">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+		</function>
+	</section>
+	<section name="Address Resolution">
+		<status cre="0"/>
+		<function name="xnet_hw_addr_lookup">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const struct sockaddr_storage *const</takes>
+			<takes>XNetHWAddress *const</takes>
+		</function>
+		<define name="XNET_HW_ADDR_CACHE_ARP">
+			<status cre="0"/>
+			<definition>0x00000001</definition>
+		</define>
+		<define name="XNET_HW_ADDR_CACHE_NDP">
+			<status cre="0"/>
+			<definition>0x00000002</definition>
+		</define>
+		<function name="xnet_hw_addr_flush_cache">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>const uint32_t</takes>
+		</function>
+	</section>
+	<section name="Physical Media Settings">
+		<status cre="0"/>
+		<define name="XNET_MEDIA_SPEED_UNDEFINED">
+			<status cre="0"/>
+			<definition>0x00000000</definition>
+		</define>
+		<define name="XNET_MEDIA_SPEED_10BASE_T">
+			<status cre="0"/>
+			<definition>0x00000001</definition>
+		</define>
+		<define name="XNET_MEDIA_SPEED_100BASE_TX">
+			<status cre="0"/>
+			<definition>0x00000002</definition>
+		</define>
+		<define name="XNET_MEDIA_SPEED_1000BASE_TX">
+			<status cre="0"/>
+			<definition>0x00000004</definition>
+		</define>
+		<define name="XNET_MEDIA_SPEED_1000BASE_T">
+			<status cre="0" obs="3"/>
+			<definition>0x00000004</definition>
+		</define>
+		<define name="XNET_MEDIA_SPEED_AUTO">
+			<status cre="0"/>
+			<definition>0x00000008</definition>
+		</define>
+		<define name="XNET_MEDIA_DUPLEX_UNDEFINED">
+			<status cre="0"/>
+			<definition>0x00000000</definition>
+		</define>
+		<define name="XNET_MEDIA_DUPLEX_HALF">
+			<status cre="0"/>
+			<definition>0x00000001</definition>
+		</define>
+		<define name="XNET_MEDIA_DUPLEX_FULL">
+			<status cre="0"/>
+			<definition>0x00000002</definition>
+		</define>
+		<define name="XNET_MEDIA_DUPLEX_AUTO">
+			<status cre="0"/>
+			<definition>0x00000004</definition>
+		</define>
+		<define name="XNET_MEDIA_CARRIER_DETECTED">
+			<status cre="0"/>
+			<definition>(1)</definition>
+		</define>
+		<define name="XNET_MEDIA_CARRIER_OFF">
+			<status cre="0"/>
+			<definition>(2)</definition>
+		</define>
+		<typedef name="XNetPhysicalMediaSettings">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem name="speed" type="uint32_t"/>
+				<struct_elem name="duplex" type="uint32_t"/>
+			</structure>
+		</typedef>
+		<function name="xnet_media_get_physical_status">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const XNetIfName</takes>
+			<takes>XNetPhysicalMediaSettings *const</takes>
+			<takes>uint32_t *const</takes>
+		</function>
+		<function name="xnet_media_get_supported_physical_settings">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const XNetIfName</takes>
+			<takes>XNetPhysicalMediaSettings *const</takes>
+			<takes>const uint32_t</takes>
+			<takes>uint32_t *const</takes>
+		</function>
+		<function name="xnet_media_set_physical_settings">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>const XNetPhysicalMediaSettings *const</takes>
+		</function>
+	</section>
+	<section name="IP Datagram Tunnelling">
+		<status cre="0"/>
+		<function name="xnet_ipdatagram_tunnel_open">
+			<status cre="0"/>
+			<returns>int</returns>
+		</function>
+		<function name="xnet_ipdatagram_tunnel_close">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>const int</takes>
+		</function>
+		<function name="xnet_ipdatagram_tunnel_get_if">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+			<takes>XNetIfName *const</takes>
+		</function>
+	</section>
+	<section name="Layer 2 Raw Sockets">
+		<status cre="0"/>
+		<define name="XNET_OPCODE_CMP_W_ABS_EQ">
+			<status cre="6"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_HW_ABS_EQ">
+			<status cre="6"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_B_ABS_EQ">
+			<status cre="6"/>
+			<definition>(0x00000003)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_W_ABS_GT">
+			<status cre="6"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_HW_ABS_GT">
+			<status cre="6"/>
+			<definition>(0x00000005)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_B_ABS_GT">
+			<status cre="6"/>
+			<definition>(0x00000006)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_W_ABS_GE">
+			<status cre="6"/>
+			<definition>(0x00000007)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_HW_ABS_GE">
+			<status cre="6"/>
+			<definition>(0x00000008)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_B_ABS_GE">
+			<status cre="6"/>
+			<definition>(0x00000009)</definition>
+		</define>
+		<define name="XNET_OPCODE_MASK_W_ABS">
+			<status cre="6"/>
+			<definition>(0x00000010)</definition>
+		</define>
+		<define name="XNET_OPCODE_MASK_HW_ABS">
+			<status cre="6"/>
+			<definition>(0x00000011)</definition>
+		</define>
+		<define name="XNET_OPCODE_MASK_B_ABS">
+			<status cre="6"/>
+			<definition>(0x00000012)</definition>
+		</define>
+		<define name="XNET_OPCODE_LOADX_W">
+			<status cre="6"/>
+			<definition>(0x00000013)</definition>
+		</define>
+		<define name="XNET_OPCODE_LOADX_HW">
+			<status cre="6"/>
+			<definition>(0x00000014)</definition>
+		</define>
+		<define name="XNET_OPCODE_LOADX_B">
+			<status cre="6"/>
+			<definition>(0x00000015)</definition>
+		</define>
+		<define name="XNET_OPCODE_LOADX_IP_HDLEN">
+			<status cre="6"/>
+			<definition>(0x00000016)</definition>
+		</define>
+		<define name="XNET_OPCODE_LOADX_CONST">
+			<status cre="6"/>
+			<definition>(0x00000017)</definition>
+		</define>
+		<define name="XNET_OPCODE_LOADX_LEN">
+			<status cre="6"/>
+			<definition>(0x00000018)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_W_IND_EQ">
+			<status cre="6"/>
+			<definition>(0x00000019)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_HW_IND_EQ">
+			<status cre="6"/>
+			<definition>(0x00000020)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_B_IND_EQ">
+			<status cre="6"/>
+			<definition>(0x00000021)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_W_IND_GT">
+			<status cre="6"/>
+			<definition>(0x00000022)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_HW_IND_GT">
+			<status cre="6"/>
+			<definition>(0x00000023)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_B_IND_GT">
+			<status cre="6"/>
+			<definition>(0x00000024)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_W_IND_GE">
+			<status cre="6"/>
+			<definition>(0x00000025)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_HW_IND_GE">
+			<status cre="6"/>
+			<definition>(0x00000026)</definition>
+		</define>
+		<define name="XNET_OPCODE_CMP_B_IND_GE">
+			<status cre="6"/>
+			<definition>(0x00000027)</definition>
+		</define>
+		<define name="XNET_OPCODE_MASK_W_IND">
+			<status cre="6"/>
+			<definition>(0x00000028)</definition>
+		</define>
+		<define name="XNET_OPCODE_MASK_HW_IND">
+			<status cre="6"/>
+			<definition>(0x00000029)</definition>
+		</define>
+		<define name="XNET_OPCODE_MASK_B_IND">
+			<status cre="6"/>
+			<definition>(0x00000030)</definition>
+		</define>
+		<define name="XNET_OPCODE_ACCEPT_PACKET">
+			<status cre="6"/>
+			<definition>(0x00000031)</definition>
+		</define>
+		<define name="XNET_OPCODE_REJECT_PACKET">
+			<status cre="6"/>
+			<definition>(0x00000032)</definition>
+		</define>
+		<typedef name="XNetInstruction">
+			<status cre="6"/>
+			<structure name="">
+				<status cre="6"/>
+				<struct_elem type="uint32_t" name="operationCode"/>
+				<struct_elem type="uint32_t" name="operand1"/>
+				<struct_elem type="uint32_t" name="operand2"/>
+				<struct_elem type="uint8_t" name="jumpTrue"/>
+				<struct_elem type="uint8_t" name="jumpFalse"/>
+			</structure>
+		</typedef>
+		<typedef name="XNetFilterSettings">
+			<status cre="6"/>
+			<structure name="">
+				<status cre="6"/>
+				<struct_elem type="uint32_t" name="numInstructions"/>
+				<struct_elem type="XNetInstruction *" name="instructions"/>
+			</structure>
+		</typedef>
+		<function name="xnet_create_raw_socket">
+			<status cre="6"/>
+			<returns>int</returns>
+			<takes>const XNetIfName</takes>
+			<takes>const uint32_t</takes>
+			<takes>const XNetFilterSettings * const</takes>
+		</function>
+		<function name="xnet_close_raw_socket">
+			<status cre="6"/>
+			<returns>void</returns>
+			<takes>const int</takes>
+		</function>
+	</section>
+	<section name="Auto-Configuration Services">
+		<status cre="7"/>
+		<define name="XNET_AUTOCONF_FLAG_PRIVACY_EXTENSION">
+			<status cre="7"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<function name="xnet_autoconf_enable">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<function name="xnet_autoconf_disable">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+		</function>
+		<define name="XNET_AUTOCONF_STATUS_ENABLE">
+			<status cre="7"/>
+			<definition>(0x00000001U)</definition>
+		</define>
+		<define name="XNET_AUTOCONF_STATUS_DISABLE">
+			<status cre="7"/>
+			<definition>(0x00000002U)</definition>
+		</define>
+		<function name="xnet_get_autoconf_status">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+			<takes>uint32_t * const</takes>
+		</function>
+		<function name="xnet_autoconf_send_router_solicitation">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const XNetIfName</takes>
+		</function>
+	</section>
+	<section name="Event Management">
+		<status cre="7"/>
+		<define name="XNET_EVENT_ROUTE_ADDED">
+			<status cre="7"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XNET_EVENT_ROUTE_DELETED">
+			<status cre="7"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XNET_EVENT_IPADDRESS_ADDED">
+			<status cre="7"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XNET_EVENT_IPADDRESS_DELETED">
+			<status cre="7"/>
+			<definition>(0x00000008)</definition>
+		</define>
+		<define name="XNET_EVENT_IPADDRESS_PARAMS_MODIFIED">
+			<status cre="7"/>
+			<definition>(0x00000010)</definition>
+		</define>
+		<define name="XNET_EVENT_MTU_MODIFIED">
+			<status cre="7"/>
+			<definition>(0x00000020)</definition>
+		</define>
+		<define name="XNET_EVENT_DNS_UPDATED">
+			<status cre="7"/>
+			<definition>(0x00000040)</definition>
+		</define>
+		<typedef name="XNetRouteEntryEvent">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="XNetRouteEntry" name="routeEntry"/>
+			</structure>
+		</typedef>
+		<typedef name="XNetIPAddressEvent">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="XNetIfName" name="ifName"/>
+				<struct_elem type="XNetIpAddress" name="ipAddress"/>
+			</structure>
+		</typedef>
+		<typedef name="XNetIfMTUEvent">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="XNetIfName" name="ifName"/>
+				<struct_elem type="uint32_t" name="mtu"/>
+			</structure>
+		</typedef>
+		<typedef name="XNetDNSEvent">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="struct sockaddr_storage" name="address"/>
+			</structure>
+		</typedef>
+		<typedef name="XNetEvent">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="uint32_t" name="event"/>
+				<union name="">
+					<struct_elem type="XNetIPAddressEvent" name="ipEvent"/>
+					<struct_elem type="XNetRouteEntryEvent" name="routeEvent"/>
+					<struct_elem type="XNetIfMTUEvent" name="mtuEvent"/>
+					<struct_elem type="XNetDNSEvent" name="dnsEvent"/>
+					<struct_elem type="uint8_t %s[600]" name="reserved"/>
+				</union>
+			</structure>
+		</typedef>
+		<function name="xnet_open_event_queue">
+			<status cre="7"/>
+			<returns>int</returns>
+			<takes>uint8_t</takes>
+		</function>
+		<function name="xnet_close_event_queue">
+			<status cre="7"/>
+			<returns>void</returns>
+			<takes>const int</takes>
+		</function>
+		<function name="xnet_get_supported_events">
+			<status cre="7"/>
+			<returns>void</returns>
+			<takes>uint32_t * const</takes>
+		</function>
+		<function name="xnet_subscribe_events">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<function name="xnet_get_event">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+			<takes>XNetEvent *const</takes>
+		</function>
+	</section>
+	<section name="Extended Routing Table Management">
+		<status cre="7"/>
+		<typedef name="XNetRouteEntryEx">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem name="flags" type="uint32_t"/>
+				<struct_elem name="source" type="struct sockaddr_storage"/>
+				<struct_elem name="destination" type="struct sockaddr_storage"/>
+				<struct_elem name="netmask" type="struct sockaddr_storage"/>
+				<struct_elem name="gateway" type="struct sockaddr_storage"/>
+				<struct_elem name="interface" type="XNetIfName"/>
+				<struct_elem name="MTU" type="uint32_t"/>
+				<struct_elem name="initialRTT" type="uint32_t"/>
+				<struct_elem name="type" type="uint32_t"/>
+			</structure>
+		</typedef>
+		<function name="xnet_route_add_entry_ex">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const XNetRouteEntryEx *const</takes>
+		</function>
+		<function name="xnet_route_del_entry_ex">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>const XNetRouteEntryEx *const</takes>
+		</function>
+		<function name="xnet_route_get_table_entries_ex">
+			<status cre="7"/>
+			<returns>int32_t</returns>
+			<takes>XNetRouteEntryEx *const</takes>
+			<takes>const uint32_t</takes>
+			<takes>uint32_t * const</takes>
+			<takes>const uint32_t</takes>
+		</function>
+	</section>
+</header>
+</interface>

@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="USB Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="9">FOS-ICD-064</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface USB Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_USB_BASE" name="USB">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>The USB Management API library uses calls to the underlying native operating system to provide the required functionality.</description>
+			<apiEntry apiType="singleton">CDI/nds/xusb</apiEntry>
+			<helperIncludeFile>CDI/nds/xusb.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<function name="xusb_initialise" offset="1" mandatory="true">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initialises the USB API library.</description>
+				<prerequisite>The API library has not previously been intialised, or the API library has been terminated prior to being intialised again.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" name="priority" argPassMode="byVal" direction="in">
+					<description>The priority shall be used for any threads created by the API library.  This shall be a value between those returned by the POSIX functions sched_get_priority_min() and sched_get_priority_max(), and within the ranges identified in FOS-ICD-009 - MediaHighway Fusion-OS Operating System Interface POSIX Subset. </description>
+				</parameter>
+			</function>
+			<function name="xusb_terminate" offset="2" mandatory="true">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Terminate the API library.</description>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<definition name="XUSB_DEVICE_FLAG_" definitionType="enum">
+				<name>Device Flag</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description/>
+				<define name="XUSB_DEVICE_FLAG_DRIVER_AVAILABLE">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>A driver is available for this device.</description>
+				</define>
+				<define name="XUSB_DEVICE_FLAG_SWITCHABLE">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The USB Helper has identified that this device is capable of being switched into an alternate mode (which may be a different device class or a different vendor ID, product ID and device class).</description>
+				</define>
+			</definition>
+			<definition name="XUSB_DEVICE_BUS_SPEED_" definitionType="enum">
+				<name>Device Bus Speed</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description/>
+				<define name="XUSB_DEVICE_BUS_SPEED_LOW">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Device operates at low speed data rate (1.5 megabits per second (Mbps)).</description>
+				</define>
+				<define name="XUSB_DEVICE_BUS_SPEED_FULL">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Device operates at full speed data rate (12Mbps).</description>
+				</define>
+				<define name="XUSB_DEVICE_BUS_SPEED_HIGH">
+					<value base="16">03</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Device operates at high speed data rate (480Mbps).</description>
+				</define>
+				<define name="XUSB_DEVICE_BUS_SPEED_SUPER">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Device operates at super speed data rate (5 gigabits per second).</description>
+				</define>
+			</definition>
+			<type name="XUSBDeviceInfo">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use></use>
+					<member type="uint16_t" name="vendorId" direction="both" argPassMode="byVal" modifier="none">
+						<use>Identifies the vendor of the device (see Universal Serial Bus Specification Revision 2.0 for details).</use>
+					</member>
+					<member type="uint16_t" name="productId" direction="both" argPassMode="byVal" modifier="none">
+						<use>Identifies the product (see Universal Serial Bus Specification Revision 2.0 for details).</use>
+					</member>
+					<member type="uint8_t" name="class" direction="both" argPassMode="byVal" modifier="none">
+						<use>Specifies the class of the device, as specified in the appropriate Universal Serial Bus Device Approved Class Specification Document.</use>
+					</member>
+					<member type="uint8_t" name="subClass" direction="both" argPassMode="byVal" modifier="none">
+						<use>Specifies the subclass of the device as specified in the appropriate Universal Serial Bus Device Approved Class Specification Document.</use>
+					</member>
+					<member type="uint8_t" name="protocol" direction="both" argPassMode="byVal" modifier="none">
+						<use>Specifies the protocol of the device as specified in the appropriate Universal Serial Bus Device Approved Class Specification Document.</use>
+					</member>
+					<member type="char" name="serialNumber" dimension="256" direction="both" argPassMode="byVal" modifier="none">
+						<use>NULL terminated string representing the serial number of the device.  If the length of the string reported by the device is longer then 255 characters, it shall be truncated to the first 255 characters.</use>
+					</member>
+					<member type="DeviceName" name="device" direction="both" argPassMode="byVal" modifier="none">
+						<use>The name of the USB device.  See section 3.5.1.</use>
+					</member>
+					<member type="uint32_t" name="flags" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XUSB_DEVICE_FLAG_">
+						<use>Zero or more of the XUSB_DEVICE_FLAG_* constants.</use>
+					</member>
+					<member type="uint32_t" name="features" direction="both" argPassMode="byVal" modifier="none">
+						<use>Reserved for future use.  Shall be set to zero.</use>
+					</member>
+					<member type="uint8_t" name="busSpeed" direction="both" argPassMode="byVal" modifier="none" allowedValue="enum" definitions="XUSB_DEVICE_BUS_SPEED_">
+						<use>One of XUSB_DEVICE_BUS_SPEED_* constants.  The device bus speed is determined by the capabilities of the host and the hub to which it is connected and by the path of connection.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XUSB_DEVICE_STATUS_" definitionType="bitfield">
+				<name>Device Status Flag</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description/>
+				<define name="XUSB_DEVICE_STATUS_ACTIVE">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The device is avtive. (that is, powered, and not suspended).</description>
+				</define>
+				<define name="XUSB_DEVICE_STATUS_NO_DEVICE_CONNECTED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The device is a USB hub and no USB devices are connected to it.</description>
+				</define>
+				<define name="XUSB_DEVICE_STATUS_SELF_POWERED">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The device is self powered.  If this flag is not set, the device is bus powered.</description>
+				</define>
+				<define name="XUSB_DEVICE_STATUS_ERROR_PORT_OVERCURRENT">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>The overcurrent condition has been detected on the port (that is, the current drain on the port exceeds the specified maximum)(.</description>
+				</define>
+			</definition>
+			<definition name="XUSB_LANGUGAGE_IDS_" definitionType="enum">
+				<name>Device Language ID</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description/>
+				<define name="XUSB_DEFAULT_LANGUAGE">
+					<value base="16">0000</value>
+					<creation>
+						<documentIdentifier issue="1" />
+					</creation>
+					<description>Use the default language (that is, in the first language supported by the USB device) for Unicode string descriptors.</description>
+				</define>
+			</definition>
+			<type name="XUSBUnicodeString">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>The following structure is used for representing a Unicode string descriptor. </use>
+					<member type="uint8_t" name="buf" dimension="256" direction="both" argPassMode="byVal" modifier="none">
+						<use>16 bit little-endian Unicode transformation format (Unicode UTF-16LE) encoded string descriptor.  This is not NULL terminated.</use>
+					</member>
+					<member type="uint8_t" name="bufStrLen" direction="both" argPassMode="byVal" modifier="none">
+						<use>Length of the encoded string descriptor, in bytes.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XUSBExtraDeviceInfo">
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<struct>
+					<use>Contains the extra details of an attached USB device.</use>
+					<member type="uint32_t" name="parentId" direction="both" argPassMode="byVal" modifier="none">
+						<use>Index of the parent USB device to which this USB device is attached.  The devices are numbered from 0 to (N-1) where N is the number returned by the last call to xusb_get_num_device().  If this device is a root hub then this value shall be 0.</use>
+					</member>
+					<member type="uint8_t" name="deviceLevel" direction="both" argPassMode="byVal" modifier="none">
+						<use>Level of the device in the USB device hierarchy.  Devie level 0 indicates that the device is a root hub.</use>
+					</member>
+					<member type="uint32_t" name="deviceStatus" direction="both" argPassMode="byVal" modifier="none" allowedValue="bitfield" definitions="XUSB_DEVICE_STATUS_">
+						<use>One or more of XUSB_DEVICE_STATUS_* flags.</use>
+					</member>
+					<member type="uint8_t" name="portNumber" direction="both" argPassMode="byVal" modifier="none">
+						<use>Port number of the hub to which the device hierarchy.  Device level 0 indicates that the device is a root hub.</use>
+					</member>
+					<member type="uint16_t" name="languageID" direction="both" argPassMode="byVal" modifier="none">
+						<use>The language ID corresponding to the string descriptors.  This value applies to all string descriptors in this structure.  If no languages are supported by this device, this value shall be 0.</use>
+					</member>
+					<member type="XUSBUnicodeString" name="uSerialNumber" direction="both" argPassMode="byVal" modifier="none">
+						<use>Optional Unicode string descriptor containing the device serial number.  If the device does not support this descriptor, uSerialNumber.bufStrLen shall be 0.</use>
+					</member>
+					<member type="XUSBUnicodeString" name="uManufacturer" direction="both" argPassMode="byVal" modifier="none">
+						<use>Optional Unicode string descriptor containing the device manufacturer.  If the device does not support this descriptor, uManufacturer.bufStrLen shall be 0.</use>
+					</member>
+					<member type="XUSBUnicodeString" name="uProduct" direction="both" argPassMode="byVal" modifier="none">
+						<use>Optional Unicode string descriptor containing the device product.  If the device does not support this descriptor, uProduct.bufStrLen shall be 0.</use>
+					</member>
+				</struct>
+			</type>
+			<function name="xusb_get_num_devices" offset="3" mandatory="true">
+				<name>Get Number of Devices</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the number of USB devices currently attached to the system.</description>
+				<prerequisite>The API library has been initialised.  If any USB devices have removed since the last call of this function, the associated drivers have been unbound.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" name="numDevices" argPassMode="byRef" direction="out">
+					<description>The number of USB devices currently attached.</description>
+				</parameter>
+			</function>
+			<function name="xusb_device_info_by_num" offset="4" mandatory="true">
+				<name>Get USB Device Details by Number</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the device details for a particular attached USB device, specified by a device index number.</description>
+				<prerequisite>The number of attached devices is known via a call to xusbget_num_devices().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" name="index" argPassMode="byVal" direction="in">
+					<description>The index number of the USB device whose details are to be returned.  The devices are numbered from 0 to (N-1) where N is the number returned by the last call to xusb_get_num_devcies(). </description>
+				</parameter>
+				<parameter type="XUSBDeviceInfo" fulltype="XUSBDeviceInfo * const %s" name="usbDeviceInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the information about the specified USB device.</description>
+				</parameter>
+			</function>
+			<function name="xusb_device_info_by_name" offset="5" mandatory="true">
+				<name>Get USB Device Details by Name</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the device details for a particular attached USB device, specified by a device name.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byVal" direction="in">
+					<description>Pointer to the USB device name of the USB device whose details are to be returned.</description>
+				</parameter>
+				<parameter type="XUSBDeviceInfo" fulltype="XUSBDeviceInfo * const %s" name="usbDeviceInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the information about the specified USB device.</description>
+				</parameter>
+			</function>
+			<function name="xusb_query_device" offset="6" mandatory="true">
+				<name>Get USB Device Details from System Device Name</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Return the USB device details for a specific system device identified by an operating system device name.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="systemDevice" argPassMode="byVal" direction="in">
+					<description>Pointer to the name of the system device whose USB device information is to be returned. This name shall refer to a device that is present in the operating system namespace (for example, the name of a hard disk that carries one or more partitions of the file system).</description>
+				</parameter>
+				<parameter type="XUSBDeviceInfo" fulltype="XUSBDeviceInfo * const %s" name="usbDeviceInfo" argPassMode="byRef" direction="out">
+					<description>Pointer to a structure containing the information about the specified USB device.</description>
+				</parameter>
+			</function>
+			<function mandatory="true" name="xusb_get_device_language_ids" offset="7">
+				<name>Get the Supported Languages for a USB Device</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Return the supported languages for a particular attached USB device, specified by a device name.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" direction="in" name="device" argPassMode="byRef"/>
+				<parameter type="uint16_t" fulltype="uint16_t * const %s" direction="out" name="languageIDs" argPassMode="byRef"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="numlanguageIDs" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t * const %s" direction="out" name="numLanguageIDsAvailable" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xusb_extra_device_info_by_num" offset="8">
+				<name>Get extra USB Device Details by Number</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Return the extra device details for a particular attached USB device, specified by a device index number.</description>
+				<prerequisite>The number of attached devices is known via a call to xsub_get_num_devices().</prerequisite>
+				<prerequisite>If the client wants to retrieve string descriptors for a specific language, the languages supported by the device have been queried in a call to xusb_get_device_language_ids().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="index" argPassMode="byVal"/>
+				<parameter type="uint16_t" fulltype="const uint16_t %s" direction="in" name="languageID" argPassMode="byVal"/>
+				<parameter type="XUSBExtraDeviceInfo" fulltype="XUSBExtraDeviceInfo * const %s" direction="out" name="extraUSBDeviceInfo" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xusb_extra_device_info_by_name" offset="9">
+				<name>Get extra USB Device Details by Name</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Return the extra device details for a particular attached USB device, specified by a device name.</description>
+				<prerequisite>The API library is initialised.</prerequisite>
+				<prerequisite>If the client wants to retrieve string descriptors for a specific language, the languages supported by the device have been queried in a call to xusb_get_device_language_ids().</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" direction="in" name="device" argPassMode="byRef"/>
+				<parameter type="uint16_t" fulltype="const uint16_t %s" direction="in" name="languageID" argPassMode="byVal"/>
+				<parameter type="XUSBExtraDeviceInfo" fulltype="XUSBExtraDeviceInfo * const %s" direction="out" name="extraUSBDeviceInfo" argPassMode="byRef"/>
+			</function>
+			<function name="xusb_bind_driver" offset="10" mandatory="true">
+				<name>Bind Driver</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Bind the appropriate device driver to the specified USB device.</description>
+				<prerequisite>The details of the specified USB device have been retrieved using xusb_device_info_by_num or xusb_device_info_by_name and the XUSB_DEVICE_FLAG_DRIVER_AVAILABLE is set in XUSBDeviceInfo.flags.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>Pointer to the name of the USB device to be bound to a driver.</description>
+				</parameter>
+			</function>
+			<function name="xusb_unbind_driver" offset="11" mandatory="true">
+				<name>Unbind Driver</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Unbind the driver from the specified USB device.</description>
+				<prerequisite>A driver has been bound to the specified device.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>Pointer to the name of the USB device for which the driver is to be unbound.  This may be a device name reported in a XHOTPLUG_EVENT_DEVICE_UNPLUGGED notification.</description>
+				</parameter>
+			</function>
+			<function name="xusb_switch_mode" offset="12" mandatory="true">
+				<name>Switch Mode</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Switch the specified USB device to an alternate mode using a default USB ‘change mode’ command string stored in the USB Helper.</description>
+				<prerequisite>The details of the specified USB device have been retrieved using xusb_device_info_by_num() or xusb_device_info_by_name() and both the XUSB_DEVICE_FLAG_DRIVER_AVAILABLE and XUSB_DEVICE_FLAG_SWITCHABLE flags are set in XUSBDeviceInfo.flags.</prerequisite>
+				<prerequisite>The specified USB device is in the Unbound state.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>Pointer to the name of the USB device which is to switch mode.</description>
+				</parameter>
+			</function>
+			<definition name="XUSB_MODE_SWITCH_TYPE_TARGET_ID" definitionType="bitfield">
+				<name>Switch Type Target Definition</name>
+				<creation>
+					<documentIdentifier issue="10"/>
+				</creation>
+				<description></description>
+				<define name="XUSB_MODE_SWITCH_TYPE_TARGET_ID">
+					<value base="16">00</value>
+					<creation>
+						<documentIdentifier issue="10"/>
+					</creation>
+					<description>This definition specifies that the USB device will report a different combination of vendor ID and product ID after switching modes.</description>
+				</define>
+			</definition>
+			<type name="XUSBModeSwitchData">
+				<creation>
+					<documentIdentifier issue="10"/>
+				</creation>
+				<struct>
+					<use>XUSBModeSwitchData Structure
+This structure holds the USB command string to switch to an alternate mode, and identifies the USB device that will be reported after switching modes.</use>
+					<member type="uint8_t" direction="in" name="switchType" argPassMode="byVal">
+						<use>This field determines the way the union is to be interpreted.
+This value shall be the XUSB_MODE_SWITCH_TYPE_TARGET_ID constant.</use>
+					</member>
+					<union name="u">
+						<use/>
+						<struct name="targetId">
+							<use></use>
+							<member type="uint16_t" direction="in" name="targetVendorId" argPassMode="byVal">
+								<use>If the switchType field is XUSB_MODE_SWITCH_TYPE_TARGET_ID, this field is the vendor ID that the USB device will report after switching modes.</use>
+							</member>
+							<member type="uint16_t" direction="in" name="targetProductId" argPassMode="byVal">
+								<use>If the switchType field is XUSB_MODE_SWITCH_TYPE_TARGET_ID, this field is the product ID that the USB device will report after switching modes.</use>
+							</member>
+						</struct>
+						<struct name="targetClass">
+							<use></use>
+							<member type="uint8_t" direction="in" name="devClass" argPassMode="byVal">
+								<use>Reserved for future use.</use>
+							</member>
+						</struct>
+					</union>
+					<member type="uint32_t" direction="in" name="specialFlag" argPassMode="byVal">
+						<use>Reserved for future use. Shall be set to zero.</use>
+					</member>
+					<member type="uint8_t" direction="in" name=" messageContent" argPassMode="byRef">
+						<use>Pointer to the USB command string to change the mode of the USB device.
+The command string shall be in the form of a null character terminated ASCII string.</use>
+					</member>
+				</struct>
+			</type>
+			<function name="xusb_switch_mode_ex" offset="13" mandatory="true">
+				<name>Extended Switch Mode</name>
+				<creation>
+					<documentIdentifier issue="10" />
+				</creation>
+				<description>Switch the specified USB device to an alternate mode using a client-supplied USB command string.</description>
+				<prerequisite>The details of the specified USB device have been retrieved using xusb_device_info_by_num() or xusb_device_info_by_name() and the XUSB_DEVICE_FLAG_DRIVER_AVAILABLE flag is set in XUSBDeviceInfo.flags.
+The specified USB device is in the Unbound state.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="DeviceName" fulltype="const DeviceName * const %s" name="device" argPassMode="byRef" direction="in">
+					<description>Pointer to the name of the USB device which is to switch mode.</description>
+				</parameter>
+				<parameter type="XUSBModeSwitchData" fulltype="const XUSBModeSwitchData * %s" name="switchData" argPassMode="byRef" direction="in">
+					<description>Pointer to the structure that provides the data required to switch mode.</description>
+				</parameter>
+			</function>
+		</interface>
+	</group>
+</helper>

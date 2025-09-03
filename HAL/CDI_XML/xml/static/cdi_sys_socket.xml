@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0">
+    <filename>CDI/include/cdi_sys_socket.h</filename>
+    <contents>/*
+CDI header file for sys/socket.h inclusion.
+Define __SYS_SOCKET_HEADER for the platform if sys/socket.h is not available.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_SYS_SOCKET_H__
+#define __NDS_CDI_SYS_SOCKET_H__
+
+#ifdef __SYS_SOCKET_HEADER
+#include __SYS_SOCKET_HEADER
+#else
+#include &lt;sys/socket.h&gt;
+#endif
+
+#endif /* __NDS_CDI_SYS_SOCKET_H__ */
+/* End of File. */
+</contents>
+  </version>
+</staticheader>

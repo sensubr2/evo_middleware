@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0">
+    <filename>CDI/include/cdi_stdint.h</filename>
+    <contents>/*
+CDI header file for stdint.h inclusion.
+Define __STDINT_HEADER for the platform if stdint.h is not available.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_STDINT_H__
+#define __NDS_CDI_STDINT_H__
+
+#ifdef __STDINT_HEADER
+#include __STDINT_HEADER
+#else
+#include &lt;stdint.h&gt;
+#endif
+
+#endif /* __NDS_CDI_STDINT_H__ */
+/* End of File. */</contents>
+  </version>
+</staticheader>

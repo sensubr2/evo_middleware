@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="Hot Plug Helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="5">FOS-ICD-069</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface Hot-Plug Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="HELPER_HOTPLUG_BASE" name="Hot-Plug Device Management">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>The Hot-Plug Management API library uses calls to the underlying native operating system to provide the required functionality. </description>
+			<apiEntry apiType="singleton">xhotplug</apiEntry>
+			<helperIncludeFile>CDI/nds/xhotplug.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>common.h</helperIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</customisations>
+			<definition name="XHOTPLUG_EVENT_" definitionType="bitfield">
+				<name>API Event</name>
+				<creation>
+					<documentIdentifier issue="1"></documentIdentifier>
+				</creation>
+				<description>The events that the API library can generate are:</description>
+				<define name="XHOTPLUG_EVENT_DEVICE_PLUGGED">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A hot-plug device has been plugged in.</description>
+				</define>
+				<define name="XHOTPLUG_EVENT_DEVICE_UNPLUGGED">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A hot-plug device has been unplugged.</description>
+				</define>
+			</definition>
+			<definition name="XHOTPLUG_DEVICE_TYPE_" definitionType="bitfield">
+				<name>API Device Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The API recognizes the following device types:</description>
+				<define name="XHOTPLUG_DEVICE_TYPE_USB">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A USB device has been plugged in or disconnected.</description>
+				</define>
+				<define name="XHOTPLUG_DEVICE_TYPE_STORAGE">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A Storage device has been plugged in or disconnected.</description>
+				</define>
+				<define name="XHOTPLUG_DEVICE_TYPE_NETWORK">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A Network device has been plugged in or disconnected.</description>
+				</define>
+				<define name="XHOTPLUG_DEVICE_TYPE_TUNER">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A Tuner device has been plugged in or disconnected.</description>
+				</define>
+				<define name="XHOTPLUG_DEVICE_TYPE_SERIAL">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>A Serial device has been plugged in or disconnected.</description>
+				</define>
+				<define name="XHOTPLUG_DEVICE_TYPE_HID">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="4"/>
+					</creation>
+					<description> A Human Interface Device has been plugged in or disconnected.</description>
+				</define>
+				<define name="XHOTPLUG_DEVICE_TYPE_BLUETOOTH">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="5"/>
+					</creation>
+					<description> A Bluetooth adapter has been plugged in or disconnected.</description>
+				</define>
+				<define name="XHOTPLUG_DEVICE_TYPE_AUDIO">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="6"/>
+					</creation>
+					<description> An Audio device has been plugged in or disconnected.</description>
+				</define>
+			</definition>
+			<function name="xhotplug_initialise" offset="1" mandatory="true">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Initialises the Hot-Plug Management API library.</description>
+				<prerequisite>The API library has not previously been intialised, or the API library has been terminated prior to being intialised again.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter fulltype="const int %s" name="priority" argPassMode="byVal" direction="in" type="int">
+					<description>The priority shall be used for any threads created by the API library.  This shall be a value between those returned by the POSIX functions sched_get_priority_min() and sched_get_priority_max(), and within the ranges identified in FOS-ICD-009 - MediaHighway Fusion-OS Operating System Interface POSIX Subset. </description>
+				</parameter>
+			</function>
+			<function name="xhotplug_terminate" offset="2" mandatory="true">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1" />
+				</creation>
+				<description>Terminate the Hot-Plug Management library.</description>
+				<prerequisite>The API library has been previously initialised and not been terminated by a call to this function.</prerequisite>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xhotplug_open_event_queue" offset="3">
+				<name>Open an Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Open the event queue and return a file descriptor to the client.</description>
+				<prerequisite>The event queue is not currently open.</prerequisite>
+				<returns>int</returns>
+			</function>
+			<function mandatory="true" name="xhotplug_close_event_queue" offset="4">
+				<name>Close the Event Queue</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Closes the event queue.</description>
+				<prerequisite>The event queue is open.</prerequisite>
+				<prerequisite>The client is not polling the event queue file descriptor.</prerequisite>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xhotplug_subscribe_events" offset="5">
+				<name>Subscribe Events</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Subscribe to the events that the API library can generate.</description>
+				<prerequisite>The event queue is open.</prerequisite>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="const uint32_t %s" direction="in" name="eventMask" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xhotplug_get_event" offset="6">
+				<name>Get Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Retrieves an event.</description>
+				<prerequisite>The event queue is open.</prerequisite>
+				<prerequisite>The client has polled the event queue file descriptor and detected an event.</prerequisite>
+				<type name="XHotplugEvent">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>Contains the details associated with an event reported by the API library.</use>
+						<member type="uint32_t" direction="out" name="event" argPassMode="byVal" allowedValue="enum" definitions="XHOTPLUG_EVENT_">
+							<use>One of the XHOTPLUG_EVENT_* constants.</use>
+						</member>
+						<member type="uint32_t" direction="out" name="device_type" argPassMode="byVal" allowedValue="enum" definitions="XHOTPLUG_DEVICE_TYPE_">
+							<use>The type of device which caused the event. One of the XHOTPLUG_DEVICE_TYPE_* constants.</use>
+						</member>
+						<member type="DeviceName" direction="out" name="device" argPassMode="byVal">
+							<use>The name of the device that caused the event.
+If deviceType is XHOTPLUG_DEVICE_TYPE_NETWORK, the name field of this structure is the network interface name XNetIfName (see FOS-ICD-015 - MediaHighway Fusion-OS Operating Systems Interface Networking Supplement). In this case, the maximum length of the name, including the null terminator, shall be the shorter of the following values:
+* IF_NAMESIZE (see FOS-ICD-009 MediaHighway Fusion-OS Operating Systems Interface POSIX Subset);
+* NDS_MAX_DEV_LENGTH (see FOS-ICD-039 – MediaHighway Fusion-OS Common Driver Interface [version 2], section 1.19.1).</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="fd" argPassMode="byVal"/>
+				<parameter type="XHotplugEvent" fulltype="XHotplugEvent * const %s" direction="out" name="event" argPassMode="byRef"/>
+			</function>
+		</interface>
+	</group>
+</helper>

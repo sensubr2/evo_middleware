@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="Wireless_Networking">
+	<documentIdentifier issue="1"/>
+	<header name="nds/xwifi.h">
+		<status cre="1"/>
+		<define name="XWIFI_ENCRYPTION_NONE">
+			<status cre="1"/>
+			<definition>(0x01)</definition>
+		</define>
+		<define name="XWIFI_ENCRYPTION_UNSUPPORTED">
+			<status cre="1"/>
+			<definition>(0x02)</definition>
+		</define>
+		<define name="XWIFI_ENCRYPTION_WEP64">
+			<status cre="1"/>
+			<definition>(0x04)</definition>
+		</define>
+		<define name="XWIFI_ENCRYPTION_WEP128">
+			<status cre="1"/>
+			<definition>(0x08)</definition>
+		</define>
+		<define name="XWIFI_ENCRYPTION_WPA_TKIP">
+			<status cre="1"/>
+			<definition>(0x10)</definition>
+		</define>
+		<define name="XWIFI_ENCRYPTION_WPA2_CCMP">
+			<status cre="1"/>
+			<definition>(0x20)</definition>
+		</define>
+		<define name="XWIFI_FREQUENCY_BAND_2_4GHZ">
+			<status cre="1"/>
+			<definition>(0x01)</definition>
+		</define>
+		<define name="XWIFI_FREQUENCY_BAND_5GHZ">
+			<status cre="1"/>
+			<definition>(0x02)</definition>
+		</define>
+		<typedef name="XWifiIfName" definition="char %s[IF_NAMESIZE]">
+			<status cre="1"/>
+		</typedef>
+		<typedef name="XWifiMacAddress" definition="uint8_t %s[6]">
+			<status cre="1"/>
+		</typedef>
+		<typedef name="XWifiAP">
+			<status cre="1"/>
+			<structure name="">
+				<status cre="1"/>
+				<struct_elem type="XWifiMacAddress" name="BSSID"/>
+				<struct_elem type="uint8_t %s[32]" name="SSID"/>
+				<struct_elem type="uint8_t" name="primaryChannel"/>
+				<struct_elem type="uint8_t" name="security"/>
+				<struct_elem type="uint8_t" name="rxSignalLevel"/>
+			</structure>
+		</typedef>
+		<function name="xwifi_initialise">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+		</function>
+		<function name="xwifi_terminate">
+			<status cre="1"/>
+			<returns>void</returns>
+		</function>
+		<typedef name="XWifiCapabilities">
+			<status cre="1"/>
+			<structure name="">
+				<status cre="1"/>
+				<struct_elem type="uint8_t" name="encryptions"/>
+				<struct_elem type="uint8_t" name="frequencyBands"/>
+				<struct_elem type="uint8_t" name="scanFrequencyBands"/>
+			</structure>
+		</typedef>
+		<function name="xwifi_get_capabilities">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const XWifiIfName</takes>
+			<takes>XWifiCapabilities *const</takes>
+		</function>
+		<define name="XWIFI_EVENT_SCAN_COMPLETED">
+			<status cre="1"/>
+			<definition>(0x01)</definition>
+		</define>
+		<define name="XWIFI_EVENT_CONNECTION_ESTABLISHED">
+			<status cre="1"/>
+			<definition>(0x02)</definition>
+		</define>
+		<define name="XWIFI_EVENT_CONNECTION_DROPPED">
+			<status cre="1"/>
+			<definition>(0x04)</definition>
+		</define>
+		<function name="xwifi_open_event_queue">
+			<status cre="1"/>
+			<returns>int</returns>
+		</function>
+		<function name="xwifi_close_event_queue">
+			<status cre="1"/>
+			<returns>void</returns>
+			<takes>const int</takes>
+		</function>
+		<function name="xwifi_subscribe_events">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<typedef name="XWifiEvent">
+			<status cre="1"/>
+			<structure name="">
+				<status cre="1"/>
+				<struct_elem type="uint32_t" name="event"/>
+				<struct_elem type="XWifiIfName" name="ifName"/>
+			</structure>
+		</typedef>
+		<function name="xwifi_get_event">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+			<takes>XWifiEvent *const</takes>
+		</function>
+		<function name="xwifi_scan_request">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const XWifiIfName</takes>
+			<takes>uint8_t</takes>
+		</function>
+		<function name="xwifi_scan_retrieve_results">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const XWifiIfName</takes>
+			<takes>XWifiAP * const</takes>
+			<takes>const uint32_t</takes>
+			<takes>uint32_t *const</takes>
+		</function>
+		<declaration type="const XWifiMacAddress" name="xwifi_bss_any">
+			<status cre="1"/>
+		</declaration>
+		<typedef name="XWifiEncryption">
+			<status cre="1"/>
+			<structure name="">
+				<status cre="1"/>
+				<struct_elem type="uint8_t" name="encryptionType"/>
+				<union name="u">
+					<inner_struct name="WEP64">
+						<struct_elem type="uint8_t" name="defaultIndex"/>
+						<struct_elem type="uint8_t %s[5]" name="key1"/>
+						<struct_elem type="uint8_t %s[5]" name="key2"/>
+						<struct_elem type="uint8_t %s[5]" name="key3"/>
+						<struct_elem type="uint8_t %s[5]" name="key4"/>
+					</inner_struct>
+					<inner_struct name="WEP128">
+						<struct_elem type="uint8_t" name="defaultIndex"/>
+						<struct_elem type="uint8_t %s[13]" name="key1"/>
+						<struct_elem type="uint8_t %s[13]" name="key2"/>
+						<struct_elem type="uint8_t %s[13]" name="key3"/>
+						<struct_elem type="uint8_t %s[13]" name="key4"/>
+					</inner_struct>
+					<inner_struct name="WPA">
+						<struct_elem type="uint8_t %s[32]" name="PSK"/>
+					</inner_struct>
+				</union>
+			</structure>
+		</typedef>
+		<function name="xwifi_connect">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const XWifiIfName</takes>
+			<takes>const XWifiAP * const</takes>
+			<takes>const XWifiEncryption * const</takes>
+		</function>
+		<function name="xwifi_disconnect">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const XWifiIfName</takes>
+		</function>
+	</header>
+</interface>

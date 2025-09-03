@@ -1,0 +1,2471 @@
+/*****************************************************************************\
+Copyright (c) NDS Limited 2005
+
+P R O P R I E T A R Y & C O N F I D E N T I A L
+
+The copyright of this code and related documentation together with
+any other associated intellectual property rights are vested in
+NDS Limited and may not be used except in accordance with the terms
+of the licence that you have entered into with NDS Limited.
+Use of this material without an express licence from NDS Limited
+shall be an infringement of copyright and any other intellectual
+property rights that may be incorporated with this material.
+*/
+/*****************************************************************************\
+  \Purpose: defines XT-T048 API between XTV services and middleware
+
+\*****************************************************************************/
+
+
+#ifndef XT_T048_H
+#define XT_T048_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*****************************************************************************\
+  \Include files
+\*****************************************************************************/
+
+#include "xtvtypes.h"	/* common XTV types */
+
+#include "tv_core.h"	/* provided by the middleware vendor - defines middleware specific data structures (all MW_... types) */
+
+
+/*****************************************************************************\
+  \Definitions
+\*****************************************************************************/
+
+/** @addtogroup xtv_general_defs */
+/* @{ */
+/*****************************************************************************/
+/* 48 Version string */
+#define VERSION_48 "48 API - 11.0.9"  /*!< @brief @brief 48 version string. Can be used by clients in their "what.com" strings so that integrators can
+								verify compatibility. */
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_misc  */
+/* @{ */
+/* XTV STB platform definitions section */
+
+/** @brief XTV STB platform information */
+typedef struct XPLATFORM_INFO_
+{
+    /* TBD add platform type, name, chipset, ... ? */
+    XBOOL is_video_HD_capable;   /*!< @brief Indicates whether platform is capable of tuning to and presenting HD video.  */
+} XPLATFORM_INFO;
+/* @} */
+
+/*****************************************************************************/
+/* XCONNECTION definitions section */
+/** @addtogroup x48_connections  */
+/* @{ */
+
+/*****************************************************************************/
+/* XRESOURCE definitions section */
+
+/** @brief Type of resource; used for specifying sharing of resources. */
+typedef XUCHAR	XRESOURCE_TYPE;
+
+#define	XRESOURCE_TYPE_UNSPECIFIED	(F_XRESOURCE_TYPE_NONE) /*!< @brief No resources to share. */
+#define	XRESOURCE_TYPE_TUNER		(F_XRESOURCE_TYPE_TUNER) /*!< @brief Share a tuner resource. */
+
+
+/*****************************************************************************/
+/* speed / offset tags definition section */
+
+#define XMW_SPEED_TAG_DEFAULT (0xFFFFFFFF)      /*!< @brief Default tag for playback speed requests and notifications. */
+#define XMW_OFFSET_TAG_DEFAULT (0xFFFFFFFF)     /*!< @brief Default tag for playback offset requests and notifications. */
+
+
+/** @brief Type of the connection configuration. */
+typedef enum XCONN_CONFIG_TYPE_
+{
+    E_XCONN_CONFIG_TYPE_UNDEF = 0,  /*!< @brief Dummy first value */
+    E_XCONN_CONFIG_TYPE_PLAY, /*!< @brief Playback configuration */
+    E_XCONN_CONFIG_TYPE_LAST /* dummy - last enum value */
+} XCONN_CONFIG_TYPE;
+
+/** @brief Connection configuration info */
+typedef struct XCONN_CONFIG_INFO_
+{
+    XCONN_CONFIG_TYPE config_type;  /*!< @brief Type of the connection configuration. */
+    XCONNID conn_id; /*!< @brief #XCONNID to be configured */
+
+    /* resource sharing data - for any config type */
+    XRESOURCE_TYPE resource_to_share; /*!< @brief Bit mask of which type of resource to share. This parameter could be the source of
+									   the existing_connection, the destination	of the existing_connection, or both of them. */
+    XCONNECTION existing_connection; /*!< @brief Existing xconnection to share a resource	with; for non-sharing == #XCONNECTION_INVALID. */
+
+    /** @brief Payload related to the configuration type. */
+    union XCONN_CONFIG_INFO_PARAM_ {
+        /** @brief payload for #E_XCONN_CONFIG_TYPE_PLAY */
+        struct config_play_param_ {
+            XPOSITION_OFFSET position_offset; /*!< @brief What the position is relative to. */
+            XDURATION position_milli;  /*!< @brief The playback position to start with, in milliseconds. */
+            XLONG speed; /*!< @brief The playback speed to start with. The speed is specified in values of 1/1000 of normal speed.
+						   		For example: 1000 = normal speed, -2000 = rewind at x2 speed. */
+        } config_play_param;
+    } config_param;
+} XCONN_CONFIG_INFO;
+
+/** @brief Enumeration listing why an xconnection was not configured. */
+typedef enum XCONN_CONNECT_RESULT_
+{
+    XCONN_CONNECT_RESULT_OKAY = 0,               /*!< @brief No error */
+    XCONN_CONNECT_RESULT_ERROR_DEVICES_UNAVAILABLE = 1, /*!< @brief One or more devices was not available. */
+
+    /* the following errors can be sent by the middleware without a prior request from the PSC. */
+    XCONN_CONNECT_RESULT_ERROR_FILE_FAILED = 2,     /*!< @brief The file handling failed (e.g., file corrupted or file not found), when attempted to configure an xconnection.*/
+    XCONN_CONNECT_RESULT_ERROR_UNKNOWN = 3,         /*!< @brief An unknown error was encountered when attempted to configure an xconnection.*/
+    XCONN_CONNECT_RESULT_ERROR_NO_DISK_SPACE = 4,   /*!< @brief No disk space to record.*/
+    XCONN_CONNECT_RESULT_ERROR_CA = 5,              /*!< @brief CA error occurred. Specific message sent up through CA interface. */
+
+    XCONN_CONNECT_RESULT_WARNING = 80,			/*!< @brief Beginning of warning section. Warning means the middleware continues to retry the action. */
+    XCONN_CONNECT_RESULT_WARN_PENDING = 81,          /*!< @brief The required resources are currently used by a different xconnection, but
+												 the MW will keep trying to configure this xconnection.*/
+
+    /* the following warnings can be sent by the middleware without a prior request from the PSC. */
+    XCONN_CONNECT_RESULT_WARN_TUNE_FAILED = 82,      /*!< @brief The tuning action has failed.*/
+    XCONN_CONNECT_RESULT_WARN_SERVICE_NON_AVAILABLE = 83,   /*!< @brief Failed to find the service.*/
+    XCONN_CONNECT_RESULT_WARN_SERVICE_FAILED = 84,   /*!< @brief Failed to retrieve SDT information for this service.*/
+    XCONN_CONNECT_RESULT_WARN_PROGRAM_FAILED = 85,   /*!< @brief Failed to retrieve PMT information for this program.*/
+    XCONN_CONNECT_RESULT_WARN_STREAM_FAILED = 86,    /*!< @brief Failed to retrieve one of the essential streams.*/
+    XCONN_CONNECT_RESULT_WARN_CA = 87,                /*!< @brief A CA warning was received. */
+    XCONN_CONNECT_RESULT_WARN_SYSTEM_SIGNAL_LOSS = 88, /*!< @brief Signal was "stolen" by the system for other uses (e.g., PIP acquisition in
+												   		DIRECTV project). */
+
+    XCONN_CONNECT_RESULT_WARN_SVL_FAILURE = 89, 			/*!< @brief Failed to obtain SVL handle (OpenTV error).  */
+    XCONN_CONNECT_RESULT_WARN_SVL_INDEX_FAILURE = 90, 	/*!< @brief Failed to obtain index for the service in the SVL (OpenTV error).*/
+	XCONN_CONNECT_RESULT_WARN_REALIZE_FAILURE = 91  		/*!< @brief Failed to allocate resources for the connection. */
+} XCONN_CONNECT_RESULT;
+
+/** @brief Enumeration listing why an attempt to run an xconnection was unsuccessful. */
+typedef enum XCONN_RUN_RESULT_
+{
+    XCONN_RUN_RESULT_OKAY = 0,                   /*!< @brief No error. */
+    XCONN_RUN_RESULT_ERROR_UNKNOWN = 1,             /*!< @brief An unknown error was encountered when attempted to run an xconnection.*/
+    XCONN_RUN_RESULT_ERROR_NO_DISK_SPACE = 2,       /*!< @brief Unable to run due to lack of disk space to record.*/
+    XCONN_RUN_RESULT_ERROR_PROGRAM_FAILED = 3,      /*!< @brief Failed to retrieve PMT information for this program.*/
+    XCONN_RUN_RESULT_ERROR_STREAM_FAILED = 4,       /*!< @brief Failed to retrieve one of the essential streams.*/
+    XCONN_RUN_RESULT_ERROR_CA = 5,                  /*!< @brief A CA error was received. Details sent through CA interface.*/
+    XCONN_RUN_RESULT_ERROR_FILE_FAILED = 6,         /*!< @brief The file handling failed (e.g. record cannot start), when attempted to run
+												 	an xconnection.*/
+
+    XCONN_RUN_RESULT_ERROR_VOD_SESSION_EXPIRED = 7,        /*!< @brief The session is expired.*/
+    XCONN_RUN_RESULT_ERROR_VOD_INTERNAL_SERVER_ERROR = 8,  /*!< @brief SRM or VOD server experienced an internal error.*/
+    XCONN_RUN_RESULT_ERROR_VOD_SERVER_SHUT_DOWN = 9,       /*!< @brief SRM or VOD server has shut down.*/
+    XCONN_RUN_RESULT_ERROR_VOD_CLOSE_BY_SERVER = 10,        /*!< @brief SRM server terminated the session.*/
+    XCONN_RUN_RESULT_ERROR_VOD_SERVER_RESOURCES_UNAVAILABLE = 11, /*!< @brief SRM server indicated a resource problem.*/
+    XCONN_RUN_RESULT_ERROR_VOD_CONTENT_ERROR = 12,          /*!< @brief VOD server indicate an error while reading the content.*/
+    XCONN_RUN_RESULT_ERROR_VOD_TICKET_EXPIRED = 13,         /*!< @brief SRM server indicated that the client is not authorized (anymore) to view the content.*/
+    XCONN_RUN_RESULT_ERROR_VOD_SRM_NOT_RESPONDING = 14,     /*!< @brief Three consecutives heart-beats missed by the SRM reconnection failed.*/
+    XCONN_RUN_RESULT_ERROR_VOD_NOT_RESPONDING = 15,         /*!< @brief Three consecutives heart-beats have been missed by the VOD server and reconnection failed.*/
+    XCONN_RUN_RESULT_ERROR_VOD_NO_STREAM = 16,              /*!< @brief In non-pause mode, no UDP packets have been received by the VOD server in the last 2 seconds.*/
+    XCONN_RUN_RESULT_ERROR_VOD_CARRIER = 17,                /*!< @brief The physical Ethernet connection is lost.*/
+
+    XCONN_RUN_RESULT_WARNING=80,                 /*!< @brief Beginning of warning section. Warning means the MW continues to retry the
+												  	action. */
+    XCONN_RUN_RESULT_WARN_CA  =  81,                  /*!< @brief A CA warning was received. */
+    XCONN_RUN_RESULT_WARN_TUNE_FAILED  = 82         /*!< @brief The tuning has been lost.*/
+} XCONN_RUN_RESULT;
+
+/** @brief Enumeration listing why an attempt to stop an xconnection was unsuccessful. */
+typedef enum XCONN_STOP_RESULT_
+{
+    XCONN_STOP_RESULT_OKAY = 0,                  /*!< @brief No error. Streaming has stopped as requested.*/
+    XCONN_STOP_RESULT_ERROR_UNABLE_TO_STOP = 1,     /*!< @brief The request to stop streaming has failed.*/
+    XCONN_STOP_RESULT_ERROR_UNKNOWN = 2,            /*!< @brief Streaming on an xconnection has fatally stopped due to an unknown reason. */
+    XCONN_STOP_RESULT_ERROR_FILE_FAILED = 3,        /*!< @brief File System failed to work with this file (e.g. file corrupted)*/
+    XCONN_STOP_RESULT_ERROR_NO_DISK_SPACE = 4,      /*!< @brief Ran out of disk space while recording.*/
+    XCONN_STOP_RESULT_ERROR_CA = 5,                 /*!< @brief A CA error has occurred. */
+    XCONN_STOP_RESULT_WARNING=80,				/*!< @brief Beginning of warning section. A warning means that the MW continues to retry the action. */
+    XCONN_STOP_RESULT_WARN_TUNE_FAILED = 81,         /*!< @brief The tuning action has failed.*/
+    XCONN_STOP_RESULT_WARN_SERVICE_FAILED = 82,      /*!< @brief The attempt to configure to this service failed.*/
+    XCONN_STOP_RESULT_WARN_SERVICE_NON_AVAILABLE = 83,   /*!< @brief Failed to find the service.*/
+    XCONN_STOP_RESULT_WARN_PROGRAM_FAILED = 84,      /*!< @brief Failed to retrieve PMT information for this program.*/
+    XCONN_STOP_RESULT_WARN_STREAM_FAILED = 85,       /*!< @brief Failed to retrieve one of the essential streams.*/
+	XCONN_STOP_RESULT_WARN_UNKNOWN = 86,				/*!< @brief Streaming on an xconnection has stopped due to an unknown reason. Middleware will attempt to recover.*/
+    XCONN_STOP_RESULT_WARN_CA = 87,                   /*!< @brief A CA warning was received. */
+	XCONN_STOP_RESULT_WARN_SYSTEM_SIGNAL_LOSS = 88  /*!< @brief Signal was "stolen" by the system for other uses (e.g., PIP acquisition in
+													DirecTV project) */
+} XCONN_STOP_RESULT;
+
+/** @brief Enumeration listing why a request to free the xconnection resources failed. */
+typedef enum XCONN_DISCONNECT_RESULT_
+{
+	XCONN_DISCONNECT_RESULT_OKAY = 0,			/*!< @brief The xconnection resources have been freed successfully.*/
+	XCONN_DISCONNECT_RESULT_WARN_UNKNOWN = 1,		/*!< @brief The request to free the xconnection resources has failed.*/
+	XCONN_DISCONNECT_RESULT_ERROR_UNKNOWN = 2		/*!< @brief The request to free the xconnection resources has fatally failed.*/
+} XCONN_DISCONNECT_RESULT;
+
+
+/** @brief The type of tag used by the MW for identifying the xconnection in the lower layers (e.g. MDI) */
+typedef XCONNECTION XCONN_MW_TAG;
+
+
+/*****************************************************************************/
+/* XSTREAM Definitions Section */
+
+/** @brief Specifies stream information about a specific stream. */
+typedef struct XSTREAM_INFO_
+{
+    XSTREAM_TRANSPORT_TYPE transport_type; /*!< @brief Transport type */
+    XSTREAM_SYSTEM_TYPE    system_type;    /*!< @brief System type */
+    MW_STREAM_DATA         stream_data;    /*!< @brief Stream MW-specific data*/
+
+    /* TBD - should we add info about stream components ? */
+} XSTREAM_INFO;
+
+/** @brief Specifies information about a specific elementary stream component. */
+typedef struct XSTREAM_COMPONENT_INFO_
+{
+    XSTREAM_INFO             stream_info;     /*!< @brief General stream info */
+    XSTREAM_ENCODING_TYPE    encoding_type;   /*!< @brief Encoding type */
+    XSTREAM_DEFINITION_TYPE  definition_type; /*!< @brief Definition type */
+    XULONG                   pid;             /*!< @brief PID/SCID */
+    MW_STREAM_COMPONENT_DATA component_data;  /*!< @brief Component MW-specific data*/
+} XSTREAM_COMPONENT_INFO;
+
+ /* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_locators  */
+/* @{ */
+/* XLOCATOR definitions section */
+
+/* XLOCATOR types */
+
+#define XLOCATOR_TYPE_UNSPECIFIED				(0x00)     /*!< @brief No type specified. */
+#define XLOCATOR_TYPE_EVENT_DVB_SI				(0x10)     /*!< @brief DVB SI event locator. */
+#define XLOCATOR_TYPE_EVENT_XSI					(0x20)     /*!< @brief XSI event locator. */
+#define XLOCATOR_TYPE_FILE						(0x30)     /*!< @brief File locator. */
+#define XLOCATOR_TYPE_DECODER					(0x40)     /*!< @brief Decoder locator. */
+#define XLOCATOR_TYPE_NULL						(0x50)     /*!< @brief Null value locator. */
+#define XLOCATOR_TYPE_IP_VOD                    (0x60)     /*!< @brief IP VOD locator */
+#define XLOCATOR_TYPE_IP_TV                     (0x70)     /*!< @brief IP TV event locator */
+
+
+/*****************************************************************************/
+/* XFILE  definitions section */
+
+/* File open modes - Read/Write are determined by how the file is to be used */
+
+#define XFILE_OPEN_MODE_CIRCULAR_TRUNCATE   (0x01)   /*!< @brief Open as a circular file in "truncate" mode. Old content will be replaced by new content. */
+#define XFILE_OPEN_MODE_CIRCULAR_APPEND     (0x02)   /*!< @brief Open as a circular file in "append" mode. New content will be appended to old content. */
+#define XFILE_OPEN_MODE_LINEAR_TRUNCATE     (0x03)   /*!< @brief Open as a linear file in "truncate" mode. Old content will be replaced by new content. */
+#define XFILE_OPEN_MODE_LINEAR_APPEND       (0x04)   /*!< @brief Open as a linear file in "append" mode. New content will be appended to old content. */
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_sems  */
+/* @{ */
+/* XSEMS definitions section */
+
+/** @brief XSEMS change type */
+typedef enum XSEMS_CHANGE_
+{
+    XSEMS_CHANGE_MOVED=0,	/*!< @brief The original event has moved to a different time in the SEMS. */
+    XSEMS_CHANGE_REAPPEARED, /*!< @brief The original event has reappeared in the SEMS, after it was reported as cancelled.  */
+    XSEMS_CHANGE_CANCELLED,	/*!< @brief The original event has been cancelled and replaced with another event. This notification
+									may include events that were postponed beyond the range of the schedule. */
+	XSEMS_CHANGE_EVENT_INFO_AVAILABLE, /*!< @brief The information for that SEMS event has been acquired. */
+	XSEMS_CHANGE_SERVICE_INFO_AVAILABLE /*!< @brief The service-related information for that SEMS event has been acquired. */
+} XSEMS_CHANGE;
+
+
+/** @brief XSEMS monitoring type. A bit mask defining what needs to be monitored. */
+typedef XULONG XSEMS_MONITOR_TYPE;
+
+#define XSEMS_MONITOR_TYPE_SCHEDULE_CHANGE	(0x01) /*!< @brief Requests to monitor changes to event schedule. */
+#define XSEMS_MONITOR_TYPE_EVENT_INFO	(0x02) /*!< @brief Requests event information other than time and duration
+											@note The flag can't be used together with the #XSEMS_MONITOR_TYPE_SERVICE_INFO flag*/
+#define XSEMS_MONITOR_TYPE_SERVICE_INFO (0x04) /*!< @brief Requests the service related information.
+											@note The flag can't be used together with the #XSEMS_MONITOR_TYPE_EVENT_INFO flag*/
+#define XSEMS_MONITOR_TYPE_EVENT_REAPPEARED	(0x08) /*!< @brief Request to notify when the previously disappeared event reappears in the
+													schedule. */
+
+
+/** @brief XSEMS event time window */
+typedef struct XSEMS_WINDOW_
+{
+    XTIME   start_time;     /*!< @brief Start time of the event in #XTIME format.  */
+    XDURATION   duration;       /*!< @brief Duration of the event in milliseconds.    */
+} XSEMS_WINDOW;
+
+
+/** @brief XSEMS event info */
+typedef struct XSEMS_EVENT_INFO_
+{
+	XLOCATOR_EVENT 			event_ref; 		/*!< @brief The updated event locator of the monitored event. */
+	XSEMS_WINDOW			schedule; 		/*!< @brief The updated start time and duration of the monitored event. */
+	XBOOL				is_cached_valid; 	/*!< @brief Indicates whether the cached information is available. */
+	MW_CACHED_PRIVATE_DATA		cached_info;  		/*!< @brief Cached information of the monitored event. */
+	XBOOL				is_extended_valid;	 /*!< @brief Indicates whether the extended information is available .*/
+	MW_EXTENDED_PRIVATE_DATA	extended_info;		 /*!< @brief Extended information of the monitored event. */
+} XSEMS_EVENT_INFO;
+
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_conn_event  */
+/* @{ */
+/* XCONN_EVENT_STATUS_ definitions section */
+
+#define  XCONN_EVENT_CA_RECORD_NOT_ALLOWED	(0x01) /*!< @brief Set if the event should not be recorded according to CA information .*/
+#define  XCONN_EVENT_RECORD_NOT_ALLOWED_WRONG_TIER_TABLE  (0x02) /*!< @brief Set if the event should not be recorded because
+                                                                        of invalid tier table. */
+
+
+/** @brief xconnection event status */
+/* If this enum has changed please correct type2str.c file */
+typedef enum XCONN_EVENT_STATUS_
+{
+    XCONN_EVENT_STATUS_NEW_EVENT= 0,		/*!< @brief A new event has been identified. */
+    XCONN_EVENT_STATUS_ERROR_NO_INFO		/*!< @brief There was a problem getting schedule information. */
+} XCONN_EVENT_STATUS;
+
+
+/** @brief Event info */
+/* struct MW_CACHED_PRIVATE_DATA is defined in tv_core.h*/
+/* struct MW_EXTENDED_PRIVATE_DATA is defined in tv_core.h*/
+/* @note This struct is used within the MW callback function. The pointers are expected to be valid only within the callback. */
+typedef struct XCONN_EVENT_INFO_
+{
+    XTIME           start_time;       /*!< @brief Start time of the event in #XTIME format.  */
+    XDURATION       duration;        /*!< @brief Duration of the event in milliseconds.    */
+    XULONG	record_restrictions;  /*!< @brief Recording restrictions that apply to the event. Zero means no restrictions. Other
+										   	possible value is #XCONN_EVENT_CA_RECORD_NOT_ALLOWED.  */
+    MW_CACHED_PRIVATE_DATA   *cached /* \XRPC IN */;    /*!< @brief Cached information of the event.  */
+    MW_EXTENDED_PRIVATE_DATA *extended /*\XRPC IN */;  /*!< @brief Extended information of the event.  */
+} XCONN_EVENT_INFO;
+
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_alarm  */
+/* @{ */
+/* ALARM definitions section */
+
+/** @brief Type definition of callback function to be called when the alarm is activated. {ASYNCH}
+ 	@param[in] alarm_tag The tag identifying this specific alarm request. */
+typedef void (MW_ALARM_CALLBACK)  (_in_ MW_ALARM_TAG alarm_tag); /* \XRPC_CB ASYNC */
+/* @} */
+
+
+/*****************************************************************************/
+/** @addtogroup x48_led  */
+/* @{ */
+/* XLED definitions section */
+
+/** @brief System LED identifiers */
+typedef enum XLED_ID_
+{
+    XLED_ID_ALL=0, 	/*!< @brief All of the box's LEDs */
+    XLED_ID_DEMO, /*!< @brief All LEDs demo mode */
+    XLED_ID_RECORD, /*!< @brief Recording LED */
+    XLED_ID_PLAY, /*!< @brief Playback LED */
+    XLED_ID_SPIN, /*!< @brief Spinning LED */
+
+    /* more values TBD */
+    XLED_ID_DISK_FULL, /*!< @brief Disk full LED */
+    XLED_ID_CONFLICT, /*!< @brief Conflict occurred LED */
+
+    XLED_TYPE_LAST /* dummy - last enum value */
+} XLED_ID;
+
+/** @brief LED operation modes */
+typedef enum XLED_OP_MODE_
+{
+    E_XLED_OP_MODE_OFF=0, /*!< @brief LED is off */
+    E_XLED_OP_MODE_ON, /*!< @brief LED is on */
+    E_XLED_OP_MODE_FLASH, /*!< @brief LED is flashing */
+    E_XLED_OP_MODE_ANIMATE, /*!< @brief LED is animated */
+
+    /* TBD other LED operation modes */
+
+    XLED_OP_MODE_LAST /* dummy - last enum value */
+} XLED_OP_MODE;
+
+
+/* speed for the E_XLED_OP_MODE_FLASH and E_XLED_OP_MODE_ANIMATE modes */
+#define XLED_SPEED_DEFAULT		1000  /*!< @brief Normal speed for the #E_XLED_OP_MODE_FLASH and #E_XLED_OP_MODE_ANIMATE modes */
+#define XLED_SPEED_PAUSE		0     /*!< @brief Pause speed for the #E_XLED_OP_MODE_FLASH and #E_XLED_OP_MODE_ANIMATE modes */
+#define XLED_SPEED_REVERSE_DEFAULT		(-1 * XLED_SPEED_DEFAULT)  /*!< @brief Rewind speed for the #E_XLED_OP_MODE_FLASH and #E_XLED_OP_MODE_ANIMATE modes */
+
+
+/** @brief LED request parameters */
+typedef struct XLED_REQUEST_ {
+	XLED_ID	led_id;     /*!< @brief Identifier of the requested LED */
+	XLED_OP_MODE	mode;   /*!< @brief Mode of operation requested for the LED */
+
+	/** @brief Extra parameters for the request */
+	union XLED_REQUEST_DATA_ {
+		XLONG	speed; /*!< @brief Data for #E_XLED_OP_MODE_FLASH and #E_XLED_OP_MODE_ANIMATE, relative to #XLED_SPEED_DEFAULT */
+	} request_data;
+
+} XLED_REQUEST;
+
+ /* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_ca  */
+/* @{ */
+/* CA definitions section */
+
+/** @brief CA request types */
+typedef enum XMW_CA_REQUEST_TYPE_ {
+	E_XMW_CA_REQUEST_TYPE_UNDEF = 0,   /*!< @brief Unspecifed type */
+	E_XMW_CA_REQUEST_TYPE_CONVERSION,   /*!< @brief Request to check conversion */
+	E_XMW_CA_REQUEST_TYPE_CLOSE_SLOT,   /*!< @brief Request to close card slot */
+
+	E_XMW_CA_REQUEST_TYPE_LAST
+
+} XMW_CA_REQUEST_TYPE;
+
+
+/** @brief CA request parameters*/
+typedef struct XMW_CA_REQUEST_INFO_ {
+	XMW_CA_REQUEST_TYPE type;        /*!< @brief Type of request */
+
+	/** @brief Data for the CA request */
+	union XMW_CA_REQ_INFO_ {
+		XDATA   purchase_packets;    /*!< @brief Purchase packets (for #E_XMW_CA_REQUEST_TYPE_CONVERSION request) */
+		XDATA	ca_record_handle;    /*!< @brief CA record handle (for #E_XMW_CA_REQUEST_TYPE_CLOSE_SLOT request)  */
+    } ca_req_info;
+} XMW_CA_REQUEST_INFO;
+
+
+/** @brief Conversion query response types */
+typedef enum XMW_CA_REQUEST_CONVERSION_RESPONSE_
+{
+	E_XMW_CA_REQUEST_CONVERSION_RESPONSE_NONE = 0,         /*!< @brief Unspecifed response */
+
+	E_XMW_CA_REQUEST_CONVERSION_RESPONSE_POSSIBLE_NOW,     /*!< @brief Content may be converted now. */
+	E_XMW_CA_REQUEST_CONVERSION_RESPONSE_POSSIBLE_LATER,   /*!< @brief Content may not be converted now, but conversion may be possible
+at a later time. */
+	E_XMW_CA_REQUEST_CONVERSION_RESPONSE_NOT_POSSIBLE,     /*!< @brief Conversion of the content is not possible. */
+
+	E_XMW_CA_REQUEST_CONVERSION_RESPONSE_LAST
+}XMW_CA_REQUEST_CONVERSION_RESPONSE;
+
+/** @brief CA request response parameter*/
+typedef struct XMW_CA_REQUEST_RESPONSE_ {
+	XMW_CA_REQUEST_TYPE type;           /*!< @brief Type of request */
+	XSTATUS 			request_status;	/*!< @brief Return status of the request (#XSTATUS_OK if there are no errors) */
+
+	/** @brief Data for the CA request response */
+	union XMW_CA_REQ_RESPONSE_ {
+		XMW_CA_REQUEST_CONVERSION_RESPONSE  conversion_response;  	/*!< @brief Indicates whether event is convertible (for
+																	 	#E_XMW_CA_REQUEST_TYPE_CONVERSION check) */
+    } ca_req_resp;
+} XMW_CA_REQUEST_RESPONSE;
+/* @} */
+
+/*****************************************************************************\
+  \Functions prototypes
+\*****************************************************************************/
+
+
+/*********************************************************************/
+/* general functions section */
+
+/** @addtogroup x48_misc  */
+/* @{ */
+                                                                                                              /* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Called by the MW to initialize the XTV services.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+	It is expected that the middleware will call this function before starting the application
+ 	task.
+    @Called_By Middleware
+*/
+XSTATUS X48_XTVServicesMWInit(void);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to initiate XTV shutdown.
+    @param[in] reserved Reserved for future use.
+	@return void
+    @see XMW_XTVServicesMWShutdownComplete()
+
+    XTV shutdown is an asynchronous process. When that process ends,
+    XTV Services will call XMW_XTVServicesMWShutdownComplete().
+
+    @Called_By Middleware
+*/
+void X48_XTVServicesMWShutdown(_in_ void *reserved);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Notify MW that XTV Shutdown is complete.
+    @param[in] reserved Reserved for future use
+	@return void
+    @see X48_XTVServicesMWShutdown()
+
+    @Called_By XTV PVR Services
+*/
+void XMW_XTVServicesMWShutdownComplete(_in_ void *reserved);
+/*===========================================================================*/
+
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that all
+    the initialization process required to be able to record has finished.
+	@return void
+
+	This function may be called only after function X48_XTVServicesMWInit() has been called.
+    @Called_By Middleware
+*/
+void X48_Notify_Record_Permitted (void);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a new application is starting.
+    @param[in] pMW_appl_desc  Application unique identifier
+	@return void
+
+    @note This callback should be called BEFORE the application makes any calls to XTV services.
+    @Called_By Middleware
+*/
+void X48_Notify_Application_Starting (_in_ const MW_APPLICATION_DESC *pMW_appl_desc            /* \XRPC IN */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a new application has stopped.
+    @param[in] pMW_appl_desc  Application unique identifier
+	@return void
+
+    @note This callback should be called AFTER the application made its last call to XTV services.
+    @Called_By Middleware
+*/
+void X48_Notify_Application_Stopped (_in_ const MW_APPLICATION_DESC *pMW_appl_desc            /* \XRPC IN */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets info about the STB capabilities.
+    @param[out] pPlatform_info  Pointer to the returned platform info
+	@return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_GetPlatformInfo (_out_ XPLATFORM_INFO *pPlatform_info);
+/*===========================================================================*/
+                                                                                             /* \XRPC_ON */
+/*===========================================================================*/
+/** @brief Prints an ANSI standard C null-terminated string to the standard output stream.
+    @param[in] string  The string to be printed  {SIZENULL SIZECONST(256)}
+	@return void
+
+    The standard output stream depends on STB configuration (e.g. one of its serial ports).
+    @Called_By XTV PVR Services
+*/
+void XMW_Printf (_in_ XUCHAR*	string                                          /* \XRPC IN SIZENULL SIZECONST(256) */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Starts a warm boot sequence of the STB.
+	@return void
+
+    @Called_By XTV PVR Services
+*/
+void XMW_WarmBoot(void);
+/*===========================================================================*/
+
+/* @} */
+
+/*****************************************************************************/
+/* SETUP functions section */
+/** @addtogroup x48_setup  */
+/* @{ */
+
+/*===========================================================================*/
+/** @brief Sets the preferred audio languages.
+    @param[in,out] pLangs  The preferred languages
+        The length field of the #XDATA* parameter that is passed is the length of *data.
+        The middleware passes back the length that has been stored.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_GetFavoriteAudioLangs()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_SetFavoriteAudioLangs(_in_out_ XDATA* pLangs                      /* \XRPC IN OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the preferred audio languages.
+    @param[in,out] pLangs  The preferred languages
+        The length field of the #XDATA* parameter that is passed is the maximum available space for data.
+        The middleware passes back the length of the data loaded in pLangs->data.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_SetFavoriteAudioLangs()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_GetFavoriteAudioLangs(_in_out_ XDATA *pLangs                       /* \XRPC IN OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Sets the preferred subtitle languages.
+    @param[in,out] pLangs  The preferred languages
+        The length field of the #XDATA* parameter that is passed is the length of *data.
+        The middleware passes back the length that has been stored.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_GetFavoriteSubtitleLangs()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_SetFavoriteSubtitleLangs(_in_out_ XDATA* pLangs                   /* \XRPC IN OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the preferred subtitle languages.
+    @param[in,out] pLangs  The preferred languages
+        The length field of the #XDATA* parameter that is passed is the maximum available space for data.
+        The middleware passes back the length of the data loaded in pLangs->data.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_SetFavoriteSubtitleLangs()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_GetFavoriteSubtitleLangs(_in_out_ XDATA *pLangs                  /* \XRPC IN OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Sets the closed captions on/off.
+    @param[in] on   If XTRUE then turn on, otherwise turn off
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_GetClosedCaptions()
+
+	Closed-caption subtitles are subtitles that contain more detailed information
+ 	than is available in regular subtitles. For example, the closed captions display
+ 	which sound effects are in use. This function turns the closed captions on or off.
+	@note Closed-caption subtitles that are available in any of the preferred subtitle
+ 	languages take priority over regular subtitles.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_SetClosedCaptions(_in_ XBOOL on);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the closed captions setting.
+    @param[out] pOn   The closed captions setting
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_SetClosedCaptions()
+
+	Closed-caption subtitles are subtitles that contain more detailed information
+ 	than is available in regular subtitles. For example, the closed captions display
+ 	which sound effects are in use. This function turns the closed captions on or off.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_GetClosedCaptions(_out_ XBOOL *pOn                               /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Sets the redundant subtitles to Show or Hide.
+    @param[in] show   If XTRUE then turn on, otherwise turn off
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_GetShowRedundantSubtitle()
+
+    @note Redundant subtitles are subtitles that are in the same language as the audio.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_SetShowRedundantSubtitle(_in_ XBOOL show);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the redundant subtitles setting.
+    @param[out] pShow  the redundant subtitles setting
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_SetShowRedundantSubtitle()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_GetShowRedundantSubtitle(_out_ XBOOL *pShow                     /* \XRPC OUT */ );
+/*===========================================================================*/
+/*\XRPC_OFF*/
+/*===========================================================================*/
+/** @brief set the supported languages, for the UI in the STB.
+    @param[in,out] pLangs  The UI supported languages, in the MW-specific format.
+        The length field of the #XDATA* parameter that is passed is the length of *data.
+        The middleware passes back the length that has been stored.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_GetLangsInfo()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_SetLangsInfo(_in_out_ XUCHAR* pLangs /* \XRPC IN OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the supported languages for the UI in the STB.
+    @param[in,out] pLangs  The UI supported languages, in the MW specific format, as set in the MW.
+        The length field of the #XDATA* parameter that is passed is the maximum available space for data.
+        The middleware passes back the length of the data loaded in pLangs->data.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_SETUP_SetLangsInfo()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SETUP_GetLangsInfo(_in_out_ XUCHAR* pLangs /* \XRPC IN OUT */);
+/*===========================================================================*/
+
+/* @} */
+/* \XRPC_ON */
+
+/*****************************************************************************/
+/* XCONNECTION functions section */
+/** @addtogroup x48_connections  */
+/* @{ */
+
+/*===========================================================================*/
+/** @brief Prepares an xconnection for streaming by configuring the source to its destination.
+    @param[in] conn_id  ID of the connection to be configured
+    @param[in] src_cfg  Source of the connection
+    @param[in] dest_cfg  Destination of the connection
+    @param[out] pNew_connection  Unique handle that identifies this configuration
+    @param[in] existing_connection  Existing xconnection to share a resource	with;
+        for non-sharing == #XCONNECTION_INVALID
+    @param[in] resource_to_share  bit mask of which type of resource to share. This
+ 		parameter could be the source of the existing_connection, the destination
+ 		of the existing_connection, or both of them.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS If a notification is expected to follow.
+    @return #XSTATUS_IN_USE If the required resources are in use.
+    @return Other #XSTATUS value if an error occurred.
+    @see X48_CONN_Notify_Connected(), XMW_CONN_FreeConn(), XMW_CONN_IsPending(),
+          XMW_CONN_ConfigConn()
+
+
+	This function is used to configure the source and destination of a connection. It returns
+ 	an xconnection so that when a notification is received, XTV PVR Services is able to associate the notification
+ 	with its corresponding configuration request.\n
+	If a resource-sharing request cannot be fulfilled (e.g., when requesting to share the tuner for a transport stream
+ 	which is different from the transport stream of the existing_connection), this function will return #XSTATUS_ERROR.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_Configure (_in_ XCONNID       conn_id,
+                             _in_ const XLOCATOR      *src_cfg                     /* \XRPC IN */ ,
+                             _in_ const XLOCATOR      *dest_cfg                    /* \XRPC IN */ ,
+                             _out_ XCONNECTION   *pNew_connection                  /* \XRPC OUT */ ,
+                             _in_ XCONNECTION   existing_connection,
+                             _in_ XRESOURCE_TYPE resource_to_share);
+/*===========================================================================*/
+/* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Prepares an xconnection for streaming by configuring the source to its destination.
+    @param[in] src_cfg  Source of the connection
+    @param[in] dest_cfg  Destination of the connection
+    @param[in] pConfig_info  Information related to the configuration request.
+    @param[out] pNew_connection  Unique handle that identifies this configuration
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS If a notification is expected to follow.
+    @return #XSTATUS_IN_USE If the required resources are in use.
+    @return Other #XSTATUS value if an error occurred.
+    @see X48_CONN_Notify_Connected(), XMW_CONN_FreeConn(), XMW_CONN_IsPending(), XMW_CONN_Configure()
+
+	This function is used to configure the source and destination of a connection. It returns
+ 	an xconnection so that when a notification is received, XTV PVR Services is able to associate the notification
+ 	with its corresponding configuration request.\n
+	If a resource-sharing request cannot be fulfilled (e.g., when requesting to share the tuner for a transport stream
+ 	which is different from the transport stream of the existing_connection), this function will return #XSTATUS_ERROR.
+    @note This function is intended to replace XMW_CONN_Configure() function, adding startup parameters to be used
+    in systems where such additional parameters are required.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_ConfigConn (_in_ const XLOCATOR *src_cfg/* \XRPC IN */,
+        					_in_ const XLOCATOR *dest_cfg/* \XRPC IN */,
+        					_in_ XCONN_CONFIG_INFO *pConfig_info/* \XRPC IN */,
+        					_out_ XCONNECTION *pNew_connection/* \XRPC OUT */);
+/*===========================================================================*/
+ /* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Checks to see if it is possible to build a connection using the given #XCONNID.
+    @param[in] conn_id  ID of the connection to be checked
+    @param[out] pPossible  XTRUE if the connection is possible, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_Id_Possible (_in_ XCONNID   conn_id,
+                              _out_ XBOOL     *pPossible                            /* \XRPC OUT*/ );
+/*===========================================================================*/
+                                                                                                               /* \XRPC_ON */
+/*===========================================================================*/
+/** @brief Gets the #XCONNID that is used by this connection.
+    @param[in] connection  connection
+    @param[out] pConn_id   #XCONNID that is configured in this connection
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+	@note This function is used by the application to determine which of the #XCONNID types are possible in the STB.
+ 	This function is used primarily to determine whether the STB supports XTV altogether, and if so, if it supports one or
+ 	two tuners.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetConnID (_in_ XCONNECTION   connection,
+                            _out_ XCONNID       *pConn_id                          /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Activates a configured connection.
+    @param[in] connection  Connection to be activated
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS If a notification is expected to follow
+    @return Other #XSTATUS value if an error occurred.
+    @see X48_CONN_Notify_Running(), XMW_CONN_IsRunning(), XMW_CONN_Stop()
+
+	@note For playback, the default behavior is that streaming will begin at the beginning of the file and at the normal speed (see XMW_CONN_SetSpeed()).
+ 	If a specific position is desired other than the beginning of the file, the XMW_CONN_SetPosition() function should be called.
+ 	Similarly, if a speed is desired that is not the normal speed, the XMW_CONN_SetSpeed() function should be called. In order
+ 	to avoid glitches, it is recommended that XMW_CONN_SetSpeed() and XMW_CONN_SetPosition() be called prior to calling XMW_CONN_Run().
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_Run (_in_ XCONNECTION connection);
+/*===========================================================================*/
+                                                                                                                            /* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Checks if a connection is currently active.
+    @param[in] connection  Connection to be checked
+    @param[out] pRunning   XTRUE if the connection is active, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see X48_CONN_Notify_Running(), XMW_CONN_Run()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_IsRunning (_in_ XCONNECTION   connection,
+                            _out_ XBOOL         *pRunning                         /* \XRPC OUT */ );
+/*===========================================================================*/
+                                                                                                                            /* \XRPC_ON */
+/*===========================================================================*/
+/** @brief Stops streaming on connection (but does not free its resources).
+    @param[in] connection  Connection to be stopped
+    @param[in] stop_mode   How to stop the connection
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS If a notification is expected to follow
+    @return Other #XSTATUS value if an error occurred.
+    @see X48_CONN_Notify_Stopped(), XMW_CONN_Run()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_Stop (_in_ XCONNECTION    connection,
+                       _in_ XSTOP_MODE     stop_mode);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Releases the connection (and its resources).
+    @param[in] connection  Connection to be freed
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see X48_CONN_Notify_Disconnected(), XMW_CONN_Configure(), XMW_CONN_ConfigConn()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_FreeConn (_in_ XCONNECTION    connection);
+/*===========================================================================*/
+                                                                                                                   /* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Checks if a connection is pending.
+    @param[in] connection  Connection to check
+    @param[in] pPending  XTRUE if the connection is pending, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_Configure(), XMW_CONN_ConfigConn()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_IsPending (_in_ XCONNECTION   connection,
+                            _in_ XBOOL         *pPending                            /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the audio languages available on this connection.
+    @param[in] connection  Connection for which to get audio languages
+    @param[in,out] pLangs  The available languages
+        The length field of the #XDATA* parameter that is passed is the maximum available space for data.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetAvailableSubtitleLangs(), XMW_CONN_GetAvailableClosedCaptionLangs(),
+	  XMW_CONN_QueryStreamComponent()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetAvailableAudioLangs(_in_ XCONNECTION   connection,
+                                         _in_out_ XDATA         *pLangs            /* \XRPC IN OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the subtitle languages available on this connection.
+    @param[in] connection  Connection for which to get subtitle languages
+    @param[in,out] pLangs  The available languages
+        The length field of the #XDATA* parameter that is passed is the maximum available space for data.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS Value if an error occurred.
+    @see XMW_CONN_GetAvailableAudioLangs(), XMW_CONN_GetAvailableClosedCaptionLangs(),
+	  XMW_CONN_QueryStreamComponent()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetAvailableSubtitleLangs(_in_ XCONNECTION   connection,
+                                           _in_out_ XDATA         *pLangs         /* \XRPC IN OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief get the closed caption languages available on this connection.
+    @param[in] connection  Connection for which to get available languages
+    @param[in,out] pLangs   The available languages
+        The length field of the #XDATA* parameter that is passed is the maximum available space for data.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetAvailableAudioLangs(), XMW_CONN_GetAvailableSubtitleLangs(),
+	  XMW_CONN_QueryStreamComponent()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetAvailableClosedCaptionLangs(_in_ XCONNECTION connection,
+                                                _in_out_ XDATA       *pLangs      /* \XRPC IN OUT */ );
+/*===========================================================================*/
+                                                                                                                   /* \XRPC_ON */
+/*===========================================================================*/
+/** @brief Checks if a stream component of a given reference is currently running on the xconnection, and
+        gets MW information about the running component.
+    @param[in] connection  The connection for which to query streams
+    @param[in] component_ref  Reference to queried stream
+    @param[out] pIs_running  XTRUE if such a component is currently running in the stream, XFALSE if not
+    @param[out] pComponent_data  Component-specific data
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetAvailableAudioLangs(), XMW_CONN_GetAvailableSubtitleLangs(),
+	  XMW_CONN_GetAvailableClosedCaptionLangs(), XMW_CONN_GetStreamComponentInfo()
+
+ 	Currently running means: in case the connection is
+	actually running - the stream is actually running, in case the connection is not currently running, this stream
+	will be running after the call to XMW_CONN_Run().
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_QueryStreamComponent (_in_	XCONNECTION					connection,
+								  		_in_ const MW_STREAM_COMPONENT_REF 	*component_ref       /* \XRPC IN */ ,
+										_out_ XBOOL        				*pIs_running             /* \XRPC OUT */ ,
+										_out_ MW_STREAM_COMPONENT_DATA	*pComponent_data         /* \XRPC OUT */ );
+/*===========================================================================*/
+                                                                                           /* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Gets information about the stream that is running on the xconnection.
+    @param[in] connection  The connection for which the information is requested
+    @param[out] pStream_info  Pointer to the returned stream information
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetStreamComponentInfo(), XMW_CONN_GetMWInfo()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetStreamInfo (_in_  XCONNECTION		 connection,
+                                _out_ XSTREAM_INFO		*pStream_info);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks if a stream component of a given reference is currently running on the xconnection, and
+                and gets middleware information about the running component.
+    @param[in] connection  The connection for which the information is requested.
+    @param[in] pComponent_ref  Pointer to the reference to the queried component, or #XNULL to query about the "default" component
+    @param[out] pIs_running   XTRUE if such a component is currently running in the stream, XFALSE if not
+    @param[out] pComponent_info   Pointer to the returned component information
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetStreamInfo(), XMW_CONN_QueryStreamComponent()
+
+	Currently running means that the connection is
+	actually running, that the stream is running, or if the connection is not currently running, this stream
+	will be running after the call to XMW_CONN_Run().
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetStreamComponentInfo (_in_  XCONNECTION		        connection,
+                                         _in_  MW_STREAM_COMPONENT_REF 	*pComponent_ref,
+                                         _out_ XBOOL        			*pIs_running,
+                                         _out_ XSTREAM_COMPONENT_INFO	*pComponent_info);
+/*===========================================================================*/
+                                                                                                                                                         /* \XRPC_ON */
+/*===========================================================================*/
+/** @brief Gets MW connection specific information.
+    @param[in] connection  Connection to get information for
+    @param[out] pMw_xconn_info  MW connection specific information
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetStreamInfo()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetMWInfo (_in_ XCONNECTION		connection,
+							_out_ MW_XCONN_INFO	*pMw_xconn_info                               /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets xconnection from the identifying MW tag.
+    @param[in] tag  MW tag identifying the connection
+    @param[out] pConnection   The xconnection matching the tag
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetTag()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetFromTag (_in_ XCONN_MW_TAG tag,
+							_out_ XCONNECTION	*pConnection                                  /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the identifying MW tag from the xconnection.
+    @param[in] connection  The xconnection for which the MW tag is needed
+    @param[out] pTag   MW tag identifying the connection
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetFromTag()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetTag (_in_ XCONNECTION connection,
+							_out_ XCONN_MW_TAG	*pTag                                        /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Recommends whether the MW may stop streaming on the connection for MW actions.
+    @param[in] connection  The connection
+    @param[in] is_stop_allowed  XTRUE if connection may be stopped, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+	This function is used for supporting cases where a middleware action requires stopping a
+ 	recording that was not specifically requested by the user. For example, in Sky+, the system
+ 	is required to postpone switching to new downloaded software until all scheduled recordings
+ 	have finished (i.e., non-Review Buffer recordings). This function recommends to the middleware
+ 	whether a current connection may be stopped for middleware actions or not.
+	In general, XTV PVR Services calls this function whenever a new recording begins. It may
+ 	also call this function when the recording is in progress. The middleware is recommended
+ 	not to stop a recording unless XTV PVR Services has called XMW_CONN_AllowMWStop() for this xconnection.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_AllowMWStop (_in_ XCONNECTION		connection,
+							  _in_ XBOOL				is_stop_allowed);
+/*===========================================================================*/
+
+
+/*****************************************************************************/
+/* PVR functions section */
+
+
+/*===========================================================================*/
+/** @brief Sets the streaming position for the connection.
+    @param[in] connection  The connection for which the streaming position is to be set
+    @param[in] from_where  What the position is relative to
+    @param[in] position_milli  The position to set, in milliseconds
+    @param[in] request_tag  A tag identifying the request, to be used when returning the response in a notification
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS if a notification is expected to follow
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetPosition(), X48_CONN_Notify_Position(), \ref time_offsets_file
+
+    The change is asynchronous; the actual position that is set will be in the response notification.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_SetPosition(_in_ XCONNECTION       connection,
+                             _in_ XPOSITION_OFFSET  from_where,
+                             _in_ XDURATION         position_milli,
+							 _in_ XULONG			request_tag);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the streaming position for this connection.
+    @param[in] connection  Connection
+    @param[in] request_tag  Tag identifying the request, to be used when returning the response in a notification
+    @param[out] pPosition_milli  Current position relative to the BOF, in milliseconds.
+         Zero if status == #XSTATUS_ASYNCHRONOUS
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS if a notification is expected to follow
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_SetPosition(), XMW_CONN_GetDuration(), X48_CONN_Notify_Position(), \ref time_offsets_file
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetPosition(_in_ XCONNECTION       connection,
+							 _in_ XULONG			request_tag,
+                             _out_ XDURATION        *pPosition_milli                         /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Sets the streaming speed for this connection.
+    @param[in] connection  Connection
+    @param[in] speed  Speed to set
+    @param[in] request_tag  Tag identifying the request; to be used when returning the response in a notification
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS if a notification is expected to follow
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetSpeed(), X48_CONN_Notify_Speed(), XMW_CONN_IsSpeedSupported()
+
+    The change is asynchronous; the actual speed that is set will be in the response notification.
+	The speed is specified in values of 1/1000 of normal speed. For example: 1000 = normal speed, -2000 = rewind at x2 speed.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_SetSpeed(_in_ XCONNECTION  connection,
+                          _in_ XLONG        speed,
+					      _in_ XULONG		request_tag);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the streaming speed for this connection.
+    @param[in] connection  Connection
+    @param[in] request_tag  Tag identifying the request; to be used when returning the response in a notification
+    @param[out] pSpeed  current speed
+         Zero if status == #XSTATUS_ASYNCHRONOUS
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_ASYNCHRONOUS if a notification is expected to follow
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_SetSpeed(), X48_CONN_Notify_Speed(), XMW_CONN_IsSpeedSupported()
+
+	The speed is specified in values of 1/1000 of normal speed. For example: 1000 = normal speed, -2000 = rewind at x2 speed.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetSpeed(_in_ XCONNECTION connection,
+					      _in_ XULONG		request_tag,
+                          _out_ XLONG       *pSpeed                                        /* \XRPC OUT */ );
+/*===========================================================================*/
+                                                                                                                 /* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Checks if the specified speed is supported by the STB.
+    @param[in] connection  Connection
+    @param[in,out] pSpeed  IN - the speed to check, OUT - the closest supported speed if desired speed is not supported
+    @param[out] pIs_supported  XTRUE if the speed is supported, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_SetSpeed(), XMW_CONN_GetSpeed()
+
+	The speed is specified in values of 1/1000 of normal speed. For example: 1000 = normal speed, -2000 = rewind at x2 speed.
+  	@note	If the speed is supported (i.e., pIs_supported is returned XTRUE), the returned speed will not be checked in this function.
+ 	If pIs_supported is returned as XFALSE, the function determines the closest speed to the requested speed.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_IsSpeedSupported(_in_ XCONNECTION   connection,
+                                  _in_out_ XLONG         *pSpeed                               /* \XRPC IN OUT */ ,
+                                  _out_ XBOOL         *pIs_supported                           /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the length in milliseconds of the stream that is associated with the specified connection.
+    @param[in] connection  Connection
+    @param[out] pPosition_milli  The position in milliseconds from the beginning to the end of the stream
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetPosition(), XMW_PROGRAM_GetDuration(), \ref time_offsets_file
+
+	@Called_By XTV PVR Services
+*/
+XSTATUS XMW_CONN_GetDuration (_in_ XCONNECTION connection,
+							  _out_ XDURATION *pPosition_milli                                 /* \XRPC OUT */ );
+/*===========================================================================*/
+
+
+/*****************************************************************************/
+/* XCONNECTION notify functions section */
+
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a connection was configured.
+    @param[in] connection  Connection
+    @param[in] reason  Result of the operation
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_Configure(), XMW_CONN_ConfigConn(), X48_CONN_Notify_Disconnected()
+
+	Can be called as a response to XMW_CONN_Configure() or unsolicited, if there
+	are problems with the connection, while it is in "connecting" or "connected" states.
+    @Called_By Middleware
+*/
+XSTATUS X48_CONN_Notify_Connected(_in_ XCONNECTION          connection,
+                                  _in_ XCONN_CONNECT_RESULT reason);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a connection is running.
+    @param[in] connection  Connection
+    @param[in] reason  Result of the operation
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_Run(), X48_CONN_Notify_Stopped()
+
+	Can be called as a response to XMW_CONN_Run() or unsolicited, if there
+	are problems with the connection, while it is in "recording" state.
+    @Called_By Middleware
+*/
+XSTATUS X48_CONN_Notify_Running(_in_ XCONNECTION        connection,
+                                _in_ XCONN_RUN_RESULT   reason);
+/*===========================================================================*/
+
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a connection was stopped.
+    @param[in] connection  Connection
+    @param[in] reason  Result of the operation
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_Stop(), X48_CONN_Notify_Running()
+
+	Can be called as a response to XMW_CONN_Stop() or unsolicited, if there
+	are problems with the connection, while it is in "recording" state.
+    @Called_By Middleware
+*/
+XSTATUS X48_CONN_Notify_Stopped(_in_ XCONNECTION       connection,
+                                _in_ XCONN_STOP_RESULT reason);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a connection was disconnected.
+    @param[in] connection   Connection
+    @param[in] reason   Result of the operation
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_FreeConn(), X48_CONN_Notify_Connected()
+
+	The connection will not be valid after the function exits.
+	Called as a response to XMW_CONN_FreeConn().
+    @Called_By Middleware
+*/
+XSTATUS X48_CONN_Notify_Disconnected(_in_ XCONNECTION connection,
+									 _in_ XCONN_DISCONNECT_RESULT reason);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a connection reached EOF or BOF.
+    @param[in] connection   Connection that reached an end of the file
+    @param[in] begin_or_end   Which end of the file has been reached
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By Middleware
+*/
+XSTATUS X48_CONN_Notify_Eof(_in_ XCONNECTION     connection,
+                            _in_ XEOF_POSITION   begin_or_end);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a connection's streaming speed was changed.
+    @param[in] connection   Connection which changed speed
+    @param[in] speed   Current speed
+    @param[in] request_tag   Tag identifying the request for which a response is returned in this notification
+					   #XMW_SPEED_TAG_DEFAULT if the change was done spontaneously by the system
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetSpeed(), XMW_CONN_SetSpeed()
+
+    @Called_By Middleware
+*/
+XSTATUS X48_CONN_Notify_Speed(_in_ XCONNECTION connection,
+                              _in_ XLONG       speed,
+					      	  _in_ XULONG		request_tag);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that a connection's streaming position was changed.
+    @param[in] connection   Connection which changed position
+    @param[in] position_milli   Current position (in milliseconds) relative to BOF
+    @param[in] request_tag   Tag identifying the request for which a response is returned in this notification \n
+					   #XMW_OFFSET_TAG_DEFAULT if the change was done spontaneously by the system
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CONN_GetPosition(), XMW_CONN_SetPosition(), \ref time_offsets_file
+
+    @Called_By Middleware
+*/
+XSTATUS X48_CONN_Notify_Position(_in_ XCONNECTION    connection,
+                                 _in_ XDURATION      position_milli,
+					      		 _in_ XULONG		request_tag);
+/*===========================================================================*/
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_conn_event  */
+/* @{ */
+/* XCONN_EVENT functions section */
+
+/* \XRPC_ON */
+/*===========================================================================*/
+/** @brief Starts monitoring for events on the specified connection.
+    @param[in] connection   Connection to start monitoring
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_XCONN_EVENT_Monitor(_in_ XCONNECTION    connection);
+/*===========================================================================*/
+/* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Called by the MW to notify that the event on
+    the connection being monitored has changed.
+    @param[in] connection   The connection that the event is on
+    @param[in] pEvent_reference   The event that is currently running on the connection, #XNULL if not available
+    @param[in] event_status   The status of the event
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By Middleware
+*/
+XSTATUS X48_XCONN_EVENT_Notify_Status(_in_ XCONNECTION 		connection,
+								  	_in_ XLOCATOR_EVENT  	*pEvent_reference                   /* \XRPC IN */ ,
+								  	_in_ XCONN_EVENT_STATUS 	event_status);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify of the latest information for
+    the event on the specified connection.
+    @param[in] connection   Connection that the event is on
+    @param[in] info   Information about the event
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By Middleware
+*/
+XSTATUS X48_XCONN_EVENT_Notify_Info(_in_ XCONNECTION    connection,
+                                _in_ const XCONN_EVENT_INFO* info                          /* \XRPC IN */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify of the linked information for
+    the event on the specified connection.
+    @param[in] connection   Connection that the event is on
+    @param[in] linked_event   The linked event locator
+    @param[in] event_info   Information about the linked event
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By Middleware
+*/
+XSTATUS X48_XCONN_EVENT_Notify_LinkedInfo(_in_ XCONNECTION     connection,
+                                      _in_ const XLOCATOR_EVENT* linked_event             /* \XRPC IN*/ ,
+                                      _in_ const XCONN_EVENT_INFO*  event_info            /* \XRPC IN*/ );
+/*===========================================================================*/
+
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_sems  */
+/* @{ */
+/* \XRPC_ON */
+/* SEMS functions section */
+
+
+/*===========================================================================*/
+/** @brief Gets the maximum number of events that can be monitored.
+    @param[out] pMax   The maximum number of monitored events
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_SEMS_GetTotalMonitoredEvents()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SEMS_GetMaxTotalMonitoredEvents(_out_ XUSHORT    *pMax                     /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief  Gets the number of events that are currently being monitored.
+    @param[out] pNum   The current number of monitored events
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_SEMS_GetMaxTotalMonitoredEvents()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SEMS_GetTotalMonitoredEvents(_out_ XUSHORT    *pNum                        /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Starts monitoring of the specified event.
+    @param[in] event_ref   The event to start monitoring
+    @param[in] nominal_schedule   The period to monitor, #XNULL if unknown
+    @param[in] monitor_type   Bitmask of monitoring type flags (e.g. #XSEMS_MONITOR_TYPE_SCHEDULE_CHANGE).
+    @param[out] pMw_event_handle   MW handle to identify this SEMS event, or
+        #MW_SEMS_HANDLE_INVALID if the function failed
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_SEMS_MonitorOff()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SEMS_MonitorOn (_in_ const XLOCATOR_EVENT 		*event_ref                 /* \XRPC IN */ ,
+                            _in_ const XSEMS_WINDOW   		*nominal_schedule          /* \XRPC IN */ ,
+                            _in_ XSEMS_MONITOR_TYPE		monitor_type,
+                            _out_ MW_SEMS_HANDLE        *pMw_event_handle              /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the next SEMS event that has changed and the information relevant to this change.
+    @param[out] pMw_event_handle   The SEMS handle of the monitored event which had changed
+    @param[out] pEvent_info   The new information for the event
+    @param[out] pChange_reason   The type of information change
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 X48_SEMS_Notify_Changed()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SEMS_GetChangedEventInfo(_out_ MW_SEMS_HANDLE   *pMw_event_handle             /* \XRPC OUT */ ,
+							  		_out_ XSEMS_EVENT_INFO 	*pEvent_info                  /* \XRPC OUT */ ,
+							  		_out_ XSEMS_CHANGE    	*pChange_reason               /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Stops monitoring of the specified SEMS event.
+    @param[in] mw_event_handle   The SEMS event handle
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_SEMS_MonitorOn(), XMW_SEMS_ClearAll()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SEMS_MonitorOff (_in_ MW_SEMS_HANDLE  mw_event_handle);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Clears the monitored events list.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_SEMS_MonitorOff()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_SEMS_ClearAll (void);
+/*===========================================================================*/
+/* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Called by the MW to notify that some of the
+    SEMS events information has changed.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_SEMS_GetChangedEventInfo()
+
+    @Called_By Middleware
+*/
+XSTATUS X48_SEMS_Notify_Changed(void);
+/*===========================================================================*/
+
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_time  */
+/* @{ */
+/* \XRPC_ON */
+/* TIME functions section */
+
+
+/*===========================================================================*/
+/** @brief Gets the current system time.
+    @param[out] pTime   The current time
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_NOT_AVAILABLE  If the time is not currently available. The TV
+ 				Core will notify XTV PVR Services as soon as the time becomes available
+ 				using the X48_TIME_Notify_Available() notification..
+    @return Other #XSTATUS value if an error occurred.
+    @see	 X48_TIME_Notify_Available()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_TIME_GetCurrent(_out_ XTIME *pTime                                       /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW to notify that time is available in the system .
+    @param[in] time   The current time
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_TIME_GetCurrent()
+
+    @Called_By Middleware
+*/
+XSTATUS X48_TIME_Notify_Available(_in_ const XTIME *time                            /* \XRPC IN */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Converts UTC time to local time.
+    @param[in] utc_time   The UTC time to be converted
+    @param[out] pLocal_time   The UTC time converted to local time
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_NOT_AVAILABLE  If the time is not currently available.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_TIME_ConvertToUTC()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_TIME_ConvertToLocal (_in_ XTIME utc_time,
+							   _out_ XTIME *pLocal_time                             /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Converts local time to UTC time.
+    @param[in] local_time   The local time to be converted
+    @param[out] pUtc_time   The local time converted to UTC time
+    @return #XSTATUS_OK             Upon successful completion.
+    @return #XSTATUS_NOT_AVAILABLE  If the time is not currently available.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_TIME_ConvertToLocal()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_TIME_ConvertToUTC (_in_ XTIME local_time,
+							   _out_ XTIME *pUtc_time                             /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_alarm  */
+/* @{ */
+/* ALARM functions section */
+
+/*===========================================================================*/
+/** @brief Sets an alarm to go off at the specified time offset relative to the current time.
+    @param[in] time_offset   The time at which the alarm is required, relative to the current time (milliseconds)
+    @param[in] pCb_function   The callback function to be called at the alarm time
+    @param[out] pAlarm_tag   The tag identifying the alarm request
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_ALARM_Cancel()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_ALARM_Set(_in_ const XDURATION           time_offset,
+                            _in_ MW_ALARM_CALLBACK   *pCb_function                /* \XRPC CALLBACK(10) */ ,
+							_out_ MW_ALARM_TAG *pAlarm_tag                        /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Cancels an alarm which was previously set. The alarm
+				is identified by its tag.
+    @param[in] alarm_tag   The identifying tag of the alarm.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_ALARM_Set(), XMW_ALARM_CancelAll()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_ALARM_Cancel(_in_ MW_ALARM_TAG               alarm_tag);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief  Query the details of the alarm identified by the given tag.
+    @param[in] alarm_tag   The identifying tag of the alarm.
+    @param[out] remaining_time   The time remaining from the current time until the alarm time (milliseconds).
+    @param[out] ppCb_function   Pointer to the callback function which will be called at the alarm time.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_ALARM_Query(_in_  MW_ALARM_TAG         alarm_tag,
+                        _out_ XDURATION           *remaining_time             /* \XRPC OUT */ ,
+                        _out_ MW_ALARM_CALLBACK   **ppCb_function                   /* \XRPC OUT HANDLE */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Cancels all the alarms previously set via the XT-T048 alarm API requests.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_ALARM_Cancel()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_ALARM_CancelAll(void);
+/*===========================================================================*/
+/* @} */
+
+/*****************************************************************************/
+/** @addtogroup x48_led  */
+/* @{ */
+/* LED functions section */
+
+
+/*===========================================================================*/
+/** @brief Sets the status of a front pannel LED.
+    @param[in] request   The parameters for the LED request
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LED_Request(_in_ XLED_REQUEST	request);
+/*===========================================================================*/
+
+/* @} */
+
+/*********************************************************************/
+/* PROGRAM functions section */
+
+/** @addtogroup x48_program  */
+/* @{ */
+
+/*===========================================================================*/
+/** @brief Deletes a program from the disk.
+    @param[in] pFile   The file locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_PROGRAM_Delete (_in_ const XLOCATOR_FILE *pFile                             /* \XRPC IN */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the size of a program on the disk.
+    @param[in] pFile   The file locator
+    @param[out] pSize   Length of the program (in kilobytes)
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_PROGRAM_GetDuration(), XMW_PROGRAM_IsExist()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_PROGRAM_GetSize (_in_ const XLOCATOR_FILE *pFile                            /* \XRPC IN */ ,
+                             _out_ XULONG *pSize                                        /* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets whether a program exists on the disk.
+    @param[in] pFile the file locator
+    @param[out] pIs_exist XTRUE if program exists on the disk
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see		XMW_PROGRAM_GetSize(), XMW_PROGRAM_GetDuration()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_PROGRAM_IsExist (_in_ const XLOCATOR_FILE *pFile     /* \XRPC IN */,
+                             _out_ XBOOL *pIs_exist                   /* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the duration of a program on the disk.
+    @param[in] pFile   The file locator
+    @param[out] pDuration   The duration of the program (in milliseconds)
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	 XMW_PROGRAM_GetSize(), XMW_CONN_GetDuration(), XMW_PROGRAM_IsExist(), \ref time_offsets_file
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_PROGRAM_GetDuration (_in_ const XLOCATOR_FILE *pFile                        /* \XRPC IN */ ,
+                             	_out_ XDURATION		*pDuration                          /* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Cuts a part of a program.
+    @param[in] pFile  The file locator
+    @param[in] from_where   Where the cut position is relative to
+    @param[in] cut_position   The cut position (in milliseconds)
+    @param[out] pReal_cut_position   The duration of the cut program (in milliseconds)
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_PROGRAM_CutAndSave()
+
+	Currently, cut can be made only from the beginning of the program. Cutting from
+ 	the end can only be made on the whole program.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_PROGRAM_Cut (_in_ const XLOCATOR_FILE					*pFile             /* \XRPC IN */ ,
+						 _in_ XPOSITION_OFFSET 				from_where,
+						 _in_ XDURATION						cut_position,
+						 _out_ XDURATION						*pReal_cut_position    /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Cuts a part of a program and saves it as another program.
+    @param[in] pFile   Locator of the file to be cut
+    @param[in] pSave_file   Locator of the file it is to be saved to.
+    @param[in] from_where   Where the cut position is relative to
+    @param[in] cut_position   The cut position (in milliseconds)
+    @param[out] pReal_cut_position   The offset position from BOF, where the file was actually cut (in milliseconds).
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_PROGRAM_Cut()
+
+	Currently, cut can be made only from the beginning of the program. Cutting from
+ 	the end can only be made on the whole program, and it is equivalent to renaming the program.
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_PROGRAM_CutAndSave (
+				   _in_ const XLOCATOR_FILE					*pFile                    /* \XRPC IN */ ,
+				   _in_ const XLOCATOR_FILE					*pSave_file               /* \XRPC IN */ ,
+					_in_ XPOSITION_OFFSET 				from_where,
+					_in_ XDURATION						cut_position,
+					_out_ XDURATION						*pReal_cut_position           /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/* @} */
+
+/*****************************************************************************/
+/* LOCATOR functions section */
+/** @addtogroup x48_locators  */
+/* @{ */
+
+
+/*===========================================================================*/
+/** @brief Gets the type of the specified #XLOCATOR.
+    @param[in] pLocator   The locator whose type is requested
+    @param[out] pLocator_type   The type of the locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_GetType(_in_ const XLOCATOR    *pLocator                       /* \XRPC IN */ ,
+                                  _out_ XUCHAR      *pLocator_type                /* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves MW-specific information regarding the specified locator.
+    @param[in] pLocator   The locator whose MW information is requested
+    @param[out] pMw_locator_info   The locator's MW-specific information
+				@note struct #MW_XLOCATOR_INFO is defined in tv_core.h
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_GetMWInfo(_in_ const XLOCATOR *pLocator/* \XRPC IN */ , _out_ MW_XLOCATOR_INFO *pMw_locator_info/* \XRPC OUT */ );
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks if two locators are the same.
+    @param[in] pFirst_locator   First locator
+    @param[in] pSecond_locator   Second locator
+    @param[out] pIs_same   XTRUE if both locators are the same, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see	XMW_LOCATOR_EVENT_IsSame(), XMW_LOCATOR_FILE_IsSame(), XMW_LOCATOR_DECODER_IsSame(),
+ 	XMW_LOCATOR_IsSameService()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IsSame (
+							_in_ const 	XLOCATOR				*pFirst_locator/* \XRPC IN */,
+							_in_ const 	XLOCATOR				*pSecond_locator/* \XRPC IN */,
+							_out_ XBOOL					*pIs_same/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks whether the specified locator is a legal locator.
+    @param[in] pLocator   Locator to check
+    @param[out] pIs_legal XTRUE if the locator is legal\n
+					 XFALSE if the locator is not legal
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_EVENT_IsLegal(), XMW_LOCATOR_FILE_IsLegal(), XMW_LOCATOR_DECODER_IsLegal()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IsLegal( _in_ XLOCATOR    *pLocator/* \XRPC IN */, _out_ XBOOL *pIs_legal/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Copies one locator to another.
+    @param[out] pDest_locator Destination locator
+    @param[in] pSource_locator Source locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_EVENT_Copy(), XMW_LOCATOR_FILE_Copy(), XMW_LOCATOR_DECODER_Copy()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_Copy (_out_ 	XLOCATOR				*pDest_locator/* \XRPC OUT */,
+				_in_ const 	XLOCATOR				*pSource_locator/* \XRPC IN */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Serializes a locator into a character buffer.
+    @param[in] pLocator Locator to be serialized.
+    @param[in,out] pSerialize_buffer The buffer to serialize the locator into.
+        The length field of the #XDATA* parameter that is passed is the maximum buffer size.
+        The middleware passes back the actual length of the buffer used for the serialization.
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+	This function may be called when storing the locator in persistent memory
+	or when passing it to a different process.
+	@Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_Serialize (_in_ 	const XLOCATOR	*pLocator/* \XRPC IN */,
+				_in_out_  	XDATA	*pSerialize_buffer/* \XRPC IN */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR describing the event or the service, based on the data provided.
+    @param[in] valid_event_id   Identifies if the event_id parameter is valid:\n
+							XTRUE		The event_id is valid (i.e., the locator refers to a specific event)\n
+							XFALSE		The event_id is not valid (i.e., the locator refers to a service).
+    @param[in] mw_event_ref   Event reference in MW format
+    @param[out] pEvent_ref   Event locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS Value if an error occurred.
+    @see XMW_LOCATOR_ReadEvent(), XMW_LOCATOR_EVENT_Make()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeEvent(_in_ XBOOL     	valid_event_id,
+                              _in_ MW_EVENT_REF  mw_event_ref,
+                              _out_ XLOCATOR  	*pEvent_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the data from the #XLOCATOR that describes an event
+ 				or a service.
+    @param[in] event_ref   event locator
+    @param[out] pValid_event_id   Identifies if the event_id parameter is valid:\n
+							XTRUE		The event_id is valid (i.e. the locator refers to a specific event)\n
+							XFALSE		The event_id is not valid (i.e. the locator refers to a service).
+    @param[out] pMw_event_ref   Event reference in MW format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeEvent(), XMW_LOCATOR_EVENT_Read()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_ReadEvent(_in_ const XLOCATOR  		*event_ref/* \XRPC IN */,
+                                    _out_ XBOOL     		*pValid_event_id/* \XRPC OUT */,
+                              		_out_ MW_EVENT_REF  	*pMw_event_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR_EVENT describing the event or the service from the data
+ 				provided.
+    @param[in] valid_event_id   Identifies if the event_id parameter is valid:\n
+							XTRUE		The event_id is valid (i.e., the locator refers to a specific event)\n
+							XFALSE		The event_id is not valid (i.e., the locator refers to a service).
+    @param[in] mw_event_ref   Event reference in MW format
+    @param[out] pEvent_ref   Event locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_EVENT_Read(), XMW_LOCATOR_MakeEvent()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_EVENT_Make(_in_ XBOOL           	valid_event_id,
+                               _in_ MW_EVENT_REF  	mw_event_ref,
+                               _out_ XLOCATOR_EVENT  	*pEvent_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the data from the #XLOCATOR_EVENT that describes an event
+ 				or a service.
+    @param[in] event_ref   Event locator
+    @param[out] pValid_event_id   Identifies if the event_id parameter is valid:\n
+							XTRUE		The event_id is valid (i.e. the locator refers to a specific event)\n
+							XFALSE		The event_id is not valid (i.e. the locator refers to a service).
+    @param[out] pMw_event_ref   Event reference in MW format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_EVENT_Make(), XMW_LOCATOR_ReadEvent()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_EVENT_Read(_in_ const XLOCATOR_EVENT  *event_ref/* \XRPC IN */,
+                                     _out_ XBOOL           *pValid_event_id/* \XRPC OUT */,
+                              		 _out_ MW_EVENT_REF  	*pMw_event_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR from an #XLOCATOR_EVENT.
+    @param[in] event   Event locator in #XLOCATOR_EVENT format
+    @param[out] pEvent_ref   Event locator in #XLOCATOR format
+ 	@return Pointer to pEvent_ref
+    @see XMW_LOCATOR_MakeFromLocatorEvent_External(), XMW_LOCATOR_EVENT_MakeFromLocator()
+
+
+ 	This function can be used only by native level clients, since it returns a pointer to
+	the event_ref.
+    @Called_By XTV PVR Services
+*/
+XLOCATOR* XMW_LOCATOR_MakeFromLocatorEvent(_in_ const XLOCATOR_EVENT *event/* \XRPC IN */,
+                                                 _out_ XLOCATOR       *pEvent_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR from an #XLOCATOR_EVENT, returning #XSTATUS, for use by
+				external components.
+    @param[in] event   Event locator in #XLOCATOR_EVENT format
+    @param[out] pEvent_ref   Event locator in #XLOCATOR format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeFromLocatorEvent(), XMW_LOCATOR_EVENT_MakeFromLocator()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeFromLocatorEvent_External(_in_ const XLOCATOR_EVENT *event/* \XRPC IN */,
+                                         _out_ XLOCATOR       *pEvent_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR_EVENT from an #XLOCATOR that contains an event locator.
+    @param[in] event   Locator in #XLOCATOR format
+    @param[out] pEvent_ref   Event locator in #XLOCATOR_EVENT format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeFromLocatorEvent_External(), XMW_LOCATOR_MakeFromLocatorEvent()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_EVENT_MakeFromLocator(_in_ const XLOCATOR *event/* \XRPC IN */,
+                                         _out_ XLOCATOR_EVENT        *pEvent_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks if two event locators are the same.
+    @param[in] pFirst_locator   First locator
+    @param[in] pSecond_locator   Second locator
+    @param[out] pIs_same   XTRUE if both locators are the same, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsSame(), XMW_LOCATOR_IsSameService()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_EVENT_IsSame (
+							_in_ const 	XLOCATOR_EVENT				*pFirst_locator/* \XRPC IN */,
+							_in_ const 	XLOCATOR_EVENT				*pSecond_locator/* \XRPC IN */,
+							_out_ XBOOL					*pIs_same/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks whether a given event locator is a legal event locator.
+    @param[in] pLocator   Event locator to check
+    @param[out] pIs_legal XTRUE if the locator is legal
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsLegal()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_EVENT_IsLegal( _in_ XLOCATOR_EVENT    *pLocator/* \XRPC IN */, _out_ XBOOL *pIs_legal/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Copies one event locator to another.
+    @param[out] pDest_locator: Destination event locator
+    @param[in] pSource_locator: Source event locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_Copy()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_EVENT_Copy (_out_ 	XLOCATOR_EVENT				*pDest_locator/* \XRPC OUT */,
+				_in_ const 	XLOCATOR_EVENT				*pSource_locator/* \XRPC IN */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Check if both event locators refer to same service.
+    @param[in] pFirst_locator   First locator
+    @param[in] pSecond_locator   Second locator
+    @param[out] pIs_same_service   XTRUE if both locators refer to the same service, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsSame(), XMW_LOCATOR_EVENT_IsSame()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IsSameService (
+							_in_ const 	XLOCATOR_EVENT	*pFirst_locator/* \XRPC IN */,
+							_in_ const 	XLOCATOR_EVENT	*pSecond_locator/* \XRPC IN */,
+							_out_ XBOOL			*pIs_same_service/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR describing the file from the data provided.
+    @param[in] file_name   Name of the file
+    @param[in] file_open_type   File open mode (for example, #XFILE_OPEN_MODE_LINEAR_APPEND)
+    @param[out] pFile_ref   Locator for the specified file
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_ReadFile(), XMW_LOCATOR_FILE_Make()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeFile(_in_ const XCDATA      *file_name/* \XRPC IN */,
+                                    _in_ XUCHAR      file_open_type,
+                                    _out_ XLOCATOR    *pFile_ref/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the data from the #XLOCATOR that describes a file.
+    @param[in] file_ref   File locator
+    @param[out] pFile_open_type   File open mode (for example, #XFILE_OPEN_MODE_LINEAR_APPEND)
+    @param[out] pFile_name   Name of the file
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeFile(), XMW_LOCATOR_FILE_Read()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_ReadFile(_in_ const XLOCATOR *file_ref/* \XRPC IN */,
+                                    _out_ XUCHAR   *pFile_open_type/* \XRPC OUT */,
+                                    _out_ XDATA    *pFile_name/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR_FILE describing the file from the data
+ 				provided.
+    @param[in] file_name   Name of the file
+    @param[in] file_open_type   File open mode (for example, #XFILE_OPEN_MODE_LINEAR_APPEND)
+    @param[out] pFile_ref   Locator for the specified file
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeFile(), XMW_LOCATOR_FILE_Read()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_FILE_Make(_in_ const XCDATA      *file_name/* \XRPC IN */,
+                                    _in_ XUCHAR      file_open_type,
+                                    _out_ XLOCATOR_FILE    *pFile_ref/* \XRPC OUT */);
+/*===========================================================================*/
+/*\XRPC_OFF*/
+/*===========================================================================*/
+/** @brief Gets the data from the #XLOCATOR_FILE structure.
+    @param[in] file_ref   File locator
+    @param[out] pFile_open_type   File open mode (for example, #XFILE_OPEN_MODE_LINEAR_APPEND)
+    @param[out] pFile_name   Name of the file
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_ReadFile(), XMW_LOCATOR_FILE_Make()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_FILE_Read(_in_ const XLOCATOR_FILE *file_ref/* \XRPC IN */,
+                                    _out_ XUCHAR   *pFile_open_type/* \XRPC OUT */,
+                                    _out_ XDATA    *pFile_name/* \XRPC OUT */);
+/*===========================================================================*/
+/*\XRPC_ON*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR from an #XLOCATOR_FILE, returning #XSTATUS.
+    @param[in] pFile   File locator in #XLOCATOR_FILE format
+    @param[out] pXloc   File locator in #XLOCATOR format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_FILE_MakeFromLocator()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeFromLocatorFile(_in_ const XLOCATOR_FILE *pFile/* \XRPC IN */,
+                                         _out_ XLOCATOR       *pXloc/* \XRPC OUT */);
+/*===========================================================================*/
+/*\XRPC_OFF*/
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR_FILE from an #XLOCATOR that contains a file locator.
+    @param[in] pXloc   Locator in #XLOCATOR format
+    @param[out] pFile   File locator in #XLOCATOR_FILE format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeFromLocatorFile()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_FILE_MakeFromLocator(_in_ const XLOCATOR *pXloc/* \XRPC IN */,
+                                         _out_ XLOCATOR_FILE        *pFile/* \XRPC OUT */);
+/*===========================================================================*/
+/*\XRPC_ON*/
+
+/*===========================================================================*/
+/** @brief Checks if two file locators are the same.
+    @param[in] pFirst_locator   First locator
+    @param[in] pSecond_locator   Second locator
+    @param[out] pIs_same   XTRUE if both locators are the same, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsSame()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_FILE_IsSame (
+							_in_ const 	XLOCATOR_FILE				*pFirst_locator/* \XRPC IN */,
+							_in_ const 	XLOCATOR_FILE				*pSecond_locator/* \XRPC IN */,
+							_out_ XBOOL					*pIs_same/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks whether a given file locator is a legal file locator.
+    @param[in] pLocator   File locator to check
+    @param[out] pIs_legal XTRUE if the locator is legal, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsLegal()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_FILE_IsLegal( _in_ XLOCATOR_FILE    *pLocator/* \XRPC IN */, _out_ XBOOL *pIs_legal/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Copies one file locator to another.
+    @param[out] pDest_locator Destination file locator
+    @param[in] pSource_locator Source file locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_Copy()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_FILE_Copy (_out_ 	XLOCATOR_FILE				*pDest_locator/* \XRPC OUT */,
+				_in_ const 	XLOCATOR_FILE				*pSource_locator/* \XRPC IN */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR describing the decoder from the data
+ 				provided.
+    @param[in] decoder_id   Identifier of a decoder; 0 for the default decoder (if one exists in the system)
+    @param[out] pDecoder_locator   The decoder's locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_ReadDecoder(), XMW_LOCATOR_DECODER_Make()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeDecoder(_in_ const XULONG     decoder_id,
+                                       _out_ XLOCATOR    *pDecoder_locator/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the data from the #XLOCATOR that describes a decoder.
+    @param[in] decoder_locator   The decoder's locator
+    @param[out] pDecoder_id   Identifier of a decoder; 0 for the default decoder (if one exists in the system)
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeDecoder(), XMW_LOCATOR_DECODER_Read()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_ReadDecoder(_in_ const XLOCATOR *decoder_locator/* \XRPC IN */,
+                                       _out_ XULONG    *pDecoder_id/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Puts the data provided into the #XLOCATOR_DECODER format.
+    @param[in] decoder_id   identifier of a decoder; 0 for the default decoder (if one exists in the system)
+    @param[out] pDecoder_locator   The decoder's locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeDecoder(), XMW_LOCATOR_DECODER_Read()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_DECODER_Make(_in_ const XULONG     decoder_id,
+                                       _out_ XLOCATOR_DECODER    *pDecoder_locator/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Gets the data from the #XLOCATOR_DECODER structure.
+    @param[in] decoder_locator   The decoder's locator
+    @param[out] pDecoder_id   Identifier of a decoder; 0 for the default decoder (if one exists in the system)
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_DECODER_Make(), XMW_LOCATOR_ReadDecoder()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_DECODER_Read (_in_ const XLOCATOR_DECODER *decoder_locator/* \XRPC IN */,
+                                       _out_ XULONG    *pDecoder_id/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR from an #XLOCATOR_DECODER, returning #XSTATUS.
+    @param[in] pDecoder   The decoder's locator in #XLOCATOR_DECODER format
+    @param[out] pXloc   The decoder's locator in #XLOCATOR format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_DECODER_MakeFromLocator()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeFromLocatorDecoder(_in_ const XLOCATOR_DECODER *pDecoder/* \XRPC IN */,
+                                         _out_ XLOCATOR       *pXloc/* \XRPC OUT */);
+/*===========================================================================*/
+/*\XRPC_OFF*/
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR_DECODER from an #XLOCATOR which contains a decoder locator.
+    @param[in] pXloc   Locator in #XLOCATOR format
+    @param[out] pDecoder   Decoder locator in #XLOCATOR_DECODER format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeFromLocatorDecoder()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_DECODER_MakeFromLocator(_in_ const XLOCATOR *pXloc/* \XRPC IN */,
+                                         _out_ XLOCATOR_DECODER        *pDecoder/* \XRPC OUT */);
+/*===========================================================================*/
+/*\XRPC_ON*/
+
+/*===========================================================================*/
+/** @brief Checks whether two decoder locators are the same.
+    @param[in] pFirst_locator   First locator
+    @param[in] pSecond_locator   Second locator
+    @param[out] pIs_same   XTRUE if both locators are the same, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsSame()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_DECODER_IsSame (
+							_in_ const 	XLOCATOR_DECODER				*pFirst_locator/* \XRPC IN */,
+							_in_ const 	XLOCATOR_DECODER				*pSecond_locator/* \XRPC IN */,
+							_out_ XBOOL					*pIs_same/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks whether a given decoder locator is a legal decoder locator.
+    @param[in] pLocator   The decoder locator to check
+    @param[out] pIs_legal XTRUE if the locator is legal, XFALSE if it is not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsLegal()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_DECODER_IsLegal( _in_ XLOCATOR_DECODER    *pLocator/* \XRPC IN */, _out_ XBOOL *pIs_legal/* \XRPC OUT */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Copies one decoder locator to another.
+    @param[out] pDest_locator  Destination decoder locator
+    @param[in] pSource_locator  Source decoder locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_Copy()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_DECODER_Copy (_out_ 	XLOCATOR_DECODER				*pDest_locator/* \XRPC OUT */,
+				_in_ const 	XLOCATOR_DECODER				*pSource_locator/* \XRPC IN */);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR describing the ip vod asset, based on the data provided.
+    @param[in] mw_ip_vod_ref   ip vod reference in MW format
+    @param[out] pIp_vod_ref    ip vod locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS Value if an error occurred.
+    @see XMW_LOCATOR_ReadIpVod(), XMW_LOCATOR_IP_VOD_Make()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeIpVod(_in_  MW_IP_VOD_REF    mw_ip_vod_ref,
+                                      _out_ XLOCATOR         *pIp_vod_ref);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the data from the #XLOCATOR that describes an ip vod.
+    @param[in] pIp_vod_ref   ip vod locator
+    @param[out] pMw_ip_vod_ref   ip vod reference in MW format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeIpVod(), XMW_LOCATOR_IP_VOD_Read()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_ReadIpVod(_in_	const XLOCATOR	*pIp_vod_ref,
+                                      _out_ MW_IP_VOD_REF	*pMw_ip_vod_ref);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an XLOCATOR_IP_VOD describing the ip vod from the data
+ 				provided.
+    @param[in] mw_ip_vod_ref ip vod reference in MW format
+    @param[out] pIp_vod_ref   ip vod locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IP_VOD_Read(), XMW_LOCATOR_MakeIpVod()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IP_VOD_Make(_in_  MW_IP_VOD_REF	    mw_ip_vod_ref,
+									   _out_ XLOCATOR_IP_VOD    *pIp_vod_ref);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Retrieves the data from the #XLOCATOR_IP_VOD that describes an ip vod.
+    @param[in] pIp_vod_ref       ip vod locator
+    @param[out] pMw_ip_vod_ref   ip vod reference in MW format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IP_VOD_Make(), XMW_LOCATOR_ReadIpVod()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IP_VOD_Read (_in_  const XLOCATOR_IP_VOD	*pIp_vod_ref,
+								          _out_ MW_IP_VOD_REF		    *pMw_ip_vod_ref);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an #XLOCATOR from an #XLOCATOR_IP_VOD.
+    @param[in]  pIp_vod      ip vod locator in #XLOCATOR_IP_VOD format
+    @param[out] pIp_vod_ref  ip vod locator in #XLOCATOR format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IP_VOD_MakeFromLocator()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeFromLocatorIpVod(_in_  const XLOCATOR_IP_VOD *pIp_vod,
+												 _out_ XLOCATOR		         *pIp_vod_ref);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Creates an XLOCATOR_IP_VOD from an #XLOCATOR that contains an ip vod locator.
+    @param[in] pIp_vod       ip vod locator in #XLOCATOR format
+    @param[out] pIp_vod_ref  ip vod locator in #XLOCATOR_IP_VOD format
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_MakeFromLocatorIpVod()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IP_VOD_MakeFromLocator(_in_  const XLOCATOR	    *pIp_vod,
+												   _out_ XLOCATOR_IP_VOD	*pIp_vod_ref);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks if two ip vod locators are the same.
+    @param[in] pFirst_ip_vod     First locator
+    @param[in] pSecond_ip_vod    Second locator
+    @param[out] pIs_same   XTRUE if both locators are the same, XFALSE if not
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsSame()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IP_VOD_IsSame (_in_  const XLOCATOR_IP_VOD	*pFirst_ip_vod,
+										   _in_  const XLOCATOR_IP_VOD	*pSecond_ip_vod,
+										   _out_ XBOOL					*pIs_same);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Checks whether a given ip vod locator is a legal ip vod locator.
+    @param[in]  pIp_vod_locator   ip vod locator to check
+    @param[out] pIs_legal XTRUE if the locator is legal
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_IsLegal()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IP_VOD_IsLegal( _in_ const XLOCATOR_IP_VOD    *pIp_vod_locator,
+                                            _out_ XBOOL *pIs_legal);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Copies one ip vod locator to another.
+    @param[out] pDest_locator: Destination ip vod locator
+    @param[in] pSource_locator: Source ip vod locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_LOCATOR_Copy()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_IP_VOD_Copy (_out_ XLOCATOR_IP_VOD		    *pDest_locator,
+										 _in_  const XLOCATOR_IP_VOD	*pSource_locator);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Generates a null locator.
+    @param[out] pNull_locator   A null locator
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_LOCATOR_MakeNull( _out_ XLOCATOR    *pNull_locator/* \XRPC OUT */);
+/*===========================================================================*/
+/* @} */
+
+/*****************************************************************************/
+/* CA functions section */
+/** @addtogroup x48_ca  */
+/* @{ */
+
+/*===========================================================================*/
+/** @brief Makes a CA-related request.
+    @param[in] pRequest_info   The request parameters
+    @param[in] request_tag   The tag identifying the request, to be used when returning the response in the notification
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CA_CancelRequest(), X48_Notify_CA_Request()
+
+	This function may be asynchronous, depending on the type of the request. If it is asynchronous, the
+ 	response will be returned in X48_Notify_CA_Request().
+    @Called_By XTV PVR Services
+
+*/
+XSTATUS XMW_CA_Request(_in_ XMW_CA_REQUEST_INFO *pRequest_info/* \XRPC IN */, _in_ XULONG request_tag);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Stops a CA related request.
+    @param[in] request_tag   The tag identifying the request
+    @return #XSTATUS_OK             Upon successful completion.
+    @return Other #XSTATUS value if an error occurred.
+    @see XMW_CA_Request()
+
+    @Called_By XTV PVR Services
+*/
+XSTATUS XMW_CA_CancelRequest (_in_ XULONG request_tag);
+/*===========================================================================*/
+/* \XRPC_OFF */
+/*===========================================================================*/
+/** @brief Called by the MW in response to the XMW_CA_Request() call.
+    @param[in]  pResponse   XTRUE if the purchase packets a check was requested for indicate that the related
+						program is convertible
+    @param[in]  request_tag   The identifying tag from the XMW_CA_Request() call
+  	@return void
+    @see XMW_CA_Request()
+
+	@Called_By Middleware
+*/
+void X48_Notify_CA_Request (_in_ XMW_CA_REQUEST_RESPONSE *pResponse/* \XRPC IN */, _in_ XULONG request_tag);
+/*===========================================================================*/
+
+/*===========================================================================*/
+/** @brief Called by the MW for passing verifier notifications to the PSC.
+    @param[in]  event_id   The event ID as sent by the verifier
+    @param[in]  event_payload_handle   The event payload handle as sent by the verifier
+  	@return void
+
+    @Called_By Middleware
+*/
+void X48_Notify_CA_Message (_in_ XULONG event_id, _in_ XULONG event_payload_handle);
+/*===========================================================================*/
+/* @} */
+
+/* \XRPC_ON */
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  /* XT_T048_H */
+

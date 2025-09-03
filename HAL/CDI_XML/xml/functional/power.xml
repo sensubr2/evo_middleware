@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="Power">
+	<documentIdentifier issue="1"/>
+	<header name="nds/xpower.h" non_posix="yes">
+		<status cre="1"/>
+		<define name="XPOWER_STATE_ACTIVE">
+			<status cre="1"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XPOWER_STATE_PASSIVE_STANDBY_SUSPEND">
+			<status cre="1"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XPOWER_STATE_PASSIVE_STANDBY_OFF">
+			<status cre="1"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XPOWER_STATE_ACTIVE_STANDBY">
+			<status cre="1"/>
+			<definition>(0x00000008)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_POWER_ON">
+			<status cre="1"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_REMOTE">
+			<status cre="1"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_FRONTPANEL">
+			<status cre="1"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_TIMER">
+			<status cre="1"/>
+			<definition>(0x00000008)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_WATCHDOG">
+			<status cre="1"/>
+			<definition>(0x00000010)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_AUTH_FAILURE">
+			<status cre="1"/>
+			<definition>(0x00000020)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_CLIENT_RESET">
+			<status cre="1"/>
+			<definition>(0x00000040)</definition>
+		</define>
+		<define name="XPOWER_WAKE_UP_CAUSE_WAKE_ON_LAN">
+			<status cre="1"/>
+			<definition>(0x00000080)</definition>
+		</define>
+		<function name="xpower_initialise">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>const int</takes>
+		</function>
+		<function name="xpower_terminate">
+			<status cre="1"/>
+			<returns>void</returns>
+		</function>
+		<typedef name="XPowerCapabilities">
+			<status cre="1"/>
+			<structure name="">
+				<status cre="1"/>
+				<struct_elem type="uint32_t" name="powerStates"/>
+				<struct_elem type="uint32_t" name="wakeupCauses"/>
+				<struct_elem type="uint32_t" name="wakeupAlarmDurationMax"/>
+				<struct_elem type="uint32_t" name="features"/>
+			</structure>
+		</typedef>
+		<function name="xpower_get_capabilities">
+			<status cre="1"/>
+			<returns>int</returns>
+			<takes>XPowerCapabilities * const</takes>
+		</function>
+		<function name="xpower_set_state">
+			<status cre="1"/>
+			<returns>int32_t</returns>
+			<takes>uint32_t</takes>
+			<takes>uint32_t</takes>
+		</function>
+		<function name="xpower_set_wake_up_alarm">
+			<status cre="1"/>
+			<returns>int</returns>
+			<takes>uint32_t</takes>
+		</function>
+		<function name="xpower_get_wake_up_cause">
+			<status cre="1"/>
+			<returns>int</returns>
+			<takes>uint32_t *</takes>
+		</function>
+	</header>
+</interface>

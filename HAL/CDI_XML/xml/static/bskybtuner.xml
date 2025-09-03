@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="4">
+    <filename>CDI/include/bskybtuner.h</filename>
+    <contents>/*
+CDI compatibility header file for legacy BSkyB tuner definitions.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __BSKYBTUNER_H__
+#define __BSKYBTUNER_H__
+
+#include &lt;tuner.h&gt;
+
+/* Definitions and Types */
+
+#define TUNER_EVENT_BSKYB_CARRIER_FOUND    (TUNER_EVENT_SMATV_CARRIER_FOUND)
+#define TUNER_EVENT_BSKYB_NO_CARRIER       (TUNER_EVENT_SMATV_NO_CARRIER)
+
+typedef TunerSMATVFindCarrier TunerBSkyBFindCarrier;
+
+/* Ioctls */
+
+#define TUNER_BSKYB_FIND_CARRIER                 (TUNER_SMATV_FIND_CARRIER)
+
+
+#endif /* __BSKYBTUNER_H__ */
+</contents>
+  </version>
+</staticheader>
+

@@ -1,0 +1,5 @@
+SHIM_2.0_ViasatPVR=10
+SHIM_2.0_EVO_DBS=5
+SHIM_2.0_ViasatPVR_855=5
+SHIM_CDI10_EVO_newCo=5
+Shim_Klocwork=25

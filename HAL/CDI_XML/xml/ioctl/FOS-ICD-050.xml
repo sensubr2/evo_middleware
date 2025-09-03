@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<!--<?xml-stylesheet type="text/xsl" href="cdi_headers"?>-->
+
+<!--<?xml-stylesheet type="text/xsl" href="ioctlCheatSheet.xsl" ?>-->
+
+<?xml-stylesheet type="text/xsl" href="cdi_specpdf.xsl" ?>
+<cdi name="">
+	<documentIdentifier issue="4" oldname="EY.IC.CRX.1173">FOS-ICD-050</documentIdentifier>
+	<name>MediaHighway Fusion-OS Common Driver Interface [Version 2] BSkyB Supplement</name>
+	<cdiIncludeFile/>
+	<cdiIncludes/>
+	<group name="Single Cable Router" groupID="CDI_BSKYB_ID">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_BSKYB_SCR_BASE" name="BSkyB SCR">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<removal>
+				<documentIdentifier issue="4"/>
+			</removal>
+			<deviceEntry deviceType="singleton">bskybscr</deviceEntry>
+			<cdiIncludeFile>CDI/include/bskybscr.h</cdiIncludeFile>
+			<cdiIncludes>bskyb_ioctl.h</cdiIncludes>
+			<definition name="BSKYB_SCR_MODE_" definitionType="enum">
+				<name>SCR Mode</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+This is used to set the required SCR switch mode.
+				</description>
+				<define name="BSKYB_SCR_MODE_LEGACY">
+					<value base="16">00000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>
+The SCR is set in legacy mode - each tuner is connected to it's respective input connector.
+					</description>
+				</define>
+				<define name="BSKYB_SCR_MODE_SCR">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>
+The SCR is enabled. All tuner inputs take their signal from the lnb0 input.
+					</description>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<prerequisite>Any LNB and Tuner devices shall be closed before closing this device.</prerequisite>
+			</function>
+			<ioctl mandatory="true" name="BSKYB_SCR_SET_MODE" offset="0">
+				<name>Set Mode</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+Sets the SCR mode to legacy or SCR
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<prerequisite>Any LNB and Tuner devices shall be closed before the mode is changed.</prerequisite>
+				<parameter type="int" direction="in" name="mode" argPassMode="byVal" allowedValue="enum" definitions="BSKYB_SCR_MODE_">
+					<description>
+The required mode.
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+	</group>
+<!-- tuner device extensions. These go in their own header file, BUT graft on to the main CDI Tuner definition -->
+	<group groupID="CDI_FE_ID" name="Front Ends">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_TUNER_BSKYB_BASE" name="Tuner">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<removal>
+				<documentIdentifier issue="4"/>
+			</removal>
+			<deviceEntry deviceType="multiple"/>
+			<cdiIncludeFile>CDI/include/bskybtuner.h</cdiIncludeFile>
+			<cdiIncludes>bskyb_ioctl.h</cdiIncludes>
+			<cdiIncludes>tuner.h</cdiIncludes>
+			<definition definitionType="bitfield" name="TUNER_EVENT_">
+				<name>Tuner Signal Status</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+The tuner signal status definitions are used in the TunerStatus structures toindicate if the tuner has acquired a signal. The use of these definitions depends on the mode of the Tuner device: If the Tuner device is in Tuning mode, the device may report TUNER_SIGNAL_NO_CARRIER or a combination of TUNER_SIGNAL_CARRIER, TUNER_SIGNAL_DEMOD and TUNER_SIGNAL_SYNC. If the Tuner device is in Scanning mode the device may report either TUNER_SIGNAL_NO_CARRIER, TUNER_SCAN_LOCKED, or TUNER_SCAN_FAILED.
+				</description>
+				<define name="TUNER_EVENT_BSKYB_CARRIER_FOUND">
+					<value base="16">01000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>
+The tuner has found a carrier in the specified frequency range, in response to the ioctl: TUNER_BSKYB_FIND_CARRIER.
+					</description>
+				</define>
+				<define name="TUNER_EVENT_BSKYB_NO_CARRIER">
+					<value base="16">02000000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function name="">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="TUNER_BSKYB_FIND_CARRIER" offset="0">
+				<name>Find carrier</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>
+Determine the location of a carrier within a given band.
+				</description>
+				<prerequisite>The device is in the Opened, Tuning or Carrier Locked states.</prerequisite>
+				<prerequisite>The device is a satellite tuner, that is, it supports TUNER_MODE_SAT_DVB_S and/or TUNER_MODE_SAT_DVB_S2.</prerequisite>
+				<prerequisite>The modes supported by the device have been queried with ioctl TUNER_GET_MODES.</prerequisite>
+				<prerequisite>An LNB device has been attached to the tuner and configured.</prerequisite>
+				<prerequisite>The tuning parameters shall not go out of the boundaries retrieved from the device capabilities.</prerequisite>
+				<type name="TunerBSkyBFindCarrier">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>
+The TunerBSkyBFindCarrier structure defines the frequency parameters to use for the process.
+						</use>
+						<member name="mode" type="uint32_t" argPassMode="byVal" direction="in" definitions="TUNER_MODE_" allowedValue="enum">
+							<use>
+The tuner mode in which to conduct the signal search.This bitfield shall be one of the TUNER_MODE_SAT_* definitions.
+							</use>
+						</member>
+						<member name="lowerFrequency" type="uint32_t" argPassMode="byVal" direction="in">
+							<use>
+The lower frequency in kHz from which to start the search.
+							</use>
+						</member>
+						<member name="upperFrequency" type="uint32_t" argPassMode="byVal" direction="in">
+							<use>
+The upper frequency in kHz at which to stop searching.
+							</use>
+						</member>
+						<member name="resolution" type="uint32_t" argPassMode="byVal" direction="in">
+							<use>
+The maximum permitted error in carrier frequency determination, in kHz.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="TunerBSkyBFindCarrier" direction="in" name="arg" argPassMode="byRef">
+					<description>
+Pointer to a structure that contains the specified frequency limits to apply to the search.
+					</description>
+				</parameter>
+			</ioctl>
+		</deviceClass>
+	</group>
+	<group name="Background Download" groupID="CDI_BSKYB_ID">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_BSKYB_SWDLD_BASE" name="BSkyB Software Download">
+			<creation>
+				<documentIdentifier issue="3"/>
+			</creation>
+			<description>
+The BSkyB Software Download device shall provide access to two identical areas of storage (called partitions) for the purpose of storing runtime executable images. A runtime executable image is loaded to the STB via the satellite feed and is invoked by the bootstrap loader on system boot.  The nature of the storage for the partitions is implementation defined (but typically the storage will be flash memory). The client shall see each partition as a logically contiguous area of storage. There is no requirement for the physical storage represented by the partition to be contiguous: this is an implementation design decision. The logical to physical mapping shall be common to the BSkyB Software Download device and the bootstrap loader. The client shall make no assumptions about the physical storage representation of a partition.
+			</description>
+			<removal>
+				<documentIdentifier issue="4"/>
+			</removal>
+			<deviceEntry deviceType="singleton">bskybswdownload</deviceEntry>
+			<cdiIncludeFile>CDI/include/bskybswdownload.h</cdiIncludeFile>
+			<cdiIncludes>cdi_stdint.h</cdiIncludes>
+			<cdiIncludes>cdi_sys_types.h</cdiIncludes>
+			<cdiIncludes>bskyb_ioctl.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<customisationType mandatory="true">BSkyBSWDownloadCapsV0</customisationType>
+				<customisationIoctlParam ioctlName="BSKYB_SWDOWNLOAD_GET_CAPS_EX_VERSIONS" mandatory="true">versions</customisationIoctlParam>
+			</customisations>
+			<definition name="BSKYB_SWDOWNLOAD_PARTITION_" definitionType="bitfield">
+				<name>Partition Names</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+The identifier for the active partition.
+				</description>
+				<define name="BSKYB_SWDOWNLOAD_PARTITION_ACTIVE">
+					<value base="16">1</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description/>
+				</define>
+				<define name="BSKYB_SWDOWNLOAD_PARTITION_INACTIVE">
+					<value base="16">2</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description>
+The identifier for the inactive partition.
+					</description>
+				</define>
+			</definition>
+			<definition name="BSKYB_SWDOWNLOAD_CAP_" definitionType="enum">
+				<name>Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+The capabilities versions supported by a BSkyB Software Download device.
+				</description>
+				<define name="BSKYB_SWDOWNLOAD_CAP_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<description/>
+				</define>
+			</definition>
+			<type name="BSkyBSWDownloadChunkDescriptor">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<struct>
+					<use>
+Struct BSkyBSWDownloadChunkDescriptorThis structure is used to reference an area of a partition for reading or writing
+					</use>
+					<member name="data" type="uint8_t" argPassMode="byRef" direction="both">
+						<use>
+A pointer to the  buffer. This field is an input field when used with ioctl BSKYB_SWDOWNLOAD_WRITE_DATA and an output field when used with ioctl BSKYB_SWDOWNLOAD_READ.
+						</use>
+					</member>
+					<member name="length" type="size_t" argPassMode="byVal" direction="in">
+						<use>
+The length of the buffer pointed to by the data field (in bytes).
+						</use>
+					</member>
+					<member name="offset" type="off_t" argPassMode="byVal" direction="in">
+						<use>
+The logical offset into the partition (in bytes).
+						</use>
+					</member>
+				</struct>
+			</type>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+			</function>
+			<function name="close">
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+			</function>
+			<ioctl mandatory="true" name="BSKYB_SWDOWNLOAD_GET_CAPS_EX_VERSIONS" offset="0">
+				<name>Get Extended Capabilities Versions</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Query the version of capabilities supported by this BSkyB Software Download device.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<parameter type="uint32_t" direction="out" name="versions" argPassMode="byRef" definitions="BSKYB_SWDOWNLOAD_CAP_" allowedValue="enum">
+					<description>
+Pointer to the returned bitfield where one BSKYB_SWDOWNLOAD_CAP_V* named bit is set to indicate the available capabilities version supported by this BSkyB Software Download device.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="BSKYB_SWDOWNLOAD_GET_CAPS_EX" offset="1">
+				<name>Get Extended Capabilities</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+Query the capabilities of this BSkyB Software Download device.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<prerequisite>The available capabilities versions have been queried with ioctl BSKYB_SWDOWNLOAD_GET_CAPS_EX_VERSIONS.</prerequisite>
+				<type name="BSkyBSWDownloadCapsEx">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+A BSkyBSWDownloadCapsEx structure is used to retrieve the capabilities of a BSkyB Software Download device.
+						</use>
+						<member name="version" type="uint32_t" argPassMode="byVal" direction="in" definitions="BSKYB_SWDOWNLOAD_CAP_" allowedValue="enum">
+							<use>
+Bitfield where one BSKYB_SWDOWNLOAD_CAP_V* named bit is set to indicate the capabilities version to query from this BSkyB Software Download device.
+							</use>
+						</member>
+						<member name="capability" type="void" argPassMode="byRef" direction="out">
+							<use>
+Pointer to a buffer allocated by the client where the device shall copy the required capabilities denoted by version member.If version is BSKYB_SWDOWNLOAD_CAP_VO, the capability structure to copy is BSkyBSWDownloadCapsV0.
+							</use>
+						</member>
+						<member name="capabilitySize" type="uint32_t" argPassMode="byVal" direction="in">
+							<use>
+Size of the buffer pointed to by the capability member.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<type name="BSkyBSWDownloadCapsV0">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use>
+A BSkyBSWDownloadCapsV0 structure is used to define the capabilities of a BSkyB Software Download device and the partitions it manages.
+						</use>
+						<member name="features" type="uint32_t" argPassMode="byVal" direction="out">
+							<use>
+Reserved for future use.Shall be set to zero.
+							</use>
+						</member>
+						<member name="partitionSize" type="size_t" argPassMode="byVal" direction="out">
+							<use>
+The size of the logical partitions (in bytes).The partitionSize shall be a multiple of the blockSize.
+							</use>
+						</member>
+						<member name="blockSize" type="size_t" argPassMode="byVal" direction="out">
+							<use>
+The size of the logical blocks that comprise the partition  (in bytes).This size shall be the same as the block size defined by the bootstrap loader.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="BSkyBSWDownloadCapsEx" direction="both" name="caps" argPassMode="byRef">
+					<description>
+Output	Pointer to the returned structure containing the capabilities of this BSkyB Software Download device.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="BSKYB_SWDOWNLOAD_READ_DATA" offset="2">
+				<name>Read Data</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+This function reads the data from a given offset in a given partition into a client provided buffer.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<type name="BSkyBSWDownloadRead">
+					<creation>
+						<documentIdentifier issue="3"/>
+					</creation>
+					<struct>
+						<use/>
+						<member name="partition" type="uint8_t" argPassMode="byVal" direction="in" definitions="BSKYB_SWDOWNLOAD_PARTITION_" allowedValue="enum">
+							<use>
+One of the BSKYB_SWDOWNLOAD_PARTITION_* constants to indicate the partition to read.
+							</use>
+						</member>
+						<member name="chunk" type="BSkyBSWDownloadChunkDescriptor" argPassMode="byVal" direction="both">
+							<use>
+/	The data chunk descriptor.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<parameter type="BSkyBSWDownloadRead" direction="both" name="chunk" argPassMode="byRef">
+					<description>
+Pointer to the structure used to define the data to read, and the buffer to read the data into.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="BSKYB_SWDOWNLOAD_WRITE_DATA" offset="3">
+				<name>Write Data</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+This function writes data from a client supplied buffer to a given offset in the inactive partition.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+				<parameter type="BSkyBSWDownloadChunkDescriptor" direction="in" name="chunk" argPassMode="byRef">
+					<description>
+Pointer to the structure used to define the data to write and the location in the inactive partition where the data shall be written.
+					</description>
+				</parameter>
+			</ioctl>
+			<ioctl mandatory="true" name="BSKYB_SWDOWNLOAD_FREE_INACTIVE" offset="4">
+				<name>Free Inactive</name>
+				<creation>
+					<documentIdentifier issue="3"/>
+				</creation>
+				<description>
+This function marks the inactive partition as free, by setting all bytes in the partition to 0xFF.It shall not be possible to boot the STB from the inactive partition after this call until new data has been written to it using BSKYB_SWDOWNLOAD_WRITE_DATA.
+				</description>
+				<prerequisite>The device is in the Opened state.</prerequisite>
+			</ioctl>
+		</deviceClass>
+	</group>
+</cdi>
+

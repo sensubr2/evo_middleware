@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="Common_Interface">
+	<documentIdentifier issue="1"/>
+	<header name="nds/xdvbci.h">
+		<status cre="1"/>
+		<section name="Placeholder">
+			<status cre="0"/>
+			<typedef name="XDVBCIResourceId" definition="uint8_t %s[4]"><status cre="1"/></typedef>
+			<function name="xdvbci_initialise">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int</takes>
+			</function>
+			<function name="xdvbci_terminate">
+				<status cre="1"/>
+				<returns>void</returns>
+			</function>
+			<define name="XDVBCI_BYPASS_ON">
+				<status cre="1"/>
+				<definition>(0x00000000)</definition>
+			</define>
+			<define name="XDVBCI_BYPASS_OFF">
+				<status cre="1"/>
+				<definition>(0x00000001)</definition>
+			</define>
+			<function name="xdvbci_open">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>DeviceName</takes>
+				<takes>const uint32_t</takes>
+				<takes>int32_t *</takes>
+			</function>
+			<function name="xdvbci_close">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>const int32_t</takes>
+			</function>
+			<function name="xdvbci_bypass_slot">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>const int32_t</takes>
+				<takes>const int32_t</takes>
+			</function>
+			<function name="xdvbci_bypass_controller">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>DeviceName</takes>
+				<takes>const int32_t</takes>
+			</function>
+			<function name="xdvbci_reset_command_interface">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>const int32_t</takes>
+			</function>
+			<define name="XDVBCI_EVENT_MODULE_INSERTED">
+				<status cre="1"/>
+				<definition>(0x00000001)</definition>
+			</define>
+			<define name="XDVBCI_EVENT_MODULE_REMOVED">
+				<status cre="1"/>
+				<definition>(0x00000002)</definition>
+			</define>
+			<define name="XDVBCI_EVENT_MODULE_SESSION_REQUESTED">
+				<status cre="1"/>
+				<definition>(0x00000004)</definition>
+			</define>
+			<define name="XDVBCI_EVENT_MODULE_SESSION_CLOSED">
+				<status cre="1"/>
+				<definition>(0x00000008)</definition>
+			</define>
+			<define name="XDVBCI_EVENT_MODULE_APDU_RECEIVED">
+				<status cre="1"/>
+				<definition>(0x00000010)</definition>
+			</define>
+			<function name="xdvbci_subscribe_events">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>const int32_t</takes>
+				<takes>const uint32_t</takes>
+			</function>
+			<typedef name="XDVBCIEvent">
+				<status cre="1"/>
+				<structure name="">
+					<status cre="1"/>
+					<struct_elem type="uint32_t" name="event"/>
+					<struct_elem type="int32_t" name="slot_handle"/>
+					<struct_elem type="int32_t" name="session_handle"/>
+					<struct_elem type="int32_t" name="APDU_data_length"/>
+					<struct_elem type="XDVBCIResourceId" name="id"/>
+				</structure>
+			</typedef>
+			<function name="xdvbci_poll">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>XDVBCIEvent *</takes>
+				<takes>const int</takes>
+			</function>
+			<function name="xdvbci_session_open">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int32_t</takes>
+				<takes>const XDVBCIResourceId</takes>
+			</function>
+			<function name="xdvbci_session_close">
+				<status cre="1"/>
+				<returns>void</returns>
+				<takes>const int32_t</takes>
+				<takes>const int32_t</takes>
+			</function>
+			<define name="XDVBCI_SESSION_ACCEPT">
+				<status cre="1"/>
+				<definition>(0x00)</definition>
+			</define>
+			<define name="XDVBCI_SESSION_DENY_NO_EXIST">
+				<status cre="1"/>
+				<definition>(0xF0)</definition>
+			</define>
+			<define name="XDVBCI_SESSION_DENY_UNAVAILABLE">
+				<status cre="1"/>
+				<definition>(0xF1)</definition>
+			</define>
+			<define name="XDVBCI_SESSION_DENY_VERSION">
+				<status cre="1"/>
+				<definition>(0xF2)</definition>
+			</define>
+			<define name="XDVBCI_SESSION_BUSY">
+				<status cre="1"/>
+				<definition>(0xF3)</definition>
+			</define>
+			<function name="xdvbci_session_accept">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int32_t</takes>
+				<takes>const int32_t</takes>
+				<takes>const uint8_t</takes>
+			</function>
+			<function name="xdvbci_apdu_send">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int32_t</takes>
+				<takes>const int32_t</takes>
+				<takes>const int32_t</takes>
+				<takes>const uint8_t *</takes>
+			</function>
+			<function name="xdvbci_apdu_receive">
+				<status cre="1"/>
+				<returns>int32_t</returns>
+				<takes>const int32_t</takes>
+				<takes>int32_t *</takes>
+				<takes>const int32_t</takes>
+				<takes>uint8_t *</takes>
+			</function>
+		</section>
+	</header>
+</interface>

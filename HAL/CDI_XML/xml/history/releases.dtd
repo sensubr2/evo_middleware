@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+DTD for:
+    Relating Fusion OS version numbers to CDI/VG/RASP/POSIX/etc version numbers
+
+History:
+    20100118 First version
+
+-->
+
+<!--
+The root element. Contains the entire versioning history of the FusionOS
+-->
+
+<!ELEMENT versionhistory (alias*, FOSversion*)>
+
+
+<!--
+<alias> elements are used to connect short names like "VG" to long names
+like VideoGuard CDI Supplement and also to the filename of the XML file
+that describes that part of the CDI interface.
+
+-->
+
+<!ELEMENT alias (shortname, fullname, zipname?, file+)>
+<!ATTLIST alias
+	doc_no CDATA #REQUIRED
+>
+
+<!ELEMENT shortname (#PCDATA)>
+<!ELEMENT fullname (#PCDATA)>
+<!ELEMENT file EMPTY>
+<!--
+Different types indicate the various types of interface that make up the FOS:
+ioctl    - The interface used by the main CDI and several supplements
+static   - Various hand built headers used in the main CDI like cdi_errno.h
+function - The interface used by the posix subset and various helpers
+config   - Unused as yet
+-->
+<!ATTLIST file
+        name CDATA #REQUIRED
+        oldname CDATA #IMPLIED
+        type (ioctl|static|function|config|posix|helper) #REQUIRED
+        valid (yes|no) "yes"
+>
+<!ELEMENT zipname (#PCDATA)>
+
+<!ELEMENT FOSversion (UnitVersion*)>
+<!ATTLIST FOSversion
+        name CDATA #REQUIRED
+>
+
+<!ELEMENT UnitVersion EMPTY>
+<!ATTLIST UnitVersion
+        shortname CDATA #REQUIRED
+        issue CDATA #REQUIRED
+        ab CDATA #IMPLIED
+        extraver CDATA #IMPLIED
+>

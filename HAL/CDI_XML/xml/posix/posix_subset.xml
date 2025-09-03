@@ -1,0 +1,3186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "posix.dtd">
+<interface name="posix_subset">
+	<documentIdentifier issue="19" ab=""/>
+	<header name="arpa/inet.h">
+		<status cre="0"/>
+		<requires header="stdint.h" tag="uint16_t"><status cre="0"/></requires>
+		<requires header="stdint.h" tag="uint16_t"><status cre="0"/></requires>
+		<requires header="netinet/in.h" tag="in_port_t"><status cre="0"/></requires>
+		<requires header="netinet/in.h" tag="in_addr_t"><status cre="0"/></requires>
+		<requires header="netinet/in.h" tag="in_addr"><status cre="0"/></requires>
+		<requires header="sys/socket.h" tag="socklen_t"><status cre="0"/></requires>
+		<function name="inet_addr" legacy_only="yes">
+			<status cre="0"/>
+			<returns>in_addr_t</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="inet_ntoa" legacy_only="yes">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>struct in_addr</takes>
+		</function>
+		<function name="inet_ntop">
+			<status cre="0"/>
+			<returns>const char *</returns>
+			<takes>int</takes>
+			<takes>const void *</takes>
+			<takes>char *</takes>
+			<takes>socklen_t</takes>
+		</function>
+		<function name="inet_pton">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>const char *</takes>
+			<takes>void *</takes>
+		</function>
+		<macro name="htonl">
+			<status cre="0"/>
+			<returns>uint32_t</returns>
+			<takes>uint32_t</takes>
+		</macro>
+		<macro name="htons">
+			<status cre="0"/>
+			<returns>uint16_t</returns>
+			<takes>uint16_t</takes>
+		</macro>
+		<macro name="ntohl">
+			<status cre="0"/>
+			<returns>uint32_t</returns>
+			<takes>uint32_t</takes>
+		</macro>
+		<macro name="ntohs">
+			<status cre="0"/>
+			<returns>uint16_t</returns>
+			<takes>uint16_t</takes>
+		</macro>
+	</header>
+	<header name="assert.h">
+		<status cre="0"/>
+		<macro name="assert">
+			<status cre="0"/>
+			<definition>assert(ignore) ((void) 0)</definition>
+		</macro>
+	</header>
+	<header name="ctype.h">
+		<status cre="0"/>
+		<function name="isalnum">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isalpha">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isascii">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isdigit">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isgraph">
+			<status cre="11"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="islower">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isprint">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isspace">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isupper">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="isxdigit">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="tolower">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="toupper">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+	</header>
+	<header name="dirent.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="ino_t"><status cre="0"/></requires>
+		<structure name="dirent">
+			<status cre="0"/>
+			<struct_elem type="ino_t" name="d_ino"/>
+			<struct_elem type="char %s[]" name="d_name"/>
+		</structure>
+		<typedef name="DIR" definition="void *"><status cre="0"/></typedef>
+		<function name="closedir">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>DIR *</takes>
+		</function>
+		<function name="opendir">
+			<status cre="0"/>
+			<returns>DIR *</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="readdir">
+			<status cre="0"/>
+			<returns>struct dirent *</returns>
+			<takes>DIR *</takes>
+		</function>
+		<function name="readdir_r">
+			<status cre="18"/>
+			<returns>int</returns>
+			<takes>DIR *</takes>
+			<takes>struct dirent *</takes>
+			<takes>struct dirent **</takes>
+		</function>
+		<function name="rewinddir">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>DIR *</takes>
+		</function>
+	</header>
+	<header name="errno.h">
+		<status cre="0"/>
+		<define name="E2BIG"><status cre="0"/></define>
+		<define name="EACCES"><status cre="0"/></define>
+		<define name="EADDRINUSE"><status cre="0"/></define>
+		<define name="EADDRNOTAVAIL"><status cre="0"/></define>
+		<define name="EAFNOSUPPORT"><status cre="0"/></define>
+		<define name="EAGAIN"><status cre="0"/></define>
+ 		<define name="EALREADY"><status cre="0"/></define>
+		<define name="EBADF"><status cre="0"/></define>
+		<define name="EBUSY"><status cre="0"/></define>
+		<define name="ECANCELED"><status cre="0"/></define>
+		<define name="ECHILD"><status cre="0"/></define>
+		<define name="ECONNABORTED"><status cre="0"/></define>
+		<define name="ECONNREFUSED"><status cre="0"/></define>
+		<define name="ECONNRESET"><status cre="0"/></define>
+		<define name="EDEADLK"><status cre="0"/></define>
+		<define name="EDESTADDRREQ"><status cre="0"/></define>
+		<define name="EDOM"><status cre="0"/></define>
+		<define name="EDQUOT"><status cre="0"/></define>
+		<define name="EEXIST"><status cre="0"/></define>
+		<define name="EFAULT"><status cre="0"/></define>
+		<define name="EFBIG"><status cre="0"/></define>
+		<define name="EHOSTUNREACH"><status cre="0"/></define>
+		<define name="EIDRM"><status cre="0"/></define>
+		<define name="EILSEQ"><status cre="0"/></define>
+		<define name="EINPROGRESS"><status cre="0"/></define>
+		<define name="EINTR"><status cre="0"/></define>
+		<define name="EINVAL"><status cre="0"/></define>
+		<define name="EIO"><status cre="0"/></define>
+		<define name="EISCONN"><status cre="0"/></define>
+		<define name="EISDIR"><status cre="0"/></define>
+		<define name="ELOOP"><status cre="0"/></define>
+		<define name="EMFILE"><status cre="0"/></define>
+		<define name="EMLINK"><status cre="0"/></define>
+		<define name="EMSGSIZE"><status cre="0"/></define>
+		<define name="ENAMETOOLONG"><status cre="0"/></define>
+		<define name="ENETDOWN"><status cre="0"/></define>
+		<define name="ENETRESET"><status cre="0"/></define>
+		<define name="ENETUNREACH"><status cre="0"/></define>
+		<define name="ENFILE"><status cre="0"/></define>
+		<define name="ENOBUFS"><status cre="0"/></define>
+		<define name="ENODEV"><status cre="0"/></define>
+		<define name="ENOENT"><status cre="0"/></define>
+		<define name="ENOEXEC"><status cre="0"/></define>
+		<define name="ENOLCK"><status cre="0"/></define>
+		<define name="ENOMEM"><status cre="0"/></define>
+		<define name="ENOMSG"><status cre="0"/></define>
+		<define name="ENOPROTOOPT"><status cre="0"/></define>
+		<define name="ENOSPC"><status cre="0"/></define>
+		<define name="ENOSYS"><status cre="0"/></define>
+		<define name="ENOTCONN"><status cre="0"/></define>
+		<define name="ENOTDIR"><status cre="0"/></define>
+		<define name="ENOTEMPTY"><status cre="0"/></define>
+		<define name="ENOTSOCK"><status cre="0"/></define>
+		<define name="ENOTSUP"><status cre="0"/></define>
+		<define name="ENOTTY"><status cre="0"/></define>
+		<define name="ENXIO"><status cre="0"/></define>
+		<define name="EOPNOTSUPP"><status cre="0"/></define>
+		<define name="EOVERFLOW"><status cre="0"/></define>
+		<define name="EPERM"><status cre="0"/></define>
+		<define name="EPIPE"><status cre="0"/></define>
+		<define name="EPROTONOSUPPORT"><status cre="0"/></define>
+		<define name="EPROTOTYPE"><status cre="0"/></define>
+		<define name="ERANGE"><status cre="0"/></define>
+		<define name="EROFS"><status cre="0"/></define>
+		<define name="ESPIPE"><status cre="0"/></define>
+		<define name="ESRCH"><status cre="0"/></define>
+		<define name="ESTALE"><status cre="0"/></define>
+		<define name="ETIMEDOUT"><status cre="0"/></define>
+		<define name="ETXTBSY"><status cre="0"/></define>
+		<define name="EWOULDBLOCK"><status cre="0"/></define>
+		<define name="EXDEV"><status cre="0"/></define>
+		<lvalue type="int" name="errno"><status cre="0"/></lvalue>
+	</header>
+	<header name="fcntl.h">
+		<status cre="0"/>
+		<requires header="sys/stat.h" tag="file_modes">
+			<status cre="1"></status>
+		</requires>
+		<define name="F_GETFL"><status cre="0"/></define>
+		<define name="F_SETFL"><status cre="0"/></define>
+		<define name="F_GETFD"><status cre="0"/></define>
+		<define name="F_SETFD"><status cre="0"/></define>
+		<define name="FD_CLOEXEC"><status cre="0"/></define>
+		<define name="O_APPEND"><status cre="18"/></define>
+		<define name="O_CREAT"><status cre="0"/></define>
+		<define name="O_EXCL"><status cre="16"></status></define>
+		<define name="O_RDONLY"><status cre="0"/></define>
+		<define name="O_WRONLY"><status cre="0"/></define>
+		<define name="O_RDWR"><status cre="0"/></define>
+		<define name="O_TRUNC"><status cre="0"/></define>
+		<define name="O_NONBLOCK"><status cre="0"/></define>
+		<function name="fcntl">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>...</takes>
+		</function>
+		<function name="open">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>int</takes>
+			<takes>...</takes>
+		</function>
+	</header>
+	<header name="float.h">
+		<status cre="0"/>
+<comment>
+The following types taken from gcc.
+</comment>
+		<define name="FLT_ROUNDS"><status cre="0" obs="8"/></define>
+		<define name="FLT_MANT_DIG"><status cre="0"/></define>
+		<define name="DBL_MANT_DIG"><status cre="0"/></define>
+		<define name="LDBL_MANT_DIG"><status cre="0"/></define>
+		<define name="FLT_EPSILON" type="float"><status cre="0"/></define>
+		<define name="DBL_EPSILON" type="double"><status cre="0"/></define>
+		<define name="LDBL_EPSILON" type="long double"><status cre="0"/></define>
+		<define name="FLT_DIG"><status cre="0"/></define>
+		<define name="DBL_DIG"><status cre="0"/></define>
+		<define name="LDBL_DIG"><status cre="0"/></define>
+		<define name="FLT_MIN_EXP"><status cre="0"/></define>
+		<define name="DBL_MIN_EXP"><status cre="0"/></define>
+		<define name="LDBL_MIN_EXP"><status cre="0"/></define>
+		<define name="FLT_MIN" type="float"><status cre="0"/></define>
+		<define name="DBL_MIN" type="double"><status cre="0"/></define>
+		<define name="LDBL_MIN" type="long double"><status cre="0"/></define>
+		<define name="FLT_MIN_10_EXP"><status cre="0"/></define>
+		<define name="DBL_MIN_10_EXP"><status cre="0"/></define>
+		<define name="LDBL_MIN_10_EXP"><status cre="0"/></define>
+		<define name="FLT_MAX_EXP"><status cre="0"/></define>
+		<define name="DBL_MAX_EXP"><status cre="0"/></define>
+		<define name="LDBL_MAX_EXP"><status cre="0"/></define>
+		<define name="FLT_MAX" type="float"><status cre="0"/></define>
+		<define name="DBL_MAX" type="double"><status cre="0"/></define>
+		<define name="LDBL_MAX" type="long double"><status cre="0"/></define>
+		<define name="FLT_MAX_10_EXP"><status cre="0"/></define>
+		<define name="DBL_MAX_10_EXP"><status cre="0"/></define>
+		<define name="LDBL_MAX_10_EXP"><status cre="0"/></define>
+		<define name="DECIMAL_DIG"><status cre="0"/></define>
+	</header>
+	<header name="inttypes.h">
+		<status cre="16"/>
+		<includes name="stdint.h">
+			<status cre="16"/>
+		</includes>
+		<define name="PRId8">
+			<status cre="16"/>
+			<definition>"d"</definition>
+		</define>
+		<define name="PRId16">
+			<status cre="16"/>
+			<definition>"d"</definition>
+		</define>
+		<define name="PRId32">
+			<status cre="16"/>
+			<definition>"d"</definition>
+		</define>
+		<define name="PRId64">
+			<status cre="19"/>
+			<definition>"lld"</definition>
+		</define>
+		<define name="PRIi8">
+			<status cre="16"/>
+			<definition>"i"</definition>
+		</define>
+		<define name="PRIi16">
+			<status cre="16"/>
+			<definition>"i"</definition>
+		</define>
+		<define name="PRIi32">
+			<status cre="16"/>
+			<definition>"i"</definition>
+		</define>
+		<define name="PRIi64">
+			<status cre="19"/>
+			<definition>"lli"</definition>
+		</define>
+		<define name="PRIu8">
+			<status cre="16"/>
+			<definition>"u"</definition>
+		</define>
+		<define name="PRIu16">
+			<status cre="16"/>
+			<definition>"u"</definition>
+		</define>
+		<define name="PRIu32">
+			<status cre="16"/>
+			<definition>"u"</definition>
+		</define>
+		<define name="PRIu64">
+			<status cre="19"/>
+			<definition>"llu"</definition>
+		</define>
+		<define name="PRIo8">
+			<status cre="16"/>
+			<definition>"o"</definition>
+		</define>
+		<define name="PRIo16">
+			<status cre="16"/>
+			<definition>"o"</definition>
+		</define>
+		<define name="PRIo32">
+			<status cre="16"/>
+			<definition>"o"</definition>
+		</define>
+		<define name="PRIo64">
+			<status cre="19"/>
+			<definition>"llo"</definition>
+		</define>
+		<define name="PRIx8">
+			<status cre="16"/>
+			<definition>"x"</definition>
+		</define>
+		<define name="PRIx16">
+			<status cre="16"/>
+			<definition>"x"</definition>
+		</define>
+		<define name="PRIx32">
+			<status cre="16"/>
+			<definition>"x"</definition>
+		</define>
+		<define name="PRIx64">
+			<status cre="19"/>
+			<definition>"llx"</definition>
+		</define>
+		<define name="PRIX8">
+			<status cre="16"/>
+			<definition>"X"</definition>
+		</define>
+		<define name="PRIX16">
+			<status cre="16"/>
+			<definition>"X"</definition>
+		</define>
+		<define name="PRIX32">
+			<status cre="16"/>
+			<definition>"X"</definition>
+		</define>
+		<define name="PRIX64">
+			<status cre="19"/>
+			<definition>"llX"</definition>
+		</define>
+		<define name="SCNd8">
+			<status cre="16"/>
+			<definition>"	hhd"</definition>
+		</define>
+		<define name="SCNd16">
+			<status cre="h16"/>
+			<definition>"d"</definition>
+		</define>
+		<define name="SCNd32">
+			<status cre="16"/>
+			<definition>"d"</definition>
+		</define>
+		<define name="SCNd64">
+			<status cre="19"/>
+			<definition>"lld"</definition>
+		</define>
+		<define name="SCNi8">
+			<status cre="16"/>
+			<definition>"hhi"</definition>
+		</define>
+		<define name="SCNi16">
+			<status cre="16"/>
+			<definition>"hi"</definition>
+		</define>
+		<define name="SCNi32">
+			<status cre="16"/>
+			<definition>"i"</definition>
+		</define>
+		<define name="SCNi64">
+			<status cre="19"/>
+			<definition>"lli"</definition>
+		</define>
+		<define name="SCNu8">
+			<status cre="16"/>
+			<definition>"hhu"</definition>
+		</define>
+		<define name="SCNu16">
+			<status cre="16"/>
+			<definition>"hu"</definition>
+		</define>
+		<define name="SCNu32">
+			<status cre="16"/>
+			<definition>"u"</definition>
+		</define>
+		<define name="SCNu64">
+			<status cre="19"/>
+			<definition>"llu"</definition>
+		</define>
+		<define name="SCNo8">
+			<status cre="16"/>
+			<definition>"hho"</definition>
+		</define>
+		<define name="SCNo16">
+			<status cre="16"/>
+			<definition>"ho"</definition>
+		</define>
+		<define name="SCNo32">
+			<status cre="16"/>
+			<definition>"o"</definition>
+		</define>
+		<define name="SCNo64">
+			<status cre="19"/>
+			<definition>"llo"</definition>
+		</define>
+		<define name="SCNx8">
+			<status cre="16"/>
+			<definition>"hhx"</definition>
+		</define>
+		<define name="SCNx16">
+			<status cre="16"/>
+			<definition>"hx"</definition>
+		</define>
+		<define name="SCNx32">
+			<status cre="16"/>
+			<definition>"x"</definition>
+		</define>
+		<define name="SCNx64">
+			<status cre="19"/>
+			<definition>"llx"</definition>
+		</define>
+	</header>
+	<header name="limits.h">
+		<status cre="0"/>
+		<define name="CHAR_BIT"><status cre="0"/><definition>(8)</definition></define>
+		<define name="INT_MAX"><status cre="0"/><definition>(0x7fffffff)</definition></define>
+		<define name="LONG_BIT"><status cre="0"/><definition>(31)</definition></define>
+		<define name="LONG_MAX"><status cre="0"/><definition>(0x7fffffff)</definition></define>
+		<define name="SCHAR_MAX"><status cre="0"/><definition>(127)</definition></define>
+		<define name="SHRT_MAX"><status cre="0"/><definition>(32767)</definition></define>
+		<define name="UCHAR_MAX"><status cre="0"/><definition>(255)</definition></define>
+		<define name="UINT_MAX"><status cre="0"/><definition>((unsigned int)-1)</definition></define>
+		<define name="ULONG_MAX"><status cre="0"/><definition>((unsigned long)-1)</definition></define>
+		<define name="USHRT_MAX"><status cre="0"/><definition>(65535)</definition></define>
+		<define name="WORD_BIT"><status cre="0"/><definition>(32)</definition></define>
+		<define name="INT_MIN"><status cre="0"/><definition>(0x80000000)</definition></define>
+		<define name="LONG_MIN"><status cre="0"/><definition>(0x80000000)</definition></define>
+		<define name="SCHAR_MIN"><status cre="0"/><definition>(-128)</definition></define>
+		<define name="SHRT_MIN"><status cre="0"/><definition>(-32768)</definition></define>
+<hcomment>
+The definitions HOST_NAME_MAX, SEM_NSEMS_MAX, SEM_VALUE_MAX are permitted to be
+undefined, so long as the corresponding value is greater than or equal to the stated
+minimum. Thus if a system can deal with more than 256 semaphores, there is no need to
+define SEM_NSEMS_MAX.
+However, the nds/xnet.h header requires HOST_NAME_MAX, so I guess we'd better define it. TODO: DECIDE WHAT NEEDS TO CHANGE, SUBSET OR XNET.
+</hcomment>
+		<provides tag="host_name_max">
+			<status cre="0"/>
+			<define name="HOST_NAME_MAX"><status cre="0"/><definition>(255)</definition></define>
+		</provides>
+<!--
+		<define name="SEM_NSEMS_MAX"><status cre="0"/><definition>(256)</definition></define>
+		<define name="SEM_VALUE_MAX"><status cre="0"/><definition>(32768)</definition></define>
+-->
+		<define name="_POSIX_CHILD_MAX"><status cre="0"/><definition>(16)</definition></define>
+		<define name="_POSIX_CLOCKRES_MIN"><status cre="0"/><definition>(10000000)</definition></define>
+		<define name="_POSIX_HOST_NAME_MAX"><status cre="0"/><definition>(8)</definition></define>
+		<define name="_POSIX_NAME_MAX"><status cre="0"/><definition>(14)</definition></define>
+		<define name="_POSIX_OPEN_MAX"><status cre="0"/><definition>(20)</definition></define>
+		<define name="_POSIX_PATH_MAX"><status cre="0"/><definition>(256)</definition></define>
+		<define name="_POSIX_PIPE_BUF"><status cre="0"/><definition>(512)</definition></define>
+		<define name="_POSIX_SEM_NSEMS_MAX"><status cre="0"/><definition>(256)</definition></define>
+		<define name="_POSIX_SEM_VALUE_MAX"><status cre="0"/><definition>(32767)</definition></define>
+		<define name="_POSIX_THREAD_KEYS_MAX"><status cre="0"/><definition>(128)</definition></define>
+		<define name="_POSIX_THREAD_THREADS_MAX"><status cre="0"/><definition>(64)</definition></define>
+	</header>
+	<header name="math.h">
+		<status cre="0"/>
+		<function name="acos">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="acosf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="acosh">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="acoshf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="asin">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="asinf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="asinh">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="asinhf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="atan">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="atan2">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="atan2f">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="atanf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="atanh">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="atanhf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="cbrt">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="cbrtf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="ceil">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="ceilf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="cos">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="cosf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="cosh">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="coshf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="exp">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="exp2">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="exp2f">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="expf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="expm1">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="expm1f">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="fabs">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="fabsf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="fdim">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="fdimf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="floor">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="floorf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="fma">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="fmaf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="fmax">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="fmaxf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="fmin">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="fminf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="fmod">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="fmodf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="frexp">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>int *</takes>
+		</function>
+		<function name="frexpf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>int *</takes>
+		</function>
+		<function name="hypot">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="hypotf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="j0">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="j1">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="jn">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>int</takes>
+			<takes>double</takes>
+		</function>
+		<function name="ldexp">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>int</takes>
+		</function>
+		<function name="ldexpf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>int</takes>
+		</function>
+		<function name="log">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="log10">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="log10f">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="log1p">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="log1pf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="log2">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="log2f">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="logb">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="logbf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="logf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="modf">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double *</takes>
+		</function>
+		<function name="modff">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float *</takes>
+		</function>
+		<function name="nextafter">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="nextafterf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="pow">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="powf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="remainder">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+			<takes>double</takes>
+		</function>
+		<function name="remainderf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+			<takes>float</takes>
+		</function>
+		<function name="rint">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="rintf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="round">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="roundf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="sin">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="sinf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="sinh">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="sinhf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="sqrt">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="sqrtf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="tan">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="tanf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="tanh">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="tanhf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="trunc">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="truncf">
+			<status cre="0"/>
+			<returns>float</returns>
+			<takes>float</takes>
+		</function>
+		<function name="y0">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="y1">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>double</takes>
+		</function>
+		<function name="yn">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>int</takes>
+			<takes>double</takes>
+		</function>
+
+		<macro name="isfinite">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+		</macro>
+		<macro name="isgreater">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+			<takes>long double</takes>
+		</macro>
+		<macro name="isgreaterequal">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+			<takes>long double</takes>
+		</macro>
+		<macro name="isinf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+		</macro>
+		<macro name="isless">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+			<takes>long double</takes>
+		</macro>
+		<macro name="islessequal">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+			<takes>long double</takes>
+		</macro>
+		<macro name="islessgreater">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+			<takes>long double</takes>
+		</macro>
+		<macro name="isnan">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+		</macro>
+		<macro name="signbit">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>long double</takes>
+		</macro>
+
+		<define name="M_E"><status cre="0"/><returns>double</returns></define>
+		<define name="M_LOG2E"><status cre="0"/><returns>double</returns></define>
+		<define name="M_LOG10E"><status cre="0"/><returns>double</returns></define>
+		<define name="M_LN2"><status cre="0"/><returns>double</returns></define>
+		<define name="M_LN10"><status cre="0"/><returns>double</returns></define>
+		<define name="M_PI"><status cre="0"/><returns>double</returns></define>
+		<define name="M_PI_2"><status cre="0"/><returns>double</returns></define>
+		<define name="M_PI_4"><status cre="0"/><returns>double</returns></define>
+		<define name="M_1_PI"><status cre="0"/><returns>double</returns></define>
+		<define name="M_2_PI"><status cre="0"/><returns>double</returns></define>
+		<define name="M_2_SQRTPI"><status cre="0"/><returns>double</returns></define>
+		<define name="M_SQRT2"><status cre="0"/><returns>double</returns></define>
+		<define name="M_SQRT1_2"><status cre="0"/><returns>double</returns></define>
+		<define name="MAXFLOAT"><status cre="0"/><returns>float</returns></define>
+		<define name="math_errhandling">
+			<status cre="0"/>
+			<definition>(1)</definition>
+		</define>
+		<define name="MATH_ERRNO">
+			<status cre="0"/>
+			<definition>(1)</definition>
+		</define>
+		<define name="NAN"><status cre="0"/><returns>float</returns></define>
+	</header>
+	<header name="net/if.h">
+		<status cre="0"/>
+		<structure name="if_nameindex">
+			<status cre="0"/>
+			<struct_elem name="if_index" type="unsigned"/>
+			<struct_elem name="if_name" type="char *"/>
+		</structure>
+		<provides tag="if_namesize">
+			<status cre="0"/>
+			<define name="IF_NAMESIZE"><status cre="0"/></define>
+		</provides>
+		<function name="if_nametoindex">
+			<status cre="0"/>
+			<returns>unsigned</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="if_indextoname">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>unsigned</takes>
+			<takes>char *</takes>
+		</function>
+		<function name="if_nameindex">
+			<status cre="0"/>
+			<returns>struct if_nameindex *</returns>
+		</function>
+		<function name="if_freenameindex">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>struct if_nameindex *</takes>
+		</function>
+	</header>
+	<header name="netinet/in.h">
+		<status cre="0"/>
+		<requires header="sys/socket.h" tag="sa_family_t"><status cre="0"/></requires>
+		<requires header="sys/socket.h" tag="sockaddr"><status cre="0"/></requires>
+		<requires header="stdint.h" tag="uint8_t"><status cre="0"/></requires>
+		<requires header="stdint.h" tag="uint32_t"><status cre="0"/></requires>
+		<provides tag="in_port_t">
+			<status cre="0"/>
+			<typedef name="in_port_t" definition="unsigned short"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="in_addr_t">
+			<status cre="0"/>
+			<typedef name="in_addr_t" definition="unsigned int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="in_addr">
+			<status cre="0"/>
+			<structure name="in_addr">
+				<status cre="0"/>
+				<struct_elem type="in_addr_t" name="s_addr"/>
+			</structure>
+		</provides>
+		<structure name="sockaddr_in">
+			<status cre="0"/>
+			<struct_elem type="sa_family_t" name="sin_family"/>
+			<struct_elem type="in_port_t" name="sin_port"/>
+			<struct_elem type="struct in_addr" name="sin_addr"/>
+		</structure>
+		<structure name="in6_addr">
+			<status cre="0"/>
+			<struct_elem type="uint8_t %s[16]" name="s6_addr"/>
+		</structure>
+		<structure name="sockaddr_in6">
+			<status cre="0"/>
+			<struct_elem type="sa_family_t" name="sin6_family"/>
+			<struct_elem type="in_port_t" name="sin6_port"/>
+			<struct_elem type="uint32_t" name="sin6_flowinfo"/>
+			<struct_elem type="struct in6_addr" name="sin6_addr"/>
+			<struct_elem type="uint32_t" name="sin6_scope_id"/>
+		</structure>
+		<structure name="ipv6_mreq">
+			<status cre="0"/>
+			<struct_elem type="struct in6_addr" name="ipv6mr_multiaddr"/>
+			<struct_elem type="unsigned" name="ipv6mr_interface"/>
+		</structure>
+		<declaration name="in6addr_loopback" type="const struct in6_addr"><status cre="0"/></declaration>
+		<declaration name="in6addr_any" type="const struct in6_addr"><status cre="0" rem="12"/></declaration>
+		
+		<define name="INADDR_ANY">
+			<status cre="0"/>
+			<returns>const struct sockaddr *</returns>
+		</define>
+		<define name="INADDR_BROADCAST">
+			<status cre="0"/>
+			<returns>const struct sockaddr *</returns>
+		</define>
+		<define name="INET_ADDRSTRLEN">
+			<status cre="0"/>
+			<definition>(16)</definition>
+		</define>
+		<define name="IPPROTO_IP"><status cre="0"/></define>
+		<define name="IPPROTO_ICMP"><status cre="0"/></define>
+		<define name="IPPROTO_TCP"><status cre="0"/></define>
+		<define name="IPPROTO_UDP"><status cre="0"/></define>
+		<define name="IPPROTO_IPV6"><status cre="0"/></define>
+		<define name="IPPROTO_IGMP" non_posix="yes"><status cre="0" obs="6"/></define>
+		<define name="INET6_ADDRSTRLEN">
+			<status cre="0"/>
+			<definition>(46)</definition>
+		</define>
+		<define name="IPV6_JOIN_GROUP"><status cre="0"/></define>
+		<define name="IPV6_LEAVE_GROUP"><status cre="0"/></define>
+		<define name="IPV6_MULTICAST_HOPS"><status cre="0"/></define>
+		<define name="IPV6_MULTICAST_IF"><status cre="0"/></define>
+		<define name="IPV6_MULTICAST_LOOP"><status cre="0"/></define>
+		<define name="IPV6_UNICAST_HOPS"><status cre="0"/></define>
+		<define name="IPV6_V6ONLY"><status cre="0"/></define>
+
+		<macro name="IN6_IS_ADDR_UNSPECIFIED">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_LOOPBACK">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_MULTICAST">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_LINKLOCAL">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_SITELOCAL">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_V4MAPPED">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_V4COMPAT">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_MC_NODELOCAL">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_MC_LINKLOCAL">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_MC_SITELOCAL">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_MC_ORGLOCAL">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<macro name="IN6_IS_ADDR_MC_GLOBAL">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct in6_addr *</takes>
+		</macro>
+		<define name="IN6ADDR_ANY_INIT">
+			<status cre="12"/>
+			<definition>{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}</definition>
+		</define>
+	</header>
+	<header name="netinet/tcp.h">
+		<status cre="0"/>
+		<define name="TCP_NODELAY"><status cre="0"/></define>
+	</header>
+	<header name="netdb.h">
+		<status cre="0"/>
+		<requires header="sys/socket.h" tag="socklen_t"><status cre="0"/></requires>
+		<requires header="sys/socket.h" tag="sa_family_t"><status cre="0"/></requires>
+		<requires header="sys/socket.h" tag="sockaddr"><status cre="0"/></requires>
+		<requires header="stdint.h" tag="uint32_t"><status cre="0"/></requires>
+		<structure name="addrinfo">
+			<status cre="0"/>
+			<struct_elem type="int" name="ai_flags"/>
+			<struct_elem type="int" name="ai_family"/>
+			<struct_elem type="int" name="ai_socktype"/>
+			<struct_elem type="int" name="ai_protocol"/>
+			<struct_elem type="socklen_t" name="ai_addrlen"/>
+			<struct_elem type="struct sockaddr *" name="ai_addr"/>
+			<struct_elem type="char *" name="ai_canonname"/>
+			<struct_elem type="struct addrinfo *" name="ai_next"/>
+		</structure>
+		<structure name="hostent">
+			<status cre="0"/>
+			<struct_elem type="char *" name="h_name"/>
+			<struct_elem type="char **" name="h_aliases"/>
+			<struct_elem type="int" name="h_addrtype"/>
+			<struct_elem type="int" name="h_length"/>
+			<struct_elem type="char **" name="h_addr_list"/>
+		</structure>
+		<structure name="netent">
+			<status cre="0"/>
+			<struct_elem type="char *" name="n_name"/>
+			<struct_elem type="char **" name="n_aliases"/>
+			<struct_elem type="int" name="n_addrtype"/>
+			<struct_elem type="uint32_t" name="n_net"/>
+		</structure>
+		<structure name="protoent">
+			<status cre="0"/>
+			<struct_elem type="char *" name="p_name"/>
+			<struct_elem type="char **" name="p_aliases"/>
+			<struct_elem type="int" name="p_proto"/>
+		</structure>
+		<structure name="servent">
+			<status cre="0"/>
+			<struct_elem type="char *" name="s_name"/>
+			<struct_elem type="char **" name="s_aliases"/>
+			<struct_elem type="int" name="s_port"/>
+			<struct_elem type="char *" name="s_proto"/>
+		</structure>
+
+		<function name="endhostent">
+			<status cre="0"/>
+			<returns>void</returns>
+		</function>
+		<function name="endnetent">
+			<status cre="0"/>
+			<returns>void</returns>
+		</function>
+		<function name="endprotoent">
+			<status cre="0"/>
+			<returns>void</returns>
+		</function>
+		<function name="endservent">
+			<status cre="0"/>
+			<returns>void</returns>
+		</function>
+		<function name="freeaddrinfo">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>struct addrinfo *</takes>
+		</function>
+		<function name="gai_strerror">
+			<status cre="0"/>
+			<returns>const char *</returns>
+			<takes>int</takes>
+		</function>
+		<function name="getaddrinfo">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+			<takes>const struct addrinfo *</takes>
+			<takes>const struct addrinfo **</takes>
+		</function>
+		<function name="gethostbyaddr" legacy_only="yes">
+			<status cre="0"/>
+			<returns>struct hostent *</returns>
+			<takes>const void *</takes>
+			<takes>socklen_t</takes>
+			<takes>int</takes>
+		</function>
+		<function name="gethostbyname" legacy_only="yes">
+			<status cre="0"/>
+			<returns>struct hostent *</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="gethostent">
+			<status cre="0"/>
+			<returns>struct hostent *</returns>
+		</function>
+		<function name="getnameinfo">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct sockaddr *</takes>
+			<takes>socklen_t</takes>
+			<takes>char *</takes>
+			<takes>socklen_t</takes>
+			<takes>char *</takes>
+			<takes>socklen_t</takes>
+			<takes>int</takes>
+		</function>
+		<function name="getnetbyaddr">
+			<status cre="0"/>
+			<returns>struct netent *</returns>
+			<takes>uint32_t</takes>
+			<takes>int</takes>
+		</function>
+		<function name="getnetbyname">
+			<status cre="0"/>
+			<returns>struct netent *</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="getnetent">
+			<status cre="0"/>
+			<returns>struct netent *</returns>
+		</function>
+		<function name="getprotobyname">
+			<status cre="0"/>
+			<returns>struct protoent *</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="getprotobynumber">
+			<status cre="0"/>
+			<returns>struct protoent *</returns>
+			<takes>int</takes>
+		</function>
+		<function name="getprotoent">
+			<status cre="0"/>
+			<returns>struct protoent *</returns>
+		</function>
+		<function name="getservbyname">
+			<status cre="0"/>
+			<returns>struct servent *</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="getservbyport">
+			<status cre="0"/>
+			<returns>struct servent *</returns>
+			<takes>int</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="getservent">
+			<status cre="0"/>
+			<returns>struct servent *</returns>
+		</function>
+		<function name="sethostent">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>int</takes>
+		</function>
+		<function name="setnetent">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>int</takes>
+		</function>
+		<function name="setprotoent">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>int</takes>
+		</function>
+		<function name="setservent">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>int</takes>
+		</function>
+
+		<define name="IPPORT_RESERVED"><status cre="0"/></define>
+		<define name="HOST_NOT_FOUND"><status cre="0"/></define>
+		<define name="NO_DATA"><status cre="0"/></define>
+		<define name="NO_RECOVERY"><status cre="0"/></define>
+		<define name="TRY_AGAIN"><status cre="0"/></define>
+		<define name="AI_PASSIVE"><status cre="0"/></define>
+		<define name="AI_CANONNAME"><status cre="0"/></define>
+		<define name="AI_NUMERICHOST"><status cre="0"/></define>
+		<define name="AI_NUMERICSERV"><status cre="0"/></define>
+		<define name="AI_V4MAPPED"><status cre="0"/></define>
+		<define name="AI_ALL"><status cre="0"/></define>
+		<define name="AI_ADDRCONFIG"><status cre="0"/></define>
+		<define name="NI_NOFQDN"><status cre="0"/></define>
+		<define name="NI_NUMERICHOST"><status cre="0"/></define>
+		<define name="NI_NAMEREQD"><status cre="0"/></define>
+		<define name="NI_NUMERICSERV"><status cre="0"/></define>
+		<define name="NI_NUMERICSCOPE"><status cre="0"/></define>
+		<define name="NI_DGRAM"><status cre="0"/></define>
+		<define name="EAI_AGAIN"><status cre="0"/></define>
+		<define name="EAI_BADFLAGS"><status cre="0"/></define>
+		<define name="EAI_FAIL"><status cre="0"/></define>
+		<define name="EAI_FAMILY"><status cre="0"/></define>
+		<define name="EAI_MEMORY"><status cre="0"/></define>
+		<define name="EAI_NONAME"><status cre="0"/></define>
+		<define name="EAI_SERVICE"><status cre="0"/></define>
+		<define name="EAI_SOCKTYPE"><status cre="0"/></define>
+		<define name="EAI_SYSTEM"><status cre="0"/></define>
+		<define name="EAI_OVERFLOW"><status cre="0"/></define>
+	</header>
+	<header name="poll.h">
+		<status cre="0"/>
+		<structure name="pollfd">
+			<status cre="0"/>
+			<struct_elem type="int" name="fd"/>
+			<struct_elem type="short" name="events"/>
+			<struct_elem type="short" name="revents"/>
+		</structure>
+		<typedef name="nfds_t" definition="unsigned int"><status cre="0"/></typedef>
+		<define name="POLLIN"><status cre="0"/></define>
+		<define name="POLLOUT"><status cre="0"/></define>
+		<define name="POLLERR"><status cre="0"/></define>
+		<define name="POLLHUP"><status cre="0"/></define>
+		<define name="POLLNVAL"><status cre="0"/></define>
+		<define name="POLLPRI"><status cre="0"/></define>
+		<function name="poll">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>struct pollfd %s[]</takes>
+			<takes>nfds_t</takes>
+			<takes>int</takes>
+		</function>
+	</header>
+	<header name="pthread.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="time_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="time.h" tag="timespec"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="pthread_types"><status cre="0"/></requires>
+		<requires header="sched.h" tag="sched_param"><status cre="0"/></requires>
+		<function name="pthread_attr_destroy">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+		</function>
+		<function name="pthread_attr_getschedparam">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+			<takes>struct sched_param *</takes>
+		</function>
+		<function name="pthread_attr_init">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+		</function>
+		<function name="pthread_attr_setinheritsched">
+			<status cre="9"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="pthread_attr_setschedparam">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+			<takes>const struct sched_param *</takes>
+		</function>
+		<function name="pthread_attr_setschedpolicy">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="pthread_attr_setscope">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="pthread_attr_setstack">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_attr_t *</takes>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="pthread_condattr_destroy">
+			<status cre="11"/>
+			<returns>int</returns>
+			<takes>pthread_condattr_t *</takes>
+		</function>
+		<function name="pthread_condattr_init">
+			<status cre="11"/>
+			<returns>int</returns>
+			<takes>pthread_condattr_t *</takes>
+		</function>
+		<function name="pthread_condattr_setpshared">
+			<status cre="11"/>
+			<returns>int</returns>
+			<takes>pthread_condattr_t *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="pthread_cond_broadcast">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_cond_t *</takes>
+		</function>
+		<function name="pthread_cond_destroy">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_cond_t *</takes>
+		</function>
+		<function name="pthread_cond_init">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_cond_t *</takes>
+			<takes>const pthread_condattr_t *</takes>
+		</function>
+		<function name="pthread_cond_signal">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_cond_t *</takes>
+		</function>
+		<function name="pthread_cond_timedwait">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_cond_t *</takes>
+			<takes>pthread_mutex_t *</takes>
+			<takes>const struct timespec *</takes>
+		</function>
+		<function name="pthread_cond_wait">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_cond_t *</takes>
+			<takes>pthread_mutex_t *</takes>
+		</function>
+		<function name="pthread_create">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_t *</takes>
+			<takes>const pthread_attr_t *</takes>
+			<takes>void *(*%s)(void *)</takes>
+			<takes>void *</takes>
+		</function>
+		<function name="pthread_detach">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_t</takes>
+		</function>
+		<function name="pthread_equal">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_t</takes>
+			<takes>pthread_t</takes>
+		</function>
+		<function name="pthread_exit">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>void *</takes>
+		</function>
+		<function name="pthread_getschedparam">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_t</takes>
+			<takes>int *</takes>
+			<takes>struct sched_param *</takes>
+		</function>
+		<function name="pthread_getspecific">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>pthread_key_t</takes>
+		</function>
+		<function name="pthread_join">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_t</takes>
+			<takes>void **</takes>
+		</function>
+		<function name="pthread_key_create">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_key_t *</takes>
+			<takes>void (*%s)(void *)</takes>
+		</function>
+		<function name="pthread_key_delete">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_key_t</takes>
+		</function>
+		<function name="pthread_mutexattr_destroy">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutexattr_t *</takes>
+		</function>
+		<function name="pthread_mutexattr_init">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutexattr_t *</takes>
+		</function>
+		<function name="pthread_mutexattr_setpshared">
+			<status cre="11"/>
+			<returns>int</returns>
+			<takes>pthread_mutexattr_t *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="pthread_mutexattr_settype">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutexattr_t *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="pthread_mutex_destroy">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutex_t *</takes>
+		</function>
+		<function name="pthread_mutex_init">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutex_t *</takes>
+			<takes>const pthread_mutexattr_t *</takes>
+		</function>
+		<function name="pthread_mutex_lock">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutex_t *</takes>
+		</function>
+		<function name="pthread_mutex_trylock">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutex_t *</takes>
+		</function>
+		<function name="pthread_mutex_unlock">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_mutex_t *</takes>
+		</function>
+		<function name="pthread_self">
+			<status cre="0"/>
+			<returns>pthread_t</returns>
+		</function>
+		<function name="pthread_setspecific">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pthread_key_t</takes>
+			<takes>const void *</takes>
+		</function>
+
+		<define name="PTHREAD_COND_INITIALIZER">
+			<status cre="0"/>
+			<definition>{{0,0,0,0,0,0,0}}</definition>
+		</define>
+		<define name="PTHREAD_EXPLICIT_SCHED"><status cre="9"/></define>
+		<define name="PTHREAD_MUTEX_INITIALIZER">
+			<status cre="0"/>
+			<definition>{{0,0,0,0,0,0,0}}</definition>
+		</define>
+		<define name="PTHREAD_MUTEX_NORMAL"><status cre="0"/></define>
+		<define name="PTHREAD_MUTEX_RECURSIVE"><status cre="0"/></define>
+		<define name="PTHREAD_PROCESS_PRIVATE"><status cre="11"/></define>
+		<define name="PTHREAD_PROCESS_SHARED"><status cre="11"/></define>
+		<define name="PTHREAD_SCOPE_SYSTEM"><status cre="0"/></define>
+	</header>
+	<header name="sched.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="pid_t"><status cre="0"/></requires>
+		<provides tag="sched_param">
+			<status cre="0"/>
+			<structure name="sched_param">
+				<status cre="0"/>
+				<struct_elem type="int" name="sched_priority"/>
+			</structure>
+		</provides>
+		<function name="sched_get_priority_max">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="sched_get_priority_min">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="sched_getparam">
+			<status cre="10"/>
+			<returns>int</returns>
+			<takes>pid_t</takes>
+			<takes>struct sched_param *</takes>
+		</function>
+		<function name="sched_getscheduler">
+			<status cre="10"/>
+			<returns>int</returns>
+			<takes>pid_t</takes>
+		</function>
+		<function name="sched_rr_get_interval">
+			<status cre="10"/>
+			<returns>int</returns>
+			<takes>pid_t</takes>
+			<takes>struct timespec *</takes>
+		</function>
+		<function name="sched_setparam">
+			<status cre="10"/>
+			<returns>int</returns>
+			<takes>pid_t</takes>
+			<takes>const struct sched_param *</takes>
+		</function>
+		<function name="sched_setscheduler">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pid_t</takes>
+			<takes>int</takes>
+			<takes>const struct sched_param *</takes>
+		</function>
+		<function name="sched_yield">
+			<status cre="0"/>
+			<returns>int</returns>
+		</function>
+		<define name="SCHED_RR"><status cre="0"/></define>
+	</header>
+	<header name="semaphore.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="time_t"><status cre="0"/></requires>
+		<requires header="time.h" tag="timespec"><status cre="0"/></requires>
+		<typedef name="sem_t" definition="void *"><status cre="0"/></typedef>
+		<function name="sem_destroy">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>sem_t *</takes>
+		</function>
+		<function name="sem_getvalue">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>sem_t *</takes>
+			<takes>int *</takes>
+		</function>
+		<function name="sem_init">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>sem_t *</takes>
+			<takes>int</takes>
+			<takes>unsigned</takes>
+		</function>
+		<function name="sem_post">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>sem_t *</takes>
+		</function>
+		<function name="sem_timedwait">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>sem_t *</takes>
+			<takes>const struct timespec *</takes>
+		</function>
+		<function name="sem_wait">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>sem_t *</takes>
+		</function>
+	</header>
+	<header name="setjmp.h">
+		<status cre="0"/>
+		<typedef name="jmp_buf" definition="int %s[7]"><status cre="0"/></typedef>
+		<function name="longjmp">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>jmp_buf</takes>
+			<takes>int</takes>
+		</function>
+		<function name="setjmp">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>jmp_buf</takes>
+		</function>
+	</header>
+	<header name="signal.h">
+		<status cre="0"/>
+		<function name="signal">
+			<status cre="0"/>
+			<returns>void (*%s)(int)</returns>
+			<takes>int</takes>
+			<takes>void (*%s)(int)</takes>
+		</function>
+		<define name="SIG_IGN">
+			<status cre="0"/>
+			<definition>(void (*)(int))0</definition>
+		</define>
+		<define name="SIGPIPE"><status cre="0"/></define>
+	</header>
+	<header name="spawn.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="pid_t"><status cre="0"/></requires>
+		<typedef name="posix_spawn_file_actions_t" definition="int"><status cre="0"/></typedef>
+		<typedef name="posix_spawnattr_t" definition="int"><status cre="0"/></typedef>
+		<function name="posix_spawn">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>pid_t *</takes>
+			<takes>const char *</takes>
+			<takes>const posix_spawn_file_actions_t *</takes>
+			<takes>posix_spawnattr_t *</takes>
+			<takes>char *const %s[]</takes>
+			<takes>char *const %s[]</takes>
+		</function>
+	</header>
+	<header name="stdarg.h">
+		<status cre="0"/>
+		<provides tag="va_list">
+			<status cre="0"/>
+			<typedef name="va_list" definition="char *"><status cre="0"/></typedef>
+		</provides>
+		<macro name="va_start">
+			<status cre="0"/>
+			<definition>va_start(ap, p) (ap = (char *)(&amp;(p)+1))</definition>
+		</macro>
+		<macro name="va_arg">
+			<status cre="0"/>
+			<definition>va_arg(ap, type) (((type *)(ap += sizeof(type)))[-1])</definition>
+		</macro>
+		<macro name="va_end">
+			<status cre="0"/>
+			<definition>va_end(ap)</definition>
+		</macro>
+	</header>
+	<header name="stdbool.h">
+		<status cre="0"/>
+		<define name="bool"> 
+			<status cre="0"/>
+			<definition>_Bool</definition>
+		</define>
+		<define name="true">
+			<status cre="0"/>
+			<definition>1</definition>
+		</define>
+		<define name="false">
+			<status cre="0"/>
+			<definition>0</definition>
+		</define>
+		<define name="__bool_true_false_are_defined">
+			<status cre="0"/>
+			<definition>1</definition>
+		</define>
+	</header>
+	<header name="stddef.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<typedef name="ptrdiff_t" definition="int"><status cre="0"/></typedef>
+		<provides tag="null">
+			<status cre="0"/>
+			<define name="NULL">
+				<status cre="0"/>
+				<definition>((void *)0)</definition>
+			</define>
+		</provides>
+		<macro name="offsetof">
+			<status cre="0"/>
+			<definition>offsetof(t, m) ((size_t)&amp;((t *)0)->m)</definition>
+		</macro>
+	</header>
+	<header name="stdint.h">
+		<status cre="0"/>
+		<provides tag="uint8_t">
+			<status cre="0"/>
+			<typedef name="uint8_t" definition="unsigned char"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="uint16_t">
+			<status cre="0"/>
+			<typedef name="uint16_t" definition="unsigned short"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="uint32_t">
+			<status cre="0"/>
+			<typedef name="uint32_t" definition="unsigned int"><status cre="0"/></typedef>
+		</provides>
+		<typedef name="int8_t" definition="signed char"><status cre="0"/></typedef>
+		<typedef name="int16_t" definition="signed short"><status cre="0"/></typedef>
+		<provides tag="int32_t">
+			<status cre="0"/>
+			<typedef name="int32_t" definition="signed int"><status cre="0"/></typedef>
+		</provides>
+		<typedef name="uint64_t" definition="unsigned long long int"><status cre="18"/></typedef>
+		<typedef name="int64_t" definition="signed long long int"><status cre="18"/></typedef>
+		<define name="INT8_MIN"><status cre="0"/>
+			<definition>(-128)</definition>
+		</define>
+		<define name="INT16_MIN"><status cre="0"/>
+			<definition>(-32767-1)</definition>
+		</define>
+		<define name="INT32_MIN"><status cre="0"/>
+			<definition>(-2147483647-1)</definition>
+		</define>
+		<define name="INT64_MIN"><status cre="0"/>
+			<definition>(-9223372036854775807LL-1)</definition>
+		</define>
+		<define name="INT8_MAX"><status cre="0"/>
+			<definition>(127)</definition>
+		</define>
+		<define name="INT16_MAX"><status cre="0"/>
+			<definition>(32767)</definition>
+		</define>
+		<define name="INT32_MAX"><status cre="0"/>
+			<definition>(2147483647)</definition>
+		</define>
+		<define name="INT64_MAX"><status cre="18"/>
+			<definition>(9223372036854775807LL)</definition>
+		</define>
+		<define name="PTRDIFF_MIN"><status cre="0"/>
+			<definition>(INT32_MIN)</definition>
+		</define>
+		<define name="PTRDIFF_MAX"><status cre="0"/>
+			<definition>(INT32_MAX)</definition>
+		</define>
+		<define name="UINT8_MAX"><status cre="0"/>
+			<definition>(255)</definition>
+		</define>
+		<define name="UINT16_MAX"><status cre="0"/>
+			<definition>(65535)</definition>
+		</define>
+		<define name="UINT32_MAX"><status cre="0"/>
+			<definition>(4294967295U)</definition>
+		</define>
+		<define name="UINT64_MAX"><status cre="18"/>
+			<definition>(18446744073709551615ULL)</definition>
+		</define>
+	</header>
+	<header name="stdio.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="stddef.h" tag="null"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="off_t"><status cre="0"/></requires>
+		<requires header="stdarg.h" tag="va_list"><status cre="0"/></requires>
+		<typedef name="FILE" definition="void *">
+			<status cre="0"/>
+		</typedef>
+		<declaration name="stdin" type="FILE *"><status cre="0"/></declaration>
+		<declaration name="stdout" type="FILE *"><status cre="0"/></declaration>
+		<declaration name="stderr" type="FILE *"><status cre="0"/></declaration>
+		<define name="FOPEN_MAX"><status cre="0"/></define>
+		<function name="setbuf">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>FILE *</takes>
+			<takes>char *</takes>
+		</function>
+		<function name="printf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>...</takes>
+		</function>
+		<function name="sprintf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>char *</takes>
+			<takes>const char *</takes>
+			<takes>...</takes>
+		</function>
+		<function name="fopen">
+			<status cre="0"/>
+			<returns>FILE *</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="fclose">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>FILE *</takes>
+		</function>
+		<function name="feof">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>FILE *</takes>
+		</function>
+		<function name="ferror">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>FILE *</takes>
+		</function>
+		<function name="fflush">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>FILE *</takes>
+		</function>
+		<function name="fgets">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>char *</takes>
+			<takes>int</takes>
+			<takes>FILE *</takes>
+		</function>
+		<function name="fprintf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>FILE *</takes>
+			<takes>const char *</takes>
+			<takes>...</takes>
+		</function>
+		<function name="fputs">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>FILE *</takes>
+		</function>
+		<function name="fputc">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>FILE *</takes>
+		</function>
+		<function name="fread">
+			<status cre="0"/>
+			<returns>size_t</returns>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+			<takes>size_t</takes>
+			<takes>FILE *</takes>
+		</function>
+		<function name="freopen">
+			<status cre="0"/>
+			<returns>FILE *</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+			<takes>FILE *</takes>
+		</function>
+		<function name="fseek">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>FILE *</takes>
+			<takes>long</takes>
+			<takes>int</takes>
+		</function>
+		<function name="ftell">
+			<status cre="0"/>
+			<returns>off_t</returns>
+			<takes>FILE *</takes>
+		</function>
+		<function name="fwrite">
+			<status cre="0"/>
+			<returns>size_t</returns>
+			<takes>const void *</takes>
+			<takes>size_t</takes>
+			<takes>size_t</takes>
+			<takes>FILE *</takes>
+		</function>
+		<function name="snprintf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>char *</takes>
+			<takes>size_t</takes>
+			<takes>const char *</takes>
+			<takes>...</takes>
+		</function>
+		<function name="vsprintf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>char *</takes>
+			<takes>const char *</takes>
+			<takes>va_list</takes>
+		</function>
+		<function name="vprintf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>va_list</takes>
+		</function>
+		<function name="vsnprintf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>char *</takes>
+			<takes>size_t</takes>
+			<takes>const char *</takes>
+			<takes>va_list</takes>
+		</function>
+		<function name="sscanf">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+			<takes>...</takes>
+		</function>
+		<function name="rename">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+		</function>
+	</header>
+	<header name="stdlib.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="stddef.h" tag="null"><status cre="0"/></requires>
+		<define name="RAND_MAX"><status cre="0"/></define>
+		<function name="abort">
+			<status cre="0"/>
+			<returns>void</returns>
+		</function>
+		<function name="abs">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="atexit">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>void (*%s)(void)</takes>
+		</function>
+		<function name="atoi">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="calloc">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>size_t</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="exit">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>int</takes>
+		</function>
+		<function name="free">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>void *</takes>
+		</function>
+		<function name="labs">
+			<status cre="0"/>
+			<returns>long</returns>
+			<takes>long</takes>
+		</function>
+		<function name="malloc">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>size_t</takes>
+		</function>
+		<function name="posix_memalign">
+			<status cre="17"/>
+			<returns>int</returns>
+			<takes>void **</takes>
+			<takes>size_t</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="realloc">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="strtod">
+			<status cre="0"/>
+			<returns>double</returns>
+			<takes>const char *</takes>
+			<takes>char **</takes>
+		</function>
+		<function name="strtol">
+			<status cre="0"/>
+			<returns>long</returns>
+			<takes>const char *</takes>
+			<takes>char **</takes>
+			<takes>int</takes>
+		</function>
+		<function name="strtoul">
+			<status cre="0"/>
+			<returns>unsigned long</returns>
+			<takes>const char *</takes>
+			<takes>char **</takes>
+			<takes>int</takes>
+		</function>
+		<function name="rand">
+			<status cre="0"/>
+			<returns>int</returns>
+		</function>
+		<function name="srand">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>unsigned</takes>
+		</function>
+	</header>
+	<header name="string.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="stddef.h" tag="null"><status cre="0"/></requires>
+		<function name="memcmp">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const void *</takes>
+			<takes>const void *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="memcpy">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>void *</takes>
+			<takes>const void *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="memmove">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>void *</takes>
+			<takes>const void *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="memset">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>void *</takes>
+			<takes>int</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="strcat">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="strchr">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>const char *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="strcmp">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="strcpy">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="strerror_r">
+			<status cre="0"/>
+			<returns>int *</returns>
+			<takes>int</takes>
+			<takes>char *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="strlen">
+			<status cre="0"/>
+			<returns>size_t</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="strncat">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>char *</takes>
+			<takes>const char *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="strncmp">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="strncpy">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>char *</takes>
+			<takes>const char *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="strrchr">
+			<status cre="10"/>
+			<returns>char *</returns>
+			<takes>const char *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="strstr">
+			<status cre="0"/>
+			<returns>char *</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="strtok_r">
+			<status cre="10"/>
+			<returns>char *</returns>
+			<takes>char *</takes>
+			<takes>const char *</takes>
+			<takes>char **</takes>
+		</function>
+	</header>
+	<header name="strings.h">
+		<status cre="0"/>
+		<function name="strcasecmp">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="strncasecmp">
+			<status cre="11"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+			<takes>size_t</takes>
+		</function>
+	</header>
+	<header name="stropts.h">
+		<status cre="0"/>
+		<function name="ioctl">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>...</takes>
+		</function>
+	</header>
+	<header name="sys/mman.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="mode_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="off_t"><status cre="0"/></requires>
+		<define name="PROT_READ"><status cre="0"/></define>
+		<define name="PROT_WRITE"><status cre="0"/></define>
+		<define name="MAP_SHARED"><status cre="0"/></define>
+		<define name="MAP_FIXED"><status cre="0"/></define>
+		<define name="MAP_FAILED"><status cre="0"/>
+			<returns>void *</returns>
+		</define>
+		<define name="MS_SYNC"><status cre="0"/></define>
+		<define name="MS_ASYNC"><status cre="0"/></define>
+		<function name="mmap">
+			<status cre="0"/>
+			<returns>void *</returns>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>off_t</takes>
+		</function>
+		<function name="munmap">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="msync">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+			<takes>int</takes>
+		</function>
+		<function name="shm_open">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>int</takes>
+			<takes>mode_t</takes>
+		</function>
+		<function name="shm_unlink">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+		</function>
+	</header>
+	<header name="sys/select.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="time_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="suseconds_t"><status cre="0"/></requires>
+		<requires header="sys/time.h" tag="timeval"><status cre="0"/></requires>
+		<provides tag="select2systime">
+			<status cre="0"/>
+			<typedef name="fd_set" definition="">
+				<status cre="0"/>
+				<structure name="">
+					<status cre="0"/>
+					<struct_elem name="dummy" type="int"/>
+				</structure>
+			</typedef>
+<macro name="FD_CLR">
+	<status cre="0"/>
+	<returns>void</returns>
+	<takes>int</takes>
+	<takes>fd_set *</takes>
+</macro>
+<macro name="FD_SET">
+	<status cre="0"/>
+	<returns>void</returns>
+	<takes>int</takes>
+	<takes>fd_set *</takes>
+</macro>
+<macro name="FD_ZERO">
+	<status cre="0"/>
+	<returns>void</returns>
+	<takes>fd_set *</takes>
+</macro>
+<macro name="FD_ISSET">
+	<status cre="0"/>
+	<returns>int</returns>
+	<takes>int</takes>
+	<takes>fd_set *</takes>
+</macro>
+<define name="FD_SETSIZE"><status cre="0"/></define>
+<function name="select">
+	<status cre="0"/>
+	<returns>int</returns>
+	<takes>int</takes>
+	<takes>fd_set *</takes>
+	<takes>fd_set *</takes>
+	<takes>fd_set *</takes>
+	<takes>struct timeval *</takes>
+</function>
+		</provides>
+	</header>
+	<header name="sys/socket.h">
+		<status cre="0"/>
+		<requires header="sys/uio.h" tag="iovec"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="ssize_t"><status cre="0"/></requires>
+		<provides tag="socklen_t">
+			<status cre="0"/>
+			<typedef name="socklen_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="sa_family_t">
+			<status cre="0"/>
+			<typedef name="sa_family_t" definition="unsigned int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="sockaddr">
+			<status cre="0"/>
+			<structure name="sockaddr">
+				<status cre="0"/>
+				<struct_elem type="sa_family_t" name="sa_family"/>
+				<struct_elem type="char %s[]" name="sa_data"/>
+			</structure>
+		</provides>
+		<provides tag="sockaddr_storage">
+			<status cre="0"/>
+			<structure name="sockaddr_storage">
+				<status cre="0"/>
+				<struct_elem type="sa_family_t" name="ss_family"/>
+				<struct_elem type="char %s[100]" name="__dummy_data"/>
+			</structure>
+		</provides>
+		<structure name="msghdr">
+			<status cre="0"/>
+			<struct_elem type="void *" name="msg_name"/>
+			<struct_elem type="socklen_t" name="msg_namelen"/>
+			<struct_elem type="struct iovec *" name="msg_iov"/>
+			<struct_elem type="int" name="msg_iovlen"/>
+			<struct_elem type="void *" name="msg_control"/>
+			<struct_elem type="socklen_t" name="msg_controllen"/>
+			<struct_elem type="int" name="msg_flags"/>
+		</structure>
+		<structure name="linger">
+			<status cre="0"/>
+			<struct_elem type="int" name="l_onoff"/>
+			<struct_elem type="int" name="l_linger"/>
+		</structure>
+		<function name="accept">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>struct sockaddr *</takes>
+			<takes>socklen_t *</takes>
+		</function>
+		<function name="bind">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>const struct sockaddr *</takes>
+			<takes>socklen_t</takes>
+		</function>
+		<function name="connect">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>const struct sockaddr *</takes>
+			<takes>socklen_t</takes>
+		</function>
+		<function name="getpeername">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>struct sockaddr *</takes>
+			<takes>socklen_t *</takes>
+		</function>
+		<function name="getsockopt">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>void *</takes>
+			<takes>socklen_t *</takes>
+		</function>
+		<function name="getsockname">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>struct sockaddr *</takes>
+			<takes>socklen_t *</takes>
+		</function>
+		<function name="listen">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>int</takes>
+		</function>
+		<function name="recv">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+			<takes>int</takes>
+		</function>
+		<function name="recvfrom">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+			<takes>int</takes>
+			<takes>struct sockaddr *</takes>
+			<takes>socklen_t *</takes>
+		</function>
+		<function name="recvmsg">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>struct msghdr *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="send">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>const void *</takes>
+			<takes>size_t</takes>
+			<takes>int</takes>
+		</function>
+		<function name="sendmsg">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>const struct msghdr *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="sendto">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>const void *</takes>
+			<takes>size_t</takes>
+			<takes>int</takes>
+			<takes>const struct sockaddr *</takes>
+			<takes>socklen_t</takes>
+		</function>
+		<function name="setsockopt">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>const void *</takes>
+			<takes>socklen_t</takes>
+		</function>
+		<function name="shutdown">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>int</takes>
+		</function>
+		<function name="socket">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>int</takes>
+			<takes>int</takes>
+		</function>
+		<define name="SOCK_STREAM"><status cre="0"/></define>
+		<define name="SOCK_DGRAM"><status cre="0"/></define>
+		<define name="SOCK_RAW"><status cre="0"/></define>
+		<define name="SOCK_SEQPACKET"><status cre="0"/></define>
+		<define name="SOL_SOCKET"><status cre="0"/></define>
+		<define name="SO_ACCEPTCONN"><status cre="0"/></define>
+		<define name="SO_BROADCAST"><status cre="0"/></define>
+		<define name="SO_DEBUG"><status cre="0"/></define>
+		<define name="SO_DONTROUTE"><status cre="0"/></define>
+		<define name="SO_ERROR"><status cre="0"/></define>
+		<define name="SO_KEEPALIVE"><status cre="0"/></define>
+		<define name="SO_LINGER"><status cre="0"/></define>
+		<define name="SO_OOBINLINE"><status cre="0"/></define>
+		<define name="SO_RCVBUF"><status cre="0"/></define>
+		<define name="SO_RCVLOWAT"><status cre="0"/></define>
+		<define name="SO_RCVTIMEO"><status cre="0"/></define>
+		<define name="SO_REUSEADDR"><status cre="0"/></define>
+		<define name="SO_SNDBUF"><status cre="0"/></define>
+		<define name="SO_SNDLOWAT"><status cre="0"/></define>
+		<define name="SO_SNDTIMEO"><status cre="0"/></define>
+		<define name="SO_TYPE"><status cre="0"/></define>
+		<define name="SOMAXCONN"><status cre="0"/></define>
+		<define name="AF_INET"><status cre="0"/></define>
+		<define name="AF_INET6"><status cre="0"/></define>
+		<define name="SHUT_RD"><status cre="0"/></define>
+		<define name="SHUT_RDWR"><status cre="0"/></define>
+		<define name="SHUT_WR"><status cre="0"/></define>
+		<define name="MSG_CTRUNC"><status cre="0"/></define>
+		<define name="MSG_DONTROUTE"><status cre="0"/></define>
+		<define name="MSG_OOB"><status cre="0"/></define>
+		<define name="MSG_PEEK"><status cre="0"/></define>
+		<define name="MSG_TRUNC"><status cre="0"/></define>
+		<define name="MSG_WAITALL"><status cre="0"/></define>
+	</header>
+	<header name="sys/stat.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="mode_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="uid_gid_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="off_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="time_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="dev_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="blkcnt_size_t"><status cre="0"/></requires>
+
+		<structure name="stat">
+			<status cre="0"/>
+			<struct_elem type="mode_t" name="st_mode"/>
+			<struct_elem type="uid_t" name="st_uid"/>
+			<struct_elem type="gid_t" name="st_gid"/>
+			<struct_elem type="off_t" name="st_size"/>
+			<struct_elem type="time_t" name="st_mtime"/>
+			<struct_elem type="dev_t" name="st_rdev"/>
+			<struct_elem type="blksize_t" name="st_blksize"/>
+			<struct_elem type="blkcnt_t" name="st_blocks"/>
+		</structure>
+		<function name="chmod">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>mode_t</takes>
+		</function>
+		<function name="fstat">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>struct stat *</takes>
+		</function>
+		<function name="mkdir">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>mode_t</takes>
+		</function>
+		<function name="mkfifo">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>mode_t</takes>
+		</function>
+		<function name="stat">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>struct stat *</takes>
+		</function>
+		<function name="umask">
+			<status cre="14"/>
+			<returns>mode_t</returns>
+			<takes>mode_t</takes>
+		</function>
+		<function name="fchmod">
+			<status cre="15"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>mode_t</takes>
+		</function>
+		<provides tag="file_modes">
+			<status cre="1"></status>
+			<define name="S_IFMT"><status cre="0"/></define>
+			<define name="S_IFBLK"><status cre="0"/></define>
+			<define name="S_IFCHR"><status cre="0"/></define>
+			<define name="S_IFIFO"><status cre="0"/></define>
+			<define name="S_IFREG"><status cre="0"/></define>
+			<define name="S_IFDIR"><status cre="0"/></define>
+			<define name="S_IFSOCK"><status cre="0"/></define>
+			<define name="S_IRWXU"><status cre="0"/></define>
+			<define name="S_IRUSR"><status cre="0"/></define>
+			<define name="S_IWUSR"><status cre="0"/></define>
+			<define name="S_IXUSR"><status cre="0"/></define>
+			<define name="S_IRWXG"><status cre="0"/></define>
+			<define name="S_IRGRP"><status cre="0"/></define>
+			<define name="S_IWGRP"><status cre="0"/></define>
+			<define name="S_IXGRP"><status cre="0"/></define>
+			<define name="S_IRWXO"><status cre="0"/></define>
+			<define name="S_IROTH"><status cre="0"/></define>
+			<define name="S_IWOTH"><status cre="0"/></define>
+			<define name="S_IXOTH"><status cre="0"/></define>
+		</provides>
+		<macro name="S_ISDIR">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>mode_t</takes>
+		</macro>
+		<macro name="S_ISCHR">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>mode_t</takes>
+		</macro>
+		<macro name="S_ISBLK">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>mode_t</takes>
+		</macro>
+		<macro name="S_ISREG">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>mode_t</takes>
+		</macro>
+		<macro name="S_ISFIFO">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>mode_t</takes>
+		</macro>
+		<macro name="S_ISSOCK">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>mode_t</takes>
+		</macro>
+	</header>
+	<header name="sys/statvfs.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="fsblk_filcnt_t"><status cre="0"/></requires>
+		<structure name="statvfs">
+			<status cre="0"/>
+			<struct_elem type="unsigned long" name="f_bsize"/>
+			<struct_elem type="unsigned long" name="f_frsize"/>
+			<struct_elem type="fsblkcnt_t" name="f_blocks"/>
+			<struct_elem type="fsblkcnt_t" name="f_bfree"/>
+			<struct_elem type="fsblkcnt_t" name="f_bavail"/>
+			<struct_elem type="fsfilcnt_t" name="f_files"/>
+			<struct_elem type="fsfilcnt_t" name="f_ffree"/>
+			<struct_elem type="fsfilcnt_t" name="f_favail"/>
+			<struct_elem type="unsigned long" name="f_fsid"/>
+			<struct_elem type="unsigned long" name="f_flag"/>
+			<struct_elem type="unsigned long" name="f_namemax"/>
+		</structure>
+		<function name="fstatvfs">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>struct statvfs *</takes>
+		</function>
+		<function name="statvfs">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>struct statvfs *</takes>
+		</function>
+		<define name="ST_RDONLY"><status cre="0"/></define>
+		<define name="ST_NOSUID"><status cre="0"/></define>
+	</header>
+	<header name="sys/time.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="time_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="suseconds_t"><status cre="0"/></requires>
+		<provides tag="timeval">
+			<status cre="0"/>
+			<structure name="timeval">
+				<status cre="0"/>
+				<struct_elem name="tv_sec" type="time_t"/>
+				<struct_elem name="tv_usec" type="suseconds_t"/>
+			</structure>
+		</provides>
+		<function name="gettimeofday">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>struct timeval *</takes>
+			<takes>void *</takes>
+		</function>
+		<requires header="sys/select.h" tag="select2systime"><status cre="0"/></requires>
+	</header>
+	<header name="sys/types.h">
+		<status cre="0"/>
+		<provides tag="pthread_types">
+<status cre="0"/>
+	<hcomment>
+According to posix, there is no reason why these should be arithmetic types; so this header makes it difficult for anyone who assumes they are.
+</hcomment>
+<hcomment>
+TODO These should be mentioned in sys/types.h in the subset.
+</hcomment>
+			<typedef name="pthread_attr_t" definition="struct {int a[7];}"><status cre="0"/></typedef>
+			<typedef name="pthread_condattr_t" definition="struct {int a[7];}"><status cre="0"/></typedef>
+			<typedef name="pthread_cond_t" definition="struct {int a[7];}"><status cre="0"/></typedef>
+			<typedef name="pthread_key_t" definition="struct {int a[7];}"><status cre="0"/></typedef>
+			<typedef name="pthread_mutexattr_t" definition="struct {int a[7];}"><status cre="0"/></typedef>
+			<typedef name="pthread_mutex_t" definition="struct {int a[7];}"><status cre="0"/></typedef>
+<!-- Yup, pthread_t is not necessarily an integer. However so many folk get this wrong that for now we will use the definition below.			<typedef name="pthread_t" definition="struct {int a[7];}"><status cre="0"/></typedef>
+-->
+			<typedef name="pthread_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="blkcnt_size_t">
+			<status cre="0"/>
+			<typedef name="blkcnt_t" definition="int"><status cre="0"/></typedef>
+			<typedef name="blksize_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<typedef name="clock_t" definition="int"><status cre="0"/></typedef>
+		<provides tag="clockid_t">
+			<status cre="0"/>
+			<typedef name="clockid_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="dev_t">
+			<status cre="0"/>
+			<typedef name="dev_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="fsblk_filcnt_t">
+			<status cre="0"/>
+			<typedef name="fsblkcnt_t" definition="unsigned int"><status cre="0"/></typedef>
+			<typedef name="fsfilcnt_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="uid_gid_t">
+			<status cre="0"/>
+			<typedef name="uid_t" definition="short"><status cre="0"/></typedef>
+			<typedef name="gid_t" definition="short"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="ino_t">
+			<status cre="0"/>
+			<typedef name="ino_t" definition="unsigned int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="mode_t">
+			<status cre="0"/>
+			<typedef name="mode_t" definition="short"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="off_t">
+			<status cre="0"/>
+			<typedef name="off_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="pid_t">
+			<status cre="0"/>
+			<typedef name="pid_t" definition="signed short"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="size_t">
+			<status cre="0"/>
+			<typedef name="size_t" definition="unsigned int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="ssize_t">
+			<status cre="0"/>
+			<typedef name="ssize_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="suseconds_t">
+			<status cre="0"/>
+			<typedef name="suseconds_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="time_t">
+			<status cre="0"/>
+			<typedef name="time_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+		<provides tag="useconds_t">
+			<status cre="0"/>
+			<typedef name="useconds_t" definition="int"><status cre="0"/></typedef>
+		</provides>
+	</header>
+	<header name="sys/uio.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="ssize_t">
+			<status cre="13"/>
+		</requires>
+		<structure name="iovec">
+			<status cre="0"/>
+			<struct_elem type="void *" name="iov_base"/>
+			<struct_elem type="size_t" name="iov_len"/>
+		</structure>
+		<function name="readv">
+			<status cre="13"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>const struct iovec *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="writev">
+			<status cre="13"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>const struct iovec *</takes>
+			<takes>int</takes>
+		</function>
+	</header>
+	<header name="sys/wait.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="pid_t"><status cre="0"/></requires>
+		<function name="wait">
+			<status cre="0"/>
+			<returns>pid_t</returns>
+			<takes>int *</takes>
+		</function>
+		<function name="waitpid">
+			<status cre="0"/>
+			<returns>pid_t</returns>
+			<takes>pid_t</takes>
+			<takes>int *</takes>
+			<takes>int</takes>
+		</function>
+	</header>
+	<header name="time.h">
+		<status cre="0"/>
+		<requires header="sys/types.h" tag="time_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="clockid_t"><status cre="0"/></requires>
+		<provides tag="timespec">
+			<status cre="0"/>
+			<structure name="timespec">
+				<status cre="0"/>
+				<struct_elem name="tv_sec" type="time_t"/>
+				<struct_elem name="tv_nsec" type="long"/>
+			</structure>
+		</provides>
+		<function name="clock_gettime">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>clockid_t</takes>
+			<takes>struct timespec *</takes>
+		</function>
+		<function name="nanosleep">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const struct timespec *</takes>
+			<takes>struct timespec *</takes>
+		</function>
+		<define name="CLOCK_REALTIME"><status cre="0"/></define>
+		<define name="CLOCK_MONOTONIC"><status cre="19"/></define>
+	</header>
+	<header name="ucontext.h">
+		<status cre="0"/>
+		<typedef name="ucontext_t" definition="struct __dummy_ucont"><status cre="0"/></typedef>
+		<typedef name="mcontext_t" definition="int %s[7]"><status cre="0"/></typedef>
+		<typedef name="sigset_t" definition="int %s[7]"><status cre="0"/></typedef>
+		<typedef name="stack_t" definition="int %s[7]"><status cre="0"/></typedef>
+		<structure name="__dummy_ucont">
+			<status cre="0"/>
+			<struct_elem type="ucontext_t *" name="uc_link"/>
+			<struct_elem type="sigset_t" name="uc_sigmask"/>
+			<struct_elem type="stack_t" name="uc_stack"/>
+			<struct_elem type="mcontext_t" name="uc_mcontext"/>
+		</structure>
+		<function name="getcontext">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>ucontext_t *</takes>
+		</function>
+		<function name="makecontext">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>ucontext_t *</takes>
+			<takes>void (*%s)(void)</takes>
+			<takes>int</takes>
+			<takes>...</takes>
+		</function>
+		<function name="setcontext">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const ucontext_t *</takes>
+		</function>
+		<function name="swapcontext">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>ucontext_t *</takes>
+			<takes>const ucontext_t *</takes>
+		</function>
+	</header>
+	<header name="unistd.h">
+		<status cre="0"/>
+		<requires header="stddef.h" tag="null"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="uid_gid_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="off_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="pid_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="ssize_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="size_t"><status cre="0"/></requires>
+		<requires header="sys/types.h" tag="useconds_t"><status cre="0"/></requires>
+		<define name="SEEK_CUR"><status cre="0"/></define>
+		<define name="SEEK_END"><status cre="0"/></define>
+		<define name="SEEK_SET"><status cre="0"/></define>
+		<define name="_PC_PIPE_BUF"><status cre="0"/></define>
+		<define name="_PC_NAME_MAX"><status cre="0"/></define>
+		<define name="_PC_PATH_MAX"><status cre="0"/></define>
+		<define name="_SC_OPEN_MAX"><status cre="0"/></define>
+		<define name="_SC_PAGE_SIZE"><status cre="0"/></define>
+		<define name="_SC_THREAD_KEYS_MAX"><status cre="0"/></define>
+		<define name="_SC_THREAD_STACK_MIN"><status cre="0"/></define>
+		<define name="_SC_THREAD_THREADS_MAX"><status cre="0"/></define>
+		<define name="STDIN_FILENO"><status cre="0"/>
+			<definition>0</definition>
+		</define>
+		<define name="STDOUT_FILENO"><status cre="0"/>
+			<definition>1</definition>
+		</define>
+		<define name="STDERR_FILENO"><status cre="0"/>
+			<definition>2</definition>
+		</define>
+
+		<define name="_POSIX_MAPPED_FILES"><status cre="0"/>
+			<definition>200112L</definition>
+		</define>
+		<define name="_POSIX_PRIORITY_SCHEDULING"><status cre="0"/>
+			<definition>200112L</definition>
+		</define>
+		<define name="_POSIX_SEMAPHORES"><status cre="0"/>
+			<definition>200112L</definition>
+		</define>
+		<define name="_POSIX_SHARED_MEMORY_OBJECTS"><status cre="0"/>
+			<definition>200112L</definition>
+		</define>
+		<define name="_POSIX_SPAWN"><status cre="0"/>
+			<definition>200112L</definition>
+		</define>
+		<define name="_POSIX_THREADS"><status cre="0"/>
+			<definition>200112L</definition>
+		</define>
+		<function name="chown">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>uid_t</takes>
+			<takes>gid_t</takes>
+		</function>
+		<function name="close">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="_exit">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>int</takes>
+		</function>
+		<function name="fsync">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+		</function>
+		<function name="ftruncate">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>int</takes>
+			<takes>off_t</takes>
+		</function>
+		<function name="getpid">
+			<status cre="0"/>
+			<returns>pid_t</returns>
+		</function>
+		<function name="lseek">
+			<status cre="0"/>
+			<returns>off_t</returns>
+			<takes>int</takes>
+			<takes>off_t</takes>
+			<takes>int</takes>
+		</function>
+		<function name="pathconf">
+			<status cre="0"/>
+			<returns>long</returns>
+			<takes>const char *</takes>
+			<takes>int</takes>
+		</function>
+		<function name="read">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>void *</takes>
+			<takes>size_t</takes>
+		</function>
+		<function name="rmdir">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="setegid">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>gid_t</takes>
+		</function>
+		<function name="seteuid">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>uid_t</takes>
+		</function>
+		<function name="sleep">
+			<status cre="0"/>
+			<returns>unsigned</returns>
+			<takes>unsigned</takes>
+		</function>
+		<function name="symlink">
+			<status cre="19"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const char *</takes>
+		</function>
+		<function name="sysconf">
+			<status cre="0"/>
+			<returns>long</returns>
+			<takes>int</takes>
+		</function>
+		<function name="unlink">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+		</function>
+		<function name="usleep">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>useconds_t</takes>
+		</function>
+		<function name="write">
+			<status cre="0"/>
+			<returns>ssize_t</returns>
+			<takes>int</takes>
+			<takes>const void *</takes>
+			<takes>size_t</takes>
+		</function>
+	</header>
+	<header name="utime.h">
+		<status cre="16"/>
+		<requires header="sys/types.h" tag="time_t">
+			<status cre="16"/>
+		</requires>
+		<structure name="utimbuf">
+			<status cre="16"/>
+			<struct_elem type="time_t" name="actime"/>
+			<struct_elem type="time_t" name="modtime"/>
+		</structure>
+		<function name="utime">
+			<status cre="16"/>
+			<returns>int</returns>
+			<takes>const char *</takes>
+			<takes>const struct utimbuf *</takes>
+		</function>
+	</header>
+</interface>

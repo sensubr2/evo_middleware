@@ -1,0 +1,994 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="CableCARD" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="2">FOS-ICD-193</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface CableCARD Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="CABLECARD_BASE" name="CableCARD">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description>This document describes the functions for CableCARD used by a Fusion-OS client to communicate with CableCARD cards.</description>
+			<apiEntry apiType="singleton">CableCARD</apiEntry>
+			<helperIncludeFile>CDI/nds/xoccard.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<definition name="XOCCARD_SLOT_1" definitionType="enum">
+				<name>Card Unit Number</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XOCCARD_UNIT_1">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XOCCARD_ERROR_" definitionType="enum">
+				<name>Error</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XOCCARD_ERROR_OK">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_ERROR_NO_MEMORY">
+					<value base="10">-1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_ERROR_BUSY">
+					<value base="10">-2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_ERROR_UNSPECIFIED">
+					<value base="10">-10</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xoccard_initialise" offset="0">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="priority" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_terminate" offset="1">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xoccard_get_card_count" offset="2">
+				<name>Get Card Count</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>uint32_t</returns>
+			</function>
+			<function mandatory="true" name="xoccard_open" offset="3">
+				<name>Open</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_close" offset="4">
+				<name>Close</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+			</function>
+			<definition name="XOCCARD_STATUS_" definitionType="enum">
+				<name>Status</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XOCCARD_STATUS_INVALID">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_STATUS_INSERTED">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_STATUS_REMOVED">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_STATUS_RESET">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_STATUS_NON_CABLECARD">
+					<value base="10">4</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_STATUS_UNSUPPORTED_CABLECARD">
+					<value base="10">5</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XOCCARD_CALLBACK_" definitionType="enum">
+				<name>Callback Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XOCCARD_CALLBACK_ALARM">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_CALLBACK_MESSAGE">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XOCCARD_ALARM_" definitionType="enum">
+				<name>Alarm Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XOCCARD_ALARM_CARD_INITIALISED">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_ALARM_CARD_REMOVED">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_ALARM_CARD_MISMATCH">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARD_ALARM_MESSAGE_RECEIVED">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xoccard_get" offset="5">
+				<name>Get Details</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<definition name="XOCCARD_CCIF_ERROR_" definitionType="enum">
+					<name>Card Error</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The following definitions represent the equivalent errors documented in Annex B of the CableCARD Interface 2.0 Specification (OC-SP-CCIF2.0-I23-110512).
+Only the errors that are used by the client are defined here; not all errors in Annex B have an equivalent here.
+Two additional values are defined: XOCCARD_CCIF_ERROR_OK and XOCCARD_CCIF_ERROR_OTHER. The first value indicates that there has been no error and the second value should be used by the helper for any Annex B error which does not have an equivalent in the set of definitions below.
+</description>
+					<define name="XOCCARD_CCIF_ERROR_OK">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="XOCCARD_CCIF_ERROR_ER_BIT_SET">
+						<value base="10">26</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="XOCCARD_CCIF_ERROR_INCOMPATIBLE_CARD">
+						<value base="10">64</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="XOCCARD_CCIF_ERROR_CR_BIT_NOT_SET">
+						<value base="10">66</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="XOCCARD_CCIF_ERROR_OTHER">
+						<value base="10">99</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+				</definition>
+				<definition name="XOCCARD_GET_" definitionType="enum">
+					<name>Get Selection</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="XOCCARD_GET_CARD_STATUS">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="XOCCARD_GET_CABLECARD_SUPPORTED">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+					<define name="XOCCARD_GET_LAST_CARD_INTERFACE_ERROR">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="XoccardGetInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to return information from the function.</use>
+						<member type="uint32_t" direction="in" name="slot" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="uint32_t" direction="in" name="name" argPassMode="byVal">
+							<use></use>
+						</member>
+						<union name="u">
+							<use></use>
+							<member type="uint32_t" direction="out" name="status" argPassMode="byVal">
+								<use></use>
+							</member>
+							<member type="uint32_t" direction="out" name="cableCardSupported" argPassMode="byVal">
+								<use></use>
+							</member>
+							<member type="uint32_t" direction="out" name="lastInterfaceError" argPassMode="byVal">
+								<use></use>
+							</member>
+							<member type="uint8_t" dimension="64" direction="out" name="reserved" argPassMode="byVal">
+								<use></use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XoccardGetInfo" fulltype="XoccardGetInfo *%s" direction="both" name="query" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xoccard_set" offset="6">
+				<name>Set Details</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<definition name="XOCCARD_SET_" definitionType="enum">
+					<name>Set Selection</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description></description>
+					<define name="XOCCARD_SET_RESET_CARD">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+					</define>
+				</definition>
+				<type name="XoccardSetInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use></use>
+						<member type="uint32_t" direction="in" name="slot" argPassMode="byVal">
+							<use></use>
+						</member>
+						<member type="uint32_t" direction="in" name="name" argPassMode="byVal">
+							<use></use>
+						</member>
+						<union name="u">
+							<use></use>
+							<member type="uint8_t" dimension="64" direction="in" name="reserved" argPassMode="byVal">
+								<use></use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XoccardSetInfo" fulltype="XoccardSetInfo *%s" direction="in" name="query" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xoccard_callback_fp" offset="7" TypedefFuncPtr="yes">
+				<name>Alarm Callback</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="out" name="slot" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="out" name="alarmType" argPassMode="byVal"/>
+				<parameter type="void" fulltype="void *%s" direction="out" name="data" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="out" name="size" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_add_callback" offset="8">
+				<name>Add Callback</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="callbackType" argPassMode="byVal"/>
+				<parameter type="xoccard_callback_fp" fulltype="xoccard_callback_fp %s" direction="in" name="callbackFunction" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_remove_callback" offset="9">
+				<name>Remove Callback</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="callbackType" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_write" offset="10">
+				<name>Write</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t *%s" direction="in" name="data" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="size" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_extended_channel_callback_fp" offset="11" TypedefFuncPtr="yes">
+				<name>Extended Channel Callback</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="out" name="slot" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="out" name="flowId" argPassMode="byVal"/>
+				<parameter type="void" fulltype="void *%s" direction="out" name="data" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="out" name="size" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_extended_channel_add_callback" offset="12">
+				<name>Add Extended Channel Callback</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="xoccard_extended_channel_callback_fp" fulltype="xoccard_extended_channel_callback_fp %s" direction="in" name="callbackFunction" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_extended_channel_remove_callback" offset="13">
+				<name>Remove Extended Channel Callback</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>int32_t</returns>
+			</function>
+			<function mandatory="true" name="xoccard_extended_channel_write" offset="14">
+				<name>Extended Channel Write</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="flowId" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t *%s" direction="in" name="data" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="size" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccard_extended_channel_configure_ipu" offset="15">
+				<name>Extended Channel Configure IP_U</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Enable or disable IP forwarding for the specified IP_U flow when operating in SCTE55 OOB mode.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="flowId" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="enable" argPassMode="byVal"/>
+			</function>
+		</interface>
+		<interface name="CableCARD Content Protection" apiBase="CABLECARDCP_BASE">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<apiEntry apiType="singleton">CableCARD Content Protection</apiEntry>
+			<helperIncludeFile>CDI/nds/xoccardcp.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<definition name="XOCCARDCP_ERROR_" definitionType="enum">
+				<name>Error</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The following definitions are used to indicate the success, or reason for failure, of the function calls described in this interface:</description>
+				<define name="XOCCARDCP_ERROR_OK"  signed="yes">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The function completed successfully</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_NOT_OPENED"  signed="yes">
+					<value base="10">-1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The function failed because one of the parameters referred to a slot which had not previously been opened with a call to xoccardcp_open().</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_NOT_SUPPORTED"  signed="yes">
+					<value base="10">-2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The function is not supported.</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_CERTIFICATE_NOT_AVAILABLE"  signed="yes">
+					<value base="10">-3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>May be returned by xoccardcp_get() if the host certificate is not available.</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_CERTIFICATE_NOT_VALID"  signed="yes">
+					<value base="10">-4</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Indicates a certificate was not valid.</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_CCI_AUTH_ERROR"  signed="yes">
+					<value base="10">-5</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The CCI authentication data did not match the given CCI data and associated parameters.</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_NO_DATA"  signed="yes">
+					<value base="10">-6</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The requested information was not available.</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_DEVICE_ERROR"  signed="yes">
+					<value base="10">-7</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This error is returned if an invalid slot number is provided to a function, or the helper uses hardware acceleration for cryptographic functions and this hardware returns an error. </description>
+				</define>
+				<define name="XOCCARDCP_ERROR_NO_MEM"  signed="yes">
+					<value base="10">-8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>Not enough memory is available to complete the operation</description>
+				</define>
+				<define name="XOCCARDCP_ERROR_UNSPECIFIED"  signed="yes">
+					<value base="10">-9</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>All other errors.</description>
+				</define>
+			</definition>
+			<definition name="XOCCARDCP_LEN_" definitionType="enum">
+				<name>Length</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The following definitions all define lengths of arrays used in structures defined later in this document.</description>
+				<define name="XOCCARDCP_LEN_AUTH_KEY">
+					<value base="10">20</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_DEVICE_CERTIFICATE">
+					<value base="10">2048</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_MANUFACTURER_CERTIFICATE">
+					<value base="10" allow_dup="yes">2048</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_DH_PUBLIC_KEY">
+					<value base="10">128</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_DH_SIGNATURE">
+					<value base="10" allow_dup="yes">128</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_HOST_ID">
+					<value base="10">5</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_CARD_ID">
+					<value base="10">8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_NONCE">
+					<value base="10" allow_dup="yes">8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_CP_KEY">
+					<value base="10">7</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_CCI_AUTH">
+					<value base="10" allow_dup="yes">20</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XOCCARDCP_LEN_CCI_ACK">
+					<value base="10" allow_dup="yes">20</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xoccardcp_initialise" offset="0">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Initialises the CableCARD Content Protection API library.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="priority" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccardcp_terminate" offset="1">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Terminate the CableCARD Content Protection library.</description>
+				<returns>void</returns>
+			</function>
+			<type name="XoccardcpRecoverablePrivateDataBlob">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is used to pass an array of private data from the helper to and from the client.</use>
+					<member type="uint32_t" direction="both" name="dataBlobSize" argPassMode="byVal">
+						<use>The size in bytes of the array pointed to by pDataBlob.</use>
+					</member>
+					<member type="uint8_t" direction="both" name="pDataBlob" argPassMode="byRef">
+						<use>An array of data, whose contents are opaque to the client.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XoccardcpCardId">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<typeDef fulltype="uint8_t %s[XOCCARDCP_LEN_CARD_ID]" dimension="XOCCARDCP_LEN_CARD_ID"/>
+			</type>
+			<type name="XoccardcpCertificateData">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is used to pass the host’s or card’s device and manufacturer certificates and Diffie-Hellman Key information.</use>
+					<member type="uint8_t" direction="out" name="deviceCertificate" dimension="XOCCARDCP_LEN_DEVICE_CERTIFICATE" argPassMode="byVal">
+						<use>The device certificate of the CableCARD in the given slot.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="manufacturerCertificate" dimension="XOCCARDCP_LEN_MANUFACTURER_CERTIFICATE" argPassMode="byVal">
+						<use>The manufacturer certificate of the CableCARD in the given slot.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="dhPublickey" dimension="XOCCARDCP_LEN_DH_PUBLIC_KEY" argPassMode="byVal">
+						<use>The Diffie-Hellman public key of the CableCARD in the given slot.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="dhSignature" dimension="XOCCARDCP_LEN_DH_SIGNATURE" argPassMode="byVal">
+						<use>The signature of the Diffie-Hellman public key.</use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="true" name="xoccardcp_store_private_blob_callback_fp" offset="2" TypedefFuncPtr="yes">
+				<name>Callback Function Pointer</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Causes the client to store a private data blob persistently.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+				<parameter type="XoccardcpRecoverablePrivateDataBlob" fulltype="XoccardcpRecoverablePrivateDataBlob *const %s" direction="in" name="pBlob" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xoccardcp_open" offset="3">
+				<name>Open</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Prepares the helper library for CP related communications with the CableCARD.</description>
+				<type name="XoccardcpOpenInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to pass initialisation parameters to the function.</use>
+						<member type="uint32_t" direction="in" name="cpResourceId" argPassMode="byVal">
+							<use>The host CP resource id (including type and version).
+The minimum version is Version 3, and the maximum is defined by the CableCARD Copy Protection 2.0 specification OC-SP-CCCP2.0-I130418.
+</use>
+						</member>
+						<member type="XoccardcpRecoverablePrivateDataBlob" direction="in" name="pRetrievedPrivateBlob" argPassMode="byRef">
+							<use>Pointer to the helper private data blob retrieved by the client from persistent storage. This member may be NULL if the blob is not available or has not been stored previously.</use>
+						</member>
+						<member type="xoccardcp_store_private_blob_callback_fp" direction="in" name="storePrivateBlobCallback" argPassMode="byVal">
+							<use>Pointer to a function that the helper may call to ask the client to store the private data blob.</use>
+						</member>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+				<parameter type="XoccardcpOpenInfo" fulltype="XoccardcpOpenInfo *%s" direction="in" name="pInfo" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xoccardcp_close" offset="4">
+				<name>Close</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Indicates that the client is no longer using a given slot.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xoccardcp_get" offset="5">
+				<name>Get</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<definition name="XOCCARDCP_GET_" definitionType="enum">
+					<name>Request Identifier</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The following definitions choose the information that the function shall return.</description>
+					<define name="XOCCARDCP_GET_CAPS_HIGHEST_CP_RESOURCE_ID_SUPPORTED">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Return the highest CP Resource ID supported by the helper.
+Note	The client may query the highest supported CP Resource ID before it has opened any slots with xoccardcp_open(). All other definitions below require a slot to have been opened.</description>
+					</define>
+					<define name="XOCCARDCP_GET_HOST_AUTH_KEY">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Return the host’s Authorisation Key. This is used to allow the card to verify that it has previously bound to the host.</description>
+					</define>
+					<define name="XOCCARDCP_GET_HOST_CERTIFICATES_DATA">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Return the host’s certificate. This is used by the card during binding.</description>
+					</define>
+					<define name="XOCCARDCP_GET_HOST_ID">
+						<value base="10">3</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Return the HostID. This is used for ID reporting, validation and authorisation.</description>
+					</define>
+					<define name="XOCCARDCP_GET_CARD_ID">
+						<value base="10">4</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>Return the CardID. This is used for ID reporting, validation and authorisation.</description>
+					</define>
+				</definition>
+				<type name="XoccardcpHighestSupportedResourceId">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<typeDef fulltype="uint32_t %s"/>
+				</type>
+				<type name="XoccardcpAuthKeyData">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<typeDef fulltype="uint8_t %s[XOCCARDCP_LEN_AUTH_KEY]" dimension="XOCCARDCP_LEN_AUTH_KEY"/>
+				</type>
+				<type name="XoccardcpHostId">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<typeDef fulltype="uint8_t %s[XOCCARDCP_LEN_HOST_ID]" dimension="XOCCARDCP_LEN_HOST_ID"/>
+				</type>
+				<type name="XoccardcpGetInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to request host copy protection related data.</use>
+						<member type="uint32_t" direction="in" name="slot" argPassMode="byVal">
+							<use>Specifies the CableCARD slot containing the CableCARD associated with the query. Shall be a slot previously opened with xoccardcp_open().</use>
+						</member>
+						<member type="uint32_t" direction="in" name="name" argPassMode="byVal">
+							<use>One of the XOCCARDCP_GET_* definitions. This member determines the data that should be returned. See the following members for details.</use>
+						</member>
+						<union name="uOut">
+							<use></use>
+							<member type="XoccardcpHighestSupportedResourceId" direction="out" name="supportedResourceId" argPassMode="byVal">
+								<use>If the name member has value XOCCARD_GET_CAPS_HIGHEST_CP_RESOURCE_ID_SUPPORTED then this member of the union is used to return the highest supported CP resource supported by the helper.</use>
+							</member>
+							<member type="XoccardcpAuthKeyData" direction="out" name="hostAuthKeyData" argPassMode="byVal">
+								<use>If the name member has value XOCCARD_GET_HOST_AUTH_KEY then this member of the union is used to return the appropriate information.</use>
+							</member>
+							<member type="XoccardcpCertificateData" direction="out" name="hostCertificateData" argPassMode="byVal">
+								<use>If the name member has value XOCCARD_GET_HOST_CERTIFICATE_DATA then this member of the union is used to return the host’s certificate information.</use>
+							</member>
+							<member type="XoccardcpHostId" direction="out" name="hostId" argPassMode="byVal">
+								<use>If the name member has value XOCCARD_GET_HOST_ID then this member of the union is used to return the appropriate information.</use>
+							</member>
+							<member type="XoccardcpCardId" direction="out" name="cardId" argPassMode="byVal">
+								<use>If the name member has value XOCCARD_GET_CARD_ID then this member of the union is used to return the appropriate information.
+The client shall only use XOCCARD_GET_CARD_ID after a call to either xoccardcp_verify_card_certificates() or xoccardcp_generate(XOCCARDCP_GENERATE_CP_KEYS) has returned successfully.
+</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XoccardcpGetInfo" fulltype="XoccardcpGetInfo *%s" direction="both" name="pInfo" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xoccardcp_generate" offset="6">
+				<name>Generate</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Generate host copy protection cryptographic information.</description>
+				<definition name="XOCCARDCP_GENERATE_" definitionType="enum">
+					<name>Request Identifier</name>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>These definitions choose the cryptographic function that shall be performed.</description>
+					<define name="XOCCARDCP_GENERATE_AUTH_KEY">
+						<value base="10">0</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The helper shall use the card’s Diffie-Hellman public key, stored secrets and a generated random number to generate a shared authentication key. Calling this request may result in a call to the callback function xoccardcp_store_private_blob_callback().</description>
+					</define>
+					<define name="XOCCARDCP_GENERATE_CP_KEYS">
+						<value base="10">1</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The helper shall use the CardID, the card’s nonce, its own nonce, the Diffie-Hellman key and the Authorisation key to generate a CP Key. To use this request, the client must have previously authenticated with the card and requested XOCCARDCP_GENERATE_HOST_CP_KEY_NONCE (see below) to generate the nonce.</description>
+					</define>
+					<define name="XOCCARDCP_GENERATE_CCI_ACK">
+						<value base="10">2</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The helper shall use the CCI bits (Copy Control Information), the card’s nonce, its own nonce, the current CP Key, the MPEG program number, MPEG ECM pid, and ltsid to generate an acknowledgement message for the given CCI authentication message. To use this request, the client must have previously authenticated with the card and requested XOCCARDCP_GENERATE_HOST_CP_CCI_NONCE (see below) to generate the nonce.</description>
+					</define>
+					<define name="XOCCARDCP_GENERATE_HOST_CP_KEY_NONCE">
+						<value base="10">3</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The helper shall generate a nonce (random value) to be used for generating the next set of CP Keys for this card.</description>
+					</define>
+					<define name="XOCCARDCP_GENERATE_HOST_CCI_NONCE">
+						<value base="10">4</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The helper shall generate a nonce (random value) to be used by the card to authenticate a CCI message.</description>
+					</define>
+				</definition>
+				<type name="XoccardcpGenerateAuthKeyRequestParams">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure carries the card Diffie-Hellman public key  in unsigned integer, most significant byte first order.</use>
+						<member type="uint8_t" direction="in" name="cardDhPublicKey" dimension="XOCCARDCP_LEN_DH_PUBLIC_KEY" argPassMode="byVal">
+							<use></use>
+						</member>
+					</struct>
+				</type>
+				<type name="XoccardcpGenerateCpKeysRequestParams">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure carries the information required to generate a CP Key.</use>
+						<member type="XoccardcpCardId" direction="in" name="cardId" argPassMode="byVal">
+							<use>The cardId of the cableCARD.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="cardCpKeyNonce" dimension="XOCCARDCP_LEN_NONCE" argPassMode="byVal">
+							<use>A nonce provided by the cableCARD, in unsigned integer most significant byte first order.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="XoccardcpGenerateCciAckRequestParams">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure carries the information needed to generate a Copy Control Information Acknowledgement message.</use>
+						<member type="uint8_t" direction="in" name="cardCciNonce" dimension="XOCCARDCP_LEN_NONCE" argPassMode="byVal">
+							<use>A nonce provided by the cableCARD, in unsigned integer most significant byte first order.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="cardCciData" argPassMode="byVal">
+							<use>The Copy Control Information byte from the card.</use>
+						</member>
+						<member type="uint16_t" direction="in" name="programNumber" argPassMode="byVal">
+							<use>The MPEG program number</use>
+						</member>
+						<member type="uint8_t" direction="in" name="cardCciAuth" dimension="XOCCARDCP_LEN_CCI_AUTH" argPassMode="byVal">
+							<use>The authentication data sent by the card, in unsigned integer most significant byte first order.</use>
+						</member>
+						<member type="uint8_t" direction="in" name="ltsid" argPassMode="byVal">
+							<use>The LTSID of the MPEG stream carrying the program whose CCI information is being acknowledged.</use>
+						</member>
+						<member type="uint16_t" direction="in" name="ecmPid" argPassMode="byVal">
+							<use>The MPEG PID carrying the ECMs used to descramble the program.</use>
+						</member>
+					</struct>
+				</type>
+				<type name="XoccardcpCPKeys">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure is used to return generated CPKeys.</use>
+						<member type="uint8_t" direction="out" name="keyA" dimension="XOCCARDCP_LEN_CP_KEY" argPassMode="byVal">
+							<use>CPKeyA</use>
+						</member>
+						<member type="uint8_t" direction="out" name="keyB" dimension="XOCCARDCP_LEN_CP_KEY" argPassMode="byVal">
+							<use>CPKeyB</use>
+						</member>
+					</struct>
+				</type>
+				<type name="XoccardcpCciAck">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<typeDef fulltype="uint8_t %s[XOCCARDCP_LEN_CCI_ACK]" dimension="XOCCARDCP_LEN_CCI_ACK"/>
+				</type>
+				<type name="XoccardcpHostNonce">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<typeDef fulltype="uint8_t %s[XOCCARDCP_LEN_NONCE]" dimension="XOCCARDCP_LEN_NONCE"/>
+				</type>
+				<type name="XoccardcpGenerateInfo">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>This structure controls which cryptographic function is invoked, carries any parameters required for that function, and returns any results of that function.</use>
+						<member type="uint32_t" direction="in" name="slot" argPassMode="byVal">
+							<use>Specifies the CableCARD slot containing the CableCARD associated with the query. Shall be a slot previously opened with xoccardcp_open().</use>
+						</member>
+						<member type="uint32_t" direction="in" name="name" argPassMode="byVal">
+							<use>One of the XOCCARDCP_GENERATE_* definitions. This member determines the cryptographic function that should be invoked.</use>
+						</member>
+						<union name="uIn">
+							<use>This union is used to provide different input parameters to the function depending on the value in the name parameter. It is not used when name has the values XOCCARDCP_GENERATE_HOST_CP_KEY_NONCE or XOCCARDCP_GENERATE_HOST_CCI_NONCE.</use>
+							<member type="XoccardcpGenerateAuthKeyRequestParams" direction="in" name="generateAuthKeyData" argPassMode="byVal">
+								<use>Valid if name is XOCCARD_GENERATE_AUTH_KEY.
+Shall contain the information required to generate the authentication key.
+</use>
+							</member>
+							<member type="XoccardcpGenerateCpKeysRequestParams" direction="in" name="generateCpKeysReqParams" argPassMode="byVal">
+								<use>Valid if name is XOCCARD_GENERATE_CP_KEYS.
+Shall contain the information required to generate a CP Key.
+</use>
+							</member>
+							<member type="XoccardcpGenerateCciAckRequestParams" direction="in" name="generateCciAckReqParams" argPassMode="byVal">
+								<use>Valid if name is XOCCARD_GENERATE_CCI_ACK.
+Shall contain the information required to generate a CCI acknowledgement.
+</use>
+							</member>
+							<member type="void" direction="in" name="pInput" argPassMode="byRef">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+						<union name="uOut">
+							<use>This union is used to carry the output of the function. It’s contents depend on the value in the name parameter.
+It is not used when name has the value XOCCARDCP_GENERATE_AUTH_KEY.
+</use>
+							<member type="XoccardcpCPKeys" direction="out" name="cpKeys" argPassMode="byVal">
+								<use>Valid if name is XOCCARD_GENERATE_CP_KEYS.
+Shall contain the generated CP Keys.
+</use>
+							</member>
+							<member type="XoccardcpCciAck" direction="out" name="cciAck" argPassMode="byVal">
+								<use>Valid if name is XOCCARD_GENERATE_CCI_ACK.
+Shall contain the generated acknowledgement data.
+</use>
+							</member>
+							<member type="XoccardcpHostNonce" direction="out" name="hostNonce" argPassMode="byVal">
+								<use>Valid if name is XOCCARD_GENERATE_HOST_CP_KEY_NONCE. or XOCCARD_GENERATE_HOST_CCI_NONCE.</use>
+							</member>
+							<member type="void" direction="out" name="pOutput" argPassMode="byRef">
+								<use>Reserved for future use.</use>
+							</member>
+						</union>
+					</struct>
+				</type>
+				<returns>int32_t</returns>
+				<parameter type="XoccardcpGenerateInfo" fulltype="XoccardcpGenerateInfo *%s" direction="both" name="pInfo" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xoccardcp_verify_card_certificates" offset="7">
+				<name>Validate Certificates</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="slot" argPassMode="byVal"/>
+				<parameter type="XoccardcpCertificateData" fulltype="XoccardcpCertificateData *%s" direction="in" name="pCardCertificates" argPassMode="byRef"/>
+			</function>
+		</interface>
+	</group>
+</helper>

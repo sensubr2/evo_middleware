@@ -1,0 +1,199 @@
+/* Modifications by Jungo Ltd. Copyright (c) 2011 Jungo Ltd. All Rights reserved */
+/*
+ * Copyright (c) 2004 The NetBSD Foundation, Inc.
+ * All rights reserved.
+ *
+ * This code is derived from software contributed to The NetBSD Foundation
+ * by Lennart Augustsson (lennart@augustsson.net) and by Charles M. Hannum.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. All advertising materials mentioning features or use of this software
+ *    must display the following acknowledgement:
+ *        This product includes software developed by the NetBSD
+ *        Foundation, Inc. and its contributors.
+ * 4. Neither the name of The NetBSD Foundation nor the names of its
+ *    contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
+ * ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+ * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * To avoid having 1024 TDs for each isochronous transfer we introduce
+ * a virtual frame list.  Every UHCI_VFRAMELIST_COUNT entries in the real
+ * frame list points to a non-active TD.  These, in turn, form the
+ * starts of the virtual frame list.  This also has the advantage that it
+ * simplifies linking in/out of TDs/QHs in the schedule.
+ * Furthermore, initially each of the inactive TDs point to an inactive
+ * QH that forms the start of the interrupt traffic for that slot.
+ * Each of these QHs point to the same QH that is the start of control
+ * traffic.  This QH points at another QH which is the start of the
+ * bulk traffic.
+ *
+ * UHCI_VFRAMELIST_COUNT should be a power of 2 and <= UHCI_FRAMELIST_COUNT.
+ */
+#define UHCI_VFRAMELIST_COUNT 128
+
+typedef struct uhci_soft_qh uhci_soft_qh_t;
+typedef struct uhci_soft_td uhci_soft_td_t;
+
+typedef union {
+    struct uhci_soft_qh *sqh;
+    struct uhci_soft_td *std;
+} uhci_soft_td_qh_t;
+
+/*
+ * An interrupt info struct contains the information needed to
+ * execute a requested routine when the controller generates an
+ * interrupt.  Since we cannot know which transfer generated
+ * the interrupt all structs are linked together so they can be
+ * searched at interrupt time.
+ */
+typedef struct uhci_intr_info {
+    struct uhci_softc *sc;
+    usbd_xfer_handle xfer;
+    uhci_soft_td_t *stdstart;
+    uhci_soft_td_t *stdend;
+    LIST_ENTRY(uhci_intr_info) list;
+#ifdef DEBUG
+    int_t isdone;
+#endif
+} uhci_intr_info_t;
+
+struct uhci_xfer {
+    struct usbd_xfer xfer;
+    uhci_intr_info_t iinfo;
+    int_t curframe;
+};
+
+#define UXFER(xfer) ((struct uhci_xfer *)(xfer))
+
+/*
+ * Extra information that we need for a TD.
+ */
+struct uhci_soft_td {
+    uhci_td_t td;		/* The real TD, must be first */
+    uhci_soft_td_qh_t link; 	/* soft version of the td_link field */
+    uhci_physaddr_t physaddr;	/* TD's physical address. */
+};
+/*
+ * Make the size such that it is a multiple of UHCI_TD_ALIGN.  This way
+ * we can pack a number of soft TD together and have the real TD well
+ * aligned.
+ * NOTE: Minimum size is 32 bytes.
+ */
+#define UHCI_STD_SIZE \
+    ((sizeof (struct uhci_soft_td) + UHCI_TD_ALIGN - 1) / \
+    UHCI_TD_ALIGN * UHCI_TD_ALIGN)
+/* Allocate chunks an 8th of a page long */
+#define UHCI_STD_CHUNK (PAGE_SIZE / UHCI_STD_SIZE / 8)
+
+/*
+ * Extra information that we need for a QH.
+ */
+struct uhci_soft_qh {
+    uhci_qh_t qh;		/* The real QH, must be first */
+    uhci_soft_qh_t *hlink;	/* soft version of qh_hlink */
+    uhci_soft_td_t *elink;	/* soft version of qh_elink */
+    uhci_physaddr_t physaddr;	/* QH's physical address. */
+    int_t pos;			/* Timeslot position */
+};
+/* See comment about UHCI_STD_SIZE. */
+#define UHCI_SQH_SIZE \
+    ((sizeof (struct uhci_soft_qh) + UHCI_QH_ALIGN - 1) / \
+    UHCI_QH_ALIGN * UHCI_QH_ALIGN)
+/* Allocate chunks an 8th of a page long */
+#define UHCI_SQH_CHUNK (PAGE_SIZE / UHCI_SQH_SIZE / 8)
+
+/*
+ * Information about an entry in the virtual frame list.
+ */
+struct uhci_vframe {
+    uhci_soft_td_t *htd;	/* pointer to dummy TD */
+    uhci_soft_td_t *etd;	/* pointer to last TD */
+    uhci_soft_qh_t *hqh;	/* pointer to dummy QH */
+    uhci_soft_qh_t *eqh;	/* pointer to last QH */
+    uint_t bandwidth;		/* max bandwidth used by this frame */
+};
+
+#define UHCI_SCFLG_DONEINIT	0x0001	/* uhci_init() done */
+#define UHCI_SCFLG_RUN_RESUME	0x0002	/* try resuming the host */
+
+typedef struct uhci_dma_allocs {
+    LIST_ENTRY(uhci_dma_allocs) list;
+    jdma_handle	dma;
+} uhci_dma_allocs_t;
+
+typedef struct uhci_softc {
+    struct usbd_bus sc_bus;		/* base device */
+    int_t sc_flags;
+
+    jbus_resource_h io_res;
+    jbus_resource_h irq_res;
+    void *interrupt_h;
+
+    uhci_physaddr_t *sc_pframes;
+    jdma_handle sc_dma;
+    struct uhci_vframe sc_vframes[UHCI_VFRAMELIST_COUNT];
+
+    uhci_soft_qh_t *sc_lctl_start;	/* dummy QH for low speed control */
+    uhci_soft_qh_t *sc_lctl_end;	/* last control QH */
+    uhci_soft_qh_t *sc_hctl_start;	/* dummy QH for high speed control */
+    uhci_soft_qh_t *sc_hctl_end;	/* last control QH */
+    uhci_soft_qh_t *sc_bulk_start;	/* dummy QH for bulk */
+    uhci_soft_qh_t *sc_bulk_end;	/* last bulk transfer */
+    uhci_soft_qh_t *sc_last_qh;	        /* dummy QH at the end */
+    uint32_t sc_loops;		        /* number of QHs that wants looping */
+
+    uhci_soft_td_t *sc_freetds;	        /* TD free list */
+    uhci_soft_qh_t *sc_freeqhs;	        /* QH free list */
+
+    uint8_t  sc_addr;		        /* device address */
+    uint8_t  sc_conf;		        /* device configuration */
+
+    uint8_t  sc_saved_sof;
+    uint16_t sc_saved_frnum;
+
+    char sc_isreset;
+    bool_t sc_suspend;
+    char sc_dying;
+
+    LIST_HEAD(uhci_sc_intrhead, uhci_intr_info) sc_intrhead;
+    LIST_HEAD(uhci_sc_dma_allocs, uhci_dma_allocs) sc_dma_allocs;
+
+    /* Info for the root hub interrupt channel. */
+    int_t sc_ival;			/* time between root hub intrs */
+    usbd_xfer_handle sc_intr_xfer;	/* root hub interrupt transfer */
+    jtask_h sc_poll_handle;
+
+    char sc_vendor[16];		        /* vendor string for root hub */
+    int_t sc_id_vendor;		        /* vendor ID for root hub */
+
+    jdevice_t sc_child;		        /* /dev/usb# device */
+} uhci_softc_t;
+
+result_t  	uhci_hw_init(uhci_softc_t *sc);
+int_t		uhci_intr(void *v);
+void		uhci_softintr(void *v);
+result_t	uhci_hw_uninit(uhci_softc_t *sc, int_t flags);
+void		uhci_freemem(uhci_softc_t *sc);
+
+void		uhci_shutdown(void *v);
+

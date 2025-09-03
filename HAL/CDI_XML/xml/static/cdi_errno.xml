@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+  <version startissue="0">
+    <filename>CDI/include/cdi_errno.h</filename>
+    <contents>/*
+CDI header file for CDI errno definitions inclusion.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_ERRNO_H__
+#define __NDS_CDI_ERRNO_H__
+
+/* The following header contains the platform ERRNO definitions
+   that need to be defined for CDI.
+   The rest of this header checks that the platform ERRNO header has been fully
+   defined.
+*/
+#include CDI_IOCTL_DEFINITIONS
+
+/* Smartcard reader chapter devices. */
+#ifndef ECARDREMOVED
+#error ECARDREMOVED not defined.
+#endif
+
+#ifndef ECARDNOTRESPONDING
+#error ECARDNOTRESPONDING not defined.
+#endif
+
+/* Common Interface chapter devices. */
+#ifndef EMODULEREMOVED
+#error EMODULEREMOVED not defined.
+#endif
+
+#endif /* __NDS_CDI_ERRNO_H__ */
+/* End of File. */</contents>
+  </version>
+</staticheader>

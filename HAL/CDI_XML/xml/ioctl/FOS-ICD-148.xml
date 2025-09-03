@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<cdi name="nsk" xmlns:prof="http://com.nds/profilebuilder">
+	<documentIdentifier issue="1">FOS-ICD-148</documentIdentifier>
+	<name>MediaHighway Fusion OS Common Driver Interface [Version 2] SARFT Supplement</name>
+	<cdiIncludeFile/>
+	<group name="Front Ends" groupID="CDI_FE_ID">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_TUNER_BASE" name="Tuner">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="multiple">tuner</deviceEntry>
+			<cdiIncludeFile>CDI/include/sarfttunerabss.h</cdiIncludeFile>
+			<cdiIncludes>tuner.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<customisationType mandatory="false">TunerCapsABSS</customisationType>
+			</customisations>
+			<definition name="TUNER_MODE_" definitionType="bitfield">
+				<name>Tuner Mode</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>The tuner mode definitions are used to report or set the mode of the Tuner device. The ioctl TUNER_GET_MODES returns a bitfield indicating which modes the tuner supports.
+</description>
+				<define name="TUNER_MODE_ABS_S">
+					<value base="ref">TUNER_MODE_RESERVED_1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="TunerCapsABSS">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>The TunerCapsABSS structure contains the capabilities of an ABS S tuner. This structure is pointed to by the reserved member of the TunerCapsV1 structure, used by the ioctl TUNER_GET_CAPS.</use>
+					<member type="uint32_t" direction="out" name="frequencyMin" argPassMode="byVal">
+						<use>Minimum frequency in kHz.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="frequencyMax" argPassMode="byVal">
+						<use>Maximum frequency in kHz.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="symbolRateMin" argPassMode="byVal">
+						<use>Minimum supported symbol rate in symbols per second.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="symbolRateMax" argPassMode="byVal">
+						<use>Maximum supported symbol rate in symbols per second.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="carrierLockTimeMax" argPassMode="byVal">
+						<use>The maximum time needed to achieve carrier lock in milliseconds. See section Common Fields in Tuner Structures, sub-heading Carrier Lock Time in Chapter 3 of FOS ICD 039.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="signalStrengthMin" argPassMode="byVal">
+						<use>The minimum value that the signalStrength field in the TunerStatus struct shall reach. See section Common Fields in Tuner Structures, sub-heading Signal Strength in Chapter 3 of FOS ICD 039.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="signalStrengthMax" argPassMode="byVal">
+						<use>The maximum value that the signalStrength field in the TunerStatus struct shall reach. See section Common Fields in Tuner Structures, sub-heading Signal Strength in Chapter 3 of FOS ICD 039.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="numLNBConnections" argPassMode="byVal">
+						<use>The number of different LNB devices to which this tuner can attach.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="TunerTuneABSS">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>The TunerTuneABSS structure contains the tuning parameters required to tune an ABS S tuner. This structure is pointed to by the reserved member of the TunerTune structure used in the ioctl TUNER_TUNE.</use>
+					<member type="uint32_t" direction="in" name="frequency" argPassMode="byVal">
+						<use>L-Band frequency in kHz (not including the LNB offset). See section Common Fields in Tuner Structures, sub-heading Frequency in Chapter 3 of FOS ICD 039.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="symbolRate" argPassMode="byVal">
+						<use>Symbol rate in symbols per second.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="modulation" argPassMode="byVal">
+						<use>The modulation scheme used. This shall be one of TUNER_MODULATION_QPSK, TUNER_MODULATION_8PSK or TUNER_PSK_MODULATION_AUTO.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="inversion" argPassMode="byVal">
+						<use>Spectrum inversion. See section Common Fields in Tuner Structures, sub-heading Inversion in Chapter 3 of FOS ICD 039.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="TunerStatusABSS">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>The TunerStatusABSS structure contains the status of an ABS S Tuner device. This structure is pointed to by the reserved member of the TunerStatus structure used in the ioctl TUNER_GET_STATUS.</use>
+					<member type="uint32_t" direction="out" name="frequency" argPassMode="byVal">
+						<use>Current tuned L-band frequency in kHz (0 if not tuned). See section Common Fields in Tuner Structures, sub-heading Frequency in Chapter 3 of FOS ICD 039.</use>
+					</member>
+					<member type="uint32_t" direction="out" name="symbolRate" argPassMode="byVal">
+						<use>Current tuned symbol rate, in symbols per second (0 if not tuned).</use>
+					</member>
+					<member type="uint32_t" direction="out" name="berWindow" argPassMode="byVal">
+						<use>Bit Error Rate window.
+This specifies the number of bits tested for errors since the previous call to this function. See section Common Fields in Tuner Structures, sub-heading Bit Error Rate in Chapter 3 of FOS ICD 039.
+</use>
+					</member>
+					<member type="uint32_t" direction="out" name="berCount" argPassMode="byVal">
+						<use>Bit Error Rate count.
+The number of bit errors detected and corrected within the last berWindow number of bits. See section Common Fields in Tuner Structures, sub-heading Bit Error Rate in Chapter 3 of FOS ICD 039.
+</use>
+					</member>
+					<member type="uint8_t" direction="out" name="signalStrength" argPassMode="byVal">
+						<use>Current Signal Strength. See section Common Fields in Tuner Structures, sub-heading Signal Strength in Chapter 3 of FOS ICD 039.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="inversion" argPassMode="byVal">
+						<use>Spectrum inversion. See section Common Fields in Tuner Structures, sub-heading Inversion in Chapter 3 of FOS ICD 039.</use>
+					</member>
+					<member type="uint8_t" direction="out" name="signalStatus" argPassMode="byVal">
+						<use>Current signal status. A bitfield containing zero or more of the tuner signal status named bits defined in section Tuner Signal Status Definitions in Chapter 3 of FOS ICD 039.</use>
+					</member>
+				</struct>
+			</type>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+		</deviceClass>
+	</group>
+	<group name="Video and Image Decoding" groupID="CDI_DECODERS_ID">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_VIDDEC_BASE" name="Video Decoder">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="multiple">videodecoder</deviceEntry>
+			<cdiIncludeFile>CDI/include/sarftvideodecoderavs.h</cdiIncludeFile>
+			<cdiIncludes>videodecoder.h</cdiIncludes>
+			<definition name="VIDEO_DECODER_ENCODED_FORMAT_" definitionType="bitfield">
+				<name>Video Encoding Formats</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>AVS encoded video as defined by GB/T 20090.2—2006  Information Technology: Advanced Audio Video Code — Part 2: Video.</description>
+				<define name="VIDEO_DECODER_ENCODED_FORMAT_AVS">
+					<value base="ref">VIDEO_DECODER_ENCODED_FORMAT_RESERVED_1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="VIDEO_DECODER_CODEC_PROF_AVS_" definitionType="bitfield">
+				<name>Codec Profile</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="VIDEO_DECODER_CODEC_PROF_AVS_BP">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="VIDEO_DECODER_CODEC_PROF_LEVEL_AVS_" definitionType="bitfield">
+				<name></name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="VIDEO_DECODER_CODEC_PROF_LEVEL_AVS_L2_0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="VIDEO_DECODER_CODEC_PROF_LEVEL_AVS_L4_0">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="VIDEO_DECODER_CODEC_PROF_LEVEL_AVS_L4_2">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="VIDEO_DECODER_CODEC_PROF_LEVEL_AVS_L6_0">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="VIDEO_DECODER_CODEC_PROF_LEVEL_AVS_L6_2">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<function name="open">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+			</function>
+		</deviceClass>
+	</group>
+</cdi>

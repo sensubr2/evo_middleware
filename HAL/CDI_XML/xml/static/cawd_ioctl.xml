@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE staticheader SYSTEM 'static.dtd'>
+
+<staticheader>
+	<version startissue="0">
+		<filename>CDI/include/cawd_ioctl.h</filename>
+		<contents>/*
+CDI header file for CAWD IOCTL definitions.
+This file is immutable. Do not edit.
+*/
+
+#ifndef __NDS_CDI_CAWD_IOCTL_H__
+#define __NDS_CDI_CAWD_IOCTL_H__
+
+#include &lt;common_ioctl.h&gt;
+
+
+/* CAWD Supplement device */
+#ifndef CDI_CAWD_ID
+#ifdef __NDS_CDI_STRICT_IOCTL
+#error CDI_CAWD_ID not defined.
+#else
+#define CDI_CAWD_ID CDI_INVALID_ID
+#endif 
+#endif
+
+#define CDI_DEV_CAWD_BASE   (0x0U)
+
+#endif /* __NDS_CDI_CAWD_IOCTL_H__ */
+/* End of File. */
+
+		</contents>
+	</version>
+</staticheader>

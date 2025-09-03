@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+
+<helper name="IP tunnelling helper" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="2">FOS-ICD-150</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface IP Tunnelling Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="IP_TUNNELLING_STORAGE_BASE" name="general">
+			<creation>
+				<documentIdentifier issue="1" />
+			</creation>
+			<description>This document describes the functions for IP datagram tunnelling used by a Fusion-OS client to configure and use an IP tunnel in an operating system-independent manner. Such functionality is not offered by the operating system defined by IEEE Std 1003.1-2004 which is the basis of Fusion-OS.</description>
+			<apiEntry apiType="singleton">IP Tunnelling</apiEntry>
+			<helperIncludeFile>CDI/nds/xiptun.h</helperIncludeFile>
+			<helperIncludes>nds/xnet.h</helperIncludes>
+			<function mandatory="true" name="xnet_ipdatagram_tunnel_open" offset="1">
+				<name>Open IP Datagram Tunnel</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Opens a IP datagram tunnel into the IP stack and returns a file descriptor.</description>
+				<returns>int</returns>
+			</function>
+			<function mandatory="true" name="xnet_ipdatagram_tunnel_close" offset="2">
+				<name>Close IP Datagram Tunnel</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Close the IP datagram tunnel.</description>
+				<returns>void</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="tunnelFd" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xnet_ipdatagram_tunnel_get_if" offset="3">
+				<name>Get IP Datagram Tunnel Interface Name</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Get the name of the interface associated with the IP datagram tunnel.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="tunnelFd" argPassMode="byVal"/>
+				<parameter type="XNetIfName" fulltype="XNetIfName * const %s" direction="out" name="ifName" argPassMode="byRef"/>
+			</function>
+		</interface>
+	</group>
+</helper>

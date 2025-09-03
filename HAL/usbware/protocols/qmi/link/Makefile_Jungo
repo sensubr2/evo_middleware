@@ -1,0 +1,15 @@
+#*  Jungo Confidential, Copyright (c) 2009 Jungo Ltd.  http://www.jungo.com *
+TOPDIR=../../..
+
+include $(TOPDIR)/envir.mak
+
+C_INCLUDES += \
+	-I$(TOPDIR)/protocols/qmi/include \
+	-I$(TOPDIR)/protocols/qmi/service
+
+C_OBJS = qmi_link.$(OBJ_EXT)
+	 
+L_TARGET = qmi_link.$(LIB_EXT)
+
+include $(TOPDIR)/rules.mak
+

@@ -1,0 +1,574 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE interface SYSTEM "functional.dtd">
+<interface name="storage">
+	<documentIdentifier issue="10"/>
+	<header name="nds/xstore.h">
+		<status cre="0"/>
+		<includes name="nds/xlarge.h"><status cre="0"/></includes>
+		<includes name="nds/xdirect.h"><status cre="0"/></includes>
+		<section name="Common Definitions and Types">
+			<status cre="0"/>
+			<typedef name="xoff_t" definition="xint64_t"><status cre="0"/></typedef>
+			<define name="XSTORE_STORAGE_TYPE_FLASH">
+				<status cre="0"></status>
+				<definition>(0x04)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_NVRAM">
+				<status cre="0"></status>
+				<definition>(0x05)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_RAM">
+				<status cre="0"></status>
+				<definition>(0x06)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_MASS_STORAGE">
+				<status cre="0"></status>
+				<definition>(0x10)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_ATA">
+				<status cre="0" obs="5"></status>
+				<definition>(0x01)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_SATA">
+				<status cre="0" obs="5"></status>
+				<definition>(0x02)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_SCSI">
+				<status cre="0" obs="5"></status>
+				<definition>(0x03)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_ESATA">
+				<status cre="0" obs="5"></status>
+				<definition>(0x07)</definition>
+			</define>
+			<define name="XSTORE_STORAGE_TYPE_USB">
+				<status cre="0" obs="5"></status>
+				<definition>(0x09)</definition>
+			</define>
+		<define name="XSTORE_DEVICE_FEATURE_POWER_IDLE">
+			<status cre="0"></status>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XSTORE_DEVICE_FEATURE_POWER_STANDBY">
+			<status cre="0"></status>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XSTORE_DEVICE_FEATURE_POWER_SLEEP">
+			<status cre="0"></status>
+			<definition>(0x00000008)</definition>
+		</define>
+		<define name="XSTORE_DEVICE_FEATURE_REMOVABLE">
+			<status cre="0"></status>
+			<definition>(0x00000100)</definition>
+		</define>
+		<define name="XSTORE_DEVICE_FEATURE_NOT_PARTITIONABLE">
+			<status cre="0"></status>
+			<definition>(0x00000200)</definition>
+		</define>
+		<define name="XSTORE_DEVICE_FEATURE_ATA_PASSTHROUGH">
+			<status cre="0"></status>
+			<definition>(0x00000400)</definition>
+		</define>
+		<define name="XSTORE_DEVICE_FEATURE_SCSI_PASSTHROUGH">
+			<status cre="7"/>
+			<definition>(0x00000800)</definition>
+		</define>
+		<define name="XSTORE_POWER_NORMAL">
+			<status cre="0"></status>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XSTORE_POWER_IDLE">
+			<status cre="0"></status>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XSTORE_POWER_STANDBY">
+			<status cre="0"></status>
+			<definition>(0x00000004)</definition>
+		</define>
+		<define name="XSTORE_POWER_SLEEP">
+			<status cre="0"></status>
+			<definition>(0x00000008)</definition>
+		</define>
+		<typedef name="XStoreDeviceInfo">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="xint64_t" name="sectorCount"/>
+				<struct_elem type="DeviceName" name="device"/>
+				<struct_elem type="uint32_t" name="sectorSize"/>
+				<struct_elem type="uint32_t" name="deviceType"/>
+				<struct_elem type="uint32_t" name="features"/>
+				<struct_elem type="uint32_t" name="powerState"/>
+			</structure>
+		</typedef>
+		<define name="XSTORE_FS_UNUSED">
+			<status cre="0"/>
+			<definition>(0x00)</definition>
+		</define>
+<!-- Euggghhh. XSTORE_FS_XTV value changed between issues 5 and 6. -->
+		<define name="XSTORE_FS_XTV">
+			<status cre="0" rem="6"/>
+			<definition>(0x0D)</definition>
+		</define>
+		<define name="XSTORE_FS_XTV">
+			<status cre="6"/>
+			<definition>(0x01)</definition>
+		</define>
+		<define name="XSTORE_FS_NFS">
+			<status cre="0"/>
+			<definition>(0x20)</definition>
+		</define>
+		<define name="XSTORE_FS_UNSUPPORTED">
+			<status cre="6"/>
+			<definition>(0x5A)</definition>
+		</define>
+		<define name="XSTORE_FS_EXT2">
+			<status cre="0" obs="9"/>
+			<definition>(0x83)</definition>
+		</define>
+		<define name="XSTORE_FS_EXT3">
+			<status cre="0" obs="9"/>
+			<definition>(0x88)</definition>
+		</define>
+		<define name="XSTORE_FS_EXT_GENERIC">
+			<status cre="9"/>
+			<definition>(0x83)</definition>
+		</define>
+		<define name="XSTORE_FS_MHSBFS">
+			<status cre="0"/>
+			<definition>(0x89)</definition>
+		</define>
+		<define name="XSTORE_FS_MHFFS">
+			<status cre="0"/>
+			<definition>(0xA0)</definition>
+		</define>
+		<define name="XSTORE_FS_MHNVRAMFS">
+			<status cre="0"/>
+			<definition>(0xA2)</definition>
+		</define>
+		<define name="XSTORE_FS_MHPLUGFS">
+			<status cre="0"/>
+			<definition>(0xA4)</definition>
+		</define>
+		<define name="XSTORE_FS_JFFS2">
+			<status cre="0"/>
+			<definition>(0xA1)</definition>
+		</define>
+		<define name="XSTORE_FS_BLANK">
+			<status cre="0"/>
+			<definition>(0xFF)</definition>
+		</define>
+		<define name="XSTORE_PARTITION_FEATURE_READ_ONLY">
+			<status cre="0"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XSTORE_PARTITION_FEATURE_CHECKABLE">
+			<status cre="0"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XSTORE_PARTITION_FEATURE_EXT3">
+			<status cre="9"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<typedef name="XStorePartitionInfo">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="xint64_t" name="startSector"/>
+				<struct_elem type="xint64_t" name="numSectors"/>
+				<struct_elem type="DeviceName" name="device"/>
+				<struct_elem type="uint32_t" name="features"/>
+				<struct_elem type="uint8_t" name="type"/>
+			</structure>
+		</typedef>
+		<function name="xstore_initialise">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+		</function>
+		<function name="xstore_terminate">
+			<status cre="0"/>
+			<returns>void</returns>
+		</function>
+		<define name="XSTORE_FEATURE_REPARTITION_REBOOT">
+			<status cre="0"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_EXT2">
+			<status cre="0" obs="9"/>
+			<definition>(0x00000100)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_XTV">
+			<status cre="0"/>
+			<definition>(0x00000200)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_MHSBFS">
+			<status cre="0"/>
+			<definition>(0x00000400)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_MHFFS">
+			<status cre="0"/>
+			<definition>(0x00008000)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_MHNVRAMFS">
+			<status cre="0"/>
+			<definition>(0x00001000)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_EXT3">
+			<status cre="0" obs="9"/>
+			<definition>(0x00002000)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_NFS">
+			<status cre="0"/>
+			<definition>(0x00004000)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_JFFS2">
+			<status cre="0"/>
+			<definition>(0x00008000)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_FS_EXT_GENERIC">
+			<status cre="0"/>
+			<definition>(0x00010000)</definition>
+		</define>
+		<define name="XSTORE_FEATURE_HOTPLUG_SUPPORT">
+			<status cre="0" obs="5"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<function name="xstore_get_features">
+			<status cre="0"/>
+			<returns>void</returns>
+			<takes>uint32_t *</takes>
+		</function>
+		<define name="XSTORE_EVENT_DEVICE_PLUGGED">
+			<status cre="0" obs="5"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XSTORE_EVENT_DEVICE_UNPLUGGED">
+			<status cre="0" obs="5"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<function name="xstore_subscribe_events">
+			<status cre="0" obs="5"/>
+			<returns>void</returns>
+			<takes>const uint32_t</takes>
+		</function>
+		<typedef name="XStoreEvent">
+			<status cre="0" obs="5"/>
+			<structure name="">
+				<status cre="0" obs="5"/>
+				<struct_elem type="uint32_t" name="event"/>
+				<struct_elem type="DeviceName" name="device"/>
+			</structure>
+		</typedef>
+		<function name="xstore_poll">
+			<status cre="0" obs="5"/>
+			<returns>int32_t</returns>
+			<takes>XStoreEvent *</takes>
+			<takes>const int</takes>
+		</function>
+		<function name="xstore_get_num_devices">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>uint32_t *</takes>
+		</function>
+		<function name="xstore_get_device_info_by_num">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const uint32_t</takes>
+			<takes>XStoreDeviceInfo *</takes>
+		</function>
+		<function name="xstore_get_device_info_by_name">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const DeviceName</takes>
+			<takes>XStoreDeviceInfo *</takes>
+		</function>
+		<function name="xstore_get_num_partitions">
+			<status cre="0"/>
+			<returns>int</returns>
+			<takes>const DeviceName</takes>
+			<takes>uint32_t *</takes>
+		</function>
+		<function name="xstore_get_partition_info">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const DeviceName</takes>
+			<takes>const uint32_t</takes>
+			<takes>XStorePartitionInfo *</takes>
+		</function>
+		<typedef name="XStorePartitionSessionId" definition="uint32_t"><status cre="0"/></typedef>
+		<function name="xstore_start_partition_session">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const DeviceName</takes>
+			<takes>XStorePartitionSessionId *</takes>
+		</function>
+		<define name="XSTORE_PARTITION_SESSION_DISCARD">
+			<status cre="0"/>
+			<definition>(0)</definition>
+		</define>
+		<define name="XSTORE_PARTITION_SESSION_COMMIT">
+			<status cre="0"/>
+			<definition>(1)</definition>
+		</define>
+		<function name="xstore_finish_partition_session">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStorePartitionSessionId</takes>
+			<takes>const int</takes>
+		</function>
+		<function name="xstore_create_partition">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStorePartitionSessionId</takes>
+			<takes>XStorePartitionInfo *</takes>
+		</function>
+		<function name="xstore_delete_partition">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStorePartitionSessionId</takes>
+			<takes>const XStorePartitionInfo *</takes>
+		</function>
+		<typedef name="XStoreMountPoint" definition="char %s[PATH_MAX]"><status cre="0"/></typedef>
+		<define name="XSTORE_MOUNT_READ_ONLY">
+			<status cre="0"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XSTORE_MOUNT_READ_WRITE">
+			<status cre="0"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<function name="xstore_mount_partition">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStoreMountPoint</takes>
+			<takes>const XStorePartitionInfo *</takes>
+			<takes>const uint32_t</takes>
+			<takes>void *</takes>
+		</function>
+		<define name="XSTORE_UNMOUNT_FORCE">
+			<status cre="0"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<function name="xstore_unmount_partition">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStoreMountPoint</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<function name="xstore_format_partition">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStorePartitionInfo *</takes>
+			<takes>const void *</takes>
+		</function>
+		<define name="XSTORE_CHECK_VERBOSE">
+			<status cre="0"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XSTORE_CHECK_AUTO_REPAIR">
+			<status cre="0"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XSTORE_CHECK_FORCE_CHECK">
+			<status cre="0"/>
+			<definition>(0x00000004)</definition>
+		</define>
+		<function name="xstore_check_partition">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStorePartitionInfo *</takes>
+			<takes>uint32_t</takes>
+		</function>
+		<function name="xstore_passthrough">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const XStoreDeviceInfo *</takes>
+			<takes>const void *</takes>
+		</function>
+		<function name="xstore_power_control">
+			<status cre="0"/>
+			<returns>int32_t</returns>
+			<takes>const DeviceName *</takes>
+			<takes>const uint32_t</takes>
+		</function>
+		<function name="xstore_get_power_state">
+			<status cre="8"/>
+			<returns>int32_t</returns>
+			<takes>const DeviceName *</takes>
+			<takes>const uint32_t *</takes>
+		</function>
+		<typedef name="XStoreATAInRegisters">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="uint8_t" name="commandReg"/>
+				<struct_elem type="uint8_t" name="devControlReg"/>
+				<struct_elem type="uint8_t" name="devHeadReg"/>
+				<struct_elem type="uint16_t" name="cylHighReg"/>
+				<struct_elem type="uint16_t" name="cylLowReg"/>
+				<struct_elem type="uint16_t" name="featuresReg"/>
+				<struct_elem type="uint16_t" name="sectorCountReg"/>
+				<struct_elem type="uint16_t" name="sectorNumberReg"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreATAOutRegisters">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="uint8_t" name="devHeadReg"/>
+				<struct_elem type="uint8_t" name="errorReg"/>
+				<struct_elem type="uint16_t" name="cylHighReg"/>
+				<struct_elem type="uint16_t" name="cylLowReg"/>
+				<struct_elem type="uint16_t" name="sectorCountReg"/>
+				<struct_elem type="uint16_t" name="sectorNumberReg"/>
+				<struct_elem type="uint16_t" name="statusReg"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreATADeviceCommand">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="XStoreATAInRegisters *" name="inAtaRegs"/>
+				<struct_elem type="XStoreATAOutRegisters *" name="outAtaRegs"/>
+				<struct_elem type="uint32_t" name="dataLength"/>
+				<struct_elem type="uint8_t *" name="inBuffer"/>
+				<struct_elem type="uint8_t *" name="outBuffer"/>
+				<struct_elem type="uint16_t" name="packetLength"/>
+				<struct_elem type="uint8_t *" name="packetCmd"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreScsiCdb">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="uint8_t" name="cdbLength"/>
+				<struct_elem type="uint8_t %s[16]" name="cdb"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreScsiSense">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="uint8_t %s[18]" name="requestSenseData"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreScsiDeviceCommand">
+			<status cre="7"/>
+			<structure name="">
+				<status cre="7"/>
+				<struct_elem type="XStoreScsiCdb" name="command"/>
+				<struct_elem type="uint32_t" name="dataLength"/>
+				<struct_elem type="uint8_t *" name="outBuffer"/>
+				<struct_elem type="uint8_t *" name="inBuffer"/>
+				<struct_elem type="uint8_t" name="status"/>
+				<struct_elem type="XStoreScsiSense" name="sense"/>
+			</structure>
+		</typedef>
+		<define name="XSTORE_FS_NFS_PATH_LEN">
+			<status cre="0"/>
+			<definition>(256)</definition>
+		</define>
+		<typedef name="XStoreFSNFSMount">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="uint32_t" name="serverIpAddress"/>
+				<struct_elem type="uint32_t" name="serverPort"/>
+				<struct_elem type="char %s[XSTORE_FS_NFS_PATH_LEN]" name="serverMountPoint"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreFSEXT2Format">
+			<status cre="0" obs="9"/>
+			<structure name="">
+				<status cre="0" obs="9"/>
+				<struct_elem type="uint32_t" name="blockSize"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreFSEXT3Format">
+			<status cre="0" obs="9"/>
+			<structure name="">
+				<status cre="0" obs="9"/>
+				<struct_elem type="uint32_t" name="blockSize"/>
+			</structure>
+		</typedef>
+		<define name="XSTORE_FS_MHNVRAMFS_FILENAME_SIZE">
+			<status cre="0"/>
+			<definition>(2)</definition>
+		</define>
+		<define name="XSTORE_FS_MHNVRAMFS_FIX_INDICATOR">
+			<status cre="0"/>
+			<definition>(0x80)</definition>
+		</define>
+		<typedef name="XStoreFSMHNVRAMFSEntry">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="unsigned char %s[XSTORE_FS_MHNVRAMFS_FILENAME_SIZE]" name="filename"/>
+				<struct_elem type="uint32_t" name="relativeStart"/>
+				<struct_elem type="uint32_t" name="relativeEnd"/>
+				<struct_elem type="uint8_t" name="uid"/>
+				<struct_elem type="uint8_t" name="gid"/>
+				<struct_elem type="uint8_t" name="relocatable"/>
+			</structure>
+		</typedef>
+		<typedef name="XStoreFSMHNVRAMFSFormat">
+			<status cre="0"/>
+			<structure name="">
+				<status cre="0"/>
+				<struct_elem type="int32_t" name="relativeSuperBlock"/>
+				<struct_elem type="uint8_t" name="superBlockImmutable"/>
+				<struct_elem type="uint32_t" name="numFileEntries"/>
+				<struct_elem type="XStoreFSMHNVRAMFSEntry *" name="fileEntries"/>
+			</structure>
+		</typedef>
+		<define name="XSTORE_FORMAT_EXT_FMT_UPGRADE">
+			<status cre="9"/>
+			<definition>(0x00000000)</definition>
+		</define>
+		<define name="XSTORE_FORMAT_EXT_FMT_DESTRUCTIVE">
+			<status cre="9"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XSTORE_FORMAT_EXT_FS_EXT2">
+			<status cre="9"/>
+			<definition>(0x00000000)</definition>
+		</define>
+		<define name="XSTORE_FORMAT_EXT_FS_EXT3">
+			<status cre="9"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<typedef name="XStoreFSEXTFormat">
+			<status cre="9"/>
+			<structure name="">
+				<status cre="9"/>
+				<struct_elem type="uint32_t" name="blockSize"/>
+				<struct_elem type="uint32_t" name="fmtFlags"/>
+				<struct_elem type="uint32_t" name="fsFlags"/>
+			</structure>
+		</typedef>
+		<define name="XSTORE_MOUNT_EXT_NONE">
+			<status cre="9"/>
+			<definition>(0x00000000)</definition>
+		</define>
+		<define name="XSTORE_MOUNT_EXT_WRITEBACK">
+			<status cre="9"/>
+			<definition>(0x00000001)</definition>
+		</define>
+		<define name="XSTORE_MOUNT_EXT_ORDERED">
+			<status cre="9"/>
+			<definition>(0x00000002)</definition>
+		</define>
+		<define name="XSTORE_MOUNT_EXT_JOURNALED">
+			<status cre="9"/>
+			<definition>(0x00000003)</definition>
+		</define>
+		<typedef name="XStoreFSEXTMount">
+			<status cre="9"/>
+			<structure name="">
+				<status cre="9"/>
+				<struct_elem type="uint32_t" name="flags"/>
+			</structure>
+		</typedef>
+		</section>
+	</header>
+</interface>

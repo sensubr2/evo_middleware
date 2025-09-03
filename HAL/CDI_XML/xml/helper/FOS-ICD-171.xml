@@ -1,0 +1,999 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE helper SYSTEM 'helper.dtd'>
+<helper name="Firewall" xmlns:prof="http://com.nds/profilebuilder" type="osi">
+	<documentIdentifier issue="2">FOS-ICD-171</documentIdentifier>
+	<name>MediaHighway Fusion-OS Operating Systems Interface Firewall Supplement</name>
+	<group groupID="HELPER" name="Helper" helperGroupName="helpers">
+		<interface apiBase="FIREWALL_BASE" name="general">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<description>This document describes the functions for firewall control used by a Fusion-OS client to configure and use an IP firewall in an operating system-independent manner. Such functionality is not offered by the operating system defined by IEEE Std 1003.1-2004 which is the basis of Fusion-OS.</description>
+			<apiEntry apiType="singleton">Firewall</apiEntry>
+			<helperIncludeFile>CDI/nds/xfirewall.h</helperIncludeFile>
+			<helperIncludes>stdint.h</helperIncludes>
+			<helperIncludes>sys/socket.h</helperIncludes>
+			<helperIncludes>nds/xnet.h</helperIncludes>
+			<definition name="XFIREWALL_INTERFACE_V" definitionType="bitfield">
+				<name>Interface Version</name>
+				<creation>
+					<documentIdentifier issue=""/>
+				</creation>
+				<description>The interface v ersions supported by the firewall.</description>
+				<define name="XFIREWALL_INTERFACE_V0">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue=""/>
+					</creation>
+				</define>
+			</definition>
+			<function mandatory="true" name="xfirewall_initialise" offset="1">
+				<name>Initialise</name>
+				<creation>
+					<documentIdentifier issue=""/>
+				</creation>
+				<description>Initialise the Firewall Management API library.</description>
+				<returns>int32_t</returns>
+				<parameter type="int" fulltype="const int %s" direction="in" name="priority" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xfirewall_terminate" offset="2">
+				<name>Terminate</name>
+				<creation>
+					<documentIdentifier issue=""/>
+				</creation>
+				<description>Terminate the Firewall Management API library.</description>
+				<returns>void</returns>
+			</function>
+			<function mandatory="true" name="xfirewall_get_interface_versions" offset="3">
+				<name>Get Interface Versions</name>
+				<creation>
+					<documentIdentifier issue=""/>
+				</creation>
+				<description>Query the interface versions supported by the firewall.</description>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t *%s" direction="out" name="versions" argPassMode="byRef"/>
+			</function>
+			<definition name="XFIREWALL_TABLE_" definitionType="enum">
+				<name>Table</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions identify the table containing the chain to or from which rules shall be added or removed.</description>
+				<define name="XFIREWALL_TABLE_ALL">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>All tables. This definition is used when deleting rules from all chains in all tables.</description>
+				</define>
+				<define name="XFIREWALL_TABLE_FILTER">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The Filter table.</description>
+				</define>
+			</definition>
+			<definition name="XFIREWALL_CHAIN_" definitionType="enum">
+				<name>Chain</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions identify the chain to or from which rules shall be added or removed.</description>
+				<define name="XFIREWALL_CHAIN_ALL">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>All chains.</description>
+				</define>
+				<define name="XFIREWALL_CHAIN_INPUT">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The Input chain.</description>
+				</define>
+				<define name="XFIREWALL_CHAIN_OUTPUT">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The Output chain.</description>
+				</define>
+				<define name="XFIREWALL_CHAIN_FORWARD">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The Forward chain.</description>
+				</define>
+			</definition>
+			<definition name="XFIREWALL_TARGET_" definitionType="bitfield">
+				<name>Target</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions identify the target of a rule.</description>
+				<define name="XFIREWALL_TARGET_ACCEPT">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The packet shall be accepted:
+*	the packet shall be passed to the end point if on the Input chain, or sent on the network interface if on the Output or Forward chains;
+*	no further rules shall be processed.</description>
+				</define>
+				<define name="XFIREWALL_TARGET_DROP">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The packet shall be dropped:
+*	the packet shall be removed from the IP stack as if it had never been sent;
+*	no ICMP packet shall be returned to the sender;
+*	no further rules shall be processed.</description>
+				</define>
+				<define name="XFIREWALL_TARGET_REJECT">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The packet shall be rejected:
+*	the packet shall be removed from the IP stack;
+*	an ICMP packet shall be sent in reply to the sender, if appropriate;
+*	no further rules shall be processed.</description>
+				</define>
+			</definition>
+			<definition name="XFIREWALL_CRITERIA_" definitionType="enum">
+				<name>Criterion Selection</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions identify the type of criterion an XFirewallCriteria structure contains.</description>
+				<define name="XFIREWALL_CRITERIA_SRC_PORT">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion matches against a range of IP source ports.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_DST_PORT">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion matches against a range of IP destination ports.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_SRC_ADDR">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion matches against a source IP address or address range.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_DST_ADDR">
+					<value base="10">4</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion matches against a destination IP address or address range.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_TCP_FLAGS">
+					<value base="10">5</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion matches against the given TCP flags.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_ICMP_TYPE">
+					<value base="10">6</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion matches against the given ICMP packet type.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_ICMPV6_TYPE">
+					<value base="10">7</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion matches against the given ICMPv6 packet type and code.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_CONN_LIMIT">
+					<value base="10">8</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion shall specify a limit to the number of simultaneous connections allowed from a given address range size.
+Note	When this type of rule is used, it is equivalent to using the “ m connlimit” option to the Linux iptables command.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_LOG">
+					<value base="10">9</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion shall contain logging options.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_LIMIT">
+					<value base="10">10</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion shall only match a limited number of times per specified time period.</description>
+				</define>
+				<define name="XFIREWALL_CRITERIA_ICMP_ERROR_CODE">
+					<value base="10">11</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion specifies the ICMP error code to return if a packet is rejected.</description>
+				</define>
+			</definition>
+			<type name="XFirewallCriteriaPortRange">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information required to filter by a source or destination port range. It is used when the criterion is XFIREWALL_CRITERIA_SRC_PORT or XFIREWALL_CRITERIA_DST_PORT. If the criterion is XFIREWALL_CRITERIA_SRC_PORT, the structure matches against the source port of TCP or UDP packets. If the criterion is XFIREWALL_CRITERIA_DST_PORT, the structure matches against the destination port of TCP or UDP packets.
+If no port range criterion is specified, then the port number of packets is not considered when deciding whether or not a packet matches.</use>
+					<member type="uint16_t" direction="in" name="start" argPassMode="byVal">
+						<use>The start of the port range.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="end" argPassMode="byVal">
+						<use>The end of the port range.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="invert" argPassMode="byVal">
+						<use>Specifies whether to invert the sense of matches:
+0: Packets whose port number is equal to or greater than start and less than or equal to end shall match; all other packets shall not match.
+1: Packets whose port number is equal to or greater than start and less than or equal to end shall not match; all other packets shall match.
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XFirewallCriteriaIP">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information required to filter by a source or destination IP address range. It is used when the criterion is XFIREWALL_CRITERIA_SRC_ADDR or XFIREWALL_CRITERIA_DST_ADDR. If the criterion is XFIREWALL_CRITERIA_SRC_ADDR, the structure matches against the source IP address of TCP or UDP packets. If the criterion is XFIREWALL_CRITERIA_DST_ADDR, the structure matches against the destination IP address of the packets.
+If no IP address criterion is specified, then the IP address of packets is not considered when deciding whether or not a packet matches.</use>
+					<member type="struct" direction="in" name="sockaddr_storage  ipAddr" argPassMode="byVal">
+						<use>The IP address to match against.</use>
+					</member>
+					<member type="uint32_t" direction="in" name="prefixLength" argPassMode="byVal">
+						<use>The number of top bits of the address in ipAddr to match against the source or destination address of packets.
+For example:
+¾	To match the single IP address 172.20.1.2, ipAddr shall contain 172.20.1.2 and prefixLength shall contain the value 32.
+¾	To match all addresses in the range 172.16.0.0 to 172.31.255.255, ipAddr shall contain the address 172.16.0.0 and prefixLength shall contain the value 12.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="invert" argPassMode="byVal">
+						<use>Specifies whether to invert the sense of matches:
+0: The criterion matches all packets whose IP address is in the given range.
+1: The criterion matches all packets whose IP address is not in the given range.
+</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XFIREWALL_TCP_FLAG_" definitionType="bitfield">
+				<name>TCP Connection Flag</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These define the standard TCP connection flags.</description>
+				<define name="XFIREWALL_TCP_FLAG_NONE">
+					<value base="16">0000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_TCP_FLAG_SYN">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_TCP_FLAG_ACK">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_TCP_FLAG_FIN">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_TCP_FLAG_RST">
+					<value base="16">0008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_TCP_FLAG_URG">
+					<value base="16">0010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_TCP_FLAG_PSH">
+					<value base="16">0020</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_TCP_FLAG_ALL">
+					<value base="16">0040</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XFirewallCriteriaTCPFlags">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information required to filter TCP packets based on which TCP flags are set and which are clear. It is used when the criterion is XFIREWALL_CRITERIA_TCP_FLAGS.
+If no TCP flag criterion is provided, then the state of the TCP flags is not considered when deciding whether or not a packet matches.</use>
+					<member type="uint16_t" direction="in" name="mask" argPassMode="byVal">
+						<use>Bitfield where one or more XFIREWALL_TCP_FLAG_* named bits (see section 3.5.3.7) are set to indicate the TCP connection flags to use to determine whether a packet matches. The flags whose bits are not set in this field shall be ignored when determining whether a packet matches.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="flagsSet" argPassMode="byVal">
+						<use>Bitfield where zero or more of the XFIREWALL_TCP_FLAG_* named bits (see section 3.5.3.7) are set.
+If a bit is 1 in this field and 1 in the mask field, then a TCP packet shall match only if it has the corresponding flag set.
+If a bit is 0 in this field and 1 in the mask field, then a TCP packet shall match only if it has the corresponding flag clear.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="invert" argPassMode="byVal">
+						<use>Specifies whether to invert the sense of matches:
+0: The criterion matches all packets whose TCP connection flags match as described above.
+1: The criterion matches all packets whose TCP connection flags do not match as described above.
+</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XFIREWALL_ICMP_TYPE_ECHO_RE" definitionType="enum">
+				<name>ICMP Packet Type</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These define some of the standard ICMP packet types.</description>
+				<define name="XFIREWALL_ICMP_TYPE_ECHO_REQUEST">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_ICMP_TYPE_ECHO_REPLY">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XFirewallCriteriaICMPType">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information required to filter ICMP packets based on packet type. It is used when the criterion is XFIREWALL_CRITERIA_ICMP_TYPE.
+If this criterion is provided, the protocol chosen in the protocol member of the XFirewallRule structure must be XFIREWALL_PROTOCOL_ICMP.
+If no ICMP packet type criterion is specified and the protocol is ICMP, then the ICMP packet type is not considered when deciding whether or not a packet matches.</use>
+					<member type="int" direction="in" name="type" argPassMode="byVal">
+						<use>Bitfield where one or more of the XFIREWALL_ICMP_TYPE_* named bits (see section 3.5.3.9) are set to indicate the ICMP packet types that shall match.
+
+</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XFirewallCriteriaICMPv6Type">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information required to filter ICMPv6 packets based on packet type and code. It is used when the criterion is XFIREWALL_CRITERIA_ICMPV6_TYPE.
+If this criterion is provided, the protocol chosen in the protocol member of the XFirewallRule structure must be XFIREWALL_PROTOCOL_ICMP_V6.
+If no ICMPv6 packet type criterion is provided and the protocol is ICMPv6, then the ICMPv6 packet type is not considered when deciding whether or not a packet matches.</use>
+					<member type="uint8_t" direction="in" name="type" argPassMode="byVal">
+						<use>The ICMPv6 packet type.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="code" argPassMode="byVal">
+						<use>The ICMPv6 packet code.
+The criterion matches all ICMPv6 packets with both the specified type and code values.
+</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XFIREWALL_CONN_LIMIT_" definitionType="bitfield">
+				<name>Connection Limit</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions are used when specifying connection limits. A connection limit criterion matches packets according to whether or not a given number of connections from the same subnet has been reached.
+An example “connection limit” firewall rule explained in English might take the following form:
+¾	Only accept 16 simultaneous incoming TCP connections to port 80 from each class C network.
+In this case, the firewall would maintain a data structure with one element for each class C network, where each element records how many currently open connections have been accepted on that class C network. If the limit has been reached for a particular class C network and another connection is attempted from that same class C network, the firewall shall not accept the packet.
+</description>
+				<define name="XFIREWALL_CONN_LIMIT_UPTO">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion shall match packets if the given connection limit has not been reached or will be reached with this new connection.</description>
+				</define>
+				<define name="XFIREWALL_CONN_LIMIT_ABOVE">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The criterion shall match packets if the given connection limit has been reached.</description>
+				</define>
+				<define name="XFIREWALL_CONN_LIMIT_SRC_ADDR">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The connection limit shall apply to incoming TCP packets with the SYN flag set but no ACK flag.</description>
+				</define>
+				<define name="XFIREWALL_CONN_LIMIT_DST_ADDR">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The connection limit shall apply to outgoing TCP packets with the SYN flag set but no ACK flag.</description>
+				</define>
+			</definition>
+			<type name="XFirewallCriteriaConnLimit">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information required to filter packets according to whether or not a given number of TCP connections from the same subnet has been reached. It is used when the criterion is XFIREWALL_CRITERIA_CONN_LIMIT.
+If no connection limit criterion is provided, then the number of connections from a subnet is not considered when deciding whether or not a packet matches.</use>
+					<member type="uint8_t" direction="in" name="connLimitFlags" argPassMode="byVal">
+						<use>Bitfield where exactly one of the XFIREWALL_CONN_LIMIT_UPTO or XFIREWALL_CONN_LIMIT_ABOVE named bits is set, and exactly one of the XFIREWALL_CONN_LIMIT_SRC_ADDR or XFIREWALL_CONN_LIMIT_DST_ADDR named bits is set (see section 3.5.3.12), to indicate the type of connection limit and TCP packet to apply.</use>
+					</member>
+					<member type="int" direction="in" name="numConnections" argPassMode="byVal">
+						<use>The number of connections allowed.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="limitMask" argPassMode="byVal">
+						<use>The size of the subnets to which the limit applies. For a class C network for instance, this member would have the value 24.</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XFIREWALL_LOG_PREFIX_LENGTH" definitionType="enum">
+				<name>Logging Prefix</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description></description>
+				<define name="XFIREWALL_LOG_PREFIX_LENGTH">
+					<value base="10">29</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The length of the text that will be prefixed to the message that is logged with each matched packet.</description>
+				</define>
+			</definition>
+			<definition name="XFIREWALL_LOG_FLAG_" definitionType="bitfield">
+				<name>Logging Flag</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions specify the information that will be logged when a firewall rule is matched.</description>
+				<define name="XFIREWALL_LOG_FLAG_NONE">
+					<value base="16">0000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>No information shall be logged.</description>
+				</define>
+				<define name="XFIREWALL_LOG_FLAG_LOG_TCP_SEQUENCE">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The TCP sequence number of TCP packets shall be logged.</description>
+				</define>
+				<define name="XFIREWALL_LOG_FLAG_LOG_TCP_OPTIONS">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The TCP header options of TCP packets shall be logged.</description>
+				</define>
+				<define name="XFIREWALL_LOG_FLAG_LOG_IP_OPTIONS">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The IP header options of packets shall be logged.</description>
+				</define>
+				<define name="XFIREWALL_LOG_FLAG_LOG_UID">
+					<value base="16">0008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The user ID of the process which generated an outgoing packet shall be logged.</description>
+				</define>
+			</definition>
+			<type name="XFirewallCriteriaLog">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure controls the information that is logged when a packet is matched by a firewall rule. It is used when the criterion is XFIREWALL_CRITERIA_LOG. This structure does not contain a real criterion; it does not affect whether a packet is matched or not.
+If no log criterion is specified as part of a rule, then no information shall be logged.
+The method of retrieving the created logs is not specified in this document.</use>
+					<member type="char" direction="in" name="prefix[XFIREWALL_LOG_PREFIX_LENGTH]" argPassMode="byVal">
+						<use>The string that shall be prefixed to the message that is logged with each matched packet. This allows the specific rule that has matched to be identified in the log output.
+The string shall be NUL terminated, and no longer than XFIREWALL_LOG_PREFIX_LENGTH including the terminating NUL character.
+</use>
+					</member>
+					<member type="uint16_t" direction="in" name="logFlags" argPassMode="byVal">
+						<use>Bitfield where zero or more of the XFIREWALL_LOG_FLAG_* named bits (see section 3.5.3.15) are set to indicate the required logging options.
+
+</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XFIREWALL_LIMIT_FLAG_" definitionType="enum">
+				<name>Limit Flag</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions specify the unit used to measure match rates when a limit criterion is used.</description>
+				<define name="XFIREWALL_LIMIT_FLAG_SECOND">
+					<value base="16">01</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The limit is specified as matches per second.</description>
+				</define>
+				<define name="XFIREWALL_LIMIT_FLAG_MINUTE">
+					<value base="16">02</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The limit is specified as matches per minute.</description>
+				</define>
+				<define name="XFIREWALL_LIMIT_FLAG_HOUR">
+					<value base="16">04</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The limit is specified as matches per hour.</description>
+				</define>
+				<define name="XFIREWALL_LIMIT_FLAG_DAY">
+					<value base="16">08</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The limit is specified as matches per day.</description>
+				</define>
+			</definition>
+			<type name="XFirewallCriteriaLimit">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information required to control the rate at which a rule is matched. A rule will be matched until the given rate has been reached, after which the rule will not match. This can be used in combination with a logging criterion to avoid producing too many log messages. This structure is used when the criterion is XFIREWALL_CRITERIA_LIMIT.
+If no limit criterion is specified as part of a rule, then there shall be no limit to the rate at which that rule may match.</use>
+					<member type="int" direction="in" name="rate" argPassMode="byVal">
+						<use>The maximum rate per time period specified by limitFlags that the rule shall match.</use>
+					</member>
+					<member type="uint8_t" direction="in" name="limitFlags" argPassMode="byVal">
+						<use>Bitfield where exactly one of the XFIREWALL_LIMIT_FLAG_* named bits (see section 3.5.3.17) is set to indicate the unit of time period for the rate value.
+
+</use>
+					</member>
+				</struct>
+			</type>
+			<definition name="XFIREWALL_ICMP_ERROR_CODE_" definitionType="enum">
+				<name>ICMP Error Code</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions specify an ICMP error message to be returned when a rule specifies the REJECT target.</description>
+				<define name="XFIREWALL_ICMP_ERROR_CODE_NW_UNREACHABLE">
+					<value base="10">0</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_ICMP_ERROR_CODE_HOST_UNREACHABLE">
+					<value base="10">1</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_ICMP_ERROR_CODE_PROTOCOL_UNREACHABLE">
+					<value base="10">2</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_ICMP_ERROR_CODE_PORT_UNREACHABLE">
+					<value base="10">3</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_ICMP_ERROR_CODE_DST_NW_PROHIBITED">
+					<value base="10">9</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_ICMP_ERROR_CODE_DST_HOST_PROHIBITED">
+					<value base="10">10</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XFirewallCriteriaICMPErrorCode">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is used to specify the ICMP error code to be sent when an IPv4 packet is rejected. It is used when the criterion is XFIREWALL_CRITERIA_ICMP_ERROR_CODE. This structure does not contain a real criterion; it does not affect whether or not a packet is matched by a rule.
+If no ICMP error code criterion is provided and a rule with the REJECT target matches a packet, then the packet shall be rejected with XFIREWALL_ICMP_ERROR_CODE_PORT_UNREACHABLE.</use>
+					<member type="uint8_t" direction="in" name="icmpErrorCode" argPassMode="byVal">
+						<use>One of the XFIREWALL_ICMP_ERROR_CODE_* constants (see section 3.5.3.19) which indicates the ICMP error code to send.</use>
+					</member>
+				</struct>
+			</type>
+			<type name="XFirewallCriteria">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure is a container for the previously described criteria structures. An array of XFirewallCriteria structures contain much of the information needed to create a firewall rule. Each XFirewallCriteria structure contains a single criterion, whose type is identified by the criteriaId member.</use>
+					<member type="int" direction="in" name="criteriaId" argPassMode="byVal">
+						<use>One of the XFIREWALL_CRITERIA_* constants (see section 3.5.3.4).</use>
+					</member>
+					<union name="u">
+						<use></use>
+						<member type="XFirewallCriteriaPortRange" direction="in" name="portRange" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_SRC_PORT or XFIREWALL_CRITERIA_DST_PORT.</use>
+						</member>
+						<member type="XFirewallCriteriaIP" direction="in" name="criteriaIP" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_SRC_ADDR or XFIREWALL_CRITERIA_DST_ADDR.</use>
+						</member>
+						<member type="XFirewallCriteriaTCPFlags" direction="in" name="tcpFlags" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_TCP_FLAGS.</use>
+						</member>
+						<member type="XFirewallCriteriaICMPType" direction="in" name="icmpType" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_ICMP_TYPE.</use>
+						</member>
+						<member type="XFirewallCriteriaICMPv6Type" direction="in" name="icmpv6Type" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_ICMPV6_FLAGS.</use>
+						</member>
+						<member type="XFirewallCriteriaConnLimit" direction="in" name="connLimit" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_CONN_LIMIT.</use>
+						</member>
+						<member type="XFirewallCriteriaLog" direction="in" name="criteriaLog" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_LOG.</use>
+						</member>
+						<member type="XFirewallCriteriaLimit" direction="in" name="criteriaLimit" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_LIMIT.</use>
+						</member>
+						<member type="XFirewallCriteriaICMPErrorCode" direction="in" name="icmpErrorCode" argPassMode="byVal">
+							<use>This field is valid if the criteriaId member is XFIREWALL_CRITERIA_ICMP_ERROR_CODE.</use>
+						</member>
+						<member type="char" dimension="64" direction="in" name="reserved" argPassMode="byVal">
+							<use>Reserved for future use.</use>
+						</member>
+					</union>
+				</struct>
+			</type>
+			<definition name="XFIREWALL_STATE_TCP_" definitionType="bitfield">
+				<name>TCP State</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions describe the state of the TCP connection that a packet belongs to.</description>
+				<define name="XFIREWALL_STATE_TCP_NO_CHECK">
+					<value base="16">0000</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The packet is not checked for any TCP connection state.</description>
+				</define>
+				<define name="XFIREWALL_STATE_TCP_ESTABLISHED">
+					<value base="16">0001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The packet matches if it belongs to an ESTABLISHED TCP connection (that is, a SYN-ACK packet has been sent from the end that initiated the connection).</description>
+				</define>
+				<define name="XFIREWALL_STATE_TCP_RELATED">
+					<value base="16">0002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The packet matches if it is related to an existing connection. An example would be an ICMP error packet related to a TCP connection in any state other than LISTEN or CLOSED.</description>
+				</define>
+				<define name="XFIREWALL_STATE_TCP_INVALID">
+					<value base="16">0004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>The packet matches if it is not associated with any known TCP connection.</description>
+				</define>
+			</definition>
+			<definition name="XFIREWALL_PROTOCOL_" definitionType="bitfield">
+				<name>Protocol</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions identify the protocol of a packet.</description>
+				<define name="XFIREWALL_PROTOCOL_ANY">
+					<value base="16">FFFFFFFF</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>This definition matches packets with any protocol.</description>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_TCP">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>These definitions match packets with the named protocols.</description>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_UDP">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_UDPLITE">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_ICMP">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_ESP">
+					<value base="16">00000010</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_AH">
+					<value base="16">00000020</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_SCTP">
+					<value base="16">00000040</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_PROTOCOL_ICMP_V6">
+					<value base="16">00000080</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<definition name="XFIREWALL_RULE_FLAG_INTERFACE_" definitionType="bitfield">
+				<name>Interface Specification</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>These definitions control how a network interface is specified.</description>
+				<define name="XFIREWALL_RULE_FLAG_INTERFACE_INCOMING_INVERT">
+					<value base="16">00000001</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>If these flags are set, packets will match if they are not associated with the given network interface. If these flags are not set, packets will match if they are associated with the given network interface.</description>
+				</define>
+				<define name="XFIREWALL_RULE_FLAG_INTERFACE_OUTGOING_INVERT">
+					<value base="16">00000002</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+				<define name="XFIREWALL_RULE_FLAG_INTERFACE_INCOMING_ANY">
+					<value base="16">00000004</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<description>If there flags are set, packets will match regardless of which interface they are associated with.</description>
+				</define>
+				<define name="XFIREWALL_RULE_FLAG_INTERFACE_OUTGOING_ANY">
+					<value base="16">00000008</value>
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+				</define>
+			</definition>
+			<type name="XFirewallRule">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>This structure carries the information to define a complete firewall rule.
+The criteria and restrictions specified in this structure are combined with a logical AND operation. For instance, if the protocol member contains FIREWALL_PROTOCOL_TCP and the array pointed to by the criteria member contains an XFIREWALL_CRITERIA_SRC_PORT criterion with ports 80 to 80, then the rule will only match TCP packets coming from port 80.</use>
+					<member type="uint8_t" direction="in" name="table" argPassMode="byVal">
+						<use>One of the XFIREWALL_TABLE_* constants (see section 3.5.3.1) which identifies the table to which the rule is to be added.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="chain" argPassMode="byVal">
+						<use>One of the XFIREWALL_CHAIN_* constants (see section 3.5.3.2) which identifies the chain to which the rule is to be added.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="target" argPassMode="byVal">
+						<use>Bitfield where exactly one of the XFIREWALL_TARGET_* named bits (see section 3.5.3.3) is set to identify the target to be taken if the rule matches.
+
+</use>
+					</member>
+					<member type="XNetIfName" direction="in" name="incomingIfName" argPassMode="byVal">
+						<use>The name of a network interface. The rule shall only match packets that arrive at the STB on this interface.
+If the XFIREWALL_RULE_FLAG_INTERFACE_INCOMING_ANY bit is set in the firewallRuleFlags member, then this member shall be ignored and packets may be matched regardless of which interface they arrive on.
+If the XFIREWALL_RULE_FLAG_INTERFACE_INCOMING_INVERT bit is set in the firewallRuleFlags member, then the meaning of this member is reversed, so that only packets that do not arrive at the STB on this network interface shall match.
+</use>
+					</member>
+					<member type="XNetIfName" direction="in" name="outgoingIfName" argPassMode="byVal">
+						<use>The name of a network interface. The rule shall only match packets that leave the STB through this interface.
+If the XFIREWALL_RULE_FLAG_INTERFACE_OUTGOING_ANY bit is set in the firewallRuleFlags member, then this member shall be ignored and packets may be matched regardless of which interface they arrive on.
+If the XFIREWALL_RULE_FLAG_INTERFACE_OUTGOING_INVERT bit is set in the firewallRuleFlags member, then the meaning of this member is reversed, so that only packets that do not arrive at the STB on this network interface shall match.
+</use>
+					</member>
+					<member type="uint32_t" direction="in" name="firewallRuleFlags" argPassMode="byVal">
+						<use>Bitfield where zero or more of the XFIREWALL_RULE_FLAG_* named bits (see section 3.5.3.24) are set. See description of incomingIfName and outgoingIfName members.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="family" argPassMode="byVal">
+						<use>Shall contain either AF_INET or AF_INET6 as defined in sys/socket.h.
+If this member has the value AF_INET, only IPv4 packets shall match the rule.
+If this member has the value AF_INET6, only IPv6 packets shall match the rule.
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="protocol" argPassMode="byVal">
+						<use>Bitfield where exactly one of the XFIREWALL_PROTOCOL_* named bits (see section 3.5.3.23) is set to identify the protocol of packets that shall match.
+
+</use>
+					</member>
+					<member type="uint8_t" direction="in" name="stateCheck" argPassMode="byVal">
+						<use>Bitfield where exactly one of the XFIREWALL_STATE_TCP_* named bits (see section 3.5.3.22) is set. Packets shall match only if they are associated with a TCP connection in the given state.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="numCriteria" argPassMode="byVal">
+						<use>The number of elements in the array pointed to by the criteria member.</use>
+					</member>
+					<member type="XFirewallCriteria" direction="in" name="criteria" argPassMode="byRef">
+						<use>A pointer to an array of XFirewallCriteria structures (see section 3.5.3.21) containing additional criteria for the rule.</use>
+					</member>
+				</struct>
+			</type>
+			<function mandatory="true" name="xfirewall_set_default_policy_fp" offset="5" TypedefFuncPtr="yes">
+				<name>Set Default Policy</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Set the default policy for a chain. Any packet that does not match any of the rules in the chain shall be processed as if it had matched a rule with the given target.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="table" argPassMode="byVal"/>
+				<parameter type="uint16_t" fulltype="uint16_t %s" direction="in" name="chain" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="target" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xfirewall_append_rule_fp" offset="6" TypedefFuncPtr="yes">
+				<name>Append Rule</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Add a new rule at the end of a chain. If a packet is not matched by a previous rule in the chain, it is finally tested against this rule. If the packet does not match this rule, then it will be processed to the default policy target.</description>
+				<returns>int32_t</returns>
+				<parameter type="XFirewallRule" fulltype="XFirewallRule * const %s" direction="in" name="fwRule" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="uniqueFWID" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xfirewall_insert_rule_before_fp" offset="7" TypedefFuncPtr="yes">
+				<name>Insert Rule Before</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Insert a new rule into a chain in the position before an existing rule. Packets passing through that chain shall be compared against the new rule before being compared against the existing rule.</description>
+				<returns>int32_t</returns>
+				<parameter type="XFirewallRule" fulltype="XFirewallRule * const %s" direction="in" name="fwRule" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="fwRuleID" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="uniqueFWID" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xfirewall_insert_rule_after_fp" offset="8" TypedefFuncPtr="yes">
+				<name>Insert Rule After</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Insert a new rule into a chain in the position after an existing rule. Packets passing through that chain shall be compared against the existing rule before being compared against the new rule.</description>
+				<returns>int32_t</returns>
+				<parameter type="XFirewallRule" fulltype="XFirewallRule * const %s" direction="in" name="fwRule" argPassMode="byRef"/>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="fwRuleID" argPassMode="byVal"/>
+				<parameter type="uint32_t" fulltype="uint32_t * const %s" direction="out" name="uniqueFWID" argPassMode="byRef"/>
+			</function>
+			<function mandatory="true" name="xfirewall_delete_rule_fp" offset="9" TypedefFuncPtr="yes">
+				<name>Delete Single Rule</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Delete a single rule.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="fwRuleID" argPassMode="byVal"/>
+			</function>
+			<function mandatory="true" name="xfirewall_delete_all_fp" offset="10" TypedefFuncPtr="yes">
+				<name>Delete All Rules</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description>Delete all rules within one or more chains and set the default policy for those chains to the specified target. All packets subsequently passed through those chains shall be processed as if they had matched a rule with the given target.</description>
+				<returns>int32_t</returns>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="table" argPassMode="byVal"/>
+				<parameter type="uint16_t" fulltype="uint16_t %s" direction="in" name="chain" argPassMode="byVal"/>
+				<parameter type="uint8_t" fulltype="uint8_t %s" direction="in" name="target" argPassMode="byVal"/>
+			</function>
+			<!-- function offset="4" moved to bottom of file -->
+			<function mandatory="true" name="xfirewall_get_interface" offset="4">
+				<name>Get Interface Functions</name>
+				<creation>
+					<documentIdentifier issue=""/>
+				</creation>
+				<description>Retrieve the API library functions to be used for a given interface version.</description>
+				<definition name="XFIREWALL_FEATURE_" definitionType="bitfield">
+					<name>Feature</name>
+					<creation>
+						<documentIdentifier issue=""></documentIdentifier>
+					</creation>
+					<description>The following definitions describe the features supported by the firewall.</description>
+					<define name="XFIREWALL_FEATURE_TABLE_FILTER">
+						<value base="16">00000001</value>
+						<creation>
+							<documentIdentifier issue="1"/>
+						</creation>
+						<description>The firewall supports the “Filter” table.</description>
+					</define>
+				</definition>
+				<type name="XFirewallInterfaceV0">
+					<creation>
+						<documentIdentifier issue=""/>
+					</creation>
+					<struct>
+						<use/>
+						<member type="uint32_t" direction="out" name="features" argPassMode="byVal" allowedValue="bitfield" definitions="XFIREWALL_FEATURE_">
+							<use/>
+						</member>
+						<member type="xfirewall_set_default_policy_fp" direction="out" name="setDefaultPolicy" argPassMode="byVal">
+							<use/>
+						</member>
+						<member type="xfirewall_append_rule_fp" direction="out" name="appendRule" argPassMode="byVal">
+							<use/>
+						</member>
+						<member type="xfirewall_insert_rule_before_fp" direction="out" name="insertRuleBefore" argPassMode="byVal">
+							<use/>
+						</member>
+						<member type="xfirewall_insert_rule_after_fp" direction="out" name="insertRuleAfter" argPassMode="byVal">
+							<use/>
+						</member>
+						<member type="xfirewall_delete_rule_fp" direction="out" name="deleteRule" argPassMode="byVal">
+							<use/>
+						</member>
+						<member type="xfirewall_delete_all_fp" direction="out" name="deleteAll" argPassMode="byVal">
+							<use/>
+						</member>
+					</struct>
+				</type>
+				<returns>void</returns>
+				<parameter type="uint32_t" fulltype="uint32_t %s" direction="in" name="interfaceVersion" argPassMode="byVal" allowedValue="enum" definitions="XFIREWALL_INTERFACE_V"/>
+				<parameter type="void" fulltype="void *%s" direction="out" name="ptrInterface" argPassMode="byRef"/>
+			</function>
+		</interface>
+	</group>
+</helper>

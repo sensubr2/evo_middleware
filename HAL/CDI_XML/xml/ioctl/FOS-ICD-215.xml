@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE cdi SYSTEM 'cdi.dtd'>
+<cdi name="cawd" xmlns:prof="http://com.nds/profilebuilder">
+	<documentIdentifier issue="1">FOS-ICD-215</documentIdentifier>
+	<name>MediaHighway Fusion OS Common Driver Interface [Version 2] Cinavia Audio Watermark Detector Supplement</name>
+	<cdiIncludeFile/>
+	<group name="Audio Watermark Detector" groupID="CDI_CAWD_ID">
+		<cdiIncludeFile/>
+		<deviceClass ioctlBase="CDI_DEV_CAWD_BASE" name="Cinavia Audio Watermark Detector">
+			<creation>
+				<documentIdentifier issue="1"/>
+			</creation>
+			<deviceEntry deviceType="multiple">cawd</deviceEntry>
+			<cdiIncludeFile>CDI/include/cawd.h</cdiIncludeFile>
+			<cdiIncludes>cawd_ioctl.h</cdiIncludes>
+            <cdiIncludes>common.h</cdiIncludes>
+			<customisations>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<customisationType mandatory="true">CAWDCapsV0</customisationType>
+                <customisationIoctlParam mandatory="true" ioctlName="CAWD_GET_CAPS_EX_VERSIONS">versions</customisationIoctlParam>
+			</customisations>
+			<type name="CAWDEnforcementSavedState">
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<struct>
+					<use>The CAWDEnforcementSavedState structure is used for the data for an enforcement saved state of a CAWD device</use>
+					<member type="void" direction="both" name="enforcementState" argPassMode="byRef">
+						<use>Pointer to the buffer allocated by the client for the enforcement saved state data.</use>
+					</member>
+					<member type="uint16_t" direction="in" name="enforcementStateSize" argPassMode="byVal">
+						<use>Size of the buffer pointed to by the enforcementState member, in bytes.</use>
+					</member>
+                </struct>
+			</type>
+			<definition name="CAWD_EVENT_" definitionType="bitfield">
+				<name>CAWD Event</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+                <description>CAWD Event Definitions</description>
+             <define name="CAWD_EVENT_STREAM_WATERMARK">
+                    <value base="16">00000001</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description> The CAWD device has detected a stream watermark that it is monitoring for in the audio stream data.
+                    </description>
+                </define>
+             <define name="CAWD_EVENT_STREAM_WATERMARK_DATA_BUFFER_OVERFLOW">
+                    <value base="16">00000002</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                    <description> The CAWD stream watermark data buffer has overflowed. New stream watermark data blocks are being discarded.
+                    </description>
+                </define>
+            </definition>
+            <definition name="CAWD_CAP_V" definitionType="enum">
+                <name>CAWD Capabilities Version</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>The capabilities versions supported by a CAWD device.</description>
+                <define name="CAWD_CAP_V0">
+                    <value base="16">00000001</value>
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                    </creation>
+                </define>
+            </definition>
+            <function name="open">
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+            </function>
+            <function name="close">
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+            </function>
+
+            <function name="poll">
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+            </function>
+            <ioctl mandatory="true" name="CAWD_SUBSCRIBE_EVENTS" offset="0">
+                <name>Subscribe Events</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description/>
+                <parameter allowedValue="bitfield" argPassMode="byVal" definitions="CAWD_EVENT_" direction="in" name="eventMask"       type="int"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_GET_EVENTS" offset="1">
+                <name>Get Events</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description/>
+                <parameter allowedValue="bitfield" argPassMode="byRef" definitions="CAWD_EVENT_" direction="out" name="events"         type="int"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_GET_CAPS_EX_VERSIONS" offset="2">
+                <name>Get Extended Capabilities Versions</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description> Query the version of capabilities supported by this CAWD device.
+                </description>
+                <prerequisite>The device is in the Opened state.</prerequisite>
+                <parameter type="uint32_t" direction="out" name="versions" argPassMode="byRef" definitions="CAWD_CAP_"                 allowedValue="enum">
+                    <description> Pointer to a bitfield where one CAWD_CAP_V* named bit is set to indicate the available capabilities structure supported by this CAWD device.
+                    </description>
+                </parameter>
+            </ioctl>
+			<ioctl mandatory="true" name="CAWD_GET_CAPS_EX" offset="3">
+				<name>Get Extended Capabilities</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description> Query the capabilities of a CAWD device.
+				</description>
+				<prerequisite>The device shall be in the Opened state. The available capabilities version has been queried with ioctl CAWD_GET_CAPS_EX_VERSIONS.</prerequisite>
+				<type name="CAWDCapsEx">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>The CAWDCapsEx structure is used to retrieve the capabilities of a CAWD device.
+						</use>
+						<member name="version" type="uint32_t" argPassMode="byVal" direction="in" definitions="CAWD_CAP_" allowedValue="enum">
+							<use> Bitfield where one CAWD_CAP_V* named bit is set to indicate the capabilities structure to retrieve from this CAWD device.
+							</use>
+						</member>
+						<member name="capability" type="void" argPassMode="byRef" direction="out">
+							<use> Pointer to the buffer containing the capability structure denoted by the version member.
+If version is CAWD_CAP_VO, the structure used is CAWDCapsV0.
+							</use>
+						</member>
+						<member name="capabilitySize" type="uint32_t" argPassMode="byVal" direction="in">
+							<use> Size of the buffer pointed to by the capability member.
+							</use>
+						</member>
+					</struct>
+				</type>
+				<type name="CAWDCapsV0">
+					<creation>
+						<documentIdentifier issue="1"/>
+					</creation>
+					<struct>
+						<use>The CAWDCapsV0 structure is used to report the CAWD_CAP_V0 capabilities of a CAWD device.
+						</use>
+						<member name="features" type="uint32_t" argPassMode="byVal" direction="out">
+							<use>Reserved for future use. Shall be set to zero.
+							</use>
+					    </member>
+                        <member type="uint8_t" direction="out" name="numConnections" argPassMode="byVal">
+                            <use>The number of source devices to which the CAWD device can attach.</use>
+                        </member>
+                        <member type="uint8_t" direction="out" name="numSourcesMax" argPassMode="byVal">
+                            <use>The maximum number of source devices that can be attached to the CAWD device at any one time.</use>
+                        </member>
+                        <member type="uint8_t" direction="out" name="enforcementSavedStateSize" argPassMode="byVal">
+                            <use>The size of the enforcement saved state for the device, in bytes.This value shall not be zero.</use>
+                        </member>
+                        <member type="uint8_t" direction="out" name="watermarksBufferDepth" argPassMode="byVal">
+                            <use>The number of stream watermark data blocks that can be stored in the stream watermarks data buffer for the device.
+                            </use>
+                        </member>
+					</struct>
+				</type>
+				<parameter type="CAWDCapsEx" direction="both" name="caps" argPassMode="byRef">
+					<description>
+Pointer to the structure specifying the capabilities structure to retrieve from this CAWD device, and containing the returned capabilities structure information.
+					</description>
+				</parameter>
+			</ioctl>
+            <ioctl mandatory="true" name="CAWD_GET_CONNECTION_NAME" offset="4">
+                <name>Get Connection Name</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+See FOS-ICD-039 - MediaHighway Fusion-OS Common Driver Interface - Chapter 1 for a general description of the required functionality for this function.
+Report the source devices that a CAWD device can attach to. The devices that can be connected are Audio Decoder devices and PCM Player devices.
+                </description>
+                <parameter type="ConnectionName" direction="both" name="name" argPassMode="byRef"/>
+            </ioctl>
+			<ioctl mandatory="true" name="CAWD_CONFIGURE" offset="5">
+				<name>Configure</name>
+				<creation>
+					<documentIdentifier issue="1"/>
+				</creation>
+				<description> 
+Configure the CAWD device with the stream watermark(s) to detect in the audio stream data.
+The client may configure one or more stream watermarks based on the enforcement requirements of the audio stream data.
+				</description>
+				<prerequisite>The device is in the Opened, Configured or Running state.</prerequisite>
+                <type name="CAWDStreamWatermarkConfiguration">
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <struct>
+                    <use>The CAWDStreamWatermarkConfiguration structure is used to configure the stream watermark(s) to detect.
+                    </use>
+                    <member name="enforceablePayloads" type="void" direction="in" argPassMode="byRef">
+                        <use>
+Pointer to the buffer allocated by the client that contains the data specifying the stream watermarks to detect.
+The array of bytes in the buffer shall correspond to the VpayloadSet data type defined in section “Type and Macro Support for Payload Values and Sets” of the Cinavia Detector API Guide specification.
+The predefined payload sets supported for configuration, as defined by the Cinavia Media Receiver specification, may be one or more of the following:
+   all_THEATRICAL_NO_HOME_USE
+   all_TRUSTED_SOURCE.
+                        </use>
+                    </member>
+                    <member type="uint32_t" direction="in" name="enforceablePayloadsSize" argPassMode="byVal">
+                        <use>
+Size of the buffer pointed to by the enforceablePayloads member, in bytes
+                        </use>
+                    </member>
+                </struct>
+				</type>
+                <parameter type="CAWDStreamWatermarkConfiguration" direction="in" name="arg" argPassMode="byRef"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_ATTACH_SOURCE" offset="6">
+                <name>Attach Source</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>Attach a CAWD device to a specified source device.</description>
+                <prerequisite>
+The device is in the Configured or Running state.
+                </prerequisite>
+                <type name="CAWDAttachment">
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <struct>
+                    <use>The CAWDAttachment structure identifies the name of the device to be attached to the CAWD device, and the unique attachment identifier for source device.
+                    </use>
+                    <member name="name" type="DeviceName" direction="in" argPassMode="byVal">
+                        <use>
+                            The name of the device to be attached to the CAWD device.
+                        </use>
+                    </member>
+                    <member type="uint16_t" direction="in" name="attachmentId" argPassMode="byVal">
+                        <use>
+                            A unique attachment identifier provided by the client to identify the source attachment.
+                            The identifier shall be unique during the course of the life of the device. 
+                        </use>
+                    </member>
+                </struct>
+				</type>
+                <parameter type="CAWDAttachment" direction="in" name="device" argPassMode="byRef"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_DETACH_SOURCE" offset="7">
+                <name>Detach Source</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>Detach a currently attached source device from a CAWD device.</description>
+                <prerequisite>
+The device is in the Configured or Running state.
+                </prerequisite>
+                <parameter type="uint16_t" direction="in" name="attachmentId" argPassMode="byVal"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_GET_DEFAULT_SAVED_STATE" offset="8">
+                <name>Get Default Enforcement Saved State</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+Retrieve the data defining the default enforcement saved state for the CAWD device. This data is to be passed to the device in a subsequent call to ioctl CAWD_START.
+                </description>
+                <prerequisite>The device is in the Opened state.</prerequisite>
+                <parameter type="CAWDEnforcementSavedState" direction="both" name="defaultSavedState" argPassMode="byRef"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_START" offset="9">
+                <name>Start</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+Program the supplied enforcement saved state data into the detector then start the watermark detection operation on all the attached source devices.
+The enforcement saved state data is either default enforcement saved state data for the device retrieved by calling ioctl CAWD_GET_DEFAULT_SAVED_STATE, or saved state data previously stored and retrieved from non-volatile storage by the client. 
+                </description>
+                <prerequisite>
+The device is in the Configured state.
+The size of the enforcement saved state supported has been queried through the device capabilities.
+The device has been configured with the stream watermark(s) to detect in the audio stream data using ioctl CAWD_CONFIGURE.
+                </prerequisite>
+                <parameter type="CAWDEnforcementSavedState" direction="in" name="enforcementSavedState" argPassMode="byRef"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_STOP" offset="10">
+                <name>Stop</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>
+Stop the watermark detection operation and return a snapshot of the current enforcement logic state of the detector to be placed into non-volatile storage by the client.
+                </description>
+                <prerequisite>The device is in the Running state.</prerequisite>
+                <parameter type="CAWDEnforcementSavedState" direction="both" name="enforcementSavedState" argPassMode="byRef"/>
+            </ioctl>
+            <ioctl mandatory="true" name="CAWD_READ_STREAM_WATERMARKS" offset="11">
+                <name>Read Stream Watermarks</name>
+                <creation>
+                    <documentIdentifier issue="1"/>
+                </creation>
+                <description>Read one or more stream watermark data blocks from the start of the CAWD device stream watermarks data buffer.
+                </description>
+                <prerequisite>The device is in the Running state.</prerequisite>
+                <type name="CAWDDataBlock">
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                   </creation>
+                    <struct>
+						<use>
+The CAWDDataBlock structure defines a single stream watermark data block which describes a stream watermark detected by the CAWD device.
+						</use>
+                        <member type="uint16_t" direction="both" name="attachmentId" argPassMode="byVal">
+                            <use> 
+The unique ID of the source attachment for the source device providing the stream in which the stream watermark event has been detected. This shall be the unique ID specified by the client when the source device was attached to the CAWD device.
+                            </use>
+                        </member>
+                        <member type="uint8_t" direction="out" name="copyManagementField" argPassMode="byVal">
+                            <use>
+The stream watermark detected by the device.
+This field shall correspond to the VcopyManagementField data type defined in section “Type and Macro Support for Payload Values and Sets” of the Cinavia Detector API Guide specification.
+                            </use>
+                        </member>
+                        <member type="uint16_t" direction="out" name="arSet" argPassMode="byVal">
+                            <use>
+This is the Advanced Access Content System (AACS) and the Reserved values detected by the device.
+This field shall correspond to the VarSet data type defined in section “Type and Macro Support for Payload Values and Sets” of the Cinavia Detector API Guide specification.
+                            </use>
+                        </member>
+                    </struct>
+			   </type>
+                <type name="CAWDReadStreamWatermarks">
+                    <creation>
+                        <documentIdentifier issue="1"/>
+                   </creation>
+                    <struct>
+						<use>
+The CAWDReadStreamWatermarks structure is used to retrieve one or more stream watermark data blocks from the CAWD device stream watermarks data buffer.
+						</use>
+                        <member type="uint32_t" direction="in" name="numDataBlocksToRead" argPassMode="byVal">
+                            <use> 
+The number of stream watermark data blocks to read from the start of the stream watermarks data buffer.
+                            </use>
+                        </member>
+                        <member type="CAWDDataBlock" direction="both" name="dataBlocks" argPassMode="byRef">
+                            <use>
+Pointer to an array of CAWDDataBlock structures in which to store the information from the data blocks. The array size shall be numDataBlocksToRead.
+                            </use>
+                        </member>
+                        <member type="uint32_t" direction="out" name="numDataBlocksReturned" argPassMode="byVal">
+                            <use>
+The number of array elements that have been filled with data. This value shall never exceed numDataBlocksToRead.
+                            </use>
+                        </member>
+                    </struct>
+			   </type>
+                <parameter type="CAWDReadStreamWatermarks" direction="both" name="arg" argPassMode="byRef"/>
+            </ioctl>
+		</deviceClass>
+	</group>
+</cdi>
