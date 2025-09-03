@@ -208,4 +208,8 @@ typedef uint16_t TMS_MSG_TARGET_ID;
 /* Commercial Icon Info event */
 #define TMS_MSG_TARGET_ID_COMMERCIAL_ICON_INFO_CHANGED          ((TMS_MSG_TARGET_ID)0x2E0A)
 
+/* Transient Signal Status */
+#define TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS               ((TMS_MSG_TARGET_ID)0x2E0B)
+
 #endif /* TMS_MSG_TARGET_IDS_H_ */
+
