@@ -1414,5 +1414,17 @@ Returns     : OK if success.
 ******************************************************************************/
 STATUS TRANSPORTSTREAM_GetDiagInfoForTSScan(_out_ UBYTE *diaginfo_buffer,_in_ USHORT buffer_size);
 
+/******************************************************************************
+
+  Function  :   ENGAPITransportStreamRegisterTransientSignalLockHandler
+
+Description :   Register the Transient Signal lock Event callback.
+
+Returns     :   void
+
+******************************************************************************/
+void
+    ENGAPITransportStreamRegisterTransientSignalLockHandler(_in_ SignalLockCallback handler);
+
 #endif /* _TRANSPORTSTREAM_H_ */
 
