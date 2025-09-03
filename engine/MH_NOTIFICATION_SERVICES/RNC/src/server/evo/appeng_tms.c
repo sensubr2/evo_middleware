@@ -561,6 +561,7 @@ static void AppengTMSWatermarkEventHandler(ULONG wm_api, ULONG wm_error);
 
 static void VWSCEventChanged(uint32_t vwsId, char *url, char *status, uint32_t http_code);
 static STATUS AppengTMSCommercialIconInfoChanged(void);
+static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id, _in_ USHORT isLocked);
 
 /*****************************************************************************
  Function definction
@@ -762,6 +763,8 @@ SYSTEM_STATUS APPENGINE_TMS_Init(APPENG_TMS_LISTENER handler, uint32_t usertag)
     VWSC_API_RegisterTMSEventStatusHandler(VWSCEventChanged);
 
     ENGAPISystemRegisterCommercialIconInfoHandler(AppengTMSCommercialIconInfoChanged);
+
+    ENGAPITransportStreamRegisterTransientSignalLockHandler(AppengTransientSignalLockCallback);
 
     EPGE_EXIT_DBG(("APPENGINE_TMS_Init"));
 
@@ -4543,5 +4546,77 @@ static STATUS AppengTMSCommercialIconInfoChanged(void)
         EPGE_ERROR_DBG(("AppengTMSCommercialIconInfoChanged: VWS_JSON_Context_Term() failed"));
     }
     return status;
+}
+
+static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id,
+        _in_ USHORT isLocked)
+{
+    VWS_JSON_Context_t json_resp = {0};
+    UBYTE tuner_id_str[VWS_TEMP_STRING_LENGTH_8B] = {0};
+    UBYTE tuning_stat_str[VWS_TEMP_STRING_LENGTH_16B] = {0};
+
+    EPGE_ENTRY_DBG(("AppengTransientSignalLockCallback"));
+
+    EPGE_DBG(("AppengTransientSignalLockCallback : Tuner ID [%d], Locked Status [%d] ", tuner_id, isLocked));
+
+    snprintf((char *)tuner_id_str, VWS_TEMP_STRING_LENGTH_8B, "%u", tuner_id);
+
+    if (!SYSTEM_STATUS_IS_OK(AppengTMSSignalLockMapTunerStatus(isLocked, tuning_stat_str)))
+    {
+         EPGE_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
+    }
+    else {
+        do
+        {
+            if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
+            {
+                EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+                break;
+            }
+
+            if (VWS_STATUS_OK != VWS_JSON_StartObject(&json_resp))
+            {
+                EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+                break;
+            }
+
+            if(VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
+                "id", (const char*) tuner_id_str))
+            {
+                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add id"));
+                break;
+            }
+
+            if (VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
+                "lockStatus", tuning_stat_str))
+            {
+                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add lockStatus"));
+                break;
+            }
+
+            if (VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
+                "type", "transient"))
+            {
+                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add type"));
+                break;
+            }
+
+            if (VWS_STATUS_OK != VWS_JSON_EndObject(&json_resp))
+            {
+                EPGE_DBG(("VWS_JSON_EndObject -> Failed"));
+                break;
+            }
+
+            EPGE_DBG(("AppengTransientSignalLockCallback : JSON Output : => [%s]\n", json_resp.buffer));
+
+            SendTMSEvent( TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS,
+                        (uint8_t *)json_resp.buffer, json_resp.offset);
+        }while(0);
+
+        VWS_JSON_Context_Term(&json_resp);
+    }
+    EPGE_EXIT_DBG(("AppengTransientSignalLockCallback"));
+
+    return;
 }
 
