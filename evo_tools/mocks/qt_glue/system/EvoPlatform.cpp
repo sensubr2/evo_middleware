@@ -175,5 +175,8 @@ STATUS ENGAPISystemGetCommercialIconInfo(SYSTEM_COMMERCIAL_ICON_INFO *commercial
 {
     return GetInstance<qt_glueEvoPlatformMock>().ENGAPISystemGetCommercialIconInfo(commercial_icon_info);
 }
-
+STATUS ENGAPIVideoguardReadCARegionBlockEx(UBYTE region_id, UBYTE *data, UBYTE region_size)
+{
+    return GetInstance<qt_glueEvoPlatformMock>().ENGAPIVideoguardReadCARegionBlockEx(region_id, data, region_size);
+}
 }
