@@ -26,7 +26,7 @@
 /* Intramodule includes */
 #include "droid_fileopr.h"
 
-
+static FILE *f_file_ptr = NULL;
 
 /*
 path -- This is the C string containing the name of the file to be opened.
@@ -40,11 +40,13 @@ mode -- This is the C string containing a file access mode.It includes:
 "w+"  Create an empty file for both reading and writing.  
 "a+"  Open a file for reading and appending.  
 */
-FILE* ENGAPIfopen(const char *path, const char *mode)
+int  ENGAPIfopen(const char *path, const char *mode)
 {
-	FILE *fp;
-	fp = fopen(path, mode);
-	return(fp);
+    int ret = -1;
+    f_file_ptr = fopen(path, mode);
+    if (f_file_ptr != NULL)
+        ret = 0;
+    return(ret);
 }
 
 
@@ -52,12 +54,11 @@ FILE* ENGAPIfopen(const char *path, const char *mode)
 ptr -- This is the pointer to the array of elements to be written.
 size -- This is the size in bytes of each element to be written.
 nmemb -- This is the number of elements, each one with a size of size bytes.
-fhandler -- This is the pointer to a FILE object that specifies an output stream.
 */
-size_t ENGAPIfwrite(const void *ptr, size_t size, size_t nmemb, FILE* fhandler)
+size_t ENGAPIfwrite(const void *ptr, size_t size, size_t nmemb)
 {
 	size_t num_items_written = 0;
-	num_items_written = fwrite(ptr, size, nmemb, fhandler);
+	num_items_written = fwrite(ptr, size, nmemb, f_file_ptr);
 	return(num_items_written);
 }
 
@@ -67,18 +68,16 @@ ptr -- This is the pointer to a block of memory with a minimum size of size
 *nmemb bytes.
 size -- This is the size in bytes of each element to be read.
 nmemb -- This is the number of elements, each one with a size of size bytes.
-fhandler -- This is the pointer to a FILE object that specifies an input stream.
 */
-size_t ENGAPIfread(void *ptr, size_t size, size_t nmemb, FILE* fhandler)
+size_t ENGAPIfread(void *ptr, size_t size, size_t nmemb)
 {
 	size_t num_items_read = 0;
-	num_items_read = fread(ptr, size, nmemb, fhandler);
+	num_items_read = fread(ptr, size, nmemb,f_file_ptr);
 	return(num_items_read);
 }
 
 
 /*
-fhandler -- This is the pointer to a FILE object that identifies the stream.
 offset -- This is the number of bytes to offset from whence
 whence -- This is the position from where offset is added. 
 It is specified by one of the following constants:
@@ -86,18 +85,19 @@ SEEK_SET Beginning of file
 SEEK_CUR Current position of the file pointer 
 SEEK_END End of file 
 */	
-int ENGAPIfseek(FILE* fhandler, long offset, int whence)
+int ENGAPIfseek(long offset, int whence)
 {
 	int status = -1;
-	status =fseek(fhandler, offset, whence);
+	status =fseek(f_file_ptr, offset, whence);
 	return(status);
 }
 
 
-int ENGAPIfclose(FILE* fhandler)
+int ENGAPIfclose()
 {
 	int status = -1;
-	status = fclose(fhandler);
+	status = fclose(f_file_ptr);
+	f_file_ptr = NULL;
 	return(status);
 }
 

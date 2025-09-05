@@ -25,7 +25,6 @@ import com.nds.epg.droidFileOpr.DroidFileOpr;
 
 public class DroidFileOprImpl extends DroidFileOpr {
 
-	private int handler;
 	private String pathName;
 	private String fileMode;
 
@@ -45,13 +44,10 @@ public class DroidFileOprImpl extends DroidFileOpr {
 				throw new InvalidParameterException(2, "Fiel mode is no proper");
 			}
 
-			this.handler = natfopen(pathName, mode);
+			retVal  = natfopen(pathName, mode);
 
-            if (handler <= 0) {
-				retVal = 1;
-				throw new IOException("file creation failed");
-			} else {
-				retVal = 0;
+            if (retVal < 0) {
+                throw new IOException("file creation failed");
 			}
 
 		} else {
@@ -66,7 +62,7 @@ public class DroidFileOprImpl extends DroidFileOpr {
 	public int read(byte bData[], int size, int nmemb)
 			throws InvalidParameterException {
 		int retVal = -1;
-		retVal = natfread(this.handler, bData, size, nmemb);
+		retVal = natfread(bData, size, nmemb);
 		return retVal;
 	}
 
@@ -77,7 +73,7 @@ public class DroidFileOprImpl extends DroidFileOpr {
 			throws InvalidParameterException, IOException {
 		int retval;
 		if (!this.fileMode.equals("r")) {
-			retval = natfwrite(this.handler, bData, iLength, iOffset);
+			retval = natfwrite(bData, iLength, iOffset);
 		} else {
 			retval = -1;
 			throw new IOException("file cant be writt, opend in read mode");
@@ -91,7 +87,7 @@ public class DroidFileOprImpl extends DroidFileOpr {
 	 */
 	public int close() throws InvalidParameterException {
 		System.out.println("close start");
-		int retVal = natfclose(handler);
+		int retVal = natfclose();
 		System.out.println("close end");
 		return retVal;
 	}
@@ -113,25 +109,25 @@ public class DroidFileOprImpl extends DroidFileOpr {
 
 	public int seek(int offset, int whence) throws InvalidParameterException {
 
-		int status = natfseek(this.handler, offset, whence);
+		int status = natfseek(offset, whence);
 		return status;
 
 	}
 
 	private native int natfopen(String pathName, String mode);
 
-	private native int natfread(int handler, byte bData[], int iLength,
+	private native int natfread(byte bData[], int iLength,
 			int iOffset);
 
-	private native int natfwrite(int handler, byte bData[], int iLength,
+	private native int natfwrite(byte bData[], int iLength,
 			int iOffset);
 
-	private native int natfclose(int handler);
+	private native int natfclose();
 
 
 	private native int natremove(String pathName);
 
-	private native int natfseek(int handler, long offset, int whence);
+	private native int natfseek(long offset, int whence);
 
 }
  //[FEATURE_GENIE_SUPPORT_END]//

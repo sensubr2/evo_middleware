@@ -33,11 +33,11 @@ typedef enum _DROID_SEEK_TYPE_
 
 
 /* function decleration */
-FILE* ENGAPIfopen(const char *path, const char *mode);
-size_t ENGAPIfwrite(const void *ptr, size_t size, size_t nmemb, FILE* fhandler);
-size_t ENGAPIfread(void *ptr, size_t size, size_t nmemb, FILE* fhandler);
-int ENGAPIfseek(FILE* fhandler, long offset, int whence);
-int ENGAPIfclose(FILE* fhandler);
+int ENGAPIfopen(const char *path, const char *mode);
+size_t ENGAPIfwrite(const void *ptr, size_t size, size_t nmemb);
+size_t ENGAPIfread(void *ptr, size_t size, size_t nmemb);
+int ENGAPIfseek(long offset, int whence);
+int ENGAPIfclose();
 int ENGAPIremove(const char *path);
 
 

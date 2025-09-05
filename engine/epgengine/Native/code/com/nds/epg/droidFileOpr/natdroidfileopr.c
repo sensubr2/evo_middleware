@@ -39,49 +39,46 @@
 
 #include "natdroidfileopr.h"
 
-
-NATEXPORT jint NATCALL NATFILE_natfopen(NatEnv *env, 
-										jclass thisClass, 
-										jstring jpath, 
-										jstring jmode)
+NATEXPORT jint NATCALL NATFILE_natfopen(NatEnv *env,
+                                        jclass thisClass,
+                                        jstring jpath,
+                                        jstring jmode)
 {
-	jlong data = {0};
-	FILE *fp = NULL;
-	UBYTE path[DROID_MAX_FILE_NAME_LENGTH] = {0};
-	UBYTE mode[DROID_MAX_MODE_LENGHT] = {0};  
-
-	if((jpath != 0) && (jmode != 0))
-	{
-		JavaStringToUTF8ByteArray(env, jpath, path, DROID_MAX_FILE_NAME_LENGTH);
-		JavaStringToUTF8ByteArray(env, jmode, mode, DROID_MAX_MODE_LENGHT);
-		fp = ENGAPIfopen(path, mode);
-	}	
-	return(fp);
+    jlong data = {0};
+    jint ret =-1;
+    UBYTE path[DROID_MAX_FILE_NAME_LENGTH] = {0};
+    UBYTE mode[DROID_MAX_MODE_LENGHT] = {0};
+    if((jpath != 0) && (jmode != 0))
+    {
+        JavaStringToUTF8ByteArray(env, jpath, path, DROID_MAX_FILE_NAME_LENGTH);
+        JavaStringToUTF8ByteArray(env, jmode, mode, DROID_MAX_MODE_LENGHT);
+        ret = ENGAPIfopen(path, mode);
+    }
+    return(ret);
 }
 
 
 
 
-NATEXPORT jint NATCALL NATFILE_natfwrite(NatEnv* env, 
-										jclass thisClass, 
-										jint jhandler, 
-										jbyteArray jdata, 
-										jint jsize, 
-										jint jnmemb)
+NATEXPORT jint NATCALL NATFILE_natfwrite(NatEnv* env,
+                                        jclass thisClass,
+                                        jbyteArray jdata,
+                                        jint jsize,
+                                        jint jnmemb)
 {
-	jint num_items_written = JNI_ERROR;
-	jbyte *ptr = NULL;
-    if((jdata != 0) && (jhandler != 0)) 
-	{
-		ptr = NAT_GET_BYTEARRAY_ELEMENTS(env, jdata);
-		if(ptr != NULL)
-		{
-			num_items_written = ENGAPIfwrite(ptr, jsize, jnmemb, jhandler);
-		}
-		NAT_RELEASE_BYTEARRAY_ELEMENTS(env, jdata, ptr);
-	}
+    jint num_items_written = JNI_ERROR;
+    jbyte *ptr = NULL;
+    if((jdata != 0))
+    {
+        ptr = NAT_GET_BYTEARRAY_ELEMENTS(env, jdata);
 
-	return(num_items_written);
+        if(ptr != NULL)
+        {
+            num_items_written = ENGAPIfwrite(ptr, jsize, jnmemb);
+        }
+        NAT_RELEASE_BYTEARRAY_ELEMENTS(env, jdata, ptr);
+    }
+    return(num_items_written);
 }
 
 
@@ -89,19 +86,18 @@ NATEXPORT jint NATCALL NATFILE_natfwrite(NatEnv* env,
 
 NATEXPORT jint NATCALL NATFILE_natfread(NatEnv* env, 
 										jclass thisClass,
-										jint jhandler, 
 										jbyteArray jdata, 
 										jint jsize, 
 										jint jnmemb)
 {
 	unsigned int num_items_read = JNI_ERROR;
 	jbyte *ptr = NULL;
-    if((jdata != 0) && (jhandler != 0))  
+    if(jdata != 0)
 	{
 		ptr = NAT_GET_BYTEARRAY_ELEMENTS(env, jdata);//todo:
 		if(ptr != NULL)
 		{
-			num_items_read = ENGAPIfread(ptr, jsize, jnmemb, jhandler);
+			num_items_read = ENGAPIfread(ptr, jsize, jnmemb);
 			NAT_RELEASE_BYTEARRAY_ELEMENTS(env, jdata, ptr);
 		
 		}
@@ -114,27 +110,24 @@ NATEXPORT jint NATCALL NATFILE_natfread(NatEnv* env,
 
 NATEXPORT jint NATCALL NATFILE_natfseek(NatEnv *env,
 										jclass thisClass,
-										jint jhandler, 
 										jlong joffset,
 										jint jwhence)
 {
 	jint status	= JNI_ERROR;
-	status = ENGAPIfseek(jhandler, joffset, jwhence);
+	status = ENGAPIfseek( joffset, jwhence);
 	return(status);
 }
 
 
 
 NATEXPORT jint NATCALL NATFILE_natfclose(NatEnv *env, 
-										jclass thisClass, 
-										jint jhandler) 
+										jclass thisClass) 
 {
 	int status = JNI_ERROR;
-	status = ENGAPIfclose(jhandler);
+	status = ENGAPIfclose();
 	return(status);
 }
 
-	
 
 
 NATEXPORT jint NATCALL NATFILE_natremove(NatEnv *env, 
