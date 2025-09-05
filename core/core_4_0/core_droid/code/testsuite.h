@@ -140,6 +140,12 @@
 #define WIFI_CC_TESTCASE_ID_BASE        	(29300)
 #define WIFI_CC_TESTCASE_ID_END          	(WIFI_CC_TESTCASE_ID_BASE + 20)
 
+/* Path to the Core-Droid configuration file */
+#define DROID_CFG_FILE_NAME "/NDS/config/droid.cfg"	
+#define DROID_CFG_FILE_NAME_LEN		(50)
+#define DROID_CFG_SECTION_NAME_LEN	(50)
+#define DROID_CFG_KEY_NAME_LEN		(50)
+
 /* function to pend for core droid test cases */
 void CoreDroidSemPend(USHORT time_out);
 

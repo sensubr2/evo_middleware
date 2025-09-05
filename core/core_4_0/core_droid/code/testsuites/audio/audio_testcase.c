@@ -23,6 +23,7 @@
 /* ANSI */
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 /* General includes */
 #include "ucos.h"
@@ -34,12 +35,16 @@
 #include "apitype.h"
 #include "apixdbg.h"
 #include "api_cmm.h"
+#include "testsuite.h"
 
 /* Intermodule includes */
 #include "apisvm.h"
 #include "coredbg.h"
 #include "apisienq.h"
 #include "apiinit.h"
+
+#include "systemconfig.h"
+#include "systemconfig_common.h"
 
 /* Intramodule includes */
 #include "audio_testcase.h"
@@ -51,9 +56,7 @@
 #define  TEST_AUDIO_MAX_SANITY_SCENARIO   (76) /* Audio i/p matrices array count */
 #define  TEST_AUDIO_MAX_OVERRIDE_SCENARIO (28) /* Audio override related arrays */
 
-
-/* ENUMS DECLERATIONS */
-/* none */
+#define TEST_AUDIO_OVERRIDE_FIELD_COUNT 11
 
 
 /* STRUCTURE & UNION DECLERATIONS */
@@ -85,6 +88,11 @@ typedef struct test_audio_override_data
     USHORT                            out_audio_index;            /* To set or check the audio index */
 }TEST_AUDIO_OVERRIDE_DATA;
 
+/* STATIC FUNCTIONS DECLERATIONS */
+static STATUS DROIDCONFIG_OpenDroidCfgFile(void);
+
+/* ENUMS DECLERATIONS */
+/* none */
 
 /* STATIC VARIABLE DECLERATIONS */
 /* none */
@@ -98,7 +106,7 @@ typedef struct test_audio_override_data
 *     3 - "eng" - mpeg2
 *     4 - "fra" - mpeg2
 ********************************************************************************/
-#if 1
+
 /* GLOBAL VARIABLE DECLERATIONS */
 TEST_AUDIO_SANITY_DATA g_test_audio_sanity_data[TEST_AUDIO_MAX_SANITY_SCENARIO]  =
 {           /*---------------------------------------------INPUT------------------------------------------------------------*//*--------------------OUTPUT---------------------*/
@@ -196,6 +204,11 @@ TEST_AUDIO_SANITY_DATA g_test_audio_sanity_data[TEST_AUDIO_MAX_SANITY_SCENARIO] 
     /* 75 */ {AUDIO_TYPE_PREFERRED_OVER_LANGUAGE, DD_ONLY, {{'i', 't', 'a'}}, {{'s', 'p', 'a'}}, {{'r', 'u', 's'}},           DEFAULT_LANG, {{'h', 'e', 'b'}}, AC3_AUDIO, 0}
 };
 
+
+TEST_AUDIO_OVERRIDE_DATA g_test_audio_override_data[TEST_AUDIO_MAX_OVERRIDE_SCENARIO] = { {0} };
+
+/* Below override data is reading from "droid.cfg file. */
+#if 0
 TEST_AUDIO_OVERRIDE_DATA g_test_audio_override_data[TEST_AUDIO_MAX_OVERRIDE_SCENARIO]  =
 {
              /*-----------------------------------------INPUT--------------------------------------------------------------*/   /*------------------------------OUTPUT-----------------------------*/
@@ -239,7 +252,6 @@ TEST_AUDIO_OVERRIDE_DATA g_test_audio_override_data[TEST_AUDIO_MAX_OVERRIDE_SCEN
     /* 27 */ {DD_PREFERRED, {{'h', 'e', 'b'}}, COMPONENT_OVERRIDE_SELECTION_BY_INDEX, AC3_AUDIO, 8, {{'e', 'n', 'g'}},          OK,   {{'h', 'e', 'b'}}, OVERRIDE_LANG, AC3_AUDIO,      0}
 };
 #endif
-
 
 /*******************************************************************************
 *   The below mentioned matrix based on the PMT audio descriptor of Evolution-DBS
@@ -840,7 +852,15 @@ STATUS Test_AUDIO_OverrideTestcases(USHORT array_index)
     USHORT              audio_index;
     USHORT              audio_type;
     COMPONENT_OVERRIDE_SELECTION_INFO override_info;
-
+	
+	status = DROIDCONFIG_OpenDroidCfgFile();
+    if (status != OK)
+    {
+      DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "Test_AUDIO_OverrideTestcases",
+      "DROIDCONFIG_GetTestData failed, status=[%d]. Marking test case as FAILED.", status));
+      return NOT_OK;
+    }
+	
     DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,
     "Test_AUDIO_OverrideTestcases",
     "INPUT VALUES, array_index=[%d]==>dd_status=[%d], selection_type=[%d], audio_type=[%d], audio_index=[%d], OVERRIDE_LANG=[%c%c%c]",
@@ -2575,3 +2595,87 @@ STATUS AUDIO_113_OverrideLangForInvalidParams()
     return(ret_status);
 }
 
+static STATUS DROIDCONFIG_OpenDroidCfgFile(void)
+{
+    char entry_value[256];
+    uint32_t value_len;
+    int audio_cfg_entry_idx;
+	char entry_key[16];
+	char *token;
+    int field = 0;
+	STATUS status = NOT_OK;
+    SYSTEM_STATUS ret_sys_status = SYSTEMCONFIG_STATUS_NOT_OK;
+	SYSTEMCONFIG_HANDLE cfg_handle = SYSTEMCONFIG_HANDLE_INVALID;
+	SYSTEM_STATUS close_status;
+    
+    DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "DROIDCONFIG_OpenDroidCfgFile", "DROIDCONFIG_OpenDroidCfgFile -- Entry"));
+
+    ret_sys_status = SYSTEMCONFIG_OpenFile(DROID_CFG_FILE_NAME, &cfg_handle);
+    DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "DROIDCONFIG_OpenDroidCfgFile", "OpenFile returned %d, handle=0x%x", ret_sys_status, cfg_handle));
+
+    if ((ret_sys_status == SYSTEMCONFIG_STATUS_OK) && (cfg_handle != SYSTEMCONFIG_HANDLE_INVALID))
+    {
+        for (audio_cfg_entry_idx = 0; audio_cfg_entry_idx < TEST_AUDIO_MAX_OVERRIDE_SCENARIO; ++audio_cfg_entry_idx)
+        {
+            sprintf(entry_key, "AUDIO_ENTRY%d", audio_cfg_entry_idx);
+            memset(entry_value, 0, sizeof(entry_value));
+            value_len = sizeof(entry_value);
+
+            ret_sys_status = SYSTEMCONFIG_GetStringValue(cfg_handle,
+                "AUDIO_OVERRIDE_DATA", entry_key, &value_len, entry_value);
+
+            if (ret_sys_status == SYSTEMCONFIG_STATUS_OK && entry_value[0] != '\0')
+            {
+                field = 0;
+				token = strtok(entry_value, ",");
+                while (token != NULL && field < TEST_AUDIO_OVERRIDE_FIELD_COUNT)
+                {
+                    switch (field)
+                    {
+                        case 0: g_test_audio_override_data[audio_cfg_entry_idx].in_dd_status = atoi(token); break;
+                        case 1: strncpy((char *)g_test_audio_override_data[audio_cfg_entry_idx].in_audio_lang_pref1.lang, token, 3); break;
+                        case 2: g_test_audio_override_data[audio_cfg_entry_idx].in_override_selection_type = atoi(token); break;
+                        case 3: g_test_audio_override_data[audio_cfg_entry_idx].in_audio_type = atoi(token); break;
+                        case 4: g_test_audio_override_data[audio_cfg_entry_idx].in_audio_index = atoi(token); break;
+                        case 5: strncpy((char *)g_test_audio_override_data[audio_cfg_entry_idx].in_override_lang.lang, token, 3); break;
+                        case 6: g_test_audio_override_data[audio_cfg_entry_idx].status = atoi(token); break;
+                        case 7: strncpy((char *)g_test_audio_override_data[audio_cfg_entry_idx].out_audio_lang.lang, token, 3); break;
+                        case 8: g_test_audio_override_data[audio_cfg_entry_idx].out_audio_pref = atoi(token); break;
+                        case 9: g_test_audio_override_data[audio_cfg_entry_idx].out_audio_type = atoi(token); break;
+                        case 10: g_test_audio_override_data[audio_cfg_entry_idx].out_audio_index = atoi(token); break;
+                    }
+                    token = strtok(NULL, ",");
+                    field++;
+                }
+
+                status = OK;
+            }
+            else
+            {
+                DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "DROIDCONFIG_OpenDroidCfgFile", "ERROR: Could not open droid.cfg file at path: %s",                  DROID_CFG_FILE_NAME));
+                status = NOT_OK;
+				break;
+            }
+        }
+    }
+
+    DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "DROIDCONFIG_OpenDroidCfgFile", "DROIDCONFIG_OpenDroidCfgFile, status:[%d]", status));
+
+    if ((cfg_handle != SYSTEMCONFIG_HANDLE_INVALID) && (cfg_handle != NULL))
+    {
+        close_status = SYSTEMCONFIG_CloseFile(cfg_handle);
+        if (close_status == SYSTEMCONFIG_STATUS_OK)
+        {
+            DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "DROIDCONFIG_OpenDroidCfgFile", 
+                              "DROIDCONFIG_OpenDroidCfgFile: Successfully closed droid.cfg file, handle=0x%x", cfg_handle));
+            cfg_handle = SYSTEMCONFIG_HANDLE_INVALID;
+        }
+        else
+        {
+            DROID_CORE_DEBUG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "DROIDCONFIG_OpenDroidCfgFile",
+                              "DROIDCONFIG_OpenDroidCfgFile: Failed to close droid.cfg file, handle=0x%x, close_status=%d", cfg_handle, close_status));
+        }
+    }
+
+    return status;
+}
