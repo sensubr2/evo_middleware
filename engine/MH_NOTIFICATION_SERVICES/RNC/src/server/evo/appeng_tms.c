@@ -1723,7 +1723,8 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
         {
              EPGE_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
         }
-        else {
+        else
+        {
             do
             {
                 if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
@@ -1792,7 +1793,8 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
     {
          EPGE_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
     }
-    else {
+    else
+    {
         do
         {
             if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
@@ -4565,7 +4567,8 @@ static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id,
     {
          EPGE_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
     }
-    else {
+    else
+    {
         do
         {
             if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
