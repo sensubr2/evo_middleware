@@ -44,7 +44,7 @@
         ${INC_FILE_OFFSET}/build_system/components/xtv/include/
         ${INC_FILE_OFFSET}/build_system/components/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/build_system/components/verifier/include/
-        ${INC_FILE_OFFSET}/build_system/components/ucos_wrap/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/build_system/components/psclite/inc/
         ${INC_FILE_OFFSET}/build_system/components/cmdc/inc/
         ${INC_FILE_OFFSET}/build_system/components/DUPM/inc/
@@ -54,11 +54,11 @@
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/../code/seservices/inc/
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/../code/hp/inc/
-        ${INC_FILE_OFFSET}/build_system/components/navigator/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/
         ${INC_FILE_OFFSET}/build_system/components/gsa/inc/
         ${INC_FILE_OFFSET}/build_system/components/mdm/inc/
         ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/build_system/components/FOS_INC/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/build_system/components/
         ${INC_FILE_OFFSET}/build_system/components/iEngine/include/
         ${INC_FILE_OFFSET}/build_system/components/iEngine/code/ixml/include/
@@ -90,8 +90,8 @@
         ${INC_FILE_OFFSET}/build_system/components/UMS/inc/
         ${INC_FILE_OFFSET}/build_system/components/UPNPS_UMS_DM/inc/
         ${INC_FILE_OFFSET}/build_system/components/UPNPS_UMS_DM/src/
-        ${INC_FILE_OFFSET}/build_system/components/navigator/inc/
-        ${INC_FILE_OFFSET}/build_system/components/navigator/inc/../code/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/../code/
         ${INC_FILE_OFFSET}/build_system/components/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include/
         ${INC_FILE_OFFSET}/build_system/components/watermark/include/
@@ -115,14 +115,14 @@
         ${INC_FILE_OFFSET}/cloud_sync/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/cloudlogger/code/Client/inc/
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
-        ${INC_FILE_OFFSET}/build_system/components/hdi4/INC/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/build_system/components/casm/inc/
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
-        ${INC_FILE_OFFSET}/build_system/components/ucos_wrap/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/build_system/components/interactiveheaders/
         ${INC_FILE_OFFSET}/build_system/components/sdbm/include/
         ${INC_FILE_OFFSET}/build_system/components/LPS/include/
-        ${INC_FILE_OFFSET}/build_system/components/nds_include/mor/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/build_system/components/psclite/inc/
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include/
         ${INC_FILE_OFFSET}/build_system/components/mhc_http_wrapper/inc/
@@ -130,8 +130,8 @@
         ${INC_FILE_OFFSET}/build_system/components/GIRGIT_RP/inc
         ${INC_FILE_OFFSET}/build_system/components/msp/msp_core/inc		
         ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/build_system/components/FOS_INC/
-        ${INC_FILE_OFFSET}/build_system/components/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/nds/
         ${INC_FILE_OFFSET}/build_system/components/service_provider/inc/
         ${INC_FILE_OFFSET}/build_system/components/MH_VWS/inc/
         ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/common/inc/
@@ -147,10 +147,10 @@
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/code/hp/inc/
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/code/seservices/inc/
-        ${INC_FILE_OFFSET}/build_system/components/navigator/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/
         ${INC_FILE_OFFSET}/build_system/components/cmdc/inc/
         ${INC_FILE_OFFSET}/build_system/components/EVO_MDM/mdm/inc/
-        ${INC_FILE_OFFSET}/build_system/components/CDI/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/CDI/include/
         ${INC_FILE_OFFSET}/build_system/components/MHC_ACM/appstore/include/
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/

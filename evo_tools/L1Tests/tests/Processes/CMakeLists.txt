@@ -56,14 +56,14 @@ cmake_minimum_required(VERSION 3.8)
         -DCIVOL_WATER_MARKING_USED)
 
    include_directories(
-        ${INC_FILE_OFFSET}/hdi4/INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
-        ${INC_FILE_OFFSET}/nds_include/mor/
-        ${INC_FILE_OFFSET}/FOS_INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/ipc_fw/ipcutil/inc/
         ${INC_FILE_OFFSET}/ipc_fw/ipc/inc/
-        ${INC_FILE_OFFSET}/ucos_wrap/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/Processes/config/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/NS/include/

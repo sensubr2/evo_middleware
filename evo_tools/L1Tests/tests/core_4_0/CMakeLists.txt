@@ -76,16 +76,16 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/common_utils/http_client/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/mhcore/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
-        ${INC_FILE_OFFSET}/hdi4/INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/xtv/include/
         ${INC_FILE_OFFSET}/casm/inc/
-        ${INC_FILE_OFFSET}/ucos_wrap/inc/
-        ${INC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/inc/
-        ${INC_FILE_OFFSET}/CDI/include/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/CDI/include/
         ${INC_FILE_OFFSET}/data_provider/pccompile/includes/xtv/
-        ${INC_FILE_OFFSET}/nds_include/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
@@ -99,8 +99,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/mqtt/
         ${INC_FILE_OFFSET}/ciscosafec/include/
-        ${INC_FILE_OFFSET}/FOS_INC/
-        ${INC_FILE_OFFSET}/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/
         ${MOCK_FILE_OFFSET})

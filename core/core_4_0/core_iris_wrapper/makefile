@@ -76,8 +76,8 @@ COMPONENT_NAME := core_iris_wrapper
 COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_core_4_0)/servmon/code
 
 # For shim_iris_live_tsp.h
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/HDI_CDI_SHIM_2_0/code/demux/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/HDI_CDI_SHIM_2_0/code/iris_wrapper/live/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_HDI_CDI_SHIM_2_0)/code/demux/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_HDI_CDI_SHIM_2_0)/code/iris_wrapper/live/inc
 
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE

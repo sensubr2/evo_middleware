@@ -96,16 +96,16 @@ cmake_minimum_required(VERSION 3.8)
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET}/MH_NOTIFICATION_SERVICES/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/hdi4/INC/
-        ${INC_FILE_OFFSET}/FOS_INC/
-        ${INC_FILE_OFFSET}/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
-        ${INC_FILE_OFFSET}/nds_include/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
@@ -114,7 +114,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
         ${INC_FILE_OFFSET}/ciscosafec/include/
-        ${INC_FILE_OFFSET}/btmanager/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/btmanager/inc/
         ${INC_FILE_OFFSET}/watermark/include/
         ${INC_FILE_OFFSET}/SSM_UPNP/inc/
         ${INC_FILE_OFFSET}/MH_VWS/inc/

@@ -78,7 +78,7 @@ cmake_minimum_required(VERSION 3.8)
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET}/epgengine/
-        ${INC_FILE_OFFSET}/hdi4/INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/casm/inc/
@@ -88,7 +88,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
-        ${INC_FILE_OFFSET}/nds_include/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/dc_utils/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/

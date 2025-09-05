@@ -75,15 +75,15 @@ cmake_minimum_required(VERSION 3.8)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
-        ${INC_FILE_OFFSET}/hdi4/INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
-        ${INC_FILE_OFFSET}/ucos_wrap/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
-        ${INC_FILE_OFFSET}/nds_include/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
         ${INC_FILE_OFFSET}/ciscosafec/include/
@@ -93,8 +93,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/MHC_PARAMBAG/inc/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/FOS_INC/
-        ${INC_FILE_OFFSET}/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
         ${INC_FILE_OFFSET}/service_provider/inc/
         ${INC_FILE_OFFSET}/MH_VWS/inc/
         ${INC_FILE_OFFSET}/MH_VWS/src/platform/common/inc/
@@ -115,7 +115,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/hp/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/seservices/inc/
-        ${INC_FILE_OFFSET}/navigator/inc
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc
         ${INC_FILE_OFFSET}/parambag/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
         ${MOCK_FILE_OFFSET}/AppEngine/
