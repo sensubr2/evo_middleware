@@ -39,11 +39,11 @@ cmake_minimum_required(VERSION 3.8)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 
    set(EMPTY_HEADERS_DIRS
-        ${BASEDIR}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/)
+        ${BASEDIR}/HDI_CDI_SHIM_2_0/)
 
    set(EMPTY_HEADERS
-        ${BASEDIR}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/stropts.h
-        ${BASEDIR}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/swconfig.h)
+        ${BASEDIR}/HDI_CDI_SHIM_2_0/stropts.h
+        ${BASEDIR}/HDI_CDI_SHIM_2_0/swconfig.h)
 
    file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
 
@@ -88,7 +88,7 @@ cmake_minimum_required(VERSION 3.8)
 )
 
    include_directories(
-        ${EMPTY_HEADERS_INC_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/
+        ${EMPTY_HEADERS_INC_OFFSET}/HDI_CDI_SHIM_2_0/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
@@ -99,7 +99,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/digitaloutlet/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/outputs/analog/audiooutputs/inc
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/decoders/audio/inc/
-        ${MOCK_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/src/
+        ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
