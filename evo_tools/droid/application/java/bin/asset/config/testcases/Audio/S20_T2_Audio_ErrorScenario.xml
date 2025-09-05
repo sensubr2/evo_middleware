@@ -1,0 +1,14 @@
+<testcase name="S20_T2_Audio_ErrorScenario" desc="Merged error audio scenarios">
+	<sequence name="AUDIO_TESTCASE_163_Sequence_1" enable="true" desc="Set Parameter Values for AUDIO_TESTCASE_163">
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to the Service" type="int" value="305" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="21163" />
+	</sequence>
+	<sequence name="AUDIO_TESTCASE_165_Sequence_1" enable="true" desc="Set Parameter Values for AUDIO_TESTCASE_165">
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to the Service" type="int" value="305" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="21165" />
+	</sequence>
+	<sequence name="AUDIO_TESTCASE_166_Sequence_1" enable="true" desc="Set Parameter Values for AUDIO_TESTCASE_166">
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to the Service" type="int" value="305" />
+		<param name="TESTCASE_ID" desc="test case id" type="int" value="21166" />
+	</sequence>
+</testcase>

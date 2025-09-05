@@ -85,6 +85,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
                 elif [ "$cond2" = "STANDBY_SUITE_ENABLE" ]; then
                     cond_value="$STANDBY_SUITE_ENABLE"
+		elif [ "$IF_ATTR" = "AUDIO_SUITE_ENABLE" ]; then
+                    cond_value="$AUDIO_SUITE_ENABLE"
                 fi
                 if [ "$cond_value" != "true" ]; then
                     include_link=false

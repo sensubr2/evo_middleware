@@ -1,0 +1,7 @@
+<!--  Audio TestCases  -->
+<project name="EPG Engine">
+	<suite  name="Audio" desc="Test cases for Audio " enable="true">
+		<testcase name="S20_T1_Audio_ValidScenario" enable="true"  desc="Audio scenarioes" />
+		<testcase name="S20_T2_Audio_ErrorScenario" enable="true"  desc="Audio scenarioes" />
+	</suite>
+</project>

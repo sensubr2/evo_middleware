@@ -114,6 +114,27 @@
       <equals arg1="${EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" arg2="on" casesensitive="false" trim="true" />
     </and>
    </condition>
+   
+   <!-- Target based AUDIO suite enable -->
+   <condition property="AUDIO_SUITE_ENABLE">
+	<or>
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm4" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm4_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm1_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm3_v " casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszthm1_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszhub1_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszhub2_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszsz1_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszkb1_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszths1_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszths3_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszhb1_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb2" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb2_v" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb1" casesensitive="false" trim="true" />
+	</or>
+   </condition>
 
     <!-- Enable suite only for hardware platforms and not for vSTB -->
     <condition property="STANDBY_SUITE_ENABLE">
@@ -152,6 +173,7 @@
     <env key="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
     <env key="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
     <env key="STANDBY_SUITE_ENABLE" value="${STANDBY_SUITE_ENABLE}" />
+    <env key="AUDIO_SUITE_ENABLE" value="${AUDIO_SUITE_ENABLE}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>
@@ -197,6 +219,7 @@
       <include name="**/testcases/ServiceGenre/**" />
       <include name="**/testcases/ServiceInformation/**" />
       <include name="**/testcases/StressTest/**" />
+      <include name="**/testcases/Audio/**" if="AUDIO_SUITE_ENABLE" />
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
       <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE "/>

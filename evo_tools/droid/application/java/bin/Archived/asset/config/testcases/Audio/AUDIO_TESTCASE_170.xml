@@ -1,0 +1,8 @@
+<testcase name="AUDIO_TESTCASE_170" desc="Test cases for AUDIO">
+
+	<sequence name="Sequence 1" enable="true" desc="Set Parameter Values" >
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to the Service" type="int" value="305" />
+		<param name="TESTCASE_ID" desc="CORE test case id" type="int" value="21170" />
+	</sequence>
+
+</testcase>

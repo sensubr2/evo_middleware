@@ -202,15 +202,15 @@ TEST_AUDIO_OVERRIDE_DATA g_test_audio_override_data[TEST_AUDIO_MAX_OVERRIDE_SCEN
 
               /* SelectionType==> COMPONENT_OVERRIDE_SELECTION_BY_TYPE, DD status==> DD_PREFERRED */
     /* 00 */ {DD_PREFERRED, {{'e', 'n', 'g'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'h', 'e', 'b'}},      OK,               {{'h', 'e', 'b'}}, OVERRIDE_LANG, AC3_AUDIO,      0},
-    /* 01 */ {DD_PREFERRED, {{'h', 'e', 'b'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'e', 'n', 'g'}},      OK,               {{'e', 'n', 'g'}}, OVERRIDE_LANG, AC3_AUDIO,      1},
+    /* 01 */ {DD_PREFERRED, {{'h', 'i', 'n'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'e', 'n', 'g'}},      OK,               {{'e', 'n', 'g'}}, OVERRIDE_LANG, AC3_AUDIO,      1},
     /* 02 */ {DD_PREFERRED, {{'e', 'n', 'g'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'f', 'r', 'a'}},      AUDIO_NOT_IN_USE, {{0}},             PREF1_LANG,    NO_AUDIO,       0},
     /* 03 */ {DD_PREFERRED, {{'e', 'n', 'g'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, MPEG_TWO_AUDIO, 0, {{'h', 'e', 'b'}},      AUDIO_NOT_IN_USE, {{0}},             PREF1_LANG,    NO_AUDIO,       0},
-    /* 04 */ {DD_PREFERRED, {{'f', 'r', 'a'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, MPEG_TWO_AUDIO, 0, {{'e', 'n', 'g'}},      OK,               {{'e', 'n', 'g'}}, OVERRIDE_LANG, MPEG_TWO_AUDIO, 2},
+    /* 04 */ {DD_PREFERRED, {{'h', 'i', 'n'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, MPEG_TWO_AUDIO, 0, {{'e', 'n', 'g'}},      OK,               {{'e', 'n', 'g'}}, OVERRIDE_LANG, MPEG_TWO_AUDIO, 2},
     /* 05 */ {DD_PREFERRED, {{'e', 'n', 'g'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, MPEG_TWO_AUDIO, 0, {{'f', 'r', 'a'}},      OK,               {{'f', 'r', 'a'}}, OVERRIDE_LANG, MPEG_TWO_AUDIO, 3},
 
               /* SelectionType==> COMPONENT_OVERRIDE_SELECTION_BY_TYPE, DD status==> DD_ONLY */
     /* 06 */ {DD_ONLY, {{'e', 'n', 'g'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'h', 'e', 'b'}},           OK,               {{'h', 'e', 'b'}}, OVERRIDE_LANG, AC3_AUDIO,      0},
-    /* 07 */ {DD_ONLY, {{'h', 'e', 'b'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'e', 'n', 'g'}},           OK,               {{'e', 'n', 'g'}}, OVERRIDE_LANG, AC3_AUDIO,      1},
+    /* 07 */ {DD_ONLY, {{'h', 'i', 'n'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'e', 'n', 'g'}},           OK,               {{'e', 'n', 'g'}}, OVERRIDE_LANG, AC3_AUDIO,      1},
     /* 08 */ {DD_ONLY, {{'e', 'n', 'g'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, AC3_AUDIO,      0, {{'f', 'r', 'a'}},           AUDIO_NOT_IN_USE, {{0}},             PREF1_LANG,    NO_AUDIO,       0},
     /* 09 */ {DD_ONLY, {{'e', 'n', 'g'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, MPEG_TWO_AUDIO, 0, {{'h', 'e', 'b'}},           AUDIO_NOT_IN_USE, {{0}},             PREF1_LANG,    NO_AUDIO,       0},
     /* 10 */ {DD_ONLY, {{'h', 'e', 'b'}}, COMPONENT_OVERRIDE_SELECTION_BY_TYPE, MPEG_TWO_AUDIO, 0, {{'e', 'n', 'g'}},           AUDIO_NOT_IN_USE, {{0}},             PREF1_LANG,    NO_AUDIO,       0},
