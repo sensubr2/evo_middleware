@@ -1,4 +1,4 @@
-name: L3_NightRun
+name: L3_DailyRun
 on:
   schedule:
     # Runs every day at 10:00 PM UTC

@@ -20,7 +20,7 @@ GITHUB_CHECK_NAME = os.environ.get("GITHUB_CHECK_NAME", f"Jenkins {JENKINS_JOB_N
 
 # --- Constants ---
 MAX_QUEUE_WAIT_SECONDS = 1800  # 30 minutes (Considering the CI nodes added to the queue can take time)
-MAX_BUILD_WAIT_SECONDS = 3600 # 1 hour
+MAX_BUILD_WAIT_SECONDS = 5400 # 1 hour 30 mins (to adapt EVo-c builds)
 POLL_INTERVAL_SECONDS = 20
 
 # --- Globals for Check Run ---
@@ -164,14 +164,10 @@ def main():
         if GITHUB_REPOSITORY:
             build_params['GITHUB_REPOSITORY'] = GITHUB_REPOSITORY
 
-        if JENKINS_JOB_NAME == "IVP_DTH_Client_SandBox":
-            print(f"Triggering job '{JENKINS_JOB_NAME}' without specific parameters.")
-            sys.stdout.flush()
-            queue_item_number = server.build_job(JENKINS_JOB_NAME)
-        else:
-            print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters: {build_params}")
-            sys.stdout.flush()
-            queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
+
+        print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters: {build_params}")
+        sys.stdout.flush()
+        queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
 
         # --- Immediately save the queue item number for cleanup ---
         # Sanitize job name for a safe filename
@@ -360,3 +356,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

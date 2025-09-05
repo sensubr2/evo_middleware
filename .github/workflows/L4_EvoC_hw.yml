@@ -1,0 +1,55 @@
+name: L4_EvoC_hw
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+    secrets:
+      JENKINS_USER:
+        required: true
+      JENKINS_API_TOKEN:
+        required: true
+
+jobs:
+  Evo_C_HW:
+    name: ${{ matrix.check_name }}
+    runs-on: EngIT
+    concurrency:
+      group: L4-EVO-C-HW-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+           - { check_name: "Sandbox", job_path: "IVP_DTH_Client_Evo_Middleware_SandBox" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Jenkins Job - ${{ matrix.check_name }}
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job_path }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: python .github/scripts/trigger_jenkins.py

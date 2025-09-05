@@ -1,4 +1,4 @@
-name: L4
+name: L4_Tataplay_hw
 
 on:
   workflow_call:

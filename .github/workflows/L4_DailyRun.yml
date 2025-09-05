@@ -1,4 +1,4 @@
-name: L4_NightRun
+name: L4_DailyRun
 
 on:
   schedule:
@@ -12,7 +12,7 @@ on:
         type: string
 
 concurrency:
-  group: L4-NightRun-${{ github.ref }}
+  group: L4-DailyRun-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,6 +24,9 @@ jobs:
     runs-on: EngIT
     needs:
       - L4_Tataplay_HW
+      - L4_Bein_C_HW
+      - L4_Astro_C_HW
+
     if: always() # Ensures this job runs even if some tests fail, to provide a complete summary
     steps:
       - name: Set up Python
@@ -55,7 +58,7 @@ jobs:
     name: "L4 Tataplay HW - ${{ matrix.check_name }}"
     runs-on: EngIT
     strategy:
-      max-parallel: 5 # Run sequentially to avoid overloading resources
+      max-parallel: 3 # Run sequentially to avoid overloading resources
       fail-fast: false
       matrix:
         include:
@@ -98,6 +101,88 @@ jobs:
           COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: "L4-Nightly-Run"
+          PR_NUMBER: "L4-Daily-Run"
           GITHUB_CHECK_NAME: "L4_Tataplay_HW_${{ matrix.check_name }}_Build"
+        run: python .github/scripts/trigger_jenkins.py
+
+  # ===================================================================
+  # Bein-c HW Jobs
+  # ===================================================================
+  L4_Bein_C_HW:
+    name: "L4 Bein-c HW - ${{ matrix.check_name }}"
+    runs-on: EngIT
+    strategy:
+      max-parallel: 1 # Run sequentially to avoid overloading resources
+      fail-fast: false
+      matrix:
+        include:
+          - { check_name: "PVR_4K",         job_path: "IVP_Bein_KSTB6150_bnphykb1" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.commit_sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Build Job for ${{ matrix.check_name }}
+        id: build
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job_path }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: "L4-Daily-Run"
+          GITHUB_CHECK_NAME: "L4_Bein_C_HW_${{ matrix.check_name }}_Build"
+        run: python .github/scripts/trigger_jenkins.py
+
+  # ===================================================================
+  # Astro-c HW Jobs
+  # ===================================================================
+  L4_Astro_C_HW:
+    name: "L4 Astro-c HW - ${{ matrix.check_name }}"
+    runs-on: EngIT
+    strategy:
+      max-parallel: 3 # Run sequentially to avoid overloading resources
+      fail-fast: false
+      matrix:
+        include:
+          - { check_name: "ZapHD_UltraV1",         job_path: "IVP_Astro_UltraBoxV1_aophysb3" }
+          - { check_name: "ZapHD_UltraV2",         job_path: "IVP_Astro_UltraBoxV2_aophysb5" }
+          - { check_name: "ZapHD_Ulti",            job_path: "IVP_Astro_UltiBox_aozhykb1" }
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.commit_sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      - name: Trigger Build Job for ${{ matrix.check_name }}
+        id: build
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job_path }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: "L4-Daily-Run"
+          GITHUB_CHECK_NAME: "L4_Astro_C_HW_${{ matrix.check_name }}_Build"
         run: python .github/scripts/trigger_jenkins.py

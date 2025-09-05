@@ -159,6 +159,16 @@ jobs:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
     secrets: inherit
+
+  # Can be enabled once we have proper result updates
+  #L4_EVO_C:
+    #name: L4_EVO_C
+    #uses: ./.github/workflows/L4_EvoC_hw.yml
+    #if: ${{ !github.event.pull_request.draft }}
+    #with:
+      #pr_number: ${{ github.event.pull_request.number }}
+      #commit_sha: ${{ github.event.pull_request.head.sha }}
+    #secrets: inherit
   
   L4:
     name: L4
@@ -190,4 +200,3 @@ jobs:
               sys.exit(1)
 
           '
-
