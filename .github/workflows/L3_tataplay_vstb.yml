@@ -1,6 +1,16 @@
 name: L3 Tataplay vSTB
 
 on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Git commit SHA to build (optional)'
+        required: false
+        type: string
+      pr_number:
+        description: 'PR number (optional)'
+        required: false
+        type: number
   workflow_call:
     inputs:
       pr_number:
@@ -11,141 +21,211 @@ on:
         description: 'The commit SHA of the PR head'
         required: true
         type: string
-    secrets:
-      JENKINS_USER:
-        required: true
-      JENKINS_API_TOKEN:
-        required: true
+
+
+env:
+  MANIFEST_URL: 'ssh://gerrit-bgl01.synamedia.com:29418/manifest'
+  MANIFEST_BRANCH: 'tatasky'  
+  CACHE_DIR: '/auto/spvss-evo-astro/IB_CI/DailyEngineering/EVO_CI/Runners/cache/manifest-tatasky'
+  WORKSPACE_BASE: '/auto/spvss-evo-astro/IB_CI/DailyEngineering/EVO_CI/Runners/workspaces'
 
 jobs:
-  build:
-    name: ${{ matrix.type }}_${{ matrix.target }}_VSTB
-    runs-on: EngIT
-    concurrency:
-      group: L3-Tataplay-vSTB-Build-${{ inputs.pr_number || github.ref }}-${{ matrix.target }}
-      cancel-in-progress: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { target: "IVY",      type: "ZapHDHEVC", build_check_name: "VSTB-IVY" }
-          - { target: "Nova",     type: "ZapHD",     build_check_name: "Nova_VSTB" }
-    permissions:
-      contents: read
-      statuses: write
+  # ------------------------------------------------------------------
+  # Prepare shared repo cache once per workflow
+  # ------------------------------------------------------------------
+  prepare-shared-repo:
+    name: Prepare Shared Repo
+    runs-on:
+      group: CICD
+    timeout-minutes: 45
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Trigger Build Job for ${{ matrix.target }}
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-          GITHUB_CHECK_NAME: ${{ matrix.build_check_name }}
-        run: python .github/scripts/trigger_jenkins.py
+      - uses: actions/checkout@v4
+      - name: Make scripts executable
+        run: chmod +x .github/scripts/*.sh
 
-  test:
-    name: ${{ matrix.type }}_${{ matrix.target }}_VSTB_Test
-    runs-on: EngIT
-    needs: build
+      - name: Prepare Repository Cache
+        run: |
+          bash .github/scripts/prepare_repo.sh \
+            --manifest-url "${{ env.MANIFEST_URL }}" \
+            --manifest-branch "${{ env.MANIFEST_BRANCH }}" \
+            --cache-dir "${{ env.CACHE_DIR }}" \
+            --commit-sha "${{ inputs.commit_sha || github.sha }}" \
+            --pr-number "${{ inputs.pr_number || '' }}"
+
+  # ------------------------------------------------------------------
+  # Build & Test ZapHDHEVC IVY
+  # ------------------------------------------------------------------
+  build-test-Tataplay-ZapHDHEVC-IVY:
+    name: L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY
+    needs: prepare-shared-repo
+    runs-on:
+      group: CICD
+    timeout-minutes: 60
+    environment: VSTB_HOST
     concurrency:
-      group: L3-Tataplay-vSTB-Test-${{ inputs.pr_number || github.ref }}-${{ matrix.target }}
-      cancel-in-progress: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { target: "IVY",      type: "ZapHDHEVC" }
-          - { target: "Nova",     type: "ZapHD" }
-    permissions:
-      contents: read
-      statuses: write
+      group: vstb-${{ vars.VSTB_POOL_KEY }}-tszskm4_v
+      cancel-in-progress: false
+    env:
+      TARGET_NAME: tszskm4_v
+      DROID: 'on'
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - name: Make scripts executable
+        run: chmod +x .github/scripts/*.sh
+
+      - name: Sync Workspace
+        run: |
+          bash .github/scripts/sync_workspace.sh \
+            --target "${{ env.TARGET_NAME }}" \
+            --cache-dir "${{ env.CACHE_DIR }}" \
+            --workspace-base "${{ env.WORKSPACE_BASE }}"
+
+      - name: Build Target
+        run: |
+          bash .github/scripts/target_build.sh \
+            --target "${{ env.TARGET_NAME }}" \
+            --workspace "${{ env.WORKSPACE_PATH }}" \
+            --build-command "./make_evo release ${{ env.TARGET_NAME }} DROID=${{ env.DROID }} MAKE=/usr/bin/make"
+
+      - name: Package Artifacts
+        run: |
+          bash .github/scripts/package_artifacts.sh \
+            --workspace "${{ env.WORKSPACE_PATH }}" \
+            --target "${{ env.TARGET_NAME }}" \
+            --build-id "${{ env.BUILD_ID }}" \
+            --artifact-name "L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY.tar.gz"
+
+      - name: Verify Artifact
+        run: |
+          if [ ! -f "${{ env.ARTIFACT_PATH }}" ]; then
+            echo "::error::Artifact missing: ${{ env.ARTIFACT_PATH }}"
+            exit 1
+          fi
+          echo "==> Artifact verified: ${{ env.ARTIFACT_SIZE }}"
+
+      - name: Run vSTB Tests
+        timeout-minutes: 60
+        run: |
+          bash .github/scripts/vstb_test.sh \
+            --target "${{ env.TARGET_NAME }}" \
+            --artifact-path "${{ env.ARTIFACT_PATH }}" \
+            --host "${{ secrets.VSTB_HOST }}" \
+            --password "${{ secrets.VSTB_PASSWORD }}"
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Monitor Test Job for ${{ matrix.target }}
-        id: monitor_job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          GITHUB_CHECK_NAME: "VSTB-${{ matrix.target }}-Test"
+          name: test-results-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          path: test-results/
+          retention-days: 30
+
+      - name: Upload Debug Logs (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          path: |
+            ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
+            *.log
+          retention-days: 7
+
+      - name: Cleanup Workspace
+        if: always()
         run: |
-          echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.target }}"
-          # The python script is expected to print BUILD_NUMBER and BUILD_RESULT on success.
-          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
+          bash .github/scripts/cleanup_workspace.sh \
+            --workspace "${{ env.WORKSPACE_PATH }}" \
+            --target "${{ env.TARGET_NAME }}" \
+            --preserve-artifacts true
 
-          if [[ $? -ne 0 ]]; then
-            echo "::error::monitor_downstream_job.py script failed. See logs above."
-            echo "::endgroup::"
-            exit 1
-          fi
+  # ------------------------------------------------------------------
+  # Build & Test ZapHD Nova
+  # ------------------------------------------------------------------
+  build-test-Tataplay-ZapHD-Nova:
+    name: L3_Evo_Tataplay_vSTB_ZapHD_Nova
+    needs: prepare-shared-repo
+    runs-on:
+      group: CICD
+    timeout-minutes: 60
+    environment: VSTB_HOST
+    concurrency:
+      group: vstb-${{ vars.VSTB_POOL_KEY }}-tszths3_v
+      cancel-in-progress: false
+    env:
+      TARGET_NAME: tszths3_v
+      DROID: 'on'
+      MAKE: '/usr/bin/make'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make scripts executable
+        run: chmod +x .github/scripts/*.sh
 
-          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
-          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
-
-          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
-            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
-            echo "::endgroup::"
-            exit 1
-          fi
-
-          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
-          echo "::endgroup::"
-
-      - name: Test Results
-        if: steps.monitor_job.outputs.build_number
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+      - name: Sync Workspace
         run: |
-          echo "--- Downloading Artifacts ---"
-          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
-          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
-          ARTIFACT1="DroidStreamFile.xml"
-          ARTIFACT2="L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}.xml"
-          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2"
-          echo "Downloaded artifacts:"
-          ls -l "$ARTIFACT1" "$ARTIFACT2"
-          echo "--- Processing Artifacts ---"
-           if [ -f DroidStreamFile.xml ]; then
-            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
-          else
-            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
-          fi
-          echo "--- Checking Final Status ---"
-          echo "Final Jenkins build result was: $BUILD_RESULT"
-          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
-            echo "::error::Jenkins job finished as UNSTABLE. Failing this workflow job."
+          bash .github/scripts/sync_workspace.sh \
+            --target "${{ env.TARGET_NAME }}" \
+            --cache-dir "${{ env.CACHE_DIR }}" \
+            --workspace-base "${{ env.WORKSPACE_BASE }}"
+
+      - name: Build Target
+        run: |
+          bash .github/scripts/target_build.sh \
+            --target "${{ env.TARGET_NAME }}" \
+            --workspace "${{ env.WORKSPACE_PATH }}" \
+            --build-command "./make_evo release ${{ env.TARGET_NAME }} DROID=${{ env.DROID }} MAKE=${{ env.MAKE }}"
+
+      - name: Package Artifacts
+        run: |
+          bash .github/scripts/package_artifacts.sh \
+            --workspace "${{ env.WORKSPACE_PATH }}" \
+            --target "${{ env.TARGET_NAME }}" \
+            --build-id "${{ env.BUILD_ID }}" \
+            --artifact-name "L3_Evo_Tataplay_vSTB_ZapHD_Nova.tar.gz"
+
+      - name: Verify Artifact
+        run: |
+          if [ ! -f "${{ env.ARTIFACT_PATH }}" ]; then
+            echo "::error::Artifact missing: ${{ env.ARTIFACT_PATH }}"
             exit 1
           fi
+          echo "==> Artifact verified: ${{ env.ARTIFACT_SIZE }}"
+
+      - name: Run vSTB Tests
+        timeout-minutes: 60
+        run: |
+          bash .github/scripts/vstb_test.sh \
+            --target "${{ env.TARGET_NAME }}" \
+            --artifact-path "${{ env.ARTIFACT_PATH }}" \
+            --host "${{ secrets.VSTB_HOST }}" \
+            --password "${{ secrets.VSTB_PASSWORD }}"
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          path: test-results/
+          retention-days: 30
+
+      - name: Upload Debug Logs (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          path: |
+            ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
+            *.log
+          retention-days: 7
+      - name: Cleanup Workspace
+        if: always()
+        run: |
+          bash .github/scripts/cleanup_workspace.sh \
+            --workspace "${{ env.WORKSPACE_PATH }}" \
+            --target "${{ env.TARGET_NAME }}" \
+            --preserve-artifacts true
+
+
+
+
+
+
