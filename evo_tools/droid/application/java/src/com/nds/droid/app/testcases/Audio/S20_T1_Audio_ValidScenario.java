@@ -52,18 +52,22 @@ public class S20_T1_Audio_ValidScenario extends TestCase {
             stall(10000);
         } catch (ServiceNotFoundException e) {
             TestLog.info("[init] - ServiceNotFoundException:" + e.getMessage());
+            e.printStackTrace();
             setResult(FAIL);
             return false;
         } catch (InvalidLocatorException e) {
             TestLog.info("[init] - InvalidLocatorException:" + e.getMessage());
+            e.printStackTrace();
             setResult(FAIL);
             return false;
         } catch (StreamException e) {
             TestLog.info("[init] - StreamException:" + e.getMessage());
+            e.printStackTrace();
             setResult(FAIL);
             return false;
         } catch (IllegalArgumentException e) {
             TestLog.info("[init] - IllegalArgumentException:" + e.getMessage());
+            e.printStackTrace();
             setResult(FAIL);
             return false;
         }
@@ -91,6 +95,7 @@ public class S20_T1_Audio_ValidScenario extends TestCase {
                     }
                 } catch (Exception e) {
                     TestLog.debug("[execute] - ERR: General Exception" + e.getMessage());
+                    e.printStackTrace();
                     setResult(FAIL);
                 }
             } else {
