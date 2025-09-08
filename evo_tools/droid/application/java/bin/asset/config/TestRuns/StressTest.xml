@@ -2,5 +2,6 @@
         <suite  name="StressTest" desc="Stress Test cases" enable="true">
                 <testcase name="S100_T01_ChannelZapTest" enable="true" desc="Tune to different Services - SD, HD, clear, scrambled in loop" />
                 <testcase name="S100_T02_FavouriteZapTest" enable="true" desc="Tune within a configured set of favourite services in loop" />
+                <testcase name="S100_T03_GuideNavigationTest" enable="true" desc="Guide Navigation in loop" />
         </suite>
 </project>

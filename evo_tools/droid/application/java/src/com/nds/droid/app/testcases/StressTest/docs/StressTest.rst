@@ -50,6 +50,8 @@ Suite Configuration
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 | TC-002: S100_T02_FavouriteZapTest                            | S100_T02_FavouriteZapTest.java                  | Stress test favorite channel zapping functionality.          |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-003: S100_T03_GuideNavigationTest                         | S100_T03_GuideNavigationTest.java               | Stress test EPG guide navigation and grid data retrieval.    |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
 ======================
@@ -194,3 +196,118 @@ Fail Criteria
    * User profile operations fail
    * Stream exceptions not handled properly
    * Service locator errors occur
+
+4.3 TC-003: S100_T03_GuideNavigationTest
+----------------------------------------
+
+Scope
+~~~~~
+
+Perform continuous EPG guide navigation operations to stress test grid data retrieval, SI query processing, and event list management across multiple days and services.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* EPG grid data retrieval and validation
+* Multi-day guide navigation (up to 7 days)
+* SI query management with asynchronous callbacks
+* Service filter configuration and memory management
+* Event list processing and validation
+* Timer-based iteration control with configurable intervals
+
+Test Steps
+~~~~~~~~~~
+
+1. Initialize SIManager and register SI query listener
+2. Read configuration parameters from [STRESS_TEST_GUIDE_NAVIGATION] section:
+   - GUIDE_NAVIGATION_ITERATION_COUNT
+   - GUIDE_NAVIGATION_EACH_ITERATION_SECS
+   - GUIDE_NAVIGATION_DAYS
+   - GUIDE_SERVICE_NUMBER
+   - GUIDE_SI_DATA_COLLECTION_DURATION_MINS
+   - GUIDE_GRID_WINDOW_SERVICE_LIST_SIZE
+3. Create service list using DVBServiceFilter.SVC_TYPE_ALL_MASK
+4. Tune to initial configured service for guide data collection
+5. Wait for configurable duration for stream establishment and SI data availability
+6. Start iterative guide navigation process:
+   - Set time range filters based on current day index (0-7 days)
+   - Configure service filters for configurable channel range (default 5 channels)
+   - Create composite service filter with proper cleanup
+   - Generate EPG service list from service factory
+   - Set grid query filter with event and service parameters
+   - Send SI query request to SIManager
+   - Process query response (synchronous or asynchronous callback)
+   - Validate grid data and event lists for each service (fail test if no events found in any service)
+   - Increment day index and iteration counter
+   - Schedule next iteration with configured delay
+7. Continue until target iteration count reached
+8. Log comprehensive test execution timing and validate completion
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   * All configured iterations completed successfully
+   * Grid data retrieved for all requested time ranges
+   * Event lists populated for available services
+   * SI query responses processed without errors
+   * Memory management with proper filter cleanup
+   * Timer operations executed within expected timeframes
+   * No resource leaks in EPG service lists or filters
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   * Service list creation fails or returns empty
+   * Initial service tuning fails
+   * SI query operations fail repeatedly
+   * Grid data retrieval exceptions exceed threshold
+   * Memory leaks in service filters or EPG lists
+   * Timer operations fail or timeout
+   * Array bounds exceptions in day range access
+   * Invalid channel numbers or service parameters
+
+Configuration Parameters
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The test reads the following parameters from droid.cfg [STRESS_TEST_GUIDE_NAVIGATION] section:
+
+* **GUIDE_NAVIGATION_ITERATION_COUNT**: Number of complete guide navigation iterations to perform
+* **GUIDE_NAVIGATION_EACH_ITERATION_SECS**: Wait time in seconds between each iteration (converted to milliseconds)
+* **GUIDE_NAVIGATION_DAYS**: Number of days to navigate in the guide (1-7 days, maps to DAY_TIME_RANGE array)
+* **GUIDE_SERVICE_NUMBER**: Initial service number to tune for guide data collection
+* **GUIDE_SI_DATA_COLLECTION_DURATION_MINS**: Duration in minutes to wait for SI data collection after tuning (default 5 minutes)
+* **GUIDE_GRID_WINDOW_SERVICE_LIST_SIZE**: Number of consecutive services to query in grid window (default 5 services)
+
+Time Range Configuration
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The test uses a predefined DAY_TIME_RANGE array for multi-day navigation:
+
+* **Day 0**: Current day (0 seconds offset)
+* **Day 1**: Next day (86400 seconds = 24 hours)
+* **Day 2**: Day after next (172800 seconds = 48 hours)
+* **Day 3-7**: Additional days up to 7 days (604800 seconds = 1 week)
+
+Guide Navigation Logic
+~~~~~~~~~~~~~~~~~~~~~~
+
+* **Channel Range**: Queries configurable number of consecutive channels (default 5) starting from current tuned channel
+* **Day Cycling**: Iterates through configured days, resets to day 0 when limit reached
+* **Asynchronous Processing**: Handles both immediate (OK) and pending SI query responses
+* **Memory Management**: Clears composite filters and destroys EPG service lists between iterations
+* **Error Handling**: Immediate test failure on critical errors (no event data found in any service, query failures, exceptions)
+* **Test Timing**: High-precision execution time tracking from init to unInit with detailed logging using EPGTime.getOSTicks()
+
+Performance Metrics
+~~~~~~~~~~~~~~~~~~~
+
+* Total guide navigation iterations completed
+* SI query response times (synchronous vs asynchronous)
+* Grid data retrieval success rate
+* Event list population statistics per service
+* Memory utilization during EPG operations
+* Test execution timing with OS tick measurements and precise duration calculation
+* Timer accuracy and scheduling performance
+* Configuration parameter validation and defaults usage

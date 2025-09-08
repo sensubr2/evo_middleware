@@ -40,6 +40,7 @@
         <ul>
           <li><a href="#tc-001">4.1 TC-001: S100_T01_ChannelZapTest</a></li>
           <li><a href="#tc-002">4.2 TC-002: S100_T02_FavouriteZapTest</a></li>
+          <li><a href="#tc-003">4.3 TC-003: S100_T03_GuideNavigationTest</a></li>
         </ul>
       </li>
     </ul>
@@ -124,6 +125,11 @@
         <td><a href="#tc-002">TC-002: S100_T02_FavouriteZapTest</a></td>
         <td>S100_T02_FavouriteZapTest.java</td>
         <td>Stress test favorite channel zapping functionality.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: S100_T03_GuideNavigationTest</a></td>
+        <td>S100_T03_GuideNavigationTest.java</td>
+        <td>Stress test EPG guide navigation and grid data retrieval.</td>
       </tr>
     </tbody>
   </table>
@@ -278,6 +284,133 @@
         <li>User profile operations fail</li>
         <li>Stream exceptions not handled properly</li>
         <li>Service locator errors occur</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: S100_T03_GuideNavigationTest</h3>
+    <h4>Scope</h4>
+    <p>Perform continuous EPG guide navigation operations to stress test grid data retrieval, SI query processing, and event list management across multiple days and services.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>EPG grid data retrieval and validation</li>
+      <li>Multi-day guide navigation (up to 7 days)</li>
+      <li>SI query management with asynchronous callbacks</li>
+      <li>Service filter configuration and memory management</li>
+      <li>Event list processing and validation</li>
+      <li>Timer-based iteration control with configurable intervals</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize SIManager and register SI query listener</li>
+      <li>Read configuration parameters from [STRESS_TEST_GUIDE_NAVIGATION] section:
+        <ul>
+          <li>GUIDE_NAVIGATION_ITERATION_COUNT</li>
+          <li>GUIDE_NAVIGATION_EACH_ITERATION_SECS</li>
+          <li>GUIDE_NAVIGATION_DAYS</li>
+          <li>GUIDE_SERVICE_NUMBER</li>
+          <li>GUIDE_SI_DATA_COLLECTION_DURATION_MINS</li>
+          <li>GUIDE_GRID_WINDOW_SERVICE_LIST_SIZE</li>
+        </ul>
+      </li>
+      <li>Create service list using DVBServiceFilter.SVC_TYPE_ALL_MASK</li>
+      <li>Tune to initial configured service for guide data collection</li>
+      <li>Wait for configurable duration for stream establishment and SI data availability</li>
+      <li>Start iterative guide navigation process:
+        <ul>
+          <li>Set time range filters based on current day index (0-7 days)</li>
+          <li>Configure service filters for configurable channel range (default 5 channels)</li>
+          <li>Create composite service filter with proper cleanup</li>
+          <li>Generate EPG service list from service factory</li>
+          <li>Set grid query filter with event and service parameters</li>
+          <li>Send SI query request to SIManager</li>
+          <li>Process query response (synchronous or asynchronous callback)</li>
+          <li>Validate grid data and event lists for each service (fail test if no events found in any service)</li>
+          <li>Increment day index and iteration counter</li>
+          <li>Schedule next iteration with configured delay</li>
+        </ul>
+      </li>
+      <li>Continue until target iteration count reached</li>
+      <li>Log comprehensive test execution timing and validate completion</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All configured iterations completed successfully</li>
+        <li>Grid data retrieved for all requested time ranges</li>
+        <li>Event lists populated for available services</li>
+        <li>SI query responses processed without errors</li>
+        <li>Memory management with proper filter cleanup</li>
+        <li>Timer operations executed within expected timeframes</li>
+        <li>No resource leaks in EPG service lists or filters</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Service list creation fails or returns empty</li>
+        <li>Initial service tuning fails</li>
+        <li>SI query operations fail repeatedly</li>
+        <li>Grid data retrieval exceptions exceed threshold</li>
+        <li>Memory leaks in service filters or EPG lists</li>
+        <li>Timer operations fail or timeout</li>
+        <li>Array bounds exceptions in day range access</li>
+        <li>Invalid channel numbers or service parameters</li>
+      </ul>
+    </div>
+
+    <h4>Configuration Parameters</h4>
+    <div class="config-section">
+      <p>The test reads the following parameters from droid.cfg [STRESS_TEST_GUIDE_NAVIGATION] section:</p>
+      <ul>
+        <li><strong>GUIDE_NAVIGATION_ITERATION_COUNT</strong>: Number of complete guide navigation iterations to perform</li>
+        <li><strong>GUIDE_NAVIGATION_EACH_ITERATION_SECS</strong>: Wait time in seconds between each iteration (converted to milliseconds)</li>
+        <li><strong>GUIDE_NAVIGATION_DAYS</strong>: Number of days to navigate in the guide (1-7 days, maps to DAY_TIME_RANGE array)</li>
+        <li><strong>GUIDE_SERVICE_NUMBER</strong>: Initial service number to tune for guide data collection</li>
+        <li><strong>GUIDE_SI_DATA_COLLECTION_DURATION_MINS</strong>: Duration in minutes to wait for SI data collection after tuning (default 5 minutes)</li>
+        <li><strong>GUIDE_GRID_WINDOW_SERVICE_LIST_SIZE</strong>: Number of consecutive services to query in grid window (default 5 services)</li>
+      </ul>
+    </div>
+
+    <h4>Time Range Configuration</h4>
+    <div class="priority-list">
+      <p>The test uses a predefined DAY_TIME_RANGE array for multi-day navigation:</p>
+      <ul>
+        <li><strong>Day 0</strong>: Current day (0 seconds offset)</li>
+        <li><strong>Day 1</strong>: Next day (86400 seconds = 24 hours)</li>
+        <li><strong>Day 2</strong>: Day after next (172800 seconds = 48 hours)</li>
+        <li><strong>Day 3-7</strong>: Additional days up to 7 days (604800 seconds = 1 week)</li>
+      </ul>
+    </div>
+
+    <h4>Guide Navigation Logic</h4>
+    <div class="config-section">
+      <ul>
+        <li><strong>Channel Range</strong>: Queries 5 consecutive channels starting from current tuned channel</li>
+        <li><strong>Day Cycling</strong>: Iterates through configured days, resets to day 0 when limit reached</li>
+        <li><strong>Asynchronous Processing</strong>: Handles both immediate (OK) and pending SI query responses</li>
+        <li><strong>Memory Management</strong>: Clears composite filters and destroys EPG service lists between iterations</li>
+        <li><strong>Error Handling</strong>: Immediate test failure on critical errors (no event data found in any service, query failures, exceptions)</li>
+        <li><strong>Test Timing</strong>: High-precision execution time tracking from init to unInit with detailed logging using EPGTime.getOSTicks()</li>
+      </ul>
+    </div>
+
+    <h4>Performance Metrics</h4>
+    <div class="metrics-section">
+      <ul>
+        <li>Total guide navigation iterations completed</li>
+        <li>SI query response times (synchronous vs asynchronous)</li>
+        <li>Grid data retrieval success rate</li>
+        <li>Event list population statistics per service</li>
+        <li>Memory utilization during EPG operations</li>
+        <li>Test execution timing with OS tick measurements and precise duration calculation</li>
+        <li>Timer accuracy and scheduling performance</li>
+        <li>Configuration parameter validation and defaults usage</li>
       </ul>
     </div>
   </div>
