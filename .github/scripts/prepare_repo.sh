@@ -58,7 +58,7 @@ fi
 
 # Always sync to manifest tips
 echo "==> repo sync"
-repo sync -d -c -j4 -q --force-sync
+repo sync -j4 
 
 # --- Begin Jenkins-style fetch/checkout in evo_middleware only ---
 # Make sure child shells spawned by `repo forall -c` can see these
