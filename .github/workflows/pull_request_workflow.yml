@@ -128,10 +128,30 @@ jobs:
     needs: [L3_Tataplay, L3_Bein]
     if: ${{ !github.event.pull_request.draft }}
     steps:
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Checkout code to access scripts
+        uses: actions/checkout@v4
+      - name: Download all summary artifacts
+        uses: actions/download-artifact@v4
         with:
-          python-version: '3.9'
+          path: artifacts/
+          pattern: l3-*-reports
+
+      - name: Install Python dependencies
+        run: python3 -m pip install pandas
+
+      - name: Generate and Post Consolidated Summary
+        shell: bash
+        run: |
+          # This script finds all summary CSVs, combines them, and prints a new master summary table
+          python3 .github/scripts/consolidate_reports.py artifacts >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload all CSV reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-l3-csv-reports
+          path: artifacts/**/*.csv
+          if-no-files-found: ignore
+
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.

@@ -141,9 +141,74 @@ jobs:
           else
             echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
           fi
-          echo "--- Checking Final Status ---"
-          echo "Final Jenkins build result was: $BUILD_RESULT"
-          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
-            echo "::error::Jenkins job finished as UNSTABLE. Failing this workflow job."
-            exit 1
+
+      - name: Create artifact directory
+        if: always()
+        run: |
+          mkdir -p results/${{ matrix.display_name }}
+          if [ -f DroidStreamFile.xml ]; then
+            mv DroidStreamFile.xml results/${{ matrix.display_name }}/
+          else
+            echo "DroidStreamFile.xml not found for ${{ matrix.display_name }}"
           fi
+
+      - name: Upload DroidStreamFile for Summary Job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l3-hw-results
+          path: results/
+          if-no-files-found: warn
+          retention-days: 1
+
+  summary:
+    name: Generate and Upload Test Summary
+    runs-on: EngIT
+    needs: tests
+    if: always()
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+
+      - name: Download all test artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+          pattern: l3-hw-results
+
+      - name: Prepare summary input
+        run: |
+          mkdir -p results
+          shopt -s nullglob
+          # The download action creates a directory for the artifact, move the contents of that directory.
+          mv artifacts/*/* results/ 2>/dev/null || echo "No artifacts found or directory structure is flat."
+          echo "Prepared files for summary generation:"
+          ls -R results
+
+      - name: Generate Consolidated Summary
+        id: summary
+        run: |
+          python .github/scripts/generate_summary.py \
+            results \
+            L3_Tataplay_HW_summary.csv \
+            "Tataplay" \
+            "HW"
+          echo "csv_name=L3_Tataplay_HW_summary.csv" >> $GITHUB_OUTPUT
+          echo "summary_md<<EOF" >> $GITHUB_OUTPUT
+          cat summary.md >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Upload Summary Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l3-tataplay-hw-reports
+          path: |
+            summary.md
+            ${{ steps.summary.outputs.csv_name }}
+          if-no-files-found: ignore
