@@ -20,6 +20,7 @@ done
 [ -n "$CACHE_DIR" ] || { echo "::error::--cache-dir is required"; exit 1; }
 [ -n "$WORKSPACE_BASE" ] || { echo "::error::--workspace-base is required"; exit 1; }
 
+# Create unique workspace per job to avoid concurrency conflicts
 PROJECT_DIR="${WORKSPACE_BASE}/${TARGET}-${GITHUB_RUN_ID:-manual}-${GITHUB_RUN_ATTEMPT:-0}"
 
 echo "==> Syncing workspace for target: $TARGET"
@@ -69,6 +70,7 @@ WORKSPACE_SIZE=$(du -sh "$PROJECT_DIR" 2>/dev/null | cut -f1 || echo "unknown")
 echo "==> Workspace ready: $PROJECT_DIR ($WORKSPACE_SIZE)"
 echo "==> Method: $COPY_METHOD"
 echo "==> Build ID: $BUILD_ID"
+echo "==> Job isolation: Each job has independent workspace"
 
 # Set output for potential cleanup
 if [ -n "${GITHUB_OUTPUT:-}" ]; then

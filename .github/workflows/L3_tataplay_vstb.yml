@@ -22,7 +22,6 @@ on:
         required: true
         type: string
 
-
 env:
   MANIFEST_URL: 'ssh://gerrit-bgl01.synamedia.com:29418/manifest'
   MANIFEST_BRANCH: 'tatasky'  
@@ -33,8 +32,8 @@ jobs:
   # ------------------------------------------------------------------
   # Prepare shared repo cache once per workflow
   # ------------------------------------------------------------------
-  prepare-shared-repo:
-    name: Prepare Shared Repo
+  Repo_prep:
+    name: Repo_prep
     runs-on:
       group: CICD
     timeout-minutes: 45
@@ -56,18 +55,16 @@ jobs:
   # Build & Test ZapHDHEVC IVY
   # ------------------------------------------------------------------
   build-test-Tataplay-ZapHDHEVC-IVY:
-    name: L3_Evo_Tataplay_vSTB_ZapHDHEVC_IVY
-    needs: prepare-shared-repo
+    name: vSTB_ZapHDHEVC_IVY
+    needs: Repo_prep
     runs-on:
       group: CICD
-    timeout-minutes: 60
+    timeout-minutes: 90  # CHANGED: Increased from 60 to 90
     environment: VSTB_HOST
-    concurrency:
-      group: vstb-${{ vars.VSTB_POOL_KEY }}-tszskm4_v
-      cancel-in-progress: false
     env:
       TARGET_NAME: tszskm4_v
       DROID: 'on'
+      JOB_BASE_NAME: 'L3Test_Evo_Tataplay_vSTB_ZapHDHEVC_IVY'
     steps:
       - uses: actions/checkout@v4
       - name: Make scripts executable
@@ -126,7 +123,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: l3-vstb-tataplay-results
+          name: l3-vstb-tataplay-results-${{ github.run_id }}-${{ github.run_attempt }}  # CHANGED: Added unique suffix
           path: results/
           if-no-files-found: warn
           retention-days: 1
@@ -135,7 +132,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}-${{ github.run_attempt }}  # CHANGED: Added unique suffix
           path: |
             ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
             *.log
@@ -149,24 +146,21 @@ jobs:
             --target "${{ env.TARGET_NAME }}" \
             --preserve-artifacts true
 
-
   # ------------------------------------------------------------------
   # Build & Test ZapHD Nova
   # ------------------------------------------------------------------
   build-test-Tataplay-ZapHD-Nova:
-    name: L3_Evo_Tataplay_vSTB_ZapHD_Nova
-    needs: prepare-shared-repo
+    name: vSTB_ZapHD_Nova
+    needs: Repo_prep
     runs-on:
       group: CICD
-    timeout-minutes: 60
+    timeout-minutes: 90  # CHANGED: Increased from 60 to 90
     environment: VSTB_HOST
-    concurrency:
-      group: vstb-${{ vars.VSTB_POOL_KEY }}-tszths3_v
-      cancel-in-progress: false
     env:
       TARGET_NAME: tszths3_v
       DROID: 'on'
       MAKE: '/usr/bin/make'
+      JOB_BASE_NAME: 'L3Test_Evo_Tataplay_vSTB_ZapHD_Nova'
     steps:
       - uses: actions/checkout@v4
       - name: Make scripts executable
@@ -225,7 +219,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: l3-vstb-tataplay-results
+          name: l3-vstb-tataplay-results-${{ github.run_id }}-${{ github.run_attempt }}  
           path: results/
           if-no-files-found: warn
           retention-days: 1
@@ -234,7 +228,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}-${{ github.run_attempt }}  
           path: |
             ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
             *.log

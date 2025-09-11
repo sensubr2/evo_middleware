@@ -159,7 +159,7 @@ jobs:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: ${{ github.job }}
         run: |
-          python -c '
+          python3 -c '
           import json, sys, os
           group_name = os.environ["GROUP_NAME"]
           needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
@@ -220,3 +220,4 @@ jobs:
               sys.exit(1)
 
           '
+

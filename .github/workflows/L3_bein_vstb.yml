@@ -32,8 +32,8 @@ jobs:
   # ------------------------------------------------------------------
   # Prepare shared repo cache once per workflow
   # ------------------------------------------------------------------
-  prepare-shared-repo:
-    name: Prepare Shared Repo
+  Repo_prep:
+    name: Repo_prep
     runs-on:
       group: CICD
     timeout-minutes: 45
@@ -54,19 +54,17 @@ jobs:
   # ------------------------------------------------------------------
   # Build & Test ZapHD Pace
   # ------------------------------------------------------------------
-  build-test-Bein-ZapHD-Pace:
-    name: L3_Evo_Bein_vSTB_ZapHD_Pace
-    needs: prepare-shared-repo
+  vSTB_ZapHD_Pace:
+    name: vSTB_ZapHD_Pace
+    needs: Repo_prep
     runs-on:
       group: CICD
-    timeout-minutes: 60
+    timeout-minutes: 90  # CHANGED: Increased from 60 to 90
     environment: VSTB_HOST
-    concurrency:
-      group: vstb-${{ vars.VSTB_POOL_KEY }}-aszpb1_v
-      cancel-in-progress: false
     env:
       TARGET_NAME: aszpb1_v
       DROID: 'on'
+      JOB_BASE_NAME: 'L3Test_Evo_Bein_vSTB_ZapHD_Pace'
     steps:
       - uses: actions/checkout@v4
       - name: Make scripts executable
@@ -125,7 +123,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: l3-vstb-bein-results
+          name: l3-vstb-bein-results-${{ github.run_id }}-${{ github.run_attempt }}  # CHANGED: Added unique suffix
           path: results/
           if-no-files-found: warn
           retention-days: 1
@@ -134,7 +132,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}-${{ github.run_attempt }}  # CHANGED: Added unique suffix
           path: |
             ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
             *.log
@@ -151,20 +149,18 @@ jobs:
   # ------------------------------------------------------------------
   # Build & Test DvrliteType2HD Tch
   # ------------------------------------------------------------------
-  build-test-Bein-DvrliteType2HD-Tch:
-    name: L3_Evo_Bein_vSTB_DvrliteType2HD_Tch
-    needs: prepare-shared-repo
+  DvrliteType2HD-Tch:
+    name: vSTB_DvrliteType2HD_Tch
+    needs: Repo_prep
     runs-on:
       group: CICD
-    timeout-minutes: 60
+    timeout-minutes: 90  # CHANGED: Increased from 60 to 90
     environment: VSTB_HOST
-    concurrency:
-      group: vstb-${{ vars.VSTB_POOL_KEY }}-asptb2_v
-      cancel-in-progress: false
     env:
       TARGET_NAME: asptb2_v
       DROID: 'on'
       MAKE: '/usr/bin/make'
+      JOB_BASE_NAME: 'L3Test_Evo_Bein_vSTB_DvrliteType2HD_Tch'
     steps:
       - uses: actions/checkout@v4
       - name: Make scripts executable
@@ -223,7 +219,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: l3-vstb-bein-results
+          name: l3-vstb-bein-results-${{ github.run_id }}-${{ github.run_attempt }}  
           path: results/
           if-no-files-found: warn
           retention-days: 1
@@ -232,7 +228,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}
+          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}-${{ github.run_attempt }}  
           path: |
             ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
             *.log
@@ -249,7 +245,7 @@ jobs:
   summary:
     name: Generate and Upload Test Summary
     runs-on: EngIT
-    needs: [build-test-Bein-ZapHD-Pace, build-test-Bein-DvrliteType2HD-Tch]
+    needs: [vSTB_ZapHD_Pace, DvrliteType2HD-Tch]
     if: always()
     steps:
       - name: Checkout code

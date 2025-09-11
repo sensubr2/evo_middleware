@@ -1,5 +1,5 @@
 #!/bin/bash
-# cleanup_workspace.sh - Simple workspace cleanup
+# cleanup_workspace.sh - Simple current workspace cleanup only
 
 set -euo pipefail
 
@@ -67,12 +67,11 @@ fi
 # Show final size
 FINAL_SIZE=$(du -sh "$WORKSPACE" 2>/dev/null | cut -f1 || echo "unknown")
 echo "==> Final workspace size: $FINAL_SIZE"
+
 echo "==> Cleanup completed for target: $TARGET"
 
-# If workspace is very small now, remove it entirely
-FINAL_SIZE_KB=$(du -sk "$WORKSPACE" 2>/dev/null | cut -f1 || echo "999999")
-if [ "$FINAL_SIZE_KB" -lt 1024 ]; then  # Less than 1MB
-  echo "==> Workspace very small ($FINAL_SIZE), removing entirely"
-  cd ..
-  rm -rf "$WORKSPACE"
-fi
+# Remove the entire workspace after cleanup
+echo "==> Removing current workspace entirely"
+cd ..
+rm -rf "$WORKSPACE"
+echo "==> Workspace removed: $WORKSPACE"
