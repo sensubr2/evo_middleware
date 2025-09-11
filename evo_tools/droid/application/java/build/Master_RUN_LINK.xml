@@ -1,11 +1,11 @@
 <!-- Master_RUN_LINK Link File -->
 <project name="Master_RUN_LINK">
-  
+
   <link name="config/L1/ChannelZapping.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All"/>
 
   <link name="config/L1/SignalLock.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="All"/>
 
-  <link name="config/L1/Graphics.xml" desc="Graphics Link" enable="false" run="All"/>
+  <link name="config/L1/Graphics.xml" desc="Graphics Link" enable="false" run="All" if="FEATURE_HD_OSD_ON"/>
 
   <link name="config/TestRuns/liveView.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All"/>
 
@@ -26,13 +26,13 @@
   <link name="config/TestRuns/BookRecording_DailyRun.xml" desc="List of test cases to Book Recordings" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
 
   <link name="config/TestRuns/StreamState.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
-  
+
   <link name="config/TestRuns/Bmail.xml" desc="Bmail Feature" enable="false" run="Daily"/>
-  
+
   <link name="config/TestRuns/favouriteService.xml" desc="Favourite Service Feature" enable="true" run="All"/>
 
-  <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="All"/>
-  
+  <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="All" if="FEATURE_HD_OSD_ON"/>
+
   <link name="config/TestRuns/AspectRatio.xml"  desc="AspectRatio test cases" enable="true" run="All"/>
 
   <link name="config/TestRuns/ServiceFilterAndSort.xml" desc="service filter and sort " enable="true" run="All" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"/>
@@ -44,7 +44,7 @@
   <link name="config/TestRuns/ServiceInformation.xml"  desc="Service information test cases" enable="true" run="All"/>
 
   <link name="config/TestRuns/StressTest.xml"  desc="Stress Tests" enable="true" run="Stress"/>
-  
+
   <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
 
 </project>

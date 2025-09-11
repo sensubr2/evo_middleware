@@ -94,8 +94,10 @@ endif
 ########################
 # RESOLUTION MODULE    #
 ########################
+ifeq ($(FEATURE_HD_OSD),used)
 COMPONENT_C_FILES+=testsuites/resolution/suite_resolution.c
 COMPONENT_C_FILES+=testsuites/resolution/resolution_testcase.c
+endif
 
 ###################
 # AUDIO MODULE    #

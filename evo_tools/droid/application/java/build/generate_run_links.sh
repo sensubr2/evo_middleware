@@ -46,6 +46,11 @@ else
     EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON=false
 fi
 
+if [[ "${FEATURE_HD_OSD,,}" == "on" ]]; then
+    FEATURE_HD_OSD_ON=true
+else
+    FEATURE_HD_OSD_ON=false
+fi
 
 echo '<project name="COMMIT_RUN_Link">' > "$COMMIT_XML"
 echo '<project name="DAILY_RUN_Link">' > "$DAILY_XML"
@@ -85,6 +90,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
                 elif [ "$cond2" = "STANDBY_SUITE_ENABLE" ]; then
                     cond_value="$STANDBY_SUITE_ENABLE"
+                elif [ "$cond2" = "FEATURE_HD_OSD_ON" ]; then
+                    cond_value="$FEATURE_HD_OSD_ON"
 		elif [ "$IF_ATTR" = "AUDIO_SUITE_ENABLE" ]; then
                     cond_value="$AUDIO_SUITE_ENABLE"
                 fi

@@ -150,7 +150,10 @@ endif
 #************************************************************************
 # Including path for Resolution Testcase
 #************************************************************************
+ifeq ($(FEATURE_HD_OSD), used)
+COMPONENT_CC_DEFINES+=ENABLE_HD_OSD
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_core_4_0_core_droid)/testsuites/resolution/
+endif
 
 #************************************************************************
 # Including path for Audio Testcase
@@ -291,7 +294,7 @@ endif
 # Including path for Channel Logo Testcase
 #************************************************************************
 ifeq ($(FEATURE_MDM_CHANNELLOGO_CACHING), used)
-COMPONENT_CC_DEFINES+=ENABLE_CORE_DROID_CHLOGO 
+COMPONENT_CC_DEFINES+=ENABLE_CORE_DROID_CHLOGO
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_mdm)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_core_4_0_core_droid)/testsuites/mdm_ch_logo/
 endif

@@ -158,7 +158,7 @@ venv:
 # 25/08/25 Avoiding html generation through build.
 html: venv
 	@echo "Generating HTML files..."
-	@$(VENV_SPHINX_BUILD) -b html ${INPUT_STREAMSTATE_PATH} ${OUTPUT_STREAMSTATE_PATH} 
+	@$(VENV_SPHINX_BUILD) -b html ${INPUT_STREAMSTATE_PATH} ${OUTPUT_STREAMSTATE_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_LIVEVIEW_PATH} ${OUTPUT_LIVEVIEW_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_SIDATA_PATH} ${OUTPUT_SIDATA_PATH}
 	@$(VENV_SPHINX_BUILD) -b html ${INPUT_RESOLUTION_PATH} ${OUTPUT_RESOLUTION_PATH}
@@ -202,8 +202,8 @@ html: venv
 	cp ${OUTPUT_SERVICEINFORMATION_PATH}/ServiceInformationSuite.html ${INPUT_SERVICEINFORMATION_PATH}
 	cp ${OUTPUT_SERVICEINFORMATION_PATH}/S19_T1_ServiceInformationOperations.html ${INPUT_SERVICEINFORMATION_PATH}
 	cp ${OUTPUT_SERVICEINFORMATION_PATH}/S19_T2_ServiceInformationRollbackOperations.html ${INPUT_SERVICEINFORMATION_PATH}
-	
-	
+
+
 	rm -rf ${OUTPUT_STREAMSTATE_PATH}
 	rm -rf ${OUTPUT_LIVEVIEW_PATH}
 	rm -rf ${OUTPUT_SIDATA_PATH}
@@ -403,6 +403,12 @@ ifeq ($(EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED), used)
 	export JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED:=on
 else
 	export JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED:=off
+endif
+
+ifeq ($(FEATURE_HD_OSD), used)
+	export JAVA_FEATURE_HD_OSD:=on
+else
+	export JAVA_FEATURE_HD_OSD:=off
 endif
 
 #************************************************************************

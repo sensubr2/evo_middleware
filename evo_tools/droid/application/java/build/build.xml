@@ -33,6 +33,7 @@
   <property name="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
   <property name="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
   <property name="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
+  <property name="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
@@ -108,13 +109,19 @@
       <equals arg1="${FEATURE_XTV_TWO_STEP_INIT}" arg2="on" casesensitive="false" trim="true" />
     </and>
    </condition>
-   
+
     <condition property="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON">
     <and>
       <equals arg1="${EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" arg2="on" casesensitive="false" trim="true" />
     </and>
    </condition>
-   
+
+    <condition property="FEATURE_HD_OSD_ON">
+    <and>
+      <equals arg1="${FEATURE_HD_OSD}" arg2="on" casesensitive="false" trim="true" />
+    </and>
+    </condition>
+
    <!-- Target based AUDIO suite enable -->
    <condition property="AUDIO_SUITE_ENABLE">
 	<or>
@@ -174,6 +181,7 @@
     <env key="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
     <env key="STANDBY_SUITE_ENABLE" value="${STANDBY_SUITE_ENABLE}" />
     <env key="AUDIO_SUITE_ENABLE" value="${AUDIO_SUITE_ENABLE}" />
+    <env key="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>
@@ -199,11 +207,12 @@
       <include name="**/TestApp.java"/>
       <include name="**/testcases/nativeTestCases/**" />
 
-      <!-- Always Included testcases for all target -->
+      <!-- Always Included testcases for all target, if no conditions are mentioned -->
+      <!-- Included testcases for the targets, provided the if conditions are met  -->
       <include name="**/testcases/ChannelZapping/**" />
       <include name="**/testcases/liveView/**" />
       <include name="**/testcases/SignalLock/**" />
-      <include name="**/testcases/Graphics/**" />
+      <include name="**/testcases/Graphics/**" if="FEATURE_HD_OSD_ON" />
       <include name="**/testcases/SIData/**" if="FEATURE_GSA_ON" />
       <include name="**/testcases/ProgramInfo/**" />
       <include name="**/testcases/StandBy/**" />
@@ -211,7 +220,7 @@
       <include name="**/testcases/BMail/**" />
       <include name="**/testcases/event/**" />
       <include name="**/testcases/ServiceInfo/**" />
-      <include name="**/testcases/Resolution/**" />
+      <include name="**/testcases/Resolution/**" if="FEATURE_HD_OSD_ON" />
       <include name="**/testcases/ServiceFilterAndSort/**" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" />
       <include name="**/testcases/favouriteService/**" />
       <include name="**/testcases/AspectRatio/**" />

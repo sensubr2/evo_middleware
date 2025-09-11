@@ -105,7 +105,7 @@ OS_EVENT * core_droid_sem;
 *  Param         : [in] USHORT time_out - timeout value to pend
 *
 *  Return        : none
-*                           
+*
 ******************************************************************************/
 void CoreDroidSemPend(USHORT time_out)
 {
@@ -117,16 +117,16 @@ void CoreDroidSemPend(USHORT time_out)
         f_core_droid_sem_init = TRUE;
     }
 
-    OSSemPend(core_droid_sem, 
-            time_out, 
+    OSSemPend(core_droid_sem,
+            time_out,
             &core_droid_sem_err);
     if(core_droid_sem_err != OS_NO_ERR)
     {
         DROID_CORE_DEBUG((CORE_SEVERITY_HIGH_REPORT, INS_FILE_LINE,
-            "CoreDroidSemPend", 
-            "<<<<< FAILED >>>>>, core_droid_sem_err:[%d]", 
+            "CoreDroidSemPend",
+            "<<<<< FAILED >>>>>, core_droid_sem_err:[%d]",
             core_droid_sem_err));
-    }   
+    }
 }
 
 
@@ -140,7 +140,7 @@ void CoreDroidSemPend(USHORT time_out)
 *  Param         : none
 *
 *  Return        : none
-*                           
+*
 ******************************************************************************/
 void CoreDroidSemPost(void)
 {
@@ -208,7 +208,7 @@ STATUS  DROID_API_Execute_TestSuite(
     {
         status = TestSuite_AspectRatio(testcase_id);
     }
-	
+
 /*will be uncommented in future when the NVRAM recfactoring is done*/
 /*  if( (testcase_id >= NVRAM_TESTCASE_ID_START) &&
         (testcase_id <= NVRAM_TESTCASE_ID_END))
@@ -244,12 +244,14 @@ STATUS  DROID_API_Execute_TestSuite(
     }
 #endif /* ENABLE_CORE_DROID_IP_PDL || ENABLE_CORE_DROID_IP_HTTP_TS_PLAYBACK */
 
+#ifdef ENABLE_HD_OSD
 	/* Resolution test suite */
     if( (testcase_id >= RESOLUTION_TESTCASE_ID_START) &&
         (testcase_id <= RESOLUTION_TESTCASE_ID_END))
     {
         status = TestSuite_Resolution(testcase_id);
     }
+#endif /* ENABLE_HD_OSD */
 
      /* Audio test suite */
     if( (testcase_id >= AUDIO_TESTCASE_ID_BASE) &&
@@ -260,7 +262,7 @@ STATUS  DROID_API_Execute_TestSuite(
 
 #ifdef ENABLE_CORE_DROID_GSA
     /* GSA test suite */
-    if( ((testcase_id >= GSA_TESTCASE_ID_BASE) && (testcase_id <= GSA_TESTCASE_ID_END)) 
+    if( ((testcase_id >= GSA_TESTCASE_ID_BASE) && (testcase_id <= GSA_TESTCASE_ID_END))
 		||((testcase_id >= GSA_ASTRO5C_TESTCASE_ID_BASE) && (testcase_id <= GSA_ASTRO5C_TESTCASE_ID_END)))
     {
         status = TestSuite_Gsa(testcase_id);
@@ -357,7 +359,7 @@ STATUS  DROID_API_Execute_TestSuite(
         status = TestSuite_NAVMRDVR(testcase_id);
     }
 
-    /* GSA MRDVR test suite */	
+    /* GSA MRDVR test suite */
     if( (testcase_id >= GSAMRDVR_TESTCASE_ID_BASE) &&
         (testcase_id <= GSAMRDVR_TESTCASE_ID_END))
     {
@@ -370,7 +372,7 @@ STATUS  DROID_API_Execute_TestSuite(
     {
         status = TestSuite_MDMMRDVR(testcase_id);
     }
-#endif /* ENABLE_CORE_DROID_MRDVR */	
+#endif /* ENABLE_CORE_DROID_MRDVR */
 
 #ifdef ENABLE_CORE_DROID_MS
 	if( (testcase_id >= NAVMS_TESTCASE_ID_BASE) &&
@@ -381,7 +383,7 @@ STATUS  DROID_API_Execute_TestSuite(
     }
 #endif /* ENABLE_CORE_DROID_MS */
 
-#ifdef ENABLE_CORE_DROID_CHLOGO 
+#ifdef ENABLE_CORE_DROID_CHLOGO
 		if( (testcase_id >= MDMCHLOGO_TESTCASE_ID_BASE) &&
 			(testcase_id <= MDMCHLOGO_TESTCASE_ID_END))
 		{
@@ -622,7 +624,7 @@ STATUS DROID_Channel_Tune(USHORT ch_no)
             break;
         }
 
-        /* 
+        /*
                 * This function is called to actually bring up the audio and video for
                 * the channel we are trying to tune
                 */
