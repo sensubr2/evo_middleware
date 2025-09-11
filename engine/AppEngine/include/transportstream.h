@@ -922,6 +922,17 @@ void ENGAPITransportStreamRegisterSwmDetectionHandler(_in_ SwmStatusCallback han
 
 #endif /* FEATURE_SWM_SUPPORT */
 
+/******************************************************************************
+
+  Function  :   ENGAPITransportStreamRegisterTransientSignalLockHandler
+
+Description :   Register the Transient Signal lock Event callback.
+
+Returns     :   void
+
+******************************************************************************/
+void ENGAPITransportStreamRegisterTransientSignalLockHandler(_in_ SignalLockCallback handler);
+
 /****************Functions Internal To AppEngine ******************************/
 
 void
@@ -1367,7 +1378,7 @@ Function    : TRANSPORTSTREAM_SetLNBPower
 
 Description : Function to turn ON/OFF LNB power
 
-Parameters  : _in_ lnb_no 
+Parameters  : _in_ lnb_no
               _in_ power_mode --> indicating turn on/off LNB
 
 Returns     :  SUCCESS or relavent error code on failure.
@@ -1413,18 +1424,6 @@ Returns     : OK if success.
 
 ******************************************************************************/
 STATUS TRANSPORTSTREAM_GetDiagInfoForTSScan(_out_ UBYTE *diaginfo_buffer,_in_ USHORT buffer_size);
-
-/******************************************************************************
-
-  Function  :   ENGAPITransportStreamRegisterTransientSignalLockHandler
-
-Description :   Register the Transient Signal lock Event callback.
-
-Returns     :   void
-
-******************************************************************************/
-void
-    ENGAPITransportStreamRegisterTransientSignalLockHandler(_in_ SignalLockCallback handler);
 
 #endif /* _TRANSPORTSTREAM_H_ */
 
