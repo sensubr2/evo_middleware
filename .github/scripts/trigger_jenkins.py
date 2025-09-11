@@ -22,6 +22,7 @@ GITHUB_CHECK_NAME = os.environ.get("GITHUB_CHECK_NAME", f"Jenkins {JENKINS_JOB_N
 MAX_QUEUE_WAIT_SECONDS = 1800  # 30 minutes (Considering the CI nodes added to the queue can take time)
 MAX_BUILD_WAIT_SECONDS = 5400 # 1 hour 30 mins (to adapt EVo-c builds)
 POLL_INTERVAL_SECONDS = 20
+MAX_TRIGGER_ATTEMPTS = 3 # 1 initial trigger + 2 retries
 
 # --- Globals for Check Run ---
 CHECK_RUN_ID = None
@@ -161,87 +162,96 @@ def main():
         if PR_NUMBER:
             build_params['PR_NUMBER'] = PR_NUMBER
         
-        if GITHUB_REPOSITORY:
-            build_params['GITHUB_REPOSITORY'] = GITHUB_REPOSITORY
-
-
-        print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters: {build_params}")
-        sys.stdout.flush()
-        queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
-
-        # --- Immediately save the queue item number for cleanup ---
-        # Sanitize job name for a safe filename
-        sanitized_job_name = JENKINS_JOB_NAME.replace('/', '_').replace('\\', '_')
-        queue_id_filename = f"queue_id_{sanitized_job_name}.txt"
-        print(f"Saving queue item ID {queue_item_number} to file '{queue_id_filename}' for cleanup.")
-        sys.stdout.flush()
-        with open(queue_id_filename, "w") as f:
-            f.write(str(queue_item_number))
-
+        build_params['GITHUB_REPOSITORY'] = GITHUB_REPOSITORY
+        
         build_number = None
-        print("Waiting for the build to start...")
-        sys.stdout.flush()
-        queue_wait_start_time = time.time()
-        while time.time() - queue_wait_start_time < MAX_QUEUE_WAIT_SECONDS:
-            try:
-                queue_item_info = server.get_queue_item(queue_item_number)
-                if queue_item_info.get('executable') and queue_item_info['executable'].get('number'):
-                    build_number = queue_item_info['executable']['number']
+        job_started = False
+        for attempt in range(MAX_TRIGGER_ATTEMPTS):
+            if job_started: break
+            print(f"\n--- Attempt {attempt + 1} of {MAX_TRIGGER_ATTEMPTS} to trigger and start Jenkins job ---")
+            sys.stdout.flush()
 
-                    build_number_filename = f"build_num_{sanitized_job_name}.txt"
+            print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters: {build_params}")
+            sys.stdout.flush()
+            queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
 
-                    # Save the build number to a file so the cleanup step can access it
-                    print(f"Saving build number {build_number} to file '{build_number_filename}' for cleanup step.")
+            # --- Immediately save the queue item number for cleanup ---
+            sanitized_job_name = JENKINS_JOB_NAME.replace('/', '_').replace('\\', '_')
+            queue_id_filename = f"queue_id_{sanitized_job_name}.txt"
+            print(f"Saving queue item ID {queue_item_number} to file '{queue_id_filename}' for cleanup.")
+            sys.stdout.flush()
+            with open(queue_id_filename, "w") as f:
+                f.write(str(queue_item_number))
+
+            print("Waiting for the build to start...")
+            sys.stdout.flush()
+            queue_wait_start_time = time.time()
+            while time.time() - queue_wait_start_time < MAX_QUEUE_WAIT_SECONDS:
+                try:
+                    queue_item_info = server.get_queue_item(queue_item_number)
+                    if queue_item_info.get('executable') and queue_item_info['executable'].get('number'):
+                        build_number = queue_item_info['executable']['number']
+
+                        build_number_filename = f"build_num_{sanitized_job_name}.txt"
+                        print(f"Saving build number {build_number} to file '{build_number_filename}' for cleanup step.")
+                        sys.stdout.flush()
+                        with open(build_number_filename, "w") as f:
+                            f.write(str(build_number))
+
+                        jenkins_build_url = queue_item_info['executable']['url']
+                        print(f"Build started! Number: {build_number}, URL: {jenkins_build_url}")
+                        sys.stdout.flush()
+                        summary_in_progress = format_github_check_output(
+                            GITHUB_CHECK_NAME, jenkins_build_url, "in_progress"
+                        )
+                        print(f"\n{summary_in_progress}")
+                        sys.stdout.flush()
+                        create_or_update_github_check_run(
+                            status="in_progress",
+                            output_title_override=f"{GITHUB_CHECK_NAME}: Build #{build_number} In Progress",
+                            output_summary=summary_in_progress,
+                            details_url=jenkins_build_url
+                        )
+                        job_started = True
+                        break
+                    elif queue_item_info.get('cancelled'):
+                        print("Build was cancelled in the Jenkins queue.")
+                        sys.stdout.flush()
+                        summary_cancelled = format_github_check_output(
+                            GITHUB_CHECK_NAME, jenkins_build_url, "cancelled", 
+                            error_details="Build cancelled in Jenkins queue."
+                        )
+                        print(f"\n{summary_cancelled}")
+                        sys.stdout.flush()
+                        create_or_update_github_check_run(
+                            status="completed", conclusion="cancelled",
+                            output_summary=summary_cancelled, details_url=jenkins_build_url
+                        )
+                        sys.exit(1) # Exit immediately on cancellation
+                except jenkins.JenkinsException as e:
+                    print(f"Warning: Error checking queue item (will retry): {e}")
                     sys.stdout.flush()
-                    with open(build_number_filename, "w") as f:
-                        f.write(str(build_number))
-                    jenkins_build_url = queue_item_info['executable']['url']
-                    print(f"Build started! Number: {build_number}, URL: {jenkins_build_url}")
+                time.sleep(POLL_INTERVAL_SECONDS)
+            
+            if not job_started:
+                timeout_message = f"Timeout: Build did not start within {MAX_QUEUE_WAIT_SECONDS} seconds."
+                if attempt < MAX_TRIGGER_ATTEMPTS - 1:
+                    print(f"{timeout_message} Retrying...")
+                else:
+                    # This is the final attempt
+                    print(f"{timeout_message} All {MAX_TRIGGER_ATTEMPTS} attempts failed.")
                     sys.stdout.flush()
-                    summary_in_progress = format_github_check_output(
-                        GITHUB_CHECK_NAME, jenkins_build_url, "in_progress"
+                    summary_timeout = format_github_check_output(
+                        GITHUB_CHECK_NAME, jenkins_build_url, "timed_out",
+                        error_details=f"Build did not start within {MAX_QUEUE_WAIT_SECONDS}s (queue timeout) after {MAX_TRIGGER_ATTEMPTS} attempts."
                     )
-                    print(f"\n{summary_in_progress}")
+                    print(f"\n{summary_timeout}")
                     sys.stdout.flush()
                     create_or_update_github_check_run(
-                        status="in_progress",
-                        output_title_override=f"{GITHUB_CHECK_NAME}: Build #{build_number} In Progress",
-                        output_summary=summary_in_progress,
-                        details_url=jenkins_build_url
-                    )
-                    break
-                elif queue_item_info.get('cancelled'):
-                    print("Build was cancelled in the Jenkins queue.")
-                    sys.stdout.flush()
-                    summary_cancelled = format_github_check_output(
-                        GITHUB_CHECK_NAME, jenkins_build_url, "cancelled", 
-                        error_details="Build cancelled in Jenkins queue."
-                    )
-                    print(f"\n{summary_cancelled}")
-                    sys.stdout.flush()
-                    create_or_update_github_check_run(
-                        status="completed", conclusion="cancelled",
-                        output_summary=summary_cancelled, details_url=jenkins_build_url
-                    )
+                        status="completed", conclusion="timed_out",
+                        output_summary=summary_timeout, details_url=jenkins_build_url)
                     sys.exit(1)
-            except jenkins.JenkinsException as e:
-                print(f"Warning: Error checking queue item (will retry): {e}")
-                sys.stdout.flush()
-            time.sleep(POLL_INTERVAL_SECONDS)
-        else:
-            print(f"Timeout: Build did not start within {MAX_QUEUE_WAIT_SECONDS} seconds.")
-            sys.stdout.flush()
-            summary_timeout = format_github_check_output(
-                GITHUB_CHECK_NAME, jenkins_build_url, "timed_out",
-                error_details=f"Build did not start within {MAX_QUEUE_WAIT_SECONDS}s (queue timeout)."
-            )
-            print(f"\n{summary_timeout}")
-            sys.stdout.flush()
-            create_or_update_github_check_run(
-                status="completed", conclusion="timed_out",
-                output_summary=summary_timeout, details_url=jenkins_build_url)
-            sys.exit(1)
-
+        
         if not build_number:
             print("Error: Could not retrieve build number after job was queued.")
             sys.stdout.flush()
@@ -356,4 +366,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
