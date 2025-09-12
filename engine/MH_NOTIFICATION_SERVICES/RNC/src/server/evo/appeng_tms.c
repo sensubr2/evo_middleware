@@ -4619,7 +4619,5 @@ static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id,
         VWS_JSON_Context_Term(&json_resp);
     }
     EPGE_EXIT_DBG(("AppengTransientSignalLockCallback"));
-
-    return;
 }
 
