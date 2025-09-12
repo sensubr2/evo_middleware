@@ -341,6 +341,7 @@ static const char *f_month_names[12] =
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 };
 #endif /* FEATURE_DEBUG_DIAGNOSTICS */
+static SignalLockCallback f_transient_signal_lock_callback = NULL;
 
 /*******************************************************************************************
                                 STATIC FUNCTIONS
@@ -968,6 +969,7 @@ void
         f_signal_quality_callback = NULL;
         f_signal_quality_ex_callback = NULL;
         f_signal_information_monitoring_callback = NULL;
+        f_transient_signal_lock_callback = NULL;
 
         for(tuner_index=0; tuner_index<EPGE_MAX_NUM_TUNERS; ++tuner_index)
         {
@@ -2172,6 +2174,27 @@ void ENGAPITransportStreamRegisterSwmDetectionHandler(_in_ SwmStatusCallback han
     EPGE_EXIT_DBG(("ENGAPITransportStreamRegisterSwmDetectionHandler"));
 }
 #endif /* FEATURE_SWM_SUPPORT */
+
+/* Register the Transient Signal lock Event callback */
+void ENGAPITransportStreamRegisterTransientSignalLockHandler(_in_ SignalLockCallback handler)
+{
+    EPGE_ENTRY_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler"));
+    EPGE_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler: Parameter: handler = [%p]", handler));
+
+    if (handler != NULL)
+    {
+        EPGE_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler: Valid Handler"));
+        f_transient_signal_lock_callback = handler;
+    }
+    else
+    {
+        EPGE_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler: Handler is NULL"));
+        f_transient_signal_lock_callback = handler;
+    }
+
+    EPGE_EXIT_DBG(("ENGAPITransportStreamRegisterTransientSignalLockHandler"));
+}
+
 /****************Functions Internal To AppEngine ******************************/
 
 STATUS
@@ -2488,6 +2511,26 @@ STATUS TRANSPORTSTREAM_HandleServiceStatus(_in_ ULONG event,
             switch(service_status)
             {
                 case SS_NO_SIGNAL_LOCK:
+                    EPGE_DBG(("SS_NO_SIGNAL_LOCK current_tuning_status:%d ",f_tuning_status[context_index].current_tuning_status));
+                    if (f_tuning_status[context_index].current_tuning_status == TUNING_STATUS_NOT_LOCKED)
+                    {
+                        if (TRUE == CLIENT_IsTransientSignalLockStatusEnabled())
+                        {
+                            EPGE_DBG(("CLIENT_IsTransientSignalLockStatusEnabled is enabled"));
+                            if (f_transient_signal_lock_callback != NULL)
+                            {
+                                EPGE_DBG(("Invoke transient_signal_lock_callback with tuner_id:%d current_tuning_status:%d context_id:%d ",
+                                    f_tuner_select_signal, f_tuning_status[context_index].current_tuning_status, context_id));
+
+                                f_transient_signal_lock_callback(tuner_id, f_tuning_status[context_index].current_tuning_status);
+                            }
+                            else
+                            {
+                                EPGE_ERROR_DBG(("transient_signal_lock_callback is NULL"));
+                            }
+                        }
+                    }
+                    /* Fall Through */
                 case SS_AWAITING_SIGNAL_LOCK:
                  if ((f_tuning_status[context_index].current_tuning_status != TUNING_STATUS_NOT_LOCKED)
                     || (f_tuning_status[context_index].notified_delivery_type != current_delivery_desc.tag)
@@ -5865,11 +5908,34 @@ static void SendTunerLockNotification(_in_ USHORT tuner_id, _in_ BOOLEAN is_tune
             f_fallback_ts_scan_triggered = FALSE;
         }
 
-        EPGE_DBG(("SendTunerLockNotification: Notification Timer started for time_out_value = %d",time_out_value));
+
+        EPGE_DBG(("SendTunerLockNotification: Notification Timer started for time_out_value = %d service_status:%d", time_out_value, service_status_payload->status));
         /* Clear the timer if already set */
         ClearTimer(context_index);
         /*Set the timer to notify after CLIENT_TIMEOUT_FOR_SIGNAL_LOCK_NOTIFICATION*/
         SetTimer(time_out_value, context_index);
+
+        /* As soon as timer started to send a delayed No Signal, send the transient signal loss event */
+        if ((TRUE == CLIENT_IsTransientSignalLockStatusEnabled()) &&
+            (service_status_payload->status == SS_NO_SIGNAL_LOCK))
+        {
+            EPGE_DBG(("CLIENT_IsTransientSignalLockStatusEnabled is enabled"));
+            if (f_transient_signal_lock_callback != NULL)
+            {
+                EPGE_DBG(("Invoke transient_signal_lock_callback with tuner_id:%d current_tuning_status:%d context_id:%d ",
+                    f_tuner_select_signal, f_tuning_status[context_index].current_tuning_status, context_id));
+                f_transient_signal_lock_callback(tuner_id, f_tuning_status[context_index].current_tuning_status);
+            }
+            else
+            {
+                EPGE_ERROR_DBG(("transient_signal_lock_callback is NULL"));
+            }
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("Either service_status:%d is not SS_NO_SIGNAL_LOCK or client_cfg TransientSignalLockStatus:%d is disabled", service_status_payload->status, CLIENT_IsTransientSignalLockStatusEnabled()));
+        }
+
     }
 }
 
