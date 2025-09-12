@@ -113,6 +113,9 @@ typedef uint16_t TMS_MSG_TARGET_ID;
 #define TMS_MSG_TARGET_ID_PRESENTATION_STATUS_LOCKED_SERVICE    ((TMS_MSG_TARGET_ID)0x2305)
 #define TMS_MSG_TARGET_ID_PRESENTATION_STATUS_LOCKED_RATING     ((TMS_MSG_TARGET_ID)0x2306)
 
+/* Transient Signal Status */
+#define TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS               ((TMS_MSG_TARGET_ID)0x2307)
+
 /* System n/w events */
 #define TMS_MSG_TARGET_ID_NETWORK_STATUS                        ((TMS_MSG_TARGET_ID)0x2401)
 #define TMS_MSG_TARGET_ID_WIFI_STATUS                           ((TMS_MSG_TARGET_ID)0x2402)
@@ -207,9 +210,6 @@ typedef uint16_t TMS_MSG_TARGET_ID;
 
 /* Commercial Icon Info event */
 #define TMS_MSG_TARGET_ID_COMMERCIAL_ICON_INFO_CHANGED          ((TMS_MSG_TARGET_ID)0x2E0A)
-
-/* Transient Signal Status */
-#define TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS               ((TMS_MSG_TARGET_ID)0x2E0B)
 
 #endif /* TMS_MSG_TARGET_IDS_H_ */
 

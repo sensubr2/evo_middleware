@@ -447,7 +447,7 @@ static void AppengTMSDeviceConnectionHandler(_in_ UBYTE device_state,
 
 #endif /* (FEATURE_PLUGGABLE_DEVICE) && (FEATURE_USB_XTVLITE) */
 static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
-                                    _in_ USHORT isLocked);
+                                    _in_ USHORT is_locked);
 #ifndef ENABLE_RNC_REF_SCHEMA_SUPPORT
 static void AppengTMSSignalLockExCallback(SIGNAL_LOCK_INFO *signal_lock_info);
 static void SignalLockJsonResponseCB(uint16_t function_id, USHORT context_id);
@@ -561,7 +561,7 @@ static void AppengTMSWatermarkEventHandler(ULONG wm_api, ULONG wm_error);
 
 static void VWSCEventChanged(uint32_t vwsId, char *url, char *status, uint32_t http_code);
 static STATUS AppengTMSCommercialIconInfoChanged(void);
-static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id, _in_ USHORT isLocked);
+static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id, _in_ USHORT is_locked);
 
 /*****************************************************************************
  Function definction
@@ -792,14 +792,14 @@ SYSTEM_STATUS APPENGINE_TMS_XmppConnectionStatusUpdate( BOOLEAN connected)
         ret_status = VWS_JSON_Context_Init(&json_resp);
         if( ret_status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("APPENGINE_XmppConnectionStatusUpdate : VWS_JSON_Context_Init -> Failed"));
+            EPGE_ERROR_DBG(("APPENGINE_XmppConnectionStatusUpdate : VWS_JSON_Context_Init -> Failed"));
             break;
         }
 
         ret_status = VWS_JSON_StartObject(&json_resp);
         if( ret_status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("APPENGINE_XmppConnectionStatusUpdate : VWS_JSON_StartObject -> Failed"));
+            EPGE_ERROR_DBG(("APPENGINE_XmppConnectionStatusUpdate : VWS_JSON_StartObject -> Failed"));
             break;
         }
 
@@ -1052,12 +1052,12 @@ static void AppengTMSWifiStatusHandler(_in_ ULONG device_handle, _in_ ULONG even
     ret_status = VWS_JSON_Context_Init(&json_resp);
     if( ret_status != VWS_STATUS_OK )
     {
-        EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+        EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
     }
     ret_status = VWS_JSON_StartObject(&json_resp);
     if( ret_status != VWS_STATUS_OK )
     {
-        EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+        EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
     }
 
     if (event_type == WIFI_EV_CONNECTION)
@@ -1087,7 +1087,7 @@ static void AppengTMSWifiStatusHandler(_in_ ULONG device_handle, _in_ ULONG even
             strcpy_s((char *)connection_type, MAX_WIFI_STATUS_STR_LEN, WIFI_CONNECTION_TYPE_WPS_PUSH_BUTTON_STR);
             break;
         default:
-            EPGE_DBG(("AppengTMSWifiStatusHandler failed to receive connection type"));
+            EPGE_ERROR_DBG(("AppengTMSWifiStatusHandler failed to receive connection type"));
             break;
         }
 
@@ -1242,12 +1242,12 @@ static void AppengTMSDeviceConnectionHandler(_in_ UBYTE device_state,
         {
             if( !SYSTEM_STATUS_IS_OK(status = VWS_JSON_Context_Init(&json_resp)))
             {
-                EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
                 break;
             }
             else if( !SYSTEM_STATUS_IS_OK(status = VWS_JSON_StartObject(&json_resp)))
             {
-                EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
                 break;
             }
             else if ( !SYSTEM_STATUS_IS_OK(status = VWS_JSON_AddItem(&json_resp, NOTIFY_MSG_JSON_STORAGE_DEV_STATE)))
@@ -1257,7 +1257,7 @@ static void AppengTMSDeviceConnectionHandler(_in_ UBYTE device_state,
             }
             else if( !SYSTEM_STATUS_IS_OK(status = VWS_JSON_StartObject(&json_resp)))
             {
-                EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
                 break;
             }
             if (device_state == PLUGGABLE_DEVICE_ATTACH)
@@ -1265,7 +1265,7 @@ static void AppengTMSDeviceConnectionHandler(_in_ UBYTE device_state,
                 if ( !SYSTEM_STATUS_IS_OK(status = VWS_Format_String_Property_To_JSON(&json_resp, DEVICE_CONNECTION_STATUS,
                                                                                         DEVICE_CONNECTION_STATUS_CONNECTED)))
                 {
-                    EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add deviceState"));
+                    EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add deviceState"));
                 }
             }
             else if (device_state == PLUGGABLE_DEVICE_DETACH)
@@ -1273,13 +1273,13 @@ static void AppengTMSDeviceConnectionHandler(_in_ UBYTE device_state,
                 if( !SYSTEM_STATUS_IS_OK(status = VWS_Format_String_Property_To_JSON(&json_resp, DEVICE_CONNECTION_STATUS,
                                                                                         DEVICE_CONNECTION_STATUS_DISCONNECTED)))
                 {
-                    EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add deviceState"));
+                    EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add deviceState"));
                 }
             }
             if( !SYSTEM_STATUS_IS_OK(status = VWS_Format_String_Property_To_JSON(&json_resp, NOTIFY_MSG_JSON_STORAGE_SUB_TYPE,
                                                                                     PNP_DEVICE_TYPE_MASS )))
             {
-                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add sub_device_type"));
+                EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add sub_device_type"));
             }
             VWS_JSON_EndObject(&json_resp);
             VWS_JSON_EndObject(&json_resp);
@@ -1314,14 +1314,14 @@ static void AppengTMSStorageDeviceStatusHandler( _in_ ULONG device_handle,
         status = VWS_JSON_Context_Init(&json_resp);
         if( status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
             break;
         }
 
         status = VWS_JSON_StartObject(&json_resp);
         if( status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
             break;
         }
 #ifdef FEATURE_REF_API_SUPPORT
@@ -1372,14 +1372,14 @@ static void AppengTMSMgwConnectCallback(_in_ GATEWAY_STATUS event,
         ret_status = VWS_JSON_Context_Init(&json_resp);
         if( ret_status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
             break;
         }
 
         ret_status = VWS_JSON_StartObject(&json_resp);
         if( ret_status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
             break;
         }
 
@@ -1387,7 +1387,7 @@ static void AppengTMSMgwConnectCallback(_in_ GATEWAY_STATUS event,
             (const char *)mgw_device_info->drm_device_id);
         if( ret_status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed"));
+            EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed"));
             break;
         }
 
@@ -1395,14 +1395,14 @@ static void AppengTMSMgwConnectCallback(_in_ GATEWAY_STATUS event,
             (const char *)mgw_device_info->friendly_name);
         if( ret_status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed"));
+            EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed"));
             break;
         }
 
         ret_status = VWS_JSON_EndObject(&json_resp);
         if( ret_status != VWS_STATUS_OK )
         {
-            EPGE_DBG(("VWS_JSON_EndObject -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_EndObject -> Failed"));
             break;
         }
 
@@ -1448,7 +1448,7 @@ static void AppengTMSMgwClientAuthenticationStatusCallback(_in_ MGW_CLIENT_AUTHE
             break;
 
        default :
-            EPGE_DBG(("Invalid notification type"));
+            EPGE_ERROR_DBG(("Invalid notification type"));
             break;
     }
 
@@ -1689,7 +1689,7 @@ void AppEng_TMS_NotifyStreamState(ULONG stream_notification,STREAM_TYPE stream_t
 }
 /* REF Schema support for Signal status notification to the client.*/
 static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
-        _in_ USHORT isLocked)
+        _in_ USHORT is_locked)
 {
     char resp_buffer[JSON_RESP_BUFFER_SIZE]={0};
     VWS_JSON_Context_t json_resp = {0};
@@ -1698,18 +1698,18 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
     SYSTEM_STATUS ret_status = VWSS_API_STATUS_OK;
     EPGE_ENTRY_DBG(("AppengTMSSignalLockCallback"));
 
-    EPGE_DBG(("AppengTMSSignalLockCallback : Tuner ID [%d], Locked Status [%d] ", tuner_id, isLocked));
+    EPGE_DBG(("AppengTMSSignalLockCallback : Tuner ID [%d], Locked Status [%d] ", tuner_id, is_locked));
 
     if( SYSTEM_STATUS_IS_OK(ret_status = Ref_Notification_FrameNotificationJSONResp(&resp_buffer)))
     {
-        if( isLocked == TUNING_STATUS_LOCKED )
+        if( is_locked == TUNING_STATUS_LOCKED )
         {
             EPGE_DBG(("AppengTMSSignalLockCallback : Signal Locked"));
             /* No detail event structure for SIGNAL LOCK event */
             SendTMSEvent( TMS_MSG_TARGET_ID_PRESENTATION_STATUS_SIGNAL_LOCK,
                         (uint8_t *)resp_buffer, (uint32_t) strlen(resp_buffer) );
         }
-        else if( isLocked == TUNING_STATUS_NOT_LOCKED )
+        else if( is_locked == TUNING_STATUS_NOT_LOCKED )
         {
             EPGE_DBG(("AppengTMSSignalLockCallback : No Signal"));
             /* No detail event structure for SIGNAL LOST event */
@@ -1719,9 +1719,9 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
 
         snprintf((char *)tuner_id_str, VWS_TEMP_STRING_LENGTH_8B, "%u", tuner_id);
 
-        if (!SYSTEM_STATUS_IS_OK(AppengTMSSignalLockMapTunerStatus(isLocked, tuning_stat_str)))
+        if (!SYSTEM_STATUS_IS_OK(AppengTMSSignalLockMapTunerStatus(is_locked, tuning_stat_str)))
         {
-             EPGE_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
+             EPGE_ERROR_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
         }
         else
         {
@@ -1729,33 +1729,33 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
             {
                 if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
                 {
-                    EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+                    EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
                     break;
                 }
 
                 if (VWS_STATUS_OK != VWS_JSON_StartObject(&json_resp))
                 {
-                    EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+                    EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
                     break;
                 }
 
                 if(VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
                     "id", (const char*) tuner_id_str))
                 {
-                    EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add id"));
+                    EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add id"));
                     break;
                 }
 
                 if (VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
                     "lockStatus", tuning_stat_str))
                 {
-                    EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add lockStatus"));
+                    EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add lockStatus"));
                     break;
                 }
 
                 if (VWS_STATUS_OK != VWS_JSON_EndObject(&json_resp))
                 {
-                    EPGE_DBG(("VWS_JSON_EndObject -> Failed"));
+                    EPGE_ERROR_DBG(("VWS_JSON_EndObject -> Failed"));
                     break;
                 }
 
@@ -1770,7 +1770,7 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
     }
     else
     {
-         EPGE_DBG(("Ref_Notification_FrameNotificationJSONResp  -> Failed"));
+         EPGE_ERROR_DBG(("Ref_Notification_FrameNotificationJSONResp  -> Failed"));
     }
     EPGE_EXIT_DBG(("AppengTMSSignalLockCallback"));
 
@@ -1778,7 +1778,7 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
 }
 #else
 static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
-        _in_ USHORT isLocked)
+        _in_ USHORT is_locked)
 {
     VWS_JSON_Context_t json_resp = {0};
     UBYTE tuner_id_str[VWS_TEMP_STRING_LENGTH_8B] = {0};
@@ -1786,12 +1786,12 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
 
     EPGE_ENTRY_DBG(("AppengTMSSignalLockCallback"));
 
-    EPGE_DBG(("AppengTMSSignalLockCallback : Tuner ID [%d], Locked Status [%d] ", tuner_id, isLocked));
+    EPGE_DBG(("AppengTMSSignalLockCallback : Tuner ID [%d], Locked Status [%d] ", tuner_id, is_locked));
 
     snprintf((char *)tuner_id_str, VWS_TEMP_STRING_LENGTH_8B, "%u", tuner_id);
-    if (!SYSTEM_STATUS_IS_OK(AppengTMSSignalLockMapTunerStatus(isLocked, tuning_stat_str)))
+    if (!SYSTEM_STATUS_IS_OK(AppengTMSSignalLockMapTunerStatus(is_locked, tuning_stat_str)))
     {
-         EPGE_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
+         EPGE_ERROR_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
     }
     else
     {
@@ -1799,33 +1799,33 @@ static void AppengTMSSignalLockCallback(_in_ USHORT tuner_id,
         {
             if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
             {
-                EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
                 break;
             }
 
             if (VWS_STATUS_OK != VWS_JSON_StartObject(&json_resp))
             {
-                EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
                 break;
             }
 
             if(VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
                 "id", (const char*) tuner_id_str))
             {
-                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add id"));
+                EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add id"));
                 break;
             }
 
             if (VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
                 "lockStatus", tuning_stat_str))
             {
-                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add lockStatus"));
+                EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add lockStatus"));
                 break;
             }
 
             if (VWS_STATUS_OK != VWS_JSON_EndObject(&json_resp))
             {
-                EPGE_DBG(("VWS_JSON_EndObject -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_EndObject -> Failed"));
                 break;
             }
 
@@ -1853,26 +1853,26 @@ static void SignalLockJsonResponseCB(uint16_t function_id, USHORT context_id)
     {
         if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
         {
-            EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
             break;
         }
 
         if (VWS_STATUS_OK != VWS_JSON_StartObject(&json_resp))
         {
-            EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
             break;
         }
 
         if (VWS_STATUS_OK != VWS_Format_Uint32_Property_To_JSON(&json_resp,
                 NOTIFY_MSG_JSON_CONTEXT_ID, context_id))
         {
-            EPGE_DBG(("VWS_Format_Uint32_Property_To_JSON -> Failed to Add context_id"));
+            EPGE_ERROR_DBG(("VWS_Format_Uint32_Property_To_JSON -> Failed to Add context_id"));
             break;
         }
 
         if (VWS_STATUS_OK != VWS_JSON_EndObject(&json_resp))
         {
-            EPGE_DBG(("VWS_JSON_EndObject -> Failed"));
+            EPGE_ERROR_DBG(("VWS_JSON_EndObject -> Failed"));
             break;
         }
 
@@ -1907,12 +1907,12 @@ static void AppengTMSSignalLockExCallback(SIGNAL_LOCK_INFO * signal_lock_info)
         }
         else
         {
-            EPGE_DBG(("AppengTMSSignalLockExCallback -> FAIL un-supported tuning_status"));
+            EPGE_ERROR_DBG(("AppengTMSSignalLockExCallback -> FAIL un-supported tuning_status"));
         }
     }
     else
     {
-        EPGE_DBG(("AppengTMSSignalLockExCallback -> FAIL signal_lock_info NULL"));
+        EPGE_ERROR_DBG(("AppengTMSSignalLockExCallback -> FAIL signal_lock_info NULL"));
     }
     EPGE_EXIT_DBG(("AppengTMSSignalLockExCallback"));
 }
@@ -1954,7 +1954,7 @@ static void AppengTMSOfsNetworkStatusCallback( ULONG event, void *payload, UBYTE
 
         default:
         {
-            EPGE_DBG(("AppengTMSOfsNetworkStatusCallback -> Event not found"));
+            EPGE_ERROR_DBG(("AppengTMSOfsNetworkStatusCallback -> Event not found"));
         }
         break;
     }
@@ -3280,13 +3280,13 @@ static void AppengTMSSignalQualityCallback(_in_ USHORT tuner_id,
 
         if(VWS_STATUS_OK != VWS_Format_Uint32_Property_To_JSON(&json_resp, "bitErrorRate", bit_error_rate))
         {
-            EPGE_DBG(("VWS_Format_Uint32_Property_To_JSON -> Failed to Add bitErrorRate"));
+            EPGE_ERROR_DBG(("VWS_Format_Uint32_Property_To_JSON -> Failed to Add bitErrorRate"));
             break;
         }
 
         if(VWS_STATUS_OK != VWS_Format_Uint32_Property_To_JSON(&json_resp, "signalStrength", signal_strength ))
         {
-            EPGE_DBG(("VWS_Format_Bool_Property_To_JSON -> Failed to Add signalStrength"));
+            EPGE_ERROR_DBG(("VWS_Format_Bool_Property_To_JSON -> Failed to Add signalStrength"));
             break;
         }
 
@@ -3368,7 +3368,7 @@ static SYSTEM_STATUS AppengTMSSignalLockMapTunerStatus(USHORT tuning_stat, UBYTE
 
         default:
             status = VWS_STATUS_ERROR;
-            EPGE_DBG(("Invalid tuning lock status %d", tuning_stat));
+            EPGE_ERROR_DBG(("Invalid tuning lock status %d", tuning_stat));
             break;
     }
 
@@ -3394,7 +3394,7 @@ STATUS AppengTMSDeviceThermalStatusCallback(_in_ UBYTE device_type,_in_ UBYTE de
     EPGE_ENTRY_DBG(("AppengTMSDeviceThermalStatusCallback"));
     if(status_mode != DEVICE_STATUS_MODE_THERMAL_STATE)
     {
-        EPGE_DBG(("AppengTMSDeviceThermalStatusCallback : Invalid status event"));
+        EPGE_ERROR_DBG(("AppengTMSDeviceThermalStatusCallback : Invalid status event"));
         return NOT_OK;
     }
 
@@ -3424,7 +3424,7 @@ STATUS AppengTMSDeviceThermalStatusCallback(_in_ UBYTE device_type,_in_ UBYTE de
         }
         else
         {
-           EPGE_DBG(("Not Supported device type : %d",device_type));
+           EPGE_ERROR_DBG(("Not Supported device type : %d",device_type));
            break;
         }
         ret_status = VWS_Format_String_Property_To_JSON(&json_resp, "deviceType",
@@ -3448,7 +3448,7 @@ STATUS AppengTMSDeviceThermalStatusCallback(_in_ UBYTE device_type,_in_ UBYTE de
         }
         else
         {
-           EPGE_DBG(("Not Supported warning type : %d",warning_type));
+           EPGE_ERROR_DBG(("Not Supported warning type : %d",warning_type));
            break;
         }
 
@@ -4551,7 +4551,7 @@ static STATUS AppengTMSCommercialIconInfoChanged(void)
 }
 
 static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id,
-        _in_ USHORT isLocked)
+        _in_ USHORT is_locked)
 {
     VWS_JSON_Context_t json_resp = {0};
     UBYTE tuner_id_str[VWS_TEMP_STRING_LENGTH_8B] = {0};
@@ -4559,13 +4559,13 @@ static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id,
 
     EPGE_ENTRY_DBG(("AppengTransientSignalLockCallback"));
 
-    EPGE_DBG(("AppengTransientSignalLockCallback : Tuner ID [%d], Locked Status [%d] ", tuner_id, isLocked));
+    EPGE_DBG(("AppengTransientSignalLockCallback : Tuner ID [%d], Locked Status [%d] ", tuner_id, is_locked));
 
     snprintf((char *)tuner_id_str, VWS_TEMP_STRING_LENGTH_8B, "%u", tuner_id);
 
-    if (!SYSTEM_STATUS_IS_OK(AppengTMSSignalLockMapTunerStatus(isLocked, tuning_stat_str)))
+    if (!SYSTEM_STATUS_IS_OK(AppengTMSSignalLockMapTunerStatus(is_locked, tuning_stat_str)))
     {
-         EPGE_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
+         EPGE_ERROR_DBG(("AppengTMSSignalLockMapTunerStatus failed"));
     }
     else
     {
@@ -4573,40 +4573,40 @@ static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id,
         {
             if (VWS_STATUS_OK != VWS_JSON_Context_Init(&json_resp))
             {
-                EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_Context_Init -> Failed"));
                 break;
             }
 
             if (VWS_STATUS_OK != VWS_JSON_StartObject(&json_resp))
             {
-                EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_StartObject -> Failed"));
                 break;
             }
 
             if(VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
                 "id", (const char*) tuner_id_str))
             {
-                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add id"));
+                EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add id"));
                 break;
             }
 
             if (VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
                 "lockStatus", tuning_stat_str))
             {
-                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add lockStatus"));
+                EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add lockStatus"));
                 break;
             }
 
             if (VWS_STATUS_OK != VWS_Format_String_Property_To_JSON(&json_resp,
                 "type", "transient"))
             {
-                EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add type"));
+                EPGE_ERROR_DBG(("VWS_Format_String_Property_To_JSON -> Failed to Add type"));
                 break;
             }
 
             if (VWS_STATUS_OK != VWS_JSON_EndObject(&json_resp))
             {
-                EPGE_DBG(("VWS_JSON_EndObject -> Failed"));
+                EPGE_ERROR_DBG(("VWS_JSON_EndObject -> Failed"));
                 break;
             }
 
