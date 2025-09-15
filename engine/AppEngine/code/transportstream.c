@@ -2511,24 +2511,23 @@ STATUS TRANSPORTSTREAM_HandleServiceStatus(_in_ ULONG event,
             {
                 case SS_NO_SIGNAL_LOCK:
                     EPGE_DBG(("SS_NO_SIGNAL_LOCK current_tuning_status:%d ",f_tuning_status[context_index].current_tuning_status));
-                    if (f_tuning_status[context_index].current_tuning_status == TUNING_STATUS_NOT_LOCKED)
+                    /* This case handles sending transient signal loss event, when channel change is performed
+                       from No-Signal Service to another No-Signal Service */
+                    if ((TRUE == CLIENT_IsTransientSignalLockStatusEnabled()) &&
+                        (f_tuning_status[context_index].current_tuning_status == TUNING_STATUS_NOT_LOCKED) &&
+                        (f_transient_signal_lock_callback != NULL))
                     {
-                        if (TRUE == CLIENT_IsTransientSignalLockStatusEnabled())
-                        {
-                            EPGE_DBG(("CLIENT_IsTransientSignalLockStatusEnabled is enabled"));
-                            if (f_transient_signal_lock_callback != NULL)
-                            {
-                                EPGE_DBG(("Invoke transient_signal_lock_callback with tuner_id:%d current_tuning_status:%d context_id:%d ",
-                                    f_tuner_select_signal, f_tuning_status[context_index].current_tuning_status, context_id));
+                        EPGE_DBG(("Invoke transient_signal_lock_callback with tuner_id:%d current_tuning_status:%d context_id:%d ",
+                            f_tuner_select_signal, f_tuning_status[context_index].current_tuning_status, context_id));
 
-                                f_transient_signal_lock_callback(tuner_id, f_tuning_status[context_index].current_tuning_status);
-                            }
-                            else
-                            {
-                                EPGE_ERROR_DBG(("transient_signal_lock_callback is NULL"));
-                            }
-                        }
+                        f_transient_signal_lock_callback(tuner_id, f_tuning_status[context_index].current_tuning_status);
                     }
+                    else
+                    {
+                        EPGE_DBG(("Either transient signal client cfg is disabled or current tuning status[%d] is NOT LOCKED or transient_signal_lock_callback [%x] is null",
+                            f_tuning_status[context_index].current_tuning_status, f_transient_signal_lock_callback));
+                    }
+
                     /* Fall Through */
                 case SS_AWAITING_SIGNAL_LOCK:
                  if ((f_tuning_status[context_index].current_tuning_status != TUNING_STATUS_NOT_LOCKED)

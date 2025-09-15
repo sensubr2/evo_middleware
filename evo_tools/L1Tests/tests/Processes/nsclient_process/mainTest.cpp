@@ -1850,7 +1850,7 @@ TEST_F(Processes_mainTest, NSEventsListener_CB_TransientSignalStatusTestPositive
 }
 
 /**
- * @Test Case Number: 61
+ * @Test Case Number: 60
  * @brief : NSEventsListener_CB negative case for SERVICE_LOGO update with invalid buffer size.
  *          Tests that Notify_BroadcastData_Status is **not** called when buffer_size > sizeof(buffer).
  * @param[in] event_msg - Pointer to NS_EVENT_NOTIFY_PAYLOAD with invalid buffer_size.
