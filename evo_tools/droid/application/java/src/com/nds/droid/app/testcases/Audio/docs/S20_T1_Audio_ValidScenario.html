@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S20_T1_Audio_ValidScenario &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+  <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+  <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+  <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+  <script src="_static/jquery.js"></script>
+  <script src="_static/underscore.js"></script>
+  <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+  <script src="_static/doctools.js"></script>
+  <script src="_static/sphinx_highlight.js"></script>
+  <script src="_static/js/theme.js"></script>
+  <link rel="index" title="Index" href="genindex.html" />
+  <link rel="search" title="Search" href="search.html" />
+</head>
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+          <div role="search">
+            <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+          <ul>
+            <li class="toctree-l1"><a class="reference internal" href="AudioSuite.html">AudioSuite</a></li>
+            <li class="toctree-l1"><a class="reference internal" href="S20_T2_Audio_ErrorScenario.html">S20_T2_Audio_ErrorScenario</a></li>
+            <!-- Add more links as needed -->
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation menu">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+              <li class="breadcrumb-item active">S20_T1_Audio_ValidScenario</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="_sources/S20_T1_Audio_ValidScenario.rst.txt" rel="nofollow"> View page source</a>
+              </li>
+            </ul>
+            <hr/>
+          </div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              <section id="s20-t1-audio-validscenario">
+                <span id="s20-t1-audio-validscenario"></span>
+                <h1>S20_T1_Audio_ValidScenario<a class="headerlink" href="#s20-t1-audio-validscenario" title="Permalink to this heading"></a></h1>
+                <section id="test-scope">
+                  <h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+                  <p>This test case verifies valid scenarios for Audio functionality, specifically covering the following native test cases:</p>
+                  <ul class="simple">
+                    <li><p>AUDIO_TESTCASE_152</p></li>
+                    <li><p>AUDIO_TESTCASE_155</p></li>
+                    <li><p>AUDIO_TESTCASE_158</p></li>
+                  </ul>
+                  <p>It ensures correct channel tuning and execution of the corresponding native audio test cases.</p>
+                </section>
+                <section id="test-steps-and-expected-results">
+                  <h2>Test Steps and Expected Results<a class="headerlink" href="#test-steps-and-expected-results" title="Permalink to this heading"></a></h2>
+                  <table class="docutils align-default">
+                    <colgroup>
+                      <col style="width: 10%" />
+                      <col style="width: 20%" />
+                      <col style="width: 20%" />
+                      <col style="width: 50%" />
+                    </colgroup>
+                    <thead>
+                      <tr class="row-odd">
+                        <th class="head"><p>Use Case</p></th>
+                        <th class="head"><p>Steps</p></th>
+                        <th class="head"><p>Expected Result</p></th>
+                        <th class="head"><p>Description</p></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="row-even">
+                        <td><p><strong>Initialization</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Initialize ServiceSelector.</p></li>
+                            <li><p>Extract TESTCASE_ID and CHANNEL_NUMBER from parameters.</p></li>
+                            <li><p>Tune to the specified channel.</p></li>
+                            <li><p>Wait for 10 seconds to stabilize.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Channel is tuned successfully and ready for audio test execution.</p></td>
+                        <td><p>Ensures the test environment is set up with the correct channel and parameters.</p></td>
+                      </tr>
+                      <tr class="row-odd">
+                        <td><p><strong>TestCase 1: AUDIO_TESTCASE_152</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Execute native test case with TESTCASE_ID corresponding to AUDIO_TESTCASE_152.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Test passes if native execution returns PASS; fails otherwise.</p></td>
+                        <td><p>Validates the scenario for AUDIO_TESTCASE_152.</p></td>
+                      </tr>
+                      <tr class="row-even">
+                        <td><p><strong>TestCase 2: AUDIO_TESTCASE_155</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Execute native test case with TESTCASE_ID corresponding to AUDIO_TESTCASE_155.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Test passes if native execution returns PASS; fails otherwise.</p></td>
+                        <td><p>Validates the scenario for AUDIO_TESTCASE_155.</p></td>
+                      </tr>
+                      <tr class="row-odd">
+                        <td><p><strong>TestCase 3: AUDIO_TESTCASE_158</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Execute native test case with TESTCASE_ID corresponding to AUDIO_TESTCASE_158.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Test passes if native execution returns PASS; fails otherwise.</p></td>
+                        <td><p>Validates the scenario for AUDIO_TESTCASE_158.</p></td>
+                      </tr>
+                      <tr class="row-even">
+                        <td><p><strong>Error Handling</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>If sequenceId is unknown or null, or if exceptions occur during initialization or execution.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Test fails and logs the error.</p></td>
+                        <td><p>Ensures robust error handling for invalid parameters or unexpected failures.</p></td>
+                      </tr>
+                      <tr class="row-odd">
+                        <td><p><strong>Uninitialization</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Release ServiceSelector, NativeTestCaseExecutor, and parameters.</p></li>
+                          </ul>
+                        </td>
+                        <td></td>
+                        <td><p>Cleans up resources after test execution.</p></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </section>
+                <section id="implementation-notes">
+                  <h2>Implementation Notes<a class="headerlink" href="#implementation-notes" title="Permalink to this heading"></a></h2>
+                  <ul class="simple">
+                    <li><p>Uses <code>ServiceSelector</code> for channel tuning and <code>NativeTestCaseExecutor</code> for executing native audio test cases.</p></li>
+                    <li><p>Defensive exception handling is implemented for service selection, parameter extraction, and test execution.</p></li>
+                    <li><p>Result is set to PASS only if the native test case returns PASS; otherwise, it is set to FAIL.</p></li>
+                  </ul>
+                </section>
+              </section>
+            </div>
+          </div>
+          <footer>
+            <hr/>
+            <div role="contentinfo">
+              <p>&#169; Copyright 2025, Synamedia Pvt Ltd.</p>
+            </div>
+            Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+            <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+            provided by <a href="https://readthedocs.org">Read the Docs</a>.
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+</body>
+</html>

@@ -154,7 +154,7 @@
             <equals arg1="${buildenvironment.TARGET}" arg2="aozhykb1_IVP" casesensitive="false" trim="true" />
       </or>
     </condition>
-
+	
   <!-- End of feature-based conditions -->
 
   <!-- Create output directory for compiled classes -->
@@ -182,6 +182,7 @@
     <env key="STANDBY_SUITE_ENABLE" value="${STANDBY_SUITE_ENABLE}" />
     <env key="AUDIO_SUITE_ENABLE" value="${AUDIO_SUITE_ENABLE}" />
     <env key="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
+    <env key="TARGET" value="${buildenvironment.TARGET}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>

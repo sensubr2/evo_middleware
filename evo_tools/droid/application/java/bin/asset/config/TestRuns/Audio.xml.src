@@ -1,0 +1,12 @@
+<!--  Audio TestCases  -->
+<project name="EPG Engine">
+	<suite  name="Audio" desc="Test cases for Audio " enable="true">
+		<testcase name="S20_T1_Audio_ValidScenario" enable="true"  desc="Audio scenarioes" />
+		<testcase name="S20_T2_Audio_ErrorScenario" enable="true"  desc="Audio scenarioes" />
+		<testcase name="S20_T3_AudioVolumeTest" enable="true"  desc="Audio scenarioes" />
+		<testcase name="S20_T4_AudioMuteTest" enable="true"  desc="Audio scenarioes" />
+		<testcase name="S20_T5_AudioPreferredLanguageTest" enable="true" desc="Audio scenarioes" hwOnly="true" />
+                <testcase name="S20_T6_AudioPreferredLanguageRFTest" enable="true" desc="Audio scenarioes" hwOnly="true" />
+                <testcase name="S20_T7_AudioPreferredLanguageAutoTest" enable="true" desc="Audio scenarioes" hwOnly="true" />
+	</suite>
+</project>

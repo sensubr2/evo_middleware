@@ -10,6 +10,28 @@ if [ ! -d "$OUT_DIR" ]; then
     mkdir -p "$OUT_DIR"
 fi
 
+AUDIO_XML_SRC="$(dirname "$0")/../bin/asset/config/TestRuns/Audio.xml.src"
+AUDIO_XML_DST="$(dirname "$0")/../bin/asset/config/TestRuns/Audio.xml"
+
+cp "$AUDIO_XML_SRC" "$AUDIO_XML_DST"
+
+# Determine if target is vSTB (ends with _v)
+if [[ "${TARGET,,}" == *_v ]]; then
+    # For vSTB: set enable="false" for hwOnly="true" testcases and remove hwOnly attribute
+    awk '{
+        if ($0 ~ /<testcase / && $0 ~ /hwOnly="true"/) {
+            gsub(/enable="true"/, "enable=\"false\"");
+            gsub(/ hwOnly="true"/, "");
+        } else {
+            gsub(/ hwOnly="true"/, "");
+        }
+        print;
+    }' "$AUDIO_XML_SRC" > "$AUDIO_XML_DST"
+else
+    # For hardware: remove hwOnly attribute, keep enable as is
+    awk '{gsub(/ hwOnly="true"/, ""); print;}' "$AUDIO_XML_SRC" > "$AUDIO_XML_DST"
+fi
+
 # Remove existing output files if present
 if [ -f "$COMMIT_XML" ]; then
     rm "$COMMIT_XML"
@@ -92,7 +114,7 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$STANDBY_SUITE_ENABLE"
                 elif [ "$cond2" = "FEATURE_HD_OSD_ON" ]; then
                     cond_value="$FEATURE_HD_OSD_ON"
-		elif [ "$IF_ATTR" = "AUDIO_SUITE_ENABLE" ]; then
+		elif [ "$cond2" = "AUDIO_SUITE_ENABLE" ]; then
                     cond_value="$AUDIO_SUITE_ENABLE"
                 fi
                 if [ "$cond_value" != "true" ]; then
