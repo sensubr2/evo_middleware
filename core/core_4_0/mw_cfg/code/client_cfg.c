@@ -1230,6 +1230,8 @@ static uint32_t *f_live_tuner_reserved_lnb_modes = NULL;
 static int32_t f_client_cfg_wifi_auto_switch_delay_duration = CLIENT_CFG_INVALID_PARM_VALUE_INT32;
 static BOOLEAN f_is_user_profile_enabled = FALSE;
 static BOOLEAN f_is_vendor_id_ignored = FALSE;
+/* Static variable to store the transient signal lock status configuration */
+static BOOLEAN f_is_transient_signal_lock_status_enabled = FALSE;
 #endif /* FEATURE_OPEN_APP_SUPPORT */
 
 static BYTE f_client_cfg_nb_ebitable_entry_points = -1;
@@ -21707,3 +21709,56 @@ STATUS CLIENT_GetCommercialIconInfo(_out_ CLIENT_COMMERCIAL_ICON_INFO *commercia
     return status;
 }
 
+/*******************************************************************************
+ *
+ *  Function Name : CLIENT_IsTransientSignalLockStatusEnabled
+ *  Description   : Function to read transient signal lock status enabled flag from Config Data
+ *
+ *  Parameters    : None
+ *  Changes       :
+ *  Returns       : BOOLEAN default FALSE
+ *
+ ******************************************************************************/
+BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void)
+{
+    BOOLEAN is_enabled = FALSE;
+#ifdef FEATURE_OPEN_APP_SUPPORT
+    SYSTEMCONFIG_HANDLE file_handle = SYSTEMCONFIG_HANDLE_INVALID;
+    static bool is_client_config_read = FALSE;
+
+    if (is_client_config_read == FALSE)
+    {
+        if (OK == OpenClientcfgFile(CLIENT_CONFIG_FILE_NAME, &file_handle))
+        {
+            if(SYSTEMCONFIG_GetBooleanValue(file_handle,
+                    "TRANSIENT_SIGNAL_LOCK_STATUS_CONFIG",
+                    "TRANSIENT_SIGNAL_LOCK_STATUS_ENABLED",
+                    &is_enabled)
+                    != SYSTEMCONFIG_STATUS_OK)
+            {
+                is_enabled = FALSE;
+                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CLIENT_IsTransientSignalLockStatusEnabled",
+                            "#### Error #### unable to read TRANSIENT_SIGNAL_LOCK_STATUS_ENABLED from the config file"));
+            }
+            else
+            {
+                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CLIENT_IsTransientSignalLockStatusEnabled",
+                            "Successfully read TRANSIENT_SIGNAL_LOCK_STATUS_ENABLED = %s", is_enabled ? "TRUE" : "FALSE"));
+            }
+        }
+        else
+        {
+            CORE_DBG((CORE_SEVERITY_FATAL, INS_FILE_LINE,"CLIENT_IsTransientSignalLockStatusEnabled",
+                        "#### Error #### Failed to open client config file"));
+        }
+
+        is_client_config_read = TRUE;
+        f_is_transient_signal_lock_status_enabled = is_enabled;
+    }
+    else
+    {
+        is_enabled = f_is_transient_signal_lock_status_enabled;
+    }
+#endif /* FEATURE_OPEN_APP_SUPPORT */
+    return is_enabled;
+}

@@ -370,6 +370,11 @@ public:
     MOCK_METHOD(void, PostPMTSemaphore, (), ());
     MOCK_METHOD(STATUS, Get625LineCompStd, (VIDEO_STANDARDS *std), ());
     MOCK_METHOD(STATUS, GetNv625LineCompStd, (VIDEO_STANDARDS *std), ());
+
+    /* Additional mocks for client_cfg.c functions */
+    MOCK_METHOD(STATUS, APIStrnCpy, (UBYTE *dest, const UBYTE *src, USHORT count), ());
+    MOCK_METHOD(ULONG, ConvertBCD, (ULONG BCD_value), ());
+    MOCK_METHOD(STATUS, APICheckForValidIF, (ULONG local_osc_freq, ULONG signal_freq), ());
 };
 
 

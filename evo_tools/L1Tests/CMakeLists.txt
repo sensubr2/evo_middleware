@@ -42,7 +42,8 @@ cmake_minimum_required(VERSION 3.8)
    set(EMPTY_HEADERS
         ${BASEDIR}/projects/nvcfg_project.h
         ${BASEDIR}/projects/memcfg_project.h
-        ${BASEDIR}/projects/stubs.h)
+        ${BASEDIR}/projects/stubs.h
+        ${BASEDIR}/projects/client.h)
 
    file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
 

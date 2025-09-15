@@ -1882,5 +1882,6 @@ extern CLIENTDLL_API STATUS CLIENT_GetFallbackTSScanIndexRange(_out_ UBYTE *star
 extern CLIENTDLL_API BOOLEAN CLIENT_IsFallbackTSScanEnabled(void);
 extern CLIENTDLL_API STATUS CLIENT_GetModemConfigParam(_out_ MODEM_PARAMS *modem_param);
 extern CLIENTDLL_API STATUS CLIENT_GetCommercialIconInfo(_out_ CLIENT_COMMERCIAL_ICON_INFO *commercial_icon_cfg);
+extern CLIENTDLL_API BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void);
 #endif /* _CLIENT_CFG_H_ */
 

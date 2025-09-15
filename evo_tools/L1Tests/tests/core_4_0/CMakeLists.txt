@@ -62,6 +62,7 @@ cmake_minimum_required(VERSION 3.8)
         -DEPGE_NVRAM_UPDATE_VERSION=1
         -DCDI=1
         -DENABLE_AUDIO_RESOURCES_RELEASE=1
+        -DFEATURE_OPEN_APP_SUPPORT=1
         -DENABLE_VSK_EVENT_TO_KEY_MAP=1)
 
    include_directories(
@@ -102,23 +103,27 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/
+        ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         servmon/compctrlTest.cpp
         voicecontroller/vc_vskTest.cpp
-        servmon/apisvmTest.cpp)
+        servmon/apisvmTest.cpp
+        mw_cfg/client_cfgTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/core_4_0/servmon/code/compctrl.c
         ${SRC_FILE_OFFSET}/core_4_0/voicecontroller/code/vc_vsk.c
-        ${SRC_FILE_OFFSET}/core_4_0/servmon/code/apisvm.c)
+        ${SRC_FILE_OFFSET}/core_4_0/servmon/code/apisvm.c
+        ${SRC_FILE_OFFSET}/core_4_0/mw_cfg/code/client_cfg.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/compctrl.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/vc_vsk.cpp
-        ${MOCK_FILE_OFFSET}/core_4_0/servmon/apisvm.cpp)
+        ${MOCK_FILE_OFFSET}/core_4_0/servmon/apisvm.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/client_cfg.cpp)
 
     include(FetchContent)
 

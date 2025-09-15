@@ -687,3 +687,39 @@ STATUS GetNv625LineCompStd( VIDEO_STANDARDS *std )
     return GetInstance<Core_4_0_Servmon_ApisvmMock>().GetNv625LineCompStd(std);
 }
 
+/**
+ * @brief Mock wrapper for API string copy with count limit
+ * @param dest Destination buffer (UBYTE*)
+ * @param src Source buffer (UBYTE*)
+ * @param count Maximum number of bytes to copy
+ * @return Mock STATUS via apisvm GetInstance mechanism
+ * @note Routed through ApisvmMock to avoid duplicate declarations
+ */
+STATUS APIStrnCpy(UBYTE *dest, const UBYTE *src, USHORT count)
+{
+    return GetInstance<Core_4_0_Servmon_ApisvmMock>().APIStrnCpy(dest, src, count);
+}
+
+/**
+ * @brief Mock wrapper for BCD to decimal conversion
+ * @param BCD_value Binary Coded Decimal value to convert
+ * @return Mock converted value via apisvm GetInstance mechanism
+ * @note Routed through ApisvmMock to avoid duplicate declarations
+ */
+ULONG ConvertBCD(ULONG BCD_value)
+{
+    return GetInstance<Core_4_0_Servmon_ApisvmMock>().ConvertBCD(BCD_value);
+}
+
+/**
+ * @brief Mock wrapper for validating intermediate frequency
+ * @param local_osc_freq Local oscillator frequency
+ * @param signal_freq Signal frequency
+ * @return Mock STATUS via apisvm GetInstance mechanism
+ * @note Routed through ApisvmMock to avoid duplicate declarations
+ */
+STATUS APICheckForValidIF(ULONG local_osc_freq, ULONG signal_freq)
+{
+    return GetInstance<Core_4_0_Servmon_ApisvmMock>().APICheckForValidIF(local_osc_freq, signal_freq);
+}
+
