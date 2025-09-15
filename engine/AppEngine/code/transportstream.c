@@ -969,7 +969,6 @@ void
         f_signal_quality_callback = NULL;
         f_signal_quality_ex_callback = NULL;
         f_signal_information_monitoring_callback = NULL;
-        f_transient_signal_lock_callback = NULL;
 
         for(tuner_index=0; tuner_index<EPGE_MAX_NUM_TUNERS; ++tuner_index)
         {
@@ -2579,7 +2578,7 @@ STATUS TRANSPORTSTREAM_HandleServiceStatus(_in_ ULONG event,
                         }
                         SendTunerLockNotification((USHORT) tuner_id, is_tuner_monitor_xconn, notify_epg, FALSE, service_status_payload, context_index);
                     }
-                } 
+                }
                 HandleServiceListUpdation(service_status, stream_type);
                 break;
 
@@ -2997,7 +2996,7 @@ static BOOLEAN ProcessTransportStreamEvent(ULONG event)
 
     status = STORAGE_IsBoxSetupDone(&is_setup_done);
 
-    if ((OK == status) && (FALSE ==is_setup_done) && 
+    if ((OK == status) && (FALSE ==is_setup_done) &&
         (TRUE == DVBSIM_IsDCSSLNBReprogramScanInProgress()))
     {
         switch (event)
@@ -5804,7 +5803,7 @@ static void SendTunerLockNotification(_in_ USHORT tuner_id, _in_ BOOLEAN is_tune
     EPGE_DBG(("SendTunerLockNotification: tuner_id[%d] is_tuner_monitor_xconn[%d] notify_epg[%d] notify_immediate[%d] context_index[%d]",
                     tuner_id, is_tuner_monitor_xconn, notify_epg, notify_immediate, context_index));
 
-    if ((CLIENT_IsFallbackTSScanEnabled() == TRUE) && f_fallback_ts_scan_allowed && 
+    if ((CLIENT_IsFallbackTSScanEnabled() == TRUE) && f_fallback_ts_scan_allowed &&
         (f_tuning_status[context_index].current_tuning_status == TUNING_STATUS_NOT_LOCKED) && (!is_tuner_monitor_xconn))
     {
         status = ENGAPIStorageGetLNBMode(&lnb_mode);
@@ -5933,7 +5932,8 @@ static void SendTunerLockNotification(_in_ USHORT tuner_id, _in_ BOOLEAN is_tune
         }
         else
         {
-            EPGE_ERROR_DBG(("Either service_status:%d is not SS_NO_SIGNAL_LOCK or client_cfg TransientSignalLockStatus:%d is disabled", service_status_payload->status, CLIENT_IsTransientSignalLockStatusEnabled()));
+            EPGE_DBG(("Either service_status:%d is not SS_NO_SIGNAL_LOCK or client_cfg TransientSignalLockStatus:%d is disabled",
+                service_status_payload->status, CLIENT_IsTransientSignalLockStatusEnabled()));
         }
 
     }

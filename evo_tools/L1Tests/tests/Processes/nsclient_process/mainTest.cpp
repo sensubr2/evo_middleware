@@ -1821,6 +1821,36 @@ TEST_F(Processes_mainTest, NSEventsListener_CB_CommercialIconInfoChangedTestPosi
 
 /**
  * @Test Case Number: 59
+ * @brief : NSEventsListener_CB function validation for TRANSIENT_SIGNAL_STATUS.
+ *          Tests that Notify_Transient_Signal_Status is called with the correct buffer.
+ * @param[in] event_msg - Pointer to NS_EVENT_NOTIFY_PAYLOAD.
+ * @param[in] msg_size - Arbitrary message size.
+ * @param[in] prv_data - Arbitrary private data.
+ * @return : void
+ */
+TEST_F(Processes_mainTest, NSEventsListener_CB_TransientSignalStatusTestPositive)
+{
+    NS_EVENT_NOTIFY_PAYLOAD event_payload = {};
+    event_payload.function_id = TMS_MSG_TARGET_ID_PRESENTATION_STATUS_TRANSIENT_SIGNAL_LOST;
+
+    const char* testBuffer = "TransientSignalStatusData";
+    size_t testBufferLen = strlen(testBuffer);
+    strncpy((char*)event_payload.buffer, testBuffer, testBufferLen);
+    event_payload.buffer[testBufferLen] = '\0';
+    event_payload.buffer_size = testBufferLen + 1;
+
+    EXPECT_CALL(GetInstance<processes_mainMock>(),
+         Notify_Transient_Signal_Status(testing::_))
+        .Times(1)
+        .WillOnce(Invoke([&](const char* buffer) {
+         EXPECT_STREQ(buffer, (const char*)event_payload.buffer);
+        }));
+
+    NSEventsListener_CB(&event_payload, sizeof(event_payload), NSEVENTS_LISTENER_CB_PRV_DATA);
+}
+
+/**
+ * @Test Case Number: 61
  * @brief : NSEventsListener_CB negative case for SERVICE_LOGO update with invalid buffer size.
  *          Tests that Notify_BroadcastData_Status is **not** called when buffer_size > sizeof(buffer).
  * @param[in] event_msg - Pointer to NS_EVENT_NOTIFY_PAYLOAD with invalid buffer_size.
@@ -1848,7 +1878,7 @@ TEST_F(Processes_mainTest, NSEventsListener_CB_ServiceLogoUpdateInvalidBufferTes
 }
 
 /**
- * @Test Case Number: 60
+ * @Test Case Number: 61
  * @brief : NSEventsListener_CB negative case for Default function_id.
  *          Tests that no notification function is called for Default event.
  * @param[in] event_msg - Pointer to NS_EVENT_NOTIFY_PAYLOAD with unknown function_id.
@@ -1877,7 +1907,7 @@ TEST_F(Processes_mainTest, NSEventsListener_CB_DefaultEventDataTestNegative)
 }
 
 /**
- * @Test Case Number: 61
+ * @Test Case Number: 62
  * @brief : NSEventsListener_CB negative case for unknown function_id (default case, just above last known ID).
  *          Tests that no notification function is called for unknown event.
  * @param[in] event_msg - Pointer to NS_EVENT_NOTIFY_PAYLOAD with unknown function_id.

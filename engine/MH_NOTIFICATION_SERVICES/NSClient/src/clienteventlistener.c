@@ -1167,7 +1167,7 @@ void RegisterForNSNotifications(void)
                             status));
     }
 
-     status = APINSRegsiterEventListener(TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS,
+     status = APINSRegsiterEventListener(TMS_MSG_TARGET_ID_PRESENTATION_STATUS_TRANSIENT_SIGNAL_LOST,
                                         NSEventsListener_CB,
                                         0x00,
                                         &f_transient_signal_status_hndl);

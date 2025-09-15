@@ -111,6 +111,7 @@ public:
     MOCK_METHOD(void, Notify_Watermark_Event, (char* event), ());
     MOCK_METHOD(void, Notify_VWS_Event_Changed, (char* status), ());
     MOCK_METHOD(void, Notify_Commercial_Icon_Info_Changed, (char* info), ());
+    MOCK_METHOD(void, Notify_Transient_Signal_Status, (char* status), ());
     MOCK_METHOD(void, RegisterForNSNotifications, (), ());
     MOCK_METHOD(NS_STATUS, APINSUnRegsiterEventListener, (NS_MSG_EVENT_LISTENER_H handle), ());
     MOCK_METHOD(SYSTEM_STATUS, IPCClient_Term, (IPCUTIL_CLIENT_HANDLE handle), ());

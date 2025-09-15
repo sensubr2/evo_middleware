@@ -197,6 +197,10 @@ void Notify_Commercial_Icon_Info_Changed(char* info)
 {
     (GetInstance<processes_mainMock>().Notify_Commercial_Icon_Info_Changed(info));
 }
+void Notify_Transient_Signal_Status(char* info)
+{
+    (GetInstance<processes_mainMock>().Notify_Transient_Signal_Status(info));
+}
 void RegisterForNSNotifications()
 {
     (GetInstance<processes_mainMock>().RegisterForNSNotifications());

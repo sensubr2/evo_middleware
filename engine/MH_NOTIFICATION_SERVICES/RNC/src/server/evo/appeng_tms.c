@@ -4612,7 +4612,7 @@ static void AppengTransientSignalLockCallback(_in_ USHORT tuner_id,
 
             EPGE_DBG(("AppengTransientSignalLockCallback : JSON Output : => [%s]\n", json_resp.buffer));
 
-            SendTMSEvent( TMS_MSG_TARGET_ID_TRANSIENT_SIGNAL_STATUS,
+            SendTMSEvent( TMS_MSG_TARGET_ID_PRESENTATION_STATUS_TRANSIENT_SIGNAL_LOST,
                         (uint8_t *)json_resp.buffer, json_resp.offset);
         }while(0);
 
