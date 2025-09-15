@@ -189,6 +189,7 @@ public:
 
     // Mock methods for external function calls in appeng_tms.c
     MOCK_METHOD(void, ENGAPITransportStreamRegisterTMSSignalLockHandler, (SignalLockCallback handler), ());
+    MOCK_METHOD(void, ENGAPITransportStreamRegisterTransientSignalLockHandler, (SignalLockCallback handler), ());
 #ifndef ENABLE_RNC_REF_SCHEMA_SUPPORT
     MOCK_METHOD(void, ENGAPITransportStreamRegisterTMSSignalLockExHandler, (SignalLockExCallback handler), ());
 #endif

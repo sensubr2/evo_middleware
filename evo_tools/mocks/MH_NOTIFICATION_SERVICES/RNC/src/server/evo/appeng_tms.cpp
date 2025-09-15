@@ -29,6 +29,13 @@ extern "C"
             ENGAPITransportStreamRegisterTMSSignalLockHandler(handler));
     }
 
+    void ENGAPITransportStreamRegisterTransientSignalLockHandler
+            (SignalLockCallback handler)
+    {
+        (GetInstance<MH_Notification_Serv_appengtmsMock>().
+            ENGAPITransportStreamRegisterTransientSignalLockHandler(handler));
+    }
+
 #ifndef ENABLE_RNC_REF_SCHEMA_SUPPORT
     void ENGAPITransportStreamRegisterTMSSignalLockExHandler
             (SignalLockExCallback handler)

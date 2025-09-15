@@ -73,6 +73,9 @@ class MH_NOTIFICATION_SERVICES_Appeng_TmsTest : public EvoBaseFixture<MH_NOTIFIC
          ON_CALL(GetInstance<MH_Notification_Serv_appengtmsMock>(), ENGAPITransportStreamRegisterTMSSignalLockHandler(testing::_))
              .WillByDefault(testing::Return());
 
+         ON_CALL(GetInstance<MH_Notification_Serv_appengtmsMock>(), ENGAPITransportStreamRegisterTransientSignalLockHandler(testing::_))
+             .WillByDefault(testing::Return());
+
 #ifndef ENABLE_RNC_REF_SCHEMA_SUPPORT
          ON_CALL(GetInstance<MH_Notification_Serv_appengtmsMock>(), ENGAPITransportStreamRegisterTMSSignalLockExHandler(testing::_))
              .WillByDefault(testing::Return());
@@ -184,6 +187,10 @@ TEST_F(MH_NOTIFICATION_SERVICES_Appeng_TmsTest, APPENGINE_TMS_InitTestPositive) 
 
     EXPECT_CALL(GetInstance<MH_Notification_Serv_appengtmsMock>(),
         ENGAPITransportStreamRegisterTMSSignalLockHandler(testing::_))
+            .Times(1);
+
+    EXPECT_CALL(GetInstance<MH_Notification_Serv_appengtmsMock>(),
+        ENGAPITransportStreamRegisterTransientSignalLockHandler(testing::_))
             .Times(1);
 
 #ifdef ALIGN_WITH_OVP
