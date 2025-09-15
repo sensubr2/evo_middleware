@@ -179,7 +179,7 @@ RNC_MSG_STAT RNC_XMPP_ADPT_PublishnodeWithASNEncoding(const char *nodeName, cons
 
 // Update the below macro whenever new TargetId is added in RegisterForNSNotifications() to match
 // expect calls for APINSRegsiterEventListener() in  clienteventlistener.c
-#define MAX_EVENT_LISTENER_REGISTER_COUNT    (57)
+#define MAX_EVENT_LISTENER_REGISTER_COUNT    (58)
 
 using namespace ::testing;
 
