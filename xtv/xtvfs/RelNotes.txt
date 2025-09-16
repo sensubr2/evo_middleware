@@ -1,0 +1,1556 @@
+Release Notes 
+
+ver.15.0.10
+fixed bugs:
+60725	Stream size not properly set
+62191	Add SR5 Power failure recovery
+62741	Stream write fail after GC.
+62935	Check/fix fsize use as max offset
+64942	Enable truncation of GCed part of the file
+65266	Format fails for FUSION
+
+ver.15.0.9.1
+fixed bugs:
+65100 Debug output in release version - UK CQ204206
+64942 Enable truncation of GCed part of the file
+
+ver 15.o.6
+changed configuration to support NWNP
+fixed bugs:
+57347	CLONE of 57346: Support mcoa4 platform	
+34640	Remove unnecessary makefiles from component root directory	
+61361	XTVFS loses drive designation of file	
+61390	CLONE of 61361: XTVFS loses drive designation of file	
+61461	CLONE of 61426: FS can not bind after disconnect the external disk	
+61426	FS can not bind after disconnect the external disk	
+56880	CLONE of 56338: XR&R on PR7 : FS timeout should be 120 seconds and not 60. chang	
+57323	CLONE of 57321: Support fb2op platform (Foxtel IQ1.5)	
+60658	Insert NWNP with cunit to fs	
+61891	Compile comp failed at dogan	
+61019	Memory corruption in ClusterBuffer.c	
+57509	Remove all unused folders from under XTVFS and unused folders from within platfo	
+39353	Remove dead code at end of devio_write and devio_write_no_verify and verify orig	
+60877	XtvfsDeletePartition called 4 times in a row in XTVFS_Format()	
+60878	Remove all '#if 0' sections from code	
+
+General instraction
+To compile cunit test for pc
+=============================
+1. Add the NWNP_BLD to the configuration of the string
+	baseline NWNP_BLD_B1.1_NWNP_XTV6_Release_Int
+	Note: if there is conflict of CUNIT you should use cuni baseline CUNIT2.1.0_CUnit-2.1.0_MAIN_Int
+2. At the explorer go to O:\<view>\ti_drivers_vob\build_root_comp and double-click cygwin
+3. write the command " ./scripts/cunit.sh debug nwnp xtvfs orchid "
+4. the file xtvfs_process.exe should be at O:\<view>\ti_drivers_vob\build_root_comp\build_artifacts\orchid\debug\processes\xtvfs
+
+To run the cunit test
+=====================
+1. (recomended) copy the xtvfs_process.exe to the pc
+2. double click the xtvfs_process.exe
+3. to see the results double click xtvfs-Results.xml but first you need the 4 files CUnit-List.xsl CUnit-Run.dtd CUnit-Run.xsl CUnit-List.dtd
+
+To compile cunit tests for fusion
+==================================
+1. Need to add to configuration 
+	FS_FOS - FS_FOS_compile-xtvfs_cunit_nlayosh_fs_fos_main
+	XI64 - xi64_comp_compile_xtvfs_cunit_nlayosh_xi64_main
+	XTVFS - XTVFS_tmp_XTVFS_nlayosh_nlayosh_XTVFS_MAIN_2
+	In addition to other component for fusion
+	Note: if there is conflict of CUNIT you should use cuni baseline CUNIT2.1.0_CUnit-2.1.0_MAIN_Int
+2. in linux go to /view/<view tag>/vobs/FUSIONOS/XTVFS/build
+3. run ./sbldn.sh to compile xtvfs.ko and xtvfs_format
+4. run ./build_test.sh to compile the xtvfs_process
+
+To add test
+===========
+1. write the test in c file under XTVFS_comp/test/cunit/src (the function name of test must be void <test_name> (void))
+2. add the c file name to the XTVFS_comp/test/cunit/src.mk 
+3. add the funtion name to xtvfs_fast_suite.h
+4. compile the cunit
+ 
+
+Ver.15.0.4
+Fixed bugs:
+1. 57209 - Compilation failed for Orchid MBOT
+2. 57152 - Function ExtClose tries to call ExtentFileClose with ExtFileMemHandle = 0
+3. 57165 - The second call to XHddLowOpen failed 
+
+Ver.15.0.3
+Add version printout to debug log.
+
+Ver.15.0.2a
+Merged with 14.0.7.5:
+Fixed ULive00056803 - Wrong free range calculation
+
+Ver.15.0.1a
+1. Complete CQ34630 (Support disk spin down for linux systems).
+Add flush buffers function to function XHddLnxChangePowerState() in platform\lnx\src\xtvhdlinux.c
+2. CQ53336 Can't record to external disk (parent of 53276)
+3. CQ53575 Format Disk via EPG Hidden Menu failed.
+4. CQ53677 Remove the Define of 'MOR_INIT_2_DISKS'
+
+Ver.15.0.1
+1. Implemented CQ53198 (Change name of function XTVFS_DestoryPpartInfoBag to XTVFS_DestroyPpartInfoBag).
+2. Implemented CQ53199 (Define maximum label size in xtvfsapi.h).
+   Added the 'XTVFS_MAX_DISK_LABEL_NAME' definition to xtvfsapi.h.
+   Also changed the implementation of XTVFS_SetPartitionLabel() and XTVFS_GetPartitionLabel() to use this definition (instead of the 'MAX_LABEL_LENGTH' local definition).
+3. Implemented CQ53201 (Compilation error in MBOT (nondebug)).
+     - Added a usage of the 'ret' variable in the InitDiskPowerState() function.
+       Also changed some debug prints inside this function.
+     - Wrapped the declaration of 'ret2' with: "#ifdef MOR_INIT_2_DISKS" in the XTVFS_Init() function. 
+     - Removed the declaration of 'ret_low' from the XTVFS_DiskDetach() function.
+
+Ver.14.0.7.4
+Fixed bugs:
+1.ULive00038518 - It is impossible to read stream file, opend with XFS_MODE_RDWR
+  Live200184165 - XTVFS: Read fails for file opened in O_RDWR mode
+2.ULive00054630 - Endless loop in ExtentGetWithoutLock for hole
+3.ULive00054421 - Garbage collection functions are not defended by In/Out semaphore
+4.ULive00056499 - Size set to 0 for Stream file, recording of which is interrupted by power failure
+  Live200190457 - the extent file size is zero after the power cut
+5.ULive00056503 - xtvfs_unlink returns success in case of deletion failure
+6.Live200187592 - Failes to create multiple holes (return error on too little hole)  
+
+Ver.14.0.7.3
+Make xtvfs_format to link
+
+Ver.14.0.7.2
+1. Fixed bug ULive00053594 - XTVFS_GetSize returns wrong size in FS_FOS with GC
+2. Fixed bug ULive00053527 - GC: wrong actual size set
+
+Ver.14.0.7
+Fixed bug ULive00053426 - GetContiguousAllocatedBlocks (Stream read) return premature EOF after GC
+
+Ver.14.0.6
+1. Fixed bug LIVE200187592 - Fails to create multiple holes 
+2. Fixed bug LIVE200188293 + LIVE200186449 - error on read from after EOF 
+
+Ver.14.0.4
+1. Fixed simultaneus GC&truncate
+2. Fixed bug NDSqc00158647=ULive00045129, Stream SetSize with size non multiple of sector size fail. 
+
+Ver.14.23.2g
+1. Merged the external disk and Fusion versions.
+   ****************************************************************************************
+    NOTE: There are fixes to be done (in xtvfs4kernel.c) to allow external disk in Fusion.
+   ****************************************************************************************
+2. Changed the first parameter of of the XTVFS_CheckFileSystem() function to: "char *PpartPath".
+3. Implemented CQ39334 (Box stuck after about 5 minutes).
+   In the VerifyDrobj() function, use 'STREAM_PARTITION' (instead of 'DATA_PARTITION') for 'plpart_stream'.
+
+Ver.14.0.3.0
+Main GC&truncate tests pass on PC 
+
+Ver.14.0.1.1
+1. CQ#35007 Add Garbage Collection support in XTVFS 
+2. Truncate (SetMaxOffset) support. 
+
+Ver.14.0.2.1
+Fusion view of the unified XTV6-Fusion Version
+
+Ver.14.0.2.0
+Unified XTV6-Fusion Version.
+
+Ver.14.0.2
+Implemented CQ32867 (Zero XTVFS compilation warnings on Hermes).
+  Major changes (that resulted in a behavioural change):
+    1. File: api.c, Line: 1379 (550-D):
+         Removed both the 'ret_val' and 'p_errno' variables from the po_lseek() function.
+         Added the 'status' variable which is now being used instead of the 2 above variables.
+    2. File: checkfreespace.c, Line 86 (550-D):
+         In case that the XTVFS_Enumerate() function returns error, the calling function (XTVFS_CheckFreeSpace) will also return error.
+         Changed the function so it will have only 1 return point.
+    3. File: otvcut.c, Line 273 (550-D):
+         Checked the value of 'stat' for the calls it is being used in, added an appropriate debug print and returned error status (-1) in case of an error.
+    4. File: otvfswrp.c, Line 1361 (550-D):
+         Changed the function to return 'err' if it reaches its last line (instead of returning '0').
+  For a complete list of the changes, please refer to the relevant CQ (CQ32570).
+
+Ver.14.0.1
+Implemented CQ32873 (Link error (for all XTV6 platforms): Unresolved symbol for the X_NDS_OS_DeleteAllSemaphores() function),
+ by adding a stub for this function in the xporting_stub.c file (under the infrastructure sub-component).
+
+Ver.14.0.0 
+Merge of  12.2.1 and 12.0.17
+
+Ver.12.2.1 (XTVFS 3.6 16.12.21)
+1. Compile all platforms
+2. Decrease Release output.
+
+Ver.12.2.0 (XTVFS 3.6 16.12.20)
+Merge of  12.1.8 and 12.0.15
+
+Ver. 12.1.8 (XTVFS 3.6 16.12.17)
+1. Fixed blocks leak bug 
+2. Fixed Free space management XI64 calculation bug
+3. Increased Linux kernel porting layer message queue size till 4K messages
+4. Fast + Normal Suite CUnit test pass in Linux + Not_Kernel Suite pass on PC
+
+Ver. 12.1.7 (XTVFS 3.6 16.12.17)
+1. Fixed ls (readdir) bug 
+2. Fusion: Build both module and format utility both for big and little endian.(sbldn.sh, make_platform.sh)
+3. Fusion: big endian support added
+
+Ver 12.1.6 (XTVFS 3.6 16.12.16)
+1. CUnit test
+2. Mount after unmount fix:
+	a. Better clenup on unmount (shutdown)
+	b. If LOW_CLOSE is defined (currently only in kernel) XHClose calls XHddLowClose
+	c. XHClose doesn't check s_bInitialized
+	d. XtvfsUtilClose now is empty, XTVFS_ShutDown calls directly XHClose
+3. X_NDS_OS_Get_Task_Handle implementation for Linux kernel
+
+Ver 12.1.5 (XTVFS 3.6 16.12.15)
+1. Possibility don't use 64 bit division.
+
+Ver 12.0.17
+1. Implemented changes according to CQ32570 (Sorting the platforms in XTVFS).
+    Changes were made to the XTV6 related platforms and the infrastructure sub-component.
+    Major changes:
+     1.1. Moved all the common functionality from platforms to the infrastructure sub-component.
+     1.2. Merged all the XHDDLow related stubs to one common file (driver_stubs.c). Also updated their version strings.
+     1.3. Unified xprint10.c and the two different implementations of otvprint10.c to one common file (print10.c).
+     1.4. Use ../../src instead of a local copy for some of the files which are still being Used in specific platforms.
+     1.5. Use ndstime.c for all platforms (instead of using xtvnectime.c for sky_pvr1).
+     1.6. Removed unused files from the XTV6 platforms.
+     1.7. Removed the powermngrstub sub-component and added the XHddLowPower related stubs to driver_stubs.c.
+    For a complete list of the changes, please refer to the relevant CQ (CQ32570).
+2. Implemented CQ32623 (Export the XTVFS_GetDirSize() function),
+    by moving the prototype of XTVFS_GetDirSize() from xtvfs.h to xtvfsapi.h.
+3. Implemented CQ32625 (Set XTVFS_INIT_TIMEOUT to 15 minutes for DirecTV platforms).
+    The actual timeout that was set is 19 minutes according to mail from Shlomo Sanders dated 17/02/2008.
+    Changes were made to xtvfs_config.h of dtv_r15_conexant, dtv_r15_humax and dtv_r16_tmm_ellington platforms.
+     No need to make changes to the dtv_r16_tmm_ellington since it is obselete.
+     Nevertheless, changes were made to this platform to keep all the XTV6 DirectTV the same.
+4. Implemented CQ31829 (files extentw.c, xtvfs_file.c can not be compiled by the ARM compiler).
+    The problems were with sending unsigned pointers instead of signed pointers to the XI64GetLong() and ExtentGet() functions.
+
+Ver 12.0.16
+1. Fixed What string
+2. Sky Thomson platform: add xprint10.c
+
+
+Ver 12.0.15 (XTVFS 3.6 16.12.15)
+1.Fix CQ15239 (Segmentation fault as a result of missing API parameter when using 'Power Failure Recovery' feature):
+ Fixed the MofConvertPacketToTime() function and the call to MetaSrvConvertPacket() to get 4 parameters (instead of 3).
+2.Fix CQ 15204( Root dir. is not restored, if boot sector is damaged): Avoid zerroing
+	sectors, pointing to root dir. beginning during partial format.  
+
+Ver 12.0.14 (XTVFS 3.6 16.12.14)
+1. fix CQ 15263 XHddLowFlush: fsync of s_File ... failed, error... in Debug log (linux)
+2. fix CQ15271 : Change BUFFER_ALIGNMENT  to 32 for Foxtel iq2.  
+
+Ver 12.0.12 (XTVFS 3.6 16.12.12)
+Fix Otv Wrapper bug CQ#14976: Now ert_fs_map_init register itself with OpenTV only
+after success in InitialiseFsMap (s_OtvwState = OTVW_STATE_WORKING)  
+
+Ver 12.0.11 (XTVFS 3.6 16.12.11)
+1. Fix Otv Wrapper file size 4 byte bug
+2. Don't format on o_file_sys_mount failure, ert_fs_map_init only return non-zero error.
+3. Fix XTVFS_SetSize bug: change of *psize.  
+
+Ver 12.0.10 (XTVFS 3.6 16.12.10)
+1. Fix Foxtel IQ2 platform name string.
+
+Ver 12.0.9 (XTVFS 3.6 16.12.09)
+1. Build a new mechanism to store the additional data to sectors 67 and 68 (includes the new field of constant data
+   partition size and the data-stream ratio. This is required for XTVFS to be able to work with disks from other platforms
+   (e.g. XDAT on PC)
+2. Fix CQ 14485 - remove printstab.c file from Linux porting layer (for MOR)
+3. Make OTV Wrapper data base's cache memory to be correctly aligned (for better recovery and performance). It was
+   mainly important in previous versions (before the fix in write as was introduced in version 12.0.3, but better now than never...
+
+Ver 12.0.8 (XTVFS 3.6 16.12.08)
+1. Update Foxtel_IQ2 platform parameters: 
+1.1 5*1024^3 Bytes for data partition constant size (for iApps)
+1.2 Network quota = 320G - 5Gi - 160Gi, G=1000^3, Gi=1024^3, 160Gi - user quota.
+
+Ver 12.0.7 (XTVFS 3.6 16.12.07)
+1. Merge from XTVFS 3.5 10.0.20: new platforms: Dogan (Turkey) - ????, Foxtel_IQ2 (fbop).
+2. Add new mechanism that allows to define constant data partition size in addition to the percentage of the total disk size.
+   It is configured per platform, and be over-written by definition in the make file.
+3. Add support in 2 new BSkyB HD boxes (like Hermes) - MBOP4 and MBOS4. Both currently uses xtvfs\sky_hd platform.
+4. Clean the un-required strings printed in the what.com
+
+Ver 12.0.6 (XTVFS 3.6 16.12.06)
+1. Add new state to XTVFS states in order to support DTV auto format feature (XTVFS_STATE_INIT_FATAL which indicates that
+    XTVFS can not access the disk at all).
+2. Fix a debug print in XTVFS smart tests.
+
+Ver 12.0.5 (XTVFS 3.6 16.12.05)
+1. Fix CQ MSCQ-13230 - XTVFS's init timeout mechanism is not disabled during the background recovery.
+2. Fix CQ MSCQ-13232 - OTV wrapper's database (otv_ert.map) is not recovered during XTVFS's background recovery process.
+   Actually the fix is to separate OTV Wrapper init process from XTVFS_Init process, i.e. to add API to report the 
+   time took to OTVW init, to add state to OTVW, to add function to recover OTVW data base.
+3. Small code modifications to reduce warnings of the STBs' compilers.
+
+Ver 12.0.4 (XTVFS 3.6 16.12.04)
+1. Close official version to release.
+
+Ver 12.0.3 (XTVFS 3.6 16.12.03)
+1. XTVFS Init time limitation: 
+XTVFS_Init fails if FAT or root directory recovery takes too long. The timeout is not accurate (accuracy is up to few seconds), 
+ and it is checked only in FAT recovery and root dir backup and recovery processes.
+The timeout can be determined in 3 ways:
+a. By adding a definition to the project make file (-DXTVFS_INIT_TIMEOUT_MAKE=XX)
+b. Per platform (in xtvfs_config.h file)
+c. A default of 60Sec is defined in xtvdisk.h (by macro XTVFS_INIT_TIMEOUT)
+Currently the definition per platform is 60Sec for all OTV based platforms (defined in xtvfs_config.h).
+The timeout value and its source (make file, platform config or defulat) is printed to the log and also displayed in what.com.
+2. Added XTVFS_GetState new XTVFS API, could be called for XTVFS state inquire at every time.
+3. Added XTVFS_CheckFileSystem new XTVFS API.
+4. XTVFS_ClaimDiskAccess is functional independent of XTVFS_Init (i.e. the disk I/O semaphore is created
+    on the first call to XTVFS_ClaimDiskAccess).
+5. OTV Wrapper OTV_ERT.map database backup and recovery mechsniam. This mechanism is part of the XTVFS init time limitation.
+6. Improve XTVFS robustness: when file pointer is on sector boundary and writing enough data to reach EOF or beyond, we now
+    don't read the sectors first from the disk, but only write them. That can help recover a bad sector.
+7. Add new API to report the XTVFS init duration (XTVFS_GetXtvfsInitDuration). In OTV based platforms, this time is the sum
+   of XTVFS_Init duration and OTV Wrapper's InitialiseFsMap duration.
+
+Ver 12.0.2 (XTVFS 3.6 16.12.02)
+1. Eliminate part of the compilation warnings produced by the Hermes compiler (as part of the QA effort).
+
+Ver 12.0.1 (XTVFS 3.6 16.12.01)
+1. Merge XDAT tool into XTVFS.
+2. Update xi64_st5528 implementation to avoid compilation warnings.
+3. Add the X_NDS_OS task handle to the error print when the XTVFS In semaphore was held too much.
+
+Ver. 11.0.4 (XTVFS 3.6 16.11.04) (version was not released officially)
+1. Second stage (stage 1) of merging  XDAT code into XTVFS code
+1.1 Arrange files
+1.1.1 Move XDAT support code to xtvfs_testsupport.c
+1.1.2 Add XDAT definitions to inc\xtvfstest.h
+1.2 Add XDAT checks to Root Dir backup file init code
+1.3 Add XDAT checks to OTV Wrapper init code
+1.4 Add XDAT checks to FAT_check&fix code
+1.5 Arrange XDAT-PC in XTVFS_testapp
+1.6 Add SMART test (when possiable) to XDAT-PC
+
+
+Ver. 11.0.3 (XTVFS 3.6 16.11.03) (version was not released officially)
+1. First stage (stage 0) of merging  XDAT code into XTVFS code in such a way that it will co-exist with live operation
+2. Add printouts for to report recovery operation
+3. Add 2% surface scan routine as part of XDAT
+4. Add routine for write protect enable/disable to be used by XDAT
+5. Current limitations:
+5.1 Write protect is always on (XTVFS_Init)
+5.2 XDAT.H is assumed to exist
+
+
+Ver. 11.0.1 (XTVFS 3.6 16.11.01)
+1. Full recovery mode defined and set as default
+
+Ver. 10.0.XX (XTVFS 3.5 16.10.XX) - TATA - Recovery from power failure (version was not released officially)
+1. Recording recovery after power cut:
+1.1 Add 2 new functions to XTVFS: XTVFS_GetSafeOffset() and XTVFS_FileTruncate().
+1.2 Add to XTVMA 2 functions: XTVMA_GetRecSafeTime() and XTVMA_TruncateRec().
+1.3 Since XTVMA is dependent on MDI, it is possible to activate stub
+1.4 Modify the make files of XTVFS to compile xtvma_api sub-component in all builds.
+
+Ver. 10.0.19 (XTVFS 3.5 16.10.19)
+Rebase from XTVFS 3.4 Ver 9.0.12 (XTVFS 3.4 16.09.12)
+1. Update the disk health tests header file - add deatiled explanations regarding the size field in the structures and a 
+macro to be ysed by the XTVFS client and the FS driver to calculate the size of the structure and to know which fields
+were updated.
+
+Ver. 10.0.18 (XTVFS 3.5 16.10.18)
+1. Fix CQ 139640: when closing a stream file (that either was written by the legacy record driver or by Media Streamer 
+(using XTVFS_Write API to write the stream data), if the size of the file is on cluster boundary, XTVFS releases by 
+mistake the last cluster of the file as well.
+
+Ver. 10.0.17 (XTVFS 3.5 16.10.17)
+1. Use predefined macro mips in place of (not defined) MIPS to control cacheflush function call.
+2. Add macro XTVFS_NO_DIRECT_IO to ban use of O_DIRECT.
+
+Ver. 10.0.16 (XTVFS 3.5 16.10.16)
+1. Merge changes from XTVFS 3.4 version 9.0.10 and 9.0.11:
+Ver 9.0.11 (XTVFS 3.4 16.09.11)
+1. Update the Disk ID test in xtvhdtests - add null character, so the information can be printed as strings.
+Implement the function to print the info tests information in debug mode.
+Ver 9.0.10 (XTVFS 3.4 16.09.10)
+1. Add documentation (in Doxygen style) to XTVFS Disk Tests (xtvhdtests.h).
+
+Ver. 10.0.15 (XTVFS 3.5 16.10.15) 
+1. Re-fix of CQ129897: restore the meaning of the EOF element in the extent file to be the maximum offset of the file 
+(as there were issues of backward compatibility with old XTVFS versions). We fix this if required on the first time the stream
+file is opened (it needs to be fixed if the stream file was not closed properly).
+2. Platform Hot - CR#171 - reduce the reserved disk space for XPUSH from 15G to 5G
+
+Ver. 10.0.14 (XTVFS 3.5 16.10.14) 
+1. In platform Linux - fix bug in XHddLowIO to prevent offset calculation overflow.
+
+Ver. 10.0.13 (XTVFS 3.5 16.10.13) 
+1. Fix CQ 136488 - the DMA semaphore is not taken in devio_DMAread function (becuase of wrong comment ending mark).
+
+Ver. 10.0.12 (XTVFS 3.5 16.10.12) 
+1. Release the hidden space for PVOD in BSky DualTV platform.
+
+Ver. 10.0.11 (XTVFS 3.5 16.10.11) 
+1. Fix xtvfs_libraries.mk to support additional MOR platforms - instead of defining more targets in XTVFS, define a flag
+    MOR_LINUX_7401, and use platform lnx for all such targets.
+
+Ver. 10.0.10 (XTVFS 3.5 16.10.10) 
+1. Fix CQ 134403 - when deleting a tream file, the function CalculateStreamAllocatedSize didn't close the extent file in all
+    the cases.
+2. Fix CQ 130770 - If there is an active recording during disk format, there was a bug in XTVFS_GetFreeContiBlocks that identified
+    the handle as invalid, but still continue to use it and its PC_FILe pointer to a check done only in debug (and the pointer
+    was zero).
+
+Ver. 10.0.9 (XTVFS 3.5 16.10.09) 
+1. Adding new platform: TATA Sky.
+
+Ver. 10.0.8 (XTVFS 3.5 16.10.08) 
+1. Fix CQ129897 - the size of the str file might change becuase of the scan disk procedure on init if the allocated size 
+    for the file is one extra cluster above what is really needed for the file. The bug could happen only if the DMA APIs
+   were used. The changes:
+1.1 XTVFS_SetSize- set the allocated size in extent file  i.e. rounds up the given size to cluster boundaries.
+                    Check the size parameter before setting in extent.
+                    After setting size,Check the size in extent towards the allocated size - They should be equal.
+1.2 XTVFS_Close  - Call Set Size with current file size in order to free the potential unused cluster 
+                    (in the last opened write handle)
+1.3 XtvfsScanDisk - If there's only 1 complete unused cluster,truncate it.
+                     This is executed in case the power cut happened and XTVFS_Close was not called.
+1.4 XTVFS_Open - Cut the size in extent file(only in first open) to match the size in fat chain i.e. 
+                    cut 1 unused cluster if there is only one like this.    
+1.5 GetFreeBlocksWithoutLock - Add extent only if we're actually allocate new disk space and not if we use already 
+                   allocated area.
+1.6 ExtentSetSize - round up the given size before setting it in extent file to reflect allocated size.
+2. Fix a bug in XTVFS_Flush- use the correct extent file handle.
+3. MOR - use O_DIRECT also when using the disk as raw block device from the user space.
+4. DTV platforms:
+4.1 Fix xi64s_st5528_const.c and xi64_st5528.c implementation. 
+4.2 Fix XTV6 make file to prevent compilation error in case anti lube channeling is enalbed.
+5. Fix CQ 127518: Release all hidden space for PVOD in Sky Italia SD & HD platfroms.
+
+
+Ver. 10.0.7 (XTVFS 3.5 16.10.07)
+1. Merge code was left on Dual integration stream (debug print on otvwrapper and minor changes in otv proxy).
+
+Ver. 10.0.6.1 (XTVFS 3.5 16.10.06.01)
+1. Add all platforms of XTVFS to XTV6 make files standard.
+2. In platforms Sky_amstrad, Sky_pvr25_amstrad 25 - use ndstime.c implementation for XtvCurrentTime() instead of XtvTime.c.
+
+Ver. 10.0.6 (XTVFS 3.5 16.10.06)
+1. Fix CQ 129971: The truncated files problem (also known as 32768 issue) by changing the order 
+    of the format process: first clear root directory and after that - FAT.
+2. Define Full recovery configuration (but SR5 is still the default configuration)
+3. update platform makefiles for: dual, directv and skit
+
+Ver. 10.0.5 (XTVFS 3.5 16.10.05)
+1. Fix bug (CQ 129608) - during the DMA APIs merges, we lost the calculation of the net hidden space calculation in 
+    XTVFS_GetFreeContig Blocks, so we used only the hidden space value, which caused to no space errors.
+2. MOR:
+2.1 Add shell utilities: Dir (to see the content of the XTV disk), Format (format the XTV disk or partition).
+    The utilities use the linux porting layer defined in XTVFS.
+    The Dir utility currently assumes that XTV disk is /dev/hda.
+    The Format utility gets the XTV partition's device name as a parameter.
+    The shell scripts to build the utilities are in the sub-components implemented the utilities. They
+     should be copied to the location of all the build scripts in the tree, and be executed from there.
+2.2 XTT064 power management APIs: are now stubbed by using the Power Manager Stub sub-component of XTVFS.
+
+Ver. 10.0.4 (XTVFS 3.5 16.10.04)
+1. XTVFS_GetContiguousAllocatedBlocks
+1.1 Consider fsize to calculate how much bytes are available to the user until EOF
+    (and not consider allocated size as it was until now).
+1.2 Check that the offset to read from, does not exceeds fle size.
+1.3 Fix a bug in updating the block number in the PC_FILE structure (file pointer data).
+2. Update Foxtel's XTV6 make file (missing symbols).
+3. Linux user space platform:
+3.1 Fix bug in power management stubs (init of power state variable).
+3.2 Default Linux device to work on is /dev/dhb. In case of MOR use /dev/hda. It can be configured in the make file.
+3.3 Change back to use IOCTL (BLKSIZE) to get the size of the partition.
+
+
+Ver. 10.0.3 (XTVFS 3.5 16.10.03) Rel 4
+Modify the XTV6 make files of the platforms to allow adding stubs of new functionality defined in XTT064, which was not implemented by all 
+FS drivers. The stubs were added in ifdef in the src.mk, and the define / undefine of the stub is done in the
+main make file of the project per platform.
+
+Ver. 10.0.3 (XTVFS 3.5 16.10.03)
+1. Extent Manager:
+1.1 Fix bug in Extent Manager - when working with more than one extent table and activate WRITE_EVERY_EXTENT, there was a 
+problem of overwrite the Nth table with data of the (N+1)th table.
+1.2 In extentw.c, fix problem of using the same pointer for input and output parameters when uppering the letters of the 
+file name. It raised an exception in some of the systems (usually in PC).
+2. Add prefix of XFS_ to the flags S_IFDIR, S_IFREG, S_IWRITE, S_IREAD defined in xtvfsapi.h, since they defined in POSIX 
+and Linux H files as well.
+3. The allocated size is calculated in many places by rounding up to the nearest cluster boundary. When delaing with
+stream file, it is not accurate as XTVFS allocate each time 2 clusters. For all APIs use file handle, it was already OK
+as it was calculated correctly during XTVFS_Open.
+We fix in APIs used file name as a parameter (delete file). 
+4. XTVFS_SetSize - uses po_truncate. Fix the allocated size issue in case of stream file.
+5. Add new parameter to PC_FILE structure (per handle) - range. This parameter helps to determine durting cut and divide 
+operations which handles should be checked and raise an error if they are located in the cut/divide region, and which
+handles should be ignored (for exmaple, handle that was just opened for read, but was not used even once).
+6. Add few more prints to XTVFS scan disk (check disk).
+7. Make platform PC and MS stand alone platforms (i.e. don't dependent on the environment of XTVFS Test Application).
+8. Add the XTVFS unit tests sources to the component. Currently just to be kept togehter with the version (in future will run
+automatically).
+9. XTVFS_GetContiguousAllocatedBlocks - limit the numBytes returned to the play driver to 2 stream clusters, in order to 
+limit the range where the play driver can read potentially and in order to make sure the play driver calls XTVFS often enough 
+even when the file is not fragmented at all (so the play driver does not get one huge chunk and not call XTVFS any more. 
+Required also for TFS).
+10. XTVFS_CutFromHead: if cut point is not on cluster boundary, return an error.
+11. In Linux User Space - use statvfs instead of IOCTL to get partition size (supported by both Linux and Fusion POSIX subset)
+12. Use const qualifier for XI64. 
+
+Ver. 10.0.2 (XTVFS 3.5 16.10.02)
+Platform/lnx:
+1. Deleted allocparams.c, to avoid duplicate symbols
+2. Added xhddlowtests_stub.c and xhddlowtestabortasynch_stub
+
+Ver 10.0.1 (XTVFS 3.5 16.10.01)
+1. Merge XTVFS DMA APIs support from XTVFS 3.2. That includes:
+1.1 Moving BUFFER_ALIGNMENT to xtvfs_config.h, alignment changes per platfrom.
+1.2 Expand XTVFS_Write, XTVFS_Read, XTVFS_Seek to handle stream files as well (in similar way to data files)
+(XTVFS_GetFreeContiguousBlocks() and XTVFS_GetContiguousAllocatedBlocks() are still supported)
+1.3 XTVFS_ShutDown: terminate the deletion task as well (by sening new type of message to this task)
+1.4 Use X_NDS_OS_Print_10() always (in all platforms)
+1.5 Error codes: Change returned error code as follows:
+1.5.1 ertfs\po_read - add EOF error. Change NO Space error in case of reading failure to HW error.
+1.5.2 ertfs\po_lseek - add EOF error. 
+1.5.3 xtvfs DMA read/write/seek APIs - error codes were changed to match documentation (see in x:\xtvfs\doc\phase3.2).
+1.6 New APIs were added to XTT042 XTVFS interface: XTVFS_GetFileClusterSize(), XTVFSSTATUS XTVFS_GetParClusterSize(), XTVFS_RequiredAlignment()
+1.7 Prepare stub for XHddLowDmaWrite and XHddLowDmaRead for FS drivers which do not support it (per pltaform)
+2. Visual C 6.0 environment files for platform ms (to use XTVFS on PC):
+   Target ms - xtvfs creates a mock disk as a file and handles it
+   Target pc - xtvfs take over the 2nd HDD on the PC - make sure you have an extra drive and you don't mind it 
+     being formatted.
+3. Extent table is kept every extent add (for power cut and for seeking with the write handle).
+4. SetClean function in XTVFS_Low - fix bug to return the correct returned status.
+5. Extent Manager - add check in ExtentSetSize to check that the new relative size of the file is not smaller than 
+   the min offset.
+6. Supporting "const" declarartion in xtvtypes.h for xi64 functions. 
+   In order to be backward compatability, we currently keep two kinds of files for xi64 implementation:
+   the old ones, and new ones with "_const" in their name, supporting new version of xtvtypes.h 
+   In xtvfs_comp\export\ you'll find xtvtypes_xi64const.h : the new version of xtvtypes.
+   The change affects the files xi64s.c, xi64h.c (in platform subdir),
+   and xi64.c in infrastructure dir. 
+
+Ver 9.0.9 (XTVFS 3.4 16.09.09)
+1. Merges from DTV branch version 16.04.10.08:
+1.1. XTVFS_RmDir: if RmDir failes with XTVFS_E_ACCESS error, try to delete as a file (for the case that the directory 
+    creation process was not completed)
+1.2. Assembler use in XI64s multiplication implementation for ST. Used only in platform Dtv Humax R15.
+
+Ver 9.0.8 (XTVFS 3.4 16.09.08)
+1. Fix the duplication table bug in root dir backup mechanism: set it relative to disk, as it should be, not relative to partition, as it was.
+2. Update Root copy file size on run time when adding new cluster for the root and copy
+3. Add debug output of file sizes in chkdsk (to know sizes etc. of the scanned files)
+
+Ver 9.0.7 (XTVFS 3.4 16.09.07)
+1. Add new platform: BSkyB DualTV Samsung VxWorks (currently use the same DualTV platform in XTVFS) 
+
+Ver 9.0.6 (XTVFS 3.4 16.09.06)
+1. Merge the following changes from 7.0.7 (16.07.07):
+1.1 Change the version string to XTV 6 version string style.
+1.2 Change to lower case few included H files
+1.3 Update the total released space for Sky HD platform.
+
+Ver 16.09.05 (XTVFS 3.4)
+Roll forward support: Add digit to indicate the number of roll forward. It is defined as 0 for all platforms,
+but can be defined per platform as well. In case of roll forward from non-root dir backup support to a version with 
+this support, the digit should be increased by 1, so XTVFS knows not to deal with old root dir backup file. 
+Currently we support digits 0-9 (i.e. up to 10 roll forwards). If there will be a requirements for more, we can
+use the digits in cyclic mode and change the function which deletes the old backup files to delete ALL files which
+are not with the current digit in their names (instead of deleteing only the files with digit smaller then the current).
+The digit is defined in XTVFS_RF. 
+
+Ver 16.09.04 (XTVFS 3.4)
+1. Fixed bug in root dir backup and recovery mechanism for multicluster directory in the case when 
+	cluster(s) of one copy is(are) bad and other is(are) good 
+2. Fixed bug in root dir backup and recovery mechanism for multicluster directory in the case when 
+	cluster(s) of both copies have different bad sectors. 
+3. ATTENTION. run time root recovery works on one sector basis, as all directory functions. If the directory
+	functiond will be changed to work with more than one sector, the run time root recovery should be fixed as well. 
+4. Workaround for the wrong format problem in DTV R15 Philips boxes (the disk was formatted as if the disk was larger than
+its real size). We added defensive code to prevent using the stream clusters beyond the limit of the disk) during init time,
+and defensive code to throw the theoretical clusters away when deleting the file in Free Space Manager.
+5. R16 Elington - add  --pointer_alignment=1 to its make file
+
+
+Ver 16.09.03 (XTVFS 3.4)
+1. Fix bug in root dir backup and recovery mechanism for the case of recovery case where there are bad sectors in the root 
+   and in the copy (not at the same place)
+2. Modify XTVFS to support more than 1 cluster in the root dir structure itself (was not supported in previous versions)
+
+Ver 16.09.02 (XTVFS 3.4)
+1. Add Root Dir backup and recovery feature.
+2. Make xtvhd.h compatible with XTT064 L.
+
+Ver 16.09.01 (XTVFS 3.4)
+1. Change the XTVFS recovery modes control to be independent (instead of accumulative), i.e. now can activate FAT recovery
+    without partition table recovery.
+2. Update xtvfs.make and all BLD files - the recovery default mode is BSKY_SR5_RECOVERY.
+3. Disable by default the usage of WriteVerify for this version. Instead of use WriteVerify as a default and define 
+   NO_WRITE_VERIFY to not use it, the logic was changed to not use it as a default, and define USE_WRITE_VERIFY in order to
+   use it.
+4. Add error print for the case XTVFS failes to register its power observer function in the FS driver.
+5. Power management:
+5.1 Undo the change in XTVFS_GetAvailablePowerStates, if the FS driver returns an error, i.e. cancel blocking XTVFS, as if the
+     disk respond, we can continue working basically without changing the power states.
+5.2 When calling XTVFS_GetPowerState - already implemented that if the FS driver returns an error, XTVFS blocks the calls 
+     to XTVFS, as the power state is unknown. Added in this version that if during additional call it succeeded, change the
+     status of the disk in XTVFS according to the new power state.
+
+Ver 16.08.03
+1. Modify the code of HDD tests to allow printing the result of the tests in debug version.
+2. Rebase to 16.07.04:
+2.1 Add casting of (char *) when calling pc_cppad() from get_disk_volume().
+2.2 Don't compile ErrSim as default (remove it from debug versions).
+2.3 Add brackets to the calculation of TOTAL_RELEASED_SPACE.
+2.4 Add in xtvfshd.h the ability to define buffer alignment of 32 bytes.
+2.5 Use buffer alignment of 32 bytes for SkyItalia HD VW platform.
+2.6 XtvfsPowerInit - when calling XHddLowSetPowerState (on), ignore the returned value, as in some of the FS drivers
+    an error is returned since the power state is already on.
+
+
+Ver 16.08.02
+1. Allow disable using XHddLowWriteVerify in XTVFS compile time by using the flag NO_WRITE_VERIFY.
+    Using/not using WriteVerify is printed to the log and also appears in what.com.
+
+Ver 16.08.01
+1. Support WriteVerify:
+1.1 Define new API in XTT064 (XHddLowWriteVerify).
+1.2 Make all XTVFS internal writes to use WriteVerify.
+1.3 Define stub (per platfrom), which uses the regular write in case the WriteVerify is not implemented by the FS driver.
+1.4 Add new API in XTT042 to allow XTVFS's clients to control the WriteVerify option per file's handle.
+1.5 When using the WriteVerify, formatting the disk takes a lot of time, so it was changed - write group of sectors on 
+    each write instead of one sector at a time (so the total overhead of the WriteVerify is less noticeable).
+2. Disable the 30Sec timeout workaround mechanism as a default (in BSky pre-config parameters).
+3. Support running HDD short DST in stanby:
+3.1 Update xtvhd.h, xtvfstests.h, xtvfsapi.h to support the additional non-captive DST test.
+3.2 Add new API XHddLowTestAbortAsynch for asynch abort.
+3.3 Implement new API in 042 XTVFS_TestAbortAsynch
+3.4 Merge all tests we defined, so we have one H files with all tests.
+4. XTVFS Disk Power Init - remove checking the returned status of setting the disk's power to on, as some of the FS drivers 
+    return an error if the disk's power state was already on. 
+    The disk power state is checked immedialtely after that by getting the disk's power state.
+5. Power state control:
+5.1 A new power state code was added (E_XTV_POWER_STATE_ERROR) to allow the FS driver to return an error in the callback
+     or in XHddLowGetPowerState.
+5.2 When XTVFS gets this error code, it blocks all calls to XTVFS, except for the power APIs. The application may try
+    to set any power state as a recovery process.
+5.3 The code of XTVFS_SetPowerState was modified to be clearer (the historical XtvfsPowerDown function was merged into
+     XTVFS_SetPowerState (as it becomes synchronous process as any power state change. This has already done in previous version).
+    In this version, XTVFS flushes its buffers on any power state change if the disk is ready, and not only when turning the disk off.
+5.4 When calling XTVFS_GetPowerState or XTVFS_GetAvailablePowerStates, if the FS driver returns an error, XTVFS blocks the
+     calls to XTVFS.
+6. Add error debug print in the XTVFS low level debug in case the time takes to XHddLowRead or XHddLowWrite or XHddLowWriteVerify 
+    to return to XTVFS is more than 1 Sec.
+
+
+Ver 16.07.02
+1. Update the total released space to BSky PVR3s - Amstrad 3, Pace 3 and TMM 3 to release all hidden space.
+
+Ver 16.07.01 
+1. Fix bug of not handling the returned status of XtvfsPowerInit in XHOpen.
+2. XTVFS recovery process:
+2.1 Allow XTVFS recovery levels (LBA 0, 0&63&64, 0&63&64&FATs, ALL).
+   Support 2 packages - no recovery and 0&63&64&FATs recovery as options in the make files.
+2.2 Support working mode for the 30Sec timeout workaround (for the bug in FS driver - never, 
+   only_in_recovery, always)
+2.3 Support working mode of using the 2nd copy of FAT (never, only_in_init, always).
+2.4 Print the modes as part of the XTVFS version string.
+3. Merge the Anti Lube Channleing random seeks mechanism. It can be activated/not activated as a 
+   parameter in the xtvfs_config.h file per platform.
+4. Merges from DTV stream:
+4.1 Update XTVMA sub-component.
+4.2 Fix the bug found in DTV - perform cut between openning the stream file in append mode, but before
+     allocating disk space to it (fix in XTVFS_Open - seek to end of file in that case).
+5. Merge DTV platforms to the tree:
+5.1 DTV R15 Humax.
+5.2 DTV R15 Conexant.
+5.3 DTV R16 Elington.
+5.4 DTV R15 Broadcom.
+6. Merge DualTV platforms: ST20, VxWorks, ARM, including changes in OTV Wrapper to support the IPC in OTV Dual.
+7. Change the XTVFS libraries created by Multi BLD files to debug, debug1, nondebug (instead og debug, nondebug, mass).
+8. Sky Italia: 
+8.1 New platform Sky Italia HD (ARM). 
+8.2 Merge platform Sky Italia SD. 
+8.3 Add new platform Sky Italia HD VxWorks.
+9. Add new platform SkyLA (same as Yes), Deletion task's priority X_NDS_OS_PRIORITY_76
+10. Add new platform SkyLife (same as Yes, but with 25Gbytes hidden space), Deletion task's priority X_NDS_OS_PRIORITY_76.
+11. Modify platform Yes's Deletion task's priority to X_NDS_OS_PRIORITY_76.
+12. Merge platform Viasat.
+13. Fix bug - the FreeSpaceSemaphore was not protected from re-creation when performing init to XTVFS
+     several times without rebooting. Fix by using static flag.
+14. Update Yes, SkyLA and SkyLife BLD files (mips_option and debuglevel) - according to David Salis's request.
+
+Ver 16.06.02.07.14 
+1. Flaxible compilation time disk error recovery control
+2. Check return values of XtvfsPowerInit and FillFatCache. 
+
+Ver 16.06.02.07.12 
+1. Sector 64 (XTVFS info sector):
+1.1 Fix bug in undefining the values in Sector 64 - a magic number was missing, and cause problems in rolling back to 
+previous versions of XTVFS.
+1.2 Change the calculations of the values to be as it was in previous version (i.e. pointers can point to the FAT area 
+only outside of the reserved area for directories).
+2. When reading both copies of the FATs to compare them, there was a problem in PVR1 (it does not allowed reading more than 
+128 sectors at one I/O command). To prevent this, the read commands were splitted to 64 sectors each time.
+3. Add XHddLowFlush() stub to Amstrad and Amstrad25 platforms, since apparently it is not implemented by the FS driver.
+4. Remove XTVFS_OLD_DEBUG from all make and BLD files (so XTVFS debug is transfered to XDEBUG).
+5. Fix Amstrad and Amstrad25 BLD files, so they can be called from XTVSer.BLD.
+
+Ver 16.06.02.07.11 SR3
+1. 30 Sec polling&timeout loop on EVERY HDD error to devio_read or devio_write. 
+	In version 10 there was not polling&timeout loop on the first HDD error.
+   It is a bug fix of the previous mechanism to the case of 2 consecutive bad sectors which will fail to third one even
+    if its sector is OK.
+   In addition, it is a better mechanism as maybe the disk succeeded to read the data eventually, so in the 2nd retry
+    we will have the data. 
+2. Add TABs to comments in .bld files, to be compiled with Multy 2.1.
+3. Add :sysincdirs=..\xosglue\inc line to .bld files, which didn't have it before.	 
+
+Ver 16.06.02.07.10 SR3
+1. Add HIDE and RELEASED params to makefiles to allow building test version of XTVFS with different setups of hidden space.
+   Format: make -f xtvfs.make <target> HIDE=XX RELEASE=YY
+	XX - number of hidden GBytes.
+	YY - number of released GBytes (YY <= XX).
+2. Add 30 Sec polling&timeout loop on HDD error to devio_read or devio_write. The operation of the mechanism is controlled 
+    during run time. 
+3. Use partial format to recalculate and restore bad sectors 0, boot (63) and boot info (64).
+4. Keep XTVFS_Init as it was before the SR3 changes even though we read also the 2nd FAT and compare them. 
+   This is done by using the FAT cache memory as a temporary buffer for this comparison.
+5. After checking the FAT consistency and fix bad sector, swap the FATs to the cache memory, so when exiting XTVFS_Init the 
+    FATs are allready loaded in the cache memory. In case the cache size is not enough - only the first part of the FATs
+    will be cached. 
+6. FAT swaps - use the second copy only during init time. This is controled in run-time.
+7. Partition table - in the previous version it was only been calculated. Now it is re-written to the disk in case of
+    a problem. This should prevent waiting up to 30Sec in the next reboot (if the sector will be OK), and required in 
+    case of rollback. Done by using the partial format (mentioned in section 3 above).
+8. The same for XTVFS boot sector.
+9. Fix problem in Error Simulator - don't re-define XTT064 APIs in the ErrSim code.  
+10. XTVFS FAT32 info sector (64) - in the previous version, XTVFS didn't write or update this sector. In order to avoid 
+     future problem, it is now checked. If it contains defined values instead of un-defined values, this sector is re-written
+     with undefined values.
+
+Ver 16.06.02.07.09 SR3
+XTVFS stability and robustness changes (see SK-T172a SRB5 phase 1 for more details):
+1. boot sector (first sector of the partition) calculation and restoration
+2. Sector 63 (XTVFS partition table) calculation and restoration
+3. Undefined values for o Sector 64: 
+	a. on format:set undefined , 
+	b. on init: don't use Sector 64, calculate free space parameters. 
+4. Not update Dirty bit 
+5. Add timeout to avoid infinite loop waiting for disk turn up during XTVFS init process
+6. XTVFS_SetPowerDown to return correct status
+7. Use 2nd copy of FAT to recover in init time from bad sectors
+8. Since BSky+ SR3 is deployed before BSky+ PVOD - re-hide the released space for BSky+ PVR3s
+9. To accelerate the Deletion task on power down, its work and sleep times are set to 20 msec.
+	till it finish its work.
+
+
+Ver 16.06.02.07.08 (not in this branch)
+Add new platform SkyLife, 160Gbyte disk, 25Gbyte hidden space, same platform as Yes.
+
+Ver 16.06.02.07.07
+1. Update xtvfs_debug.bld, xtvfs_nondebug.bld and xtvfs_mass.bld (build files of BSky PVR1) to be ran from xtvser build file.
+
+Ver 16.06.02.07.06
+Update Foxtel platform for PVOD:
+Previously 60Gbytes were hidden by the PSC. So:
+1. Update hidden space for Foxtel to 60Gbytes (1G=1024^3) => 64424Mbytes (1M=1000^2)
+2. Update total released space to release all hidden space.
+
+Ver 16.06.02.07.05
+After code review.
+
+Ver 16.06.02.07.04
+1. Observers registration and notification about XTVFS init/shutdown. Used for:
+1.1 Debug to disk (D2D).
+1.2 OTV wrapper shut down (which closes OTVERT.MAP). This mechanism replaces the mechanism that was 
+    added in version 16.06.02.07.01
+2. Use of XDEBUG_Xtvfs_Msg in place of NDS_OS_Print10.
+
+
+Ver 16.06.02.07.03
+This is the released version for BSkyB PVOD. No code changes in XTVFS except the version number.
+
+Ver 16.06.02.07.02
+1. Update Hot platform (as it was released in different XTVFS version):
+1.1 Use xi64s instead of xi64h.
+1.2 Define 15Gbyte hidden space.
+2. The platform version string is printed by XTVFS_Init
+
+Ver 16.06.02.07.01
+1. Support releasing part of the hidden space:
+1.1 Add new API XTVFS_GetTotalReleasedDiskSpace().
+1.2 Add new definition of Total Released Disk Space to xtvfs_config.h file for each platform.
+1.3 Update the fields in the structure of the test API GetPlatformConfigParams()
+1.4 Add the total released space to the test API XTVFS_DetailedDiskFreeSpace()
+1.5 Add the hidden space and total released space to platform version string (so it will appear in what.com)
+1.6 Update XTVFS_DiskFreeSpace() to return free space and total disk space minus the net hidden space (which is the 
+     original disk space minus the total released space)
+1.7 Update XTVFS_GetFreeContiguousBlocks() to consider the net hidden space (see above).
+2. Fix bug in XTVFS_GetFreeContiguousBlocks - when checking if the free space is above the required net hidden space, we 
+   didn't consider the expected space. Now we do. 
+3. Add XTVFS_ShutDownAPI - copied from XTVFS 3.2, and without the part of killing the deletion task.
+4. Health Test Support
+5. Fix SetClean to return 1 on success and 0 on error
+6. XTVFS_Shutdown close OTVERT.MAP (using registered OTV wrapper shut down function)
+7. ATTENTION only for Harmonizer(using xtvfstest.h)!!! The sizes of structures XTVFS_Platform_Config_Params and
+	XTVFSDetailedSpaceInfo increased - isn't backward compatible !!!.
+
+Ver 16.06.02.07
+1. Add support for Multi 4.05 environment.
+
+Ver 16.06.02.06
+1. Change internal variables definition from 'word' to 'dword' to support 300GBytes 
+   (changes in format.c and xformat.c files).
+
+Ver 16.06.02.05
+1. Add new platform DTV_A3_Conexant, and change the name of the previous DTV_A3 to DTV_A3_Broadcom.
+
+Ver 16.06.02.04
+1. Adding hidden disk space support:
+   - change in xtvfs_config.h per platform, adding REQ_HIDDEN_SPACE and HIDDEN_CLUSTERS 
+   - moving DetailedDiskSpace from XTVFS API to test support
+2. Add new Sky platforms : Pace PVR2.5, Amstrad PVR2.5, Thomson PVR 2.6.
+
+Ver 16.06.02.03
+1. Platforms - change the name of the platform version c file to be the same for all the platforms, so the only thing
+    to change now is the name of the platform inside the file.
+2. Sky HD - change the cluster size from 3Mbytes back to 1.5Mbytes.
+3. xtvfs_lib.make - fix that all the tools will use the $(OBJ_DIR) as the object directory instead of a specific path.
+4. Power Management Stub make file - fix bug in the make file.
+
+Ver 16.06.02.02
+1. Platform Yes - use ndstime.c instead xtvtime.c for the implementation of XtvCurrentTime().
+
+Ver 16.06.02.01
+1. Add a definition of Slash in the make files, so the copy will work in both Unix-based (Slash = /) and Windows (Slash = \).
+2. Move XHddLowFlush stub implementation from xtvfs_low sub-component and XHddLowPowerReady stub 
+   implementation from powermngr sub-component, and put them in platforms (so the use of the stubs is platform dependent).
+   Currently, these stubs are used currently only in platform Voom.
+3. Add Yes platform.
+
+Ver 16.06.02.00
+1. Fix make files. Remove redundent (-I) from the platform dependent make files.
+2. Change all files and directories names to be in lower case.
+3. Change the includes inside the (.h) and (.c) files to be in lower case.
+4. Change the platform names, so it will be more clearer.
+
+Ver 16.06.01.00
+1. Platform dependent XTVFS configuration (data partition precentage, number of data & stream files, 
+    FAT cache sizes, Deletion task parameters etc.). 
+2. Fix bug when openning too much linked stream files.
+3. Enable different FAT cache size for Data and Stream partitions.
+4. Add DirecTV A3 platform (DVB & DSS).
+5. Add Sky Dual TV platform.
+6. Add Sky HD platform.
+7. Add Hot platform.
+8. Remove unused platforms.
+9. Combine the *.make and *.mk make files to one *.make file.
+
+Ver 16.06.00
+1. Tree 3.2 version.
+2. Porting to Linux user space
+
+Ver 16.05.00
+1. Add Amstrad platform.
+2. Change XTVFS version number to tree 3.1.1 to be 16.05.XX.
+
+Ver 16.04.07
+1. Fix bug in XTVMA (XTVMA_DivideRec).
+
+Ver 16.04.06
+1. Remove the asserts from XTVMA.
+2. Increase number of handles from 50 to 80 (and number of buffers
+    from 95 to 152).
+3. Add the build type (debug level) to the what version string.
+4. Use an upper case for the stream file name in the Extent Manager - 
+    for the find linked files mechanism and for get size from extent
+    file (by name).
+5. FAT: fixed version string to correctly reflect FAT cache size 
+6. Add new function to XTVMA module - XTVMA_CreateTestRecordings() to create recordings
+    for test (allows to fill the disk quickly).
+
+Ver 16.04.05
+Deletion task queue size decreased to 255 - max for ucos.
+
+Ver 16.04.04
+Make without sh/bat.
+
+Ver 16.04.03
+1. Increase the Deletion Task's stack size from 2K to 4K.
+
+Ver 16.04.02
+1. Fix the returned number of 3 extent functions (ExtentFileDevide, ExtentSetSize and ExtentGetMinOffset).
+2. XTVFS_Format : Activate XtvFsUnInit only if INOUT is not defined (so that XTVFS calls from other
+    processes will return only after the format is finished).
+3. Fix make files for Broadcom and Conexant platforms.
+4. Fix the copy command (copy XTVFS libraries to XTVSer tree - XTVFS_common.make).
+5. Add an error printing if the actual working time of the Deletion task cycle is too much (twice the
+    defined time).
+6. Add XTVMA_Init back to be compiled with the XTVFS.
+7. Update XTVMA_Init (fix PRIVATE_ASSERT, add casting to XMW_Printf, add pre-compilation
+    decision to the Metadata debug output level.
+8. Add new platform DtvPc.
+9. Add TARGET_DIRECTORY to the make system (to allow copy libraries to different targets
+    under XTVSer_Build).
+
+Ver 16.04.01
+1. Add platform name to the XTVFS library name.
+2. Add new DirecTV platform (Conexant).
+3. Reduce the XTVFS deletion task stack size to 2K.
+4. Fix variables types in the Extent Manager (remove mismatches, such as unsigned-signed etc.).
+5. Add static flag to call XHddLowInit only once.
+6. Use the original directory path in the XTVFS_GetDirSize (in ordrer to support full path, including
+    the drive name).
+
+Ver 16.04
+1. FreeChain.c : take function call out of critical section.
+2. xtvfs_common.make : copy library to xtvser_build\... with proper name (without MPEG standard)
+
+
+Ver 16.03
+1. For PVR2 : Use TDATE functions to get current time & date instead ANSI functions (much less time consuming).
+2. In debug version of XTVFS, print the content of the disk (including size, date, time etc) in the end of
+     the initialization process.
+3. Fix time printings in otvcut.c (In mSec instead of in ticks).
+
+Ver. 16.02
+Fixed bug in xtvfs.make: add -DINOUT flag for non-debug and mass production
+versions. Don't influate PVR1, because it uses .bld, not make
+
+Ver. 16.01
+1. Move from NDS porting layer (verifier porting layer) to X (XTV) porting layer.
+2. InOut : Fix a bug in the semaphore hold time printing, to prevent printings when the timer is restart
+    from 0.
+
+Ver. 16.00
+1. Expected Free Space :
+    A. Change the XTVFS_DiskFreeSpace API to return the total free space which expected
+        to be when the deletion task will end its job.
+	B. Add new API XTVFS_DetailedDiskFreeSpace to return all the details about the disk free space
+	    (total free space, actual free space, expected free space (to be freed by the deletion task) and
+		single clusters free space.
+2. Fix bug regarding to the platform dependent parameters of the deletion task (The parameters are defined
+    in a special header file inside the relevant platform).
+3. Fix bug in po_truncate (the allocated_size field was 1 less than the correct value when the file was
+    truncated not on a cluster boundary).
+4. Fix bug in XTVFS_FileDivide (divide data file was not protected by the InOut semaphore).
+
+
+Ver. 15.39.08
+1. Change the low level power up sequence (as a request from PACE to fix bug when soft reboot is done when
+    the STB is in stand by).
+
+Ver. 15.39.07
+Extent cut:
+1. Always correctly find write linked window.
+2. If it doesn't exist don't write table
+
+Ver. 15.39.06
+1. Extent file divide: optimized table copy.
+2. PVR1: INOUT + Push, PVR2: INOUT semaphores.
+
+Ver. 15.39.05.03
+1. Deletion task works with high priority, but bounded time
+2. Bug fixed: Pointers of linked files was not updated on extent file cut(debug printf:pc_clnext: nxt == 0).
+3. Bug fixed: XtvfsCutFromHead for data files wasn't protected by semaphors.
+4. Alignment bug fixed: use of signed in place of unsigned.
+5. Use alignment 4 in place of 8 for better efficiency.
+6. FAT cache increased to 244K for every FAT (80GB disk FAT in the RAM)
+
+Ver. 15.39.05.02
+1. ExtInout fixed to be emty, if EXT_INOUT not defined.
+2. PushSemaphore fixed to retain priority of the midle priority semaphore.
+
+Ver. 15.39.05.01
+1. Push for PVR2
+2. Fix Push semaphore for case, when low priority task get semaphore without CPU.
+3. Increase the FAT cache in memory to 224K bytes (448 sectors) to each FAT (supports 80G byte disk
+    without swaps).
+4. Add debug printings to deletion task (in each deletion, and of the deletion task queue counter
+    in steps of 5).
+
+Ver 15.39.05
+PVR1: serialised + push.
+
+Ver 15.39.04
+1. No Free space check
+2. 4 bytes buffers alignment.
+3. No endianness determination.
+
+Ver 15.39.03
+1. Free Space Manager : initialize preorder size to 0 (as a request from Sky).
+
+Ver 15.39.02
+1. ExtentManager: append to extent file with size 0.
+2. ExtentManager: Set file node free at the beginning of closing
+3. ExtentManager: GetSize : work with semaphores fixed
+4. FSM: No error on anchorCluster == pdr->maxfindex
+5. fixed parameters in some calls to XDBG_Printf
+6. PowerManager: trace added
+7. Background task:Que size decreased till 256.
+
+Ver. 15.39
+1. Improvement in the stability of Free Space manager
+2. Platform_PC added to work with disc connected to PC.
+
+Ver. 15.38
+Improvement in the stability of Extent manager and it's ability to work with big Stream files.
+
+Ver. 15.35
+Decrease number of #ifdefs
+
+Ver. 15.34
+1. Bug fixed: update pextent_window, after change of window in pextent_file(extentw.c in ExtManager)
+2. Pvr2: add define ANSI_TIME_FUNCTION to xtvfs2.make to fix constant time stamp bug.
+
+Ver 15.33
+Write extent file on every XTVFS_GetFreeContiguousBlocks
+
+Ver.15.32
+Add 32SR (support 2SR by phase3.1)
+
+Ver.15.31
+1. DirectTV cluster size support via different linking
+
+Ver.15.30
+1. Devided to subprjects.
+
+Ver.15.22
+1. Opened and not closed files have SYSTEM attribute.
+2. Deleted tdateport.c
+3. XTVFSAPI.h deleted from XTVFS project, is taken
+
+
+Ver.15.21
+1. Call XHddLowInit before XHddLowSetPowerState
+2. Fill FAT cache on Init
+
+
+Ver.15.20
+1. Otvfswrp: Files count: parallel calculation and check
+2. FreeSpace.c: Non-asignment of pdr in WriteEntry bug fixed.
+
+
+Ver.15.19
+1. Fix FSM on 1 cluster allocation on disk just full
+2. XTVFS_GNext, XTVFS_GDone check statobj
+
+Ver.15.18
+XI64h.c: rollback from no warning.
+
+Ver.15.17
+1. Wait for Delete task to finish before power down (sleep).
+2. FreeSpaceTake: set pentry->size = 0, to avoid assert on full disk.
+3. extentw: delete all #ifndef ALWAYS_USE_LINKED_WINDOW - always use linked window on stream file open.
+4. No psevdoallocation
+5. Alignment fixed
+6. Minimum warnings
+7. ExtentFileOpenStart: Strip a: from the file name
+
+
+Ver.15.16
+Merge with Ver.14.FS.5_1.2c1b
+
+Ver.15.15
+1. More FAT checks
+2. Blade allocation checks
+3. ExtentCopyTable: Fixed bug of not copying extent on tabes boundary.
+4. Bug Msky3685 (partially) fixed: No EOF in RB, but in the chopped file.
+5. MSky3577 NVRAM corruption workaround.
+
+Ver.15.14
+1. Less wornings
+2. No deserialisation.
+
+Ver.15.13
+Checked and fixed with Bounds checker
+
+Ver.15.12
+For Phase3.
+
+Ver.15.11
+Lock all XTVFS calls during format
+
+Ver.15.10
+Compilation in the Phase3 tree. Uses xosglue.a.
+
+Ver.15.01
+Power state control revised according to Ray.
+
+Ver.15.00
+Power stat control.
+
+Ver.14.00.H
+st_blksize fixed in XTVFS_stat
+
+Ver.14.00.G
+1. XTVFS Deserialization (INOUT not defined, but more other semaphores)
+2. Fixed que lengh bug in XtvfsTaskInit.
+
+Ver.14.FS.10
+XTVFS_GetLastError returnes correct error
+
+Ver.14.FS.9
+New interface for debug output control (not fully implemented)
+
+Ver.14.FS.8
+1. Write log to disk
+2. Data devide
+
+Ver.14.FS.7
+64 bits aligned buffer for low-level IO, if defined ALIGN
+
+Ver.14.FS.6
+1. ExtentWriteFileClose: don't set size, if write failed.
+2. XtvfsOpenEx: if open with append failed - open with truncate.
+3. pc_set_cwd: check ret from pc_fndnode.
+
+Ver.14.FS.5
+Unbounded quontity of looping files on disk.
+
+Ver.14.FS.4
+1.Rename directories.
+2.Otvfs wrapper: Rename in the special case of Chop & Save
+
+Ver.14.FS.3
+1. Free space manager and background task for delete #ifdefed.
+2. Delete devided on steps.
+3. Otvfswrp: table file is opened on init and is not closed.
+
+Ver.14.FS.2
+Delete file in background task.
+
+Ver.14.FS.1
+1. Singles are subtractred from the total size
+2. Zero singles count on format
+
+Ver.14.FS.0
+Free space manager added
+
+Ver.14.CS.3
+in/out push priority semaphore
+
+Ver.14.CS.2
+1. Cached write of FAT.
+2. In/out Semaphore hold time alarm
+3. No Debbug output in non-debug version
+
+Ver.14.CS.1
+Don't delete stream file on failed open
+
+Ver.14.CS.0
+1. Calls MetaSrvCopyFile from Metadata
+2. More foolproof.
+3. In most casses return actual error, not just XTVFS_ERROR
+
+Ver.14.RB2.5
+Add checks and asserts.
+
+Ver.14.RB2.4
+1. Fixed bug of non multiple 8 FAT_BUFFER_SIZE, now it is 112
+2. Check free space balance in the debug mode.
+
+Ver.14.RB2.3
+FileDevide pass test.
+
+Ver.14.RB2.2
+OpenTV wrapper: Reallocate file, if it's freeing failed
+MkDir failure doesn't lead to otv_directory _write_entry failure
+
+Ver.14.RB2.1
+OpenTV wrapper: Reallocate file, if it's freeing failed
+
+
+Ver.14.RB2.0
+Branch. Fixed bug in file extention after append.
+
+Ver 14.00.RB21
+Increased FAT cache in RAM
+
+Ver 14.00.RB20
+1.Switch off the push semaphore.
+2.Add 1 sec watchdog to GetFreeContiguous
+
+Ver 14.00.RB19
+Eliminate XTVFS entry semaphore and add Extentw entry semaphore.
+
+Ver 14.00.RB18
+Use push semaphore.
+
+Ver 14.00.RB17
+1. fixed tstshow2
+2. more debug output
+
+Ver 14.00.RB16
+1. Fix work with extent tables
+2. otvfswrp: free_attr allways makes the node AVAILABLE
+
+Ver 14.00.RB15
+1. Acelerate cut/getContiguous using table interpolation
+2. otvfswrp:fix excessible AVAILABLE_NODE assignment.
+
+
+Ver 14.00.RB14
+1. OtvFsWrp: FileGetSize works for directory
+2. fix Wrong table read diagnostic
+3. more Wrong table read prevention, more effective.
+
+Ver 14.00.RB13
+Wrong table read diagnostic/prevention
+
+Ver 14.00.RB12
+Playback start (Zero size) bug fixed.
+
+Ver 14.00.RB11
+RB append bug fixed.
+
+Ver 14.00.RB10
+1. OtvFsWrp: correct fileCount
+2. Later Extent tables cut.
+
+Ver 14.00.RB9
+1. GetLastError bug fixed ( Use task context, if FILE_CONTEXT is not defined)?
+2. OtvFsWrp: filecount fixed.
+
+Ver 14.00.RB8
+Otvfswr "file not found" bug fixed?
+
+Ver 14.00.RB7
+Premature EOF bug fixed?
+
+Ver 14.00.RB6
+Fixed linked windows bug.
+
+Ver 14.00.RB5
+Fixed flag bugs in extentw.c
+
+Ver 14.00.RB4
+More debug output.
+
+Ver 14.00.RB3
+1.Better sinchronization between extent windows and tables, while using common window
+2.XTVFS_SetSize uses po_truncate for stream files in place of po_chsize.
+3. more debug outputs.
+
+Ver 14.00.RB2
+Number of tasks increased to 20
+
+Ver 14.00.RB1
+RB opened only once, but not on every chop.
+
+Ver 14.00.RB0
+Fixed bug MSky 1962
+
+Ver 14.00.F
+Merge with Revue Buffer version.
+
+Ver.14.00.E
+Make format to work on Full System Reset
+
+Ver.14.00.D
+If defined RETURN_ERROR, return XTVFS_ERROR on error
+
+Ver.14.00.C
+Multiple revue buffers.
+
+Ver.14.00.B
+1. Asserts replaced by debug output and error return.
+2. otvfswrp branched: Ver.60a... - without revue buffer, Ver.69..... - with.
+
+Ver.14.00.A
+1. Seek modes are switched from #define to enum XFS_SEEK_MODE
+2. XTVFS_FileDivide: parameter context deleted - is calculated from file handle
+3. Comments are added to XTVFSAPI.H.
+
+Ver. 12.00.B
+1. XTVFS_stat returnes file size from start of recording.
+2. Inode leak fixed.
+
+Ver. 12.00.A
+Explicit context functions added
+
+Ver. 11.00.D
+1. False EOF warning while cuting fixed.
+2. Looping extent file open flags bug fixed.
+
+Ver. 11.00.C
+1. Fixed dir bug
+2. Alignment problem fixed.
+
+Ver. 11.00.B
+1. More acurate then just XTVFS_ERROR return code
+2. Long time wait after many Live Pauses bug (PCDELETE type) was fixed.
+
+Ver.9.01.b
+1.NBLKBUFFS decreased from 100 to 95 to decrease RAM request.
+2.pcconf.h renamed to XtvFsConf.h to avoid clash with NEC.
+
+Ver.9.01.A
+Only 8.3 file names are allowed.
+
+Ver.9.00.F
+Header files renamed to avoid interference with NEC.
+
+Ver.9.00.e
+Minor changes, in preparation to rename of pcdisk.h to xtvdisk.h
+
+Ver.9.00.d
+XTVFS_FileDivide added to xtvfsapi.h
+
+Ver.9.00.c
+Format fixed
+
+Ver. 9.00.b
+Minor changes.
+Realised.
+
+Ver.9.00.a
+64 bit metadata.
+Was not realised
+
+Ver.8.07.I
+Check, that SetSize on stream file dont increase it.
+
+Ver.8.07.H
+Data partition percent - in WHAT
+Disk size bug Check
+
+Ver.8.07.G
+Fixed bug in ZeroWindow in extentw.c
+Fixed bug in Portkern.c Porting layer semaphore functions call
+Cleaned up some warnings
+
+Ver.8.07.F
+Fixed "Start after format bug"
+
+Ver.8.07.E
+Fixed bug "End of Live Pause"
+
+Ver.8.07.D
+1.XTVFS_GetFreeContiguousBlocks on disk full returns error state and *lba = -1.
+2.XTVFS_getCWD fixed.
+3.Fixed bug, when on openning 8-th stream file returned error state, but .str file was created.
+
+Ver.8.07.c1
+Minor bug fixed
+
+Ver.8.07.c
+Immediate Replay file support.
+
+Ver.8.07.a
+Using only porting layer. Uses 7 NDS semaphores.
+
+Ver.8.06.D PL
+Using NDS porting Layer. Uses 15 NDS semaphores. Total Semaphors nmber for EPG 42.
+
+Ver.8.06.D
+AutoData2Stream. Stream File Names with .
+
+Ver.8.06.c
+Pc compatibility
+
+Ver.8.06.b
+Uppend without holes. Needs fixed xtvfswrap64.c from NEC.
+
+Ver.8.04.w
+Stream/extent files date/time inconsistency leads to print but not error
+
+Ver.8.04.v
+otv_file_get_duration uses metadata
+
+ver. 8.04.u
+Clean up. Otvfswrp uses semaphore from NDS porting layer.
+
+Ver.8.04.t
+Defence against "change only stream file" bug.
+Dir changed to show subdirs
+
+Ver.8.04.S
+Append bug fixed. Don't need Record driver fix.
+
+Ver.8.04.R
+Append bug fixed. Need Record driver fix.
+
+
+Ver.8.4.q
+Shared windows bug fixed in extentw.c
+
+Ver. 8.4.p
+1.Little fixes and optimization in extentw.c
+2.More debug prints.
+
+Ver 8.04.o
+Fixed bug of "playback time append"
+
+Ver.8.04.n
+Fixed bug in openning non-8.3 file names with name lenght < 13
+
+Ver.8.04.m
+1. update tdate.h and opentvx.h from CP048.
+2. changed options in .bld files to fix strange opentvwrap.h hang
+
+Ver.8.04.L
+1. Updated file custom.h from CP047.
+2. Cosmetic changes.
+
+Ver.8.04.j
+Virtual cluster size decreased back to make Live pause start faster.
+
+Ver.8.04.i
+1. SetSize bug fixed
+2. Virtual cluster size doubled.
+
+Ver.8.04.h
+Intermediate release for check of bug fix:
+Bug fixed: wrong contiguous free block size calculation.
+
+Ver.8.04.g
+\n in the end of the debug output lines
+
+Ver.8.04.f
+1.Double max number of extent files
+2.Use updated compatibilityx.h, rtos.h and types.h
+3.More debug diagnostics
+
+Ver.8.04.e
+Decrease back FAT cache - less RAM use - more disk IO.
+
+Ver.8.04.d
+1.Fixed bug - reason of _po_lseek... diagnostics
+2.No flush on every GetFree... - less disk writes
+3.Bigger FAT cache - less disk IO.
+
+Ver.8.04.c
+1. Use of Opentvx.h Version 1.3040O
+
+Ver.8.04.b
+1. Use of Opentvx.h Version 1.3016K
+2. Use of s_SemCount in portkern.c
+
+Ver.8.04.a
+After EOF request bug fixed
+
+
+Ver.8.03.k
+1. OpenTV small/capital letters translation commented out
+
+
+Ver.8.03.j
+Fixed In/Out balance:
+1. Start Format in process of recording
+2. Delete directory from catalog, wich is not in OpenTV Table
+
+Ver.8.03.i
+ExtentInit: Don't rerequest semaphors (after format)
+
+
+Ver.8.03.h
+1. OpenTV small letters bug
+2. Fat check added
+
+
+Ver.8.03.g
+One-level dir
+
+Ver.8.03.f
+sinultaneus start of 2 streams bug fixed.
+More semaphores.
+
+Ver.8.03.e
+Forced format.
+
+Ver.8.03.d
+Garbage collection
+
+Ver.8.03.c
+Fixed bug(hopely): wrong semaphore use - could lead to all.
+Main simptom - FAT spoil.
+Debug output: po_lseek ... followed by OpenTV ABORT.
+
+
+Ver.8.03.b
+Fixed bug: inode leak - fixed inode copy.
+
+
+Ver.8.03.a
+otvfswrp: check OtvFs table consistancy on init.
+void OtvFsDump() added for table print. It could be called after ert_fs_map_init.
+
+
+Ver.8.02.j
+DelDir = RmDir
+
+Ver 8.02.i
+Bugs fixed:
+Rollback to old DelDir
+
+
+Ver 8.02.h
+Bugs fixed:
+set clear bit after scandisk
+
+
+Ver 8.02.g
+Bugs fixed:
+DelDir fixed
+Flush after scandisk
+
+Ver 8.02.f	
+
+Change:
+Maximum Number of tasks using XTVFS increased from 5 to 10.
+
+
+Ver 8.02.e	
+Bugs fixed:
+1.OtvFsWrapper: DelTree and 0xFF(only 255 files was posible. Now 1024).
+2.Enumeration (Dir)
+3.Rewritten XTVFS_DelDir.
+
+
+Ver 8.02.d	
+Bugs fixed:
+API.c:check of pinode before memcpy in pc_gnext (possible exception reason)
+
+
+Ver 8.02.c
+changes:
+Lost clusters are cleaned up in place of collection
+
+Ver 8.02.b
+Bugs fixed:
+
+1. MySky 752 <" OF@NDS XFS_Open faild \ " >> PSC fails whilst empty file opening attempt>
+2.  Disk full bug
+3. Enumeration GetParent fixed.
+
+Known bugs:
+Enumeration (dir) sometimes is not full (some files are missing)(banner app)
+
+Ver 8.02.a
+
+1. Because of optimisation, disk layout of Ver.8.02 is not compatible both with 
+	previous XTVFS versions and MS FAT32.
+
+2. When switching Ver.8.02 / previous versions you should reformat the disk
+
+3. For stream analisys 2 tools are provided:
+	a. Scan188 checks transport packets continuity.
+	b. PcRead makes disk readable on PC (Fat32 compatible). To return disk to XTVFS format
+		use function STBRead.
+	Attention!!! Any change of disk content on PC may prevent disk readabilyty in STB.
+
+4. Function prototypes are:		 
+
+	unsigned short Scan188(char* name);
+	int STBRead();
+	int PcRead();
+
+5. Input parameter of Scan188 is full stream file name, i.e:
+	"\\66\\66.str"
+	XTVFS_Init should be called before Scan188.
+
+6. After call to PcRead and before call to STBRead() disk is readable only on PC
+	and not in STB.
+
+7. HD low level errors (Diagnostics like "MSM(HD) timeout") during work of PcRead 
+	may lead to errors in stream file reading on PC. But after STBRead file should 
+	be played OK in STB.

@@ -1,0 +1,71 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=2)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>1</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="param_quota_id" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=100)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>1</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="100" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="param_warning_limit" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=1000)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>1</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="1000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="param_free_size_in_kb" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>MY_XQUOTA_SetFreeSizeInKB(id=param_quota_id, size=param_free_size_in_kb, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>3</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetFreeSizeInKB()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetFreeSizeInKB()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="param_quota_id" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="param_quota_id" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="param_free_size_in_kb" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="param_free_size_in_kb" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>MY_XQUOTA_SetWarningLimit(id=param_quota_id, limit=param_warning_limit, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>3</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetWarningLimit()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetWarningLimit()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="param_quota_id" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="param_quota_id" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="limit" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="param_warning_limit" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="param_warning_limit" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

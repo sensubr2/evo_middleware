@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="./"/>
+ <include name="dms_test_config.xml"/>
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_CA" type="STRING" value="AFEWMI">
+    </key>
+    <key name="TRACE_LEVEL_MW" type="STRING" value="AFEWMI">
+    </key>
+    <key name="TRACE_LEVEL_HTTP_Mock" type="STRING" value="AFEWMI">
+    </key>
+    <key name="TRACE_LEVEL_SCM_Mock" type="STRING" value="AFEWMI">
+    </key>
+    <key name="TRACE_LEVEL_SIM_Mock" type="STRING" value="AFEWMI">
+    </key>
+    <key name="TRACE_LEVEL_MDM" type="STRING" value="AFEWMIP&lt;&gt;">
+    </key>
+    <key name="TRACE_LEVEL_MPM" type="STRING" value="AFEWMIP&lt;&gt;">
+    </key>
+    <key name="TRACE_LEVEL_MSM_MDI" type="STRING" value="AFEWMIP&lt;&gt;">
+    </key>           
+   </section>
+  </file>
+  <file name="msl_outputs.cfg">
+   <section name="OUTPUTS">
+    <key name="HD_OUTPUT" type="BOOLEAN" value="false">
+    </key>
+    <key name="SD_OUTPUT" type="BOOLEAN" value="true">
+    </key>
+    <key name="SPDIF_OUTPUT" type="BOOLEAN" value="false">
+    </key>
+   </section>
+  </file>
+  <file name="msl_qos.cfg">
+   <section name="SERVER">
+    <key name="host" type="STRING" value="0">
+    </key>
+    <key name="port" type="STRING" value="23">
+    </key>
+    <key name="password" type="STRING" value="temp">
+    </key>
+    <key name="type" type="STRING" value="NETGEAR_WNDR_3700_V2">
+    </key>
+   </section>
+  </file>
+  <file name="msl_sharedplanner.cfg">
+   <section name="TEST_CLIENT0">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9999">
+    </key>
+   </section>
+   <section name="TEST_CLIENT1">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9998">
+    </key>
+   </section>
+   <section name="TEST_CLIENT2">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9997">
+    </key>
+   </section>
+   <section name="TEST_CLIENT3">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9996">
+    </key>
+   </section>
+   <section name="TEST_CLIENT4">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9995">
+    </key>
+   </section>
+   <section name="OUTPUT">
+    <key name="path" type="STRING" value="/output">
+    </key>
+   </section>
+  </file>
+  <file name="msl_streamer.cfg">
+   <section name="TEST_CLIENT0">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9999">
+    </key>
+   </section>
+   <section name="TEST_CLIENT1">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9998">
+    </key>
+   </section>
+   <section name="TEST_CLIENT2">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9997">
+    </key>
+   </section>
+   <section name="TEST_CLIENT3">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9996">
+    </key>
+   </section>
+   <section name="TEST_CLIENT4">
+    <key name="name" type="STRING" value="0.0.0.0">
+    </key>
+    <key name="port" type="STRING" value="9995">
+    </key>
+   </section>
+   <section name="OUTPUT">
+    <key name="path" type="STRING" value="/output">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="MSL">
+<file name="systemcommon.cfg">
+    <section name="TRANSCODING">
+        <key name="NUMBER_OF_TRANSCODING_PROFILES" type="INTEGER" value="1">
+        </key>
+    </section>
+    <section name="TRANSCODING_PROFILE_0">
+        <key name="AUDIO_ENCODER_FORMAT" type="INTEGER" value="2"></key>
+        <key name="AUDIO_ENCODER_FORMAT_PROFILE" type="INTEGER" value="2"></key>
+        <key name="AUDIO_ENCODER_FORMAT_PROFILE_LEVEL" type="INTEGER" value="2"></key>
+        <key name="AUDIO_ENCODER_RATE_CONTROL" type="INTEGER" value="2"></key>
+        <key name="AUDIO_ENCODER_CEILING_BITRATE" type="INTEGER" value="0x04"></key>
+        <key name="AUDIO_ENCODER_AVERAGE_BITRATE" type="INTEGER" value="0x03"></key>
+        <key name="AUDIO_ENCODER_SAMPLE_RATE" type="INTEGER" value="0x80000000"></key>
+        <key name="AUDIO_ENCODER_CHANNEL_SELECT" type="INTEGER" value="1"></key>
+        <key name="VIDEO_ENCODER_FORMAT" type="INTEGER" value="4"></key>
+        <key name="VIDEO_ENCODER_FORMAT_PROFILE" type="INTEGER" value="8"></key>
+        <key name="VIDEO_ENCODER_FORMAT_PROFILE_LEVEL" type="INTEGER" value="0x100"></key>
+        <key name="VIDEO_ENCODER_RATE_CONTROL" type="INTEGER" value="2"></key>
+        <key name="VIDEO_ENCODER_CEILING_BITRATE" type="INTEGER" value="1900000"></key>
+        <key name="VIDEO_ENCODER_AVERAGE_BITRATE" type="INTEGER" value="1400000"></key>
+        <key name="VIDEO_ENCODER_SCAN_TYPE" type="INTEGER" value="1"></key>
+        <key name="VIDEO_ENCODER_FRAME_RATE" type="INTEGER" value="4"></key>
+        <key name="VIDEO_ENCODER_SCREEN_WIDTH_PIXELS" type="INTEGER" value="720"></key>
+        <key name="VIDEO_ENCODER_SCREEN_HEIGHT_PIXELS" type="INTEGER" value="576"></key>
+        <key name="VIDEO_ENCODER_SCENE_DETECT" type="INTEGER" value="1"></key>
+        <key name="VIDEO_ENCODER_AVC_ENTROPY_MODE" type="INTEGER" value="1"></key>
+        <key name="VIDEO_ENCODER_AVC_RAU_TYPE" type="INTEGER" value="2"></key>
+        <key name="VIDEO_ENCODER_AVC_RAU_LENGTH" type="INTEGER" value="9"></key>
+        <key name="VIDEO_ENCODER_AVC_NUM_B_FRAMES" type="INTEGER" value="2"></key>
+        <key name="VIDEO_ENCODER_AVC_KEY_FRAME_MODE" type="INTEGER" value="1"></key>
+        <key name="VIDEO_ENCODER_ASPECT_RATIO" type="INTEGER" value="1"></key>
+        <key name="MUXER_CONTAINER_TYPE" type="INTEGER" value="1"></key>
+        <key name="MUXER_PACKET_SIZE" type="INTEGER" value="1"></key>
+        <key name="MUXER_RATE_CONTROL" type="INTEGER" value="1"></key>
+        <key name="MUXER_CBR_BITRATE" type="INTEGER" value="2000000"></key>
+        <key name="MUXER_DIT_CONTROL" type="INTEGER" value="0"></key>
+        <key name="MUXER_AUDIO_STREAM_ID" type="INTEGER" value="0xc0"></key>
+        <key name="MUXER_AUDIO_STREAM_TYPE" type="INTEGER" value="0x0F"></key>
+        <key name="MUXER_VIDEO_STREAM_ID" type="INTEGER" value="0xe0"></key>
+        <key name="MUXER_VIDEO_STREAM_TYPE" type="INTEGER" value="0x1b"></key>
+    </section>
+</file>
+    <file name="diag_binary.cfg">
+    <section name="LOG_PATH_SECTION">
+     <key name="DIR_LOG_PATH" type="STRING" value="/binary_logs">
+     </key>
+    </section>
+    <section name="ROTATION_PARAMS">
+     <key name="ROTATION_ENABLE" type="INTEGER" value="1">
+     </key>
+     <key name="ROTATION_SIZE_LIMIT" type="INTEGER" value="2000715200">
+     </key>
+     <key name="ROTATION_TIME_LIMIT" type="INTEGER" value="259200">
+     </key>
+    </section>
+   </file>
+    <file name="ncm.cfg">
+        <section name="MEMORY_CONFIGURATION">
+            <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="20">
+                 <comment date="2013/01/21 12:41:51" text="ifruchte: not enough route for working with bin-diag via NFS " />
+            </key>
+        </section>
+    </file>
+  <file name="ncm_default_factory.cfg">
+   <section name="CONFIGURATION">
+    <key name="KEEP_ALL_BOOT_ROUTE" type="BOOLEAN" value="TRUE">
+     <comment date="2011/02/09 12:41:51" text="Sylvain MARTIENNE: At DMS level, the flags should be overridden by true in order to keep all host routes added by the dms_startup.sh" />
+    </key>
+    <key name="KEEP_BOOT_IPV4_DEFAULT_ROUTE" type="BOOLEAN" value="TRUE">
+     <comment date="2011/02/09 12:41:51" text="Sylvain MARTIENNE: At DMS level, the flags should be overridden by true in order to keep all host routes added by the dms_startup.sh" />
+    </key>
+   </section>
+   <section name="INTERFACE1">
+    <key name="FLAGS" type="INTEGER" value="0x8043">
+    </key>
+    <key name="KEEP_IPV4_ADDRESS" type="BOOLEAN" value="TRUE">
+     <comment date="2011/02/09 12:48:16" text="Sylvain MARTIENNE: Should be overridden by true at DMS level in order to keep the addresses configured at boot time." />
+    </key>
+   </section>
+  </file>
+  <file name="labrat.cfg">
+    <section name="LABRAT">
+     <key name="BASEPORT" type="STRING" value="30000">
+     </key>
+     <key name="NAME_MW_PROCESS" type="STRING" value="MW">
+     </key>
+     <key name="NAME_CA_PROCESS" type="STRING" value="GW_CA">
+     </key>
+    </section>
+   </file>
+   <file name="sysinit.cfg">
+    <section name="RING_LEVELS">
+     <key name="NUM_RING_LEVELS" type="INTEGER" value="25">
+     </key>
+    </section>
+    <section name="RING_LEVEL_17">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="RING_LEVEL_18">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="RING_LEVEL_19">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="RING_LEVEL_20">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="1">
+     </key>
+     <key name="COMPONENT_1" type="STRING" value="MSL_SRV">
+     </key>
+    </section>
+    <section name="RING_LEVEL_21">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="1">
+     </key>
+     <key name="COMPONENT_1" type="STRING" value="DMS_STUBS">
+     </key>
+    </section>
+    <section name="RING_LEVEL_22">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="1">
+     </key>
+     <key name="COMPONENT_1" type="STRING" value="MSL_APP_CA">
+     </key>
+    </section>
+    <section name="RING_LEVEL_23">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="1">
+     </key>
+     <key name="COMPONENT_1" type="STRING" value="MSL_LABRAT_CA">
+     </key>
+    </section>
+    <section name="RING_LEVEL_24">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="1">
+     </key>
+     <key name="COMPONENT_1" type="STRING" value="MSL_TESTS_MW">
+     </key>
+    </section>
+    <section name="RING_LEVEL_25">
+     <key name="NUM_COMPONENTS" type="INTEGER" value="1">
+     </key>
+     <key name="COMPONENT_1" type="STRING" value="MSL_CUNIT_SCD">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="MSL_CLIENT_1">
+   <file name="labrat.cfg">
+    <section name="LABRAT">
+     <key name="NAME_MW_PROCESS" type="STRING" value="C1_MW">
+     </key>
+     <key name="NAME_CA_PROCESS" type="STRING" value="C1_CA">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="MSL_CLIENT_2">
+   <file name="labrat.cfg">
+    <section name="LABRAT">
+     <key name="NAME_MW_PROCESS" type="STRING" value="C2_MW">
+     </key>
+     <key name="NAME_CA_PROCESS" type="STRING" value="C2_CA">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_GATEWAY">
+  <file name="msl_outputs.cfg">
+   <section name="OUTPUTS">
+    <key name="HD_OUTPUT" type="BOOLEAN" value="true">
+    </key>
+    <key name="SD_OUTPUT" type="BOOLEAN" value="false">
+    </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="OTT_IP_CLIENT">
+   <file name="pdm_fs.cfg">
+    <section name="Header">
+     <key name="numpartitions" type="INTEGER" value="4">
+     </key>
+    </section>
+    <section name="Partition0">
+     <key name="name0" type="STRING" value="NVRAM /tmp/nvram">
+     </key>
+    </section>
+    <section name="Partition3">
+     <key name="name0" type="STRING" value="FLASH /tmp/flash">
+     </key>
+     <key name="name1" type="STRING" value="DRM_DATA /tmp/drm_data">
+     </key>
+     <key name="name2" type="STRING" value="NON_RESET /tmp/NRST">
+     </key>
+     <key name="name3" type="STRING" value="">
+     </key>
+    </section>
+   </file>
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

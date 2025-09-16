@@ -1,0 +1,1 @@
+include $(XTV_FEATURE_SETS_PATH)/xtv6/paired_check.mk

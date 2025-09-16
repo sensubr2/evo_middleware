@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Verifier</executerName>
+    <executerRealName>Control.MDI_Verifier</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="METACA_ApplyCW_Lrt()" Direction="PASSIVE_MOCK">
+        <Param Name="context_handle" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="verConHandle" IsExpGetRef="verConHandle.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="control_packet" Type="NDS_BYTE*" Len="512" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="control_packet_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="ecm_pid" Type="NDS_USHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="ecmPid" IsExpGetRef="ecmPid.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="ecm_polarity" Type="NDS_BYTE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="ecmPolarity" IsExpGetRef="ecmPolarity.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="tag" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="tag" IsExpGetRef="tag.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="tag_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="index_info" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="index_info_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="process_if_not_ready" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="CAMETA_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Verifier</executerName>
+    <executerRealName>Control.MDI_Verifier</executerRealName>
+    <Minor>1</Minor>
+    <FuncXml>
+      <Func Name="CB_MetaRegPlayRangeNotify_fnRangeNotify()" Direction="PASSIVE_MOCK">
+        <Param Name="contextHandle" Type="META_CONTEXT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="conHandle" IsExpGetRef="conHandle.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="startPacketNumber" Type="META_PACKET_NUM" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="startPktRange" IsExpGetRef="startPktRange.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Param Name="endPacketNumber" Type="META_PACKET_NUM" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="endPktRange" IsExpGetRef="endPktRange.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Param Name="currentPacketNumber" Type="META_PACKET_NUM" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Param Name="currentTime" Type="META_TIME" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.PlayDriver</executerName>
+    <executerRealName>Control.PlayDriver</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaLrtCallMetaSetPlaybackPacketNumber()" Direction="ACTIVE">
+        <Param Name="contextHandle" Type="META_CONTEXT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="conHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="conHandle.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="hopPacket" Type="META_PACKET_NUM" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="hopPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="hopPkt.Input.Comp" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="hopPkt00.Input.Leaf" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="hopPkt01.Input.Leaf" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Param Name="stopLimitPkt" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="stopPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="stopPkt.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pktNumer" Type="META_PACKET_NUM" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="pktNum" ExpectedValue="" IsExpGetRef="" IsGetRef="pktNum.Input.Comp" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="pktNum00.Input.Leaf" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="pktNum01.Input.Leaf" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Param Name="direction" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="direction" ExpectedValue="" IsExpGetRef="" IsGetRef="direction.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="stopItPkt" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="stopIt" ExpectedValue="" IsExpGetRef="" IsGetRef="stopIt.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pUpdatedPkt" Type="META_PACKET_NUM*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="oPktNum.Output.Comp" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="oPktNum00.Output.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="oPktNum01.Output.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

@@ -1,0 +1,60 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>_record mpeg2 scrambled 10 minutes.lrs</Name>
+    <FullName>.\_record mpeg2 scrambled 10 minutes.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_record mpeg4 scrambled 10 minutes.lrs</Name>
+    <FullName>.\_record mpeg4 scrambled 10 minutes.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_record mpeg2 scrambled 2 minutes append same polarity.lrs</Name>
+    <FullName>.\_record mpeg2 scrambled 2 minutes append same polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_record mpeg2 scrambled 2 minutes append diff polarity.lrs</Name>
+    <FullName>.\_record mpeg2 scrambled 2 minutes append diff polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_record mpeg2 scrambled audio 2 minutes append same polarity.lrs</Name>
+    <FullName>.\_record mpeg2 scrambled audio 2 minutes append same polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_record mpeg2 scrambled audio 2 minutes append diff polarity.lrs</Name>
+    <FullName>.\_record mpeg2 scrambled audio 2 minutes append diff polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

@@ -1,0 +1,32 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>XRCM_GetConflictType(conflict_handle=external_conflict_handle, p_conflict_type=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>3</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>x37_gen</Api_x0020_Name>
+    <Function_x0020_Name>XRCM_GetConflictType()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="XRCM_GetConflictType()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="conflict_handle" Type="XRCM_CONFLICT_HANDLE" TId="E_LRT_SER_TYPE_XRCM_CONFLICT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="external_conflict_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="external_conflict_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="p_conflict_type" Type="XRCM_CONFLICT_TYPE*" TId="E_LRT_SER_TYPE_XRCM_CONFLICT_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="E_XRCM_TYPE_DISK_IMMEDIATE" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="_XRCM_CONFLICT_TYPE*" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>XRCM_GetDiskConflictMode(conflict_handle=external_conflict_handle, client=epg_client_id, p_disk_conf_mode=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>4</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>x37_gen</Api_x0020_Name>
+    <Function_x0020_Name>XRCM_GetDiskConflictMode()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="XRCM_GetDiskConflictMode()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="conflict_handle" Type="XRCM_CONFLICT_HANDLE" TId="E_LRT_SER_TYPE_XRCM_CONFLICT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="external_conflict_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="external_conflict_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="client" Type="XCLIENT_ID" TId="E_LRT_SER_TYPE_XCLIENT_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="epg_client_id" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="epg_client_id" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="p_disk_conf_mode" Type="E_XRCM_DISK_CONF_MODE*" TId="E_LRT_SER_TYPE_E_XRCM_DISK_CONF_MODE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="E_XRCM_DISK_CONF_MODE_SUGGESTION" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="_E_XRCM_DISK_CONF_MODE*" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

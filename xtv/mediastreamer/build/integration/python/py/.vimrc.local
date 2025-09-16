@@ -1,0 +1,3 @@
+set makeprg=cd\ `cleartool\ pwv\ -root`/vobs/CMS_INTEGRATION/msa/build/integration/python/py/\ ;\ python\ unit_tests.py\ unit_tests.py:UnitTests
+set expandtab
+

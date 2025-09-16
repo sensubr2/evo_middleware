@@ -1,0 +1,390 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "ERTFS"=.\ERTFS\ERTFS.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ExtManager"=.\ExtManager\ExtManager.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "FAT"=.\FAT\FAT.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "FreeSpace"=.\FreeSpace\FreeSpace.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Infrastructure"=.\Infrastructure\Infrastructure.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "MPEG_STANDARD"=.\MPEG_STANDARD\MPEG_STANDARD.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "OtvWrapper"=.\OtvWrapper\OtvWrapper.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name PlatformPC
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ERTFS
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ExtManager
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name FAT
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name FreeSpace
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Infrastructure
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MPEG_STANDARD
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PowerMngr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_API
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_Low
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_Task
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name xtvfs_test
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFSMDMNOCONTEXT
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "PlatformMs"=.\platform\ms\PlatformMs.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PlatformPC"=.\platform\pc\PlatformPC.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PowerMngr"=.\PowerMngr\PowerMngr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "XTVFSMDMNOCONTEXT"=.\XtvfsMdmFacade\XtvfsMdmNoContext\XTVFSMDMNOCONTEXT.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    XTVFSMDMNOCONTEXT
+    .\xtvfsmdmfacade\xtvfsmdmnocontext
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "XTVFS_API"=.\XTVFS_API\XTVFS_API.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "XTVFS_Low"=.\XTVFS_Low\XTVFS_Low.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "XTVFS_TESTAPP"=..\..\xtvfs_testapp\TESTAPP_XTVFS.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name ERTFS
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ExtManager
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name FAT
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name FreeSpace
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Infrastructure
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MPEG_STANDARD
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name OtvWrapper
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PowerMngr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_API
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_Low
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_Task
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFSMDMNOCONTEXT
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PlatformMs
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name xtvfs_test
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "XTVFS_Task"=.\XTVFS_Task\XTVFS_Task.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    "$/Tree/MODULES/XTVSer/XTVFS", WOXAAAAA
+    .
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "XtvfsUnit"=.\XtvfsUnit\XtvfsUnit.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    XtvfsUnit
+    .\XtvfsUnit
+    end source code control
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name ERTFS
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ExtManager
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name FAT
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name FreeSpace
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Infrastructure
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MPEG_STANDARD
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PlatformMs
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PowerMngr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_API
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_Low
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFS_Task
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XTVFSMDMNOCONTEXT
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "xtvfs_test"=.\xtvfs_test\xtvfs_test.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    xtvfs_test
+    .\xtvfs_test
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

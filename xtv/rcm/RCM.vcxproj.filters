@@ -1,0 +1,550 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx</Extensions>
+    </Filter>
+    <Filter Include="Source Files\nds">
+      <UniqueIdentifier>{59fabff4-e523-4230-8592-d94ef0bd8a4b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\tools">
+      <UniqueIdentifier>{f13287ff-5cbc-4a8f-9db8-34174820afc4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\tools\cunit">
+      <UniqueIdentifier>{35b5f5b3-67d2-4e71-a7c7-eba8091b7499}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser">
+      <UniqueIdentifier>{4363a2b3-b688-4bf5-abbd-658e869773b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\xosglue">
+      <UniqueIdentifier>{a4579970-ce69-4bb9-8c46-844023993136}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm">
+      <UniqueIdentifier>{8edb71d0-5c2e-4a5a-b1a7-0f49d7e2241d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools">
+      <UniqueIdentifier>{8c1de340-64a9-4fff-a8cb-59ec70ea4f03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\xdebug">
+      <UniqueIdentifier>{bcecb88a-4a66-4b21-8bec-e80f1734ef2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xstubs_middleware">
+      <UniqueIdentifier>{c3fece9d-d4bb-4929-b939-cf4cca1bed1d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xtv_stubs">
+      <UniqueIdentifier>{a3a94e54-2dd9-410b-b791-644ced0a6002}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xtvser_test_utils">
+      <UniqueIdentifier>{00b414b2-c04e-46d4-b693-ec128a92b413}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xstubs_middleware\src">
+      <UniqueIdentifier>{53b7564b-d6f4-460c-9942-a93c4df7a69b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xtv_stubs\src">
+      <UniqueIdentifier>{7a9e7e9e-d7e7-4411-8ba6-a182a0857eb9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xtv_stubs\src\CI_Stubs">
+      <UniqueIdentifier>{81960fe0-08ff-47fe-8cdc-71fcbf16edc9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xtv_stubs\src\ClientDataUtils_Stubs">
+      <UniqueIdentifier>{29047b5f-c096-4047-9a83-5010e7693150}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualSetup_Stubs">
+      <UniqueIdentifier>{24e7bf79-00b7-474c-95d6-d56e82456fe9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs">
+      <UniqueIdentifier>{565122a6-dbe8-4aaa-9077-7a29814e0798}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\framework">
+      <UniqueIdentifier>{c10330cf-864d-4d95-a1c6-510148c26b1d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\plugins_repository">
+      <UniqueIdentifier>{8d39d770-35e7-47a3-8410-3df6861cc54c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\projects">
+      <UniqueIdentifier>{82522fdd-4f5f-48f2-8f41-65a17493cc48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\test">
+      <UniqueIdentifier>{373a97b7-284b-4dc8-af23-5340505b7349}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\test\cunit">
+      <UniqueIdentifier>{dc869f10-bec1-4cae-9a55-218c0bef6e4e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\projects\mor">
+      <UniqueIdentifier>{29c87cb0-0a58-4aff-8a2f-749bb127b117}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\framework\rcm_utils">
+      <UniqueIdentifier>{9a7caec2-2fe1-43c4-9942-a44cb5b986c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\framework\rcm_utils\src">
+      <UniqueIdentifier>{3d66fc3e-cb02-4933-8d1d-28b77bd2f0d1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\plugins_repository\generic">
+      <UniqueIdentifier>{496b311e-b3da-4c78-ae2f-0d5eff1e8178}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\plugins_repository\mor_flavor">
+      <UniqueIdentifier>{0edb1f48-56d9-481b-bae6-d6fc82c8a28f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor">
+      <UniqueIdentifier>{2a8c6362-d6fa-4f6c-9b67-4a75555fb5f6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\framework\src">
+      <UniqueIdentifier>{d7a2315d-583b-4ee9-852f-541d1c73b311}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\nds\xtvser\rcm\projects\mor\stubs">
+      <UniqueIdentifier>{a348d708-6776-4d4b-909f-4475268a3fbc}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+    <None Include="framework\src\makefile">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </None>
+    <None Include="framework\src\src.mk">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Automated\Automated.c">
+      <Filter>Source Files\nds\tools\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\CUError.c">
+      <Filter>Source Files\nds\tools\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\MyMem.c">
+      <Filter>Source Files\nds\tools\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\TestDB.c">
+      <Filter>Source Files\nds\tools\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\TestRun.c">
+      <Filter>Source Files\nds\tools\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\Util.c">
+      <Filter>Source Files\nds\tools\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xosglue\windows\src\mem_man.c">
+      <Filter>Source Files\nds\xtvser\xosglue</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xosglue\windows\src\portwin.c">
+      <Filter>Source Files\nds\xtvser\xosglue</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xosglue\general\src\xosglue_defs.c">
+      <Filter>Source Files\nds\xtvser\xosglue</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\diskprint.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\mil_log.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\runtime.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\serialprint.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\skyplus_epg.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\xdbg_fs_xtvfs.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\xdebug.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xdebug\src\xsnprintf.c">
+      <Filter>Source Files\nds\xtvser\xdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_alarm.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_conn.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_misc.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_program.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_sems.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_setup.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_time.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_time_utils.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\stubs_xtt367.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\CI_Stubs\src\xi64api_ci_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\CI_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ClientDataUtils_Stubs\src\xclient_cdu_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ClientDataUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ClientDataUtils_Stubs\src\xpvr_cdu_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ClientDataUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualSetup_Stubs\src\deviceman_ms_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualSetup_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualSetup_Stubs\src\xsetup_ms_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualSetup_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\alarm_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\pvr_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\tdate_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_client_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_pvr_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_setup_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_utils_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_xdevman_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\xi64api_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\xsetup_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\xtv_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\type2str_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\manual_sized_xquota.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtvser_test_utils</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\sqlite_xcatalog_sim.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtvser_test_utils</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\sqlite3.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtvser_test_utils</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\TestResource.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtvser_test_utils</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\windows_xtvfs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtvser_test_utils</Filter>
+    </ClCompile>
+    <ClCompile Include="projects\mor\src\assignment_policy.c">
+      <Filter>Source Files\nds\xtvser\rcm\projects\mor</Filter>
+    </ClCompile>
+    <ClCompile Include="projects\mor\src\configurator.c">
+      <Filter>Source Files\nds\xtvser\rcm\projects\mor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\rcm_utils\src\array_list.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\rcm_utils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\rcm_utils\src\observed_container.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\rcm_utils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\rcm_utils\src\rcm_descriptor.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\rcm_utils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\rcm_utils\src\rcm_mem_allocator.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\rcm_utils\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\assigner.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\cm_api.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\conflict.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\conflict_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\conflict_private.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\conflict_query.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\conflict_session.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\contexts_manager.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\coordinator.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\fw_obc_views.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\job.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\job_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\job_private.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\job_resources.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\jobs_api.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\rcm_cfg.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\resource_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\resource_uses.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\rm_api.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\views_manager.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\watcher.c">
+      <Filter>Source Files\nds\xtvser\rcm\framework\src</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\cdl_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\cdl_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\da_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\da_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\disk_book_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\disk_imm_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\disk_resource_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\disk_resource_instance.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\disk_save_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\fast_forward.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\ip_resource_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\ip_resource_instance.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\job_resources_private.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\live_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\live_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\proj_obc_views.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\rb_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\rb_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\rcm_proj_funcs.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\recording_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\recording_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\reminder_book_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\resolve_instructions.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\tuner_book_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\tuner_imm_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\tuner_resource_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\tuner_resource_instance.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\mor_flavor\src\conflict_policy.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\mor_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\sky_flavor\src\disk_book_conf.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\sky_flavor\src\disk_imm_conf.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\sky_flavor\src\disk_save_conf.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\sky_flavor\src\reminder_book_conf.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\sky_flavor\src\tuner_book_conf.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\sky_flavor\src\tuner_imm_conf.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs\src\alarm_mtu_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs\src\tdate_mtu_stubs.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="projects\mor\stubs\project_stubs.c">
+      <Filter>Source Files\nds\xtvser\rcm\projects\mor\stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\1min_before_test\rcm_test_1min_before.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\dbc_test\rcm_test_disk_book_conflict.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\dic_conflict\rcm_test_disk_imm_conflict.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\external_disk_test\rcm_test_external_disk.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\job_assignment_test\rcm_test_job_assignment.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\pip_test\rcm_test_pip_get_conflict_handle.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\pip_test\rcm_test_pip_live_creation.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\pip_test\rcm_test_pip_tic.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\tbc_test\rcm_test_booking_conflict.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\tic_test\rcm_test_channel_change.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\fcz_test\rcm_test_main_pip_fcz_live.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\utils\rcm_test_basic_steps.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\utils\RCMUnit.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\utils\xtv_cunit_simulators_and_stubs.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_locator_core.c">
+      <Filter>Source Files\nds\xtvser\test_tools\xstubs_middleware\src</Filter>
+    </ClCompile>
+    <ClCompile Include="projects\mor\src\rcm_if_generic.c">
+      <Filter>Source Files\nds\xtvser\rcm\projects\mor</Filter>
+    </ClCompile>
+    <ClCompile Include="projects\mor\src\rcm_if_pip.c">
+      <Filter>Source Files\nds\xtvser\rcm\projects\mor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\cont_str_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\decoder_resource_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\decoder_resource_instance.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\cont_str_test\rcm_test_cont_str_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\transcode_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\transcode_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\cont_str_test\rcm_test_transcode_job.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\sky_flavor\src\decoder_imm_conf.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\sky_flavor</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\decoder_imm_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="plugins_repository\generic\src\cont_str_factory.c">
+      <Filter>Source Files\nds\xtvser\rcm\plugins_repository\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\rcm_db_provide.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\src\rcm_internal_db.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\CEpg.cpp">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+    <ClCompile Include="test\cunit\src\rcm_test_prime_time\rcm_test_prime_time.c">
+      <Filter>Source Files\nds\xtvser\rcm\test\cunit</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

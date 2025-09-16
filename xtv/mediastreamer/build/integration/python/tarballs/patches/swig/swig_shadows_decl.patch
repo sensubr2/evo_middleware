@@ -1,0 +1,143 @@
+diff -crB ./Lib/python/pyrun.swg ../swig-orig/Lib/python/pyrun.swg
+*** ./Lib/python/pyrun.swg	2011-03-01 10:26:51.000000000 +0200
+--- ../swig-orig/Lib/python/pyrun.swg	2011-03-01 10:23:13.000000000 +0200
+***************
+*** 1209,1215 ****
+  */
+  
+  SWIGRUNTIME PyObject* 
+! SWIG_Python_NewShadowInstance(SwigPyClientData *data, PyObject *swig_this_in)
+  {
+  #if (PY_VERSION_HEX >= 0x02020000)
+    PyObject *inst = 0;
+--- 1209,1215 ----
+  */
+  
+  SWIGRUNTIME PyObject* 
+! SWIG_Python_NewShadowInstance(SwigPyClientData *data, PyObject *swig_this)
+  {
+  #if (PY_VERSION_HEX >= 0x02020000)
+    PyObject *inst = 0;
+***************
+*** 1224,1245 ****
+  	if (dict == NULL) {
+  	  dict = PyDict_New();
+  	  *dictptr = dict;
+! 	  PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+  	}
+        }
+  #else
+        PyObject *key = SWIG_This();
+!       PyObject_SetAttr(inst, key, swig_this_in);
+  #endif
+      }
+    } else {
+  #if PY_VERSION_HEX >= 0x03000000
+      inst = PyBaseObject_Type.tp_new((PyTypeObject*) data->newargs, Py_None, Py_None);
+!     PyObject_SetAttr(inst, SWIG_This(), swig_this_in);
+      Py_TYPE(inst)->tp_flags &= ~Py_TPFLAGS_VALID_VERSION_TAG;
+  #else
+      PyObject *dict = PyDict_New();
+!     PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+      inst = PyInstance_NewRaw(data->newargs, dict);
+      Py_DECREF(dict);
+  #endif
+--- 1224,1245 ----
+  	if (dict == NULL) {
+  	  dict = PyDict_New();
+  	  *dictptr = dict;
+! 	  PyDict_SetItem(dict, SWIG_This(), swig_this);
+  	}
+        }
+  #else
+        PyObject *key = SWIG_This();
+!       PyObject_SetAttr(inst, key, swig_this);
+  #endif
+      }
+    } else {
+  #if PY_VERSION_HEX >= 0x03000000
+      inst = PyBaseObject_Type.tp_new((PyTypeObject*) data->newargs, Py_None, Py_None);
+!     PyObject_SetAttr(inst, SWIG_This(), swig_this);
+      Py_TYPE(inst)->tp_flags &= ~Py_TPFLAGS_VALID_VERSION_TAG;
+  #else
+      PyObject *dict = PyDict_New();
+!     PyDict_SetItem(dict, SWIG_This(), swig_this);
+      inst = PyInstance_NewRaw(data->newargs, dict);
+      Py_DECREF(dict);
+  #endif
+***************
+*** 1249,1255 ****
+  #if (PY_VERSION_HEX >= 0x02010000)
+    PyObject *inst;
+    PyObject *dict = PyDict_New();
+!   PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+    inst = PyInstance_NewRaw(data->newargs, dict);
+    Py_DECREF(dict);
+    return (PyObject *) inst;
+--- 1249,1255 ----
+  #if (PY_VERSION_HEX >= 0x02010000)
+    PyObject *inst;
+    PyObject *dict = PyDict_New();
+!   PyDict_SetItem(dict, SWIG_This(), swig_this);
+    inst = PyInstance_NewRaw(data->newargs, dict);
+    Py_DECREF(dict);
+    return (PyObject *) inst;
+***************
+*** 1271,1284 ****
+  #ifdef Py_TPFLAGS_GC
+    PyObject_GC_Init(inst);
+  #endif
+!   PyDict_SetItem(inst->in_dict, SWIG_This(), swig_this_in);
+    return (PyObject *) inst;
+  #endif
+  #endif
+  }
+  
+  SWIGRUNTIME void
+! SWIG_Python_SetSwigThis(PyObject *inst, PyObject *swig_this_in)
+  {
+   PyObject *dict;
+  #if (PY_VERSION_HEX >= 0x02020000) && !defined(SWIG_PYTHON_SLOW_GETSET_THIS)
+--- 1271,1284 ----
+  #ifdef Py_TPFLAGS_GC
+    PyObject_GC_Init(inst);
+  #endif
+!   PyDict_SetItem(inst->in_dict, SWIG_This(), swig_this);
+    return (PyObject *) inst;
+  #endif
+  #endif
+  }
+  
+  SWIGRUNTIME void
+! SWIG_Python_SetSwigThis(PyObject *inst, PyObject *swig_this)
+  {
+   PyObject *dict;
+  #if (PY_VERSION_HEX >= 0x02020000) && !defined(SWIG_PYTHON_SLOW_GETSET_THIS)
+***************
+*** 1289,1300 ****
+       dict = PyDict_New();
+       *dictptr = dict;
+     }
+!    PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+     return;
+   }
+  #endif
+   dict = PyObject_GetAttrString(inst, (char*)"__dict__");
+!  PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+   Py_DECREF(dict);
+  } 
+  
+--- 1289,1300 ----
+       dict = PyDict_New();
+       *dictptr = dict;
+     }
+!    PyDict_SetItem(dict, SWIG_This(), swig_this);
+     return;
+   }
+  #endif
+   dict = PyObject_GetAttrString(inst, (char*)"__dict__");
+!  PyDict_SetItem(dict, SWIG_This(), swig_this);
+   Py_DECREF(dict);
+  } 
+  
+Only in .: swig_shadows_decl.patch

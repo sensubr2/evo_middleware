@@ -1,0 +1,16 @@
+#! /bin/sh
+make \
+NDS_BUILD_ROOT=c:/temp/output \
+NDS_PLATFORM=stm_stm_st20_os20_mb390_01 \
+NDS_STB=b_pc_win_01_01 \
+NDS_PROJECT=test_chain \
+NDS_HOST=win32 \
+NDS_BUILD_TYPE=debug \
+CDI_VERSION=issue4_4 \
+ENABLE_PVR=true \
+ENABLE_DISK=true \
+HIGH_API=xtt432 \
+PRODUCT_IDENTIFIER=FusionII \
+MEM_ALLOC=os_malloc \
+$1
+

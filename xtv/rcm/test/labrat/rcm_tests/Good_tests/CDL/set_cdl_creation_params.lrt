@@ -1,0 +1,39 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=in_prog_id (Input))</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="in_prog_id" ExpectedValue="" IsExpGetRef="" IsGetRef="in_prog_id.Param" IsSetRef="g_prog_id1" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>1</Minor>
+    <Details>LRT_CTL_SetGlobalUShort(val=in_prog_handle (Input))</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUShort()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUShort()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned short*" TId="E_LRT_SER_TYPE_unsignedshort" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="ushort" Value="in_prog_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="in_prog_handle.Param" IsSetRef="g_prog_handle1" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>2</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=in_cdl_expected_size (Input))</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="in_cdl_expected_size" ExpectedValue="" IsExpGetRef="" IsGetRef="in_cdl_expected_size.Param" IsSetRef="g_expected_size_600" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

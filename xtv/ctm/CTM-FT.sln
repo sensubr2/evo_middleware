@@ -1,0 +1,98 @@
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StateMachine", "Internals\StateMachine\StateMachine.vcproj", "{70CE27C7-AE1D-4A80-90EC-67F572A440CE}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FT", "FT\FT.vcproj", "{9A2764DD-66D9-4D7A-9ED2-BEB69D0A5FA3}"
+	ProjectSection(ProjectDependencies) = postProject
+		{0FB48151-50E4-4FFD-A862-8DC0E89900ED} = {0FB48151-50E4-4FFD-A862-8DC0E89900ED}
+		{646248CC-5D9C-49AA-8471-577793ED4C58} = {646248CC-5D9C-49AA-8471-577793ED4C58}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CTM", "CTM\CTM.vcproj", "{A8BCFBD0-68E9-40E4-965B-ADD12E23596A}"
+	ProjectSection(ProjectDependencies) = postProject
+		{0FB48151-50E4-4FFD-A862-8DC0E89900ED} = {0FB48151-50E4-4FFD-A862-8DC0E89900ED}
+		{646248CC-5D9C-49AA-8471-577793ED4C58} = {646248CC-5D9C-49AA-8471-577793ED4C58}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ActiveObject", "Internals\ActiveObject\ActiveObject.vcproj", "{0FB48151-50E4-4FFD-A862-8DC0E89900ED}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Utils", "Internals\Utils\Utils.vcproj", "{646248CC-5D9C-49AA-8471-577793ED4C58}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TocReader", "Internals\TocReader\TocReader.vcproj", "{EE1BBD14-F8E1-420E-8EB6-7900DCE655F1}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Externals", "Externals\Externals.vcproj", "{29E54AF4-ABB7-475B-BD99-88FF50D75B33}"
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 8
+		SccProjectName0 = CTM-FT
+		SccLocalPath0 = .
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = false
+		SccProjectUniqueName1 = CTM\\CTM.vcproj
+		SccLocalPath1 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection1 = CTM\\
+		SccProjectUniqueName2 = FT\\FT.vcproj
+		SccLocalPath2 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection2 = FT\\
+		SccProjectUniqueName3 = Internals\\StateMachine\\StateMachine.vcproj
+		SccLocalPath3 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection3 = Internals\\StateMachine\\
+		SccProjectUniqueName4 = Internals\\ActiveObject\\ActiveObject.vcproj
+		SccLocalPath4 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection4 = Internals\\ActiveObject\\
+		SccProjectUniqueName5 = Internals\\Utils\\Utils.vcproj
+		SccLocalPath5 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection5 = Internals\\Utils\\
+		SccProjectUniqueName6 = Internals\\TocReader\\TocReader.vcproj
+		SccLocalPath6 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection6 = Internals\\TocReader\\
+		SccProjectUniqueName7 = Externals\\Externals.vcproj
+		SccLocalPath7 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection7 = Externals\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{70CE27C7-AE1D-4A80-90EC-67F572A440CE}.Debug|Win32.ActiveCfg = Debug|Win32
+		{70CE27C7-AE1D-4A80-90EC-67F572A440CE}.Debug|Win32.Build.0 = Debug|Win32
+		{70CE27C7-AE1D-4A80-90EC-67F572A440CE}.Release|Win32.ActiveCfg = Release|Win32
+		{70CE27C7-AE1D-4A80-90EC-67F572A440CE}.Release|Win32.Build.0 = Release|Win32
+		{9A2764DD-66D9-4D7A-9ED2-BEB69D0A5FA3}.Debug|Win32.ActiveCfg = Debug|Win32
+		{9A2764DD-66D9-4D7A-9ED2-BEB69D0A5FA3}.Debug|Win32.Build.0 = Debug|Win32
+		{9A2764DD-66D9-4D7A-9ED2-BEB69D0A5FA3}.Release|Win32.ActiveCfg = Release|Win32
+		{9A2764DD-66D9-4D7A-9ED2-BEB69D0A5FA3}.Release|Win32.Build.0 = Release|Win32
+		{A8BCFBD0-68E9-40E4-965B-ADD12E23596A}.Debug|Win32.ActiveCfg = Debug|Win32
+		{A8BCFBD0-68E9-40E4-965B-ADD12E23596A}.Debug|Win32.Build.0 = Debug|Win32
+		{A8BCFBD0-68E9-40E4-965B-ADD12E23596A}.Release|Win32.ActiveCfg = Release|Win32
+		{A8BCFBD0-68E9-40E4-965B-ADD12E23596A}.Release|Win32.Build.0 = Release|Win32
+		{0FB48151-50E4-4FFD-A862-8DC0E89900ED}.Debug|Win32.ActiveCfg = Debug|Win32
+		{0FB48151-50E4-4FFD-A862-8DC0E89900ED}.Debug|Win32.Build.0 = Debug|Win32
+		{0FB48151-50E4-4FFD-A862-8DC0E89900ED}.Release|Win32.ActiveCfg = Release|Win32
+		{0FB48151-50E4-4FFD-A862-8DC0E89900ED}.Release|Win32.Build.0 = Release|Win32
+		{646248CC-5D9C-49AA-8471-577793ED4C58}.Debug|Win32.ActiveCfg = Debug|Win32
+		{646248CC-5D9C-49AA-8471-577793ED4C58}.Debug|Win32.Build.0 = Debug|Win32
+		{646248CC-5D9C-49AA-8471-577793ED4C58}.Release|Win32.ActiveCfg = Release|Win32
+		{646248CC-5D9C-49AA-8471-577793ED4C58}.Release|Win32.Build.0 = Release|Win32
+		{EE1BBD14-F8E1-420E-8EB6-7900DCE655F1}.Debug|Win32.ActiveCfg = Debug|Win32
+		{EE1BBD14-F8E1-420E-8EB6-7900DCE655F1}.Debug|Win32.Build.0 = Debug|Win32
+		{EE1BBD14-F8E1-420E-8EB6-7900DCE655F1}.Release|Win32.ActiveCfg = Release|Win32
+		{EE1BBD14-F8E1-420E-8EB6-7900DCE655F1}.Release|Win32.Build.0 = Release|Win32
+		{29E54AF4-ABB7-475B-BD99-88FF50D75B33}.Debug|Win32.ActiveCfg = Debug|Win32
+		{29E54AF4-ABB7-475B-BD99-88FF50D75B33}.Debug|Win32.Build.0 = Debug|Win32
+		{29E54AF4-ABB7-475B-BD99-88FF50D75B33}.Release|Win32.ActiveCfg = Release|Win32
+		{29E54AF4-ABB7-475B-BD99-88FF50D75B33}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

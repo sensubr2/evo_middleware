@@ -1,0 +1,26 @@
+<LrtData>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_Stubs_Term()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_Stubs_Term()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="LRT_CTL_ResetCutInternalContext()" Direction="ACTIVE" ReturnType="int" ReturnTId="E_LRT_SER_TYPE_int" CSharpType="int"&gt;&lt;Return Name="retVal" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_ResetCutInternalContext()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

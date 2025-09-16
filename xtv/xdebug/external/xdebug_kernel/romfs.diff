@@ -1,0 +1,15 @@
+--- romfs/root/rc.user	2009-03-24 17:21:47.001461000 +0200
++++ romfs/root/rc.user.nondebug	2009-03-26 09:38:41.000280000 +0200
+@@ -148,6 +148,12 @@
+    /NDS/bin/mor_epg_ViasatPVR
+ fi
+ 
++if [ -e /NDS/bin/xdebug.ko ]; then
++    echo "Found XDebug PM support"
++    insmod /NDS/bin/xdebug.ko xdebug_address=267386880 xdebug_size=1048576;
++    mknod /dev/xdebug c 32 0
++fi
++
+ # Run EPG if it is there
+ if [ -e /NDS/bin/mor_epg_ViasatPVR ]; then
+    echo "Found EPG"

@@ -1,0 +1,9 @@
+Release Notes XTV Media Access
+
+Ver 1.7
+1. Add 2 new functions for recovery from power cut: XTVMA_TruncateRec and XTVMA_GetRecSafeTime.
+
+Ver 1.22
+1. Move from NDS porting layer to XTV porting layer.
+2. Add stub to enable using both the old way of debug printings or the new way (by using the NEW_DEBUG 
+    precompilation definition).

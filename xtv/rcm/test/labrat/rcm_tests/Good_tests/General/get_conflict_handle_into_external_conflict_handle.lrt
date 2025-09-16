@@ -1,0 +1,19 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>XRCM_GetConflictHandle(param_bag=conflict_params_bag, client=epg_client_id, p_conflict_handle=?, p_exists=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>5</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>x37_gen</Api_x0020_Name>
+    <Function_x0020_Name>XRCM_GetConflictHandle()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="XRCM_GetConflictHandle()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="param_bag" Type="XRCM_CONFLICT_PARAMS_HANDLE" TId="E_LRT_SER_TYPE_XRCM_CONFLICT_PARAMS_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="conflict_params_bag" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="conflict_params_bag" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="client" Type="XCLIENT_ID" TId="E_LRT_SER_TYPE_XCLIENT_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="epg_client_id" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="epg_client_id" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="p_conflict_handle" Type="XRCM_CONFLICT_HANDLE*" TId="E_LRT_SER_TYPE_XRCM_CONFLICT_HANDLE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="!=XRCM_CONFLICT_HANDLE_ILLEGAL" OnError="" Check="!=" IsExpGetRef="" IsGetRef="" IsSetRef="external_conflict_handle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="p_exists" Type="XBOOL*" TId="E_LRT_SER_TYPE_XBOOL" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="XTRUE" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="xbool*" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="indexpage" kind="page">
+    <compoundname>index</compoundname>
+    <title>xpvr Testing Plan</title>
+    <detaileddescription>
+<para><simplesect kind="author"><para>Prince Gupta </para></simplesect>
+<simplesect kind="version"><para>1.0.0 </para></simplesect>
+<simplesect kind="date"><para>22/12/2010</para></simplesect>
+</para><sect1 id="index_1Document">
+<title>Information &amp; Copyright</title>
+<para>Document Title: XTV: xpvr Test plan <linebreak/>
+ Document Number: <linebreak/>
+ Release date: <linebreak/>
+ Owner: MathuS <linebreak/>
+ Writer: Prince Gupta <linebreak/>
+ Classification: Confidential <linebreak/>
+ Restricted to: NDS &amp; Approved Recipients <linebreak/>
+ © NDS Limited 2010. All rights reserved. <linebreak/>
+<linebreak/>
+</para><para>This file and the information contained in it is confidential and the property of NDS Limited. The technologies herein may be the subject of patents pending and granted or other similar protection. This document must not be used for commercial purposes other than your own internal discussions, nor copied, disclosed, reproduced, stored in a retrieval stem, or transmitted in any form or by any means (electronic, mechanical, photocopying, recording, or otherwise), or otherwise used, whether in whole or in part except in accordance with the prior written agreement of NDS Limited. NDS Limited reserves the right to request the return of this document at any time and any copies thereto. NDS Limited standard terms and conditions apply unless specific supply terms have been mutually agreed in writing.</para></sect1>
+<sect1 id="index_1References">
+<title>References</title>
+<para>list of documents and other reference sources containing information that may be essential to understanding topics in this document. <linebreak/>
+</para><para><ulink url="C:\Documents and Settings\princeg\Desktop">XPVR_cunit_basic_guide </ulink> </para></sect1>
+<sect1 id="index_1Introduction">
+<title>Introduction</title>
+<para>This document came to describe the xpvr testing plan. <linebreak/>
+ The xpvr testing is done using cunit.This Test Plan tests various functionalities of PVR like live,record, playback etc. To test these functionalities various stubs of different components are written which interact with PVR.</para><para><linebreak/>
+ </para></sect1>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

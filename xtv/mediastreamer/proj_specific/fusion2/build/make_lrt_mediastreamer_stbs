@@ -1,0 +1,3 @@
+#! /bin/sh
+sh components/tests/labrat/src/runmake_lrt.sh media_services msm stbs -s mediastreamer LABRAT_FOR_FUSION __DIAG_DEBUG
+

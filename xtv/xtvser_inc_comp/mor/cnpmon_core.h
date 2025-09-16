@@ -1,0 +1,1 @@
+../../../HAL/cnpmon/export/cnpmon_core.h

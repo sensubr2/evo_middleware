@@ -1,0 +1,51 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>msl allocate live resources.lrt</Name>
+    <FullName>.\msl allocate live resources.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>serviceId.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="serviceId" Type="MSL_SRV_STREAM_SVL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="g_serviceId" ExpectedValue="" IsExpGetRef="" IsGetRef="g_serviceId" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="MSL_SRV_STREAM_SVL" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>2</NumberOfOutParameters>
+    <OutParameter1Name>destinationLocator.Output</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="destinationLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_liveDestLocator" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <OutParameter2Name>sourceLocator.Output</OutParameter2Name>
+    <OutParameter2XML>&lt;Param Name="sourceLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_liveSourceLocator" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter2XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl mcm open session.lrt</Name>
+    <FullName>.\msl mcm open session.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>1</NumberOfOutParameters>
+    <OutParameter1Name>McmSessionHandle.Output</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="McmSessionHandle" Type="MCM_MEDIACONN_SESSION*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_mcmSessionHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl start live.lrt</Name>
+    <FullName>.\msl start live.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>LiveSourceLocator.Input</InParameter1Name>
+    <InParameter1XML>&lt;Sub1 Name="LiveSourceLocator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_liveSourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="g_liveSourceLocator" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter1XML>
+    <InParameter2Name>LiveDestinationLocator.Input</InParameter2Name>
+    <InParameter2XML>&lt;Sub1 Name="LiveDestinationLocator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_liveDestLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="g_liveDestLocator" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter2XML>
+    <InParameter3Name>McmSessionHandle.Input</InParameter3Name>
+    <InParameter3XML>&lt;Param Name="McmSessionHandle" Type="MCM_MEDIACONN_SESSION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_mcmSessionHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_mcmSessionHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter3XML>
+    <NumberOfOutParameters>2</NumberOfOutParameters>
+    <OutParameter1Name>LiveMdmHandle.Output</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="LiveMdmHandle" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_mdmLiveHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <OutParameter2Name>LiveMcmHandle.Output</OutParameter2Name>
+    <OutParameter2XML>&lt;Param Name="LiveMcmHandle" Type="MCM_MEDIACONN_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_mcmLiveHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter2XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

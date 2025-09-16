@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrsData Ver="" Comment="" ReqTokens="">
+  <LrsTable>
+    <Name>2000_KP_EVEN.lrs</Name>
+    <FullName>.\2000_KP_EVEN.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>2001_KP_ODD.lrs</Name>
+    <FullName>.\2001_KP_ODD.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+</LrsData>

@@ -1,0 +1,17 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalStr(val="mp2s_2ad\str.str")</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalStr()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalStr()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="char*" TId="E_LRT_SER_TYPE_char" Len="256" InOut="INOUT" Union="FALSE" Callback="" CSharpType="sbyte" Value="&amp;quot;mp2s_2ad\str.str&amp;quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_filename" ChildSelected="FALSE" UnionIndex="-1" HandleInput="ASCII" Enum="" RealLen="256"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

@@ -1,0 +1,4 @@
+./suites/record_sanity.sut
+./suites/playback_sanity.sut
+./suites/rb_sanity.sut
+^

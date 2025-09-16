@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s" kind="group">
+    <compoundname>RB_PLAY_BASIC_TESTS</compoundname>
+    <title>Basic Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1ge220c772b1a64a4cac7eedce2609cf23" prot="public" static="no">
+        <name>RB_PLAY_TESTS_1</name>
+        <initializer>&quot;[6.1] RB Play start&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.1]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="364" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="364" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g53c93f6bfe409afe3bb907308d1b85a4" prot="public" static="no">
+        <name>RB_PLAY_TESTS_2</name>
+        <initializer>&quot;[6.2] RB Play stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.2]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="365" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="365" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g998feb7e05675a9fa17ec4a94bd71859" prot="public" static="no">
+        <name>RB_PLAY_TESTS_3</name>
+        <initializer>&quot;[6.3] RB Play, RB stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.3]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="366" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="366" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1gf41a24bd4d679be17b5d01e422f11ed1" prot="public" static="no">
+        <name>RB_PLAY_TESTS_4</name>
+        <initializer>&quot;[6.4] RB Split start&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.4]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="367" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="367" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g58fdf60bf65aeeac2507105de8cc18f6" prot="public" static="no">
+        <name>RB_PLAY_TESTS_5</name>
+        <initializer>&quot;[6.5] RB Split stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.5]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="368" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="368" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1gd19de24c85789e35d3131a1dd263cc24" prot="public" static="no">
+        <name>RB_PLAY_TESTS_6</name>
+        <initializer>&quot;[6.6] RB Split, RB stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.6]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="369" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="369" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Basic tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

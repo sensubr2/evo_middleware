@@ -1,0 +1,26 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="RCM_SetJobPriority()" Direction="ACTIVE" ReturnType="XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="job" Type="XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="job_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="priority" Type="E_JOB_PRIORITY" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_JOB_PRIORITY_DATA_ACQUISITION_HIGH" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_E_JOB_PRIORITY" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>rcm</Api_x0020_Name>
+    <Function_x0020_Name>RCM_SetJobPriority()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="CB_RCM_AddClient_p_client0_perform_instructions()" Direction="PASSIVE_MOCK" ReturnType="void" CSharpType="void"&gt;&lt;Param Name="instruction_iterator" Type="RCM_INSTRUCTION_ITERATOR" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="instruction_handle1" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>rcm</Api_x0020_Name>
+    <Function_x0020_Name>CB_RCM_AddClient_p_client0_perform_instructions()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask_Mock</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

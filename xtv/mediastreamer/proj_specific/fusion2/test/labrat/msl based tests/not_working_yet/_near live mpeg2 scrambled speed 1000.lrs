@@ -1,0 +1,44 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>configure mpeg2 scrambled.lrt</Name>
+    <FullName>.\configure mpeg2 scrambled.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>configure append off.lrt</Name>
+    <FullName>.\configure append off.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>configure near live.lrt</Name>
+    <FullName>.\configure near live.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>near live speed 1000.lrs</Name>
+    <FullName>.\near live speed 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

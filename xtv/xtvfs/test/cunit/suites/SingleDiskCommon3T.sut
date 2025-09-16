@@ -1,0 +1,38 @@
+## File: SingleDiskCommon3T.sut
+## Desc: for disks of size > 2T
+##   starts by filling the disk with over 2 Terabytes of data
+init_fill3Tdisk
+TestXtvfsWriteAfterCutFromHead
+StreamFileSizeTests
+PosixStreamWrite2GbTest
+GcTruncateWriteTest
+WriteStreamTest
+ReadRWFileTest
+PosixTruncateTest1
+StreamTest0
+PosixTruncateSimpleTest
+PosixLittleHoleTest
+StreamFileTest
+WriteAfterGCTest
+AcceleratedGCTest
+ReadAfterEOFTest
+DataFileTest
+StreamAppendTest
+RmDirFileTest
+StreamDataFileTest
+FileModificationTimeTest
+OpenConcurrentStreamFiles
+AccPosPowerFailureAfterGcSizeTest
+FileDeleteTest
+SetSizeStreamTest
+StreamWriteReadTest
+ManyRmDirTest
+Cut2Test
+FileCacheAfterTruncate
+ReclaimAndTinyGcTest
+WriteAfterEOFTest
+WriteToHoleTest
+WriteMiddleStreamTest
+AppendModeTest
+FilesAfterReboot
+^

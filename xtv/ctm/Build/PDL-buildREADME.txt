@@ -1,0 +1,6 @@
+- add ctm_ft and pdlsm to W:\nds_tree\nds\xtvser\xtvser.make
+- add ALL_GHS_LIBRARIES += $(MKDIR)/ghs405/libsedgnoe.a to W:\hermes_tree\targets\hermes\opentv\make\link.mak
+- add pdlsm.lib and ctm_ft.lib to W:\hermes_tree\targets\hermes\opentv\make\link.mak
+- copying libsedgnoe.a and libsedgnoe.dba to W:\hermes_tree\drvs\bcm7038\BSSS\MySky\ghs405
+- add hermesCPP.bat to W:\nds_tree\nds\xtvser
+- build.bat is changed to error code propagation

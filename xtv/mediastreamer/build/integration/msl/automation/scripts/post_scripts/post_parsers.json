@@ -1,0 +1,36 @@
+{
+    "parsers": [
+        {
+            "name"          : "SYSYTEMOBJ_LEAK",
+            "cmd"           : "python $0/find_obj_leak.py $1",
+            "file_filter"   : "log*.txt*",
+            "platforms"     : "ALL",
+            "is_default"    : true
+        },
+        {
+            "name"          : "TUNE_PROBLEMS",
+            "cmd"           : "bash $0/find_tune_problems.sh $1",
+            "file_filter"   : "log*.txt*",
+            "platforms"     : "ALL",
+            "is_default"    : true
+        },
+        
+        {
+            "name"          : "CPU_MONITOR",
+            "cmd"           : "python $0/parse_CPUMON.py $1",
+            "file_filter"   : "log*.txt*",
+            "platforms"     : "ALL",
+            "is_default"    : false
+        },
+        
+        {
+            "name"          : "CDI_TRACKER_PROBLEMS",
+            "cmd"           : "bash $0/find_cdi_tracker_issue.sh $1",
+            "file_filter"   : "serial_log*.txt*",
+            "platforms"     : "ALL",
+            "is_default"    : true
+        }
+        
+        
+    ]
+}

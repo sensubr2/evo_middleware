@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<project name="PDL" default="all">
+	<description>Builds PDL</description>
+	<property name="GBSBuild.dir" value="*****"/>             <!-- EPGBuild directory - full path -->
+	<property name="CompilersRoot.dir" value="*****"/>  <!-- Compilers root directory full path -
+									MUST be entered from command line -->
+	<property name="XTVRoot.dir" value="*****"/> <!-- Full path to the *nds* subdirectory -->
+	<property name="MSRoot.dir" value="*****"/> <!-- Full path to the *CMS_MEDIA_SERVICES* subdirectory -->
+	<property name="PDLRoot.dir" value="*****"/> <!-- Full path to the *CTM_FT* subdirectory -->
+	<condition property="isNativeCode">
+		<istrue value="true"/>
+	</condition>
+	<property file="${PDLRoot.dir}/build.props"/>
+
+	<target name="help">
+		<loadfile srcfile="${PDLRoot.dir}/readme.txt" property="help.prop"/>
+		<echo message="${help.prop}"/>
+	</target>
+
+	<target name="all">
+		<antcall inheritall="true" target="repairOTVIncs"/>
+		<ant antfile="${GBSBuild.dir}/Common/configuration.xml" target="all"/>
+	</target>
+
+	<target name="repairOTVIncs">
+		<property name="OTVHHeader.name" value="opentvx"/>
+		<property name="OTVNativeIncs.dir" value="${XTVRoot.dir}/../opentv/include"/>
+		<ant antfile="${GBSBuild.dir}/Common/headers2cpp.xml" target="all"/>
+	</target>
+</project>

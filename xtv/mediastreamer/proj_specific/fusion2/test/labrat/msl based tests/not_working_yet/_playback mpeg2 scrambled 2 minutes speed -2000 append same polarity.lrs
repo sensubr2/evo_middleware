@@ -1,0 +1,33 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>configure mpeg2 scrambled.lrt</Name>
+    <FullName>.\configure mpeg2 scrambled.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>configure mpeg2 scrambled append same polarity.lrt</Name>
+    <FullName>.\configure mpeg2 scrambled append same polarity.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>playback 2 minutes speed -2000.lrs</Name>
+    <FullName>.\playback 2 minutes speed -2000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

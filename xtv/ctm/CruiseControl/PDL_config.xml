@@ -1,0 +1,71 @@
+<plugin name="ClearCaseViewstrapper" classname="net.sourceforge.cruisecontrol.bootstrappers.ClearCaseViewstrapper"/>
+<plugin name="ucm" classname="net.sourceforge.cruisecontrol.sourcecontrols.UCM"/>
+
+<project name="PDL" requiremodification="true">
+
+<!-- fixed properties -->
+        <dateformat format="dd/MM/yyyy HH:mm:ss"/>
+        <labelincrementer defaultLabel="${project.name}.1"/>
+
+        <property name="CC.drive" value="O:\"/>
+        <property name="vob.name" value="\TI_NDS_Middleware"/>
+        <property name="build.view" value="CruiseControl_PDL"/>
+        <property name="project.dir" value="${CC.drive}\${build.view}\${vob.name}"/>
+        <property file="${project.dir}\CTM_FT\CruiseControl\common.props"/>
+        <property name="mailmapper.file" value="${project.dir}\CTM_FT\CruiseControl\mail_mapper.props"/>
+
+        <property name="results.site" value="${site.path}/${project.name}"/>
+        <property name="status.file" value="${log.dir}/${project.name}/status.txt"/>
+        <property name="build.file" value="${project.dir}\CTM_FT\Build\build.xml"/>
+
+        <listeners>
+                <currentbuildstatuslistener file="${status.file}"/>
+        </listeners>
+        <!-- bootstrappers>
+                <ClearCasebootstrapper file="build.xml" viewpath="${project.dir}"/>
+        </bootstrappers -->
+
+        <modificationset quietperiod="${quiet.period}">
+                <ucm stream="${build.branch}" viewpath="${project.dir}" contributors="true"/>
+        </modificationset>
+
+        <schedule interval="${schedule.interval}">
+                <ant antscript="ant.bat"
+                        uselogger="true"
+                        usequiet="true"
+                        buildfile="${build.file}"
+			target="win32"/>
+        </schedule>
+
+        <log dir="${log.dir}/${project.name}">
+                <merge dir="${project.dir}\CTM_FT\junit-reports"/>
+                <merge dir="${project.dir}\PDLSM\junit-reports"/>
+                <merge dir="${project.dir}\FLM\junit-reports"/>
+	</log>
+
+
+        <publishers>
+                <!-- onsuccess>
+                        <artifactspublisher file="${jar.file}" dest="${log.dir}/${project.name}"/>
+                </onsuccess -->
+
+                <artifactspublisher dir="${project.dir}\PDLSM\PdlFit\results" dest="${log.dir}/${project.name}" subdirectory="PDLSMFit"/>
+                <artifactspublisher dir="${project.dir}\FLM\Fit\FLMFit\results" dest="${log.dir}/${project.name}" subdirectory="FLMFit"/>
+                <artifactspublisher dir="${project.dir}\FLM\Fit\FTFilter\results" dest="${log.dir}/${project.name}" subdirectory="FTFilterFit"/>
+                <artifactspublisher dir="${project.dir}\FLM\Fit\IntergatatedFit\results" dest="${log.dir}/${project.name}" subdirectory="IntegratedFit"/>
+                <artifactspublisher dir="w:\hermes_tree\targets\hermes\opentv\exe" dest="${log.dir}/${project.name}" subdirectory="Hermes"/>
+
+                <htmlemail mailhost="ILEX5.IL.NDS.COM"
+                                returnaddress="mgoldshmidt@nds.com"
+                                returnname="PDL CruiseControl"
+                                subjectprefix="[CruiseControl]: "
+                                buildresultsurl="${results.site}"
+                                logdir="${log.dir}/${project.name}"
+                                xsldir="${cc.dir}\webapps\cruisecontrol\xsl"
+                                css="${cc.dir}\webapps\cruisecontrol\css\cruisecontrol.css"
+                                spamwhilebroken="true">
+                        <always address="${always.address}"/>
+                        <propertiesmapper file="${mailmapper.file}"/>
+                </htmlemail>
+        </publishers>
+</project>

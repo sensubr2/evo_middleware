@@ -1,0 +1,33 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>init.lrt</Name>
+    <FullName>.\General\init.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>GetTuneOptions_ANY.lrt</Name>
+    <FullName>.\General\GetTuneOptions_ANY.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>term.lrt</Name>
+    <FullName>.\General\term.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrsTableData>

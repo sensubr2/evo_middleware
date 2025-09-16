@@ -1,0 +1,83 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>1</Minor>
+    <Details>LRT_CTL_SetGlobalUShort(val=0x908)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUShort()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUShort()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned short*" TId="E_LRT_SER_TYPE_unsignedshort" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="ushort" Value="0x908" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_audioPid" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>2</Minor>
+    <Details>LRT_CTL_SetGlobalUShort(val=0x907)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUShort()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUShort()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned short*" TId="E_LRT_SER_TYPE_unsignedshort" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="ushort" Value="0x907" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_pcrPid" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>3</Minor>
+    <Details>MS_TEST_BuildStreamConfig(videoCoding=MS_TEST_ENCODING_MPEG2_SD, audioCoding=MS_TEST_ENCODING_MPEG2_SD, transport=MS_TEST_TRANSPORT_MPEG2, frequency=1000000, polarity=MS_TEST_POLARITY_VERTICAL, FEC=MS_TEST_FEC_2_3, symbol_rate=2750000, stream_config={videoCoding=?, audioCoding=?, transport=?, tuningConfig={frequency=?, polarity=?, FEC=?, symbol_rate=?} ,} ,)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_BuildStreamConfig()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_BuildStreamConfig()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="videoCoding" Type="MS_TEST_ENCODING_TYPE" TId="E_LRT_SER_TYPE_MS_TEST_ENCODING_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_ENCODING_MPEG2_SD" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_ms_test_encoding_type" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="audioCoding" Type="MS_TEST_ENCODING_TYPE" TId="E_LRT_SER_TYPE_MS_TEST_ENCODING_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_ENCODING_MPEG2_SD" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_ms_test_encoding_type" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="transport" Type="MS_TEST_TRANSPORT_TYPE" TId="E_LRT_SER_TYPE_MS_TEST_TRANSPORT_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_TRANSPORT_MPEG2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_ms_test_transport_type" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="frequency" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="polarity" Type="MS_TEST_POLARITY" TId="E_LRT_SER_TYPE_MS_TEST_POLARITY" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_POLARITY_VERTICAL" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_ms_test_polarity" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="FEC" Type="MS_TEST_FEC_RATES" TId="E_LRT_SER_TYPE_MS_TEST_FEC_RATES" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_FEC_2_3" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_ms_test_fec" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="symbol_rate" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2750000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="stream_config" Type="MS_TEST_STREAM_CONFIG*" TId="E_LRT_SER_TYPE_MS_TEST_STREAM_CONFIG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="_ms_test_stream_config" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig.Comp" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub1 Name="videoCoding" Type="MS_TEST_ENCODING_TYPE" TId="E_LRT_SER_TYPE_MS_TEST_ENCODING_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig0.Global.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="_ms_test_encoding_type" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="audioCoding" Type="MS_TEST_ENCODING_TYPE" TId="E_LRT_SER_TYPE_MS_TEST_ENCODING_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig1.Global.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="_ms_test_encoding_type" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="transport" Type="MS_TEST_TRANSPORT_TYPE" TId="E_LRT_SER_TYPE_MS_TEST_TRANSPORT_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig2.Global.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="_ms_test_transport_type" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="tuningConfig" Type="MS_TEST_TUNING_CONFIG" TId="E_LRT_SER_TYPE_MS_TEST_TUNING_CONFIG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ms_test_tuning_config" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub2 Name="frequency" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig30.Global.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="polarity" Type="MS_TEST_POLARITY" TId="E_LRT_SER_TYPE_MS_TEST_POLARITY" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig31.Global.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="_ms_test_polarity" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="FEC" Type="MS_TEST_FEC_RATES" TId="E_LRT_SER_TYPE_MS_TEST_FEC_RATES" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig32.Global.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="_ms_test_fec" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="symbol_rate" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_streamConfig33.Global.Leaf" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>4</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=0)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_isScrambled" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalUShort(val=0)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUShort()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUShort()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned short*" TId="E_LRT_SER_TYPE_unsignedshort" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="ushort" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_videoPid" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>6</Minor>
+    <Details>LRT_CTL_SetGlobalUShort(val=2)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUShort()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUShort()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned short*" TId="E_LRT_SER_TYPE_unsignedshort" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="ushort" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_numPids" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>5</Minor>
+    <Details>LRT_CTL_SetGlobalStr(val="mp2ca_2\str.str")</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalStr()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalStr()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="char*" TId="E_LRT_SER_TYPE_char" Len="256" InOut="INOUT" Union="FALSE" Callback="" CSharpType="sbyte" Value="&amp;quot;mp2ca_2\str.str&amp;quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_filename" ChildSelected="FALSE" UnionIndex="-1" HandleInput="ASCII" Enum="" RealLen="256"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

@@ -1,0 +1,28 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=job_handle4 (Global))</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="job_handle4" ExpectedValue="" OnError="" Check="" IsGetRef="job_handle4" IsSetRef="job_handle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_SetGlobalUlong(val=prog_handle4 (Global))</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="prog_handle4" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="prog_handle4" IsSetRef="param_prog_handle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

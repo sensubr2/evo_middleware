@@ -1,0 +1,11 @@
+tree.location=w:
+debug.type=d2s
+tftp.root=c:/TFTP-ROOT
+image.file=${tree.location}/hermes_tree/targets/hermes/opentv/exe/hermex
+xtvserver.build.dir=${tree.location}/nds_tree/nds
+xtvserver.dir=${tree.location}/nds_tree/nds/xtvser
+xtvserver.debug.dir=${tree.location}/nds_tree/nds/xtvser_build/debug/
+xtvserver.nondebug.dir=${tree.location}/nds_tree/nds/xtvser_build/non_debug
+deploy.debug.dir=${tree.location}/hermes_tree/mware/nds_xtv/bcm7038/debug
+deploy.nondebug.dir=${tree.location}/hermes_tree/mware/nds_xtv/bcm7038/non_debug
+

@@ -1,0 +1,1 @@
+../../../../../generic/src/device_resolver_core_mdm.c

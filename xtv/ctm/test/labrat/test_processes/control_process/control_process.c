@@ -1,0 +1,59 @@
+/*****************************************************************************\
+Copyright (C) 2006  : NDS Ltd.
+
+P R O P R I E T A R Y        C O N F I D E N T I A L
+
+The copyright of this document is vested in NDS Ltd. without whose prior
+written permission its contents must not be published,adapted
+or reproduced in any form or disclosed or issued to any third party.
+
+===========================================================================
+\Implementation details:  The main entry point to initilizie the
+labrat services and the cominucation layer
+
+\*****************************************************************************/
+/**********************************************************************
+Revision Properties:
+--------------------
+$User:$
+$Revision:$
+$Date:$
+$Activity:$
+$Comments:$
+**********************************************************************/
+
+/*****************************************************************************\
+\Include files
+\*****************************************************************************/
+#include <stdio.h>
+#include <pthread.h>
+#include <sys/select.h>
+#include <xtvtypes.h>
+#include <tdate.h>
+
+
+#include "lrt_time.h"
+
+/*****************************************************************************\
+\ Definitions
+\*****************************************************************************/
+#define SLEEP_DURATION_IN_SECONDS	30
+
+
+
+/*****************************************************************************\
+\ Main
+\*****************************************************************************/
+void main(int argc, char *argv[])
+{
+	
+	printf("Calling LRT_TARGET_Init(%s).\n\n",argv[0]);
+	LRT_TARGET_Init(argv[0]);
+
+	while(1)
+	{
+		printf("...");
+		sleep(SLEEP_DURATION_IN_SECONDS);
+	}
+}
+

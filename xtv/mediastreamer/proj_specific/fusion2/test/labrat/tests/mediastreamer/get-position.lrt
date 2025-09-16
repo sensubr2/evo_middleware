@@ -1,0 +1,58 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_MSM_SP_RegisterPositionNfy(lrt_position_nfy=CB_LRT_MSM_SP_RegisterPositionNfy_lrt_position_nfy, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_msm_sp</Api_x0020_Name>
+    <Function_x0020_Name>LRT_MSM_SP_RegisterPositionNfy()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_MSM_SP_RegisterPositionNfy()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="lrt_position_nfy" Type="LRT_MSM_SP_POSITION_NFY" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="CB_LRT_MSM_SP_RegisterPositionNfy_lrt_position_nfy" CSharpType="uint" Value="CB_LRT_MSM_SP_RegisterPositionNfy_lrt_position_nfy" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_MSM_SP_GetPosition(h_media_connection=xcon_handle, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_msm_sp</Api_x0020_Name>
+    <Function_x0020_Name>LRT_MSM_SP_GetPosition()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_MSM_SP_GetPosition()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="h_media_connection" Type="MCM_MEDIACONN_HANDLE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="xcon_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="xcon_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>process1.mediastreamer_client_nfy_thread</executerName>
+    <Minor>0</Minor>
+    <Details>CB_LRT_MSM_SP_RegisterPositionNfy_lrt_position_nfy(h_media_connection=?, nfy_reason=?, status=?, position_in_milli=?)</Details>
+    <IsActive>false</IsActive>
+    <Number_x0020_Of_x0020_Parameters>4</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_msm_sp</Api_x0020_Name>
+    <Function_x0020_Name>CB_LRT_MSM_SP_RegisterPositionNfy_lrt_position_nfy()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CB_LRT_MSM_SP_RegisterPositionNfy_lrt_position_nfy()" Direction="PASSIVE_MOCK" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="h_media_connection" Type="MCM_MEDIACONN_HANDLE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xcon_handle" OnError="" Check="" IsExpGetRef="xcon_handle" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="nfy_reason" Type="LRT_MSM_SP_NFY_REASON" TId="E_LRT_SER_TYPE_LRT_MSM_SP_NFY_REASON" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="LRT_MSM_SP_NFY_REASON_QUERY" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="_LRT_MSM_SP_NFY_REASON" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="status" Type="LRT_MSM_SP_STATUS" TId="E_LRT_SER_TYPE_LRT_MSM_SP_STATUS" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="position_in_milli" Type="uint32_t" TId="E_LRT_SER_TYPE_uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="new_position" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.mediastreamer_client_nfy_thread</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_MSM_SP_UnregisterPositionNfy(lrt_position_nfy=CB_LRT_MSM_SP_UnregisterPositionNfy_lrt_position_nfy, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_msm_sp</Api_x0020_Name>
+    <Function_x0020_Name>LRT_MSM_SP_UnregisterPositionNfy()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_MSM_SP_UnregisterPositionNfy()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="lrt_position_nfy" Type="LRT_MSM_SP_POSITION_NFY" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="CB_LRT_MSM_SP_UnregisterPositionNfy_lrt_position_nfy" CSharpType="uint" Value="CB_LRT_MSM_SP_UnregisterPositionNfy_lrt_position_nfy" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

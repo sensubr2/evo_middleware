@@ -1,0 +1,16 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MSL_SRV_CONN_CloseSession()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="sessionHandle" Type="MCM_MEDIACONN_SESSION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="McmSessionHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="McmSessionHandle.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>msl_srv_conn</Api_x0020_Name>
+    <Function_x0020_Name>MSL_SRV_CONN_CloseSession()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

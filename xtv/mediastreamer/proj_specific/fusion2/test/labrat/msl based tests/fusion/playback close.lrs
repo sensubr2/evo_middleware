@@ -1,0 +1,43 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>msl stop playback.lrt</Name>
+    <FullName>.\msl stop playback.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>playMcmHandle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="playMcmHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_mcmPlaybackHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_mcmPlaybackHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl release play resources.lrt</Name>
+    <FullName>.\msl release play resources.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>playMdmHandle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="playMdmHandle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_mdmPlaybackHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_mdmPlaybackHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>vfileHandle.Input</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="vfileHandle" Type="MSM_MFS_VFILE_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_playbackVfileHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_playbackVfileHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <InParameter3Name>destinationLocator.Input</InParameter3Name>
+    <InParameter3XML>&lt;Param Name="destinationLocator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_playbackDestLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="g_playbackDestLocator" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter3XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl mcm close session.lrt</Name>
+    <FullName>.\msl mcm close session.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>McmSessionHandle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="McmSessionHandle" Type="MCM_MEDIACONN_SESSION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_mcmPlaybackSessionHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_mcmPlaybackSessionHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

@@ -1,0 +1,166 @@
+////////////////////////////////////////////////////////////////////////////////////////////
+//			Team.lnt file for the MediaStreamer component 	         	  //
+//			Author: Shali Mor	                                          //
+//			Group Leader: Moshitch Gal		                          //
+////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//				TO DO LIST - from most to least important		  //
+////////////////////////////////////////////////////////////////////////////////////////////
+
+
+// 	Type conversion. mainly singend / unsigned . 
+-esym(960,10.1) 	
+-esym(960,10.3)
+
+
+// 	Side effect on logical operator. need further investigation whether we 
+// 	ever want to enable this. 
+-esym(960,12.4) 	
+
+// 	Signed-unsigned mix with divide.
+-e573
+
+// 	Ignoring return value of function. we should add an 'ignore' methods that we don't 
+//	want to check their return values. 
+-e534
+
+// 	Relational or subtract operator applied to pointers [MISRA 2004 Rule 17.3]. 
+-e946
+
+// 	Cast from pointer to unsigned int [MISRA 2004 Rule 11.3]
+-e923
+
+// 	Likely use of null pointer in left argument to operator '->'. this might result bugs.
+//	need to eliminate this.
+-e413
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//			PC-Lint Problems - excluded pending resolution		          //
+////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+// 	Possible use of null pointer. today , this warning is done in many cases due to PC-lint 
+// 	which can't understand the 'goto' statment which is the way we check for null pointers 
+-e613
+-e668
+-e644
+-e669
+
+
+//	Possible access of out-of-bounds pointer . Again , done as PC-lint can't understand 
+//	the ASSERT 
+-e661
+-e662
+
+//	Enum boundries are checked which generates PC-lint warnings. howwever, in "C" enum 
+//	can receive any 'int' type without any warning. 
+-e685 
+
+
+
+
+//	Switch which has no default is the way the media streamer group work. this is do catch
+//	enum types which are not handled in the switch which generates compiler warnings 
+-e744
+
+// 	Function has variable number of arguments , needed for MS_PrintIoctl.
+// 	also , if this is eliminated in printf , why not for all functions ? 
+
+-esym(960,16.1)  
+
+
+
+//      Problems with the ms_xdebug macroes Keren added:
+//      these macroes replace the MS_ASSERT etc. with if {} else {}. 
+//      there's the ";" after the macro which is a null statement.
+//      MISRA requires it to have a separate line.
+-esym(960,14.3)
+//      The following warning comes because the condition is repeated 
+//      more than once in Keren's macroes (harmless)
+-e666
+
+
+//      why the hell is the following forbidden, we explicitly enjoy it - 
+//      we assert on some values, some of them constants 
+//      (e.g. assert(sizeof(long)==sizeof(pointer)) etc.
+-e506
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//				iSSUES AGREED TO DISCARD 				  //
+////////////////////////////////////////////////////////////////////////////////////////////
+
+// 	Pointer parameter could be declared as pointing to const [MISRA 2004 Rule 16.7]. 
+// 	the problem with this is that there are many cases in which that function (A) which could 
+// 	declare its argument as 'const' is used as a parameter for a function (B). the protoytype 
+// 	of the that parameter in function (B) is a function pointer which states that the argument 
+// 	of the function pointer is not const. 
+// 	function (C) also is being send as a parameter to function (B). but function (C) can't 
+//	declare its parameter as const as it manipulates the argument. 
+// 	thus function (B) can't change its prototype to receive const argument. 
+-e818
+ 
+
+// 	Unions should not be used. this should be used across all CDA. but until
+// 	then , move it from mediastreamer. 
+-esym(960,18.4) 	
+
+//      Until Fusion project.lnt is updated, it was approved to disable stdio.h warnings
+-efile( 829, stdio.h )
+////////////////////////////////////////////////////////////////////////////////////////////
+//				Exclusions for problems from other components		  //
+////////////////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//				SPECIFIC MACROS TO IGNORE				//
+////////////////////////////////////////////////////////////////////////////////////////////
+
+// The below are macros (debug and error macroes) which are not defined by MediaStreamer. 
+
+-emacro(???,XDEBUG*)
+-emacro(???,XERR*)
+-emacro(???,va_start,va_arg)
+
+// The macro offsetof and downcast/upcast macroes are used to simulate some sort of virtual
+// table.  we try to receive  an approval to use that . in the mean time , simply ignore them.
+-emacro(413,offsetof) 
+-emacro(923,*_DOWNCAST_* ,*_UPCAST_*)
+-emacro(572,htonl)
+-emacro(526,_INTSIZEOF)
+
+// Belongs to CDI_INC
+-emacro(960,SYSTEM_STATUS_IS_OK)
+-emacro(960,NDS_*)    
+
+// 	Belongs to xtvtypes.h
+-emacro(960,X_IS_BIT_SET)    
+-emacro(960,X_SET_BIT)
+-emacro(960,X_CLR_BIT)
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//				SPECIFIC FUNCTIONS TO IGNORE		                  //
+////////////////////////////////////////////////////////////////////////////////////////////
+
+// 	If free/ destroy/debugError had failed , there is nothing we can do about it . thus ,
+//	we ignore their return value. 
+-esym(534,MEMMAN_API_FreeStaticP,MEMMAN_API_MemoryPoolDestroyP)
+-esym(534,MSM_XDEBUG_Abort) 
+-esym(534,MSM_XDEBUG_Error) 
+
+// 	Warning is caused in an extra module. the function is not under the responsibility
+//	of the MediaStreamer team. 
+-esym(550,_XDEBUG_FuncInfo)
+
+// 	Temporary as we try to receive an approval to use the offsetof method. 
+-esym(586,offsetof)
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//                        Exclude other components headers.                               //   
+////////////////////////////////////////////////////////////////////////////////////////////
++libh(*.h)
+-libdir(*/mediastreamer/?*)

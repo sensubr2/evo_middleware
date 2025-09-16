@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrsData Ver="" Comment="" ReqTokens="">
+  <LrsTable>
+    <Name>0403_STORE_PECM.lrt</Name>
+    <FullName>..\LRT\SCRAMBLE\0403_STORE_PECM.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>6</NumberOfInParameters>
+    <InParameter1Name>hop.Input</InParameter1Name>
+    <InParameter1XML>
+      <Sub2 Name="hop" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="0xc8" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>lastPkt.Input</InParameter2Name>
+    <InParameter2XML>
+      <Param Name="lastPkt" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastPkt" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>lastTime.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="lastTime" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastTime" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastTime" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>conVerHandle.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="conVerHandle" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gVerRecCon" ExpectedValue="" IsExpGetRef="" IsGetRef="gVerRecCon" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>ecmPid.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="ecmPid" Type="NDS_USHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="gEcmPid" ExpectedValue="" IsExpGetRef="" IsGetRef="gEcmPid" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>polarity.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="polarity" Type="NDS_BYTE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter6XML>
+    <NumberOfOutParameters>3</NumberOfOutParameters>
+    <OutParameter1Name>oLastPkt.Output</OutParameter1Name>
+    <OutParameter1XML>
+      <Param Name="oLastPkt" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="gRecLastPkt" IsGetRef="" IsSetRef="gRecLastPkt" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter1XML>
+    <OutParameter2Name>oLastTime.Output</OutParameter2Name>
+    <OutParameter2XML>
+      <Param Name="oLastTime" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="gRecLastTime" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter2XML>
+    <OutParameter3Name>oLastPktAsByte.Output</OutParameter3Name>
+    <OutParameter3XML>
+      <Param Name="oLastPktAsByte" Type="NDS_BYTE*" Len="8" InOut="OUT" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter3XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>0206_TICK_EVENT.lrt</Name>
+    <FullName>..\LRT\COMMON\0206_TICK_EVENT.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>7</NumberOfInParameters>
+    <InParameter1Name>xConn.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="xConn" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gXconnRec" ExpectedValue="" IsExpGetRef="" IsGetRef="gXconnRec" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>esPid.Input</InParameter2Name>
+    <InParameter2XML>
+      <Sub1 Name="esPid" Type="XUSHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="gVideoPid" ExpectedValue="" IsExpGetRef="" IsGetRef="gVideoPid" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>pktInterval.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="pktInterval" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0xc8" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>miliToAdd.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="miliToAdd" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x3c" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>numEvents.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="numEvents" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x6" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>lastPkt.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="lastPkt" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastPkt" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter6XML>
+    <InParameter7Name>lastPktTime.Input</InParameter7Name>
+    <InParameter7XML>
+      <Param Name="lastPktTime" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastTime" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastTime" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter7XML>
+    <NumberOfOutParameters>2</NumberOfOutParameters>
+    <OutParameter1Name>updatedLastPkt.Output</OutParameter1Name>
+    <OutParameter1XML>
+      <Param Name="updatedLastPkt" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="gRecLastPkt" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter1XML>
+    <OutParameter2Name>updatedLastPktTime.Output</OutParameter2Name>
+    <OutParameter2XML>
+      <Param Name="updatedLastPktTime" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="gRecLastTime" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter2XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>0405_SP_EVENT.lrt</Name>
+    <FullName>..\LRT\SCRAMBLE\0405_SP_EVENT.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>7</NumberOfInParameters>
+    <InParameter1Name>xConn.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="xConn" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gXconnRec" ExpectedValue="" IsExpGetRef="" IsGetRef="gXconnRec" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>eventDescriptor.Input</InParameter2Name>
+    <InParameter2XML>
+      <Sub1 Name="eventDescriptor" Type="F_RASP_EV_MASK" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x00000004" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>esPid.Input</InParameter3Name>
+    <InParameter3XML>
+      <Sub1 Name="esPid" Type="XUSHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="gVideoPid" ExpectedValue="" IsExpGetRef="" IsGetRef="gVideoPid" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>lastPkt.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="lastPkt" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastPkt" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>lastTime.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="lastTime" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastTime" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastTime" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>pktInterval.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="pktInterval" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0xc8" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter6XML>
+    <InParameter7Name>miliToAdd.Input</InParameter7Name>
+    <InParameter7XML>
+      <Param Name="miliToAdd" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x3c" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter7XML>
+    <NumberOfOutParameters>2</NumberOfOutParameters>
+    <OutParameter1Name>updatedLastPkt.Output</OutParameter1Name>
+    <OutParameter1XML>
+      <Param Name="updatedLastPkt" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="gRecLastPkt" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter1XML>
+    <OutParameter2Name>updatedLastPktTime.Output</OutParameter2Name>
+    <OutParameter2XML>
+      <Param Name="updatedLastPktTime" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="gRecLastTime" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter2XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>0206_TICK_EVENT.lrt</Name>
+    <FullName>..\LRT\COMMON\0206_TICK_EVENT.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>7</NumberOfInParameters>
+    <InParameter1Name>xConn.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="xConn" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gXconnRec" ExpectedValue="" IsExpGetRef="" IsGetRef="gXconnRec" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>esPid.Input</InParameter2Name>
+    <InParameter2XML>
+      <Sub1 Name="esPid" Type="XUSHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="gVideoPid" ExpectedValue="" IsExpGetRef="" IsGetRef="gVideoPid" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>pktInterval.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="pktInterval" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0xc8" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>miliToAdd.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="miliToAdd" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x3c" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>numEvents.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="numEvents" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x7d" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>lastPkt.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="lastPkt" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastPkt" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter6XML>
+    <InParameter7Name>lastPktTime.Input</InParameter7Name>
+    <InParameter7XML>
+      <Param Name="lastPktTime" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="gRecLastTime" ExpectedValue="" IsExpGetRef="" IsGetRef="gRecLastTime" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter7XML>
+    <NumberOfOutParameters>2</NumberOfOutParameters>
+    <OutParameter1Name>updatedLastPkt.Output</OutParameter1Name>
+    <OutParameter1XML>
+      <Param Name="updatedLastPkt" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="gRecLastPkt" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter1XML>
+    <OutParameter2Name>updatedLastPktTime.Output</OutParameter2Name>
+    <OutParameter2XML>
+      <Param Name="updatedLastPktTime" Type="XULONG*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="gRecLastTime" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </OutParameter2XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+</LrsData>

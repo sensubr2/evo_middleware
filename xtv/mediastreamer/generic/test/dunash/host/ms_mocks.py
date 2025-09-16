@@ -1,0 +1,9 @@
+from ms_mocks_httpserver_api import MsMocksHttpServer
+from ms_mocks_systemconfig import MsMocksSystemconfig
+from ms_mocks_systemlocator import MsMocksSystemlocator
+from ms_mocks_systemobject import MsMocksSystemObject
+from ms_mocks_systemstring import MsMocksSystemstring
+from ms_mocks_meta import MsMocksMeta
+
+class MsMocks(MsMocksHttpServer, MsMocksSystemconfig, MsMocksSystemlocator, MsMocksSystemObject, MsMocksSystemstring, MsMocksMeta):
+    pass

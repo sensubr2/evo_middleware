@@ -1,0 +1,33 @@
+#!/bin/bash
+
+file_name=$1
+if [ -h "$file_name" ] ; then
+    link=`ls -l ${file_name} | cut -d ">" -f 2 | tr -d " "`
+    if [ -z "`echo $file_name | grep /`" ] ; then
+	file_name=$link
+    else
+	folder=`echo $file_name | sed 's|\(.*/\)[^/]*|\1|g'`
+	file_name=${folder}${link}
+    fi
+    if [ -h "$file_name" ] ; then 
+	eclipse $file_name       
+	exit 0
+    else
+	echo eclipsing linked file: $file_name
+    fi
+fi
+
+cp -r $file_name $file_name.temp.$$
+cleartool catcs > /tmp/saved_cs.$$
+echo `which sed`
+sed 's|^element|element -directory|g' /tmp/saved_cs.$$ > /tmp/new_cs.$$
+cleartool setcs /tmp/new_cs.$$
+echo "saved `ls -l /tmp/saved_cs.$$`"
+echo "new `ls -l  /tmp/new_cs.$$`"
+echo `ls -l $file_name.temp.$$`
+echo `ls -l $file_name`
+echo mv $file_name.temp.$$ $file_name
+mv $file_name.temp.$$ $file_name
+chmod +w $file_name
+cleartool setcs /tmp/saved_cs.$$
+rm -vf /tmp/saved_cs.$$ /tmp/new_cs.$$

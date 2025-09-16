@@ -1,0 +1,8 @@
+To use XDebug Post Mortem support in Linux:
+
+1. Compile XDebug with the flag XDEBUG_CONFIG_POST_MORTEM_LINUX. Make sure that XDEBUG_CONFIG_POST_MORTEM_AREA_SIZE is a multiple of the page size (4K)
+2. Compile the kernel module. Edit the makefile to point to your kernel sources and compiler, and run make
+3. Copy xdebug.ko (generated in step 2) to the directory /NDS/bin in your OTA build environment and/or NFS export directory
+4. Modify your boot script to load this module with two parameters: xdebug_address=<address> and xdebug_size=<size>. The size should be equivelent to the size used in step 1, and the address should be the final address in memory (e.g. 268435456 for a 256MB system) minus the size. See romfs.diff for an example.
+5. Boot using mem=XXXXX, where XXXXX is the total amount of memory minus what the drivers need (160MB for Viasat, 128MB for most Fusion platforms) minus the size of the xdebug area.
+6. Run!

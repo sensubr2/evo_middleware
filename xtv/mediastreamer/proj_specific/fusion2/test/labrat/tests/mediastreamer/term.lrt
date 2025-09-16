@@ -1,0 +1,45 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_CTL_ResetCutInternalContext(retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>1</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_ResetCutInternalContext()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_ResetCutInternalContext()" Direction="ACTIVE" ReturnType="int" ReturnTId="E_LRT_SER_TYPE_int" CSharpType="int"&gt;&lt;Return Name="retVal" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>1</Minor>
+    <Details>MSM_RunLevelRequest(newstate=SYSINIT_RunLevelRequestShutdown, handle=1, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>3</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>msm</Api_x0020_Name>
+    <Function_x0020_Name>MSM_RunLevelRequest()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MSM_RunLevelRequest()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="newstate" Type="SYSINIT_RunLevelRequest" TId="E_LRT_SER_TYPE_SYSINIT_RunLevelRequest" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="SYSINIT_RunLevelRequestShutdown" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="SYSINIT_RunLevelRequest_Tag" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="handle" Type="SYSINIT_ComponentHandle" TId="E_LRT_SER_TYPE_SYSINIT_ComponentHandle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.sys_init_temp1</executerName>
+    <Minor>0</Minor>
+    <Details>SYSINIT_API_NotifyRunLevelChanged(componentHandle=?, newRunLevel=?, retVal=MSM_STATUS_OK)</Details>
+    <IsActive>false</IsActive>
+    <Number_x0020_Of_x0020_Parameters>3</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>sysinit_api</Api_x0020_Name>
+    <Function_x0020_Name>SYSINIT_API_NotifyRunLevelChanged()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="SYSINIT_API_NotifyRunLevelChanged()" Direction="PASSIVE_MOCK" ReturnType="SYSINIT_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSINIT_STATUS" CSharpType="uint"&gt;&lt;Param Name="componentHandle" Type="SYSINIT_ComponentHandle" TId="E_LRT_SER_TYPE_SYSINIT_ComponentHandle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="1" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="newRunLevel" Type="SYSINIT_API_RunLevelNotification" TId="E_LRT_SER_TYPE_SYSINIT_API_RunLevelNotification" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="SYSINIT_API_RunLevelNotificationShutdown" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="SYSINIT_API_RunLevelNotification_Tag" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSINIT_STATUS" TId="E_LRT_SER_TYPE_SYSINIT_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="MSM_STATUS_OK" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.sys_init_temp1</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details>Initializes MSM</Test_x0020_Details>
+  </DetailsTable>
+</StepsTableData>

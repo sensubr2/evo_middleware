@@ -1,0 +1,18 @@
+./suites/XtvfsKernel.sut
+./suites/SingleDiskCommon.sut
+./suites/PartitionBased.sut
+./suites/FileHuge1.5TB.sut
+./suites/FreeSpaceSort.sut
+^
+
+./suites/xtvfs_fusionFrag.sut fail with segfault
+
+./suites/chk_format_util.sut
+./suites/chk_mount_performance.sut
+./suites/four_k.sut
+./suites/PartSize.sut
+./suites/xtvfs_shrek.sut
+
+./suites/xtvfs_normal.sut
+^
+./suites/LongTests.sut

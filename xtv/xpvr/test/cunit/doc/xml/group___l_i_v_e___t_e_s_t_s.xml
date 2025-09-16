@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___l_i_v_e___t_e_s_t_s" kind="group">
+    <compoundname>LIVE_TESTS</compoundname>
+    <title>[2] Live Tests</title>
+    <innergroup refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s">Basic Test cases</innergroup>
+    <innergroup refid="group___l_i_v_e___a_d_v_a_n_c_e___t_e_s_t_s">Advance Test cases</innergroup>
+    <innergroup refid="group___l_i_v_e___e_d_g_e___t_e_s_t_s">Edge Test cases</innergroup>
+    <briefdescription>
+<para>Test live.c module and panel which handles the logic of creating a new live viewing of a channel.These test cases takes various components into account which interact with the Live viewing. </para>    </briefdescription>
+    <detaileddescription>
+<para>RCM and MW stubs are used to check the behaviour of start live function.<linebreak/>
+ </para>    </detaileddescription>
+  </compounddef>
+</doxygen>

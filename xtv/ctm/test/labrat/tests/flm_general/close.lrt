@@ -1,0 +1,61 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>FLM_Close(handle=FLM_Handle (Global), retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>flm</Api_x0020_Name>
+    <Function_x0020_Name>FLM_Close()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="FLM_Close()" Direction="ACTIVE" ReturnType="FLM_STATUS" ReturnTId="E_LRT_SER_TYPE_FLM_STATUS" CSharpType="int"&gt;&lt;Param Name="handle" Type="FLM_Handle" TId="E_LRT_SER_TYPE_FLM_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="FLM_Handle" ExpectedValue="" IsExpGetRef="" IsGetRef="FLM_Handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="FLM_STATUS" TId="E_LRT_SER_TYPE_FLM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="E_FLM_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_FLM_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_ctm.CTMMessageQueue</executerName>
+    <Minor>0</Minor>
+    <Details>o_http_req_close(handle=?, retVal=HTTP_NO_COND)</Details>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>opentv_http</Api_x0020_Name>
+    <Function_x0020_Name>o_http_req_close()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="o_http_req_close()" Direction="PASSIVE_MOCK" ReturnType="int32" ReturnTId="E_LRT_SER_TYPE_int32" CSharpType="int"&gt;&lt;Param Name="handle" Type="o_http_handle_t" TId="E_LRT_SER_TYPE_o_http_handle_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="int32" TId="E_LRT_SER_TYPE_int32" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="HTTP_NO_COND" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.CTMMessageQueue</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>CTMSTUB_FLM_NotifyHttpResponse(event=HTTP_CLOSING_REQUEST, detail=HTTP_NO_COND, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtv_labrat_simulators_and_stubs</Api_x0020_Name>
+    <Function_x0020_Name>CTMSTUB_FLM_NotifyHttpResponse()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTMSTUB_FLM_NotifyHttpResponse()" Direction="ACTIVE" ReturnType="int32" ReturnTId="E_LRT_SER_TYPE_int32" CSharpType="int"&gt;&lt;Param Name="event" Type="int32" TId="E_LRT_SER_TYPE_int32" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="HTTP_CLOSING_REQUEST" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="detail" Type="int32" TId="E_LRT_SER_TYPE_int32" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="HTTP_NO_COND" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="int32" TId="E_LRT_SER_TYPE_int32" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>CTMSTUB_FLM_NotifyHttpResponse(event=HTTP_REQUEST_CLOSED, detail=HTTP_NO_COND, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtv_labrat_simulators_and_stubs</Api_x0020_Name>
+    <Function_x0020_Name>CTMSTUB_FLM_NotifyHttpResponse()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTMSTUB_FLM_NotifyHttpResponse()" Direction="ACTIVE" ReturnType="int32" ReturnTId="E_LRT_SER_TYPE_int32" CSharpType="int"&gt;&lt;Param Name="event" Type="int32" TId="E_LRT_SER_TYPE_int32" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="HTTP_REQUEST_CLOSED" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="detail" Type="int32" TId="E_LRT_SER_TYPE_int32" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="HTTP_NO_COND" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="int32" TId="E_LRT_SER_TYPE_int32" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>labrat_ctm.CTMMessageQueue</executerName>
+    <Minor>0</Minor>
+    <Details>CB_CTMSTUB_FLM_Open_cb0_vft_nfyClose(cb={vft={nfyOpen=?, nfyClose=?, nfyReadData=?, nfyReadHeader=?, nfyWriteData=?, nfyWriteHeader=?, nfySetOpt=?, nfyGetInfo=?, nfyError=?} ,handle=?, privateData=?} ,stat=?)</Details>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>xtv_labrat_simulators_and_stubs</Api_x0020_Name>
+    <Function_x0020_Name>CB_CTMSTUB_FLM_Open_cb0_vft_nfyClose()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CB_CTMSTUB_FLM_Open_cb0_vft_nfyClose()" Direction="PASSIVE_MOCK" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="cb" Type="FLM_CallbackObject*" TId="E_LRT_SER_TYPE_FLM_CallbackObject" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="_FLM_CallbackObject" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub1 Name="vft" Type="FLM_CallbackVft" TId="E_LRT_SER_TYPE_FLM_CallbackVft" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="_FLM_CallbackVft" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub2 Name="nfyOpen" Type="FLM_NFY_Open" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfyClose" Type="FLM_NFY_Close" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfyReadData" Type="FLM_NFY_ReadData" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfyReadHeader" Type="FLM_NFY_ReadHeader" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfyWriteData" Type="FLM_NFY_WriteData" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfyWriteHeader" Type="FLM_NFY_WriteHeader" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfySetOpt" Type="FLM_NFY_SetOpt" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfyGetInfo" Type="FLM_NFY_GetInfo" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;Sub2 Name="nfyError" Type="FLM_NFY_Error" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;&lt;/Sub1&gt;&lt;Sub1 Name="handle" Type="FLM_Handle" TId="E_LRT_SER_TYPE_FLM_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="privateData" Type="void*" TId="E_LRT_SER_TYPE_void" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="void" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Param Name="stat" Type="FLM_STATUS" TId="E_LRT_SER_TYPE_FLM_STATUS" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="_FLM_STATUS" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.CTMMessageQueue</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

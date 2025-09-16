@@ -1,0 +1,155 @@
+# cat video_decoder
+Read Mode: Default
+CDI Video decoder information
+
+ Decoder 0:
+         State: 2
+         Started: 1
+         ES filter started: 1
+         Speed: 1000
+         Frames: 14563
+         StepState: 1
+         Buffer: 736:3145727
+         PTS(high):0x0 (low):0x1ee90a65
+Read Mode: Default
+CDI Audio decoder information
+
+ Decoder 0:
+         State: 4
+         Started: 1
+         Discard: 1 0
+         SyncOffset (in 90kHz units): 0
+         Buffer 88383:131071
+
+
+# cat blender
+Read Mode: Default
+CDI Blender information
+Blender 0
+        State: 2
+        DENC id: 0
+        DENC avoutput id: 0
+        Blend needed: 1
+        Canvas dimension set: 1
+        Dimensions: 1920 width 1080 height
+        Z 0 - surface id 1
+Blender 1
+        State: 2
+        DENC id: 0
+        DENC avoutput id: 0
+        Blend needed: 1
+        Canvas dimension set: 1
+        Dimensions: 720 width 576 height
+        Z 0 - surface id 1
+
+
+# cat clocksync
+Read Mode: Default
+CDI Clock Sync information
+
+ Clock Sync 0:
+         State: RUNNING
+         Client 0:
+                 ID:        0
+                 Type:      VIDEODECODER
+                 Master:    YES
+                 Connected: YES
+         Client 1:
+                 ID:        0
+                 Type:      AUDIODECODER
+                 Master:    NO
+                 Connected: YES
+         Client 2:
+         Client 3:
+         Client 4:
+         Client 5:
+         Client 6:
+         Client 7:
+         Client 8:
+         Client 9:
+
+Clock-filter ?
+
+# cat es-filter
+Read Mode: Default
+CDI ESFILTER information
+
+ESFilter 0:
+        State: 5
+        Mode: Decoder
+        OutDev: /dev/nds/videodecoder0
+        TPID: 0
+
+ESFilter 1:
+        State: 5
+        Mode: Decoder
+        OutDev: /dev/nds/audiodecoder0
+        TPID: 1
+# cat surface
+Read Mode: Default
+CDI Blender information
+Surface 0
+        State: 0
+Surface 1
+        State: 2
+        Pixel format: 0x00000080
+        Display format: 0
+        Paletted format: 0
+        Windows set: 0
+        Attached decoder type 1, id 0
+Surface 2
+        State: 0
+Surface 3
+        State: 0
+Surface 4
+        State: 0
+Surface 5
+        State: 0
+# cat tpid
+CDI TPID information
+
+TPID Filter 0:
+        State: 2
+        TPID: 2317
+        TSChannel: 1
+        esfilter ID: 0
+        clockfilter ID: -1
+
+TPID Filter 1:
+        State: 2
+        TPID: 2318
+        TSChannel: 1
+        esfilter ID: 1
+        clockfilter ID: -1
+# cat tschannel
+CDI TSChannel information
+
+TSChannel 1:
+        State: 3
+        Mode: MPEG
+        Source: /dev/nds/demux0/chunkinput0
+
+# cat remux
+CDI TPID information
+
+Remux 0:
+        State: 5
+        Mode: 3
+        Sink: /dev/nds/demux0/output0
+        TSChannel: 0
+# cat rasp
+CDI ECM Filter information
+
+RASP 0:
+        State: 4
+        Mode: 0
+        packetLen: 188
+        remuxId: 0
+        lastPacketNum: 18446744073709551615
+        Databuff: 11976:12000
+        TPBuff: 100000:100000
+# cat clock_filter
+CDI Clock Filter information
+Clock Filter 0:
+         State     : Running
+         Sync Type : CLOCKFILTER

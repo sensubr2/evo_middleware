@@ -1,0 +1,132 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetFreeSizeInSeconds()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XQUOTA_ID_USER" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="duration" Type="XDURATION" TId="E_LRT_SER_TYPE_XDURATION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="500" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetFreeSizeInSeconds()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XSETUP_SetMinimumRecordingDiskSize()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="590000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XSETUP_SetMinimumRecordingDiskSize()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetWarningLimit()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XQUOTA_ID_USER" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="limit" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetWarningLimit()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>8</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetFreeSizeInKB()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XQUOTA_ID_USER" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="750000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetFreeSizeInKB()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetFreeSizeInSeconds()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XQUOTA_ID_NETWORK" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="duration" Type="XDURATION" TId="E_LRT_SER_TYPE_XDURATION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="500" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetFreeSizeInSeconds()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetWarningLimit()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="limit" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetWarningLimit()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>5</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetWarningLimit()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="limit" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetWarningLimit()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>6</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetWarningLimit()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="3" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="limit" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetWarningLimit()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>7</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetFreeSizeInKB()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="750000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetFreeSizeInKB()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>9</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetFreeSizeInKB()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="750000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetFreeSizeInKB()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>10</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XQUOTA_SetFreeSizeInKB()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="3" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="750000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XQUOTA_SetFreeSizeInKB()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details>The test sets user quota sizes to indicate a conflict
+threshold = 590,000
+free size = 750,000
+warning limit = 1,000,000
+The limit per program is hard coded to 268800, which is 7 minutes of recording in SD (standard definition)
+
+- free size in seconds &gt; 180 so that recordings aren't stopped automatically by RCM ("no questions asked" approach)
+- warning_limit ===&gt; quota limit. If free size is less than limit then disk is in conflict. 
+- minimum_recording_size - disk threshold.
+- free_size_in_kb is compared against quota_limit, minimum_recording_size (threshold) where:
+             free_size_in_kb &lt; quota_limit ===&gt; disk is in conflict state
+             free_size_in_kb &lt; minimum_recording_size ===&gt; disk has passed its threshold
+- XQUOTA_IsRecordingAllowed - Can a new recording start recording or not
+- max_size_in_kb is used for debug purposes only
+- deletion_mode: auto, warn, manual
+
+- max_size_in_seconds, used_size_in_seconds and used_size_in_kb XQUOTA_isPresent are not used by RCM</Test_x0020_Details>
+  </DetailsTable>
+</LrtData>

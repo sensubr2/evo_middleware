@@ -1,0 +1,16 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XCATALOG_SetPropNumber_UpdateJob()" Direction="ACTIVE" ReturnType="XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="prog_handle" Type="XPROGHANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="g_prog_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_prog_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="prop_num" Type="XCATALOG_PROP" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="in_prop_num" ExpectedValue="" IsExpGetRef="" IsGetRef="in_prop_num.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="val" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="in_prop_val" ExpectedValue="" IsExpGetRef="" IsGetRef="in_prop_val.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XCATALOG_SetPropNumber_UpdateJob()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

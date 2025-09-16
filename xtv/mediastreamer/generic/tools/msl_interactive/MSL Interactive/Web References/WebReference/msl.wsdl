@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WSDL:definitions xmlns:DIME="http://schemas.xmlsoap.org/ws/2002/04/dime/wsdl/" xmlns:tns="http://localhost/msl.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="urn:msl" xmlns:SOAP="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:MIME="http://schemas.xmlsoap.org/wsdl/mime/" xmlns="http://schemas.xmlsoap.org/wsdl/" name="msl" targetNamespace="http://localhost/msl.wsdl" xmlns:WSDL="http://schemas.xmlsoap.org/wsdl/">
+  <WSDL:types>
+    <xsd:schema xmlns="http://www.w3.org/2001/XMLSchema" attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="urn:msl">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/" />
+      <xsd:simpleType name="POSITION-REF">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="E-POSITION-REF-BEGIN" />
+          <xsd:enumeration value="E-POSITION-REF-CURRENT" />
+          <xsd:enumeration value="E-POSITION-REF-END" />
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:schema>
+  </WSDL:types>
+  <WSDL:message name="GetSessionID" />
+  <WSDL:message name="GetSessionIDResult">
+    <WSDL:part name="dummy" type="xsd:long" />
+    <WSDL:part name="id" type="xsd:long" />
+    <WSDL:part name="result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="GetServices" />
+  <WSDL:message name="GetServicesResult">
+    <WSDL:part name="dummy" type="xsd:long" />
+    <WSDL:part name="names" type="xsd:string" />
+    <WSDL:part name="result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="GetEntries" />
+  <WSDL:message name="GetEntriesResult">
+    <WSDL:part name="dummy" type="xsd:long" />
+    <WSDL:part name="names" type="xsd:string" />
+    <WSDL:part name="result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="LiveStartRequest">
+    <WSDL:part name="channel-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="LiveStartResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="LiveStopRequest">
+    <WSDL:part name="channel-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="LiveStopResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="RecordStartRequest">
+    <WSDL:part name="channel-name" type="xsd:string" />
+    <WSDL:part name="file-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="RecordStartResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="RecordStopRequest">
+    <WSDL:part name="file-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="RecordStopResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="RecordDeleteRequest">
+    <WSDL:part name="file-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="RecordDeleteResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackStartRequest">
+    <WSDL:part name="file-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackStartResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackStopRequest">
+    <WSDL:part name="file-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackStopResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackSetSpeedRequest">
+    <WSDL:part name="file-name" type="xsd:string" />
+    <WSDL:part name="speed" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackSetSpeedResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackGetSpeed">
+    <WSDL:part name="file-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackGetSpeedResult">
+    <WSDL:part name="dummy" type="xsd:long" />
+    <WSDL:part name="speed" type="xsd:long" />
+    <WSDL:part name="result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackSetPositionRequest">
+    <WSDL:part name="file-name" type="xsd:string" />
+    <WSDL:part name="position" type="xsd:long" />
+    <WSDL:part name="ref" type="ns:POSITION-REF" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackSetPositionResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackGetPosition">
+    <WSDL:part name="file-name" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="PlaybackGetPositionResult">
+    <WSDL:part name="dummy" type="xsd:long" />
+    <WSDL:part name="position" type="xsd:long" />
+    <WSDL:part name="result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstLiveStart">
+    <WSDL:part name="channel-name" type="xsd:string" />
+    <WSDL:part name="scenario" type="xsd:long" />
+    <WSDL:part name="time-before-switch-to-set-splicedef" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="MsTestSessionIdAllocatedResult">
+    <WSDL:part name="dummy" type="xsd:long" />
+    <WSDL:part name="session-id" type="xsd:long" />
+    <WSDL:part name="result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstLiveEndRequest">
+    <WSDL:part name="session-id" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstLiveEndResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackStart">
+    <WSDL:part name="file-name" type="xsd:string" />
+    <WSDL:part name="scenario" type="xsd:long" />
+    <WSDL:part name="time-before-switch-to-set-splicedef" type="xsd:long" />
+    <WSDL:part name="mode" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackEndRequest">
+    <WSDL:part name="session-id" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackEndResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackSetSpeedRequest">
+    <WSDL:part name="session-id" type="xsd:long" />
+    <WSDL:part name="speed" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackSetSpeedResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackSetPositionRequest">
+    <WSDL:part name="session-id" type="xsd:long" />
+    <WSDL:part name="position" type="xsd:long" />
+    <WSDL:part name="ref" type="ns:POSITION-REF" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackSetPositionResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackGetSpeed">
+    <WSDL:part name="session-id" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="SubstPlaybackGetPosition">
+    <WSDL:part name="session-id" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackStartRequest">
+    <WSDL:part name="url" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackStartResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackStopRequest">
+    <WSDL:part name="url" type="xsd:string" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackStopResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackSetPositionRequest">
+    <WSDL:part name="position" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackSetPositionResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackSetSpeedRequest">
+    <WSDL:part name="new-speed" type="xsd:int" />
+  </WSDL:message>
+  <WSDL:message name="UserContentPlaybackSetSpeedResponse">
+    <WSDL:part name="p-result" type="xsd:long" />
+  </WSDL:message>
+  <WSDL:portType name="mslPortType">
+    <WSDL:operation name="GetSessionID">
+      <documentation>Service definition of function ns__GetSessionID</documentation>
+      <WSDL:input message="tns:GetSessionID" />
+      <WSDL:output message="tns:GetSessionIDResult" />
+    </WSDL:operation>
+    <WSDL:operation name="GetServices">
+      <documentation>Service definition of function ns__GetServices</documentation>
+      <WSDL:input message="tns:GetServices" />
+      <WSDL:output message="tns:GetServicesResult" />
+    </WSDL:operation>
+    <WSDL:operation name="GetEntries">
+      <documentation>Service definition of function ns__GetEntries</documentation>
+      <WSDL:input message="tns:GetEntries" />
+      <WSDL:output message="tns:GetEntriesResult" />
+    </WSDL:operation>
+    <WSDL:operation name="LiveStart">
+      <documentation>Service definition of function ns__LiveStart</documentation>
+      <WSDL:input message="tns:LiveStartRequest" />
+      <WSDL:output message="tns:LiveStartResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="LiveStop">
+      <documentation>Service definition of function ns__LiveStop</documentation>
+      <WSDL:input message="tns:LiveStopRequest" />
+      <WSDL:output message="tns:LiveStopResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="RecordStart">
+      <documentation>Service definition of function ns__RecordStart</documentation>
+      <WSDL:input message="tns:RecordStartRequest" />
+      <WSDL:output message="tns:RecordStartResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="RecordStop">
+      <documentation>Service definition of function ns__RecordStop</documentation>
+      <WSDL:input message="tns:RecordStopRequest" />
+      <WSDL:output message="tns:RecordStopResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="RecordDelete">
+      <documentation>Service definition of function ns__RecordDelete</documentation>
+      <WSDL:input message="tns:RecordDeleteRequest" />
+      <WSDL:output message="tns:RecordDeleteResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackStart">
+      <documentation>Service definition of function ns__PlaybackStart</documentation>
+      <WSDL:input message="tns:PlaybackStartRequest" />
+      <WSDL:output message="tns:PlaybackStartResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackStop">
+      <documentation>Service definition of function ns__PlaybackStop</documentation>
+      <WSDL:input message="tns:PlaybackStopRequest" />
+      <WSDL:output message="tns:PlaybackStopResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackSetSpeed">
+      <documentation>Service definition of function ns__PlaybackSetSpeed</documentation>
+      <WSDL:input message="tns:PlaybackSetSpeedRequest" />
+      <WSDL:output message="tns:PlaybackSetSpeedResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackGetSpeed">
+      <documentation>Service definition of function ns__PlaybackGetSpeed</documentation>
+      <WSDL:input message="tns:PlaybackGetSpeed" />
+      <WSDL:output message="tns:PlaybackGetSpeedResult" />
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackSetPosition">
+      <documentation>Service definition of function ns__PlaybackSetPosition</documentation>
+      <WSDL:input message="tns:PlaybackSetPositionRequest" />
+      <WSDL:output message="tns:PlaybackSetPositionResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackGetPosition">
+      <documentation>Service definition of function ns__PlaybackGetPosition</documentation>
+      <WSDL:input message="tns:PlaybackGetPosition" />
+      <WSDL:output message="tns:PlaybackGetPositionResult" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstLiveStart">
+      <documentation>Service definition of function ns__SubstLiveStart</documentation>
+      <WSDL:input message="tns:SubstLiveStart" />
+      <WSDL:output message="tns:MsTestSessionIdAllocatedResult" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstLiveEnd">
+      <documentation>Service definition of function ns__SubstLiveEnd</documentation>
+      <WSDL:input message="tns:SubstLiveEndRequest" />
+      <WSDL:output message="tns:SubstLiveEndResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackStart">
+      <documentation>Service definition of function ns__SubstPlaybackStart</documentation>
+      <WSDL:input message="tns:SubstPlaybackStart" />
+      <WSDL:output message="tns:MsTestSessionIdAllocatedResult" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackEnd">
+      <documentation>Service definition of function ns__SubstPlaybackEnd</documentation>
+      <WSDL:input message="tns:SubstPlaybackEndRequest" />
+      <WSDL:output message="tns:SubstPlaybackEndResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackSetSpeed">
+      <documentation>Service definition of function ns__SubstPlaybackSetSpeed</documentation>
+      <WSDL:input message="tns:SubstPlaybackSetSpeedRequest" />
+      <WSDL:output message="tns:SubstPlaybackSetSpeedResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackSetPosition">
+      <documentation>Service definition of function ns__SubstPlaybackSetPosition</documentation>
+      <WSDL:input message="tns:SubstPlaybackSetPositionRequest" />
+      <WSDL:output message="tns:SubstPlaybackSetPositionResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackGetSpeed">
+      <documentation>Service definition of function ns__SubstPlaybackGetSpeed</documentation>
+      <WSDL:input message="tns:SubstPlaybackGetSpeed" />
+      <WSDL:output message="tns:PlaybackGetSpeedResult" />
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackGetPosition">
+      <documentation>Service definition of function ns__SubstPlaybackGetPosition</documentation>
+      <WSDL:input message="tns:SubstPlaybackGetPosition" />
+      <WSDL:output message="tns:PlaybackGetPositionResult" />
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackStart">
+      <documentation>Service definition of function ns__UserContentPlaybackStart</documentation>
+      <WSDL:input message="tns:UserContentPlaybackStartRequest" />
+      <WSDL:output message="tns:UserContentPlaybackStartResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackStop">
+      <documentation>Service definition of function ns__UserContentPlaybackStop</documentation>
+      <WSDL:input message="tns:UserContentPlaybackStopRequest" />
+      <WSDL:output message="tns:UserContentPlaybackStopResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackSetPosition">
+      <documentation>Service definition of function ns__UserContentPlaybackSetPosition</documentation>
+      <WSDL:input message="tns:UserContentPlaybackSetPositionRequest" />
+      <WSDL:output message="tns:UserContentPlaybackSetPositionResponse" />
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackSetSpeed">
+      <documentation>Service definition of function ns__UserContentPlaybackSetSpeed</documentation>
+      <WSDL:input message="tns:UserContentPlaybackSetSpeedRequest" />
+      <WSDL:output message="tns:UserContentPlaybackSetSpeedResponse" />
+    </WSDL:operation>
+  </WSDL:portType>
+  <WSDL:binding name="msl" type="tns:mslPortType">
+    <SOAP:binding transport="http://schemas.xmlsoap.org/soap/http" style="rpc" />
+    <WSDL:operation name="GetSessionID">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="GetServices">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="GetEntries">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="LiveStart">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="LiveStop">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="RecordStart">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="RecordStop">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="RecordDelete">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackStart">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackStop">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackSetSpeed">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackGetSpeed">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackSetPosition">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="PlaybackGetPosition">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstLiveStart">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstLiveEnd">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackStart">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackEnd">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackSetSpeed">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackSetPosition">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackGetSpeed">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="SubstPlaybackGetPosition">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackStart">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackStop">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackSetPosition">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+    <WSDL:operation name="UserContentPlaybackSetSpeed">
+      <SOAP:operation soapAction="" style="rpc" />
+      <WSDL:input>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:input>
+      <WSDL:output>
+        <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" />
+      </WSDL:output>
+    </WSDL:operation>
+  </WSDL:binding>
+  <WSDL:service name="msl">
+    <documentation>gSOAP 2.7.6d generated service definition</documentation>
+    <WSDL:port name="msl" binding="tns:msl">
+      <SOAP:address location="http://localhost/msl_server" />
+    </WSDL:port>
+  </WSDL:service>
+</WSDL:definitions>

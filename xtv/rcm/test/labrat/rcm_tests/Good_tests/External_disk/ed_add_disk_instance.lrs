@@ -1,0 +1,58 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>init3disks.lrt</Name>
+    <FullName>.\init3disks.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>add_disk_instance.lrt</Name>
+    <FullName>..\General\add_disk_instance.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>Disable_disk_instance_with_param.lrt</Name>
+    <FullName>..\General\Disable_disk_instance_with_param.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_disk_instance_id.Input</InParameter1Name>
+    <InParameter1XML>&lt;Sub3 Name="in_disk_instance_id" Type="XQUOTA_PART_HANDLE" Len="1" InOut="IN" Union="TRUE" Callback="" CSharpType="uint" Value="5" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="TRUE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>Enable_already_exist_disk_instance_with_param.lrt</Name>
+    <FullName>..\General\Enable_already_exist_disk_instance_with_param.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_disk_instance_id.Input</InParameter1Name>
+    <InParameter1XML>&lt;Sub3 Name="in_disk_instance_id" Type="XQUOTA_PART_HANDLE" Len="1" InOut="IN" Union="TRUE" Callback="" CSharpType="uint" Value="5" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="TRUE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>term.lrt</Name>
+    <FullName>..\General\term.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

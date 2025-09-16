@@ -1,0 +1,7 @@
+\set-ip-address-239-0-1-0.lrt set-ip-address-239-0-1-0.lrt 1 Continue
+\set-port-6666.lrt set-port-6666.lrt 1 Continue
+\init.lrt init.lrt 1 Continue
+\client-vod-error-bad-seq.lrt client-vod-error-bad-seq.lrt 1 Continue
+\client-vod-error-no-param.lrt client-vod-error-no-param.lrt 1 Continue
+\client-vod-with-callbacks.lrt client-vod-with-callbacks.lrt 1 Continue
+\term.lrt term.lrt 1 Continue

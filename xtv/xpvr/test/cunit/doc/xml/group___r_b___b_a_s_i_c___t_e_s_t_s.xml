@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___r_b___b_a_s_i_c___t_e_s_t_s" kind="group">
+    <compoundname>RB_BASIC_TESTS</compoundname>
+    <title>Basic Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___r_b___b_a_s_i_c___t_e_s_t_s_1g88c74d4d3eee1cf128f3a142f9ad73d4" prot="public" static="no">
+        <name>RB_TESTS_1</name>
+        <initializer>&quot;[5.1] RB start (on non-SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.1]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="324" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="324" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___b_a_s_i_c___t_e_s_t_s_1gad9fbe614eada9af0124e436a22f90d3" prot="public" static="no">
+        <name>RB_TESTS_2</name>
+        <initializer>&quot;[5.2] RB start (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.2]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="325" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="325" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___b_a_s_i_c___t_e_s_t_s_1g680398ff61fa492ddd732854e540b217" prot="public" static="no">
+        <name>RB_TESTS_3</name>
+        <initializer>&quot;[5.3] RB stop (on non-SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.3]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="326" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="326" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___b_a_s_i_c___t_e_s_t_s_1geec38c0d77041dd2e44e117d7df884e7" prot="public" static="no">
+        <name>RB_TESTS_4</name>
+        <initializer>&quot;[5.4] RB stop (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.4]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="327" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="327" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___b_a_s_i_c___t_e_s_t_s_1g175d01690b79b4bc01f000304456ddf9" prot="public" static="no">
+        <name>RB_TESTS_5</name>
+        <initializer>&quot;[5.5] RB Cut (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.5]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="328" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="328" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___r_b___b_a_s_i_c___t_e_s_t_s_1gdfd46a40682b4287d4eb3005b1e36326" prot="public" static="no">
+        <name>RB_TESTS_6</name>
+        <initializer>&quot;[5.6] RB C&amp;S (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.6]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="329" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="329" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Basic tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

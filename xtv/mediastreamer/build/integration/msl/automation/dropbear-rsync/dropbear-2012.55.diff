@@ -1,0 +1,28 @@
+diff -ru dropbear-2012.55.ref/cli-kex.c dropbear-2012.55/cli-kex.c
+--- dropbear-2012.55.ref/cli-kex.c	2012-02-23 15:47:05.000000000 +0200
++++ dropbear-2012.55/cli-kex.c	2012-09-22 23:50:48.000000000 +0300
+@@ -152,7 +152,7 @@
+ 	char * filename = NULL;
+ 	char * homedir = NULL;
+ 	
+-	homedir = getenv("HOME");
++	homedir = getenv("DROPBEARHOME");
+ 
+ 	if (!homedir) {
+ 		struct passwd * pw = NULL;
+diff -ru dropbear-2012.55.ref/cli-runopts.c dropbear-2012.55/cli-runopts.c
+--- dropbear-2012.55.ref/cli-runopts.c	2012-02-23 15:47:05.000000000 +0200
++++ dropbear-2012.55/cli-runopts.c	2012-09-22 23:52:40.000000000 +0300
+@@ -621,7 +621,12 @@
+ 
+ 	pw = getpwuid(uid);
+ 	if (pw == NULL || pw->pw_name == NULL) {
++#if 0
+ 		dropbear_exit("Unknown own user");
++#else
++		cli_opts.own_user = NULL;
++		return;
++#endif
+ 	}
+ 
+ 	cli_opts.own_user = m_strdup(pw->pw_name);

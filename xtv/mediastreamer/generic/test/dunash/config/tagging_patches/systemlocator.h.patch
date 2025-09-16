@@ -1,0 +1,11 @@
+--- /view/hfrenkel_ms_comp_pc_child2/vobs/CMS_SYSTEM_INFRASTRUCTURE/SYSTEMLOCATOR/inc/systemlocator.h	2013-04-22 11:32:28.000000000 +0300
++++ /users/hfrenkel/pc_compilation_fils/eclipsed_files/systemlocator.h	2013-09-29 13:49:46.000286000 +0300
+@@ -1499,7 +1499,7 @@
+  @param[in] property_id - The identifier of the desired property
+  @param[in] max_size    - The maximum size of the returned array, including the terminator.
+                           If the size is exceeded the string is truncated.
+- @param[out] property_value - The value of the property, a null terminated array of characters {SIZEPARAM(max_size) SIZECONST(256)}
++ @param[out] property_value - The value of the property, a null terminated array of characters {SIZENULL SIZECONST(max_size)}
+  @retval #SYSTEMLOCATOR_STATUS_OK if successful, otherwise a failure code.
+ */
+ SYSTEM_STATUS SYSTEMLOCATOR_GetStringProperty(SYSTEMLOCATOR_Handle handle,

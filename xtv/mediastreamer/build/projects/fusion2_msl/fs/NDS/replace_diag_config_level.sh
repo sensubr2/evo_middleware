@@ -1,0 +1,1 @@
+../../../../../../../DARWIN_PLATFORM/dms/build/integration/dms/etc/HWSTB/replace_diag_config_level.sh

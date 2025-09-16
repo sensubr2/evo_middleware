@@ -1,0 +1,3 @@
+..\..\..\..\include\xtvtypes.h
+..\..\..\..\include\xi64api.h
+..\..\..\xdebug\inc\xdebug_osd.h

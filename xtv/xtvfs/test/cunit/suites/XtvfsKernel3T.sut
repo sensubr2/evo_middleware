@@ -1,0 +1,15 @@
+## File: XtvfsKernel3T.sut - for Fusion
+## Desc: Fast tests, for disks of size > 2T
+##   starts by filling the disk with over 2 Terabytes of data
+init_fill3Tdisk
+MultyStreamSimulationTest
+SeekAfterEOFTest
+PosixRmDirTest
+RandomPermutationTest
+RandomWriteTest
+StreamWriteAfterEofTest
+PosixFileCacheAfterTruncate
+PosixWriteAfterEofOverClusterBoundaryTest
+HeuristicFunctionTest
+RmDirInodeDelTest
+^

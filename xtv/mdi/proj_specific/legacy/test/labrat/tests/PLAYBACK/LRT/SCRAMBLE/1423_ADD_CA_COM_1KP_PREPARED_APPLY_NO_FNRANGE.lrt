@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Verifier</executerName>
+    <executerRealName>Control.MDI_Verifier</executerRealName>
+    <Minor>0</Minor>
+    <RunOnPlatforms>All</RunOnPlatforms>
+    <FuncXml>
+      <Func Name="METACA_PrepareCW_Lrt()" Direction="PASSIVE_MOCK">
+        <Param Name="context_handle" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="verConHandle" IsExpGetRef="verConHandle.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="control_packet" Type="NDS_BYTE*" Len="512" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="control_packet_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="ecm_pid" Type="NDS_USHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="ecm_polarity" Type="NDS_BYTE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="oEcmPolarityTag1.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="tag" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="oTag1.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="tag_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="index_info" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="index_info_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="CAMETA_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Verifier</executerName>
+    <executerRealName>Control.MDI_Verifier</executerRealName>
+    <Minor>1</Minor>
+    <RunOnPlatforms>All</RunOnPlatforms>
+    <FuncXml>
+      <Func Name="METACA_ApplyCW_Lrt()" Direction="PASSIVE_MOCK">
+        <Param Name="context_handle" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="verConHandle" IsExpGetRef="verConHandle.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="control_packet" Type="NDS_BYTE*" Len="512" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="control_packet_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="ecm_pid" Type="NDS_USHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="ecmPid" IsExpGetRef="ecmPid.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="ecm_polarity" Type="NDS_BYTE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="oEcmPolarityTag1" IsExpGetRef="oEcmPolarityTag1.Output" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="tag" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="oTag1" IsExpGetRef="oTag1.Output" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="tag_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="index_info" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="" ExpectedValue="indexInfo" IsExpGetRef="indexInfo.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="ASCII" Enum="" />
+        <Param Name="index_info_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="4" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="process_if_not_ready" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="CAMETA_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Verifier</executerName>
+    <executerRealName>Control.Verifier</executerRealName>
+    <Minor>0</Minor>
+    <RunOnPlatforms>All</RunOnPlatforms>
+    <FuncXml>
+      <Func Name="CAMETA_AddCaComponent_Lrt()" Direction="ACTIVE">
+        <Param Name="context_handle" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="verConHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="verConHandle.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="operation" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="operation" ExpectedValue="" IsExpGetRef="" IsGetRef="operation.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="ecm_pid" Type="NDS_USHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="ecmPid" ExpectedValue="" IsExpGetRef="" IsGetRef="ecmPid.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="CAMETA_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

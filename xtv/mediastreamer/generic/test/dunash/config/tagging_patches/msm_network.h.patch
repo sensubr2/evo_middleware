@@ -1,0 +1,20 @@
+--- /view/hfrenkel_pc_compilation/vobs/CMS_MEDIA_SERVICES/MSM_COMMON/inc/msm_network.h	2013-05-28 17:10:49.000000000 +0300
++++ /users/hfrenkel/pc_compilation_fils/eclipsed_files/msm_network_ew.h	2013-10-01 14:35:03.000666000 +0300
+@@ -66,7 +66,7 @@
+  *  new network box trying to connect for streaming.
+  *
+  *  @param[in] conn   HTTP server connection handle
+- *  @param[in] cookie cookie that the MSM client should return when calling to #MSM_NETWORK_NotifiyStatus
++ *  @param[in] cookie {HANDLE}  cookie that the MSM client should return when calling to #MSM_NETWORK_NotifiyStatus
+  *
+  *  @retval void
+  */
+@@ -123,7 +123,7 @@
+  *    According to the status MSM knows how to proceed, i.e. 
+  *     notify error to the new network client or proceed with the playback.
+  *  @param[in] conn   The HTTP connection handle 
+- *  @param[in] cookie Cookie sent to the MSM client via the listener #MSM_NETWORK_NEW_CLIENT_LISTENER
++ *  @param[in] cookie {HANDLE} Cookie sent to the MSM client via the listener #MSM_NETWORK_NEW_CLIENT_LISTENER
+  *  @param[in] status The status (has to be one of the statuses listed above
+  *
+  *  @retval #MSM_NETWORK_STATUS_OK upon successful completion.

@@ -1,0 +1,6 @@
+./suites/LBA_emulation_1TB.sut
+./suites/init_tests_part_cfg.sut
+./suites/xtvfs_not_kernel_3TB.sut
+./suites/SingleDiskCommon.sut
+./suites/LBA_emulation_reset.sut
+^

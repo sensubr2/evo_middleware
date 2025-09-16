@@ -1,0 +1,46 @@
+#!/bin/bash
+
+CHK_ERR()
+{
+    if [ ! $? -eq 0 ] ; then
+	echo "$0: exit value is $?"
+	exit $?
+    fi
+}
+
+file_name=$1
+silent_eclipse=$2
+if [ -h "$file_name" ] ; then
+    link=`ls -l ${file_name} | cut -d ">" -f 2 | tr -d " "`
+    if [ -z "`echo $file_name | grep /`" ] ; then
+	file_name=$link
+    else
+	folder=`echo $file_name | sed 's|\(.*/\)[^/]*|\1|g'`
+	file_name=${folder}${link}
+    fi
+    if [ -h "$file_name" ] ; then 
+	eclipse $file_name       
+	exit $?
+    else
+	echo eclipsing linked file: $file_name
+    fi
+fi
+
+cp -r $file_name $file_name.temp.$$ ; CHK_ERR
+cleartool catcs > /tmp/saved_cs.$$ ; CHK_ERR
+sed 's|^element|element -directory|g' /tmp/saved_cs.$$ > /tmp/new_cs.$$ ; CHK_ERR
+cleartool setcs /tmp/new_cs.$$ ; CHK_ERR
+cp $file_name.temp.$$ $file_name ; CHK_ERR
+chmod +w $file_name ; CHK_ERR
+cleartool setcs /tmp/saved_cs.$$ ; CHK_ERR
+/bin/rm /tmp/saved_cs.$$ ; CHK_ERR
+/bin/rm /tmp/new_cs.$$ ; CHK_ERR
+#copy previous file to $file_name.eclipsed.date
+#(so it is easy to compare the eclipse file with the CC version)
+if [ "$silent_eclipse" = "y" ] ; then
+    /bin/rm -f $file_name.temp.$$ ; CHK_ERR
+else
+    mv $file_name.temp.$$ $file_name.eclipsed.`date +%H%M.%d.%m` ; CHK_ERR
+fi
+
+exit 0

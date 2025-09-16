@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___q_u_e_r_y___a_d___t_e_s_t_s" kind="group">
+    <compoundname>QUERY_AD_TESTS</compoundname>
+    <title>[5] query ad Tests - TODO</title>
+    <innergroup refid="group___t_o_d_o___t_e_s_t">ToDo Tests</innergroup>
+    <briefdescription>
+<para>Chack the query_ad Module. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

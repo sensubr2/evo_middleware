@@ -1,0 +1,307 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html>
+	<head>
+		<title></title>
+		<script type="text/javascript">
+			var levelArray = new Array('FATAL', 'ERROR', 'WARNING', 'CAUTION', 'MILESTONE', 'LOW_REPORT', 'HIGH_REPORT', 'ALL_OLD', 'API', 'MSG');
+			var compArray = new Array('PSC','CTLG',	'XSET','PSCD','PVR','PANL',	'RCM','MDI','OCP','BRIG','XUTL','XPSH','EPG','BDOM','CRID','REMB','XDB','XOS','XDEV','SERS','XFS','HIST','DBG','SSP','XTVP','XBGT',	'XCLT','VER','OTV','STB','HARM','MS','SQLITE3','RIPC','PDM','PDLM','PDB','XDAT','MSP','XRPC','DSIM','IMPEXP','CTM_FT');
+			var defCompArray = new Array('PSC','CTLG', 'XSET','PVR', 'PANL', 'XTVP', 'XUTL', 'DBG', 'XFS', 'MDI', 'STB', 'MS', 'OCP', 'OTV', 'RCM', 'EPG', 'BRIG', 'XPSH', 'XBGT', 'SERS', 'MSP', 'XRPC', 'DSIM');
+			var enFlags = new Array('POST_MORTEM', 'SHOW_LOST_MSGS_GAP');
+			var disFlags = new Array('DIRECT_TO_UART', 'ABORT_DISABLED');
+			
+			function checkAllComps(level, check) {
+				var box;
+				for (var j = 0; j < compArray.length; j++) {
+					document.getElementById("check_" + compArray[j] + "_" + level).checked=check;
+				}
+			}
+	var backup;
+
+	function restore() {
+		document.body.innerHTML = backup;
+	}
+
+function generate() {
+	backup = document.body.innerHTML;
+	var str="";
+	var local_str="";
+	str = "XDEBUG_ZERO_MASK (XDEBUG_API_group_mask_large);\n"
+		for (var level=0; level<levelArray.length; level++) {
+			str+="XDEBUG_ZERO_MASK (XDEBUG_API_level_mask_large[XDEBUG_LEVEL_" + levelArray[level] + "]);\n";
+		}
+	for (var comp=0; comp<compArray.length;comp++) {
+		str+="\n/* " + compArray[comp] + " component */\n";
+		local_str = "/* " + compArray[comp];
+		if (document.getElementById("enable_" + compArray[comp]).checked==true) {
+			str+="XDEBUG_SET_MASK (XDEBUG_G_" + compArray[comp] + ", XDEBUG_API_group_mask_large);\n";
+			local_str += " ENABLED ";
+			for (var level=0; level<levelArray.length; level++) {
+				if (document.getElementById("check_" + compArray[comp] + "_" + levelArray[level]).checked==true) {
+					str+="XDEBUG_SET_MASK (XDEBUG_G_" + compArray[comp] + ", XDEBUG_API_level_mask_large[XDEBUG_LEVEL_" + levelArray[level] + "]);\n";
+					local_str += levelArray[level].substring(0,1);
+				} else {
+					//str+="XDEBUG_CLR_MASK (XDEBUG_G_" + compArray[comp] + ", XDEBUG_API_level_mask_large[XDEBUG_LEVEL_" + levelArray[level] + "]);\n";
+					local_str += "-";
+				}
+			}
+		} else {
+			//				str+="XDEBUG_CLR_MASK (XDEBUG_G_" + compArray[comp] + ", XDEBUG_API_group_mask_large);\n";
+			local_str += " DISABLED ";
+		}
+		local_str += " */\n";
+		str += local_str;
+	}
+
+	str+="\n/* Flags */\n";
+
+	for (var flag = 0; flag < enFlags.length; flag++) {
+		if (document.getElementById("enable_" + enFlags[flag]).checked==true) {
+			str+="XDEBUG_Memory_Flags[XDEBUG_FIXED_TRACE_POS] |= XDEBUG_BIT_ID (" + enFlags[flag] + "_E);\n";
+		} else {
+			str+="XDEBUG_Memory_Flags[XDEBUG_FIXED_TRACE_POS] &= ~XDEBUG_BIT_ID (" + enFlags[flag] + "_E);\n";
+		}
+	}
+	for (var flag = 0; flag < disFlags.length; flag++) {
+		if (document.getElementById("enable_" + disFlags[flag]).checked==true) {
+			str+="XDEBUG_Memory_Flags[XDEBUG_FIXED_TRACE_POS] |= XDEBUG_BIT_ID (" + disFlags[flag] + "_E);\n";
+		} else {
+			str+="XDEBUG_Memory_Flags[XDEBUG_FIXED_TRACE_POS] &= ~XDEBUG_BIT_ID (" + disFlags[flag] + "_E);\n";
+		}
+	}
+
+	if (document.getElementById("disabled_show").checked==true) {
+		str+="XDEBUG_API_enable_errors = XDEBUG_LEVEL_ERROR_GROUP;\n";
+	}	else {
+		str+="XDEBUG_API_enable_errors = (XUCHAR) XDEBUG_BIT_ID(XDEBUG_LEVEL_FATAL);\n";
+	}	
+
+	if (document.getElementById("four_min_rb").checked==true) {
+		str+="RB_time_before_split = (4 * MILI_PER_MIN);\nXDEBUG_Memory_Flags[XDEBUG_FIXED_TRACE_POS] |= XDEBUG_BIT_ID(ENABLE_RB_4MIN_E);\n";
+	}	else {
+		str+="RB_time_before_split = (30 * MILI_PER_MIN);\nXDEBUG_Memory_Flags[XDEBUG_FIXED_TRACE_POS] &= ~XDEBUG_BIT_ID(ENABLE_RB_4MIN_E);\n";
+	}	
+
+	document.getElementById("output").innerHTML="<textarea cols=100 rows=15>" + str + "</textarea>";
+}
+
+
+function checkAllLevels(comp, check) {
+	var box;
+	for (var j = 0; j < levelArray.length; j++) {
+		document.getElementById("check_" + comp + "_" + levelArray[j]).checked=check;
+	}
+	document.getElementById("check_" + comp + "_" + "FATAL").checked=true;
+}
+function enableChecks(comp) {
+	for (var j = 0; j < levelArray.length; j++) {
+		document.getElementById("check_" + comp + "_" + levelArray[j]).disabled=!document.getElementById("enable_" + comp).checked;
+	}
+}
+
+
+function writeTable() {
+	var form =  document.createElement('form');
+	form.setAttribute("id", "xdebug_form");
+
+	var table = document.createElement("table");
+	var tbody = document.createElement("tbody");
+
+	table.setAttribute("id", "table");
+	table.setAttribute("border", "1");
+	var newRow;
+	var newCol;
+	var newTxt;
+
+	/* Header Row */
+	newRow	= document.createElement("tr");
+
+	newCol  = document.createElement("td");
+	newTxt	= document.createTextNode("Component");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("Act");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("<All Off>");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	for (var level=0; level<levelArray.length; level++) {
+		newCol = document.createElement("td");
+		newTxt = document.createTextNode(levelArray[level]);
+		newCol.appendChild(newTxt);
+		newRow.appendChild(newCol);
+	}
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("<All On>");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	tbody.appendChild(newRow);
+
+	/* Selection for All On */
+	newRow	= document.createElement("tr");
+
+	newCol  = document.createElement("td");
+	newTxt	= document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	for (var level=0; level<levelArray.length; level++) {
+		newCol = document.createElement("td");
+		newCol.innerHTML="<input type=\"button\" value=\"On\" onclick=\"checkAllComps('" + levelArray[level] + "',true)\" />";
+		newRow.appendChild(newCol);
+	}
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	tbody.appendChild(newRow);
+
+	/* Components */
+	for (var comp=0; comp<compArray.length;comp++) {
+		var enabled = false;
+		newRow	= document.createElement("tr");
+
+		newCol  = document.createElement("td");
+		newTxt	= document.createTextNode(compArray[comp]);
+		newCol.appendChild(newTxt);
+		newRow.appendChild(newCol);
+
+		for (var tmpComp=0; tmpComp<defCompArray.length;tmpComp++) {
+			if (defCompArray[tmpComp] == compArray[comp]) {
+				enabled = true;
+			}
+		}
+
+		newCol = document.createElement("td");
+		var str = "<input type=\"checkbox\" id=\"enable_" + compArray[comp] + "\" onclick=\"enableChecks('" + compArray[comp] + "')\"";
+		if (enabled == true) {
+			str+= " checked=\"checked\" ";
+		}
+		str += " />";
+		newCol.innerHTML=str;
+		newRow.appendChild(newCol);
+
+
+		newCol = document.createElement("td");
+		newCol.innerHTML="<input type=\"button\" value=\"Off\" onclick=\"checkAllLevels('" + compArray[comp] + "',false)\" />";
+		newRow.appendChild(newCol);
+
+		for (var level=0; level<levelArray.length; level++) {
+			newCol = document.createElement("td");
+			var str= "<input type=\"checkbox\" id=\"check_" + compArray[comp] + "_" + levelArray[level] + "\" ";
+			if (enabled == false) {
+				str+=  " disabled=\"disabled\" ";
+			}
+			if (level <= 7) {
+				str += " checked=\"checked\" ";
+			}
+			str += " />";
+			newCol.innerHTML = str;
+			newRow.appendChild(newCol);
+		}
+
+		newCol = document.createElement("td");
+		newCol.innerHTML="<input type=\"button\" value=\"On\" onclick=\"checkAllLevels('" + compArray[comp] + "',true)\" />";
+		newRow.appendChild(newCol);
+
+		tbody.appendChild(newRow);
+
+	}
+
+	/* Selection for All Off */
+	newRow	= document.createElement("tr");
+
+	newCol  = document.createElement("td");
+	newTxt	= document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	for (var level=0; level<levelArray.length; level++) {
+		newCol = document.createElement("td");
+		newCol.innerHTML="<input type=\"button\" value=\"Off\" onclick=\"checkAllComps('" + levelArray[level] + "',false)\" />";
+		newRow.appendChild(newCol);
+	}
+
+	newCol = document.createElement("td");
+	newTxt = document.createTextNode("");
+	newCol.appendChild(newTxt);
+	newRow.appendChild(newCol);
+
+	tbody.appendChild(newRow);
+
+	table.appendChild(tbody);
+
+	newCol = document.createElement("p");
+	newCol.innerHTML="<input type=\"button\" value=\"Generate custom_defaults.h\" onclick=\"generate()\" />";
+	form.appendChild(newCol);
+	
+	newCol = document.createElement("h2");
+	newCol.innerHTML="Components";
+	form.appendChild(newCol);
+
+	form.appendChild(table);	
+
+	newCol = document.createElement("h2");
+	newCol.innerHTML="Flags";
+	form.appendChild(newCol);
+
+	newCol = document.createElement("p");
+	str = "";
+	for (var flag = 0; flag < enFlags.length; flag++) {
+		str+="<input type=\"checkbox\" id=\"enable_" + enFlags[flag] + "\" checked=\"checked\" />" + enFlags[flag] + "<br />";
+	}
+	for (var flag = 0; flag < disFlags.length; flag++) {
+		str+="<input type=\"checkbox\" id=\"enable_" + disFlags[flag] + "\" />" + disFlags[flag] + "<br />";
+	}
+
+	str+="<input type=\"checkbox\" id=\"disabled_show\" checked=\"checked\" />Disabled components still output errors<br />";
+	str+="<input type=\"checkbox\" id=\"four_min_rb\" />RB Split time: 4 min (unchecked = 30)";
+
+	newCol.innerHTML=str;
+	form.appendChild(newCol);
+
+	newCol = document.createElement("p");
+	newCol.innerHTML="<input type=\"button\" value=\"Generate custom_defaults.h\" onclick=\"generate()\" />";
+	form.appendChild(newCol);
+
+	document.body.appendChild(form);
+
+}
+</script>
+	</head>
+	<body onload="writeTable()">
+		<h1>XDebug Custom Defaults</h1>
+		<p>Please select the desired components, levels, and flags below. When you're finished click on the "Generate custom_defaults.h" button, and copy the contents of the textbox to a file name "custom_defaults.h" in the XDebug/inc subdirectory.</p>
+		<span id="output"></span>
+	</body>
+</html>

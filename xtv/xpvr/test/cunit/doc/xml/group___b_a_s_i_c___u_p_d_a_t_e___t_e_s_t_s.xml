@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___b_a_s_i_c___u_p_d_a_t_e___t_e_s_t_s" kind="group">
+    <compoundname>BASIC_UPDATE_TESTS</compoundname>
+    <title>[2] Basic Update Tests</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___b_a_s_i_c___u_p_d_a_t_e___t_e_s_t_s_1g2c42e409d0a36b9724480ce6f2f759b1" prot="public" static="no">
+        <name>BASIC_UPDATE_TEST_1</name>
+        <initializer>&quot;[2.1] Book and Delete one ad&quot;</initializer>
+        <briefdescription>
+<para>[2.1] Book and Delete one ad <linebreak/>
+ this is a test thet chack boking and deletion of one ad </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="117" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="117" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___u_p_d_a_t_e___t_e_s_t_s_1ge0ee79c10222cd0e2397123b61dc0214" prot="public" static="no">
+        <name>BASIC_UPDATE_TEST_2</name>
+        <initializer>&quot;[2.2] Book and Delete ten ads&quot;</initializer>
+        <briefdescription>
+<para>[2.2] Book and Delete ten ad </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="118" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="119" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___u_p_d_a_t_e___t_e_s_t_s_1g6c5d9cb94b77146c8c130398ac98d8fb" prot="public" static="no">
+        <name>BASIC_UPDATE_TEST_3</name>
+        <initializer>&quot;[2.3] Book and Tranfer one ad&quot;</initializer>
+        <briefdescription>
+<para>[2.3] Book and Tranfer one ad </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="119" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="120" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___u_p_d_a_t_e___t_e_s_t_s_1gf4b816839fb9d178e3ddcdcba5eca7f9" prot="public" static="no">
+        <name>BASIC_UPDATE_TEST_4</name>
+        <initializer>&quot;[2.4] Book and Tranfer ten ads&quot;</initializer>
+        <briefdescription>
+<para>[2.4] Book and Tranfer ten ad </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="120" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="121" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___u_p_d_a_t_e___t_e_s_t_s_1g5a81f8e9fd61a30e69bc64bc31618bea" prot="public" static="no">
+        <name>BASIC_UPDATE_TEST_5</name>
+        <initializer>&quot;[2.5] Update one ad&quot;</initializer>
+        <briefdescription>
+<para>[2.5] Update one ad </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="121" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="122" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Basic Update tests for booking transfer and delete this test cam to chack the uapdeter.c basice fancshenalety. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,5228 @@
+/***************************************************************************** \
+  Copyright (C) 2004  : NDS Ltd.
+
+  P R O P R I E T A R Y        C O N F I D E N T I A L
+
+  The copyright of this document is vested in NDS Ltd. without whose prior
+  written permission its contents must not be published,adapted
+  or reproduced in any form or disclosed or issued to any third party.
+
+  ===========================================================================
+  \Purpose:
+
+    An item defines a streaming path in the MediaStreamer. The life cycle
+    of a streaming path and the actions that can be done it, are exposes
+    by the item's API.
+
+    The item sychronizes the actions that need to be done during the setup
+    and teardown of the streaming path, or during transition in the streaming
+    (such as position or speed change).
+
+    The life cycle of an item and the actions that can be done on it, are
+    derived from the requirements of the higher level APIs.
+
+    The item is also the module which groups all the information needed
+    for the streaming path. It groups all participating filters and holds
+    common paramters (speed, packet size, etc.).
+
+\*****************************************************************************/
+
+#ifndef ITEM_HPP
+#define ITEM_HPP
+
+/*****************************************************************************\
+  \Include files
+\*****************************************************************************/
+
+/* system include files */
+
+/* project include files */
+
+#include "filter.hpp"
+#include "graph_engine.hpp"
+#if defined ENABLE_DYNAMIC
+#include "transition_controller.hpp"
+#endif
+#if defined ENABLE_STREAM_FROM_NETWORK 
+#include "client_transition_controller.hpp"
+#endif
+#ifdef ENABLE_STREAM_TO_NETWORK
+#include "GwToHorizontal_transition_controller.hpp"
+#include "pmt_injector.hpp" 
+#include "range_limiter.hpp"
+#endif
+#ifdef ENABLE_UDP_CLIENT
+#include "udp_transition_controller.hpp"
+#endif
+
+#include "command_handler.hpp"
+#include "timer.hpp"
+
+#ifdef MS_ENABLE_DRM_WITH_CRYPTO_DMA
+#include "drm_vgc_client.hpp"
+#include "drm_dtcp_client.hpp"
+#endif
+
+#ifdef MS_ENABLE_DRM_WITH_GPDMA
+#include "drm_gpdma_client.hpp"
+#endif
+
+
+#if  defined (MS_ENABLE_DRM_WITH_CRYPTO_DMA) || defined(DRM_MS_PLAYREADY)
+#include "drm_vgc_client.hpp"
+#endif
+
+#ifdef ENABLE_ABR
+#include "ABR.h"
+#endif
+
+#include "memory_mgr.hpp"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+/*@note - 
+  ms_utils.hpp should be under extern "C" so the error defines (such as MS_ASSERT_ZERO) 
+  that call MS_UTILS_XXXXX() will be able to call the C style functions
+*/
+#include "ms_utils.hpp"
+#include "mdi_server.h"
+#include "fs_server.h"
+#include "ms_types.h"
+#include "meta_def.h"
+#include "ms_port.h"
+#include "device_resolver.h"
+#include "cdi_server.h" /* For the type DeviceInstance */
+#ifdef ENABLE_TRANSCODING
+#include "msm_transcoding.h"
+#endif /*ENABLE_TRANSCODING*/
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+namespace MSCPP
+{
+#endif
+/*****************************************************************************\
+  \Definitions
+\*****************************************************************************/
+
+/*
+  this will cause the item to return OK for jobs that have no filter
+  registered to handle them.
+  Currently in LOCAL_PLAYBACK_FUSION we need this, since one of the security
+  filter jobs is not handled by the security filter.
+*/
+#define IGNORE_MISSING_JOBS
+
+#define MAX_ACTION_LIST_STRING 4096
+#define MAX_ACTIONS_PER_XCON_TYPE 29 /* MS_XCON_TYPE_TRANSCODE_PLAYBACK_TO_NET already has 29 actions */
+
+#define MAX_SELF_ASSOCIATION_STRING (20)
+
+#define NUM_BITS(type) (sizeof(type)*8)
+
+/* returns the number of elements in the ITEMOperations array */
+#define NUM_OPERATIONS ((sizeof(ItemOperations))/(sizeof(ITEM_XCON_TYPES_OPS)))
+
+#define QUEUE_CAPACITY(p_this) (sizeof((p_this)->m_requests_q)/sizeof(USER_REQUEST))
+
+#define MAX_MONITOR_HANDLERS   (10) 
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+#define DATA_STORAGE_SIZE 1024
+#define MAX_NUM_SUPPORTED_SPEED 15 
+#define LIVE_TO_HORIZONTAL_START_POS_FROM_EOF 2000
+#define MS_SPEED_UNIT 1000
+#endif
+/*
+  signature of an actio handler. Action handlers can be assigned to actions
+   in the ITEMOperations table below. When such an action is done, the
+   the action handler function will be called. (even if a graph_id is
+   also assigned to that action.
+*/
+
+
+typedef void (*ACTION_HANDLER)(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+
+
+/* monitor requests */
+enum ITEM_MONITOR_TYPE
+{
+    E_ITEM_MONITOR_TYPE_INVALID,
+    E_ITEM_MONITOR_TYPE_NFY_PROGRESS_IN_POSITION,
+    E_ITEM_MONITOR_TYPE_NFY_PROGRESS_IN_BYTES,
+    E_ITEM_MONITOR_TYPE_LAST
+};
+
+struct ITEM_MONITOR_REQUEST
+{
+    ITEM_MONITOR_TYPE   type;
+    XBOOL               is_min_time_defined;             /* whether the min time defined, or should be ignored */
+    XULONG              min_time_between_notifications;  /* min time between events in msec */
+    XBOOL               is_max_time_defined;             /* whether the max time defined, or should be ignored */
+    XULONG              max_time_between_notifications;  /* max time between events in msec */
+    union
+    {
+        XULONG          notify_msec_position_change; /* notify when this num of
+					         msec is added/played */
+        XULONG          notify_bytes_progressed; /* notify when this bytes
+					 	  amount is added/played */
+    } u;
+};
+
+    typedef void (*GET_EDGE_TIME_CB)(MS_STATUS ms_status, XI64 bof_time, XI64 eof_time, void * p_user_data);
+    typedef void (*GET_PACKET_TIME_CB)(XCONNECTION xcon, XI64 time_pos, XI64 packet_pos);
+
+    typedef void (*PROCESS_REQUEST_CB)(MS_STATUS ms_status, void * p_user_data);
+
+
+    /*
+      there are two ways request can arrive:
+      - new request on new socket arrives via on httpserver. 
+      the request headers need to be extract via httpserver api.
+      - new requet on the same socket (persistent connction) arrives via http_net_layer, 
+      which extracts the request headers and return back headerlist.
+    */
+    enum REQUEST_RECEIVE_TYPE
+    {
+	E_REQUEST_RECEIVE_TYPE_INVALID,
+	E_REQUEST_RECEIVE_TYPE_HTTPSERVER,
+	E_REQUEST_RECEIVE_TYPE_PERSISTENT_CONNCTION,
+	E_REQUEST_RECEIVE_TYPE_LAST
+    };
+
+    /* holds different attributes of a given request. 
+       it's used as input param in ProcessHorizontalClientRequest() function */
+    struct REQUEST_INFO
+    {
+	
+	REQUEST_RECEIVE_TYPE      receive_type;  
+	union
+	{
+	    NET_CONTAINER<NET_LAYER::NETWORK_HEADER>   *p_request_header_list; /* in case RECEIVE_TYPE_PERSISTENT_CONNCTION */
+#ifdef ENABLE_STREAM_TO_NETWORK
+	    HTTPSERVER_API_Connection_t      handle; /* in case RECEIVE_TYPE_HTTPSERVER */
+#endif
+	} u;	
+	NETWORK_REQ_METHOD_TYPE  method_type;   /* HEAD or GET request type */
+	bool                   should_support_speed_change;  /* indicate whether:
+								1. playspeed header is enabled 
+								2. should item speed param be updated */
+	int                    head_request_socket; /* should be set in case of head request. 
+						       used for sending the response header list to the client */
+    };
+
+
+#ifdef ENABLE_DYNAMIC
+typedef enum _WAIT_FRAME_PRESENTED_STATE
+{
+    WAIT_FRAME_PRESENTED_STATE_INVALID = 0, 
+    WAIT_FRAME_PRESENTED_STATE_IDLE,
+    WAIT_FRAME_PRESENTED_STATE_STALLED,
+    WAIT_FRAME_PRESENTED_STATE_POLLING,
+    WAIT_FRAME_PRESENTED_STATE_LAST,
+} WAIT_FRAME_PRESENTED_STATE; 
+#endif
+
+/* LOCAL PLAYBACK connection states */
+enum ITEM_LOCAL_PLAYBACK_STATE
+{
+    E_ITEM_LOCAL_PB_STATE_INVALID                = 0x00000000,
+    E_ITEM_LOCAL_PB_STATE_CREATED                = 0x00000001,
+    E_ITEM_LOCAL_PB_STATE_MDI_OPENED             = 0x00000002,
+    E_ITEM_LOCAL_PB_STATE_READY_TO_PLAY          = 0x00000004,
+    E_ITEM_LOCAL_PB_STATE_VIDEO_DECODER_PREPARED = 0x00000008,
+    E_ITEM_LOCAL_PB_STATE_VIDEO_PREPARED         = 0x00000010,
+    E_ITEM_LOCAL_PB_STATE_AUDIO_DECODER_PREPARED = 0x00000020,
+    E_ITEM_LOCAL_PB_STATE_AUDIO_PREPARED         = 0x00000040,
+    E_ITEM_LOCAL_PB_STATE_BUFFERING              = 0x00000080,
+    E_ITEM_LOCAL_PB_STATE_PLAYING                = 0x00000100,
+    E_ITEM_LOCAL_PB_STATE_DECODING_VIDEO         = 0x00000200,
+    E_ITEM_LOCAL_PB_STATE_DECODING_AUDIO         = 0x00000400,
+    E_ITEM_LOCAL_PB_STATE_CHUNK_INPUT_MMAPED     = 0x00000800,
+    E_ITEM_LOCAL_PB_STATE_DRM_PREPARED         = 0x00001000,
+    E_ITEM_LOCAL_PB_STATE_ERROR                = 0x00002000
+};
+
+/* LOCAL PLAYBACK actions */
+enum ITEM_LOCAL_PLAYBACK_ACTION
+{
+    E_ITEM_LOCAL_PB_ACT_INVALID                          = 0x00000000,
+    E_ITEM_LOCAL_PB_ACT_PREPARE_MDI                      = 0x00000001,
+    E_ITEM_LOCAL_PB_ACT_PREPARE_TO_PLAY                  = 0x00000002,   /* this is prepare chunk input */
+    E_ITEM_LOCAL_PB_ACT_PREPARE_DRM                      = 0x00000004,
+    E_ITEM_LOCAL_PB_ACT_MMAP_CHUNK_INPUT                 = 0x00000008,   /* this is prepare buffering....*/
+    E_ITEM_LOCAL_PB_ACT_SET_DRM_BUFFERS                  = 0x00000010,   /* this is prepare buffering....*/
+    E_ITEM_LOCAL_PB_ACT_PREPARE_VIDEO_DECODER            = 0x00000020,
+    E_ITEM_LOCAL_PB_ACT_PREPARE_VIDEO_ES_FILTER_AND_TPID = 0x00000040,
+    E_ITEM_LOCAL_PB_ACT_PREPARE_AUDIO_DECODER            = 0x00000080,
+    E_ITEM_LOCAL_PB_ACT_PREPARE_AUDIO_ES_FILTER_AND_TPID = 0x00000100,
+    E_ITEM_LOCAL_PB_ACT_FLUSH_BUFFERS			 = 0x00000200,
+    E_ITEM_LOCAL_PB_ACT_FLUSH_ALL_BUFFERS		 = 0x00000400,
+    E_ITEM_LOCAL_PB_ACT_SET_SPEED                        = 0x00000800,
+    E_ITEM_LOCAL_PB_ACT_SET_POSITION                     = 0x00001000,
+    E_ITEM_LOCAL_PB_ACT_START_BUFFERING		         = 0x00002000,
+    E_ITEM_LOCAL_PB_ACT_SET_IN_POINT			 = 0x00004000,
+    E_ITEM_LOCAL_PB_ACT_SET_OUT_POINT			 = 0x00008000,
+    /*must come after start_decoding_video or audio as start play tries the step in case of
+      trick mode and MPM returns error in ioctl as the decoders are not started yet*/
+    E_ITEM_LOCAL_PB_ACT_START_DECODING_VIDEO             = 0x00010000,
+    E_ITEM_LOCAL_PB_ACT_START_DECODING_AUDIO             = 0x00020000,
+    E_ITEM_LOCAL_PB_ACT_START_PLAY                       = 0x00040000,
+    E_ITEM_LOCAL_PB_ACT_ADVANCE_FRAMES                   = 0x00080000,
+    E_ITEM_LOCAL_PB_ACT_GET_SPEED_POSITION               = 0x00100000,    
+    E_ITEM_LOCAL_PB_ACT_GET_SPEED_POSITION_NOT_PLAYING   = 0x00200000, 
+    E_ITEM_LOCAL_PB_ACT_GET_INFO                         = 0x00400000, 
+    E_ITEM_LOCAL_PB_ACT_SET_NO_ENCRYPTION                = 0x00800000,
+    E_ITEM_LOCAL_PB_ACT_HANDLE_SYSTEM_OBJECT             = 0x01000000    
+};
+
+
+/* PLAYBACK TO NET connection states */
+enum ITEM_PLAYBACK_TO_NETWORK_STATE
+{
+    E_ITEM_PB_TO_NET_STATE_INVALID           = 0x00000000,
+    E_ITEM_PB_TO_NET_STATE_CREATED           = 0x00000001,
+    E_ITEM_PB_TO_NET_STATE_MDI_OPENED        = 0x00000002,
+    E_ITEM_PB_TO_NET_STATE_DRM_PREPARED      = 0x00000004,
+    E_ITEM_PB_TO_NET_STATE_BUFFERING         = 0x00000008,
+    E_ITEM_PB_TO_NET_STATE_SOCKET_PRIORITY_SET = 0x00000010,
+    E_ITEM_PB_TO_NET_STATE_PLAYING             = 0x00000020,
+    E_ITEM_PB_TO_NET_STATE_ERROR               = 0x00000040
+};
+
+/* PLAYBACK TO NET actions */
+enum ITEM_PLAYBACK_TO_NETWORK_ACTION
+{
+    E_ITEM_PB_TO_NET_ACT_INVALID                   = 0x00000000,
+    E_ITEM_PB_TO_NET_ACT_PREPARE_MDI               = 0x00000001,
+    E_ITEM_PB_TO_NET_ACT_PREPARE_PLAY_TO_NET       = 0x00000002,
+    E_ITEM_PB_TO_NET_ACT_UPDATE_PAT_PMT            = 0x00000004,
+    E_ITEM_PB_TO_NET_ACT_PREPARE_DRM               = 0x00000008,
+    E_ITEM_PB_TO_NET_ACT_PREPARE_BUFFERING         = 0x00000010,
+    E_ITEM_PB_TO_NET_ACT_SET_DRM_BUFFERS           = 0x00000020,
+    E_ITEM_PB_TO_NET_ACT_START_BUFFERING           = 0x00000040,
+    E_ITEM_PB_TO_NET_ACT_SET_SOCKET_PRIORITY       = 0x00000080,
+    E_ITEM_PB_TO_NET_ACT_START_PLAY                = 0x00000100,
+    E_ITEM_PB_TO_NET_ACT_SET_SPEED                 = 0x00000200,
+    E_ITEM_PB_TO_NET_ACT_SET_POSITION              = 0x00000400,
+    E_ITEM_PB_TO_NET_ACT_GET_SPEED_POSITION        = 0x00000800,
+    E_ITEM_PB_TO_NET_ACT_HTTP_REQ_RECEIVED         = 0x00001000,
+    E_ITEM_PB_TO_NET_ACT_SET_NO_ENCRYPTION         = 0x00002000,
+    E_ITEM_PB_TO_NET_CHECK_EOF                     = 0x00004000,
+    E_ITEM_PB_TO_NET_ACT_UPDATE_CONTENT_INFO       = 0x00008000,
+    E_ITEM_PB_TO_NET_ACT_PROCESS_HTTP_HEAD_REQUEST = 0x00010000,
+};
+
+enum ITEM_TRANSCODE_PB_TO_NET_STATE
+{
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_INVALID                = 0x00000000,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_CREATED                = 0x00000001,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_MDI_OPENED             = 0x00000002,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_READY_TO_BUFFER        = 0x00000004,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_READY_TO_TRANSCODE     = 0x00000008,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_BUFFERING              = 0x00000010,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_PLAYING                = 0x00000020,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_CHUNK_INPUT_MMAPED     = 0x00000040,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_DRM_PREPARED           = 0x00000080,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_VIDEO_DECODER_PREPARED = 0x00000100,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_AUDIO_DECODER_PREPARED = 0x00000200,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_VIDEO_PREPARED = 0x00000400,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_AUDIO_PREPARED = 0x00000800,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_DECODING_VIDEO         = 0x00001000,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_DECODING_AUDIO         = 0x00002000,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_TRANSCODING            = 0x00004000,
+    E_ITEM_TRANSCODE_PB_TO_NET_STATE_ERROR                  = 0x00008000
+
+};
+
+/* PLAYBACK CA TO NET connection states */
+enum ITEM_PLAYBACK_CA_TO_NET_STATE
+{
+    E_ITEM_PB_CA_TO_NET_STATE_INVALID             = 0x00000000,
+    E_ITEM_PB_CA_TO_NET_STATE_CREATED             = 0x00000001,
+    E_ITEM_PB_CA_TO_NET_STATE_MDI_OPENED          = 0x00000002,
+    E_ITEM_PB_CA_TO_NET_STATE_CONFIGURED_DMXIN    = 0x00000004,
+    E_ITEM_PB_CA_TO_NET_STATE_CONFIGURED_DMXOUT   = 0x00000008,
+    E_ITEM_PB_CA_TO_NET_STATE_READY_TO_BUFFER     = 0x00000010,
+    E_ITEM_PB_CA_TO_NET_STATE_BUFFERING           = 0x00000020,
+    E_ITEM_PB_CA_TO_NET_STATE_DRM_PREPARED        = 0x00000040,
+    E_ITEM_PB_CA_TO_NET_STATE_READY_TO_PLAY       = 0x00000080,
+    E_ITEM_PB_CA_TO_NET_STATE_PLAYING             = 0x00000100,
+    E_ITEM_PB_CA_TO_NET_STATE_SOCKET_PRIORITY_SET = 0x00000200,
+    E_ITEM_PB_CA_TO_NET_STATE_ERROR               = 0x00000400
+};
+
+/* PLAYBACK CA TO NET actions */
+enum ITEM_PLAYBACK_CA_TO_NET_ACTION
+{
+    E_ITEM_PB_CA_TO_NET_ACT_INVALID                   = 0x00000000,
+    E_ITEM_PB_CA_TO_NET_ACT_PREPARE_MDI               = 0x00000001,
+    E_ITEM_PB_CA_TO_NET_ACT_PREPARE_DMXOUT            = 0x00000002,
+    E_ITEM_PB_CA_TO_NET_ACT_PREPARE_DMXIN             = 0x00000004,
+    E_ITEM_PB_CA_TO_NET_ACT_MMAP_CHUNK_INPUT          = 0x00000008,
+    E_ITEM_PB_CA_TO_NET_ACT_PREPARE_BUFFERING         = 0x00000010,
+    E_ITEM_PB_CA_TO_NET_ACT_START_BUFFERING           = 0x00000020,
+    E_ITEM_PB_CA_TO_NET_ACT_PREPARE_DRM               = 0x00000040,
+    E_ITEM_PB_CA_TO_NET_ACT_SET_DRM_BUFFERS           = 0x00000080,
+    E_ITEM_PB_CA_TO_NET_ACT_START_PLAY                = 0x00000100,
+    E_ITEM_PB_CA_TO_NET_ACT_SET_NO_ENCRYPTION         = 0x00000200,
+    E_ITEM_PB_CA_TO_NET_ACT_SET_SOCKET_PRIORITY       = 0x00000400,
+    E_ITEM_PB_CA_TO_NET_ACT_SET_SPEED                 = 0x00000800,
+    E_ITEM_PB_CA_TO_NET_ACT_SET_POSITION              = 0x00001000,
+    E_ITEM_PB_CA_TO_NET_ACT_GET_SPEED_POSITION        = 0x00002000,
+    E_ITEM_PB_CA_TO_NET_ACT_HTTP_REQ_RECEIVED         = 0x00004000,
+    E_ITEM_PB_CA_TO_NET_CHECK_EOF                     = 0x00008000
+};
+
+
+/* TRANSCODE PLAYBACK TO NET actions */
+enum ITEM_TRANSCODE_PLAYBACK_TO_NETWORK_ACTION
+{
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_INVALID                    = 0x00000000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PREPARE_MDI                = 0x00000001,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PREPARE_TO_PLAY            = 0x00000002,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_UPDATE_PAT_PMT             = 0x00000004,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PREPARE_TRANSCODING        = 0x00000008,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PREPARE_DRM                = 0x00000010,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PROCESS_HTTP_HEAD_REQUEST  = 0x00000020,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_MMAP_CHUNK_INPUT           = 0x00000040,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_SET_DRM_BUFFERS            = 0x00000080,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PREPARE_VIDEO_DECODER      = 0x00000100,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PREPARE_AUDIO_DECODER      = 0x00000200,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_FLUSH_BUFFERS              = 0x00000400,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PREPARE_BUFFERING          = 0x00000800,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_START_BUFFERING_GET_REQUEST = 0x00001000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_PERFORM_DRM_SEEK_TRANSITION = 0x00002000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_START_TRANSCODING          = 0x00004000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_START_DECODING_VIDEO       = 0x00008000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_START_DECODING_AUDIO       = 0x00010000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_START_VIDEO_ES_FILTER      = 0x00020000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_START_AUDIO_ES_FILTER      = 0x00040000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_START_PLAY                 = 0x00080000, 
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_HTTP_REQ_RECEIVED          = 0x00100000,
+    E_ITEM_TRANSCODE_PB_TO_NET_CHECK_EOF                      = 0x00200000,    
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_SET_NO_ENCRYPTION          = 0x00400000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_HANDLE_DRM_ERROR           = 0x00800000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_UPDATE_APP_INFO            = 0x01000000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_HANDLE_PMT_CHANGE          = 0x02000000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_GET_SPEED_POSITION         = 0x04000000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_GET_NEXT_SUBLICENSE        = 0x08000000,
+    E_ITEM_TRANSCODE_PB_TO_NET_ACT_SET_GROWING_STATUS         = 0x10000000
+};
+
+/* LOCAL RECORD connection states */
+enum ITEM_LOCAL_RECORD_STATE
+{
+    E_ITEM_LOCAL_REC_STATE_INVALID           = 0x00000000,
+    E_ITEM_LOCAL_REC_STATE_CREATED           = 0x00000001,
+    E_ITEM_LOCAL_REC_STATE_DRM_PREPARED      = 0x00000002, /* The state will be used in DRM_VIDEOGUARD profile */
+    E_ITEM_LOCAL_REC_STATE_READY_TO_RECORD   = 0x00000004,
+    E_ITEM_LOCAL_REC_STATE_RECORDING         = 0x00000008,
+    E_ITEM_LOCAL_REC_STATE_ERROR             = 0x00000010
+};
+
+/* LOCAL RECORD actions */
+enum ITEM_LOCAL_RECORD_ACTION
+{
+    E_ITEM_LOCAL_REC_ACT_INVALID                = 0x00000000,
+    E_ITEM_LOCAL_REC_ACT_FLUSH_LAST_BUFFER      = 0x00000001,
+    E_ITEM_LOCAL_REC_ACT_CLEAN_DEMUX_OUTPUT_BUFFER = 0x00000002, 
+    E_ITEM_LOCAL_REC_ACT_PREPARE_TO_RECORD         = 0x00000004,
+    E_ITEM_LOCAL_REC_ACT_SET_DRM_BUFFERS        = 0x00000008,
+    E_ITEM_LOCAL_REC_ACT_START_RECORDING           = 0x00000010,
+    E_ITEM_LOCAL_REC_ACT_SAVE_PMT                  = 0x00000020,
+    E_ITEM_LOCAL_REC_ACT_SET_NO_ENCRYPTION         = 0x00000040,
+    E_ITEM_LOCAL_REC_ACT_PREPARE_DRM               = 0x00000080,
+    E_ITEM_LOCAL_REC_ACT_ADD_PMT_TO_STREAM         = 0x00000100
+};
+
+/* LOCAL RECORD connection states */
+enum ITEM_LOCAL_BDL_RECORD_STATE
+{
+    E_ITEM_LOCAL_BDL_REC_STATE_INVALID           = 0,
+    E_ITEM_LOCAL_BDL_REC_STATE_CREATED           = 1,
+    E_ITEM_LOCAL_BDL_REC_STATE_READY_TO_RECORD   = 2,
+    E_ITEM_LOCAL_BDL_REC_STATE_RECORDING         = 4,
+    E_ITEM_LOCAL_BDL_REC_STATE_ERROR             = 8
+};
+
+/* LOCAL RECORD actions */
+enum ITEM_LOCAL_BDL_RECORD_ACTION
+{
+    E_ITEM_LOCAL_BDL_REC_ACT_INVALID                = 0,
+    E_ITEM_LOCAL_BDL_REC_ACT_PREPARE_TO_RECORD      = 1,
+    E_ITEM_LOCAL_BDL_REC_ACT_START_RECORDING        = 2
+};
+
+
+/* STREAM FROM NETWORK connection states */
+enum ITEM_STREAM_FROM_NETWORK_STATE
+{
+    E_ITEM_STREAM_FROM_NET_STATE_INVALID              = 0x00000000,
+    E_ITEM_STREAM_FROM_NET_STATE_CREATED              = 0x00000001,
+    E_ITEM_STREAM_FROM_NET_STATE_READY_TO_PLAY        = 0x00000002,
+    E_ITEM_STREAM_FROM_NET_STATE_DRM_PREPARED         = 0x00000004,
+    E_ITEM_STREAM_FROM_NET_STATE_VIDEO_DECODER_PREPARED = 0x00000008,
+    E_ITEM_STREAM_FROM_NET_STATE_VIDEO_PREPARED         = 0x00000010,
+    E_ITEM_STREAM_FROM_NET_STATE_AUDIO_DECODER_PREPARED = 0x00000020,
+    E_ITEM_STREAM_FROM_NET_STATE_AUDIO_PREPARED         = 0x00000040,
+    E_ITEM_STREAM_FROM_NET_STATE_SOCKET_PRIORITY_SET    = 0x00000080,
+    E_ITEM_STREAM_FROM_NET_STATE_BUFFERING              = 0x00000100,
+    E_ITEM_STREAM_FROM_NET_STATE_PLAYING                = 0x00000200,
+    E_ITEM_STREAM_FROM_NET_STATE_DECODING_VIDEO         = 0x00000400,
+    E_ITEM_STREAM_FROM_NET_STATE_DECODING_AUDIO         = 0x00000800,
+    E_ITEM_STREAM_FROM_NET_STATE_CHUNK_INPUT_MMAPED     = 0x00001000,
+    E_ITEM_STREAM_FROM_NET_STATE_ERROR                  = 0x00002000
+};
+
+/* STREAM FROM NETWORK actions */
+enum ITEM_STREAM_FROM_NETWORK_ACTION
+{
+    E_ITEM_STREAM_FROM_NET_ACT_INVALID                = 0x00000000,
+    E_ITEM_STREAM_FROM_NET_ACT_PREPARE_TO_PLAY        = 0x00000001,
+    E_ITEM_STREAM_FROM_NET_ACT_PREPARE_DRM            = 0x00000002,
+    E_ITEM_STREAM_FROM_NET_ACT_MMAP_CHUNK_INPUT       = 0x00000004,   /* this is prepare buffering....*/
+    E_ITEM_STREAM_FROM_NET_ACT_SET_DRM_BUFFERS        = 0x00000008,
+    E_ITEM_STREAM_FROM_NET_ACT_PREPARE_VIDEO_DECODER            = 0x00000010,
+    E_ITEM_STREAM_FROM_NET_ACT_PREPARE_VIDEO_ES_FILTER_AND_TPID = 0x00000020,
+    E_ITEM_STREAM_FROM_NET_ACT_PREPARE_AUDIO_DECODER            = 0x00000040,
+    E_ITEM_STREAM_FROM_NET_ACT_PREPARE_AUDIO_ES_FILTER_AND_TPID = 0x00000080,
+    E_ITEM_STREAM_FROM_NET_ACT_FLUSH_BUFFERS			= 0x00000100,
+    E_ITEM_STREAM_FROM_NET_ACT_SET_SOCKET_PRIORITY              = 0x00000200,
+    E_ITEM_STREAM_FROM_NET_ACT_START_BUFFERING		       	= 0x00000400,
+    E_ITEM_STREAM_FROM_NET_ACT_START_DECODING_VIDEO		= 0x00000800,
+    /*must come after start_decoding_video or audio as start play triges the step in case of
+	trick mode and MPM returns error in ioctl as the decoders are not started yet*/
+    E_ITEM_STREAM_FROM_NET_ACT_START_DECODING_AUDIO             = 0x00001000,
+    E_ITEM_STREAM_FROM_NET_ACT_START_PLAY                       = 0x00002000,
+    E_ITEM_STREAM_FROM_NET_ACT_SET_SPEED                        = 0x00004000,
+    E_ITEM_STREAM_FROM_NET_ACT_GET_POSITION                     = 0x00008000,
+    E_ITEM_STREAM_FROM_NET_ACT_FLUSH                            = 0x00010000,
+    E_ITEM_STREAM_FROM_NET_ACT_SET_STREAMING_MODE               = 0X00020000, 
+    E_ITEM_PLAY_FROM_HORIZONTAL_ACT_SET_SPEED                   = 0x00040000,
+    E_ITEM_PLAY_FROM_HORIZONTAL_ACT_PMT_PROCESSING_COMPLETE     = 0x00080000,
+    E_ITEM_PLAY_FROM_HORIZONTAL_ACT_GET_SPEED_POSITION 	        = 0x00100000,
+    E_ITEM_PLAY_FROM_HORIZONTAL_ACT_REOPEN_CONECTION            = 0x00200000,
+    E_ITEM_STREAM_FROM_NET_ACT_UPDATE_SELECTION                 = 0x00400000,
+    /* CANNOT have the same value as E_ITEM_LOCAL_PB_ACT_HANDLE_SYSTEM_OBJECT since
+     * code compares these two values  - 0x01000000 is the value that clashes. */
+    E_ITEM_STREAM_FROM_NET_ACT_HANDLE_SYSTEM_OBJECT             = 0x00800000, 
+    E_ITEM_STREAM_FROM_NET_ACT_SET_NO_ENCRYPTION                = 0x01000000,
+
+};
+
+/* CLIENT IMPORT connection states */
+typedef enum _ITEM_CLIENT_IMPORT_STATE
+{
+    E_ITEM_CLIENT_IMPORT_STATE_INVALID              = 0x00000000,
+    E_ITEM_CLIENT_IMPORT_STATE_CREATED              = 0x00000001,
+    E_ITEM_CLIENT_IMPORT_STATE_MDI_OPENED           = 0x00000002,
+    E_ITEM_CLIENT_IMPORT_STATE_READY_TO_PLAY        = 0x00000004,
+    E_ITEM_CLIENT_IMPORT_STATE_VIDEO_DECODER_PREPARED = 0x00000008,
+    E_ITEM_CLIENT_IMPORT_STATE_VIDEO_PREPARED         = 0x00000010,
+    E_ITEM_CLIENT_IMPORT_STATE_AUDIO_DECODER_PREPARED = 0x00000020,
+    E_ITEM_CLIENT_IMPORT_STATE_AUDIO_PREPARED       = 0x00000040,
+    E_ITEM_CLIENT_IMPORT_STATE_BUFFERING            = 0x00000080,
+    E_ITEM_CLIENT_IMPORT_STATE_PLAYING              = 0x00000100,
+    E_ITEM_CLIENT_IMPORT_STATE_DECODING_VIDEO       = 0x00000200,
+    E_ITEM_CLIENT_IMPORT_STATE_DECODING_AUDIO       = 0x00000400,
+    E_ITEM_CLIENT_IMPORT_STATE_CHUNK_INPUT_MMAPED   = 0x00000800,
+    E_ITEM_CLIENT_IMPORT_STATE_ERROR                = 0x00001000
+} ITEM_CLIENT_IMPORT_STATE;
+
+/* CLIENT IMPORT actions */
+typedef enum _ITEM_CLIENT_IMPORT_ACTION
+{
+    E_ITEM_CLIENT_IMPORT_ACT_INVALID                = 0x00000000,
+    E_ITEM_CLIENT_IMPORT_ACT_PREPARE_MDI            = 0x00000001,
+    E_ITEM_CLIENT_IMPORT_ACT_PREPARE_TO_PLAY        = 0x00000002,   /* this is prepare chunk input */
+    E_ITEM_CLIENT_IMPORT_ACT_MMAP_CHUNK_INPUT       = 0x00000004,   /* this is prepare buffering....*/
+    E_ITEM_CLIENT_IMPORT_ACT_PREPARE_VIDEO_DECODER  = 0x00000008,
+    E_ITEM_CLIENT_IMPORT_ACT_PREPARE_VIDEO_ES_FILTER_AND_TPID = 0x00000010,
+    E_ITEM_CLIENT_IMPORT_ACT_PREPARE_AUDIO_DECODER            = 0x00000020,
+    E_ITEM_CLIENT_IMPORT_ACT_PREPARE_AUDIO_ES_FILTER_AND_TPID = 0x00000040,
+    E_ITEM_CLIENT_IMPORT_ACT_FLUSH_BUFFERS			 = 0x00000080,
+    E_ITEM_CLIENT_IMPORT_ACT_START_BUFFERING		         = 0x00000100,
+    E_ITEM_CLIENT_IMPORT_ACT_SET_IN_POINT			 = 0x00000200,
+    E_ITEM_CLIENT_IMPORT_ACT_SET_OUT_POINT			 = 0x00000400,
+    /*must come after start_decoding_video or audio as start play tries the step in case of
+      trick mode and MPM returns error in ioctl as the decoders are not started yet*/
+    E_ITEM_CLIENT_IMPORT_ACT_START_DECODING_VIDEO   = 0x00000800,
+    E_ITEM_CLIENT_IMPORT_ACT_START_DECODING_AUDIO   = 0x00001000,
+    E_ITEM_CLIENT_IMPORT_ACT_START_PLAY             = 0x00002000,
+    E_ITEM_CLIENT_IMPORT_ACT_SET_SPEED              = 0x00004000,
+    E_ITEM_CLIENT_IMPORT_ACT_SET_POSITION           = 0x00008000,
+    E_ITEM_CLIENT_IMPORT_ACT_ADVANCE_FRAMES         = 0x00010000,
+    E_ITEM_CLIENT_IMPORT_ACT_GET_SPEED_POSITION     = 0x00020000,
+    E_ITEM_CLIENT_IMPORT_ACT_GET_INFO               = 0x00040000,
+} ITEM_CLIENT_IMPORT_ACTION;
+
+/* IP CLIENT VOD connection states */
+enum ITEM_UDP_CLIENT_STATE
+{
+    E_ITEM_UDP_CLIENT_STATE_INVALID                         = 0x00000000,
+    E_ITEM_UDP_CLIENT_STATE_CREATED                         = 0x00000001,
+    E_ITEM_UDP_CLIENT_STATE_READY_TO_STREAM                 = 0x00000002,
+    E_ITEM_UDP_CLIENT_STATE_CHUNK_INPUT_MMAPED              = 0x00000004,
+    E_ITEM_UDP_CLIENT_STATE_BUFFERING                       = 0x00000008,
+    E_ITEM_UDP_CLIENT_STATE_STREAMING                       = 0x00000010,
+    E_ITEM_UDP_CLIENT_STATE_CLOCK_SYNC_CONFIGURED           = 0x00000020,
+    E_ITEM_UDP_CLIENT_STATE_VIDEO_DECODER_PREPARED          = 0x00000040,
+    E_ITEM_UDP_CLIENT_STATE_VIDEO_PREPARED                  = 0x00000080,
+    E_ITEM_UDP_CLIENT_STATE_AUDIO_DECODER_PREPARED          = 0x00000100,
+    E_ITEM_UDP_CLIENT_STATE_AUDIO_PREPARED                  = 0x00000200,
+    E_ITEM_UDP_CLIENT_STATE_DECODING_VIDEO                  = 0x00000400,
+    E_ITEM_UDP_CLIENT_STATE_DECODING_AUDIO                  = 0x00000800,
+    E_ITEM_UDP_CLIENT_STATE_PREPARE_DONE                    = 0x00001000,
+    E_ITEM_UDP_CLIENT_STATE_ERROR                           = 0x00002000
+
+};
+
+/* IP CLIENT VOD actions */
+enum ITEM_UDP_CLIENT_ACTION
+{
+    E_ITEM_UDP_CLIENT_ACT_INVALID                          = 0x00000000,
+    E_ITEM_UDP_CLIENT_ACT_PREPARE_TO_STREAM                = 0x00000001,
+    E_ITEM_UDP_CLIENT_ACT_CONFIGURE_CLOCK_SYNC             = 0x00000002,
+    E_ITEM_UDP_CLIENT_ACT_MMAP_CHUNK_INPUT                 = 0x00000004,
+    E_ITEM_UDP_CLIENT_ACT_START_BUFFERING                  = 0x00000008,
+    E_ITEM_UDP_CLIENT_ACT_START_BUFFERING_IPTV             = 0x00000010,
+    E_ITEM_UDP_CLIENT_ACT_PREPARE_VIDEO_DECODER            = 0x00000020,
+    E_ITEM_UDP_CLIENT_ACT_PREPARE_VIDEO_ES_FILTER_AND_TPID = 0x00000040,
+    E_ITEM_UDP_CLIENT_ACT_PREPARE_AUDIO_DECODER            = 0x00000080,
+    E_ITEM_UDP_CLIENT_ACT_PREPARE_AUDIO_ES_FILTER_AND_TPID = 0x00000100,
+    E_ITEM_UDP_CLIENT_ACT_START_DECODING_VIDEO             = 0x00000200,
+    E_ITEM_UDP_CLIENT_ACT_START_DECODING_AUDIO             = 0x00000400,
+    E_ITEM_UDP_CLIENT_ACT_UPDATE_MULTICAST                 = 0x00000800,
+    E_ITEM_UDP_CLIENT_ACT_PREPARE_TO_STREAM_IPTV           = 0x00001000,
+    E_ITEM_UDP_CLIENT_ACT_START_STREAMING                  = 0x00002000,
+    E_ITEM_UDP_CLIENT_ACT_FINISH_PREPARE                   = 0x00004000,
+    E_ITEM_UDP_CLIENT_ACT_START_RUNNING                    = 0x00008000,
+};
+
+/* IPTV RECORD connection states */
+enum ITEM_IPTV_RECORD_STATE
+{
+    E_ITEM_IPTV_REC_STATE_INVALID            	 = 0x00000000,
+    E_ITEM_IPTV_REC_STATE_CREATED            	 = 0x00000001,
+    E_ITEM_IPTV_REC_STATE_DRM_PREPARED           = 0x00000002, /* The state will be used in DRM_VIDEOGUARD profile */
+    E_ITEM_IPTV_REC_STATE_READY_TO_STREAM        = 0x00000004,
+    E_ITEM_IPTV_REC_STATE_CHUNK_INPUT_MMAPED     = 0x00000008,
+    E_ITEM_IPTV_REC_STATE_BUFFERING              = 0x00000010,
+    E_ITEM_IPTV_REC_STATE_STREAMING              = 0x00000020,
+    E_ITEM_IPTV_REC_STATE_READY_TO_RECORD    	 = 0x00000040,
+    E_ITEM_IPTV_REC_STATE_RECORDING          	 = 0x00000080,
+    E_ITEM_IPTV_REC_STATE_ERROR                  = 0x00000100
+};
+
+/* IPTV RECORD actions */
+enum ITEM_IPTV_RECORD_ACTION
+{
+    E_ITEM_IPTV_REC_ACT_INVALID                 	 = 0x00000000,
+    E_ITEM_IPTV_REC_ACT_PREPARE_TO_STREAM                = 0x00000001,
+    E_ITEM_IPTV_REC_ACT_MMAP_CHUNK_INPUT                 = 0x00000002,
+    E_ITEM_IPTV_REC_ACT_START_BUFFERING                  = 0x00000004,
+    E_ITEM_IPTV_REC_ACT_START_STREAMING                  = 0x00000008, 
+    E_ITEM_IPTV_REC_ACT_PREPARE_TO_RECORD       	 = 0x00000010,
+    E_ITEM_IPTV_REC_ACT_SET_NO_ENCRYPTION                = 0x00000020,    
+    E_ITEM_IPTV_REC_ACT_ACT_PREPARE_DRM           	 = 0x00000040,    
+    E_ITEM_IPTV_REC_ACT_SET_DRM_BUFFERS                  = 0x00000080,
+    E_ITEM_IPTV_REC_ACT_START_RECORDING         	 = 0x00000100
+};
+
+/* LIVE TO  NETWORK connection states */
+enum ITEM_LIVE_TO_NET_STATE
+{
+    E_ITEM_LIVE_TO_NET_STATE_INVALID           = 0x00000000,
+    E_ITEM_LIVE_TO_NET_STATE_CREATED           = 0x00000001,
+    E_ITEM_LIVE_TO_NET_STATE_DRM_PREPARED      = 0x00000002,
+    E_ITEM_LIVE_TO_NET_STATE_SOCKET_PRIORITY_SET = 0x00000004,
+    E_ITEM_LIVE_TO_NET_STATE_READY_TO_PLAY     	 = 0x00000008,
+    E_ITEM_LIVE_TO_NET_STATE_PLAYING           	 = 0x00000010,
+    E_ITEM_LIVE_TO_NET_STATE_ERROR             	 = 0x00000020
+};
+
+/* LIVE TO NETWORK actions */
+enum ITEM_LIVE_TO_NET_ACTION
+{
+    E_ITEM_LIVE_TO_NET_ACT_INVALID                                               = 0x00000000,
+    E_ITEM_LIVE_TO_NET_ACT_CLEAN_DEMUX_OUTPUT_BUFFER = 0x00000001, 
+    E_ITEM_LIVE_TO_NET_ACT_SET_NO_ENCRYPTION                     = 0x00000002,
+    E_ITEM_LIVE_TO_NET_ACT_PREPARE_TO_PLAY                          = 0x00000004,
+    E_ITEM_LIVE_TO_NET_ACT_PREPARE_DRM                                  = 0x00000008,
+    E_ITEM_LIVE_TO_NET_ACT_SET_SOCKET_PRIORITY                   = 0x00000010,
+    E_ITEM_LIVE_TO_NET_ACT_START_PLAY                                      = 0x00000020,
+    E_ITEM_LIVE_TO_NET_ACT_HTTP_REQ_RECEIVED                     = 0x00000040
+};
+
+
+/* CLIENT VOD connection states */
+enum ITEM_CLIENT_VOD_STATE
+{
+    E_ITEM_CLIENT_VOD_STATE_INVALID            = 0x00000000,
+    E_ITEM_CLIENT_VOD_STATE_CREATED            = 0x00000001,
+    E_ITEM_CLIENT_VOD_STATE_DEVS_PREPARED      = 0x00000002,
+    E_ITEM_CLIENT_VOD_STATE_BUFFERING          = 0x00000004,
+    E_ITEM_CLIENT_VOD_STATE_STREAMING          = 0x00000008,
+    E_ITEM_CLIENT_VOD_STATE_VIDEO_PREPARED     = 0x00000010,
+    E_ITEM_CLIENT_VOD_STATE_AUDIO_PREPARED     = 0x00000020,
+    E_ITEM_CLIENT_VOD_STATE_DECODING_VIDEO     = 0x00000040,
+    E_ITEM_CLIENT_VOD_STATE_DECODING_AUDIO     = 0x00000080,
+    E_ITEM_CLIENT_VOD_STATE_ERROR              = 0x00000100
+};
+
+/* CLIENT VOD actions */
+enum ITEM_CLIENT_VOD_ACTION
+{
+    E_ITEM_CLIENT_VOD_ACT_INVALID                = 0x00000000,
+    E_ITEM_CLIENT_VOD_ACT_PREPARE_DEVS           = 0x00000001,
+    E_ITEM_CLIENT_VOD_ACT_START_BUFFERING        = 0x00000002,
+    E_ITEM_CLIENT_VOD_ACT_START_STREAMING        = 0x00000004,
+    E_ITEM_CLIENT_VOD_ACT_PREPARE_VIDEO_DECODER          = 0x00000008,
+    E_ITEM_CLIENT_VOD_ACT_PREPARE_VIDEO_ES_FILTER_AND_TPID = 0x00000010,
+    E_ITEM_CLIENT_VOD_ACT_PREPARE_AUDIO_DECODER          = 0x00000020,
+    E_ITEM_CLIENT_VOD_ACT_PREPARE_AUDIO_ES_FILTER_AND_TPID = 0x00000040,
+	E_ITEM_CLIENT_VOD_ACT_FLUSH_BUFFERS			 = 0x00000080,
+    E_ITEM_CLIENT_VOD_ACT_START_DECODING_VIDEO   = 0x00000100,
+    E_ITEM_CLIENT_VOD_ACT_START_DECODING_AUDIO   = 0x00000200,
+    E_ITEM_CLIENT_VOD_ACT_SET_POSITION           = 0x00000400,
+    E_ITEM_CLIENT_VOD_ACT_SET_SPEED              = 0x00000800,
+    E_ITEM_CLIENT_VOD_ACT_GET_SPEED_POSITION     = 0x00001000
+};
+
+/* disk copy connection states */
+enum ITEM_DISK_COPY_STATE
+{
+    E_ITEM_DISK_COPY_STATE_INVALID           = 0x00000000,
+    E_ITEM_DISK_COPY_STATE_CREATED           = 0x00000001,
+    E_ITEM_DISK_COPY_STATE_READY_TO_COPY     = 0x00000002,
+    E_ITEM_DISK_COPY_STATE_COPYING           = 0x00000004,
+    E_ITEM_DISK_COPY_STATE_ERROR             = 0x00000008
+};
+
+/* disk copy actions */
+enum ITEM_DISK_COPY_ACTION
+{
+    E_ITEM_DISK_COPY_ACT_INVALID          = 0x00000000,
+    E_ITEM_DISK_COPY_ACT_PREPARE_TO_COPY  = 0x00000001,
+    E_ITEM_DISK_COPY_ACT_START_COPY       = 0x00000002
+};
+
+
+
+/* Stream Export connection states */
+enum ITEM_STREAM_EXPORT_STATE
+{
+    E_ITEM_STREAM_EXPORT_STATE_INVALID           = 0x00000000,
+    E_ITEM_STREAM_EXPORT_STATE_CREATED           = 0x00000001,
+    E_ITEM_STREAM_EXPORT_STATE_READY_TO_EXPORT   = 0x00000002,
+    E_ITEM_STREAM_EXPORT_STATE_EXPORTING         = 0x00000004,
+    E_ITEM_STREAM_EXPORT_STATE_ERROR             = 0x00000008
+};
+
+/* stream export actions */
+enum ITEM_STREAM_EXPORT_ACTION
+{
+    E_ITEM_STREAM_EXPORT_ACT_INVALID            = 0x00000000,
+    E_ITEM_STREAM_EXPORT_ACT_PREPARE_TO_EXPORT  = 0x00000001,
+    E_ITEM_STREAM_EXPORT_ACT_START_EXPORTING    = 0x00000002
+};
+
+
+/* file transfer connection states */
+enum ITEM_FILE_TRANSFER_STATE
+{
+    E_ITEM_FILE_TRANSFER_STATE_INVALID       = 0x00000000,
+    E_ITEM_FILE_TRANSFER_STATE_CREATED       = 0x00000001,
+    E_ITEM_FILE_TRANSFER_STATE_READY_TO_COPY = 0x00000002,
+    E_ITEM_FILE_TRANSFER_STATE_COPYING       = 0x00000004,
+    E_ITEM_FILE_TRANSFER_STATE_ERROR         = 0x00000008
+};
+
+/* file transfer actions */
+enum ITEM_FILE_TRANSFER_ACTION
+{
+    E_ITEM_FILE_TRANSFER_ACT_INVALID                = 0x00000000,
+    E_ITEM_FILE_TRANSFER_ACT_PREPARE_TO_COPY        = 0x00000001,
+    E_ITEM_FILE_TRANSFER_ACT_START_COPY             = 0x00000002,
+    E_ITEM_FILE_TRANSFER_ACT_GET_FILE_TRANSFER_INFO = 0x00000004,
+    E_ITEM_FILE_TRANSFER_ACT_SET_BITRATE 	    = 0x00000008,
+    E_ITEM_FILE_TRANSFER_ACT_GET_BITRATE 	    = 0x00000010
+};
+
+/* local LIVE connection states */
+enum ITEM_LOCAL_LIVE_STATE
+{
+    E_ITEM_LOCAL_LIVE_STATE_INVALID           = 0x00000000,
+    E_ITEM_LOCAL_LIVE_STATE_CREATED           = 0x00000001,
+    E_ITEM_LOCAL_LIVE_STATE_PLAYING           = 0x00000002,
+    E_ITEM_LOCAL_LIVE_STATE_ERROR             = 0x00000004
+};
+
+/* LOCAL LIVE actions */
+enum ITEM_LOCAL_LIVE_ACTION
+{
+    E_ITEM_LOCAL_LIVE_ACT_INVALID                = 0x00000000,
+	E_ITEM_LOCAL_LIVE_ACT_SET_OUT_POINT      = 0x00000001,
+    E_ITEM_LOCAL_LIVE_ACT_SET_IN_POINT	         = 0x00000002,
+    E_ITEM_LOCAL_LIVE_ACT_RUN_LOCAL_LIVE         = 0x00000004,
+    E_ITEM_LOCAL_LIVE_ACT_FORCE_FLUSH_RESET      = 0x00000008
+};
+
+/* ADAPTIVE_BITRATE_LIVE connection states */
+enum ITEM_ADAPTIVE_BITRATE_LIVE_STATE
+{
+    E_ITEM_ABR_LIVE_STATE_INVALID           = 0,
+    E_ITEM_ABR_LIVE_STATE_CREATED           = 1,
+    E_ITEM_ABR_LIVE_STATE_READY_TO_PLAY     = 2,
+    E_ITEM_ABR_LIVE_STATE_VIDEO_DECODER_PREPARED = 4, 
+    E_ITEM_ABR_LIVE_STATE_VIDEO_PREPARED         = 8,
+    E_ITEM_ABR_LIVE_STATE_AUDIO_DECODER_PREPARED = 16, 
+    E_ITEM_ABR_LIVE_STATE_AUDIO_PREPARED         = 32,
+    E_ITEM_ABR_LIVE_STATE_BUFFERING              = 64,
+    E_ITEM_ABR_LIVE_STATE_PLAYING                = 128,
+    E_ITEM_ABR_LIVE_STATE_DECODING_VIDEO         = 256,
+    E_ITEM_ABR_LIVE_STATE_DECODING_AUDIO         = 512,
+    E_ITEM_ABR_LIVE_STATE_CHUNK_INPUT_PREPARED   = 1024,
+    E_ITEM_ABR_LIVE_STATE_DRM_WORKING            = 2048,
+    E_ITEM_ABR_LIVE_STATE_ERROR                  = 4096
+};
+
+/* Adaptive Bitrate Live/VOD actions */
+enum ITEM_ADAPTIVE_BITRATE_LIVE_ACTION
+{
+    E_ITEM_ABR_LIVE_ACT_INVALID                          = 0x00000000,
+    E_ITEM_ABR_LIVE_ACT_PREPARE_TO_PLAY                  = 0x00000001,
+    E_ITEM_ABR_LIVE_ACT_MMAP_CHUNK_INPUT                 = 0x00000002,
+     E_ITEM_ABR_LIVE_ACT_PREPARE_DRM                     = 0x00000004,
+    E_ITEM_ABR_LIVE_ACT_PREPARE_VIDEO_DECODER            = 0x00000008,
+    E_ITEM_ABR_LIVE_ACT_PREPARE_VIDEO_ES_FILTER_AND_TPID = 0x00000010, 
+    E_ITEM_ABR_LIVE_ACT_PREPARE_AUDIO_DECODER            = 0x00000020,
+    E_ITEM_ABR_LIVE_ACT_PREPARE_AUDIO_ES_FILTER_AND_TPID = 0x00000040, 
+    E_ITEM_ABR_LIVE_ACT_FLUSH_BUFFERS                    = 0x00000080, 
+    E_ITEM_ABR_LIVE_ACT_SET_ABR_MODE                     = 0x00000100,
+    E_ITEM_ABR_LIVE_ACT_START_BUFFERING                  = 0x00000200,
+    E_ITEM_ABR_LIVE_ACT_START_DECODING_VIDEO             = 0x00000400,
+    E_ITEM_ABR_LIVE_ACT_START_DECODING_AUDIO             = 0x00000800,
+    E_ITEM_ABR_LIVE_ACT_START_PLAY                       = 0x00001000, 
+    E_ITEM_ABR_LIVE_ACT_SET_SPEED                        = 0x00002000,
+    E_ITEM_ABR_LIVE_ACT_SET_POSITION                     = 0x00004000,
+    E_ITEM_ABR_LIVE_ACT_GET_SPEED                        = 0x00008000,
+    E_ITEM_ABR_LIVE_ACT_GET_POSITION                     = 0x00010000,
+    E_ITEM_ABR_LIVE_ACT_GET_DURATION                     = 0x00020000,    
+    E_ITEM_ABR_LIVE_ACT_CW_READY_INDICATION              = 0x00400000 
+};
+
+/* Smooth Streaming (microsoft server) Adaptive Bitrate VOD actions */
+enum ITEM_SMOOTH_STREAMING_VOD_ACTION
+{
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_INVALID 		  = 0,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_PREPARE_VIDEO_DECODER = 1,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_PREPARE_AUDIO_DECODER = 2,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_PREPARE_SUBTITLES 	  = 4,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_SET_ABR_MODE          = 8,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_START_BUFFERING 	  = 16,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_START_PLAY 		  = 32,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_SET_SPEED 		  = 64,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_SET_POSITION 	  = 128,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_GET_POSITION 	  = 256,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_GET_SPEED 		  = 512,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_PREPARE_DRM 	  = 1024,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_UPDATE_SELECTION      = 2048,
+    E_ITEM_SMOOTH_STREAMING_VOD_ACT_GET_DURATION          = 4096
+};
+    
+enum ITEM_SMOOTH_STREAMING_VOD_STATE
+{
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_INVALID 		     = 0,
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_CREATED 		     = 1,
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_VIDEO_DECODER_PREPARED = 2,
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_AUDIO_DECODER_PREPARED = 4,
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_SUBTITLES_PREPARED     = 8,
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_DRM_WORKING            = 16,
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_BUFFERING		     = 32, 
+    E_ITEM_SMOOTH_STREAMING_VOD_STATE_PLAYING		     = 64
+};
+
+/* Smooth Streaming (microsoft server) Segmented Download Actions */
+enum ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACTION
+{
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACT_INVALID 		  = 0,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACT_TRUNCATE               = 1,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACT_SET_POSITION		  = 2,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACT_SET_ABR_MODE           = 4,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACT_PREPARE 		  = 8,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACT_UPDATE_SELECTION       = 16,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_ACT_START_DOWNLOAD 	  = 32,
+};
+    
+enum ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_STATE
+{
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_STATE_INVALID 		  = 0,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_STATE_CREATED 		  = 1,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_STATE_PREPARED             = 2,
+    E_ITEM_SMOOTH_STREAMING_SEGMENTED_DOWNLOAD_STATE_PLAYING		  = 4,    
+};
+
+/* USER_CONTENT PB connection states */
+enum ITEM_USER_CONTENT_PB_STATE
+{
+    E_ITEM_USER_CONTENT_PB_STATE_INVALID             = 0x00000000,
+    E_ITEM_USER_CONTENT_PB_STATE_CREATED             = 0x00000001,
+    E_ITEM_USER_CONTENT_PB_STATE_CONTEXT_OPEN        = 0x00000002,
+    E_ITEM_USER_CONTENT_PB_STATE_DECODER_QUERIED     = 0x00000004,
+    E_ITEM_USER_CONTENT_PB_STATE_VIDEO_PREPARED      = 0x00000008,
+    E_ITEM_USER_CONTENT_PB_STATE_AUDIO_PREPARED      = 0x00000010,
+    E_ITEM_USER_CONTENT_PB_STATE_SUBTITLES_PREPARED  = 0x00000020,
+    E_ITEM_USER_CONTENT_PB_STATE_BUFFERING_PREPARED  = 0x00000040,
+    E_ITEM_USER_CONTENT_PB_STATE_PLAYING             = 0x00000080,
+    E_ITEM_USER_CONTENT_PB_STATE_DECODING_VIDEO      = 0x00000100,
+    E_ITEM_USER_CONTENT_PB_STATE_DECODING_AUDIO      = 0x00000200,
+    E_ITEM_USER_CONTENT_PB_STATE_DECODING_SUBTITLES  = 0x00000400,
+    E_ITEM_USER_CONTENT_PB_STATE_ERROR               = 0x00000800
+};
+
+/* USER_CONTENT PB actions */
+enum ITEM_PLAY_USER_CONTENT_ACTION
+{
+    E_ITEM_PLAY_USER_CONTENT_ACT_INVALID                = 0x00000000,
+    E_ITEM_PLAY_USER_CONTENT_ACT_REPORT_STREAMS         = 0x00000001,
+    E_ITEM_PLAY_USER_CONTENT_ACT_OPEN_CONTEXT           = 0x00000002,
+    E_ITEM_PLAY_USER_CONTENT_ACT_PREPARE_VIDEO          = 0x00000004,
+    E_ITEM_PLAY_USER_CONTENT_ACT_PREPARE_AUDIO          = 0x00000008,
+    E_ITEM_PLAY_USER_CONTENT_ACT_PREPARE_SUBTITLES      = 0x00000010,
+    E_ITEM_PLAY_USER_CONTENT_ACT_PREPARE_BUFFERING        = 0x00000020,
+    E_ITEM_PLAY_USER_CONTENT_ACT_START_DECODING_SUBTITLES = 0x00000100,
+    E_ITEM_PLAY_USER_CONTENT_ACT_START_PLAY               = 0x00000200,
+    E_ITEM_PLAY_USER_CONTENT_ACT_SET_SPEED                = 0x00000400,
+    E_ITEM_PLAY_USER_CONTENT_ACT_SET_POSITION             = 0x00000800,
+    E_ITEM_PLAY_USER_CONTENT_ACT_GET_SPEED                = 0x00001000,
+    E_ITEM_PLAY_USER_CONTENT_ACT_GET_POSITION             = 0x00002000,
+    E_ITEM_PLAY_USER_CONTENT_ACT_GET_DURATION             = 0x00004000,          
+    E_ITEM_PLAY_USER_CONTENT_ACT_UPDATE_SELECTION         = 0x00008000,
+    E_ITEM_PLAY_USER_CONTENT_ACT_FLUSH_BUFFERS            = 0x00010000,
+    E_ITEM_PLAY_USER_CONTENT_ACT_START_DECODING_VIDEO     = 0x00020000,
+    E_ITEM_PLAY_USER_CONTENT_ACT_START_DECODING_AUDIO     = 0x00040000
+} ;
+    
+    
+
+/* DTT connection states */
+enum ITEM_DTT_STATE
+{
+    E_ITEM_DTT_STATE_INVALID                = 0x00000000,
+    E_ITEM_DTT_STATE_CREATED                = 0x00000001,
+    E_ITEM_DTT_STATE_PREPARED        	    = 0x00000002,
+    E_ITEM_DTT_STATE_CHUNK_INPUT_MMAPED     = 0x00000004,
+    E_ITEM_DTT_STATE_RUNNING      	    = 0x00000008,
+    E_ITEM_DTT_STATE_AUDIO_DECODER_PREPARED = 0x00000010,
+    E_ITEM_DTT_STATE_AUDIO_PREPARED 	    = 0x00000020,
+    E_ITEM_DTT_STATE_VIDEO_DECODER_PREPARED = 0x00000040,
+    E_ITEM_DTT_STATE_VIDEO_PREPARED 	    = 0x00000080,
+    E_ITEM_DTT_STATE_DECODING_AUDIO 	    = 0x00000100,
+    E_ITEM_DTT_STATE_DECODING_VIDEO 	    = 0x00000200,
+    E_ITEM_DTT_STATE_ERROR                  = 0x00000400
+};
+
+/* DTT actions */
+enum ITEM_DTT_ACTION
+{
+    E_ITEM_DTT_ACT_INVALID          		    = 0x00000000,
+    E_ITEM_DTT_ACT_PREAPRE          		    = 0x00000001,
+    E_ITEM_DTT_ACT_MMAP_CHUNK_INPUT 		    = 0x00000002,
+    E_ITEM_DTT_ACT_RUN              		    = 0x00000004,
+    E_ITEM_DTT_ACT_FLUSH_BUFFERS 		    = 0x00000008,
+    E_ITEM_DTT_ACT_PREPARE_AUDIO_DECODER 	    = 0x00000010,
+    E_ITEM_DTT_ACT_PREPARE_AUDIO_ES_FILTER_AND_TPID = 0x00000020,
+    E_ITEM_DTT_ACT_PREPARE_VIDEO_DECODER 	    = 0x00000040,
+    E_ITEM_DTT_ACT_PREPARE_VIDEO_ES_FILTER_AND_TPID = 0x00000080,
+    E_ITEM_DTT_ACT_START_DECODING_AUDIO 	    = 0x00000100,
+    E_ITEM_DTT_ACT_START_DECODING_VIDEO 	    = 0x00000200
+};
+
+/* definition of an action list */
+struct ITEM_ACTION_LIST
+{
+    MS_XCON_TYPE xcon_type;
+    uint32_t     actions_bit_map;
+};
+
+/*
+   Item event is raised to the item
+   by filters when events occur. This events
+   propogate from the item to the client
+ */
+enum ITEM_EVENT_TYPE
+{
+    E_ITEM_EVENT_TYPE_INVALID,
+    E_ITEM_EVENT_TYPE_EDGE_REACHED,
+    E_ITEM_EVENT_TYPE_NET_SRC_EVENT,
+    E_ITEM_EVENT_TYPE_PTS_TO_NPT_EVENT,
+    E_ITEM_EVENT_TYPE_PMT,
+    E_ITEM_EVENT_TYPE_ECM,
+    E_ITEM_EVENT_TYPE_NON_TS_STREAM_COMPONENTS,
+    E_ITEM_EVENT_TYPE_ERROR,
+    E_ITEM_EVENT_TYPE_POSITION_PROGRESSED,
+    E_ITEM_EVENT_TYPE_BYTES_PROGRESSED,
+    E_ITEM_EVENT_TYPE_NETWORK_STARVATION,   /* this event indicates that we did not get any data from our network src for some time - to be used in IPTV  */
+    E_ITEM_EVENT_TYPE_NETWORK_STARVATION_RECOVERD,
+    E_ITEM_EVENT_TYPE_DECODER_STARVATION,   /* this event means that the decoders  are starved [raised NO_FRAME_TO_PRESENT/NSTP ] -
+					       it does not mean that there is a problem - it can be raised after BP raised EOF  */
+    E_ITEM_EVENT_TYPE_UNDERFLOW,            /* this event means that we are trying to pump data to the destination but the destination is starved
+					       it is different from the DECODER_STARVATION event because there are many conditions for this. for 
+					       example we will not raise this in EOF state.*/
+    E_ITEM_EVENT_TYPE_UNDERFLOW_RECOVERED,  /* thie event means that we got new content and we need to cacel the underflow condition we are in  */ 
+    E_ITEM_EVENT_TYPE_SRC_REACHED_EDGE_OF_FILE, /*  */
+    E_ITEM_EVENT_TYPE_INITIAL_BUFFERING_COMPLETE,
+    E_ITEM_EVENT_TYPE_INJECTION_COMPLETED,
+    E_ITEM_EVENT_TYPE_PTS_SEEN,
+    E_ITEM_EVENT_TYPE_OUT_PTS_TIMEOUT,
+    E_ITEM_EVENT_TYPE_IN_PTS_TIMEOUT,
+    E_ITEM_EVENT_TYPE_SIGNAL_LOCKED,
+    E_ITEM_EVENT_TYPE_SIGNAL_UNLOCKED,
+    E_ITEM_EVENT_TYPE_ABR_POINTER_FILE_ACQUISITION_FAILURE,
+    E_ITEM_EVENT_TYPE_ABR_SEGMENTED_DOWNLOAD_FAILURE,    
+    E_ITEM_EVENT_TYPE_ABR_POSITION_EXPIRED,
+    E_ITEM_EVENT_TYPE_ABR_EARLY_POSITION_NOTICE,
+    E_ITEM_EVENT_TYPE_ABR_DIAGNOSTIC,
+    E_ITEM_EVENT_TYPE_ABR_POINTER_FILE_CORRUPT,
+    E_ITEM_EVENT_TYPE_ABR_POINTER_DOWNLOAD_NO_CONNECTION,
+    E_ITEM_EVENT_TYPE_ABR_ABRI,
+    E_ITEM_EVENT_TYPE_IP_STREAMING_SERVICE_FAILURE,
+    E_ITEM_EVENT_TYPE_RUN_TIMER_EXPIRED,
+    E_ITEM_EVENT_TYPE_STEAMING_INACTIVITY,
+    E_ITEM_EVENT_TYPE_TOB_DATA_ARRIVED,
+    E_ITEM_EVENT_TYPE_TRANSITION_FINISHED,
+    E_ITEM_EVENT_TYPE_SET_EOF_STATUS,
+    E_ITEM_EVENT_TYPE_LAST
+};
+
+enum DRM_CLIENT_TYPE
+{
+    DRM_CLIENT_TYPE_INVALID = 0,
+    DRM_CLIENT_TYPE_VGC,
+    DRM_CLIENT_TYPE_GPDMA,	
+    DRM_CLIENT_TYPE_DTCP,
+    DRM_CLIENT_TYPE_LAST
+};
+
+
+struct ITEM_EVENT_ERROR
+{
+    MS_STATUS status;
+};
+
+struct ITEM_EVENT_EDGE_REACHED
+{
+    XBOOL is_end_of_file;
+};
+
+struct ITEM_EVENT_NET_SRC_EVENT
+{
+    XBOOL      is_running;
+    MS_NET_SRC net_src;
+} ;
+
+struct ITEM_PAT_INFO
+{
+    XULONG       size;
+    const void  *p_data;   
+    const XI64  *p_start_packet_num;
+};
+
+struct ITEM_EVENT_PMT
+{
+    XULONG       size;
+    const void  *data;
+    const XI64  *p_start_packet_num;
+    struct ITEM_PAT_INFO 	 pat; /* needed in live chains like ABR Live */
+};
+
+struct ITEM_EVENT_ECM_FLAGS
+{
+    XBOOL       first_data_blob; /* signals to verifier that this is the firsrt ECM blob in the session */
+    XBOOL       is_content_jump; /* signals to verifier that this ECM blob is after a jump in the content */
+    XBOOL       is_content_lost; /* signals to verifier that this ECM blob is after chunk loss */
+};
+
+struct ITEM_EVENT_ECM
+{
+    XULONG       		 size;
+    const void  		*p_data;   
+    XI64         		*p_start_packet_num;
+    int          		 num_ecms;
+    struct ITEM_EVENT_ECM_FLAGS 	 ecms_flags;
+};
+    
+struct ITEM_EVENT_POSITION_PROGRESSED
+{
+    XULONG       monitor_id;
+    MS_STATUS    ms_status;
+    XI64         position_milli64;
+    XI64         bytes64;
+    XULONG       time_stamp; /* time stamp of this progress event */
+};
+
+struct ITEM_EVENT_BYTES_PROGRESSED
+{
+    XULONG       monitor_id;
+    MS_STATUS    ms_status;
+    XI64         bytes_from_start; /* from start of file on disk */
+    XULONG       time_stamp; /* time stamp of this progress event */
+};
+
+struct ITEM_EVENT_MONITOR_REMOVED
+{
+    XULONG       monitor_id;
+    MS_STATUS    ms_status;
+};
+
+struct ITEM_EVENT_SIGNAL_UNLOCKED
+{
+    MS_STATUS    ms_status;
+};
+
+struct ITEM_EVENT_POINTER_FILE_FAILURE
+{
+    MS_STATUS    ms_status;
+};
+
+struct ITEM_EVENT_IP_STREAMING_FAILURE
+{
+    MS_STATUS    ms_status;
+};
+
+#ifdef ENABLE_ABR
+struct ITEM_EVENT_ABR_DIAGNOSTIC
+{
+    XULONG  buffer_level_in_bytes;
+    XULONG  buffer_duration_in_milli;
+    XULONG  observed_bitrate;
+    XULONG  downloaded_chunk_no;
+    XULONG  decoded_chunk_no;
+    XULONG  downloaded_chunk_size;
+    XULONG  decoded_chunk_size;
+    XULONG  downloaded_chunk_bitrate;
+    XULONG  decoded_chunk_bitrate;
+    XULONG  p_sub_channel_list[MAX_ABR_SUB_CHANNELS];
+    char    *subchannel_names[MAX_ABR_SUB_CHANNELS];
+    XULONG  num_sub_channels;
+    XULONG  buffer_fullness_percentage;
+    XULONG  downloaded_chunk_observed_bitrate;
+    XULONG  decoder_chunk_observed_bitrate;
+    XULONG  initial_buffering_amounts_ms;
+    XULONG  acquired_byte_count;
+    ABR_FEEDBACK_URI *p_active_subchannels_uri_list;
+};
+
+struct ITEM_EVENT_ABR_ABRI
+{
+    XULONG         asset_duration;    
+    ABR_ASSET_TYPE asset_type;
+    
+};
+#endif
+
+struct ITEM_EVENT_ABR_EARLY_POSITION_NOTICE    
+{
+    XI64   position;
+};
+
+
+
+struct ITEM_EVENT_SET_EOF_STATUS    
+{
+    XBOOL is_edge_of_file;
+    XBOOL is_begin_of_file;
+};
+
+struct ITEM_EVENT_SET_BUFFER
+{
+    char *address;
+    unsigned int  size;
+};
+
+struct ITEM_EVENT_ENCODED_RAI_PTS_PAIR
+{
+	XI64 rx_PTS;    /*decoded PTS, set in filter by metadata monitor read*/
+	XI64 tx_PTS;    /*encoded PTS, set in filter by metadata monitor read*/
+	XI64 tx_offset; /*offset in msec from last sekk, set in item*/
+	MS_STATUS ms_status;
+};
+
+/**
+ * @brief resolution and bitrate duo for a smooth streaming asset
+ */
+
+typedef struct _MS_NON_TS_RESOLUTION_BITRATE_DESCRIPTION
+{
+    uint32_t bitrate; 
+    char* name;
+    int resolution; 
+} MS_NON_TS_RESOLUTION_BITRATE_DESCRIPTION; 
+
+typedef struct _MS_NON_TS_RESOLUTION_BITRATE
+{
+    int                                      num_components; /* number of components */
+    MS_NON_TS_RESOLUTION_BITRATE_DESCRIPTION bitrate_resolution[MAX_ABR_SUB_CHANNELS];
+} MS_NON_TS_RESOLUTION_BITRATE;
+
+struct ITEM_EVENT_NON_TS_STREAMS_AND_BITRATE
+{
+    MS_USER_CONTENT_COMPONENTS     		        *p_non_ts_components;
+    MS_NON_TS_RESOLUTION_BITRATE                        *p_bit_and_res_list; 
+}; // ITEM_EVENT_NON_TS_STREAMS_AND_BITRATE;
+
+struct ITEM_EVENT
+{
+    enum ITEM_EVENT_TYPE 	type;
+    union
+    {
+            struct ITEM_EVENT_ERROR                      error;
+            struct ITEM_EVENT_EDGE_REACHED               edge_reached;
+            struct ITEM_EVENT_NET_SRC_EVENT              net_src_event;
+            MS_PTS_NPT                                   pts_to_npt;
+            struct ITEM_EVENT_PMT                        pmt;
+            struct ITEM_EVENT_POSITION_PROGRESSED        position_progressed;
+            struct ITEM_EVENT_BYTES_PROGRESSED           bytes_progressed;
+            struct ITEM_EVENT_MONITOR_REMOVED            monitor_removed;
+            struct ITEM_EVENT_ECM                        ecms;
+            struct ITEM_EVENT_NON_TS_STREAMS_AND_BITRATE non_ts_components;
+            struct ITEM_EVENT_SIGNAL_UNLOCKED            signal_unlocked;
+            struct ITEM_EVENT_POINTER_FILE_FAILURE       pointer_file_failure;
+            struct ITEM_EVENT_IP_STREAMING_FAILURE       ip_streaminhg_failure;
+            struct ITEM_EVENT_ABR_EARLY_POSITION_NOTICE  abr_early_position_notice;
+            struct ITEM_EVENT_SET_EOF_STATUS             eof_status;
+#ifdef ENABLE_ABR
+            struct ITEM_EVENT_ABR_DIAGNOSTIC             abr_diagnostic;
+            struct ITEM_EVENT_ABR_ABRI                   abr_abri;
+#endif
+            struct ITEM_EVENT_SET_BUFFER                 set_buffer;
+            struct ITEM_EVENT_ENCODED_RAI_PTS_PAIR       encoded_RAI_PTS_pair;
+    } u;
+};
+
+/* video / audio PIDs (uint16_t) */
+#define ITEM_INVALID_PID (0xFFFFU)
+
+/* event notification callback */
+typedef void (*EVENT_NFY_CB)(
+    _in_ void           *p_user_data,
+    _in_ ITEM_EVENT     *p_event);
+
+
+
+    
+
+/*
+   item paramter is given to the item
+   on construct or when it needs to
+   an action.
+   Item parameter can also be an out
+   paramter of an action
+ */
+enum ITEM_PARAM_TYPE
+{
+    E_ITEM_PARAM_TYPE_INVALID 	              = 0x00000000,
+    E_ITEM_PARAM_TYPE_FILE_SOURCE 	      = 0x00000001,
+    E_ITEM_PARAM_TYPE_NET_SOURCES	      = 0x00000002,
+    E_ITEM_PARAM_TYPE_VIDEO_ADDED             = 0x00000004,
+    E_ITEM_PARAM_TYPE_AUDIO_ADDED             = 0x00000008,
+    E_ITEM_PARAM_TYPE_VIDEO_PID               = 0x00000010,
+    E_ITEM_PARAM_TYPE_AUDIO_PID               = 0x00000020,
+    E_ITEM_PARAM_TYPE_VIDEO_ENCODING          = 0x00000040,
+    E_ITEM_PARAM_TYPE_FILE_DEST               = 0x00000080,
+    E_ITEM_PARAM_TYPE_PACKET_SIZE             = 0x00000100,
+    E_ITEM_PARAM_TYPE_POSITION                = 0x00000200,
+    E_ITEM_PARAM_TYPE_SPEED                   = 0x00000400,
+    E_ITEM_PARAM_TYPE_ADVANCE_FRAMES          = 0x00000800,
+    E_ITEM_PARAM_TYPE_APPEND_FILE             = 0x00001000,
+    E_ITEM_PARAM_TYPE_PMT                     = 0x00002000,
+    E_ITEM_PARAM_TYPE_FILE_TYPE               = 0x00004000,
+    E_ITEM_PARAM_TYPE_DOWNLOAD_FILE_URL       = 0x00008000,
+    E_ITEM_PARAM_TYPE_DOWNLOAD_OFFSET         = 0x00010000,
+    E_ITEM_PARAM_TYPE_DOWNLOAD_LENGTH         = 0x00020000,
+    E_ITEM_PARAM_TYPE_FILE_TRANSFER_INFO      = 0x00040000,
+    E_ITEM_PARAM_TYPE_BITRATE                 = 0x00080000,
+    E_ITEM_PARAM_TYPE_PATH_SOURCE             = 0x00100000,
+    E_ITEM_PARAM_TYPE_NET_DESCRIPTORS         = 0x00200000,
+    E_ITEM_PARAM_TYPE_SERVER_TIMEOUT          = 0x00400000,
+    E_ITEM_PARAM_TYPE_USER_CONTENT_SOURCE     = 0x00800000,
+    E_ITEM_PARAMS_TYPE_UC_PARAM_GROUP         = 0x01000000,    
+    E_ITEM_PARAM_TYPE_DRM_IDENTIFIER          = 0x02000000,
+    E_ITEM_PARAM_TYPE_RECORDING_PMT_INFO      = 0x04000000,
+    E_ITEM_PARAM_TYPE_NEW_FILE                = 0x08000000, 
+#ifdef ENABLE_DYNAMIC
+    E_ITEM_PARAM_TYPE_OUT_POINT               = 0x10000000,
+    E_ITEM_PARAM_TYPE_IN_POINT                = 0x20000000,
+#endif
+    E_ITEM_PARAM_TYPE_EXT_PARAMS              = 0x40000000, 
+    E_ITEM_PARAM_TYPE_LAST                    = 0x80000000
+};
+
+enum ITEM_EXT_PARAM_TYPE
+{
+    E_ITEM_EXT_PARAM_TYPE_INVALID 	          = 0x00000000,
+#ifdef MS_STREAM_IMPORT_FUSION
+    E_ITEM_EXT_PARAM_TYPE_CLIENT_IMPORT_PLAY_INFO = 0x00000001,
+#endif
+#ifdef ENABLE_TRANSCODING
+    E_ITEM_EXT_PARAM_TYPE_NEXT_SUBLICENCE         = 0x00000002, 
+#endif
+    E_ITEM_EXT_PARAM_TYPE_LAST                    = 0x00000004
+};
+
+enum UC_PARAM_TYPE
+{
+    E_UC_PARAM_TYPE_COMPONENTS          = 0x01,
+    E_UC_PARAM_TYPE_SUBS_ADDED          = 0x02,
+    E_UC_PARAM_TYPE_SUBS_PID            = 0x04,
+    E_UC_PARAM_TYPE_SUBS_OFFSET         = 0x08,
+    E_UC_PARAM_TYPE_AUDIO_OFFSET        = 0x10,
+    E_UC_PARAM_TYPE_DLNA_CONTENT_FORMAT = 0x20,
+    E_UC_PARAM_TYPE_DURATION            = 0x40,
+    E_UC_PARAM_TYPE_BITRATE             = 0x80,
+    E_UC_PARAM_TYPE_RESOLUTION          = 0x100,
+    E_UC_PARAM_TYPE_STREAM_TM_CAPS      = 0x200,
+    E_UC_PARAM_TYPE_LAST         	= 0x400
+};
+
+
+
+enum ITEM_NET_PARAM_TYPE
+{
+    E_ITEM_NET_PARAM_TYPE_INVALID 	             		     = 0x00000000,
+    E_ITEM_NET_PARAM_TYPE_CM_CONNECTION              		     = 0x00000001,
+    E_ITEM_NET_PARAM_TYPE_DATA_SOCKET_INFO           		     = 0x00000002,
+    E_ITEM_NET_PARAM_TYPE_COMMAND_SOCKET_INFO        		     = 0x00000004,
+    E_ITEM_NET_PARAM_TYPE_NET_PROTOCOL_VERSION       		     = 0x00000008,
+    E_ITEM_NET_PARAM_TYPE_NETWORK_LAYER_TYPE         		     = 0x00000010,
+    E_ITEM_NET_PARAM_TYPE_SYNC_NUM                   		     = 0x00000020,
+    E_ITEM_NET_PARAM_TYPE_UDP_CONNECTION_INFO_PORT   		     = 0x00000040,
+    E_ITEM_NET_PARAM_TYPE_GET_POSITION_INFO          		     = 0x00000080,
+    E_ITEM_NET_PARAM_TYPE_DESTINATION_IP             		     = 0x00000100,
+    E_ITEM_NET_PARAM_TYPE_SOURCE_URL                 		     = 0x00000200,
+    E_ITEM_NET_PARAM_TYPE_ACTION_DETAILED_RESULT     		     = 0x00000400,
+    E_ITEM_NET_PARAM_TYPE_HTTP_CALLBACK_IDENTIFIER   		     = 0x00000800,
+    E_ITEM_NET_PARAM_TYPE_STREAMING_MODE             		     = 0x00001000,
+    E_ITEM_NET_PARAM_TYPE_MULTICAST_REQUEST              	     = 0x00002000,
+    E_ITEM_NET_PARAM_TYPE_UDP_CONNECTION_INFO_IP         	     = 0x00004000,
+    E_ITEM_NET_PARAM_TYPE_UDP_CONNECTION_INFO_BITRATE    	     = 0x00008000,
+    E_ITEM_NET_PARAM_TYPE_UDP_CONNECTION_INFO_JITTER     	     = 0x00010000,
+    E_ITEM_NET_PARAM_TYPE_UDP_CONNECTION_INFO_MULTICAST_LOCAL_IP     = 0x00020000,
+    E_ITEM_NET_PARAM_TYPE_UDP_CONNECTION_INFO_SERVER_ADDRESS 	     = 0x00040000,
+    E_ITEM_NET_PARAM_TYPE_IPTV_INPUT_DEV_NAME     		     = 0x00080000,
+    E_ITEM_NET_PARAM_TYPE_NETWORK_SPEED_INFO                         = 0x00100000,
+    E_ITEM_NET_PARAM_TYPE_DEST_ID_INFO                               = 0x00200000,	
+    E_ITEM_NET_PARAM_TYPE_PAT_PMT_OBJ                                = 0x00400000,	
+    E_ITEM_NET_PARAM_TYPE_RECORD_TARGET_INFO                         = 0x00800000,	
+    E_ITEM_NET_PARAM_TYPE_GET_REQUEST_RESPONSE_HEADERS               = 0x01000000, 
+    E_ITEM_NET_PARAM_TYPE_CONTENT_INFO_OBJ                           = 0x02000000,
+    E_ITEM_NET_PARAM_TYPE_NET_APP_INFO                               = 0x04000000,
+    E_ITEM_NET_PARAM_TYPE_GET_REQUEST_RANGE_INFO                 = 0x08000000,
+    E_ITEM_NET_PARAM_TYPE_SHOULD_REJECT_CLIENT_REQUEST           = 0x10000000,
+    E_ITEM_NET_PARAM_TYPE_HSS_PROXY_INFO                         = 0x20000000,
+    E_ITEM_NET_PARAM_TYPE_TRANSCODE_GROWING_STATUS               = 0x40000000,
+    E_ITEM_NET_PARAM_TYPE_LAST                                   = 0x80000000
+};
+
+
+struct ITEM_FILE_SOURCE
+{
+    char         *p_file_name;
+};
+
+struct ITEM_PATH_SOURCE
+{
+    char         *p_path;
+    XI64          offset64;  /* offset into file at path */
+};
+
+
+struct ITEM_PROGRESSIVE_DOWNLOAD_SOURCE
+{
+    char         *p_file_name;
+    XI64          offset64;
+    XI64          length64;
+};
+
+struct ITEM_NET_SOURCES
+{
+    MS_NET_SRC  *p_netsrcs;
+    int         num_netsrcs;
+};
+
+struct ITEM_PLAY_USER_CONTENT_SOURCE
+{
+    char         *p_uri;
+};
+
+struct ITEM_FILE_DEST
+{
+    char         *p_file_name;
+    XBOOL         append_to_file;  /* is XTRUE if recorded file should be appended to an existing file */
+	XBOOL		  open_new_file;  /* is XTRUE if recorded file should be new or truncate the exiting file*/
+};
+
+struct ITEM_ADVANCE_FRAMES
+{
+    XBOOL          is_forward;
+    XULONG         num_of_frames;
+};
+
+struct ITEM_PMT
+{
+    XULONG       size;
+    const void  *data;
+};
+
+struct ITEM_ADD_PMT_TO_STREAM
+{
+    XULONG       	 size;
+    const void  	*p_pmt;
+    XULONG     	 	 pid;
+    XULONG   	 	 frequency;
+    MS_EncryptDataBlob 	 pmt_encryption_func;
+};
+
+struct ITEM_POSITION
+{
+    MS_POSITION_TYPE            type;       /* by time or packet */
+    MS_REF_POINT     	 	from_where; /* Specifies if the initial_start_time offset
+					       is from the start or end of the file. */
+    XI64            	 	time_pos;   /* The time at which the playback
+					       should begin, relative to ref_point. */
+    XI64                        packet_pos; /* The last packet number in
+					       playback relative to ref_point. */
+};
+
+struct ITEM_SRC_FILE_TYPE
+{
+    XBOOL is_data_file; /* is True if destination file contains
+			   data (vs. stream), e.g. metadata files*/
+    XBOOL is_audio_only_stream;
+};
+
+struct BIT_RATE
+{
+    XULONG      	 sample_interval_window; /* the slided window to perform the bitrate sampling
+						    by the pull_pacer filter */
+    XULONG       	 granularity_quantum;    /* maximim quantum for each read in order to conrol the
+						    vibration in the bitrate */
+    XULONG               bps_bitrate;            /*in case of GetBitRAte action: the actual bitrate of the streaming
+						   in case of SetBitRAte action: the bps bitrate to set*/
+};
+
+
+struct UDP_CONNECTION_INFO
+{
+    IP_ADDRESS_INFO address;
+    IP_ADDRESS_INFO server_address;
+    IP_ADDRESS_INFO bind_address;
+    uint32_t  port;
+    XULONG    bps_bitrate;
+    int       clock_sync_jitter;
+};
+
+struct SERVER_TIMEOUT
+{
+    int timeout;
+    XBOOL timeout_set;
+};
+
+
+struct UC_PARAM_GROUP
+{
+    uint32_t                    uc_params_bitmask; /* bitmask based on UC_PARAM_TYPE flags, indicating which members of this structure are set */
+    MS_USER_CONTENT_COMPONENTS  *p_user_content_components; /* list of component descriptions */
+    XBOOL                       is_subs_added; /*  is True if stream contains subtitles*/
+    uint32_t                    subs_pid; /* subtitles stream id */
+    int32_t                     audio_offset;   /* in milliseconds. Positive means delay by 'offset'*/
+    int32_t                     subs_offset;    /* in milliseconds. Positive means delay by 'offset'*/
+    char                        *p_dlna_content_format; /* string retrieved upon opening the connection. 
+							   Contain mime type information (defined in DLNA specification) */
+    uint32_t                    duration; /* the duration of the file as queried from AVCU */
+    uint32_t                    bitrate; /* bitrate of the content */
+    uint32_t                    resolution; /* resolution of the content */
+    uint32_t                    stream_tm_capabilites; /* The stream's support of trick 
+							  modes operations */
+};
+
+
+struct NETWORK_GET_POSITION_INFORMATION
+{
+    GET_POSITION_METHOD method;
+}; 
+
+struct NETWORK_SPEED_INFORMATION
+{
+    XBOOL 	should_flush; 
+    XBOOL 	is_key_frame; 
+    int 	key_frame_display_interval;
+}; 
+
+struct HTTP_SOCKET_INFO
+{
+    int                          socket_fd;
+#ifdef ENABLE_STREAM_TO_NETWORK
+    HTTPSERVER_API_Connection_t  http_server_handle;
+#endif    
+};
+struct DEST_ID_INFO
+{
+    char                        dest_UDN[MS_MAX_UDN_LENGTH]; /* client UPnP Unique Device Name  */
+    uint32_t                    dest_display_target; /* the display target (main/PIP) of the client */
+};
+
+#ifdef ENABLE_TRANSCODING
+enum TRANSCODE_GROWING_STATUS
+{
+    E_TRANSCODE_GROWING_STATUS_NOT_SET,
+    E_TRANSCODE_GROWING_STATUS_NOT_GROWING,
+    E_TRANSCODE_GROWING_STATUS_GROWING
+};
+
+struct GROWING_SOURCE_INFO
+{
+    bool current_growing_state;
+    bool previous_growing_state;
+};
+#endif
+
+/*===========================================================================*/
+    typedef MS_STATUS (*ITEM_GET_OBJ_DATA_CB)(
+    _in_ int            handle,
+    _out_ char			*data1_val,
+    _in_out_ XULONG		*data1_size,
+    _out_ char			*data2_val,
+    _in_out_ XULONG		*data2_size);
+/*!<
+  \Description: typedef of callback function to extract data from a given handle.
+  \Parameters:
+  \- handle : handle of object which holds pat/pmt sections.
+  \- data1 : Pointer to data1. The extracted data will be set there.
+  \- data1_size : the size of the given data1. will be updated with the size of the extracted data size.
+  \- data2 : Pointer to data2. The extracted data will be set there.
+  \- data2_size : the size of the given data2. will be updated with the size of the extracted data size.
+  \Temporal properties: synchronus.
+  \Returns: MS_STATUS_OK, MS_STATUS_ERROR
+  \*===========================================================================*/
+
+    typedef void (*ITEM_DELEET_OBJ_HANDLE_CB)(
+	_in_ int            handle);
+    
+    /* used for pat/pmt info and content format/feature info. 
+       we use it to avoid duplicate copy and memory allocation in both ms_fusion/ms_mor and item */
+    struct OBJECT_INFO
+    {
+	int				handle; /* handle of the object */
+	ITEM_GET_OBJ_DATA_CB		extract_data_cb; /* callback function to extract data using the handle */
+	ITEM_DELEET_OBJ_HANDLE_CB	delete_handle_cb;
+    };
+
+
+    struct NET_DESCRIPTORS
+    {
+	uint32_t                    	net_params_bit_mask;
+	int 				data_socket_fd; 
+	int                         	command_socket_fd;
+	XULONG          			cm_connection;	/* This is the ID value that is set when item is created, then searched for during HTTP GET */
+	NETWORK_LAYER_TYPE			network_layer_type;	/* HTTP or other type */
+	NETWORK_PROTOCOL_VERSION    	protocol_ver;	
+	int         			sync_number;	/* sync number for enabling synchronization between commands and data received from net */
+	UDP_CONNECTION_INFO         	udp_info;	/* info related to UDP streaming */
+	NETWORK_GET_POSITION_INFORMATION 	get_position_info;
+	HTTP_SOCKET_INFO 			data_socket_info; 
+	HTTP_SOCKET_INFO                    command_socket_info;
+	char                                destination_ip[INET6_ADDRSTRLEN+1]; /* the ip address of the client.
+										   This field shall be used by shared planner server and when working with horizontal client (e.g. Transcoding/ DLNA).
+										   The ip will be given in the destination locator during MS_DEVICEMAN_Open */
+        char                                source_url[MS_MAX_HTTP_URL_LEN_FUSION + 1 ];/* the url path of the source.
+							      This field shall be used by shared planner server and when working with horizont
+							      al client (e.g. Transcoding/ DLNA).
+							      The url will be given in the source locator during MS_DEVICEMAN_Open */
+ 	MS_STATUS                   	action_detailed_result; /* the detailed result will be used for NET actions (ms_fusion calls ITEM_DoAtionList in a NET context).
+								   The detailed result will be used when the result of the action is MS_STATUS_OK and more information is needed. */
+	int                         	         http_callback_identifier;
+	STREAMING_MODE              	         streaming_mode;
+	MS_MULTICAST_REQUEST*       	         p_multicast_request;
+	char                        	         iptv_input_dev_name[MS_MAX_IPTV_INPUT_DEV_NAME];
+	NETWORK_SPEED_INFORMATION   	         net_speed_info; 
+	DEST_ID_INFO                             dest_id_info_data; /* client UPnP Unique Device 
+								       Name and the display target 
+								       (main/PIP) of the client */
+	/* These fields shall be used when working with horizontal client (e.g. Transcoding/ DLNA).*/
+	NET_LAYER::SOCKET_PRIORITY   socket_priority;
+	OBJECT_INFO                              pat_pmt_obj;  
+	uint32_t                                 is_rb_recording;
+	NET_CONTAINER<NET_LAYER::NETWORK_HEADER> *p_get_request_response_headers; 
+	OBJECT_INFO                              content_info_obj;
+	MS_APP_INFO                              net_app_info;
+	RANGE_INFO             get_request_range_info;
+	bool                         should_reject_client_request; /* this flag is needed in order to avoid race condition, where http request from 
+								 the client arrives just before Close API. in this race condition, the request will be handled
+								 with a-sync operation of openning network connection via netdest (in case of DATA_SOCKET), 
+								 while Close API will destory netdest filter before the a-sync operation is completed */
+
+#ifdef ENABLE_TRANSCODING
+    GROWING_SOURCE_INFO                 is_growing_source;
+#endif
+#ifdef ENABLE_SMOOTH_STREAMING
+	MS_HSS_PROXY_INFO      hss_proxy_info;
+#endif
+    }; 
+    
+    typedef struct _SP_PLAY_INFO
+    {
+	XI64                 stream_offset;
+	char                 vfile_name[MS_MAX_FILE_NAME];
+    }SP_PLAY_INFO;
+    
+#if  defined (MS_ENABLE_DRM_WITH_CRYPTO_DMA) || defined(DRM_MS_PLAYREADY)
+struct DRM_IDENTIFIER_INFO
+{
+    uint8_t 	license_identifier[DRM_CLIENT_LICENSE_IDENTIFIER_LEN];
+    uint32_t 	license_identifier_len;
+    uint8_t 	asset_identifier[DRM_CLIENT_LICENSE_IDENTIFIER_LEN];
+    uint32_t 	asset_identifier_len;
+    uint8_t 	hfecm[MAX_HFECM_SIZE];
+    uint32_t 	hfecm_len;
+    uint8_t 	security_token[DRM_CLIENT_LICENSE_IDENTIFIER_LEN];
+    uint32_t 	security_token_len;
+    uint32_t    content_protection_type;
+};
+#endif /*   (MS_ENABLE_DRM_WITH_CRYPTO_DMA) ||(DRM_MS_PLAYREADY)*/
+
+#ifdef ENABLE_TRANSCODING
+struct DRM_SUBLICENCE_INFO
+{
+    XI64        next_sublicense_position;
+    uint32_t    sublicense_len;
+    uint8_t     sublicense_buffer[DRM_CLIENT_SUBLICENSE_INDEX_LEN];
+};
+#endif /* ENABLE_TRANSCODING */
+
+struct ITEM_PARAMS{
+    uint32_t  params_bit_mask;          /* bit mask of the paramters that are valid */
+    uint32_t  ext_params_bit_mask;      /* bit mask of the paramters that are valid */
+    union
+    {
+        struct ITEM_FILE_SOURCE                  	file_source;
+        struct ITEM_PATH_SOURCE 			path_source;
+        struct ITEM_PROGRESSIVE_DOWNLOAD_SOURCE  	download_source;
+        struct ITEM_NET_SOURCES                  	net_sources;
+        struct ITEM_PLAY_USER_CONTENT_SOURCE           user_content_src;
+    } source;
+    union
+    {
+        struct ITEM_FILE_DEST    file_dest;
+    } dest;
+
+    struct NET_DESCRIPTORS             net_descriptors; /* Network inforamtion to be use by client or server */
+
+
+    XBOOL                       is_video_added; /* is True if stream contains video */
+    XBOOL                       is_audio_added; /* is True if stream contains Audio */
+    uint32_t                    video_pid; /* video pid */
+    uint32_t                    audio_pid; /* audio pid */
+    MS_USER_CONTENT_COMPONENTS  *p_user_content_components; /* list of component descriptions */
+    ITEM_VIDEO_ENCODING_TYPE    video_enc_type; /* video encoding mpeg2/mpeg4 */
+    XUSHORT          	 	packet_size;
+    int32_t            	 	speed;   /* The speed at which playback should begin. */
+    ITEM_POSITION               pos;
+    BIT_RATE                    bit_rate;   /* struct to to hold the bitrate params.
+					       curently used only for FT (PDL)  */
+    ITEM_ADVANCE_FRAMES  	advance_frames; /* struct for holding the params
+						   for advance frames request */
+    ITEM_PMT         	 	pmt;
+    ITEM_ADD_PMT_TO_STREAM      add_pmt;      /* holds information for adding PMT to stream action */
+    ITEM_SRC_FILE_TYPE          src_file_type; /* is_data_file is True if destination file contains
+						data (vs. stream), e.g. metadata files*/
+    MS_FILE_TRANSFER_INFO       ft_info;    /* the requested info for item,
+					       currently available only for FT
+					      items */
+    uint32_t                    abr_vod_locator_handle; /* holds the ABR_VOD locator to be passed to verifier later */
+    XBOOL 	                should_flush;
+    XBOOL 	                is_key_frame;
+    int 	                key_frame_display_interval;
+#if  defined (MS_ENABLE_DRM_WITH_CRYPTO_DMA) || defined(DRM_MS_PLAYREADY)
+    DRM_IDENTIFIER_INFO         drm_identifier_info;
+#endif /* MS_ENABLE_DRM_WITH_CRYPTO_DMA */
+#ifdef ENABLE_TRANSCODING
+    DRM_SUBLICENCE_INFO         drm_sublicense_info;
+#endif
+    UC_PARAM_GROUP              uc_params;
+    SERVER_TIMEOUT              server_timeout;	/*in msec */
+#ifdef MS_STREAM_IMPORT_FUSION
+    SP_PLAY_INFO                sp_play_info;
+#endif
+#ifdef ENABLE_DYNAMIC
+    XBOOL                       is_substitution; /* flag whether this connection is substitution 
+						    playback (used only for MOR platform) */
+    MS_SPLICE_DATA		out_point; /* splicing out point parameters */ 
+    MS_SPLICE_DATA		in_point;  /* splicing in point parameters */ 
+    XBOOL                       is_in_point_for_start_live_in_subst; /* indicates that the in point is for start live in substitution */ 
+#endif /* ENABLE_DYNAMIC */
+};
+
+
+struct ITEM_OP
+{
+    uint32_t       action_id; /* the id of the action this rules applies to */
+    ACTION_HANDLER action_handler; /* action handler or NULL if there's no
+                                      action handler */
+    uint32_t       graph_id; /* ID of the graph to run in order to do/undo the
+                                action or MS_GRAPH_ID_INVALID if the action is
+                                handled only by an action handler */
+    uint32_t       outcome_id; /* ID of the outcome if 0 if the action does
+                                  not have an outcome */
+    uint32_t       required_states_bit_map; /* bit map of the connection state
+                                               required before running this
+                                               action. If the action is called
+                                               when this bit map is not
+                                               satisfied, then an
+                                               MS_STATUS_NOT_ALLOWED will be
+                                               raised */
+    uint32_t       required_params_bit_map; /* bit map of the required params
+                                               to run this action.
+                                               If the action is called
+                                               when this bit map is not
+                                               satisfied, then an
+                                               MS_STATUS_NOT_ALLOWED will be
+                                               raised */
+};
+
+
+/* Defines the rules for handling all the action for a specific xcon type */
+struct ITEM_XCON_TYPES_OPS
+{
+    MS_XCON_TYPE xcon_type; /* xcon type */
+    uint32_t     initial_state; /* initial state of connection in this
+                                   xcon type */
+    ITEM_OP      ops[MAX_ACTIONS_PER_XCON_TYPE]; /* list of operations for all
+                                                    action IDs in this xcon
+                                                    type */
+};
+
+
+/*
+  Defines a job handler registered by a filter during init (i.e. for all instances).
+  Filters register via ITEM_RegisterFilterJobHandler for handling
+  graph engine jobs.
+*/
+struct JOB_HANDLER
+{
+    XBOOL           is_valid; /* Defines whehter this info is valid */
+    uint32_t        job_id; /* ID of the job to handle */
+    HandleJobFunc   handle_job_func; /* Function to call in order to do/undo the job */
+    MS_FILTER_TYPE  filter_type; /* Type of the filter that handles this job. The item
+				    will dynamically search through the chain for the
+				    filter with this type, and will ask it to do/undo
+				    the job */
+};
+
+/*
+  Defines a job handler registered by an instance of a filter.
+  Registration is done via ITEM_RegisterJobHandlerByFilterInstance
+ */
+struct FILTER_INSTANCE_JOB_HANDLER
+{
+    XBOOL           is_valid; /* Defines whehter this info is valid */
+    uint32_t        job_id; /* ID of the job to handle */
+    HandleJobFunc   handle_job_func; /* Function to call in order to do/undo the job */
+    MS_FILTER       *p_filter; /* filter that registered for that job */
+    ITEM            *p_item;      /* item associated with this handler  */
+};
+
+
+/*
+   Action List FSM events
+*/
+enum ITEM_ACTION_LIST_FSM_EVENT_TYPE
+{
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_INVALID,
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_UPDATE_PARAMS,
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_GET_PARAMS,
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_DO,
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_UNDO,
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_ACTION_DONE,
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_ACTION_UNDONE,
+	E_ITEM_ACTION_LIST_FSM_EV_TYPE_REMOVE_PARAMS,
+    E_ITEM_ACTION_LIST_FSM_EV_TYPE_LAST
+};
+
+struct ITEM_ACTION_LIST_FSM_UPDATE_PARAMS
+{
+    struct ITEM_PARAMS  *p_params;
+};
+
+struct ITEM_VARIABLE_BUFFER
+{
+    char *address;
+    unsigned int  size;
+    DeviceInstance device_instance;
+    char *dev_name;
+};
+
+struct ITEM_VARIABLE_CMD_BUFFER
+{
+    char *address;
+    unsigned int  size;
+    DeviceInstance device_instance;
+};
+
+struct ITEM_VARIABLE_LAST_FILTER_POS
+{
+    XI64 packet_number;
+};
+
+struct ITEM_VARIABLE_METADATA_CONTEXT
+{
+    META_CONTEXT context;
+};
+
+struct ITEM_VARIABLE_METADATA_SUPPORTED_FEATURES
+{
+    int         features_version;
+    XULONG  	features_bitmask;
+};
+
+struct ITEM_VARIABLE_VGC_ABR_HANDLE
+{
+    XULONG  handle;
+};
+
+struct ITEM_VARIABLE_VGC_ABR_VOD_HANDLE
+{
+    XULONG  handle;
+};
+
+struct ITEM_VARIABLE_DECODERS_FDS
+{
+    int video_decoder_fd;
+    int audio_decoder_fd;
+};
+
+struct ITEM_VARIABLE_VGC_ABR_VOD_ASSET_DESCRIPTOR
+{
+    uint32_t  abr_vod_locator_handle;
+};    
+
+struct ITEM_VARIABLE_HAS_ABR_SRC_URI
+{
+    XBOOL has_uri;
+};
+
+struct ITEM_VARIABLE_HAS_VIDEO
+{
+    XBOOL result;
+};
+
+struct ITEM_VARIABLE_HAS_AUDIO
+{
+    XBOOL result;
+};
+
+struct ITEM_VARIABLE_HAS_SUBTITLES
+{
+    XBOOL result;
+};
+
+struct ITEM_VARIABLE_VIDEO_PID
+{
+    uint32_t pid;
+};
+
+struct ITEM_VARIABLE_AUDIO_PID
+{
+    uint32_t pid;
+};
+
+struct ITEM_VARIABLE_SUBS_PID
+{
+    uint32_t pid;
+};
+
+struct ITEM_VARIABLE_VIDEO_ENCODING
+{
+    ITEM_VIDEO_ENCODING_TYPE type;
+};
+
+struct ITEM_VARIABLE_SOURCE_FILE
+{
+    const char *p_name;
+};
+
+struct ITEM_VARIABLE_SOURCE_PATH
+{
+    const char 	*p_path;
+    XI64 	 offset64;
+};
+
+struct ITEM_VARIABLE_DEST_FILE
+{
+    const char *p_name;
+};
+
+struct ITEM_VARIABLE_NET_SOURCES
+{
+    const MS_NET_SRC  *p_net_srcs;
+    int                num_net_srcs;
+};
+
+struct ITEM_VARIABLE_UDP_CONN_INFO
+{
+    IP_ADDRESS_INFO *address;
+    IP_ADDRESS_INFO *server_address;
+    IP_ADDRESS_INFO *bind_address;
+    uint32_t        port;
+    XULONG          bps_bitrate;
+};
+
+struct ITEM_VARIABLE_MULTICAST_REQUEST
+{
+    MS_MULTICAST_REQUEST* p_data;
+};
+
+struct ITEM_VARIABLE_CM_CONNECTION
+{
+    XULONG             cm_connection;
+};
+
+struct ITEM_VARIABLE_SOCKET_FD
+{
+    int                data_socket_fd;
+    int                command_socket_fd;
+};
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+struct ITEM_VARIABLE_HTTPSERVER_HANDLE
+{
+    HTTPSERVER_API_Connection_t   data_handle;
+    HTTPSERVER_API_Connection_t   command_handle;
+};
+#endif
+
+struct ITEM_VARIABLE_NETWORK_LAYER_TYPE
+{
+    NETWORK_LAYER_TYPE network_layer_type;
+};
+
+#if defined(ENABLE_STREAM_FROM_NETWORK) || \
+    defined(ENABLE_STREAM_TO_NETWORK) || \
+    defined (ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK) || \
+    defined( ENABLE_UDP_CLIENT) || \
+    defined( ENABLE_IPTV_LIVE) || \
+    defined (MS_STREAM_IMPORT_FUSION)
+struct ITEM_VARIABLE_MS_PROTOCOL_VERSION
+{
+    NETWORK_PROTOCOL_VERSION ms_protocol_version;
+};
+#endif /* defined(ENABLE_STREAM_FROM_NETWORK) || defined(ENABLE_STREAM_TO_NETWORK) */
+
+struct ITEM_VARIABLE_TPID_MONITORING
+{
+    XBOOL is_tpid_monitoing_supported;
+};
+
+struct ITEM_VARIABLE_IS_DATA_FILE
+{
+    XBOOL result;
+};
+
+struct ITEM_VARIABLE_IS_AUDIO_ONLY_FILE
+{
+    XBOOL result;
+};
+
+struct ITEM_VARIABLE_IS_APPEND_FILE
+{
+    XBOOL result;
+};
+
+struct ITEM_VARIABLE_IS_NEW_FILE
+{
+    XBOOL result;
+};
+
+struct ITEM_VARIBALE_DOWNLOAD_SOURCE
+{
+    const char *p_name;
+};
+
+struct ITEM_VARIABLE_DOWNLOAD_OFFSET
+{
+    XI64 offset64;
+};
+
+struct ITEM_VARIABLE_DOWNLOAD_LENGTH
+{
+    XI64 length64;
+};
+
+struct ITEM_VARIABLE_MAX_STREAM_JITTER
+{
+    uint32_t max_jitter;
+};
+
+/* @tbd the smooth rewind variable are in item only because item acts
+   as storage for the filters (data received from display, and
+   used by transition controller and positioner).
+   Consider alternative mechanism.
+ */
+
+/* maximum size (bytes) of a smooth rewind block injection */
+struct ITEM_VARIABLE_REVERSE_MAX_INJECTION
+{
+    unsigned int     max_injection;
+};
+
+/* minimum overlap between 2 smooth rewind blocks injections */
+struct ITEM_VARIABLE_REVERSE_OVERLAP
+{
+    SMOOTH_REVERSE_OVERLAP   overlap;
+};
+
+struct ITEM_VARIABLE_STREAM_BITRATE
+{
+    long bitrate;
+};
+
+struct ITEM_VARIABLE_HTTP_CONNECTION
+{
+    XBOOL http_connection_first_stage_passed;
+    XBOOL command_connection_is_yet_to_be_received;
+};
+
+struct ITEM_VARIABLE_SPEED
+{
+    XLONG speed;
+};
+
+struct ITEM_VARIABLE_USER_CONTENT_COMPONENTS
+{
+    MS_USER_CONTENT_COMPONENTS   *p_uc_components;    
+};
+
+struct ITEM_VARIABLE_USER_CONTENT_DURATION
+{
+	uint32_t duration;
+};
+
+enum USER_CONTENT_EXTRA_DATA_TYPE
+{
+    E_USER_CONTENT_EXTRA_DATA_TYPE_INVALID,
+    E_USER_CONTENT_EXTRA_DATA_TYPE_WMA,
+    E_USER_CONTENT_EXTRA_DATA_TYPE_PCM,
+    E_USER_CONTENT_EXTRA_DATA_TYPE_LAST
+
+};
+typedef struct _ITEM_VARIABLE_USER_CONTENT_WMA_EXTRA_DATA
+{
+    void *p_wma_extra_data;
+    uint32_t wma_extra_data_size;
+}ITEM_VARIABLE_USER_CONTENT_WMA_EXTRA_DATA;
+
+typedef struct _ITEM_VARIABLE_USER_CONTENT_PCM_EXTRA_DATA
+{
+    XBOOL          is_pcm;
+    uint32_t       supported_endiands;
+}ITEM_VARIABLE_USER_CONTENT_PCM_EXTRA_DATA;
+
+typedef struct _ITEM_VAR_TYPE_USER_CONTENT_EXTRA_DATA
+{
+    USER_CONTENT_EXTRA_DATA_TYPE type;
+    XBOOL                        is_set;
+    union
+    {
+	ITEM_VARIABLE_USER_CONTENT_WMA_EXTRA_DATA wma_extra_data;
+	ITEM_VARIABLE_USER_CONTENT_PCM_EXTRA_DATA pcm_extra_data;
+    }u;
+
+}ITEM_VARIABLE_USER_CONTENT_EXTRA_DATA;
+
+struct ITEM_VARIABLE_DEMUX_OUTPUT_BUFFER
+{
+    char *demux_output_name;
+    char *demux_output_buffer_address;
+    uint32_t demux_output_buffer_size;
+    DeviceInstance demux_output_device_instance;
+};
+
+struct ITEM_VARIABLE_CHUNK_INPUT_DEV_NAME
+{
+    char *chunk_input_dev_name;
+};
+
+struct ITEM_VARIABLE_IPTV_INPUT_DEV_NAME
+{
+    char *iptv_input_dev_name;
+};
+
+struct ITEM_VARIABLE_SERVER_TIMEOUT
+{
+    int timeout;
+    XBOOL timeout_set;
+};
+
+struct ITEM_VARIABLE_CLOCKSYNC_JITTER_SET_ON_CLIENT
+{
+    uint32_t value;
+};
+
+struct ITEM_VARIABLE_SHOULD_UNDO_STREAM_TO_NET
+{
+    XBOOL value;
+};
+
+struct ITEM_VARIABLE_DETAILED_RESULT
+{
+    MS_STATUS result;
+};
+
+struct ITEM_VARIABLE_HTTP_CALLBACK_IDENTIFIER
+{
+    int value;
+};
+
+
+
+struct ITEM_VARIABLE_NFF_STREAM_OFFSET
+{
+    XI64 stream_offset;
+};
+
+
+struct ITEM_VARIABLE_STREAMING_MODE
+{
+    STREAMING_MODE type;
+};
+
+struct ITEM_VARIABLE_DRM_IDENTIFIER
+{
+    uint8_t 	*license_identifier;
+    uint32_t 	 license_identifier_len;
+    uint8_t 	*asset_identifier;
+    uint32_t 	 asset_identifier_len;
+    uint8_t 	*hfecm;
+    uint32_t 	 hfecm_len;
+    uint8_t     *security_token;
+    uint32_t     security_token_len;
+    uint32_t     content_protection_type;
+	    
+};
+struct ITEM_VARIABLE_POSITION
+{
+    XI64 position_in_msec;
+};
+
+struct ITEM_VARIABLE_LAST_SPEED_BEFORE_PAUSE
+{
+    int32_t speed_before_pause;
+};
+
+struct ITEM_VARIABLE_DEST_ID_INFO
+{
+    char*      dest_UDN;
+    uint32_t   dest_display_target;
+    NET_LAYER::SOCKET_PRIORITY  socket_priority;
+};
+
+struct ITEM_VARIABLE_RCC_SETTINGS
+{
+    XBOOL is_rcc_enabled;
+    XBOOL is_fastfill_expected;
+};
+
+enum ITEM_RECORD_TARGET_TYPE
+{
+    E_ITEM_RECORD_TARGET_TYPE_INVALID     = 0,
+    E_ITEM_RECORD_TARGET_TYPE_RB,
+    E_ITEM_RECORD_TARGET_TYPE_PVR,
+    E_ITEM_RECORD_TARGET_TYPE_UNKNOWN,
+    E_ITEM_RECORD_TARGET_TYPE_LAST
+};
+
+struct ITEM_VARIABLE_RECORD_TARGET_INFO
+{
+    ITEM_RECORD_TARGET_TYPE  record_target_type;
+};
+
+struct ITEM_VARIABLE_DRM_CLIENT_TYPE
+{
+    DRM_CLIENT_TYPE drm_push_client_type;
+    DRM_CLIENT_TYPE drm_pull_client_type;
+};
+
+struct ITEM_VARIABLE_GET_REQUEST_RESPONSE_HEADERS
+{
+    const NET_CONTAINER<NET_LAYER::NETWORK_HEADER> *p_header_list;
+};
+
+struct ITEM_VARIABLE_GET_REQUEST_RANGE_INFO
+{
+    RANGE_INFO             range_info;
+};
+
+struct ITEM_VARIABLE_IS_HORIZONTAL_CLIENT
+{
+    bool value;
+};
+
+struct ITEM_VARIABLE_PACKET_SIZE
+{
+    XUSHORT                     packet_size;
+};
+
+struct ITEM_VARIABLE_SEEK_POSITION
+{
+    /* relative to BOF */
+    XI64                        time_pos;   
+    XI64                        packet_pos; 
+};
+#ifdef ENABLE_TRANSCODING
+struct ITEM_VARIABLE_TRANSCODE_GROWING_STATUS
+{
+    TRANSCODE_GROWING_STATUS    is_growing_source;
+};
+#endif
+
+struct ITEM_VARIABLE_IS_PERSISTENT_CONNECTION_ENABLED
+{
+    bool value;
+};
+
+/*
+   Item stores variables and offers get and set functions for variables.
+   Variables are being used by the filters when these need to store
+   or retrieve a piece of information.
+ */
+enum ITEM_VARIABLE_TYPE
+{
+    E_ITEM_VAR_TYPE_INVALID,
+    E_ITEM_VAR_TYPE_BUFFER, /* buffer being used for streaming */
+    E_ITEM_VAR_TYPE_MD_CONTEXT, /* handle to the metadata session */
+    E_ITEM_VAR_TYPE_MD_SUPPORTED_FEATURES, /* bitwise features supported by metadata */
+
+    E_ITEM_VAR_TYPE_VGC_ABR_HANDLE, /* handle to the VGC ABR session */    
+    E_ITEM_VAR_TYPE_VGC_ABR_VOD_HANDLE, /* handle to the VGC PEC session */    
+    E_ITEM_VAR_TYPE_VGC_ABR_VOD_ASSET_DESCRIPTOR, /* holds data comes from a vod locator (in Fusion) and should be stored in order to be passed later to VGC (verifier) */
+    E_ITEM_VAR_TYPE_HAS_ABR_SRC_URI, /* indicates if we got or not yet a URL for ABR playback */
+    E_ITEM_VAR_TYPE_HAS_VIDEO, /* stream has video component */
+    E_ITEM_VAR_TYPE_HAS_AUDIO, /* stream has audio */
+    E_ITEM_VAR_TYPE_HAS_SUBTITLES, /* stream has subtitles */
+    E_ITEM_VAR_TYPE_VIDEO_PID, /* video pid */
+    E_ITEM_VAR_TYPE_AUDIO_PID, /* audio pid */
+    E_ITEM_VAR_TYPE_SUBS_PID, /* subtitles pid */
+    E_ITEM_VAR_TYPE_VIDEO_ENCODING_TYPE, /* encoding of the video stream (mpeg2/mpeg4) */
+    E_ITEM_VAR_TYPE_SOURCE_FILE_NAME, /* name of the source stream file */
+    E_ITEM_VAR_TYPE_SOURCE_PATH, /* name of the source path (url, fifo etc ) */
+    E_ITEM_VAR_TYPE_DEST_FILE_NAME, /* name of the dest stream file */
+    E_ITEM_VAR_TYPE_NET_SOURCES, /* list of network sources */
+
+#if defined(ENABLE_STREAM_FROM_NETWORK) ||\
+    defined(ENABLE_STREAM_TO_NETWORK) || \
+    defined (ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK) || \
+    defined (ENABLE_UDP_CLIENT) || \
+    defined( ENABLE_IPTV_LIVE) || \
+    defined (MS_STREAM_IMPORT_FUSION)
+    E_ITEM_VAR_TYPE_CM_CONNECTION, /* CM connection ID */
+    E_ITEM_VAR_TYPE_DATA_SOCKET_FD, /* Socket descriptor */
+    E_ITEM_VAR_TYPE_COMMAND_SOCKET_FD, /* Socket descriptor */
+    E_ITEM_VAR_TYPE_NETWORK_LAYER_TYPE, /* connection type, e.g. HTTP */
+    E_ITEM_VAR_TYPE_MS_PROTOCOL_VERSION, /* MS protocol version between client & server (e.g. is command supported)*/
+    E_ITEM_VAR_TYPE_NEED_WAIT_TO_COMMAND_CHANNEL, /* Socket descriptor */
+    E_ITEM_VAR_TYPE_HTTP_CALLBACK_IDENTIFIER,/*a unique identifier for the matching callbacks to items   */ 
+    E_ITEM_VAR_TYPE_STREAMING_MODE,    /*used in the client - playback or live   */
+    E_ITEM_VAR_TYPE_DETAILED_RESULT,
+    E_ITEM_VAR_TYPE_CLOCKSYNC_JITTER_SET_ON_CLIENT,
+#endif
+    E_ITEM_VAR_TYPE_SHOULD_UNDO_STREAM_TO_NET,
+#ifdef ENABLE_STREAM_TO_NETWORK
+    E_ITEM_VAR_TYPE_HTTPSERVER_DATA_HANDLE,
+    E_ITEM_VAR_TYPE_HTTPSERVER_COMMAND_HANDLE,
+#endif
+
+    E_ITEM_VAR_TYPE_CMD_BUFFER, /* used to query info on the CMD buffer used in the chain */
+
+    E_ITEM_VAR_TYPE_IS_DATA_FILE, /* true if the file is not AV (e.g. MDI) */
+    E_ITEM_VAR_TYPE_IS_AUDIO_ONLY_FILE,
+    E_ITEM_VAR_TYPE_IS_APPEND_FILE, /* true if the file should be opened to append */
+    E_ITEM_VAR_TYPE_DOWNLOAD_SOURCE_FILE_NAME, /* name of the source file for
+						  progressive download*/
+
+    E_ITEM_VAR_TYPE_DECODERS_FDS, /* return the decoder FDs */
+
+    E_ITEM_VAR_TYPE_DOWNLOAD_SOURCE_OFFSET, /* offset in bytes to download from */
+    E_ITEM_VAR_TYPE_DOWNLOAD_SOURCE_LENGTH, /* length to download in bytes */
+    E_ITEM_VAR_TYPE_SPEED, /* current set speed */
+
+    E_ITEM_VAR_TYPE_STREAM_BITRATE,
+    E_ITEM_VAR_TYPE_REVERSE_MAX_INJECTION, /* max size of injection in smooth rewind */
+    E_ITEM_VAR_TYPE_REVERSE_OVERLAP, /* min overlap between 2 smooth rewind blocks */
+
+    E_ITEM_VAR_TYPE_UDP_CONNECTION, /* includes data about UDP connection in this item.
+					(for now includes bind-ip, bind-port, bitrate) */
+    E_ITEM_VAR_TYPE_MULTICAST_REQUEST, /* includes data about multicast-addresses update request */
+    E_ITEM_VAR_TYPE_IS_TPID_MONITORING_SUPPORTED, /* true if the drivers support TPID monitoring */
+    E_ITEM_VAR_TYPE_SERVER_TIMEOUT,  /* timeout for http server  */
+    E_ITEM_VAR_TYPE_MAX_STREAM_JITTER, /* the max network-jitter supported by clock-sync in PCR-mechanism */
+    E_ITEM_VAR_TYPE_NFF_STREAM_OFFSET, /* the offset of the AV-data part inside the NFF file */
+
+    E_ITEM_VAR_TYPE_NON_TS_COMPONENTS, /* pointer to MS_USER_CONTENT_CONTAINERS containing streams information */
+    E_ITEM_VAR_TYPE_USER_CONTENT_EXTRA_DATA, /* pointer containing extra data needed by decoders to play some files */
+    E_ITEM_VAR_TYPE_USER_CONTENT_CONTENT_DURATION, /* content duratoin, update during playback by stream selection */
+	
+    E_ITEM_VAR_TYPE_DEMUX_OUTPUT_BUFFER, /* this value was added to support the GPDMA filter */
+    E_ITEM_VAR_TYPE_CHUNK_INPUT_DEV_NAME,
+    E_ITEM_VAR_TYPE_IPTV_INPUT_DEV_NAME,
+    E_ITEM_VAR_TYPE_UDP_BIND_ADDRESS, /* UDP local bind address*/
+    E_ITEM_VAR_TYPE_RCC_SETTINGS,   /* Rapid Channel Change settings (VQE) */
+#ifdef ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK
+    E_ITEM_VAR_TYPE_CURRENT_POSITION, /*the current position in msec, used in horizontal PB mediashare  */
+    E_ITEM_VAR_TYPE_LAST_SPEED_BEFORE_PAUSE, /* if we a re in speed 0, this var holds the last speeed before it  */
+#endif
+	E_ITEM_VAR_TYPE_IS_NEW_FILE,/*true if the new file should be used for writing or truncate the exiting file*/
+	E_ITEM_VAR_TYPE_DEST_ID_INFO,           /* client UPnP Unique Device Name and the display target (main/PIP) of the client */
+#if  defined (MS_ENABLE_DRM_WITH_CRYPTO_DMA) || defined(DRM_MS_PLAYREADY)
+    E_ITEM_VAR_TYPE_DRM_IDENTIFIER,
+#endif /* MS_ENABLE_DRM_WITH_CRYPTO_DMA */
+    E_ITEM_VAR_TYPE_DRM_CLIENT_TYPE,
+    E_ITEM_VAR_TYPE_RECORD_TARGET_INFO,
+    E_ITEM_VAR_TYPE_GET_REQUEST_RESPONSE_HEADERS,
+    E_ITEM_VAR_TYPE_IS_HORIZONTAL_CLIENT,
+    E_ITEM_VAR_TYPE_IS_PERSISTENT_CONNECTION_ENABLED,
+    E_ITEM_VAR_TYPE_PACKET_SIZE,
+    E_ITEM_VAR_TYPE_GET_REQUEST_RANGE_INFO,
+    E_ITEM_VAR_TYPE_SEEK_POSITION, /* see ITEM_POSITION */
+    E_ITEM_VAR_TYPE_HTTP_RESPONSE_ERROR_STATUS,
+#ifdef ENABLE_TRANSCODING
+    E_ITEM_VAR_TYPE_TRANSCODE_GROWING_STATUS,
+#endif
+    E_ITEM_VAR_TYPE_LAST
+};
+
+struct ITEM_VARIABLE
+{
+    ITEM_VARIABLE_TYPE type;
+    union
+    {
+        ITEM_VARIABLE_BUFFER          	       buffer;
+        ITEM_VARIABLE_LAST_FILTER_POS 	       last_filter_pos;
+        ITEM_VARIABLE_METADATA_CONTEXT         metadata_context;
+        ITEM_VARIABLE_METADATA_SUPPORTED_FEATURES 	metadata_features;
+        ITEM_VARIABLE_VGC_ABR_HANDLE           vgc_abr_handle;		
+	ITEM_VARIABLE_VGC_ABR_VOD_HANDLE       vgc_abr_vod_handle;
+	ITEM_VARIABLE_VGC_ABR_VOD_ASSET_DESCRIPTOR vod_asset_descriptor;
+	ITEM_VARIABLE_HAS_ABR_SRC_URI          has_abr_uri;
+        ITEM_VARIABLE_HAS_VIDEO                has_video;
+        ITEM_VARIABLE_HAS_AUDIO                has_audio;
+        ITEM_VARIABLE_VIDEO_PID                video_pid;
+        ITEM_VARIABLE_AUDIO_PID                audio_pid;
+        ITEM_VARIABLE_HAS_SUBTITLES            has_subtitles;
+        ITEM_VARIABLE_SUBS_PID                 subs_pid;
+        ITEM_VARIABLE_VIDEO_ENCODING           video_encoding;
+        ITEM_VARIABLE_SOURCE_FILE              source_file;
+        ITEM_VARIABLE_SOURCE_PATH              source_path;
+        ITEM_VARIABLE_DEST_FILE                dest_file;
+        ITEM_VARIABLE_NET_SOURCES              net_sources;
+        ITEM_VARIABLE_IS_DATA_FILE             is_data_file;
+	ITEM_VARIABLE_IS_AUDIO_ONLY_FILE       is_audio_only_file;
+        ITEM_VARIABLE_IS_APPEND_FILE           is_append_file;
+        ITEM_VARIBALE_DOWNLOAD_SOURCE          download_source;
+        ITEM_VARIABLE_DOWNLOAD_OFFSET          download_offset;
+        ITEM_VARIABLE_DOWNLOAD_LENGTH          download_length;
+        ITEM_VARIABLE_STREAM_BITRATE           stream_bitrate;
+        ITEM_VARIABLE_REVERSE_MAX_INJECTION    reverse_max_injection;
+        ITEM_VARIABLE_REVERSE_OVERLAP          reverse_overlap;
+        ITEM_VARIABLE_HTTP_CONNECTION          http_connection;
+        ITEM_VARIABLE_TPID_MONITORING          tpid_monitoring;
+        ITEM_VARIABLE_SPEED                    speed;
+	ITEM_VARIABLE_UDP_CONN_INFO            udp_info;
+	ITEM_VARIABLE_MULTICAST_REQUEST        multicast_request;
+        ITEM_VARIABLE_CM_CONNECTION            cm_connection;
+        ITEM_VARIABLE_SOCKET_FD                socket_fd;
+	ITEM_VARIABLE_CMD_BUFFER               cmd_buffer;
+	ITEM_VARIABLE_SHOULD_UNDO_STREAM_TO_NET           should_undo_stream_to_net;
+#ifdef ENABLE_STREAM_TO_NETWORK
+	ITEM_VARIABLE_HTTPSERVER_HANDLE        httpserver_handle;
+#endif
+#if defined(ENABLE_STREAM_FROM_NETWORK)			 \
+    || defined(ENABLE_STREAM_TO_NETWORK)		 \
+    || defined( ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK) \
+    || defined( ENABLE_UDP_CLIENT)			 \
+    || defined( ENABLE_IPTV_LIVE)                       \
+    || defined( MS_STREAM_IMPORT_FUSION)
+	
+	ITEM_VARIABLE_NETWORK_LAYER_TYPE       network_layer_type;
+	ITEM_VARIABLE_MS_PROTOCOL_VERSION      ms_protocol_version;
+	ITEM_VARIABLE_STREAMING_MODE           streaming_mode;
+	ITEM_VARIABLE_DETAILED_RESULT          detailed_result;
+	ITEM_VARIABLE_HTTP_CALLBACK_IDENTIFIER http_callback_identifier;
+	ITEM_VARIABLE_CLOCKSYNC_JITTER_SET_ON_CLIENT         clocksync_jitter_set_on_client;
+#endif /* defined(ENABLE_STREAM_FROM_NETWORK) || defined(ENABLE_STREAM_TO_NETWORK) */
+	ITEM_VARIABLE_MAX_STREAM_JITTER        max_jitter;
+	ITEM_VARIABLE_NFF_STREAM_OFFSET        nff_stream_offset;
+        ITEM_VARIABLE_USER_CONTENT_COMPONENTS  uc_components;
+			ITEM_VARIABLE_USER_CONTENT_EXTRA_DATA	uc_extra_data;
+			ITEM_VARIABLE_USER_CONTENT_DURATION uc_content_duration;
+        ITEM_VARIABLE_DEMUX_OUTPUT_BUFFER      demux_output_buffer;
+        ITEM_VARIABLE_CHUNK_INPUT_DEV_NAME     chunk_input_dev_name;
+	ITEM_VARIABLE_DECODERS_FDS             decoders_fds;
+	ITEM_VARIABLE_SERVER_TIMEOUT           server_timeout;/*in msec */
+	ITEM_VARIABLE_POSITION                 position;
+	ITEM_VARIABLE_LAST_SPEED_BEFORE_PAUSE  last_speed;
+	ITEM_VARIABLE_IPTV_INPUT_DEV_NAME      iptv_input_dev_name;
+	ITEM_VARIABLE_DRM_IDENTIFIER 			drm_identifier;
+	ITEM_VARIABLE_IS_NEW_FILE           is_new_file;
+	ITEM_VARIABLE_DEST_ID_INFO             dest_id_info_data;
+	ITEM_VARIABLE_DRM_CLIENT_TYPE       drm_client_type;
+	ITEM_VARIABLE_RECORD_TARGET_INFO    record_target_info;
+	ITEM_VARIABLE_RCC_SETTINGS           rcc_settings;
+	ITEM_VARIABLE_GET_REQUEST_RESPONSE_HEADERS    get_request_response_headers;
+	ITEM_VARIABLE_IS_HORIZONTAL_CLIENT            is_horizontal_client;
+	ITEM_VARIABLE_IS_PERSISTENT_CONNECTION_ENABLED is_persistent_connection_enabled;
+	ITEM_VARIABLE_PACKET_SIZE packet_size;
+	ITEM_VARIABLE_GET_REQUEST_RANGE_INFO    get_request_range_info;
+	ITEM_VARIABLE_SEEK_POSITION seek_pos;
+#ifdef ENABLE_TRANSCODING
+	ITEM_VARIABLE_TRANSCODE_GROWING_STATUS transcode_growing_status;
+#endif
+	MS_STATUS http_response_error_status;
+    } u;
+};
+
+enum ITEM_QUERY_FROM_FILTER_TYPE
+{
+    E_ITEM_QUERY_FROM_FILTER_TYPE_INVALID                 = 0,
+    E_ITEM_QUERY_FROM_FILTER_TYPE_ITEM_VAR,
+    E_ITEM_QUERY_FROM_FILTER_TYPE_IS_AT_EOF,
+    E_ITEM_QUERY_FROM_FILTER_TYPE_LAST        
+};
+
+struct ITEM_VAR_QUERY
+{
+    ITEM_VARIABLE_TYPE type;
+};
+
+
+struct QUERY_FROM_FILTER
+{
+    enum ITEM_QUERY_FROM_FILTER_TYPE        type;
+    union
+    {
+        struct ITEM_VAR_QUERY item_var;
+    } u;
+};
+
+
+struct ITEM_VAR_REPLY
+{
+    ITEM_VARIABLE      var;
+};
+
+struct ITEM_IS_AT_EOF_REPLY
+{
+    XBOOL      is_at_eof;
+};
+
+struct REPLY_TO_FILTER
+{
+    enum ITEM_QUERY_FROM_FILTER_TYPE        type;
+    union
+    {
+        ITEM_VAR_REPLY item_var;
+	ITEM_IS_AT_EOF_REPLY is_at_EOF;
+    } u;
+};
+
+    
+/* QueryReply callback */
+    typedef MS_STATUS (*QUERY_REPLY_CB)(
+	_in_ void           *p_user_data,
+	_in_ QUERY_FROM_FILTER    *p_query,
+	_out_ REPLY_TO_FILTER      *p_reply);
+
+
+struct ITEM_ACTION_LIST_FSM_ACTION_DONE_EVENT
+{
+    uint32_t     action_id;
+    ITEM_PARAMS *p_out_params;
+    MS_STATUS    result;
+};
+
+struct ITEM_ACTION_LIST_FSM_ACTION_UNDONE_EVENT
+{
+    uint32_t     action_id;
+    MS_STATUS    result;
+};
+
+
+
+
+/*
+   Action FSM Events
+*/
+enum ITEM_ACTION_FSM_EVENT_TYPE
+{
+    E_ITEM_ACTION_FSM_EV_TYPE_INVALID,
+    E_ITEM_ACTION_FSM_EV_TYPE_DO,
+    E_ITEM_ACTION_FSM_EV_TYPE_UNDO,
+    E_ITEM_ACTION_FSM_EV_TYPE_DONE,
+    E_ITEM_ACTION_FSM_EV_TYPE_UNDONE,
+    E_ITEM_ACTION_FSM_EV_TYPE_LAST
+};
+
+struct ITEM_ACTION_FSM_DO_EVENT
+{
+    uint32_t   action_id;
+};
+
+struct ITEM_ACTION_FSM_UNDO_EVENT
+{
+    uint32_t   action_id;
+};
+
+struct ITEM_ACTION_FSM_DONE_EVENT
+{
+    MS_STATUS    result;
+    ITEM_PARAMS *p_out_params;
+};
+
+struct ITEM_ACTION_FSM_UNDONE_EVENT
+{
+    MS_STATUS    result;
+};
+
+struct ITEM_ACTION_FSM_EVENT
+{
+    ITEM_ACTION_FSM_EVENT_TYPE type;
+    union
+    {
+	ITEM_ACTION_FSM_DO_EVENT      do_event;
+	ITEM_ACTION_FSM_UNDO_EVENT    undo_event;
+	ITEM_ACTION_FSM_DONE_EVENT    done_event;
+	ITEM_ACTION_FSM_UNDONE_EVENT  undone_event;
+
+    } u;
+};
+
+enum MONITOR_OPERATION
+{
+    E_MONITOR_OPERATION_INVALID,
+    E_MONITOR_OPERATION_START,
+    E_MONITOR_OPERATION_STOP,
+    E_MONITOR_OPERATION_LAST
+};
+
+
+/* filter's function to be called on monitor requests */
+typedef MS_STATUS (*HandleMonitorRequestFunc)(
+        _in_ XULONG                          monitor_id,
+        _in_ MONITOR_OPERATION               operation,
+        _in_ const ITEM_MONITOR_REQUEST     *p_monitor_start_request, /* NULL when
+				       opreation is E_MONITOR_OPERATION_STOP */
+        _in_ void                           *p_user_data);
+
+
+
+/*
+  Defines a filter job handler.
+  Filters register via ITEM_RegisterFilterJobHandler for handling
+  graph engine jobs.
+*/
+struct MONITOR_HANDLER
+{
+    XBOOL                      is_valid; /* Defines whehter this info is valid */
+    ITEM_MONITOR_TYPE          monitor_type; /* type of the monitor to handle */
+    HandleMonitorRequestFunc   handle_monitor_func; /* Function to call in order
+						     to start/stop the monitor */
+    MS_FILTER_TYPE             filter_type; /* Type of the filter that handles
+	                	   this monitor. The item will dynamically search
+				   through the chain for the filter of this type,
+				   and will ask it to start/stop the monitor */
+};
+
+/* action done callback */
+typedef void (*ITEM_ACTION_LIST_DONE_CB)(
+        _in_ ITEM             *p_item,
+    _in_ struct ITEM_ACTION_LIST *p_action_list,
+    _in_ struct ITEM_PARAMS      *p_out_params,
+        _in_ MS_STATUS         result);
+
+/* action undone callback */
+typedef void (*ITEM_ACTION_LIST_UNDONE_CB)(
+        _in_ ITEM             *p_item,
+        _in_ ITEM_ACTION_LIST *p_action_list,
+        _in_ MS_STATUS         result);
+
+/* get params callback */
+typedef void (*ITEM_GET_PARAMS_CB)(
+        _in_ ITEM             *p_item,
+        _in_ ITEM_PARAMS      *p_params,
+        _in_ MS_STATUS         result);
+
+/* item unsolicited event callback */
+typedef void (*ITEM_EVENT_CB)(
+        _in_ ITEM            *p_item,
+        _in_ ITEM_EVENT      *p_event);
+
+/* request handler fsm state */
+enum ITEM_REQ_HANDLER_FSM_STATE
+{
+    E_ITEM_REQ_HANDLER_FSM_ST_INVALID,
+    E_ITEM_REQ_HANDLER_FSM_ST_IDLE,
+    E_ITEM_REQ_HANDLER_FSM_ST_HANDLING_REQ,
+    E_ITEM_REQ_HANDLER_FSM_ST_HANDLING_REQ_NEXT_QUEUED,
+    E_ITEM_REQ_HANDLER_FSM_ST_LAST
+};
+
+/* action list fsm state */
+enum ITEM_ACTION_LIST_FSM_STATE
+{
+    E_ITEM_ACTION_LIST_FSM_ST_INVALID,
+    E_ITEM_ACTION_LIST_FSM_ST_IDLE,
+    E_ITEM_ACTION_LIST_FSM_ST_DOING,
+    E_ITEM_ACTION_LIST_FSM_ST_ERROR,
+    E_ITEM_ACTION_LIST_FSM_ST_UNDOING,
+    E_ITEM_ACTION_LIST_FSM_ST_LAST
+};
+/* action fsm state */
+enum ITEM_ACTION_FSM_STATE
+{
+    E_ITEM_ACTION_FSM_ST_INVALID,
+    E_ITEM_ACTION_FSM_ST_IDLE,
+    E_ITEM_ACTION_FSM_ST_DOING,
+    E_ITEM_ACTION_FSM_ST_ERROR,
+    E_ITEM_ACTION_FSM_ST_UNDOING,
+    E_ITEM_ACTION_FSM_ST_LAST
+};
+
+/* used for monitoring the jobs that were done */
+struct JOB_STATUS{
+    uint32_t   job_id;
+    uint32_t   ref_count;
+};
+
+/* User request */
+enum USER_REQUEST_TYPE
+{
+    E_USER_REQ_TYPE_INVALID,
+    E_USER_REQ_TYPE_UPDATE_PARAMS,
+    E_USER_REQ_TYPE_GET_PARAMS,
+    E_USER_REQ_TYPE_DO_ACTION_LIST,
+    E_USER_REQ_TYPE_UNDO_ACTION_LIST,
+	E_USER_REQ_TYPE_REMOVE_PARAMS,
+    E_USER_REQ_TYPE_LAST
+};
+
+struct USER_REQUEST_UPDATE_PARAMS
+{
+    ITEM_PARAMS  params;
+};
+
+struct USER_REQUEST_GET_PARAMS
+{
+    ITEM_GET_PARAMS_CB        callback;
+};
+struct USER_REQUEST_DO_ACTION_LIST
+{
+    ITEM_ACTION_LIST	      action_list;
+    ITEM_PARAMS               params;
+    ITEM_ACTION_LIST_DONE_CB  callback;
+};
+
+struct USER_REQUEST_UNDO_ACTION_LIST
+{
+    ITEM_ACTION_LIST	        action_list;
+    ITEM_ACTION_LIST_UNDONE_CB  callback;
+};
+
+struct USER_REQUEST
+{
+    USER_REQUEST_TYPE type;
+    union
+    {
+        USER_REQUEST_UPDATE_PARAMS      update_params;
+        USER_REQUEST_GET_PARAMS         get_params;
+        USER_REQUEST_DO_ACTION_LIST     do_action_list;
+        USER_REQUEST_UNDO_ACTION_LIST   undo_action_list;
+    } u;
+};
+
+/*
+   Request Handler FSM events
+*/
+enum ITEM_REQ_HANDLER_FSM_EVENT_TYPE
+{
+    E_ITEM_REQ_HANDLER_FSM_EV_TYPE_INVALID,
+    E_ITEM_REQ_HANDLER_FSM_EV_TYPE_NEW_REQ,
+    E_ITEM_REQ_HANDLER_FSM_EV_TYPE_REQ_COMPLETE,
+    E_ITEM_REQ_HANDLER_FSM_EV_TYPE_LAST
+};
+
+struct ITEM_REQ_HANDLER_FSM_EVENT
+{
+    ITEM_REQ_HANDLER_FSM_EVENT_TYPE  type; /* type of event */
+    USER_REQUEST                     user_request; /* user request in case
+						      of HANDLE_REQ event */
+};
+
+struct ITEM_ACTION_LIST_FSM_DO_EVENT
+{
+    struct ITEM_ACTION_LIST  	     *p_action_list;
+    ITEM_PARAMS     	     *p_params;
+    ITEM_ACTION_LIST_DONE_CB  callback;
+};
+
+struct ITEM_ACTION_LIST_FSM_UNDO_EVENT
+{
+    struct ITEM_ACTION_LIST	       *p_action_list;
+    ITEM_ACTION_LIST_UNDONE_CB  callback;
+};
+
+struct ITEM_ACTION_LIST_FSM_GET_PARAMS
+{
+    ITEM_GET_PARAMS_CB        callback;
+};
+
+struct ITEM_ACTION_LIST_FSM_EVENT
+{
+    ITEM_ACTION_LIST_FSM_EVENT_TYPE type;
+    union
+    {
+	ITEM_ACTION_LIST_FSM_UPDATE_PARAMS   	 update_params_event;
+	ITEM_ACTION_LIST_FSM_GET_PARAMS   	 get_params_event;
+	ITEM_ACTION_LIST_FSM_DO_EVENT        	 do_event;
+	ITEM_ACTION_LIST_FSM_UNDO_EVENT      	 undo_event;
+	ITEM_ACTION_LIST_FSM_ACTION_DONE_EVENT   action_done_event;
+	ITEM_ACTION_LIST_FSM_ACTION_UNDONE_EVENT action_undone_event;
+    } u;
+};
+
+/* This union shall contain all types inheriting from DRM_CLIENT that this
+   filter shall use. */
+    typedef union
+    {
+#ifdef MS_ENABLE_DRM_WITH_CRYPTO_DMA
+	unsigned char drm_vgc_client_object[sizeof(DRM_VGC_CLIENT)];
+	unsigned char drm_dtcp_client_object[sizeof(DRM_DTCP_CLIENT)];
+#endif
+	
+#ifdef MS_ENABLE_DRM_WITH_GPDMA
+	unsigned char drm_gpdma_client_object[sizeof(DRM_GPDMA_CLIENT)];
+#endif
+    } MAX_DRM_CLIENT_OBJECT_SIZE;
+
+
+struct DRM_BUFFER_INFO
+{
+    char 		*address;
+    XULONG       	 size;
+    DeviceInstance 	 device_instance;
+    char 		 dev_name[NDS_MAX_DEV_LENGTH];
+};
+
+
+typedef struct _SEGMENTED_DOWNLOAD_TRUNCATE_PARAMS
+{
+    XI64 file_size_on_disk; 
+    XI64 file_size_by_dli; 
+} SEGMENTED_DOWNLOAD_TRUNCATE_PARAMS ; 
+
+#ifdef __cplusplus
+/* the item object */
+/* item object */
+
+class ITEM : public TRACE_ASSOCIATION
+{
+public:
+
+/*****************************************************************************\
+  \Functions prototypes
+\*****************************************************************************/
+    MS_FILTER           *m_p_source_filter;       /* point to first filter */
+    MS_FILTER           *m_p_sink_filter; /* point to last filter */
+    NETSRC_FILTER       *p_netsrc;      /* pointer to netsrc filter */
+    BUFFERPUMP_FILTER   *m_p_buffer_pump;	/* pointer to buffer-pump filter used as a 
+					   single buffer pump in chain (muxed content) */
+#ifdef MS_ENABLE_PLAY_FROM_NON_TS
+    USER_CONTENT_TRANSITION_CONTROLLER 	*m_user_content_transition_controller; 
+    BUFFERPUMP_FILTER   		*m_p_vid_buffer_pump;	/* pointer to buffer-pump filter serving the video chain (demuxed stream) */
+    BUFFERPUMP_FILTER   		*m_p_aud_buffer_pump;	/* pointer to buffer-pump filter serving the audio chain (demuxed stream) */
+    BUFFERPUMP_FILTER   		*m_p_sub_buffer_pump;	/* pointer to buffer-pump filter serving the subtitles chain (demuxed stream) */
+#endif
+
+#if defined(MS_ENABLE_PLAY_FROM_NON_TS) || defined (ENABLE_SMOOTH_STREAMING)
+    DECODER_WRITER_FILTER 		*m_p_vid_decoder_writer;	/* pointer to decoder writer filter serving the video chain (demuxed stream) */
+    DECODER_WRITER_FILTER 		*m_p_aud_decoder_writer;	/* pointer to decoder writer filter serving the audio chain (demuxed stream) */
+    DECODER_WRITER_FILTER 		*m_p_sub_decoder_writer;	/* pointer to decoder writer filter serving the subtitles chain (demuxed stream) */
+#endif
+
+    POSITIONER_FILTER                   *m_p_pos_filt;            /* pointer to positioner filter */
+    SECURITY_FILTER                     *m_p_security;            /* pointer to security filter */
+    POSITION_TRACKER_FILTER             *m_p_position_tracker;    /* pointer to position_tracker filter */
+    INDEXING_SYNC_FILTER                *m_p_indexing_sync_filter;
+    DISPLAY_FILTER                      *m_p_display_filter;      /* pointer to display filter */
+    VOD_SECURITY_FILTER                 *m_p_vod_security;        /* pointer to vod security filter */
+    DISKDEST_FILTER                     *m_p_disk_dest;           /* pointer to diskdest filter */
+    BLOB_INJECTOR_FILTER                *m_p_blob_injector;       /* pointer to blob_injector filter */
+
+    NETDEST_FILTER                      *m_p_netdest_filter;
+#ifdef ENABLE_DYNAMIC
+    INJECTION_LIMITER_FILTER            *m_p_injection_limiter;   /* pointer to injection limiter filter*/
+    ESP_FILTER                          *m_p_esp_filter;          /* pointer to esp filter */
+#endif
+
+#ifdef ENABLE_FT
+
+    PULL_PACER_FILTER                   *m_p_pull_pacer;          /* pointer to pull pacer filter */
+
+#endif /* ENABLE_FT */
+#ifdef ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK
+
+    PULL_HORIZONTAL_NETSRC_FILTER       *m_p_pull_horizontal_netsrc;
+
+#endif /* ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK */
+#ifdef ENABLE_ABR
+    ABRSRC_FILTER                       *m_p_abrsrc;
+
+
+#endif /*ENABLE_ABR*/
+
+#ifdef ENABLE_STREAM_FROM_NETWORK
+    STREAMING_SYNC_FILTER         *m_p_sync_filt;
+#endif
+
+    MS_STATUS   m_cached_net_error;
+    bool        m_in_drm_authorization_error;
+
+    /* Controller used by the item to sync the transtion between speed
+      and locations */
+    TRANSITION_CONTROLLER 	*m_p_transition_controller;
+
+    bool                        m_is_horizontal_client;
+    bool                        m_is_persistent_connection_enabled;
+    MS_STATUS                   m_http_response_error_status;
+#if defined ENABLE_STREAM_FROM_NETWORK 
+    CLIENT_TRANSITION_CONTROLLER 	m_client_transition_controller;
+    XBOOL                m_command_handler_receiving;     
+#endif
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+    GW_TO_HORIZON_TRANSITION_CONTROLLER m_gw_to_horizon_transition_controller;
+    PMTINJECTOR_FILTER                  *m_p_pmt_injector;
+    RANGE_LIMITER_FILTER                *m_p_range_limiter;
+#ifdef ENABLE_TRANSCODING
+    TRANSCODER_FILTER                   *m_p_transcode_output_buffer; 
+#endif
+
+#endif
+
+#ifdef ENABLE_UDP_CLIENT
+    UDP_TRANSITION_CONTROLLER m_udp_transition_controller;    
+#endif
+
+    bool                        m_should_raise_initial_buffering_complete; 
+
+/*****************************************************************************\
+  \Functions prototypes
+\*****************************************************************************/
+
+/*===========================================================================*/
+static MS_STATUS Init(void);
+/*!<
+  \Description: Inits the item type
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: MS_STATUS_OK, MS_STATUS_ERROR
+  \*===========================================================================*/
+
+/*===========================================================================*/
+static void Term(void);
+/*!<
+  \Description: Terminates the item type
+  \Temporal properties: Synchronus, immediate
+  \*===========================================================================*/
+
+/*===========================================================================*/
+static MS_STATUS DeclareMemory(void);
+/*!<
+  \Description: Declare the need memory for objects item holds
+  \Temporal properties: Synchronus, immediate
+  \*===========================================================================*/
+
+static MS_STATUS LoadConfiguration();
+/*===========================================================================*/
+ITEM(
+        _in_ XCONNECTION                    xconnection,
+        _in_ MS_XCON_TYPE                   xcon_type,
+	_in_ MS_CONNECTION_ENCRYPTION_TYPE  encryption_type, 
+        _in_ ITEM_PARAMS                   *p_params,
+        _in_ ITEM_EVENT_CB                  item_event_callback,
+	_in_ TRACE_ASSOCIATION             *p_trace_association=NULL,
+	_in_ ITEM	                   *p_linked_item=NULL);
+/*!<
+  \Description: Constructs the Item. This will also allocate the filters chain.
+  \Parameters:
+  \- xconnection : xconnection for which item is created
+  \- xcon_type : type of xconnection
+  \- p_params : parameters for item creation
+  \- item_event_callback : callback which will be called whenever an event
+                           ocurrs in the item (EOF, network source running,
+			   etc.)  
+  \- p_trace_association: parent association of this item (sesion or splicer)
+  \- p_linked_item : in case of linked items (e.g. part of same session or splicer)
+
+  \Temporal properties: Synchronus, immediate
+  \Returns: MS_STATUS_OK, MS_STATUS_ERROR
+  \*===========================================================================*/
+
+
+~ITEM();
+/*!<
+  \Description: Destructs the Item and the filters chain.
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: MS_STATUS_OK, MS_STATUS_ERROR
+  \*===========================================================================*/
+
+
+
+/*===========================================================================*/
+void UpdateParams(_in_ ITEM_PARAMS             *p_params);
+/*!<
+  \Description: Asks the item update its parameters with the specified params
+  The update will only be relevant for the next do/undo list request
+  \Parameters:
+  \- p_params : Pointer to a paramter bag that will the paramters that need
+                to be updated.
+  \Temporal properties: Synchronus, immediate
+  \Returns: MS_STATUS_OK, MS_STATUS_NOT_ALLOWED
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void RemoveParams(_in_ ITEM_PARAMS             *p_params);
+/*!<
+\Description: Asks the item remove the given parameters from the item parameters list
+This will only be relevant for the next do/undo list request
+\Parameters:
+\- p_this : Pointer to this item
+\- p_params : Pointer to a paramter bag that includes the paramters that need
+to be removed.
+\Temporal properties: Synchronus, immediate
+\Returns: MS_STATUS_OK, MS_STATUS_NOT_ALLOWED
+\*===========================================================================*/
+
+
+/*===========================================================================*/
+void GetParams(_in_ ITEM_GET_PARAMS_CB      item_get_params_callback);
+/*!<
+  \Description: Retrieves the params in the p_params->params_bit_mask from item.
+  \Parameters:
+  \- item_get_params_callback : callback function tha will be called when params
+                          are retrieved. It will receive the ITEM_PARAMS struct.
+  \Temporal properties:
+  \Returns:
+  \*===========================================================================*/
+
+/*===========================================================================*/
+MS_STATUS StartMonitor (
+        _in_ XULONG                          monitor_id,
+        _in_ const ITEM_MONITOR_REQUEST     *p_monitor_request);
+/*!<
+  \Description: Asks the item to add and run a monitor for a certain event.
+  The monitor is started immediately, unless ITEM is not running yet.
+  The monitor request defines which type of notification the client
+  expects to receive, and when (e.g. every X msec position change).
+  The notification requested is one of ITEM_MONITOR_TYPE.
+  The events that will be generated as a result are ITEM_EVENT_TYPE.
+  \Parameters:
+  \- monitor_id : unique ID of this monitor, to identify it with its requestor
+  \- p_monitor_request : struct defining the requested monitor.
+  \Temporal properties: Synchronus, immediate
+  \Returns: MS_STATUS_OK
+            MS_STATUS_ERROR (no filter handles this monitor, or not enough memory
+  \*===========================================================================*/
+
+/*===========================================================================*/
+MS_STATUS StopMonitor (
+        _in_ XULONG                          monitor_id,
+        _in_ ITEM_MONITOR_TYPE               monitor_type);
+/*!<
+  \Description: Asks the item to remove a monitor.
+  \Parameters:
+  \- monitor_id : unique ID of this monitor
+  \- monitor_type : type of this monitor
+  \Temporal properties: Synchronus, immediate
+  \Returns: MS_STATUS_OK
+            MS_STATUS_ERROR (if there is no monitor with this id)
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void DoActionList(
+        _in_ const ITEM_ACTION_LIST   *p_action_list,
+        _in_ ITEM_PARAMS              *p_params,
+        _in_ ITEM_ACTION_LIST_DONE_CB  callback);
+/*!<
+  \Description: Asks the item to do a list of actions, and call the callback
+  when done or if an error occurs.
+  \Parameters:
+  \- p_action_list : Pointer to the action list to do.
+  \- p_params : Pointer to a paramter bag that will contain any paramters
+                that are required to perform the specified action.
+  \- callback : A callback function to call when the action is done.
+  \Temporal properties: Asynchronus, immediate
+  \Returns: MS_STATUS_OK, MS_STATUS_ERROR
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void UndoActionList(
+        _in_ const ITEM_ACTION_LIST     *p_action_list,
+        _in_ ITEM_ACTION_LIST_UNDONE_CB  callback);
+/*!<
+  \Description: Asks the item to undo a list of actions and call the callback
+  when finished.
+  \Parameters:
+  \- p_action_list : List of actions to undo
+  \- callback : A callback function to call when the action is undone.
+  \Temporal properties: Asynchronus, immediate
+  \Returns: MS_STATUS_OK, MS_STATUS_ERROR
+  \*===========================================================================*/
+
+/*===========================================================================*/
+ITEM_PARAMS* GetParams();
+/*!<
+  \Description: Returns the m_params associated with this item.
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: The m_params assosiated with the item
+  \*===========================================================================*/
+
+
+/*===========================================================================*/
+XCONNECTION GetXconnection();
+/*!<
+  \Description: Returns the xcon associated with this item.
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: The xconnection assosiated with the item
+  \*===========================================================================*/
+
+/*===========================================================================*/
+MS_XCON_TYPE GetXconType();
+/*!<
+  \Description: Returns the xcon type associated with this item.
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: The xconnection assosiated with the item
+  \*===========================================================================*/
+
+/*===========================================================================*/
+XULONG GetCMconnection();
+/*!<
+  \Description: Returns the cmcon associated with this item.
+  \Parameters:
+  \Temporal properties: Synchronous, immediate
+  \Returns: The cm_connection associated with the item
+  \*===========================================================================*/
+    XBOOL IsPrepared();
+/*!<
+  \Description:
+  return true iff the item has finished its last prepare call
+  \Parameters:
+  \- p_this: Pointer to this item
+  \Temporal Properties: Synchronous, Immediate
+  \*===========================================================================*/
+   XBOOL IsDrmPrepared();
+/*!<
+  \Description:
+  return true iff the item has finished its DRM prepare call
+  \Parameters:
+  \- p_this: Pointer to this item
+  \Temporal Properties: Synchronous, Immediate
+  \*===========================================================================*/
+   XBOOL IsMdiPrepared();
+/*!<
+  \Description:
+  return true iff the item has finished its MDI prepare call
+  \Parameters:
+  \- p_this: Pointer to this item
+  \Temporal Properties: Synchronous, Immediate
+  \*===========================================================================*/
+
+/*===========================================================================*/
+MS_FILTER* GetFirstFilter();
+/*!<
+  \Description: Returns the first filter in the chain.
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: pointer to the first filter
+  \*============================================================================*/
+
+/*===========================================================================*/
+MS_FILTER* GetLastFilter();
+/*!<
+  \Description: Returns the last filter in the chain.
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: pointer to the last filter
+  \*============================================================================*/
+
+/*===========================================================================*/
+MS_FILTER *GetFilter(_in_ MS_FILTER_TYPE   filter_type);
+/*!<
+  \Description: Returns the filter which matches the given filter type from
+  the item's filter chain
+  \Parameters:
+    \- filter_type: The filter type of the requested filter
+  \Temporal Properties: Synchronous, Immediate
+  \Returns: pointer to the filter of given type, or XNULL if doesn't exist
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void FatalError(_in_ MS_STATUS  error_status);
+
+/*!<
+  \Description: Is called by a network-related filter/object  
+  which has encountered a fatal netwrok error during streaming.
+  On server-side - ITEM_FatalError will immediately be called (error is raised and reported).
+  On client-side - the error will be cached until receiving UNDERFLOW event 
+  (so that all buffered frames will be presented before raising the error).
+  \Parameters:
+  \- p_this : Pointer to this item
+  \- error_status : The error received
+  \Temporal properties: Synchronus, immediate
+  \Returns: MS_STATUS_OK, MS_STATUS_ERROR
+  \*===========================================================================*/
+
+static void ErrorNfyCallback(
+    _in_ void           *p_user_data,
+    _in_ MS_STATUS  	 error_status);
+/*!<
+  \Description: static error notification callback
+  Is called by shared filter (remux) which can't call ITEM::FatalError as they don't hold an p_item
+  instead item is registring itdelf at construct with this callback and will be notified on error.
+  \Parameters:
+  \- p_user_data : Pointer to this item
+  \- error_status : The error received
+  \*===========================================================================*/
+
+static void EventNfyCallback(
+    _in_ void           *p_user_data,
+    _in_ ITEM_EVENT     *p_event);
+/*!<
+  \Description: static event notification callback
+  Is called by shared filter which can't call ITEM::RaiseEvent as they don't hold an p_item
+  instead item is registring itdelf at construct with this callback and will be notified on event.
+  \Parameters:
+  \- p_user_data : Pointer to this item
+  \- error_status : The event received
+  \*===========================================================================*/
+
+static MS_STATUS QuaryReplyCallback(
+    _in_ void           *p_user_data,
+    _in_ QUERY_FROM_FILTER    *p_query,
+    _out_ REPLY_TO_FILTER      *p_reply);
+/*!<
+  \Description: static quary reply callback
+  Is called by a shared filter which can't call ITEM::QuaryReply as they don't hold an p_item
+  instead item is registring itdelf at construct with this callback and will be called.
+  \Parameters:
+  \- p_user_data : Pointer to this item
+  \- p_query : In param holds the query raised from the filter 
+  \- p_reply : Out param will hold the replay to the filter
+  \*===========================================================================*/
+    
+/*===========================================================================*/
+void* GetUserData();
+/*!<
+  \Description: return user data
+  \Parameters:
+  \*===========================================================================*/
+
+void SetUserData(_in_ void* p_user_data);		
+/*!<
+  \Description: set the user data
+  \Parameters:
+  \*===========================================================================*/
+
+void SetSharedResourceCallbacks(_in_ void *p_user_data,
+				_in_ ERROR_NFY_CB error_callback,
+				_in_ EVENT_NFY_CB event_callback,
+				_in_ QUERY_REPLY_CB query_reply_cb);
+/*!<
+  \Description: sets user data and callback in the sahred filters. used when there is a session that mannages a few 
+  items that use the same filter and this filter cannot raise item fatal error/Event - it does not know a specific item
+  \Parameters:
+  \- p_user_data: Pointer the object to perform the callback on
+  \- error_callback - the error callback
+  \- event_callback - the event callback
+  \- query_reply_cb - the query_reply callback
+  \*===========================================================================*/
+
+#if (XDEBUG_CONFIG_COMPILE_LEVEL > XDEBUG_LEVEL_NONE)
+static const char *ItemActionListToString(_in_ const ITEM_ACTION_LIST *p_action_list);
+/*!<
+  \Description: returns a string describing the action list
+  \Parameters:
+  \- p_action_list: Pointer to the action list
+  \*===========================================================================*/
+#endif /* end of if (XDEBUG_CONFIG_COMPILE_LEVEL > XDEBUG_LEVEL_NONE) */
+
+
+
+/*********************************************/
+/* Graph related functions called by filters */
+/*********************************************/
+
+/*===========================================================================*/
+static void RegisterFilterJobHandler(
+        _in_ uint32_t   	 job_id,
+        _in_ MS_FILTER_TYPE  filter_type,
+        _in_ HandleJobFunc   func);
+/*!<
+  \Description: Registers a job handler of a filter. This function should
+  be called at init time.
+  Note: the user data that will be passed to the filter, is a pointer to the
+  filter itself.
+  \Parameters:
+  \- job_id : the id of the job that the filter handles.
+  \- filter_type : the type of the filter that handles the job.
+  \- func : the function that the handles the job.
+  \- func : the function to call.
+  \Temporal properties: Synchronus, immediate
+  \*============================================================================*/
+
+
+static void RegisterJobHandlerByFilterInstance(
+        _in_ uint32_t   	 job_id,
+        _in_ MS_FILTER       *p_filter,
+        _in_ ITEM            *p_item,
+        _in_ HandleJobFunc   func);
+
+
+static void UnRegisterJobHandlerByFilterInstance(
+        _in_ uint32_t   	 job_id,
+        _in_ const MS_FILTER    *p_filter);
+
+
+/*===========================================================================*/
+void JobDone(
+        uint32_t     job_id,
+        MS_STATUS    result);
+/*!<
+  \Description: Called by a job handler to denote that a job has been done.
+  \Parameters:
+    \- p_jobengine: The jobengine to prepare
+    \- job_id: The id of the job that has been done.
+    \- result : the result of the do job operation.
+  \Temporal Properties: Synchronous, Immediate
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void JobUndone(uint32_t    job_id);
+/*!<
+  \Description: Called by a filter to denote that a jobe has been undoone.
+  \Parameters:
+  \- job_id: The id of the job that has been undone.
+  \Temporal Properties: Synchronous, Immediate
+\*===========================================================================*/
+
+/*************************************************************************/
+/* function used by filters to declare they can handle a monitor request */
+/*************************************************************************/
+
+/*===========================================================================*/
+static void RegisterFilterMonitorHandler(
+        _in_ ITEM_MONITOR_TYPE	    monitor_type,
+        _in_ MS_FILTER_TYPE             filter_type,
+        _in_ HandleMonitorRequestFunc   func);
+/*!<
+  \Description: Registers a monitor request handler of a filter.
+  This function should be called at filter on INIT time.
+  Note: the user data that will be passed to the filter, is a pointer to the
+  filter itself.
+  \Parameters:
+  \- monitor_type : the type of the monitor that the filter handles.
+  \- filter_type : the type of the filter that handles the job.
+  \- func : the function to call on the specified monitor request.
+  \Temporal properties: Synchronus, immediate
+  \*============================================================================*/
+
+/******************************************************/
+/* functions used by filters to set and get varaibles */
+/******************************************************/
+
+/*===========================================================================*/
+XBOOL HasPacketSize();
+/*!<
+  \Description: Returns true if the packet size was defined (by either
+                the client or a filter). False otherwise.
+  \Parameters:
+  \Returns: weather the packet size was defined or not
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void SetPacketSize(_in_ unsigned int    packet_size);
+/*!<
+  \Description: Sets the packet size.
+  \Parameters:
+  \- packet_size : the packet size for this item.
+  \Temporal properties: Synchronus, immediate
+  \Returns: the packet size
+  \*===========================================================================*/
+
+/*===========================================================================*/
+unsigned int GetPacketSize();
+/*!<
+  \Description: Returns the packet size which is used in this item.
+  \Parameters:
+  \- p_this : Pointer to this item
+  \Temporal properties: Synchronus, immediate
+  \Returns: the packet size
+  \*===========================================================================*/
+
+/*===========================================================================*/
+GRAPH* GetCurrentGraph();
+/*!<
+  \Description: Returns a pointer to the current graph which is now executed by item.
+  \Parameters:
+  \Temporal properties: Synchronus, immediate
+  \Returns: the current graph
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void GetVariable(
+        _in_        ITEM_VARIABLE_TYPE type,
+        _out_       ITEM_VARIABLE      *p_var);
+/*!<
+  \Description: returns the item variable of the specified type, or NULL if it
+  does not exist.
+  \Parameters:
+  \- type : The type of the variable that should be returned
+  \- p_var : Will store the variable from item.
+  \Temporal properties: Synchronus, immediate
+  \Returns: the item variable of the specified type or NULL if it does not exist.
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void SetVariable(_in_ const ITEM_VARIABLE *p_varaiable);
+/*!<
+  \Description: Set the given variable in the item.
+  \Parameters:
+  \- p_variable : Pointer to the variable to set
+  \Temporal properties: Synchronus, immediate
+  \*===========================================================================*/
+
+
+/***********************/
+/* Events from filters */
+/***********************/
+
+/*===========================================================================*/
+void RaiseEvent(_in_ ITEM_EVENT *p_event);
+/*!<
+  \Description: Asks the item to raise the given event
+  \Parameters:
+  \- p_event : Pointer to the event which is raised.
+  \Temporal properties: Synchronus, immediate
+  \Returns:
+  \*===========================================================================*/
+
+/*************************************************/
+/* Functions Called by the transition controller */
+/* In order to perform the transition            */
+/* NOTE: Hopefully all the function below this   */
+/* point will be removed in the future           */
+/*************************************************/
+
+/**
+ * @brief Notify the Item of the current eof status. In the current
+ * implementation this flag will be set by the buffer_pump when it notifies
+ * edge_of_file, and will be lowered by the transition controller when speed
+ * or position is set.
+ * @hack this function also accesses the Metadata (on the event_manager thread)
+ * and converts the edge of file packet_num and time. This information is stored
+ * in the Item to be used later on.
+ * This information will be queried by the transition controller when it needs
+ * to calculate the current position, because eof/bof have special handling.
+ *
+ * @param is_edge_of_file XTRUE if reached edge of file
+ * @param is_begin_of_file XTRUE if reached end of file, XFALSE for begin.
+ *
+ * @temporal synchronous, immediate
+ */
+void SetEofStatus(
+        _in_ XBOOL is_edge_of_file,
+        _in_ XBOOL is_begin_of_file);
+
+
+/**
+ * @brief Get the current eof status from the Item, this information will be
+ * used by the transition controller when it needs to supply the current
+ * position, because eof/bof have special handling.
+ *
+ * @return XTRUE if item is in an edge of the file, XFALSE otherwise.
+ *
+ * @temporal synchronous, immediate
+ */
+XBOOL IsAtEdgeOfFile();
+
+/**
+ * @brief gets the packet number and time of current edge of file.
+ *
+ * @pre should only be called after checking that
+ * ITEM_IsAtEdgeOfFile() has returned XTRUE.
+ *
+ * @param p_time will hold time of edge of file
+ * @param p_packet_num will hold packet number of edge of file
+ *
+ * @return
+ *
+ * @temporal synchronous, immediate
+ * @sa ITEM_IsAtEdgeOfFile()
+ */
+void GetEdgeOfFileInfo(
+        _out_ META_TIME 		*p_time,
+        _out_ META_PACKET_NUM 	*p_packet_num);
+
+void NotifyDuration(uint32_t          duration);
+
+/************************************************/
+/* Callbacks by filter to transition controller */
+/************************************************/
+
+/*===========================================================================*/
+void FinishedSavingPrivateData(_in_ MS_STATUS ms_status);
+/*!<
+  \Description: Called by the diskdest filter,
+  when private data has been saved.
+  This function tells us that the frontend semaphore can be released.
+  \Parameters:
+  \- ms_status : Status of saving.
+  \Temporal properties: Synchronus, immediate
+  \Returns:
+  \*===========================================================================*/
+
+/*===========================================================================*/
+void GetFileTransferInfoDone(
+        _in_ MS_FILE_TRANSFER_INFO_TYPE ft_info_type,
+        _in_ MS_STATUS   	            ms_status);
+/*!<
+  \Description: called by ftsrc filter when file transfer info has been
+  retrieved.
+  retrieved.
+  \Parameters:
+  \- ft_info_type : the info type that was returned
+  \- ms_status: status
+  \Temporal properties: Synchronus, immediate
+  \*===========================================================================*/
+
+    void SetParameterSetSpeed(); 
+    void UnSetParameterSetSpeed(); 
+
+
+/*===========================================================================*/
+void GetPollingPosition(_out_ XI64  *p_distance_from_out_point_in_milli_by_polling, 
+			_out_ XBOOL *p_is_valid,
+			_out_ XBOOL *p_is_in_polling); 
+/*!<
+  \Description: returns the polling properties
+  \Parameters:
+   \- p_distance_from_out_point_in_milli_by_polling - the polling position
+   \- p_is_valid - is polling position valid
+   \- p_is_in_polling - is in polling state
+\*===========================================================================*/
+
+
+/*===========================================================================*/
+void SetDisplayedXcon(XCONNECTION xcon); 
+/*!<
+  \Description: Set the displayed xcon
+  \Parameters:
+  \- xcon : The xconnection that is now displayed
+\*===========================================================================*/
+/*===========================================================================*/
+void UnsetBoundaries();
+/*!<
+  \Description: removes all virtual boundaries that were set.
+\*===========================================================================*/
+
+/*===========================================================================*/
+void SetUpperVirtualBoundary(XI64 time_pos,
+	                     XI64 packet_pos);
+/*!<
+  \Description: Sets an upper virtual boundary. Hitting the boundary will 
+                generate EOF
+  \Parameters:
+  \- time_pos   : The time position of the virtual boundary
+  \- packet_pos : The packet position of the virtual boundary
+\*===========================================================================*/
+
+/*===========================================================================*/
+void SetLowerVirtualBoundary(XI64 time_pos,
+                             XI64 packet_pos);
+/*!<
+  \Description: Sets a lower virtual boundary. Hitting the boundary will 
+                generate BOF
+  \Parameters:
+  \- time_pos   : The time position of the virtual boundary
+  \- packet_pos : The packet position of the virtual boundary
+\*===========================================================================*/
+
+/*===========================================================================*/
+void GetLowerVirtualBoundary(XI64* p_time_pos,
+			     XI64* p_packet_pos); 
+/*!<
+  \Description: Gets the lower virtual boundary. 
+
+  \Parameters:
+  \- p_time_pos   : The time position of the virtual boundary
+  \- p_packet_pos : The packet position of the virtual boundary
+\*===========================================================================*/
+
+
+/*===========================================================================*/
+void GetUpperVirtualBoundary(XI64* p_time_pos,
+			     XI64* p_packet_pos); 
+/*!<
+  \Description: Gets the uower virtual boundary.  
+                
+  \Parameters:
+  \- p_time_pos   : The time position of the virtual boundary
+  \- p_packet_pos : The packet position of the virtual boundary
+\*===========================================================================*/
+
+
+
+/*===========================================================================*/
+    void GetEdgeTime(GET_EDGE_TIME_CB callback, void *p_user_data); 
+/*!<
+  \Description: returns the edge ( EOF and BOF) time for the item. 
+  \Parameters:
+  \- callback : the callback for getting the answer
+  \- p_user_data : caller private data. will be sent back on the callback function.
+
+\*===========================================================================*/
+
+/*===========================================================================*/
+void GetPacketTime(const XI64* p_relative_time, GET_PACKET_TIME_CB get_time_and_packet_cb);
+/*!<
+  \Description: returns packet and time for the given time.
+  \Parameters:
+  \- relative_time : the time inside the asset to get packet for.
+  \- get_time_and_packet_cb : the callback for getting the answer
+\*===========================================================================*/
+
+/*===========================================================================*/
+void SetIsTruncateSegmenedDownloadInPowerCutState(XBOOL is_power_cut_state); 
+/*!<
+  \Description: Set the power cut state for truncate segmented download 
+  \Parameters:
+  \- is_power_cut_state : true means to use XTVFS_GetSafeOffset, false to 
+                          get the actual size
+\*===========================================================================*/
+
+/*===========================================================================*/
+void GetVariableMDSupportedFeaturesAccordingToDecoderCaps( _out_       ITEM_VARIABLE      *p_var); 
+/*!<
+  \Description: returns the MD features variable according to capse of the decoder
+  \Parameters:
+  \- p_var : the item variable result 
+\*===========================================================================*/
+
+/*===========================================================================*/
+MS_CONNECTION_ENCRYPTION_TYPE GetConnectionEncryptionType(); 
+/*!<
+  \Description: returns the encryption type of this connection 
+  \Parameters:
+\*===========================================================================*/
+
+
+    static void GraphEngineJobCallback(
+	_in_ uint32_t        job_id,
+	_in_ JOB_OPERATION   operation,
+	_in_ void           *p_user_data);
+    
+
+    void BufferingStartedCallbackHandler(MS_STATUS result);
+
+    void BufferingStoppedCallbackHandler(MS_STATUS result);
+
+    void ResumeBufferingAfterDRMAuthErrorCallbackHandler(MS_STATUS result);
+    void HaltBufferingAfterDRMAuthErrorCallbackHandler(MS_STATUS result);
+
+    
+#if defined ENABLE_PVR || defined ENABLE_STREAM_FROM_NETWORK||defined ENABLE_ABR || defined MS_ENABLE_PLAY_FROM_NON_TS
+    static void SetSpeedDoneCallback(_in_  ITEM      *p_this,
+				      _in_  uint32_t   speed,
+				      _in_  MS_STATUS  ms_status);
+
+    static void SetPositionDoneCallback(_in_ ITEM          *p_this,
+					 _in_ XI64           position_milli,
+					 _in_ MS_STATUS      ms_status);
+
+    static void GetPositionDoneCallback(_in_ ITEM          *p_this,
+					 _in_ XI64           position_milli,
+					 _in_ MS_STATUS      ms_status);
+
+    static void UpdatePlaybackTimeCallback(
+	_in_ void *                 user_data,
+	_in_ const MDI_SERVER_INFO  *p_info);
+
+    static void GetStreamInfoCallback (
+	_in_   void *                  user_data,
+	_in_   const MDI_SERVER_INFO   *p_info);
+#endif /* ENABLE_PVR */
+    
+#ifdef MS_ENABLE_DRM
+    static void SetDrmBuffersDoneCallback(_in_  ITEM      *p_this, 
+					  _in_ MS_STATUS ms_statusg);
+#endif /* MS_ENABLE_DRM */
+    
+    /* CB functions to be called by the filter performed the flush rate buffer action once it's done */
+    static void FlushBuffersUnDoneCallback(void 	*p_user_data,
+					   MS_STATUS 	 result);
+    
+    static void FlushBuffersDoneCallback(void 	*p_user_data,
+					 MS_STATUS 	 result);
+    
+
+    static void BufferingTemporarilyStoppedCallback(void *p_user_data, MS_STATUS result);
+
+
+    static void BufferingTemporarilyStartedCallback(void *p_user_data, MS_STATUS result);
+
+    static void PumpingTemporarilyStoppedCallback(void *p_user_data, MS_STATUS result);
+
+    static void PumpingTemporarilyStartedCallback(void *p_user_data, MS_STATUS result);
+
+    static void HorizontalEmptyBuffersCallback(void *p_user_data, MS_STATUS result);
+
+
+    static void HandleOpenCommandNetworkConnectionJob(
+	ITEM           *p_this,
+	JOB_OPERATION   operation);
+
+    void SendDoneCommandCallbackHandler(_in_ MS_STATUS      status);
+
+    void OpenDoneCommandCallbackClientHandler(_in_ MS_STATUS        status);
+
+    void CloseDoneCommandCallbackClientHandler(_in_ MS_STATUS 	 status);
+
+    void CommandErrorCallbackClientHandler(_in_ MS_STATUS 	 status);
+
+    void CommandRecivedCallbackHandler(_in_ COMMAND_PARAMS  command_params);
+
+    static void SetNoEncryptionActionHandlerCallback(ITEM *p_this, uint32_t   action_id, XBOOL is_do);
+#if defined ENABLE_STREAM_FROM_NETWORK || defined ENABLE_STREAM_TO_NETWORK
+    static void SetSocketPriotiryActionHandlerCallback(ITEM *p_this, uint32_t   action_id, XBOOL      is_do);
+#endif
+    static void SetSpeedActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void SetPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void GetSpeedPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void GetInfoActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void SavePmtActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void FlushBuffersActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void AddPmtToStreamActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void HandleSystemObjectHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+#ifdef ENABLE_IPTV_LIVE
+    static void FinishPrepareActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void StartRunningActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    void        SendEmptyEcmBlob();
+#endif
+    
+    static void PlayFromHorizontalSetSpeedActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void PlayFromHorizontalGetSpeedPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+
+
+    static void VodSetPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void VodSetSpeedActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void VodGetSpeedPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void GetFileTransferInfoActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void SetBitRateActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void GetBitRateActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+
+    
+
+#ifdef MS_ENABLE_PLAY_FROM_NON_TS
+    static void UCReportStreamsActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void UserContentSetSpeedActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void SetUserContentPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void GetUserContentPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void UserContentUpdateSelectionCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+#endif
+
+
+#ifdef ENABLE_ABR
+    static void GetPositionAbrActionHandlerCallback(ITEM *p_this,uint32_t action_id,XBOOL is_do);
+    static void GetDurationAbrActionHandlerCallback(ITEM *p_this,uint32_t action_id,XBOOL is_do);
+    static void GetSpeedAbrActionHandlerCallback(ITEM *p_this,uint32_t action_id,XBOOL is_do);
+    static void SetSpeedAbrActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void SetPositionAbrLiveActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void CwReadyIndicationAbrActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void SetAbrModeActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void SmoothStreamingUpdateSelectionCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void PrepareDrmAbrActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    void DrmPreparedForAbr(MS_STATUS ms_status, XBOOL is_do);
+#endif
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+    static void HttpReqReceivedActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void HorizontalGetReqReceivedActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void PlaybackToNetSetPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void PlaybackToNetGetSpeedPositionActionHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    static void PlayToNetValidateEOFCallback(ITEM *p_this,_in_ uint32_t action_id,_in_ XBOOL is_do);
+    static void CloseConnectionDoneCallback(MS_STATUS result, void * user_data);
+    static void RunPBToNetActionHandlerCallback(_in_ ITEM *p_this, _in_ uint32_t action_id,  _in_ XBOOL is_do);
+    static void RunLiveToNetActionHandlerCallback(_in_ ITEM *p_this, _in_ uint32_t action_id,_in_ XBOOL is_do);
+    static void PlayToNetHorizontalClientUpdatePatPmtCallback(ITEM *p_this,_in_ uint32_t action_id,_in_ XBOOL is_do);
+    static void PlayToNetHorizontalClientUpdateContentInfoCallback(ITEM *p_this,_in_ uint32_t action_id,_in_ XBOOL is_do);
+    static void ProcessHeadRequestActionHandlerCallback(ITEM *p_this,_in_ uint32_t action_id,_in_ XBOOL is_do);
+    static void ProcessHeadRequestActionHandlerCallbackDone(_in_ MS_STATUS ms_status, _in_ void * p_user_data);
+    static void ConnectionStopped(_in_ ITEM *p_this,_in_ ITEM_ACTION_LIST *p_action_list,_in_ MS_STATUS result);
+    static void ConnectionRunningAfterSetPos(_in_ ITEM *p_this,_in_ ITEM_ACTION_LIST *p_action_list,_in_ ITEM_PARAMS *p_out_params,_in_ MS_STATUS result);
+
+    
+#ifdef ENABLE_TRANSCODING
+    static void HorizontalUpdateAppInfoActionHandlerCallback(ITEM *p_this,_in_ uint32_t action_id,_in_ XBOOL is_do);
+#endif
+    void ServerPBConstructCommandCallbackHandle(MS_STATUS result);
+
+ void ServerPBCloseCommandCallbackHandle(MS_STATUS result);
+
+ static void ServerPBConstructCommandCallback(void *p_user_data,MS_STATUS result);
+
+ static void ServerPBCloseCommandCallback(void *p_user_data,MS_STATUS result);
+
+
+void HandleSetSpeedCommandOverTheNetworkConnectionJob(
+    JOB_OPERATION   operation);
+
+void HandleGetLastInjectedPositionJob(JOB_OPERATION   operation);
+
+void GetLastInjectedPositionDoneCallbackHandler(_in_ XI64 position_milli,
+						_in_ MS_STATUS ms_status);
+
+void ResetConnectionFlags(_in_ XBOOL  is_ready_for_connections);
+
+void SetSpeedOverTheNetDoneCallbackHandler(
+    _in_  uint32_t   speed,
+    _in_  MS_STATUS  ms_status);
+
+void  HandleSetStreamingModeOverNetworkJob(JOB_OPERATION operation);
+
+void StreamingModeSetCallbackHandler(MS_STATUS result);
+
+void ServerLiveOpenDoneCommandCallbackHandler(_in_ MS_STATUS 	 status);
+
+void ServerLiveCloseDoneCommandCallbackHandler(_in_ MS_STATUS 	 status);
+
+void ServerLiveCommandErrorCallbackHandler(_in_ MS_STATUS 	 status);
+
+static void CloseConnectionJobDoneCallback(
+    MS_STATUS result,
+    void * user_data );
+
+static void ClosePrevConnectionJobDoneCallback(
+    MS_STATUS result,
+    void * user_data );
+
+static void GetLastInjectedPositionDoneCallback(_in_ ITEM        *p_item,
+						_in_ XI64         position_milli,
+						_in_ MS_STATUS    ms_status);
+
+static void SetSpeedOverTheNetDoneCallback(
+    _in_  ITEM       *p_item,
+    _in_  uint32_t   speed,
+    _in_  MS_STATUS  ms_status);
+
+static void StreamingModeSetCallback(
+    _in_ void *p_user_data,
+    _in_ MS_STATUS result);
+
+static void ServerLiveOpenDoneCommandCallback(
+    _in_ void            *p_user_data,  
+    _in_ MS_STATUS 	 status);
+
+static void ServerLiveCloseDoneCommandCallback(
+    _in_ void            *p_user_data,  
+    _in_ MS_STATUS 	 status);
+
+static void ServerLiveCommandErrorCallback(
+    _in_ void            *p_user_data,  
+    _in_ MS_STATUS 	 status);
+
+static void ServerLiveCommandRecivedCallback(
+    _in_ void  		*p_user_data,
+    _in_ COMMAND_PARAMS  command_params);
+
+    void PlayToNetValidateEOF(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void HttpReqReceivedActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    void RejectClientHttpRequests();
+    
+    void HorizontalGetReqReceivedActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+#ifdef ENABLE_TRANSCODING
+	void UpdateAppInfo(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void DrmTranscodSeekActionHandler(
+        _in_ uint32_t action_id,
+        _in_ XBOOL is_do);
+    
+    static void TranscodDrmPreparedForSeekCallback(void *p_this,
+						   MS_STATUS ms_status);
+#endif /*ENABLE_TRANSCODING*/
+    void RunPBToNetActionHandler(
+	_in_ uint32_t action_id,
+	_in_ XBOOL is_do);
+    
+    void RunLiveToNetActionHandler(
+	_in_ uint32_t action_id,
+	_in_ XBOOL is_do); 
+
+    void PlayToNetHorizontalClientUpdatePatPmt(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void PlayToNetHorizontalClientUpdateContentInfo(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    void ExtractSupportedSpeed(
+	_in_ char*   additional_info_data);
+
+    /* see comment on function HandleQueryVFileStartOffset */
+    XULONG ConvertShrecTimeToVfile(_in_ XI64  shrec_milli);
+    MS_STATUS ConvertVfileTimeToShrec(_in_ XULONG  vfile_milli,
+                                      _out_ XI64   *p_shrec_milli);
+
+/*===========================================================================*/
+    void ProcessHorizontalClientRequest(
+        _in_ REQUEST_INFO        *p_request_info,
+        _in_ PROCESS_REQUEST_CB  process_request_callback,
+	_in_ void                *p_user_data);
+/*!<
+  \Description:  a-sync Functions for processing horizontal client request according to p_request_info.
+  The function does the following:
+       1. in case request arrives on new socket (via HTTPSERVER), parse the request via http_net_layer static function.
+       2. query MDI for:
+          a. available range - bof and eof time and packet. 
+	  b. in case range was requested - the given range time and packet.
+	  c. in case range was not requested and the record type is live - EOF less 2 seconds.
+	  note: since the query is needed in several different cases, we found it simpler if 
+	        we just do it in any case.
+       3. validate request headers according to:
+          a. the request type(HEAD/GET).
+          b. the available range.
+	  c. supported speed (if supporeted).
+       4. build response headers list according to 
+          a. request type(HEAD/GET)
+	  b. the request headers
+	  c. m_is_persistent_connection_enabled flag
+	 b. save the range time and packet in item net params GET_REQUEST_RANGE_INFO.
+            note: in case of open range, end range will be sent with infinity (-1).
+            the range info will be used by range_limiter filter on START_BUFFER graph and by
+            netdest when processing request on persistent connection.
+         c. save response headers list in item net params GET_REQUEST_RESPONSE_HEADERS.
+  \Parameters:
+  \- p_request_info : the given request info - see REQUEST_INFO structure.
+  \- process_request_callback : callback function.
+  \- p_user_data : the caller's private data. it will be given on the callback function
+  \Temporal properties: A-Synchronus
+  \*===========================================================================*/
+    
+#ifdef ENABLE_TRANSCODING 
+    static void TranscodingPBToNetHandleDRMErrorCallback(
+	_in_ ITEM *p_this,
+	_in_ uint32_t action_id,
+	_in_ XBOOL is_do);
+
+    static void TranscodingPmtChangeActionHandlerCallback(
+        _in_ ITEM *p_this,
+        _in_ uint32_t action_id,
+        _in_ XBOOL is_do);
+    
+    static void SetTranscodingGrowingStatusActionHandlerCallback(
+        _in_ ITEM *p_this,
+        _in_ uint32_t action_id,
+        _in_ XBOOL is_do);
+
+    static void DrmTranscodSeekActionHandlerCallback(_in_ ITEM *p_this,
+						     _in_ uint32_t action_id,
+						     _in_ XBOOL is_do); 
+    void TranscodingPmtChangeActionHandler(
+        _in_ uint32_t action_id,
+        _in_ XBOOL is_do);
+    
+    void SetTranscodingGrowingStatusActionHandler(
+        _in_ uint32_t action_id,
+        _in_ XBOOL is_do);
+ 
+    void GotDRMINFO(char *license, uint32_t license_length,
+		    char *sublicense, uint32_t sublicense_length, 
+		    MS_STATUS status);
+    
+    static void GetDRMInfoCallback(void * user_data,
+				   char *license, uint32_t license_length,
+				   char *sublicense, uint32_t sublicense_length, 
+				   MS_STATUS status);
+
+    static void DRMErrorSendCompletedCallback(MS_STATUS result,
+				      void * user_data);
+
+    void DRMErrorPumpingStoppedCallbackHandler(MS_STATUS result);
+
+    void DRMErrorSendCompleted(MS_STATUS result);
+
+    void TranscodingPBToNetHandleDRMError(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    static void TranscodingDRMErrorHandled(
+	_in_ ITEM             *p_item,
+	_in_ ITEM_ACTION_LIST *p_action_list,
+	_in_ ITEM_PARAMS      *p_out_params,
+	_in_ MS_STATUS         result);
+  
+#endif
+    
+
+    void BuildStopActionList(
+        _in_ ITEM_ACTION_LIST   *p_action_list);
+    
+    void BuildSetPosAndStartActionList(
+        _in_ ITEM_ACTION_LIST   *p_action_list);
+
+    static void ServerRunAndRequestGraphCallback(
+	uint32_t graph_id,
+	GRAPH_INFO info,
+	void *p_graph_owner);
+        
+#endif /*ENABLE_STREAM_TO_NETWORK*/
+
+#if defined ENABLE_DYNAMIC
+XBOOL IsTrickplay(
+    _in_  int32_t                       speed);
+#endif
+static void DoFlushReset(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+    void FlushResetHandler(uint32_t action_id, XBOOL is_do);
+
+#if defined ENABLE_STREAM_FROM_NETWORK || defined (ENABLE_UDP_CLIENT) || defined (ENABLE_IPTV_LIVE)
+void HandleConfigureClockSyncJitterJob(JOB_OPERATION   operation);
+
+#endif
+#ifdef ENABLE_STREAM_FROM_NETWORK
+void StreamFromNetSpeedSetHandler(
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+void StreamFromNetFlushedHandler(
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+void StreamFromNetPositionRetrivedHandler(
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+void StreamFromNetStreamingModeSetHandler(
+	_in_ ITEM_ACTION_LIST *p_action_list,
+	_in_ ITEM_PARAMS      *p_out_params,
+	_in_ MS_STATUS         result);
+static void StreamFromNetSpeedSet(
+    _in_ ITEM             *p_this,
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+static void StreamFromNetFlushed(
+    _in_ ITEM             *p_this,
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+static void StreamFromNetStreamingModeSet(
+    _in_ ITEM *p_item,
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+
+
+static void StreamFromNetPositionRetrived(
+    _in_ ITEM             *p_this,
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+
+#endif
+    XBOOL IsBeginningOfFile();
+
+    
+ XBOOL IsIPTVInputIdetical(
+     _in_ ITEM *p_other);
+
+#ifdef MS_ENABLE_DRM
+    /* special job done/undone for DRM as we should ahndle a case of more than one DRM filter in a chain.
+       in this case more than one filter is performing a a given job */
+    void DrmJobDone(uint32_t    job_id, MS_STATUS       ms_status);
+    void DrmJobUnDone(uint32_t job_id);
+#endif /* MS_ENABLE_DRM */
+
+    
+    MS_STATUS QueryReply(_in_ const QUERY_FROM_FILTER    *p_query,
+			 _out_ REPLY_TO_FILTER      *p_reply);
+    
+/** 
+ * @brief This function will be called in chain creation stage.
+ *        This function will get the XCON_TYPE and the FILTER_TYPE.
+ *        This function will decide if this filter needs to be shared in this XCON_TYPE.  
+ * 
+ * @param xcon_type the given XCON_TYPE
+ * @param filter_type the given FILTER_TYPE
+ * 
+ * @return true if the given FILTER_TYPE needs to be shared in the given XCON_TYPE
+ * 
+ * @temporal synchronous, immediate
+ */    
+    static bool IsSharedFilter(_in_ MS_XCON_TYPE   xcon_type,
+			       _in_ MS_FILTER_TYPE filter_type);
+     
+    /**
+     * @brief Returns a boolean to indicate whether the filter chain contains a drm push filter
+     *
+     * Used by the buffer pump filter to determine behaviour when DRM errors are received from upstream.
+     */
+    XBOOL IsDrmPushMediaConnection();
+
+   
+protected:
+    virtual const char *GetSelfAssociationContext() const;
+    
+private:
+
+
+
+/*****************************************************************************\
+  \Variables
+\*****************************************************************************/
+#ifdef ENABLE_STREAM_TO_NETWORK
+    /* for temp use in sync operation */
+    static char ItemDataStorage[2][DATA_STORAGE_SIZE];
+
+#endif /*ENABLE_STREAM_TO_NETWORK*/
+    static ITEM_XCON_TYPES_OPS ItemOperations[25]; /*@hack  will be changed in item per chain*/
+
+/*===========================================================================*/
+    XCONNECTION                 m_xcon;	/* connection associated */
+    MS_XCON_TYPE                m_xcon_type;	/* xconnection type */
+    ITEM_REQ_HANDLER_FSM_STATE  m_req_handler_fsm_state;
+    ITEM_ACTION_LIST_FSM_STATE  m_action_list_fsm_state;
+    ITEM_ACTION_FSM_STATE       m_action_fsm_state;
+    uint32_t              	m_xcon_state_bit_map;
+    MS_STATUS                   m_error_status; /* store the error if it occurs
+						  while doing an action list */
+    USER_REQUEST                m_requests_q[MAX_ACTIONS_PER_XCON_TYPE]; /* requests that are queued
+									   since the item is busy
+									   handling a previous request */
+    uint32_t                    m_first_in_q;
+    uint32_t                    m_num_in_q;
+    GRAPH                 	m_graphs[MAX_ACTIONS_PER_XCON_TYPE]; /* current graph
+			  	   					of the item */
+    unsigned int                m_current_graph_index;
+    uint32_t               	m_current_action_id_list;
+    uint32_t               	m_completed_action_id_list;
+    uint32_t              	m_current_action_id;	/* current action being handled */
+    /* params stored in the item */
+    ITEM_PARAMS                 m_params;   /* Set of params set by the client
+				      for this item */
+    ITEM_PARAMS                 m_out_params;  	/* Set of out params for the current action list */
+
+    /*
+       @hack Item current position - the last position that was set when
+       the item state was not buffering yet.
+       should be moved to transition controller, after the trancon code
+       will be updated to know the state of the streaming.
+     */
+    XI64                  	m_position_time64;
+    MS_REF_POINT          	m_position_ref_point;
+    /* @hack item position end */
+
+    /* variables for get position using current speed and time.
+       this is a simplistic approach used for Horizontal client when
+       we have no other timing information available on the stream */
+    uint32_t                    m_last_position_anchor_time;
+    /* when item is repeating, don't advance position */
+    XBOOL                       m_track_position_time_enabled;
+    /* some times we pause the tracking, e.g. underflow, edge_of_file */
+    XBOOL                       m_track_position_time_paused;
+    /* last speed isused in set speed logic to decide if we need to reopen the connection [in mediashare]
+      or just set the decoder speed*/
+    int32_t                     m_last_speed_before_pause;                 
+
+    bool                       m_src_reached_edge_of_file;
+
+    COMMAND_TYPE                m_current_live_to_net_command;
+
+    MS_CONNECTION_ENCRYPTION_TYPE    m_connection_encryption_type; /* indicate what is the encryption type DRM or CA */
+
+    struct GET_EDGE_TIME_CALLER_INFO
+    {
+        GET_EDGE_TIME_CB     callback;/* this is the kept callback for get edge. should be null unless get edge request is being performed. */
+	void *               p_user_data;
+    };
+    GET_EDGE_TIME_CALLER_INFO          m_get_edge_time_caller_info;
+     
+    GET_PACKET_TIME_CB          m_get_packet_time_callback; /* this is the kept callback for get packet time. should be null unless get packet time request is being performed. */
+    XBOOL                       m_is_reseting_prev_connection;
+#ifdef ENABLE_DYNAMIC
+    WAIT_FRAME_PRESENTED_STATE  m_waiting_for_frame_presented_state; 
+    int32_t                     m_number_of_pts_polls; 
+    XI64                        m_last_pts_sampled; 
+    TIMER                       m_timer_pts_polling_for_frame_presented; 
+#endif
+    SEGMENTED_DOWNLOAD_TRUNCATE_PARAMS m_segmented_download_truncate_params; 
+    XBOOL                       m_is_truncate_segmented_download_in_power_cut_state; 
+    XBOOL                       m_is_in_set_speed_sequence ; 
+    /* callbacks */
+    ITEM_ACTION_LIST_DONE_CB    m_done_callback;
+    ITEM_ACTION_LIST_UNDONE_CB  m_undone_callback;
+    ITEM_EVENT_CB               m_item_event_callback;
+
+    XBOOL                       m_is_fatal_error; /* True if the item encounter
+					    unsolicited fatal error */
+
+    /* edge of file state, used for get position */
+    XBOOL 		        m_is_edge_of_file;
+    XBOOL 		        m_is_begin_of_file;
+    META_PACKET_NUM 	        m_edge_of_file_packet_num;
+    META_TIME 		        m_edge_of_file_time;
+    /* edge of file information for get position in case a boundary is set (Dynamic) */
+    XBOOL                       m_is_boundary_set; 
+    XI64                        m_virtual_edge_of_file_time; 
+    XI64                        m_virtual_edge_of_file_packet_num; 
+
+    /* Filters */
+    META_CONTEXT        m_meta_context;	/* handle to metadata of item */
+    /* recording directory (for metadata use) */
+    char                m_recording_dir[MS_MAX_FILE_NAME];
+    int          	m_meta_features_version;
+    XULONG   		m_meta_features_bitmask;
+    XULONG              m_vgc_abr_handle; /*hanlded to vgc_abr session */ 
+    XULONG              m_vgc_abr_vod_handle; /*hanlded to vgc_pec session (for ABR VOD) */ 
+    long                m_stream_bitrate;
+    char                *m_pumper_buffer;
+    int                 m_buffer_size;
+    XULONG              m_cmd_buffer_size;
+    ITEM_VARIABLE_RCC_SETTINGS m_rcc_settings;
+
+    /* @tbd - Currently these smooth rewind values are stored here, as there is no
+       direct connection between display and transition_controller.They should
+       be moved to transition controller or maybe xcon specific extension of
+       item */
+    unsigned int        m_reverse_max_injection;
+    SMOOTH_REVERSE_OVERLAP    m_reverse_overlap;
+    /* @tbd - Currently this value is stored here, as there is no
+       direct connection between display and transition_controller.They should
+       be moved to transition controller or maybe xcon specific extension of
+       item */
+    XBOOL       m_is_tpid_monitoing_supported;
+    /*flag that chaches errors on the first stage - in which we dont excecute the run graph*/
+    XBOOL 	m_error_on_first_stage_occured;
+    /*  this flag indicates that there is established network connection in this xcon */
+    XBOOL 	m_http_connection_first_stage_passed;
+    XBOOL 	m_command_connection_is_yet_to_be_received ; 
+    uint32_t    m_max_stream_jitter;
+    XBOOL       m_max_stream_jitter_set;
+    /*used in client and server  */
+    uint32_t m_clocksync_jitter_set_on_client;
+
+    /* used to make sure jobdone and undone are being called for DRM jobs only one time event if the job were performed by more than one filter */
+    int m_drm_job_ref_count;
+    bool        m_drm_error_license_sent;
+
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+    /*
+       monitor for horizontal client reconnection. 
+       see usage in HorizontalClientReconnectionTimerTickCallback in .cpp file
+    */
+    struct HORIZONTAL_CLIENT_RECONNECTION_MONITOR
+    {
+	TIMER     timer;
+    };
+    HORIZONTAL_CLIENT_RECONNECTION_MONITOR m_horizontal_client_reconnection_monitor;
+
+    XBOOL                      m_was_error_raised_for_horizontal;
+
+    /* range info to query MDI */
+    struct RANGE_INFO_QUERY
+    {
+        int       time_origin; /* (BEGIN/END) */
+        XI64      start_time;
+        XI64      end_time;
+    };
+
+    /* struct for ProcessHorizontalClientRequest() operation */
+    struct PROCESS_HORIZONTAL_CLIENT_REQUEST_INFO
+    {
+	PROCESS_REQUEST_CB     callback;
+	void                   *p_user_data;
+	NETWORK_REQ_METHOD_TYPE  method_type;
+        bool                   should_support_speed_change; /* see REQUEST_INFO */
+	int                    head_request_socket;
+	HTTPSERVER_API_Connection_t  head_request_handle; 
+	NET_CONTAINER<NET_LAYER::NETWORK_HEADER>   request_header_list;
+    };
+    
+    PROCESS_HORIZONTAL_CLIENT_REQUEST_INFO       m_process_horizontal_client_request_info;
+
+    /* see comment on HandleQueryVFileStartOffset on .cpp file */
+    XI64                       m_vfile_start_time_offset_in_shrec;
+
+    /* for sending immediate response to the client (by http_net_layer's static function) */
+    NET_CONTAINER<NET_LAYER::NETWORK_HEADER>      m_head_request_response_headers;
+    /* for sending response to the client on first ReadNeeded() by netdest. 
+       used for net params - p_get_request_response_headers 
+    */
+    NET_CONTAINER<NET_LAYER::NETWORK_HEADER>      m_get_request_response_headers;
+
+    /* Containers for headers-chunks in case of DRM error and out-of-band response */
+    NET_CONTAINER<NET_LAYER::NETWORK_HEADER>      m_drm_error_response_headers;
+    NET_CONTAINER<NET_LAYER::NETWORK_CHUNK>       m_drm_error_response_chunks;
+    
+    /* save content info data values and used when sending response to client
+       (relevant in DLNA project -horizontal client) */
+    struct DLNA_CONTENT_INFO
+    {
+	bool                       is_set;
+	NET_LAYER::NETWORK_HEADER  content_type;
+	NET_LAYER::NETWORK_HEADER  content_features;
+	int                        supported_speed_list[MAX_NUM_SUPPORTED_SPEED];
+	int                        num_supported_speed;
+    };
+    DLNA_CONTENT_INFO   m_dlna_content_info;
+
+    /* indicate whether do operation of PROCESS_HTTP_GET_REQUEST job was called,
+       the flag will be reset on undo operation */
+    bool             m_was_process_get_request_job_called;
+#endif /* ENABLE_STREAM_TO_NETWORK */
+
+#if defined(ENABLE_STREAM_FROM_NETWORK) || defined(ENABLE_STREAM_TO_NETWORK)
+    /* @tbd remove this hack*/
+    XBOOL 		 m_is_while_canceling_command;
+
+    COMMAND_HANDLER     *m_p_command_handler;
+
+    /* Timer for run API. 
+       This timer measures the time of the run API, from the beginning of the call to MS_API, until it finises.
+       This time also includes the waiting-time till the required connections are received from the client. */
+    TIMER                m_timer_for_run;
+#ifdef ENABLE_TRANSCODING   
+    /* we use this flag to identify the case of PMT change 
+       when handling EDGE_REACHED event */
+    bool m_is_handling_pmt_change;
+#endif /*ENABLE_TRANSCODING*/
+
+#endif /* ENABLE_STREAM_FROM_NETWORK */
+
+    void *m_p_user_data; /*stores pointer to session  */
+    ITEM_VARIABLE_USER_CONTENT_EXTRA_DATA m_uc_extra_data;
+
+    char        m_self_association_context[MAX_SELF_ASSOCIATION_STRING];
+
+#if defined(ENABLE_STREAM_FROM_NETWORK) || defined(ENABLE_STREAM_TO_NETWORK)
+    static XLONG NetworkInternalProtocolVersion;
+    static XLONG MaxLiveToNetwork;
+    static XLONG MaxPlaybacksToNetwork;
+    static XLONG MaxStreamsFromNetwork;
+    static XLONG RunLiveOrPlaybackToNetTimer;
+#endif
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+    static XLONG HorizontalClientDisconnectionTimeout;
+    static XLONG HorizontalClientReconnectionTimeout;
+#endif
+
+#ifdef ENABLE_DYNAMIC
+    static XULONG PtsPollingIntervalInMilliToRaiseFramePresentedEvent; 
+    static XULONG  PtsToleranceOfFramePresentedEvent; 
+#endif
+
+#ifdef ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK
+    static XLONG HorizontalDemuxInputBufferSize188;
+#endif
+	static XBOOL UseVideoDecoderMpeg2IframeIndexing;
+
+    static XULONG UDPTimeout;
+    static XULONG UDPIPTVTimeout;
+
+    
+    static JOB_HANDLER  m_jobHandlers[MAX_JOBS];
+
+/*
+  List of job handlers. During init all filter will register via
+  ITEM_RegisterFilterJobHandler for the jobs they handle and the item
+  will update this array accordingly
+*/
+    static MONITOR_HANDLER  m_monitorHandlers[MAX_MONITOR_HANDLERS];
+
+
+    static FILTER_INSTANCE_JOB_HANDLER m_filterInstanceJobHandlers[MAX_JOBS];
+
+/* Flag for making sure item is initialized before any call are made */
+    static XBOOL m_itemIsInitialized;
+
+#ifdef ENABLE_TRANSCODING
+    static const char DRM_ERROR_NULL_PACKETS[188*4];
+#endif
+
+/*
+  List of job handlers. During init all filter will register via
+  ITEM_RegisterFilterJobHandler for the jobs they handle and the item
+  will update this array accordingly
+*/
+
+/*****************************************************************************\
+  \Functions prototypes
+\*****************************************************************************/
+
+
+/*****************************************************************************\
+  \Constants
+\*****************************************************************************/
+   
+//XDEBUG_DEFINE_FILE_INFO(E_XDEBUG_MS_ITEM_FILE_ID, "ITEM");
+
+void HandleNetworkError(_in_ MS_STATUS   error);
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+    /* private function for ProcessHorizontalClientRequest() operation */
+    void ProcessHorizontalClientRequestExit(
+	_in_ MS_STATUS ms_status);
+    void ExtractTimeRangeFromHeaderList(
+	_in_   NET_CONTAINER<NET_LAYER::NETWORK_HEADER> *p_request_header_list,
+	_out_  RANGE_INFO_QUERY                         *p_range);
+    static void ProcessHorizontalClientRequestQueryMdiCallback(
+	_in_ void *                 user_data,
+	_in_ const MDI_SERVER_INFO  *p_info);
+    void ProcessHorizontalClientRequestQueryMdiCallbackHandler(
+	_in_ const MDI_SERVER_EDGES_RANGE_DATA *mdi_info);
+    bool ProcessHorizontalClientRequestIsSpeedValid(int speed);
+    static void HttpSendInfoAndCloseCallback(_in_ void * p_user_data, _in_ MS_STATUS operation_status);
+    static void HttpSendHeadResponseAndCloseCallback(_in_ void * p_user_data, _in_ MS_STATUS operation_status);
+
+    void HandleHorizontalClientRaiseEvent(_in_ ITEM_EVENT *p_event, _out_ bool *should_propagate_event); 
+    void HandleHorizontalClientNetworkError(_in_ MS_STATUS   error);
+    void HandleHorizontalClientGeneralError(_in_ MS_STATUS   error);
+    void HorizontalClientRaiseFatalError(_in_ MS_STATUS   error);
+    static void HorizontalClientReconnectionTimerTickCallback(TIMER_EVENT event, void *p_timer_owner);
+#endif
+void RaiseFatalError(_in_ MS_STATUS   error);
+
+/* request handler fsm */
+ void RequestHandlerFsm(
+    _in_ ITEM_REQ_HANDLER_FSM_EVENT *p_event);
+
+ void RequestHandlerFsm_SetState(
+    _in_ ITEM_REQ_HANDLER_FSM_STATE  new_state);
+
+ void RequestHandlerFsm_HandleNewRequestEvent(
+    _in_ USER_REQUEST  *p_user_request);
+
+ void RequestHandlerFsm_HandleRequestCompletedEvent();
+
+/* action list fsm */
+ void ActionListFsm(
+    _in_ ITEM_ACTION_LIST_FSM_EVENT *p_action_list_fsm_event);
+
+ void ActionListFsm_SetState(
+    _in_ ITEM_ACTION_LIST_FSM_STATE  new_state);
+
+ void ActionListFsm_HandleUpdateParamsEvent(
+    _in_  ITEM_PARAMS   *p_params);
+
+ void ActionListFsm_HandleRemoveParamsEvent(
+     _in_  ITEM_PARAMS   *p_params);
+
+ void ActionListFsm_HandleGetParamsEvent(
+    _in_  ITEM_GET_PARAMS_CB  callback);
+
+ void ActionListFsm_HandleDoEvent(
+    _in_ ITEM_ACTION_LIST           *p_action_list,
+    _in_ ITEM_PARAMS     	    *p_params,
+    _in_ ITEM_ACTION_LIST_DONE_CB    callback);
+
+ void ActionListFsm_HandleUndoEvent(
+    
+    _in_ ITEM_ACTION_LIST            *p_action_list,
+    _in_ ITEM_ACTION_LIST_UNDONE_CB   callback);
+
+ void ActionListFsm_HandleActionDoneEvent(
+    
+    _in_ uint32_t     action_id,
+    _in_ ITEM_PARAMS *p_out_params,
+    _in_ MS_STATUS    result);
+
+ void ActionListFsm_HandleActionUndoneEvent(
+    _in_ uint32_t   action_id,
+    _in_ MS_STATUS  result);
+
+/* action fsm */
+ void ActionFsm(
+    _in_ ITEM_ACTION_FSM_EVENT *p_action_fsm_event);
+
+ void ActionFsm_SetState(
+    _in_ ITEM_ACTION_FSM_STATE  new_state);
+
+ void ActionFsm_HandleDoEvent(
+    _in_ uint32_t  action_id);
+
+ void ActionFsm_HandleUndoEvent(
+    _in_ uint32_t  action_id);
+
+ void ActionFsm_HandleDoneEvent(
+    _in_ ITEM_PARAMS *p_out_params,
+    _in_ MS_STATUS    result);
+
+ void ActionFsm_HandleUndoneEvent(    
+    _in_ MS_STATUS    result);
+
+void GraphInfoCallbackHandler(
+    uint32_t     graph_id,
+    GRAPH_INFO   info);
+
+/* graph functions */
+static  void GraphInfoCallback(
+    _in_ uint32_t      graph_id,
+    _in_ GRAPH_INFO    info,
+    _in_ void         *p_graph_owner);
+
+ void GraphEngineJobCallbackHandler(
+    _in_ uint32_t        job_id,
+    _in_ JOB_OPERATION   operation);
+
+ XBOOL HandleItemJob(
+    uint32_t job_id, 
+    JOB_OPERATION operation);
+
+ XBOOL HandleJobByFilterInstance(
+    uint32_t job_id,
+    JOB_OPERATION operation);
+
+ XBOOL HandleJobByFilterType(
+    uint32_t job_id,
+    JOB_OPERATION operation);
+
+ void SetItemRunningJobs(
+     _in_ ITEM *p_item_running_jobs);
+
+/* action handlers */
+ void SetSpeedActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+void SetNoEncryptionActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+#ifdef ENABLE_TRANSCODING
+void GetNextSublicenseHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+static void GetNextSublicenseCallback(
+    _in_ void *                 user_data,
+    _in_ MS_STATUS              ms_status,
+    _in_ XBOOL                  next_sublicense_found,
+    _in_ XI64                   position_by_packet,
+    _in_ uint32_t               data_length, 
+    _in_ uint8_t *pData);
+
+#endif /* ENABLE_TRANSCODING */
+
+#if defined ENABLE_STREAM_FROM_NETWORK || defined ENABLE_STREAM_TO_NETWORK
+void SetSocketPriotiryActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+    static void SetSocketPriortiyDoneCallback(MS_STATUS result,
+					      void  * 	p_user_data);
+    
+#endif
+#ifdef ENABLE_STREAM_TO_NETWORK
+ void PlaybackToNetSetSpeedActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+ void PlaybackToNetSetPositionActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+#endif
+
+#ifdef ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK
+ void PlayFromHorizontalSetSpeedActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+ void PlayFromHorizontalGetSpeedPositionActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+#endif
+
+ void VodSetSpeedActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+ void VodSetPositionActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+ void SetPositionActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+    void FlushBuffersActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+#ifdef ENABLE_IPTV_LIVE
+ void FinishPrepareActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+ void StartRunningActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+#endif
+    
+#ifdef MS_ENABLE_PLAY_FROM_NON_TS
+ void SetUserContentPositionActionHandler(
+    _in_ uint32_t   action_id, 
+    _in_ XBOOL      is_do);
+
+ void UserContentSetSpeedActionHandler(
+    _in_ uint32_t   action_id, 
+    _in_ XBOOL      is_do);
+
+    
+void GetUserContentPositionActionHandler(
+    _in_ uint32_t   action_id, 
+    _in_ XBOOL      is_do);
+    
+static void GetUserContentDurationActionHandler(
+    _in_ ITEM      *p_this,
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+    
+ void UserContentUpdateSelection(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+ void HandleUserContentGetStreamComponents(
+     JOB_OPERATION operation);
+
+ void HandleUserContentPrepareVideoBuffer(
+    JOB_OPERATION   operation);
+
+
+ void HandleUserContentPrepareAudioBuffer(
+    JOB_OPERATION   operation);
+
+ void HandleUserContentPrepareSubtitlesBuffer(
+    JOB_OPERATION   operation);
+
+ void HandleUserContentStartPumpingAndBufferingJob(
+    JOB_OPERATION   operation);
+
+#endif /* MS_ENABLE_PLAY_FROM_NON_TS */
+
+#ifdef ENABLE_ABR
+void GetPositionAbrActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+void GetDurationAbrActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+    
+void GetSpeedAbrActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+void SetSpeedAbrActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+void SetPositionAbrLiveActionHandler(
+    _in_ uint32_t   action_id, 
+    _in_ XBOOL      is_do);
+
+void CwReadyIndicationAbrActionHandler(
+    _in_ uint32_t   action_id, 
+    _in_ XBOOL      is_do);
+
+void SetAbrModeActionHandler(
+    uint32_t action_id,
+    XBOOL is_do);
+void SmoothStreamingUpdateSelectionActionHandler(
+    uint32_t action_id,
+    XBOOL is_do);
+
+static void SmootStreamingComponnetSelectionDoneCallback(ITEM   *p_item,
+							 MS_STATUS ms_status);
+
+void PrepareDrmAbrActionHandler(
+    _in_ uint32_t   action_id, 
+    _in_ XBOOL      is_do);
+#endif
+
+#if defined ENABLE_PVR || defined ENABLE_STREAM_FROM_NETWORK||defined ENABLE_ABR
+ void SetPositionDoneCallback(_in_ XI64    	 position_milli,
+			      _in_ MS_STATUS 	 ms_status);
+
+ MS_STATUS SetItemAbsolutePosition();
+#endif /* ENABLE_PVR */
+
+#if defined ENABLE_PVR || defined ENABLE_STREAM_FROM_NETWORK||defined ENABLE_ABR || defined MS_ENABLE_PLAY_FROM_NON_TS
+ void SetSpeedDoneCallbackHandler(_in_  uint32_t   speed,
+				  _in_  MS_STATUS  ms_status);
+#endif
+
+ void GetSpeedPositionActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+#ifdef ENABLE_STREAM_TO_NETWORK
+ void PlaybackToNetGetSpeedPositionActionHandler(
+    _in_ uint32_t   action_id,
+    _in_ XBOOL      is_do);
+
+    static void HttpReqRecievedDoneCallback(
+	MS_STATUS   status,
+	void * p_user_data);
+    
+    void HandleCloseNetworkConnectionJob(       
+	JOB_OPERATION   operation);
+
+    void HandleResetPreviousNetworkConnectionJob(       
+	JOB_OPERATION   operation);
+
+    void HandleOpenHorizontalNetConnectionJob(
+        JOB_OPERATION   operation);
+    static void HorizontalConnectionOpenedCallback(
+        _in_ MS_STATUS              ms_status,
+        _in_ void                   *p_user_data);
+    static void HorizontalConnectionClosedCallback(
+        _in_ MS_STATUS              ms_status,
+        _in_ void                   *p_user_data);
+
+    void HandleSetHorizontalReconnectionMonitorJob(       
+	JOB_OPERATION   operation);
+    
+    void HandleQueryVFileStartOffset(
+	JOB_OPERATION   operation);
+
+    static void RunLiveOrPlaybackToNetTimerCallback(
+	TIMER_EVENT     event,
+	void           *p_timer_owner);
+#endif
+    
+    /* internal handler to be called once the external CB function was called by the filter 
+       performed the flush rate buffer action once it's done */
+    void FlushBuffersDoneCallbackHandler(MS_STATUS 	 result,
+					 XBOOL        is_done);
+    
+    
+#if defined ENABLE_PVR || defined ENABLE_STREAM_FROM_NETWORK||defined ENABLE_ABR
+    void GetPositionDoneCallback(_in_ XI64        	 position_milli,
+				 _in_ MS_STATUS   	 ms_status);
+#endif /* ENABLE_PVR */
+    
+    void VodGetSpeedPositionActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    
+    void SetBitRateActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    
+    void GetBitRateActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    void GetInfoActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    void SavePmtActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    void AddPmtToStreamActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    void HandleSystemObjectHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+    
+    void GetFileTransferInfoActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+/* item jobs */
+#if defined  ENABLE_PVR  || defined ENABLE_STREAM_FROM_NETWORK
+ void HandleConfigureInitialPositioningJob(
+    _in_ JOB_OPERATION   operation);
+
+ void HandleProcessHttpGetRequestJob(
+    _in_ JOB_OPERATION   operation);
+
+ static void PrepareInitialStrategyDone(_in_ ITEM        *p_this,_in_ MS_STATUS   ms_status);
+#ifdef ENABLE_STREAM_TO_NETWORK
+ static void ProcessHttpGetRequestJobDone(_in_ MS_STATUS ms_status,_in_ void * p_user_data);
+#endif
+ void HandleConfigureTpidMonitorJob(JOB_OPERATION   operation);
+
+ static void ConfigureTpidMonitorComplete(_in_ void        *p_user_data,
+					  _in_ MS_STATUS   ms_status);
+
+void HandleOpenMetadata4RecordJob(
+    JOB_OPERATION   operation);
+
+ void DoOpenMetadata4RecordJob();
+
+    void UndoOpenMetadata4RecordJob();
+/* callback functions  */
+ static void OpenMDIRecordSessionCB(_in_ void *                   user_data,
+			     _in_ const MDI_SERVER_INFO    *p_info);
+
+ static void StopMDIRecordSessionCB(_in_ void *                   user_data,
+				    _in_ const MDI_SERVER_INFO    *p_info);
+
+static  void MetaRecordStartNfy (_in_ META_CONTEXT    contextHandle);
+
+#ifdef LEGACY_MDI
+static  void MetaRecordErrorNfy (_in_ META_CONTEXT    context_handle,
+				 _in_ META_ERROR_TYPE error_type,
+				 _in_ MS_META_STATUS  ms_meta_status,
+				 _in_ META_PACKET_NUM packet_number,
+				 _in_ META_TIME	      meta_time);
+#endif  /* LEGACY_MDI */
+
+
+void HandleGetSegmentedDownloadFileSizeJob(JOB_OPERATION   operation); 
+static void GetSegmentedDownloadFileSizeCallback(_in_ FSSERVER_CLIENT_RESPONSE  *p_response);
+void HandleSetDliFileSizeJob(JOB_OPERATION   operation);
+static void SetDliFileSizeCallback(XI64 size_from_dli, MS_STATUS op_status, void* user_data);
+void HandleTruncateSegmentedDownloadFileJob(JOB_OPERATION   operation);
+static void TruncateSegmenedDownloadFileOnDiskCallback(FSSERVER_CLIENT_RESPONSE *p_response);
+
+
+ void HandleOpenMDIPlaybackSessionJob(JOB_OPERATION   operation);
+
+ static void MdiOpenPlaybackSessionComplete(_in_ void *                 user_data,
+					_in_ const MDI_SERVER_INFO  *p_info);
+
+ static void MdiClosePlaybackSessionComplete(_in_ void *                 user_data,
+					 _in_ const MDI_SERVER_INFO  *p_info);
+
+ void HandleSetMDIInitialPlaybackTimeJob(JOB_OPERATION   operation);
+
+ static void MdiSetInitialTimeComplete(_in_ void *                 user_data,
+					  _in_ const MDI_SERVER_INFO  *p_info);
+
+ void SetPlaybackTime(_in_ MDI_SERVER_OperationComplete  mdi_callback_func);
+
+ void UpdatePlaybackTimeCallback(_in_ const MDI_SERVER_INFO  *p_info);
+
+ void GetStreamInfoCallback (_in_   const MDI_SERVER_INFO   *p_info);
+
+
+#endif /* ENABLE_PVR */
+
+ void HandleCreateTransitionControllerAdvancedCase(); 
+
+
+ static void PmtBlobReadyCallback(void*      user_data,
+				     MS_STATUS  ms_status);
+
+ void HandleStartTrackingPositionByTimeJob(_in_ JOB_OPERATION   operation);
+
+ void HandleTemporarilyStopBuffering(JOB_OPERATION   operation);
+
+ void BufferingTemporarilyStoppedCallbackHandler(MS_STATUS result);
+
+ void BufferingTemporarilyStartedCallbackHandler(MS_STATUS result);
+
+ void HandleTemporarilyStopPumping(JOB_OPERATION   operation);
+
+ void PumpingTemporarilyStoppedCallback(MS_STATUS result);
+
+ void PumpingTemporarilyStartedCallback(MS_STATUS result);
+
+ void HandleSetDecoderSpeedIfNeeded(JOB_OPERATION operation);
+
+ void HandleHorizontalEmptyBuffers(JOB_OPERATION operation); 
+
+ void HandlePrepareHorizontalPlayback(JOB_OPERATION operation); 
+
+    void HorizontalEmptyBuffersCallbackHandler(MS_STATUS result);
+
+    void FlushAllBuffersActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+ void setInitialPosition();
+
+ void SetAnchor(int32_t speed);
+    
+ 
+ void HandleSwitchChainJob(
+     JOB_OPERATION   operation);
+
+ void HandleSetSpliceInPointJob(
+     JOB_OPERATION   operation);
+
+ void HandleSetSpliceOutPointJob(
+     JOB_OPERATION   operation);
+
+ void HandleSetInitialInPointJob(
+    JOB_OPERATION   operation);
+
+ void HandleSetInitialOutPointJob(
+     JOB_OPERATION   operation);
+
+ void HandleUnregisterEspEventsJob(
+     JOB_OPERATION   operation);
+
+ void HandleEmptyBufferPumpInternalBufferJob(
+     JOB_OPERATION   operation); 
+
+ void HandleForceFlushAndResetJob(
+    JOB_OPERATION   operation);
+
+
+static void GetRequestedEdgesTimeCB(
+    _in_ void *                 user_data,
+    _in_ const MDI_SERVER_INFO  *p_info); 
+
+static void GetPacketTimeCB(
+    _in_ void *                 user_data,
+    _in_ const MDI_SERVER_INFO  *p_info); 
+
+static void QueryVFileStartOffsetCallback(
+    _in_ void *                 user_data,
+    _in_ const MDI_SERVER_INFO  *p_info);
+
+void HandleQueryVFileStartOffsetCallback(_in_ const MDI_SERVER_INFO  *p_info);
+#ifdef ENABLE_DYNAMIC
+ XBOOL ShouldGetPtsBeforeInitInPoint();
+
+ static void HandleGetPtsFromVideoDecoderForPollingFramePresentedCB(
+     _in_ void                     *p_user_data,
+     _in_ XBOOL                    has_advanced,
+     _in_ FILTER_GET_POSITION_DATA pos_data,
+     _in_ MS_STATUS                ms_status);  
+
+ void HandleGetPtsFromVideoDecoderForPollingFramePresentedCBHandler(
+     _in_ XBOOL                    has_advanced,
+     _in_ FILTER_GET_POSITION_DATA pos_data,
+     _in_ MS_STATUS                ms_status); 
+    
+ static void HandlePollPtsForFramePresentedTimerEvent(TIMER_EVENT event, void *p_timer_owner);    
+
+ static void EspResetDoneCallback(
+     void      *p_user_data,
+     MS_STATUS  ms_status);
+ static void EspForcedResetDoneCallback(
+     void      *p_user_data,
+     MS_STATUS  ms_status);
+#endif /* ENABLE_DYNAMIC */
+
+#ifdef ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK
+/* function for tracking position by tracking time and speed */
+ XBOOL IsTrackingPosition();
+
+ void PauseTrackingPosition();
+
+ void ResumeTrackingPosition();
+
+ void CalculateCurrentPositionByTimeSinceAnchor(XLONG anchor_speed,
+						XI64 *p_current_pos);
+static void NotifyNetResetCallback(_in_ ITEM *p_this); 
+
+static void ReopenActionCallBack(
+    _in_ ITEM             *p_item,
+    _in_ ITEM_ACTION_LIST *p_action_list,
+    _in_ ITEM_PARAMS      *p_out_params,
+    _in_ MS_STATUS         result);
+
+#endif /* ENABLE_PLAYBACK_FROM_HORIZONTAL_NETWORK */
+
+    
+    void HandleOpenCommandNetworkConnectionJob(JOB_OPERATION   operation);
+
+    void DoOpenCommandNetworkConnectionClient();
+    void UndoOpenCommandNetworkConnectionClient();
+    void DoOpenCommandNetworkConnectionServer();
+    void UndoOpenCommandNetworkConnectionServer();
+	
+    static void OpenDoneCommandCallbackClient(_in_ void   *p_user_data, _in_ MS_STATUS 	 status);
+
+    static void CloseDoneCommandCallbackClient(_in_ void *p_user_data,_in_ MS_STATUS 	 status);
+
+    static void CommandErrorCallbackClient(_in_ void *p_user_data,_in_ MS_STATUS 	 status);
+
+    static void CommandRecivedCallback(_in_ void *p_user_data,_in_ COMMAND_PARAMS  command_params);
+
+    static void CloseDoneCommandCallback(_in_ void   *p_user_data,_in_ MS_STATUS 	 status);
+
+#ifdef MS_STREAM_IMPORT_FUSION
+    void HandleGetLastDisplayedPositionJob(JOB_OPERATION   operation);
+    
+    static void GetLastDisplayedPositionDoneCallback(_in_ ITEM        *p_this,
+						     _in_ XI64         position_milli,
+						     _in_ MS_STATUS    ms_status);
+#endif /* MS_STREAM_IMPORT_FUSION */
+
+    void HandleStartBufferingJob(JOB_OPERATION   operation);
+    
+    static void BufferingStartedCallback(void   *p_user_data,MS_STATUS result);
+
+    static void BufferingStoppedCallback(void   *p_user_data,MS_STATUS result);
+
+    static void ResumeBufferingAfterDRMAuthErrorCallback(void *p_user_data,
+                                                         MS_STATUS result);
+    static void HaltBufferingAfterDRMAuthErrorCallback(void *p_user_data,
+                                                       MS_STATUS result);    
+
+    static void BufferPumpEmptyBuffersDoneCallback(void *p_user_data, MS_STATUS result);
+
+    static void PumpingStartedCallback(void   *p_user_data,MS_STATUS result);
+
+    static void PumpingStoppedCallback(void   *p_user_data,MS_STATUS result);
+    
+#if defined (ENABLE_TRANSCODING)
+    static void DRMErrorPumpingStoppedCallback(void   *p_user_data,MS_STATUS result);
+
+    static void GetNextSublicenseHandlerCallback(ITEM *p_this, uint32_t action_id, XBOOL is_do);
+#endif /* ENABLE_TRANSCODING */
+#ifdef MS_ENABLE_PLAY_FROM_NON_TS
+    void HandleStartPumpingVideoJob(JOB_OPERATION   operation);
+    
+    void HandleStartPumpingAudioJob(JOB_OPERATION   operation);
+    
+    void HandleStartBufferingVideoJob(JOB_OPERATION   operation);
+    
+    void HandleStartBufferingAudioJob(JOB_OPERATION   operation);
+    
+    
+    
+    static void VideoPumpingStartedCallback(ITEM *p_this,MS_STATUS result);
+
+    static void VideoPumpingStoppedCallback(ITEM *p_this,MS_STATUS result);
+
+    static void AudioPumpingStartedCallback(ITEM *p_this,MS_STATUS result);
+
+    static void AudioPumpingStoppedCallback(ITEM *p_this,MS_STATUS result);
+
+    static void VideoBufferingStartedCallback(ITEM *p_this,MS_STATUS result);
+
+    static void VideoBufferingStoppedCallback(ITEM *p_this,MS_STATUS result);
+
+    static void AudioBufferingStartedCallback(ITEM *p_this,MS_STATUS result);
+
+    static void AudioBufferingStoppedCallback(ITEM *p_this,MS_STATUS result);
+#endif
+
+#if defined  ENABLE_STREAM_FROM_NETWORK || defined ENABLE_UDP_CLIENT || defined ENABLE_IPTV_LIVE
+    
+    void StreamFromNetSetSpeedActionCallbackHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void StreamFromNetFlushActionCallbackHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void StreamFromNetUpdateSelectionActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void UpdateSelectionDoneHanlder(_in_ MS_STATUS          ms_status); 
+
+
+    void StreamFromNetGetPositionActionCallbackHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void FlushDoneCallbackHandler(_in_ MS_STATUS    ms_status);
+
+    void StreamFromNetGetPositionDoneCallbackHandler(
+	_in_ XI64              position,
+	_in_ MS_STATUS         ms_status);
+
+    void ConfigureClockSyncJitterCompleteHandler(
+	_in_ MS_STATUS   ms_status,
+	_in_ uint32_t    jitter_set_in_clocksync);
+    
+    void StreamFromNetSetStreamingModeActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    
+    void InitialStreamFromNetSetSpeedDoneCallbackHandler(
+	_in_  uint32_t   speed,
+	_in_  MS_STATUS  ms_status);
+    
+    void StreamFromNetSetStreamingModeDoneCallbackHandler(_in_ MS_STATUS   	 ms_status);
+
+    static void ConfigureClockSyncJitterComplete(
+	_in_ void 	*p_user_data,
+	_in_ MS_STATUS   ms_status,
+	_in_ uint32_t    jitter_set_in_clocksync);
+
+    static void StreamFromNetSetSpeedActionCallback(
+	_in_ ITEM      *p_this,
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    static void StreamFromNetUpdateSelectionActionHandlerCallback(
+	_in_ ITEM      *p_this,
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do); 
+
+    static void StreamFromNetFlushActionCallback(
+	_in_ ITEM      *p_this,
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    static void StreamFromNetGetPositionActionCallback(
+	_in_ ITEM      *p_this,
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    static void StreamFromNetSetStreamingModeActionCallback(
+	_in_ ITEM      *p_this,
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    static void StreamFromNetSetStreamingModeDoneCallback(_in_ ITEM                *p_this,
+							  _in_ MS_STATUS            ms_status);
+
+    static void FlushDoneCallback(_in_ ITEM        	*p_this,
+				   _in_ MS_STATUS    	 ms_status);
+
+    static void UpdateSelectionDoneCallback(_in_  ITEM * 	p_item , 
+					    _in_ MS_STATUS      ms_status); 
+
+    static void StreamFromNetGetPositionDoneCallback(_in_ ITEM             *p_this,
+						      _in_ XI64              pts,
+						      _in_ MS_STATUS         ms_status);
+
+    static void InitialStreamFromNetSetSpeedDoneCallback(_in_  ITEM      *p_this,
+							 _in_  uint32_t   speed,
+							 _in_  MS_STATUS  ms_status);
+    
+#endif /* ENABLE_STREAM_FROM_NETWORK */
+    static void FlushAllBuffersActionHandlerCallback(ITEM *p_this, 
+						     uint32_t action_id, 
+						     XBOOL is_do);
+#ifdef ENABLE_UDP_CLIENT
+    
+    static void UdpClientUpdateMulticastActionHandlerCallback(ITEM *p_this, uint32_t   action_id, XBOOL      is_do);
+
+    void UdpClientUpdateMulticastActionHandler(
+	_in_ uint32_t   action_id,
+	_in_ XBOOL      is_do);
+
+    void UdpClientUpdateMulticastDoneCallbackHandler(_in_ MS_STATUS    ms_status);
+
+    static void UdpClientUpdateMulticastDoneCallback(_in_ ITEM        *p_this,
+						     _in_ MS_STATUS    ms_status);
+#endif /* ENABLE_UDP_CLIENT */
+
+    void HandleStartPumpingJob(JOB_OPERATION   operation);
+    
+    void HandleDoNotConsiderTimeoutAsErrorJob(JOB_OPERATION   operation);
+
+ void HandleSetUDPTimeout(JOB_OPERATION   operation);
+    
+#ifdef MS_ENABLE_DRM
+    void HandleSetDrmBuffersJob(JOB_OPERATION operation);
+    
+    void HandleSetDrmSessionModeJob(JOB_OPERATION operation);
+    
+    void HandleDrmJobs(uint32_t job_id,
+		       JOB_OPERATION operation);
+
+    XBOOL IsDrmMediaConnection();
+
+#endif /* MS_ENABLE_DRM */
+    
+
+    void PumpingStartedCallbackHandler(MS_STATUS result);
+    
+    void PumpingStoppedCallbackHandler(MS_STATUS result);
+    
+
+#ifdef MS_ENABLE_PLAY_FROM_NON_TS
+
+
+void UserContentPumpingAndBufferingStartedCallbackHandler(MS_STATUS result);
+
+void UserContentPumpingAndBufferingStoppedCallbackHandler(MS_STATUS result);
+
+static void UserContentPumpingAndBufferingStartedCallback(ITEM *p_item,MS_STATUS result);
+
+static void UserContentPumpingAndBufferingStoppedCallback(ITEM *p_item,MS_STATUS result);
+
+#endif /* MS_ENABLE_PLAY_FROM_NON_TS */
+
+/* helper functions */
+ void FindMonitorHandler(
+     _in_  ITEM_MONITOR_TYPE          monitor_type,
+     _out_ HandleMonitorRequestFunc  *p_func,
+     _out_ void                     **pp_filter);
+ 
+ void ExecuteRequest(_in_ USER_REQUEST  *p_user_request);
+
+ void MergeParams(
+    _in_ ITEM_PARAMS *p_target,
+    _in_ ITEM_PARAMS *p_source);
+
+ void UnMergeParams(
+    _in_ ITEM_PARAMS *p_target,
+    _in_ const ITEM_PARAMS *p_source);
+
+ void MergeExtParams(
+    _in_ ITEM_PARAMS *p_target,
+    _in_ ITEM_PARAMS *p_source);
+
+ void MergeUserContentParams(
+    _in_ ITEM_PARAMS *p_target,
+    _in_ ITEM_PARAMS *p_source);
+
+#ifdef ENABLE_SMOOTH_STREAMING
+void DestroyHSSProxyInfoObjects(
+    MS_HSS_PROXY_INFO *p_hss_proxy_info);
+#endif
+
+ void MergeNetDescriptors(
+    _in_ NET_DESCRIPTORS 	*p_target,
+    _in_ NET_DESCRIPTORS 	*p_source);
+
+    void DestroyAppInfoObjects(
+	_in_ MS_APP_INFO *p_app_info);
+
+ void CompleteDoingActionList();
+
+ void CompleteUndoingActionList();
+
+ void DoNextActionInList();
+
+ void UndoNextActionInList();
+
+ XBOOL CanDoAction(    
+    _in_ uint32_t     action_id);
+
+ XBOOL CanUndoAction(    
+    _in_ uint32_t action_id);
+
+ XBOOL NeedToUndoAction(    
+    _in_ uint32_t     action_id);
+
+ void DoAction(    
+    _in_ uint32_t     action_id);
+
+ void UndoAction(
+    _in_ uint32_t     action_id);
+
+ void DoGraph(
+    _in_ uint32_t     graph_index);
+
+ void UndoGraph(
+     _in_ uint32_t     graph_index);
+
+ uint32_t GetInitialXconState();
+
+ ACTION_HANDLER ActionIDToActionHandler(
+    _in_ MS_XCON_TYPE xcon_type,
+    _in_ uint32_t     action_id);
+
+ uint32_t ActionIDToGraphIndex(
+    _in_ MS_XCON_TYPE xcon_type,
+    _in_ uint32_t     action_id);
+
+ uint32_t ActionIDToGraphID(
+    _in_ MS_XCON_TYPE xcon_type,
+    _in_ uint32_t     action_id);
+
+ uint32_t ActionIDToOutcomeID(
+    _in_ MS_XCON_TYPE xcon_type,
+    _in_ uint32_t     action_id);
+	
+
+/* Printing functions (not compiled in non_debug version) */
+#if (XDEBUG_CONFIG_COMPILE_LEVEL > XDEBUG_LEVEL_NONE)
+
+const char* QueryTypeToString(ITEM_QUERY_FROM_FILTER_TYPE type);
+
+ XBOOL IsGetAction(
+    _in_ const ITEM_ACTION_LIST	  *p_action_list);
+
+static const char *ItemActionIDToString(
+    _in_ MS_XCON_TYPE xcon_type,
+    _in_ uint32_t     action_id);
+
+const char *ItemXconStatesToString(
+    _in_ MS_XCON_TYPE xcon_type,
+    _in_ uint32_t     states_bit_map);
+
+const char *ItemXconStateToString(
+    _in_ MS_XCON_TYPE xcon_type,
+    _in_ uint32_t     state_id);
+
+const char *RequestHandlerFsmEventToString(
+    _in_ ITEM_REQ_HANDLER_FSM_EVENT_TYPE event);
+
+const char *RequestHandlerFsmStateToString(
+    _in_ ITEM_REQ_HANDLER_FSM_STATE state);
+
+const char *ActionListFsmEventToString(
+    _in_ ITEM_ACTION_LIST_FSM_EVENT_TYPE event);
+
+const char *ActionListFsmStateToString(
+    _in_ ITEM_ACTION_LIST_FSM_STATE state);
+
+const char *ActionFsmEventToString(
+    _in_ ITEM_ACTION_FSM_EVENT_TYPE event);
+
+const char *ActionFsmStateToString(
+    _in_ ITEM_ACTION_FSM_STATE state);
+
+const char *ItemEventToString(
+    _in_ ITEM_EVENT_TYPE type);
+
+
+#endif /* (XDEBUG_CONFIG_COMPILE_LEVEL > XDEBUG_LEVEL_NONE) */
+
+};
+};
+#endif /* cpp */
+#endif /* ITEM_HPP */
+

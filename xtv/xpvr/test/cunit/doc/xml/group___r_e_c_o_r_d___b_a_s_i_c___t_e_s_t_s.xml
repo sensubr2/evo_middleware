@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___r_e_c_o_r_d___b_a_s_i_c___t_e_s_t_s" kind="group">
+    <compoundname>RECORD_BASIC_TESTS</compoundname>
+    <title>Basic Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___r_e_c_o_r_d___b_a_s_i_c___t_e_s_t_s_1gba0ddfc4dc42036275f933663860fdbf" prot="public" static="no">
+        <name>RecordStart_Test_case1</name>
+        <initializer>&quot;[4.1] Test Recording (Tuner:assigned,Disc:assigned,xconn:sync)&quot;</initializer>
+        <briefdescription>
+<para>This test case test start of recording when tuner and disk are assigned successfully and connection is made synchronously. We insert a dummy booking in the catalog and try to start recordingon that file. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="287" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="287" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Basic tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<Packages xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="package_data.xsd">
+	<LibInclude path="${CompilersRoot.dir}/ghs_mips405/ansi" onFlag="MBOT"/>
+	<LibInclude path="${CompilersRoot.dir}/st20_196/include" onFlag="MSOP3"/>    
+	<LibInclude path="${App.dir}/HttpClient//include"/>    
+	<Package name="CTM_FT">
+		<AppInclude path="${App.dir}/HttpClient/Platforms/Hermes/include"/>    
+		<Flag name="*">
+			<Component name="src"/>
+		</Flag>
+	</Package>	
+	<Package name="HttpClient">
+		<AppInclude path="${App.dir}/HttpClient/Platforms/Hermes/include"/>    
+		<Flag name="*">
+			<Component name="HttpClient/src">
+				<CompInclude path="include"/>    
+			</Component>
+		</Flag>
+	</Package>	
+</Packages>

@@ -1,0 +1,7 @@
+MSM_RANGE_ActivateRange (DUMMY)
+MSM_RANGE_ClosePlaybackSession (DUMMY)
+MSM_RANGE_OpenPlaybackSession (DUMMY)
+MSM_RANGE_PrepareRange (DUMMY)
+MSM_RANGE_RegisterListeners (DUMMY)
+MSM_RANGE_ReleaseRange (DUMMY)
+MSM_RANGE_RequestRange (DUMMY)

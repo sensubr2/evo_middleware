@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project name="PDL" default="all" basedir=".">
+	<property name="devenv.drive" value="C" />
+	<property name="visual_studio.devenv" value="${devenv.drive}:\Program Files\Microsoft Visual Studio 8\Common7\IDE\devenv.com"/>
+	
+	<target name="ctm-ft">
+	  <antcall target="devenv" inheritAll="true">
+	  	  <param name="solution.path" value="${ctm-ft.dir}"/>
+	  	  <param name="solution.name" value="CTM-FT"/>
+	  	  <param name="project.config" value="debug"/> 
+	  </antcall>
+	</target>
+	
+	<target name="pdl">
+	  <antcall target="devenv" inheritAll="true">
+	  	  <param name="solution.path" value="${pdl.dir}"/>
+	  	  <param name="solution.name" value="PDLSM"/>
+                  <param name="project.config" value="debug"/>
+          </antcall>
+	</target>
+
+	<target name="flm">
+	  <antcall target="devenv" inheritAll="true">
+	  	  <param name="solution.path" value="${flm.dir}"/>
+	  	  <param name="solution.name" value="FLM"/>
+                  <param name="project.config" value="debug"/>
+          </antcall>
+	</target>
+
+	<target name="devenv">
+		<antcall target="executeCommand" inheritAll="true">
+			<param name="run.path" value="${visual_studio.devenv}"/>
+			<param name="run.args" 
+				value="/${devenv.command} ${project.config} ${solution.path}\${solution.name}.sln"/>
+		</antcall>
+		<antcall target="bmock2junit-reports">
+			<param name="reports.path" value="${solution.path}\bmock-reports"/>
+		</antcall>
+	</target>	
+
+	<target name="executeCommand">
+		<exec executable="${run.path}" failonerror="False" resultproperty="res.prop" outputproperty="out.prop">
+			<arg line="${run.args}" />
+		</exec>
+                <condition property="isExecSucceeded">
+                        <equals arg1="${res.prop}" arg2="0"/>
+                </condition>	
+		<antcall inheritall="true" target="report_error"/> 
+	</target>
+
+	<target name="report_error" unless="isExecSucceeded">
+		<echo level="error" message="${out.prop}"/>
+		<fail message="Execution failed on: ${run.path} ${run.args}"/>
+	</target>
+	
+	<target name="bmock2junit-reports">
+		<property name="junit.dir" location="${reports.path}\..\junit-reports"/>
+		<xslt basedir="${reports.path}" destdir="${junit.dir}" style="bmock2junit.xsl" extension=".xml"/>
+	</target>
+
+	<target name="all" depends="ctm-ft,pdl,flm"/>
+</project>

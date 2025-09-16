@@ -1,0 +1,8 @@
+o_http_hdr_create (PASSIVE_MOCK)
+o_http_req_open (PASSIVE_SIM)
+o_http_req_read_header (PASSIVE_MOCK)
+o_http_req_read_data (PASSIVE_MOCK)
+o_http_req_close (PASSIVE_MOCK)
+o_http_hdr_get_data_len (PASSIVE_MOCK)
+o_http_hdr_destroy (PASSIVE_MOCK)
+o_http_hdr_add_hdr_entry (PASSIVE_MOCK)

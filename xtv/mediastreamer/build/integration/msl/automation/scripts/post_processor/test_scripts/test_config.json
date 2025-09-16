@@ -1,0 +1,38 @@
+{
+    "parsers": [
+        {
+            "name"	        : "SOBJ_LEAK",
+            "is_default"	: true,
+            "cmd"	        : "python $0/find_obj_leak.py $1",
+            "file_filter"	: "log*.txt",
+            "platforms" 	: "ALL"
+
+        },
+        {
+            "name"	        : "NOT_DEFAULT",
+            "cmd"	        : "python $0/skippy.py $1",
+            "file_filter"	: "log*.txt",
+            "platforms" 	: "ALL",
+            "is_default"	: false
+        },
+        {
+            "name"	        : "SKIP by Platform",
+            "cmd"	        : "python $0/find_obj_leak.py $1",
+            "file_filter"	: "log*.txt",
+            "platforms" 	: "!fupv-pac0307, upc, aaa",
+            "is_default"	: true
+        },
+
+        {
+            "name"	:	"Select by Platform",
+            "cmd"	: 	["python -c  \"print 'Count:'\"", /* should be 'echo "Count:"', but didn't work on windows */
+                        "grep -ic 'FIND' $1" ,
+                         "python -c  \"print 'Matches:'\"", /* echo "Matches:", same as above */
+                        "grep -in 'FIND' $1"],
+
+            "file_filter"	: "log*.txt",
+            "platforms" 	: "fupv-pac0307, upc, aaa",
+            "is_default"	: true
+        }
+    ]
+}

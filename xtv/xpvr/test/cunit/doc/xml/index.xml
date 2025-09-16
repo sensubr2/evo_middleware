@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.4.5.NDS.2">
+  <compound refid="xpvr__test__description_8h" kind="file"><name>xpvr_test_description.h</name>
+    <member refid="group___x_p_v_r___i_n_i_t___t_e_s_t_s_1gd02717acb2b9e78be123f6cd99e4704d" kind="define"><name>XPVR_INIT_TERM_1</name></member>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g05c6b7364681653c28a3222c7e9614a0" kind="define"><name>LiveStart_Test_case_1</name></member>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1ge8b1dde16c206020acad6c4a130c544b" kind="define"><name>LiveStart_Test_case_2</name></member>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g9a703d529efea3decf8740cfc8ff95dc" kind="define"><name>LiveStart_Test_case_3</name></member>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g4808b358610d7f4cc49bd8a86751a81c" kind="define"><name>LiveStart_Test_case_4</name></member>
+    <member refid="group___l_i_v_e___a_d_v_a_n_c_e___t_e_s_t_s_1ge971b635687387754b9e8dbc4234f4bd" kind="define"><name>LiveAdvanceCases</name></member>
+    <member refid="group___l_i_v_e___e_d_g_e___t_e_s_t_s_1g7d7cea96387afa312fba456ee35f897d" kind="define"><name>LiveEdgeCases</name></member>
+    <member refid="group___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g3b268ef2c90e601d105538002966142b" kind="define"><name>PlayStart_Test_case_1</name></member>
+    <member refid="group___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s_1gfc291dfca41a9b11ef888ec5fa3dba6f" kind="define"><name>PlayAdvanceCases</name></member>
+    <member refid="group___p_l_a_y___e_d_g_e___t_e_s_t_s_1g8d60cf7925b7d2aa4b6c5a97254aed4b" kind="define"><name>PlayEdgeCases</name></member>
+    <member refid="group___r_e_c_o_r_d___b_a_s_i_c___t_e_s_t_s_1gba0ddfc4dc42036275f933663860fdbf" kind="define"><name>RecordStart_Test_case1</name></member>
+    <member refid="group___r_e_c_o_r_d___a_d_v_a_n_c_e___t_e_s_t_s_1g091d7e30cc6bd5dbe957828a1220f321" kind="define"><name>RecordAdvanceCases</name></member>
+    <member refid="group___r_e_c_o_r_d___e_d_g_e___t_e_s_t_s_1g3b344a5e045c36834e4b2437963d11d2" kind="define"><name>RecordEdgeCases</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1g88c74d4d3eee1cf128f3a142f9ad73d4" kind="define"><name>RB_TESTS_1</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1gad9fbe614eada9af0124e436a22f90d3" kind="define"><name>RB_TESTS_2</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1g680398ff61fa492ddd732854e540b217" kind="define"><name>RB_TESTS_3</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1geec38c0d77041dd2e44e117d7df884e7" kind="define"><name>RB_TESTS_4</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1g175d01690b79b4bc01f000304456ddf9" kind="define"><name>RB_TESTS_5</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1gdfd46a40682b4287d4eb3005b1e36326" kind="define"><name>RB_TESTS_6</name></member>
+    <member refid="group___r_b___a_d_v_a_n_c_e___t_e_s_t_s_1ge3594ad49c9899ef76f97c1f78646770" kind="define"><name>RBAdvanceCases</name></member>
+    <member refid="group___r_b___e_d_g_e___t_e_s_t_s_1g5f9dbd417c6172f461e816dd3e663036" kind="define"><name>RBEdgeCases</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1ge220c772b1a64a4cac7eedce2609cf23" kind="define"><name>RB_PLAY_TESTS_1</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g53c93f6bfe409afe3bb907308d1b85a4" kind="define"><name>RB_PLAY_TESTS_2</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g998feb7e05675a9fa17ec4a94bd71859" kind="define"><name>RB_PLAY_TESTS_3</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1gf41a24bd4d679be17b5d01e422f11ed1" kind="define"><name>RB_PLAY_TESTS_4</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g58fdf60bf65aeeac2507105de8cc18f6" kind="define"><name>RB_PLAY_TESTS_5</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1gd19de24c85789e35d3131a1dd263cc24" kind="define"><name>RB_PLAY_TESTS_6</name></member>
+    <member refid="group___r_b___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s_1g14f72054115012d58d04c517d4c53171" kind="define"><name>RBPlayAdvanceCases</name></member>
+    <member refid="group___r_b___p_l_a_y___e_d_g_e___t_e_s_t_s_1g170655a78a37d1bc04f41bef6e467e24" kind="define"><name>RBPlayEdgeCases</name></member>
+    <member refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s_1gc6fc4366f83f43f1974640aac4bbd725" kind="define"><name>PVR_CLEANUP_TESTS_1</name></member>
+    <member refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s_1gcc30c8d65d59f2aa7a576f3410f55fea" kind="define"><name>PVR_CLEANUP_TESTS_2</name></member>
+    <member refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s_1g1363511199573f64d69ec13e275a54ef" kind="define"><name>PVR_CLEANUP_TESTS_3</name></member>
+    <member refid="group___c_l_e_a_n_u_p___a_d_v_a_n_c_e___t_e_s_t_s_1gf7da0881c387799fc9b582482355cbfa" kind="define"><name>PVRCleanupAdvanceCases</name></member>
+    <member refid="group___c_l_e_a_n_u_p___e_d_g_e___t_e_s_t_s_1g4eb39ba5f6d59af7284c7c973c9a60ed" kind="define"><name>PVRCleanupEdgeCases</name></member>
+    <member refid="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s_1g66ee7f1fd2e7ff37f66d04c285a19dac" kind="define"><name>PVR_MISC_TESTS_1</name></member>
+    <member refid="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s_1g5128f59f4ff1101eb6cb5983e1b484ea" kind="define"><name>PVR_MISC_TESTS_2</name></member>
+    <member refid="group___m_i_s_c___a_d_v_a_n_c_e___t_e_s_t_s_1gc78e7e6a9558951e8f0393946a869549" kind="define"><name>MiscAdvanceCases</name></member>
+    <member refid="group___m_i_s_c___e_d_g_e___t_e_s_t_s_1gd5aeeeb0f36e8d99fd29d42b4b6972c5" kind="define"><name>MiscEdgeCases</name></member>
+  </compound>
+  <compound refid="group___t_o_d_o___t_e_s_t_s" kind="group"><name>TODO_TESTS</name>
+  </compound>
+  <compound refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s" kind="group"><name>LIVE_BASIC_TESTS</name>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g05c6b7364681653c28a3222c7e9614a0" kind="define"><name>LiveStart_Test_case_1</name></member>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1ge8b1dde16c206020acad6c4a130c544b" kind="define"><name>LiveStart_Test_case_2</name></member>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g9a703d529efea3decf8740cfc8ff95dc" kind="define"><name>LiveStart_Test_case_3</name></member>
+    <member refid="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g4808b358610d7f4cc49bd8a86751a81c" kind="define"><name>LiveStart_Test_case_4</name></member>
+  </compound>
+  <compound refid="group___l_i_v_e___a_d_v_a_n_c_e___t_e_s_t_s" kind="group"><name>LIVE_ADVANCE_TESTS</name>
+    <member refid="group___l_i_v_e___a_d_v_a_n_c_e___t_e_s_t_s_1ge971b635687387754b9e8dbc4234f4bd" kind="define"><name>LiveAdvanceCases</name></member>
+  </compound>
+  <compound refid="group___l_i_v_e___e_d_g_e___t_e_s_t_s" kind="group"><name>LIVE_EDGE_TESTS</name>
+    <member refid="group___l_i_v_e___e_d_g_e___t_e_s_t_s_1g7d7cea96387afa312fba456ee35f897d" kind="define"><name>LiveEdgeCases</name></member>
+  </compound>
+  <compound refid="group___p_l_a_y___b_a_s_i_c___t_e_s_t_s" kind="group"><name>PLAY_BASIC_TESTS</name>
+    <member refid="group___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g3b268ef2c90e601d105538002966142b" kind="define"><name>PlayStart_Test_case_1</name></member>
+  </compound>
+  <compound refid="group___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s" kind="group"><name>PLAY_ADVANCE_TESTS</name>
+    <member refid="group___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s_1gfc291dfca41a9b11ef888ec5fa3dba6f" kind="define"><name>PlayAdvanceCases</name></member>
+  </compound>
+  <compound refid="group___p_l_a_y___e_d_g_e___t_e_s_t_s" kind="group"><name>PLAY_EDGE_TESTS</name>
+    <member refid="group___p_l_a_y___e_d_g_e___t_e_s_t_s_1g8d60cf7925b7d2aa4b6c5a97254aed4b" kind="define"><name>PlayEdgeCases</name></member>
+  </compound>
+  <compound refid="group___r_e_c_o_r_d___b_a_s_i_c___t_e_s_t_s" kind="group"><name>RECORD_BASIC_TESTS</name>
+    <member refid="group___r_e_c_o_r_d___b_a_s_i_c___t_e_s_t_s_1gba0ddfc4dc42036275f933663860fdbf" kind="define"><name>RecordStart_Test_case1</name></member>
+  </compound>
+  <compound refid="group___r_e_c_o_r_d___a_d_v_a_n_c_e___t_e_s_t_s" kind="group"><name>RECORD_ADVANCE_TESTS</name>
+    <member refid="group___r_e_c_o_r_d___a_d_v_a_n_c_e___t_e_s_t_s_1g091d7e30cc6bd5dbe957828a1220f321" kind="define"><name>RecordAdvanceCases</name></member>
+  </compound>
+  <compound refid="group___r_e_c_o_r_d___e_d_g_e___t_e_s_t_s" kind="group"><name>RECORD_EDGE_TESTS</name>
+    <member refid="group___r_e_c_o_r_d___e_d_g_e___t_e_s_t_s_1g3b344a5e045c36834e4b2437963d11d2" kind="define"><name>RecordEdgeCases</name></member>
+  </compound>
+  <compound refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s" kind="group"><name>CLEANUP_BASIC_TESTS</name>
+    <member refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s_1gc6fc4366f83f43f1974640aac4bbd725" kind="define"><name>PVR_CLEANUP_TESTS_1</name></member>
+    <member refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s_1gcc30c8d65d59f2aa7a576f3410f55fea" kind="define"><name>PVR_CLEANUP_TESTS_2</name></member>
+    <member refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s_1g1363511199573f64d69ec13e275a54ef" kind="define"><name>PVR_CLEANUP_TESTS_3</name></member>
+  </compound>
+  <compound refid="group___c_l_e_a_n_u_p___a_d_v_a_n_c_e___t_e_s_t_s" kind="group"><name>CLEANUP_ADVANCE_TESTS</name>
+    <member refid="group___c_l_e_a_n_u_p___a_d_v_a_n_c_e___t_e_s_t_s_1gf7da0881c387799fc9b582482355cbfa" kind="define"><name>PVRCleanupAdvanceCases</name></member>
+  </compound>
+  <compound refid="group___c_l_e_a_n_u_p___e_d_g_e___t_e_s_t_s" kind="group"><name>CLEANUP_EDGE_TESTS</name>
+    <member refid="group___c_l_e_a_n_u_p___e_d_g_e___t_e_s_t_s_1g4eb39ba5f6d59af7284c7c973c9a60ed" kind="define"><name>PVRCleanupEdgeCases</name></member>
+  </compound>
+  <compound refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s" kind="group"><name>RB_PLAY_BASIC_TESTS</name>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1ge220c772b1a64a4cac7eedce2609cf23" kind="define"><name>RB_PLAY_TESTS_1</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g53c93f6bfe409afe3bb907308d1b85a4" kind="define"><name>RB_PLAY_TESTS_2</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g998feb7e05675a9fa17ec4a94bd71859" kind="define"><name>RB_PLAY_TESTS_3</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1gf41a24bd4d679be17b5d01e422f11ed1" kind="define"><name>RB_PLAY_TESTS_4</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1g58fdf60bf65aeeac2507105de8cc18f6" kind="define"><name>RB_PLAY_TESTS_5</name></member>
+    <member refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s_1gd19de24c85789e35d3131a1dd263cc24" kind="define"><name>RB_PLAY_TESTS_6</name></member>
+  </compound>
+  <compound refid="group___r_b___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s" kind="group"><name>RB_PLAY_ADVANCE_TESTS</name>
+    <member refid="group___r_b___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s_1g14f72054115012d58d04c517d4c53171" kind="define"><name>RBPlayAdvanceCases</name></member>
+  </compound>
+  <compound refid="group___r_b___p_l_a_y___e_d_g_e___t_e_s_t_s" kind="group"><name>RB_PLAY_EDGE_TESTS</name>
+    <member refid="group___r_b___p_l_a_y___e_d_g_e___t_e_s_t_s_1g170655a78a37d1bc04f41bef6e467e24" kind="define"><name>RBPlayEdgeCases</name></member>
+  </compound>
+  <compound refid="group___r_b___b_a_s_i_c___t_e_s_t_s" kind="group"><name>RB_BASIC_TESTS</name>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1g88c74d4d3eee1cf128f3a142f9ad73d4" kind="define"><name>RB_TESTS_1</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1gad9fbe614eada9af0124e436a22f90d3" kind="define"><name>RB_TESTS_2</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1g680398ff61fa492ddd732854e540b217" kind="define"><name>RB_TESTS_3</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1geec38c0d77041dd2e44e117d7df884e7" kind="define"><name>RB_TESTS_4</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1g175d01690b79b4bc01f000304456ddf9" kind="define"><name>RB_TESTS_5</name></member>
+    <member refid="group___r_b___b_a_s_i_c___t_e_s_t_s_1gdfd46a40682b4287d4eb3005b1e36326" kind="define"><name>RB_TESTS_6</name></member>
+  </compound>
+  <compound refid="group___r_b___a_d_v_a_n_c_e___t_e_s_t_s" kind="group"><name>RB_ADVANCE_TESTS</name>
+    <member refid="group___r_b___a_d_v_a_n_c_e___t_e_s_t_s_1ge3594ad49c9899ef76f97c1f78646770" kind="define"><name>RBAdvanceCases</name></member>
+  </compound>
+  <compound refid="group___r_b___e_d_g_e___t_e_s_t_s" kind="group"><name>RB_EDGE_TESTS</name>
+    <member refid="group___r_b___e_d_g_e___t_e_s_t_s_1g5f9dbd417c6172f461e816dd3e663036" kind="define"><name>RBEdgeCases</name></member>
+  </compound>
+  <compound refid="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s" kind="group"><name>MISC_BASIC_TESTS</name>
+    <member refid="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s_1g66ee7f1fd2e7ff37f66d04c285a19dac" kind="define"><name>PVR_MISC_TESTS_1</name></member>
+    <member refid="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s_1g5128f59f4ff1101eb6cb5983e1b484ea" kind="define"><name>PVR_MISC_TESTS_2</name></member>
+  </compound>
+  <compound refid="group___m_i_s_c___a_d_v_a_n_c_e___t_e_s_t_s" kind="group"><name>MISC_ADVANCE_TESTS</name>
+    <member refid="group___m_i_s_c___a_d_v_a_n_c_e___t_e_s_t_s_1gc78e7e6a9558951e8f0393946a869549" kind="define"><name>MiscAdvanceCases</name></member>
+  </compound>
+  <compound refid="group___m_i_s_c___e_d_g_e___t_e_s_t_s" kind="group"><name>MISC_EDGE_TESTS</name>
+    <member refid="group___m_i_s_c___e_d_g_e___t_e_s_t_s_1gd5aeeeb0f36e8d99fd29d42b4b6972c5" kind="define"><name>MiscEdgeCases</name></member>
+  </compound>
+  <compound refid="group___x_p_v_r___i_n_i_t___t_e_s_t_s" kind="group"><name>XPVR_INIT_TESTS</name>
+    <member refid="group___x_p_v_r___i_n_i_t___t_e_s_t_s_1gd02717acb2b9e78be123f6cd99e4704d" kind="define"><name>XPVR_INIT_TERM_1</name></member>
+  </compound>
+  <compound refid="group___l_i_v_e___t_e_s_t_s" kind="group"><name>LIVE_TESTS</name>
+  </compound>
+  <compound refid="group___p_l_a_y___t_e_s_t_s" kind="group"><name>PLAY_TESTS</name>
+  </compound>
+  <compound refid="group___r_e_c_o_r_d___t_e_s_t_s" kind="group"><name>RECORD_TESTS</name>
+  </compound>
+  <compound refid="group___r_b___t_e_s_t_s" kind="group"><name>RB_TESTS</name>
+  </compound>
+  <compound refid="group___r_b___p_l_a_y___t_e_s_t_s" kind="group"><name>RB_PLAY_TESTS</name>
+  </compound>
+  <compound refid="group___p_v_r___c_l_e_a_n_u_p___t_e_s_t_s" kind="group"><name>PVR_CLEANUP_TESTS</name>
+  </compound>
+  <compound refid="group___p_v_r___m_i_s_c___t_e_s_t_s" kind="group"><name>PVR_MISC_TESTS</name>
+  </compound>
+  <compound refid="dir_C_3A_2Fbuild_5Froot_5Fcomp_5Fnew_2FNWNP_2Fnds_2Fxtvser_2Fxpvr_2Ftest_2Fcunit_2Finc_2F" kind="dir"><name>C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/</name>
+  </compound>
+  <compound refid="indexpage" kind="page"><name>index</name>
+  </compound>
+</doxygenindex>

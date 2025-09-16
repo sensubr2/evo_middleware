@@ -1,0 +1,32 @@
+#upc, gpvr or darwin
+MSL_RELEASE=gpvr
+
+#release or debug    
+BUILD_TYPE=release
+
+# [ darwin | pace7335 | groveland ]
+STB_TYPE=pace7335
+
+# [ skad-sam0204 | pmpv-pac0307 | skad-ams0202 ]
+STB_TARGET=pmpv-pac0307
+
+# default test group
+TEST_GROUP=groups/fusion_sanity.grp
+
+# required environment
+ENV=FUSION_Env
+
+# whether to appear in auto run script
+SHOW_IN_AUTO_RUN=false
+
+# true or false. If true, only build.sh is called.
+BUILD_ONLY=false
+
+# true or false. If true, runs also in auto run short
+AUTO_RUN_SHORT=false
+
+#The file that contains the stream definitions. 
+MS_MSL_STREAM=msl_streams_gpvr.cfg
+
+#The file that contains the avds definitions. 
+MS_MSL_AVDS=msl_avds_gpvr.cfg

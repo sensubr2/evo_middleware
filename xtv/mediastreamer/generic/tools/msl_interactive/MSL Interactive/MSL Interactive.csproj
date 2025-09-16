@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.50727</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{F73BAFC5-76EB-4316-A080-BCEE15DF3373}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>MslInteractive</RootNamespace>
+    <AssemblyName>MslInteractive</AssemblyName>
+    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <UpgradeBackupLocation>
+    </UpgradeBackupLocation>
+    <OldToolsVersion>4.0</OldToolsVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\debug\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.DirectoryServices" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="DynamicLiveControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="DynamicLiveControl.Designer.cs">
+      <DependentUpon>DynamicLiveControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DynamicLiveData.cs" />
+    <Compile Include="DynamicPlaybackControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="DynamicPlaybackControl.Designer.cs">
+      <DependentUpon>DynamicPlaybackControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DynamicPlaybackData.cs" />
+    <Compile Include="DynamicPropertiesControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="DynamicPropertiesControl.Designer.cs">
+      <DependentUpon>DynamicPropertiesControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GetPositionControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="GetPositionControl.Designer.cs">
+      <DependentUpon>GetPositionControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LiveData.cs" />
+    <Compile Include="PlaybackData.cs" />
+    <Compile Include="EnterIPForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EnterIPForm.Designer.cs">
+      <DependentUpon>EnterIPForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Web References\WebReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="DynamicLiveControl.resx">
+      <DependentUpon>DynamicLiveControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DynamicPlaybackControl.resx">
+      <DependentUpon>DynamicPlaybackControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DynamicPropertiesControl.resx">
+      <DependentUpon>DynamicPropertiesControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EnterIPForm.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>EnterIPForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GetPositionControl.resx">
+      <DependentUpon>GetPositionControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MainForm.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <EmbeddedResource Include="SetPositionControl.resx">
+      <DependentUpon>SetPositionControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SpeedHandlingControl.resx">
+      <DependentUpon>SpeedHandlingControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="app.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="RecordData.cs" />
+    <Compile Include="SetPositionControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="SetPositionControl.Designer.cs">
+      <DependentUpon>SetPositionControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SpeedHandlingControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="SpeedHandlingControl.Designer.cs">
+      <DependentUpon>SpeedHandlingControl.cs</DependentUpon>
+    </Compile>
+    <None Include="Web References\WebReference\msl.wsdl" />
+    <None Include="Web References\WebReference\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <WebReferences Include="Web References\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Readme.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <WebReferenceUrl Include="\\leon\ird-kernels\MediaStreamer\wsdl\msl.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\WebReference\</RelPath>
+      <UpdateFromURL>\\leon\ird-kernels\MediaStreamer\wsdl\msl.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>MslInteractive_WebReference_msl</CachedSettingsPropName>
+    </WebReferenceUrl>
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <PropertyGroup>
+    <PostBuildEvent>
+    </PostBuildEvent>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,1 @@
+../../../../../../generic/simulators/xtt448_stub/src.mk

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaInit()" Direction="ACTIVE">
+        <Param Name="messageLevel" Type="META_MESSAGE_LEVEL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="META_MESSAGE_DEBUG" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_META_MESSAGE_LEVEL" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="RASPLDI_LRT_GetCapabilities()" Direction="PASSIVE_MOCK">
+        <Param Name="RaspCaps" Type="RASP_CAPS*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="RASP_CAPS" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="supported_events" Type="F_RASP_EV_MASK" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="0xffffffff" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          <Sub1 Name="event_timer_rate" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="1000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="num_rasps" Type="XUSHORT" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="max_event_num_in_fifo" Type="XUSHORT" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="100" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="num_of_payload_buffers" Type="XUSHORT" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="40" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="number_of_filters" Type="XUSHORT" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="32" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="event_generation_every_slot_time" Type="XBOOL" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="xbool" />
+          <Sub1 Name="PCR_stamp" Type="XBOOL" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="xbool" />
+          <Sub1 Name="local_clock_stamp" Type="XBOOL" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="xbool" />
+          <Sub1 Name="trigger_by_event" Type="XBOOL" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="xbool" />
+          <Sub1 Name="trigger_by_time" Type="XBOOL" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="xbool" />
+        </Param>
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>Control.PlayDriver</executerName>
+    <executerRealName>Control.PlayDriver</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaRegRecordStartNotify()" Direction="ACTIVE">
+        <Param Name="fnRecordStartNotify" Type="META_FN_RECORD_START_NOTIFY" Len="1" InOut="IN" Union="FALSE" Callback="CB_MetaRegRecordStartNotify_fnRecordStartNotify" CSharpType="uint" Value="CB_MetaRegRecordStartNotify_fnRecordStartNotify" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>Control.PlayDriver</executerName>
+    <executerRealName>Control.PlayDriver</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaRegRecordStopNotify()" Direction="ACTIVE">
+        <Param Name="fnRecordStopNotify" Type="META_FN_RECORD_STOP_NOTIFY" Len="1" InOut="IN" Union="FALSE" Callback="CB_MetaRegRecordStopNotify_fnRecordStopNotify" CSharpType="uint" Value="CB_MetaRegRecordStopNotify_fnRecordStopNotify" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>Control.PlayDriver</executerName>
+    <executerRealName>Control.PlayDriver</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaRegPlayRangeNotify()" Direction="ACTIVE">
+        <Param Name="fnRangeNotify" Type="META_FN_RANGE_NOTIFY" Len="1" InOut="IN" Union="FALSE" Callback="CB_MetaRegPlayRangeNotify_fnRangeNotify" CSharpType="uint" Value="CB_MetaRegPlayRangeNotify_fnRangeNotify" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>Control.PlayDriver</executerName>
+    <executerRealName>Control.PlayDriver</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaRegPlayErrorNotify()" Direction="ACTIVE">
+        <Param Name="fnErrorNotify" Type="META_FN_ERROR_NOTIFY" Len="1" InOut="IN" Union="FALSE" Callback="CB_MetaRegPlayErrorNotify_fnErrorNotify" CSharpType="uint" Value="CB_MetaRegPlayErrorNotify_fnErrorNotify" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>5</Major>
+    <executerName>Control.PlayDriver</executerName>
+    <executerRealName>Control.PlayDriver</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaRegPlayPmtNotify_Lrt()" Direction="ACTIVE">
+        <Param Name="fnPmtNotify" Type="META_FN_PMT_NOTIFY_LRT" Len="1" InOut="IN" Union="FALSE" Callback="CB_MetaRegPlayPmtNotify_Lrt_fnPmtNotify" CSharpType="uint" Value="CB_MetaRegPlayPmtNotify_Lrt_fnPmtNotify" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>6</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaSrvGetDuration_Lrt()" Direction="ACTIVE">
+        <Param Name="directory_lrt" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="pDuration" Type="META_TIME*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>6</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaAlmStartFlushTimer()" Direction="PASSIVE_MOCK">
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="META_SUCCESS" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

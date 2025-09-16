@@ -1,0 +1,22 @@
+# Microsoft Developer Studio Generated Dependency File, included by middleware.mak
+
+.\Src\Middleware.c : \
+	"..\..\..\..\include\powerstate.h"\
+	"..\..\..\..\include\xtvfsapi.h"\
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\Inc\Middleware.h"\
+	
+
+.\Src\TVCoreWrapper.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	".\Inc\TVCoreWrapper.h"\
+	

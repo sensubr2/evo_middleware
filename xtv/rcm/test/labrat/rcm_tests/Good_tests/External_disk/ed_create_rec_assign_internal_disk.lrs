@@ -1,0 +1,56 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>init.lrt</Name>
+    <FullName>..\General\init.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>Disable_disk_instance.lrt</Name>
+    <FullName>..\General\Disable_disk_instance.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>CreateAssignRecordingJob_updateQuota.lrt</Name>
+    <FullName>..\General\CreateAssignRecordingJob_updateQuota.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>7</NumberOfInParameters>
+    <InParameter1Name>in_prog_id.Param</InParameter1Name>
+    <InParameter1XML>&lt;Sub1 Name="in_prog_id" Type="XPROGRAM_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter1XML>
+    <InParameter2Name>in_prog_handle.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub1 Name="in_prog_handle" Type="XPROGHANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter2XML>
+    <InParameter3Name>in_start_time.Param</InParameter3Name>
+    <InParameter3XML>&lt;Sub1 Name="in_start_time" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter3XML>
+    <InParameter4Name>in_duration.Param</InParameter4Name>
+    <InParameter4XML>&lt;Sub1 Name="in_duration" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter4XML>
+    <InParameter5Name>in_record_state.Param</InParameter5Name>
+    <InParameter5XML>&lt;Sub1 Name="in_record_state" Type="XUCHAR" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="E_RECORD_STATE_BODY" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter5XML>
+    <InParameter6Name>in_is_temp.Input</InParameter6Name>
+    <InParameter6XML>&lt;Sub1 Name="in_is_temp" Type="XBOOL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="xbool" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter6XML>
+    <InParameter7Name>in_channel_id.Input</InParameter7Name>
+    <InParameter7XML>&lt;Sub1 Name="in_channel_id" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter7XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>term.lrt</Name>
+    <FullName>..\General\term.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

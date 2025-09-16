@@ -1,0 +1,19 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>MY_XCATALOG_SetPropNumber_UpdateJob_In_Batch(prog_handle=prog_handle, prop_num=job_update_prop_num, val=job_update_val, batch_handle=batch_handle, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>5</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XCATALOG_SetPropNumber_UpdateJob_In_Batch()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MY_XCATALOG_SetPropNumber_UpdateJob_In_Batch()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="prog_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="prog_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="prop_num" Type="XCATALOG_PROP" TId="E_LRT_SER_TYPE_XCATALOG_PROP" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="job_update_prop_num" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="job_update_prop_num" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="val" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="job_update_val" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="job_update_val" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="batch_handle" Type="RCM_BATCH_UPDATE_HANDLE" TId="E_LRT_SER_TYPE_RCM_BATCH_UPDATE_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="batch_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="batch_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

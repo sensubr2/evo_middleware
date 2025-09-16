@@ -1,0 +1,5 @@
+repo: 9015dada06f3f81893ccc23f8ffa52851167c5b6
+node: 9015dada06f3f81893ccc23f8ffa52851167c5b6
+branch: default
+latesttag: null
+latesttagdistance: 1

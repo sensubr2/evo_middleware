@@ -1,0 +1,20 @@
+set terminal png size 1600, 1200 crop
+set ylabel "LBA"
+set xlabel "Time(ms)"
+set output 'Graph1.png'
+set size ratio 0.5
+plot "ATA.post.txt" using 2:3 notitle
+
+set yr [0:100]
+set ylabel "disk usage(%)"
+set xlabel "Time(ms)"
+set output 'Graph2.png'
+set size ratio 0.5
+plot "ATA.post.usage.txt" using 1:2 t "disk-usage" with lines
+
+set yr [0:100]
+set ylabel "Usage(%)"
+set xlabel "Time(ms)\n(There is an offset between the graphs)"
+set output 'Graph3.png'
+set size ratio 0.5
+plot "ATA.post.usage.txt" using 1:2 t "disk-usage" with lines, "cpumon4gnuplot.txt" using 1:2 t "cpu-usage" with lines

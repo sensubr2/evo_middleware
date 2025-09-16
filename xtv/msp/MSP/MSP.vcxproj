@@ -1,0 +1,137 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{13E2B221-C212-4229-A2AA-D55DA323599B}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>MSP</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(DEP_INC_DIR);$(BOOST_INCLUDEDIR);$(BOOST);$(IncludePath);$(VCInstallDir)include;$(VCInstallDir)atlmfc\include;$(WindowsSdkDir)include;$(FrameworkSDKDir)\include</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_LIB;_CRT_SECURE_NO_WARNINGS;XTVSER_CONFIG_CPU_LITTLE_ENDIAN;XTVSER_CONFIG_XTV_ROADMAP_7;ENABLE_XTV6_SUPPORT;snprintf=_snprintf;XTVSER_CONFIG_PROJECT_NAME;XTVSER_CONFIG_MW_NAME;XTVSER_CONFIG_PLATFORM_NAME;XTVSER_CONFIG_CPU_NAME;XTVSER_CONFIG_CPU_BIG_ENDIAN;ENABLE_SYNC_AND_GO;ENABLE_UCCS_SUPPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ShowIncludes>false</ShowIncludes>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="..\common_utils\inc\clist.hpp" />
+    <ClInclude Include="..\common_utils\inc\clock.hpp" />
+    <ClInclude Include="..\common_utils\inc\cloggedobject.hpp" />
+    <ClInclude Include="..\common_utils\inc\cmutex.hpp" />
+    <ClInclude Include="..\common_utils\inc\cobject.hpp" />
+    <ClInclude Include="..\common_utils\inc\ctime.hpp" />
+    <ClInclude Include="..\common_utils\inc\list.h" />
+    <ClInclude Include="..\content_util\code\inc\content_util.h" />
+    <ClInclude Include="..\msp_core\inc\cdownloadsession.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasession.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionalarmmgr.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessioncahelper.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessioncontext.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessioncontextmgr.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessioneventmgr.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionfactory.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionmgr.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionnotificationmgr.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionnwmonitor.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionscheduler.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionview.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmediasessionviewmgr.hpp" />
+    <ClInclude Include="..\msp_core\inc\cmsphelper.hpp" />
+    <ClInclude Include="..\msp_core\inc\cnotifyclient.hpp" />
+    <ClInclude Include="..\msp_core\inc\ctranscodesession.hpp" />
+    <ClInclude Include="..\msp_core\inc\ctransfersession.hpp" />
+    <ClInclude Include="..\msp_core\inc\msp.h" />
+    <ClInclude Include="..\msp_core\inc\mspif.h" />
+    <ClInclude Include="..\msp_core\inc\mspinc.h" />
+    <ClInclude Include="..\msp_core\inc\mspinttypes.h" />
+    <ClInclude Include="..\msp_core\inc\msptypes.h" />
+    <ClInclude Include="stdafx.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\msp_core\src\cmediasession.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionalarmmgr.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessioncahelper.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessioncontext.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessioncontextmgr.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessioneventmgr.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionfactory.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionmgr.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionnotificationmgr.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionnwmonitor.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionscheduler.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionview.cpp" />
+    <ClCompile Include="..\msp_core\src\cmediasessionviewmgr.cpp" />
+    <ClCompile Include="..\msp_core\src\cmsphelper.cpp" />
+    <ClCompile Include="..\msp_core\src\cnotifyclient.cpp" />
+    <ClCompile Include="..\msp_core\src\ctranscodesession.cpp" />
+    <ClCompile Include="..\msp_core\src\ctransfersession.cpp" />
+    <ClCompile Include="..\msp_core\src\msp.cpp" />
+    <ClCompile Include="..\msp_core\src\mspif.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

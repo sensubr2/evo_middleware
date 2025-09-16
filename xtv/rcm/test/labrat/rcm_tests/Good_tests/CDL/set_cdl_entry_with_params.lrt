@@ -1,0 +1,16 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MY_XCATALOG_SetCDLEntry()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="pEntry" Type="CDL_PARTIAL_ENTRY*" TId="E_LRT_SER_TYPE_CDL_PARTIAL_ENTRY" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="_CDL_PARTIAL_ENTRY" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub1 Name="prog_id" Type="XPROGRAM_ID" TId="E_LRT_SER_TYPE_XPROGRAM_ID" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="g_prog_id1" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_prog_id1" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="INOUT"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" Union="FALSE" Callback="" CSharpType="ushort" Value="g_prog_handle1" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_prog_handle1" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="INOUT"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="g_expected_size_600" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_expected_size_600" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1" InOut="INOUT"&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XCATALOG_SetCDLEntry()</Function_x0020_Name>
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

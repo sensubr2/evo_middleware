@@ -1,0 +1,221 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>init.lrt</Name>
+    <FullName>.\General\init.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>createAssignLiveJob.lrt</Name>
+    <FullName>.\General\createAssignLiveJob.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>4</NumberOfInParameters>
+    <InParameter1Name>in_channel_id.Input</InParameter1Name>
+    <InParameter1XML>&lt;Sub6 Name="in_channel_id" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="TRUE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="TRUE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub6&gt;</InParameter1XML>
+    <InParameter2Name>in_strategy.Input</InParameter2Name>
+    <InParameter2XML>&lt;Sub3 Name="in_strategy" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x10" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="4" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter2XML>
+    <InParameter3Name>in_priority.Input</InParameter3Name>
+    <InParameter3XML>&lt;Sub3 Name="in_priority" Type="XPRIORITY" TId="E_LRT_SER_TYPE_XPRIORITY" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="5" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="4" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter3XML>
+    <InParameter4Name>in_specific_tuner_id.Input</InParameter4Name>
+    <InParameter4XML>&lt;Sub3 Name="in_specific_tuner_id" Type="RCM_RESOURCE_INSTANCE_ID" TId="E_LRT_SER_TYPE_RCM_RESOURCE_INSTANCE_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="4" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter4XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>copy_g_job_handle_2_g_live_job.lrt</Name>
+    <FullName>.\General\copy_g_job_handle_2_g_live_job.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>CheckTunerIdAndAssignmentState.lrt</Name>
+    <FullName>.\General\CheckTunerIdAndAssignmentState.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>job_handle.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="job_handle" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_job_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_tuner_id.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub5 Name="in_tuner_id" Type="RCM_RESOURCE_INSTANCE_ID" TId="E_LRT_SER_TYPE_RCM_RESOURCE_INSTANCE_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub5&gt;</InParameter2XML>
+    <InParameter3Name>in_tuner_state.Input</InParameter3Name>
+    <InParameter3XML>&lt;Sub6 Name="in_tuner_state" Type="RCM_USE_ASSIGNMENT_STATE" TId="E_LRT_SER_TYPE_RCM_USE_ASSIGNMENT_STATE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_RCM_USE_ASSIGNMENT_STATE_ASSIGNED" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="5" HandleInput="DEC" Enum="_RCM_USE_ASSIGNMENT_STATE" RealLen="1"&gt;&lt;/Sub6&gt;</InParameter3XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>createAssignRecJob.lrt</Name>
+    <FullName>.\General\createAssignRecJob.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>5</NumberOfInParameters>
+    <InParameter1Name>in_prog_id.Param</InParameter1Name>
+    <InParameter1XML>&lt;Sub1 Name="in_prog_id" Type="XPROGRAM_ID" TId="E_LRT_SER_TYPE_XPROGRAM_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter1XML>
+    <InParameter2Name>in_prog_handle.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub1 Name="in_prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter2XML>
+    <InParameter3Name>in_start_time.Param</InParameter3Name>
+    <InParameter3XML>&lt;Sub1 Name="in_start_time" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter3XML>
+    <InParameter4Name>in_duration.Param</InParameter4Name>
+    <InParameter4XML>&lt;Sub1 Name="in_duration" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter4XML>
+    <InParameter5Name>in_record_state.Param</InParameter5Name>
+    <InParameter5XML>&lt;Sub1 Name="in_record_state" Type="XUCHAR" TId="E_LRT_SER_TYPE_XUCHAR" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="E_RECORD_STATE_BODY" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter5XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>CheckTunerIdAndAssignmentState.lrt</Name>
+    <FullName>.\General\CheckTunerIdAndAssignmentState.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>job_handle.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="job_handle" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_job_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_tuner_id.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub5 Name="in_tuner_id" Type="RCM_RESOURCE_INSTANCE_ID" TId="E_LRT_SER_TYPE_RCM_RESOURCE_INSTANCE_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub5&gt;</InParameter2XML>
+    <InParameter3Name>in_tuner_state.Input</InParameter3Name>
+    <InParameter3XML>&lt;Sub6 Name="in_tuner_state" Type="RCM_USE_ASSIGNMENT_STATE" TId="E_LRT_SER_TYPE_RCM_USE_ASSIGNMENT_STATE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_RCM_USE_ASSIGNMENT_STATE_ASSIGNED" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="5" HandleInput="DEC" Enum="_RCM_USE_ASSIGNMENT_STATE" RealLen="1"&gt;&lt;/Sub6&gt;</InParameter3XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>IsSameTransportStream_with_params.lrt</Name>
+    <FullName>.\General\IsSameTransportStream_with_params.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_is_same.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_is_same" Type="XBOOL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="xbool" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>CreateAssignDaJob_no_tuner.lrt</Name>
+    <FullName>.\General\CreateAssignDaJob_no_tuner.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_channel.Input</InParameter1Name>
+    <InParameter1XML>&lt;Sub6 Name="in_channel" Type="XULONG" Len="1" InOut="IN" Union="TRUE" Callback="" CSharpType="uint" Value="3" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="TRUE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub6&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>copy_g_job_handle_2_g_da_job.lrt</Name>
+    <FullName>.\General\copy_g_job_handle_2_g_da_job.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>RCM_SetJobStrategy.lrt</Name>
+    <FullName>.\General\RCM_SetJobStrategy.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>2</NumberOfInParameters>
+    <InParameter1Name>in_job_handle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_live_job" ExpectedValue="" IsExpGetRef="" IsGetRef="g_live_job" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_job_strategy.Input</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="in_job_strategy" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x4" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>RCM_SetJobPriority.lrt</Name>
+    <FullName>.\General\RCM_SetJobPriority.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>2</NumberOfInParameters>
+    <InParameter1Name>in_job_handle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_live_job" ExpectedValue="" IsExpGetRef="" IsGetRef="g_live_job" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_job_priority.Input</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="in_job_priority" Type="E_JOB_PRIORITY" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_JOB_PRIORITY_EPG_SCREENS" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_E_JOB_PRIORITY" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>RCM_SetJobPriority_send_instruction.lrt</Name>
+    <FullName>.\General\RCM_SetJobPriority_send_instruction.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>2</NumberOfInParameters>
+    <InParameter1Name>in_job_handle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_da_job" ExpectedValue="" IsExpGetRef="" IsGetRef="g_da_job" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_job_priority.Input</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="in_job_priority" Type="E_JOB_PRIORITY" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_JOB_PRIORITY_DATA_ACQUISITION_HIGH_ABOVE_EPG_SCREEN" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_E_JOB_PRIORITY" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>RCM_GetNextInstruction.lrt</Name>
+    <FullName>.\General\RCM_GetNextInstruction.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_instrucntion_itr.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_instrucntion_itr" Type="RCM_INSTRUCTION_ITERATOR" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_instruction_itr" ExpectedValue="" IsExpGetRef="" IsGetRef="g_instruction_itr" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>validate_returned_value.lrt</Name>
+    <FullName>.\General\validate_returned_value.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>2</NumberOfInParameters>
+    <InParameter1Name>in_param2validate.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_param2validate" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_instructed_job" ExpectedValue="" IsExpGetRef="" IsGetRef="g_instructed_job" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_expected_validate.Input</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="in_expected_validate" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_live_job" ExpectedValue="" IsExpGetRef="" IsGetRef="g_live_job" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>CheckTunerIdAndAssignmentState.lrt</Name>
+    <FullName>.\General\CheckTunerIdAndAssignmentState.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>job_handle.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="job_handle" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_da_job" ExpectedValue="" IsExpGetRef="" IsGetRef="g_da_job" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_tuner_id.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub5 Name="in_tuner_id" Type="RCM_RESOURCE_INSTANCE_ID" TId="E_LRT_SER_TYPE_RCM_RESOURCE_INSTANCE_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub5&gt;</InParameter2XML>
+    <InParameter3Name>in_tuner_state.Input</InParameter3Name>
+    <InParameter3XML>&lt;Sub6 Name="in_tuner_state" Type="RCM_USE_ASSIGNMENT_STATE" TId="E_LRT_SER_TYPE_RCM_USE_ASSIGNMENT_STATE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_RCM_USE_ASSIGNMENT_STATE_PENDING" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="5" HandleInput="DEC" Enum="_RCM_USE_ASSIGNMENT_STATE" RealLen="1"&gt;&lt;/Sub6&gt;</InParameter3XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>term.lrt</Name>
+    <FullName>.\General\term.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

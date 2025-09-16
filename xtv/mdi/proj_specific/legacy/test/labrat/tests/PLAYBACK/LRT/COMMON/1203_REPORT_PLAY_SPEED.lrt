@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.PlayDriver</executerName>
+    <executerRealName>Control.PlayDriver</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaReportPlaybackSpeed()" Direction="ACTIVE">
+        <Param Name="contextHandle" Type="META_CONTEXT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="playConHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="playConHandle.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="playbackSpeed" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="playSpeed" ExpectedValue="" IsExpGetRef="" IsGetRef="playSpeed.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

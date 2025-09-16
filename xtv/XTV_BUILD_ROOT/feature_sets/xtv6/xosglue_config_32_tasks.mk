@@ -1,0 +1,3 @@
+ifdef TestTools
+XTV_PROJECT_DEFINES += XOSGLUE_CONFIG_32_TASKS
+endif

@@ -1,0 +1,28 @@
+The scenario tested is:
+
+time   0	 	    100                   110
+					 |                     |  
+Live ---------------------------------------
+B					 |---------------------|
+C					 |---------------------| 
+
+Rec B is a booking for a future event on ch.2 from time 100 to 110.  Time units is in seconds.
+Rec C is a booking for a future event on ch.3 from time 100 to 110.
+Live is in on ch.1
+Priorities: B > C
+
+The test starts at time 0. 
+Live has a tuner assigned to it.
+Rec B is in SGT and has a tuner assigned.
+Rec C is in SGT and has a tuner assigned.
+
+The test then changes the time to 40 and verifies that a CONFLICT_OPENED notification is sent
+form the RCM to the EPG.
+The EPG opens a conflict session and queries conflict information.
+Affecting jobs are B, C
+Monitored job is the live job on ch. 1.
+
+The test cancels live viewing, and releases the conflict handles.
+
+Next, the test sets the time as 100 and updates B and C as recordings in BODY, and verifies
+that a snatch request is performed by RCM, and that rec C starts.

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___x_p_v_r___i_n_i_t___t_e_s_t_s" kind="group">
+    <compoundname>XPVR_INIT_TESTS</compoundname>
+    <title>[1] xpvr init Tests</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___x_p_v_r___i_n_i_t___t_e_s_t_s_1gd02717acb2b9e78be123f6cd99e4704d" prot="public" static="no">
+        <name>XPVR_INIT_TERM_1</name>
+        <initializer>&quot;[1.1] Initialize and Termination test case&quot;</initializer>
+        <briefdescription>
+<para>Initialize and Termination of dependent and PVR modules. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="177" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="177" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Test xpvr init/term and changes between different operation modes. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

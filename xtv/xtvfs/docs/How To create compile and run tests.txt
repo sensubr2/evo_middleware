@@ -1,0 +1,159 @@
+updated: 24/11/2009
+		 13/03/2014 - NSV, add disk_type: partition_disk
+
+Configuring the stream:
+=======================
+
+1. Open cygwin
+	* Do not use cygwin from O:\<view>\ti_drivers_vob\build_root_comp
+	  rebasing process will fail if you do
+2. Navigate to O:/<view>
+3. Run the script rebase.sh as following:
+	XTV_Low_Level_VOB/XTVFS_Comp/rebase.sh <platform>
+	platform - is one of the following tags: NWNP / FUSION / MOR
+		if no tag is used, stream will be configured to NWNP (=PC)
+ 
+note
+~~~~~
+when compiling a new version with changes in components baselines, 
+make sure to update the script "rebase.sh" in:
+ O:\<view>\XTV_Low_Level_VOB\XTVFS_Comp
+
+InterComponents_20.0.77_rel5_InterCompnents_main_Int
+xdat_comp_2.0.11_xdat_main_Int
+Xdebug_Comp_23.0.35_xdebug_main_Int
+XINC_comp_13.35.9b_xinc_FXSNT_Shrek2_mnt
+
+Compiling a cunit test for pc:
+==============================
+1. Add the NWNP_BLD to the configuration of the stream
+2. Navagate to O:\<view>\ti_drivers_vob\build_root_comp at the explorer and double-click cygwin
+3. Compile with compilation command: 
+	 ./NWNP/nds/xtvser/xtvfs/compile.sh <destination> <init> <VS=_vs8>
+  destination - files will be copied to this location. This location will not be created by the script, make sure it already exists.
+  init - using this flag will copy all files, ommiting it will copy only the xtvfs_process.exe.
+  VS - the version of the Visual Studio to compile with. Default is VS6.
+
+#Example#
+./NWNP/nds/xtvser/xtvfs/compile.sh c:/tests/temp init
+this command will compile the tests, and copy all relevant files to c:/tests/temp
+
+###NOTE THE FORWARD SLASHES!###
+
+After compilation with "init" The directory created should look like this :
+<DIR> 	groups                  		# Directory that contains the group files 
+            	run_tests.bat		# Script to run the test
+   	run_tests_debugger.bat	# Script to run the test in the debugger
+<DIR>	suites			# Directory that contains the suites files.
+	xtvfs_process.exe
+		# 
+The executable 
+	tests.cfg			# The configuration file
+
+Runing a cunit test:
+===================
+Two options exist for running a group of tests, both options are to be run from the command line(cmd) utility.
+
+Now, we change to the directory to which we copied the files (command line parameter 1 for the compile.sh script).
+1. Open command line utility
+( The command line utility is activated through Start-> run...and write cmd in the textbox )
+
+2. Set location to the directory where the files were located to (i.e. c:/tests/temp)
+
+3. Use command:
+	a) Without debugger -  run_tests.bat <group_name>
+		For example:  run_tests.bat .\groups\fast.grp
+
+	b) With debugger - run_tests_debugger.bat <group_name>
+		For example:  run_tests_debugger.bat .\groups\development.grp
+
+4. To see results double click xtvfs-Results.xml 
+( make sure the 4 files CUnit-List.xsl, CUnit-Run.dtd, CUnit-Run.xsl & CUnit-List.dtd are in the directory as well)
+
+
+Terms :
+=======
+Group - an ordered list of suites to be run.
+a group will be represented by a file, in which each line will contain the filename of a suite. The syntax of the file
+will be the same as the syntax of the suite file ('#' for comments and '^' for EOF).
+
+Suite - an ordered list of tests to be run. 
+A suite will be represented by a file, the name of the suite will be its filename. Each line in the file
+will be the name of a test (the name of the function as it appears in the C files). The file will end with a line that
+contains the symbol '^'. 
+Each line that starts with the symbol '#', will be ignored (this is used for comments).
+
+
+Developing a test : 
+===================
+Developing a test is to be done using the file DevelopmentTest.c.
+Running the test is by running the development group. 
+
+Adding a test to a suite :
+==========================
+1. Add the test to src.mk (in the \test\cunit\src.mk for Windows tests, and in \test\cunit\src.mk for FUSION tests).
+2. Add the test to xtvfS_tests_all.h
+3. Add the test to the relevant suite.
+
+Changing a configuration :
+==========================
+The configuration of the tests to run is in the file tests.cfg.
+In each line in the file, appears a command line argument followed by a comment, which explains its role.
+For example : 
+-disk_name=/dev/hda	    There are four possible names:/dev/hda, /dev/hdb, /dev/hdc, /dev/hdd. /dev/hda is the internal disk
+-disk_type=file_disk    the type of the disk emulation (real_disk, file_disk, partition_disk)
+-span=XtvFsPc.dsk0      the name of the file disk, or the number of physical drive separated by commas.
+-size=503316480 	the size of the emulated disk in blocks.
+-disk_alloc_size=0      the size of the pre - allocated space for file disk in MB's (1024*1024)
+-disk_name=/dev/hdb   	this means that the following parameters related to an external disk
+-disk_type=file_disk    the type of the disk emulation (real_disk,file_disk)
+-span=XtvFsPc.dsk1		the name of the file disk
+-size=503316480 	the size of the emulated disk in blocks.
+-disk_alloc_size=0	the size of the pre - allocated space for file disk in MB's (1024*1024)
+
+This configuration is for running over two file disks, where the internal (primary) is in file XtvFsPc.dsk0, 
+and the external is XtvFsPc.dsk1. Both disks are of size 240GB, and no pre allocation of the files is done.
+
+Example two :
+-disk_name=/dev/hda     this mean that the following parameters relate to the internal disk
+-disk_type=real_disk    the type of the disk emulation (real_disk,file_disk)
+-span=1,2	        the name of the file disk, or the number of physical drive separated by commas.
+-size=503316480 	the size of the emulated disk in blocks.
+-disk_alloc_size=0      the size of the pre - allocated space for file disk in MB's (1024*1024)
+-disk_name=/dev/hdb   this means that the following parameters related to an external disk
+-disk_type=file_disk    the type of the disk emulation (real_disk,file_disk)
+-span=XtvFsPc.dsk1	the name of the file disk, or the number of physical drive separated by commas.
+-size=503316480 	the size of the emulated disk in blocks.
+-disk_alloc_size=0	the size of the pre - allocated space for file disk in MB's (1024*1024)
+
+This configuration is for running over one real disk and one file disk, where the internal (primary) is in file real disk, and the external is  XtvFsPc.dsk1. Both disks are of size 240GB, and no pre allocation of the file XtvFsPc.dsk1 is done. The real disk is spanned over two physical disks, numbered 1 and 2 in the Windows Disk Management tool.
+
+
+To compile cunit tests for Fusion
+==================================
+1. Need to add to the configuration 
+	XTVFS_BLD_OS17.0.4_XTVFS_MAIN_2_Int
+	XTVFS_ALL_pre_delivery_all_symlink_msd_edinur_XTVFS_MAIN_2	
+	In addition to other component for fusion
+	Note: if there is conflict of CUNIT you should use cunit baseline CUNIT2.1.0_CUnit-2.1.0_MAIN_Int
+2. in linux go to /view/<view tag>/vobs/FUSIONOS/XTVFS/build
+3. run ./sbldn.sh to compile xtvfs.ko and xtvfs_format
+4. run ./build_test.sh to compile the xtvfs_process
+5. Take the relevant .grp and .sut files and add it to the stb_storage folder in order to run the tests. 
+
+
+Troubleshooting
+===============
+
+Make sure that in file disk state you work over an NTFS partition, and not FAT32 
+--------------------------------------------------------------------------------
+when working on a file disk, where the file resides on a FAT32 partition, seeking to a point after the end of file will fail, which will cause the tests to fail. 
+ 
+
+Install MS SDK on the PC used for compilation
+---------------------------------------------
+In order to compile the xtvfs you need to install SDK in the following way:
+
+        U:\Microsoft Platform SDK August 2002\PLATSDK\home.htm
+
+	Windows SDK->Install this SDK->Continue->Accept

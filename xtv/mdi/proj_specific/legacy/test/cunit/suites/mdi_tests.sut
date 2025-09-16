@@ -1,0 +1,13 @@
+Transcoding
+#RecordPlayClear
+#RecordPlayScr
+
+# comment:	DO NOT RUN RecordPlayScrPF!  - it is not working properly yet!
+#			Need to simulate the PF better - as it is now I just don't call stop record but this is not enough because the files are
+#			still open and the context still in use - thus when PFR is called I can't rename and perform things on XME 
+#			Need to prevent the deletion of XME (as part of stopRecord) or manipulate from test: i.e: 
+#			rename XME->temp, close recording. rename tmp to XME and perform PFR....
+#			or - call metaData init again??
+#RecordPlayScrPF
+#ParsePmtPDL
+#PdlConversion commnet: test is not automatic

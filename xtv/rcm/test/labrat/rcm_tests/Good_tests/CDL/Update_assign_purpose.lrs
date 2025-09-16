@@ -1,0 +1,53 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>new_Rcm_BeginBatchUpdate.lrt</Name>
+    <FullName>..\General\new_Rcm_BeginBatchUpdate.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>1</NumberOfOutParameters>
+    <OutParameter1Name>out_batch_update.Param</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="out_batch_update" Type="RCM_BATCH_UPDATE_HANDLE*" TId="E_LRT_SER_TYPE_RCM_BATCH_UPDATE_HANDLE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="local_batch_update.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <OutParameter1Merge>1</OutParameter1Merge>
+    <NumberOfContextParameters>1</NumberOfContextParameters>
+    <ContextParameter1Name>in_executer_name</ContextParameter1Name>
+    <ContextParameter1Value>labrat_rcm.MSP</ContextParameter1Value>
+  </LrsTable>
+  <LrsTable>
+    <Name>Update_assign_purpose.lrt</Name>
+    <FullName>.\Update_assign_purpose.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>in_batch_update.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_batch_update" Type="RCM_BATCH_UPDATE_HANDLE" TId="E_LRT_SER_TYPE_RCM_BATCH_UPDATE_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="local_batch_update" ExpectedValue="" IsExpGetRef="" IsGetRef="local_batch_update.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter1Merge>1</InParameter1Merge>
+    <InParameter2Name>in_job_handle.Param</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_job_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <InParameter2Merge>1</InParameter2Merge>
+    <InParameter3Name>in_assign_purpose.Param</InParameter3Name>
+    <InParameter3XML>&lt;Sub2 Name="in_assign_purpose" Type="RCM_ASSIGN_PURPOSE" TId="E_LRT_SER_TYPE_RCM_ASSIGN_PURPOSE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_assign_purpose" ExpectedValue="" IsExpGetRef="" IsGetRef="g_assign_purpose" IsSetRef="" ChildSelected="FALSE" UnionIndex="8" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;</InParameter3XML>
+    <InParameter3Merge>1</InParameter3Merge>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>new_Rcm_EndBatchUpdate.lrt</Name>
+    <FullName>..\General\new_Rcm_EndBatchUpdate.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_batch_handle.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_batch_handle" Type="RCM_BATCH_UPDATE_HANDLE" TId="E_LRT_SER_TYPE_RCM_BATCH_UPDATE_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="local_batch_update" ExpectedValue="" IsExpGetRef="" IsGetRef="local_batch_update.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter1Merge>1</InParameter1Merge>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>1</NumberOfContextParameters>
+    <ContextParameter1Name>in_executer_name</ContextParameter1Name>
+    <ContextParameter1Value>labrat_rcm.MSP</ContextParameter1Value>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrsTableData>

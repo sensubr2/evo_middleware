@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioPropertySheet
+	ProjectType="Visual C++"
+	Version="8.00"
+	Name="CTM_FT"
+	>
+	<Tool
+		Name="VCCLCompilerTool"
+		AdditionalIncludeDirectories="&quot;$(PDL_XTV_HOME)/nds/include&quot;;&quot;$(PDL_XTV_HOME)/nds/xtvser/inc&quot;;&quot;$(PDL_XTV_HOME)/nds/xtvser/impexp/export&quot;;&quot;$(PDL_XTV_HOME)/opentv/include&quot;;&quot;$(PDL_XTV_HOME)/nds/xtvser/mediastreamer/inc&quot;;&quot;$(PDL_XTV_HOME)/nds/xtvser/ctm/CTM/include&quot;;&quot;$(PDL_XTV_HOME)/nds/xtvser/ctm/FT/include&quot;;&quot;$(PDL_XTV_HOME)/nds/xtvser/ctm/Internals/include&quot;;&quot;$(PDL_XTV_HOME)/nds/xtvser/ctm_ft/ctm/ctm/Externals/include&quot;"
+		PreprocessorDefinitions="XTVSER_FEATURE_PDL;XTVSER_CONFIG_PROJECT_SKY_PLUS;XTVSER_CONFIG_PLATFORM_PC;USE_IP_VOD_TYPES;XTVSER_CONFIG_XTV_ROADMAP_7"
+		WarningLevel="3"
+		DisableSpecificWarnings="4127;4512"
+	/>
+</VisualStudioPropertySheet>

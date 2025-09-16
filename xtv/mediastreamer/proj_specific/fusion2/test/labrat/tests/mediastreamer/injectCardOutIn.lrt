@@ -1,0 +1,19 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>LRT_MSM_RANGE_SimCardOutIn(retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>1</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>lrt_msm_range</Api_x0020_Name>
+    <Function_x0020_Name>LRT_MSM_RANGE_SimCardOutIn()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_MSM_RANGE_SimCardOutIn()" Direction="ACTIVE" ReturnType="int" ReturnTId="E_LRT_SER_TYPE_int" CSharpType="int"&gt;&lt;Return Name="retVal" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

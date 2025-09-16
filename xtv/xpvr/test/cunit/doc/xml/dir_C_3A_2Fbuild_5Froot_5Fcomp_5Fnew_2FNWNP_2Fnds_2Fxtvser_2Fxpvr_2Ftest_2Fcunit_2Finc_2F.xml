@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="dir_C_3A_2Fbuild_5Froot_5Fcomp_5Fnew_2FNWNP_2Fnds_2Fxtvser_2Fxpvr_2Ftest_2Fcunit_2Finc_2F" kind="dir">
+    <compoundname>C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/</compoundname>
+    <innerfile refid="xpvr__test__description_8h">xpvr_test_description.h</innerfile>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/"/>
+  </compounddef>
+</doxygen>

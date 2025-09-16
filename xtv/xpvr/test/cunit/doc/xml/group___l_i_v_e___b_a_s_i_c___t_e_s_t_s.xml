@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s" kind="group">
+    <compoundname>LIVE_BASIC_TESTS</compoundname>
+    <title>Basic Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g05c6b7364681653c28a3222c7e9614a0" prot="public" static="no">
+        <name>LiveStart_Test_case_1</name>
+        <initializer>&quot;[2.1] Test start live(Tuner:assigned, Xconn:sync)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is assigned and connection configure,run, stop and free are sync. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="200" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="200" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1ge8b1dde16c206020acad6c4a130c544b" prot="public" static="no">
+        <name>LiveStart_Test_case_2</name>
+        <initializer>&quot;[2.2] Test start live(Tuner:pending, Xconn:sync)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is Pending and connection configure,run, stop and free are sync. In this case a notification is sent after some time to retry for the tuner and bring out from the RCM Retry state then ensuring live has started. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="202" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="202" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g9a703d529efea3decf8740cfc8ff95dc" prot="public" static="no">
+        <name>LiveStart_Test_case_3</name>
+        <initializer>&quot;[2.3] Test start live(Tuner:assigned, Xconn:async)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is Assigned, connection configure is Async and connection run, stop and free are Sync. In this case the connection is established asynchronously. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="207" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="207" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___l_i_v_e___b_a_s_i_c___t_e_s_t_s_1g4808b358610d7f4cc49bd8a86751a81c" prot="public" static="no">
+        <name>LiveStart_Test_case_4</name>
+        <initializer>&quot;[2.4] Test start live(Tuner:assigned, Xconn:undef)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is Assigned and connection configure,run, stop and free are undefined. This case handles with the situation of failure of the connection. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="210" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="210" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Basic tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

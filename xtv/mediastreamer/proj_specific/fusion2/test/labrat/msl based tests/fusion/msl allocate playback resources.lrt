@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_MFS_CloneVfileByHandle()" Direction="ACTIVE">
+        <Param Name="vfileHandle" Type="MSM_MFS_VFILE_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="recordingLocatorHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="recordingLocatorHandle.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="isTemp" Type="bool" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="bool" Value="Temporary" ExpectedValue="" IsExpGetRef="" IsGetRef="Temporary.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="isKeepTracking" Type="bool" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="bool" Value="keepTracking" ExpectedValue="" IsExpGetRef="" IsGetRef="keepTracking.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pNewVfileHandle" Type="MSM_MFS_VFILE_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="vfileHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pNewVfileLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="vfileLocator.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_BEM_CreateDestLocator()" Direction="ACTIVE">
+        <Param Name="connection" Type="BEM_OC_OUTPUT_CONNECTION_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="dest" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="destinationLocator.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_MDM_QueryConcurrency()" Direction="ACTIVE">
+        <Param Name="jobInfo" Type="JOB_CONCURRENT_INFO" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="job_concurrent_info" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="job_type" Type="SYSTEMJOB_Type" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="SYSTEMJOB_TYPE_PLAYBACK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="SYSTEMJOB_TYPE_TAG" />
+          <Sub1 Name="source_locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="vfileLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="vfileLocator.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          <Sub1 Name="destination_locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="destinationLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="destinationLocator.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          <Sub1 Name="reuse_mdm_handle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="preserve_mdm_handle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="mdm_handle" Type="uint32_t*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+        </Param>
+        <Param Name="mdmHandle" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="playMdmHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

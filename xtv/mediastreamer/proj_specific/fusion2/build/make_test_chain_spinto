@@ -1,0 +1,21 @@
+#! /bin/sh
+make \
+NDS_BUILD_ROOT=$PWD/output \
+NDS_PLATFORM=p_bcm_mipsr4k_lnux_eb \
+NDS_STB=b_bcm_lnux_97038_c0 \
+NDS_PROJECT=test_chain \
+NDS_HOST=linux \
+NDS_BUILD_TYPE=debug \
+PRODUCT_IDENTIFIER=FusionII \
+NDS_LOCATION=CF \
+MEM_ALLOC=os_malloc \
+NFS_BUILD_DIR=/mnt/ms/stb_storage/ms_sam7411_fs/build/$USER \
+CDI_VERSION=b4_issue4_4 \
+ENABLE_DISK=true \
+ENABLE_PVR=true \
+HIGH_API=xtt432 \
+$@
+
+
+
+

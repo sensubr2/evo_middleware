@@ -1,0 +1,4 @@
+BUILD_SYSTEM/FUSION_PROFILE/mw_projects/BSKYB_ADSMART.mk
+CMS_INTEGRATION/msa/build/integration/msl/services/msl/msl_srv_subst.c
+CMS_INTEGRATION/msa/build/integration/msl/services/msl/msl_srv_mdm.c
+BUILD_SYSTEM/COMMON_MAKEFILES/projects/fusion2/makefile

@@ -1,0 +1,11 @@
+213[10], 402[5], 403[5]              *0 //   scr 10, scr 5, scr 5
+211[10], 213[10]              *1 // scr 10 min, scr 10 min
+211[10], 213[10], 312[10]         *2 // scr 10 min , scr 10 min, clr 10 min
+303[30], 213[10], 211[10], 402[5], 403[5]    *3 // scr 30 min, scr 10 min, scr 10 min, scr 5, scr 5
+402[5], 404[5], 403[5]         *4 // scr 5 min, clr 5 min (Not good for FOXTEL), scr 5 min
+211[10], 213[10], 402[5]              *5 // scr 10 min, scr 10 min, scr 5 min
+303[30], 213[10], 211[10], 312[10], 402[5], 403[5]  *6 //  scr 30min, scr 10 min, scr 10min, clr 10min, scr 5min, scr 5min
+213[10], 211[10], 402[5], 403[5]    *7 // scr 10 min, scr 10 min, scr 5, scr 5
+
+
+

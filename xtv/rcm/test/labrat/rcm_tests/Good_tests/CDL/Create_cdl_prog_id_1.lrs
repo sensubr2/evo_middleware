@@ -1,0 +1,78 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>set_cdl_creation_params.lrt</Name>
+    <FullName>.\set_cdl_creation_params.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>in_prog_id.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_prog_id" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter1Merge>1</InParameter1Merge>
+    <InParameter2Name>in_prog_handle.Param</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="in_prog_handle" Type="unsigned short*" TId="E_LRT_SER_TYPE_unsignedshort" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <InParameter2Merge>1</InParameter2Merge>
+    <InParameter3Name>in_cdl_expected_size.Param</InParameter3Name>
+    <InParameter3XML>&lt;Param Name="in_cdl_expected_size" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="600" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter3XML>
+    <InParameter3Merge>1</InParameter3Merge>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>set_cdl_entry_with_params.lrt</Name>
+    <FullName>.\set_cdl_entry_with_params.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>in_prog_id.Param</InParameter1Name>
+    <InParameter1XML>&lt;Sub1 Name="in_prog_id" Type="XPROGRAM_ID" TId="E_LRT_SER_TYPE_XPROGRAM_ID" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="g_prog_id1" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_prog_id1" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="IN"&gt;&lt;/Sub1&gt;</InParameter1XML>
+    <InParameter1Merge>2</InParameter1Merge>
+    <InParameter2Name>in_prog_handle.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub1 Name="in_prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" Union="FALSE" Callback="" CSharpType="ushort" Value="g_prog_handle1" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_prog_handle1" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="IN"&gt;&lt;/Sub1&gt;</InParameter2XML>
+    <InParameter2Merge>4</InParameter2Merge>
+    <InParameter3Name>in_cdl_expected_size.Param</InParameter3Name>
+    <InParameter3XML>&lt;Sub1 Name="in_cdl_expected_size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="g_expected_size_600" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_expected_size_600" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="IN"&gt;&lt;/Sub1&gt;</InParameter3XML>
+    <InParameter3Merge>8</InParameter3Merge>
+    <NumberOfOutParameters>3</NumberOfOutParameters>
+    <OutParameter1Name>out_cdl_prog_id.Param</OutParameter1Name>
+    <OutParameter1XML>&lt;Sub1 Name="out_cdl_prog_id" Type="XPROGRAM_ID" TId="E_LRT_SER_TYPE_XPROGRAM_ID" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="out_cdl_prog_id.Local" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="OUT"&gt;&lt;/Sub1&gt;</OutParameter1XML>
+    <OutParameter1Merge>2</OutParameter1Merge>
+    <OutParameter2Name>out_cdl_prog_handle.Param</OutParameter2Name>
+    <OutParameter2XML>&lt;Sub1 Name="out_cdl_prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="out_cdl_prog_handle.Local" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="OUT"&gt;&lt;/Sub1&gt;</OutParameter2XML>
+    <OutParameter2Merge>4</OutParameter2Merge>
+    <OutParameter3Name>out_prog_cdl_size.Param</OutParameter3Name>
+    <OutParameter3XML>&lt;Sub1 Name="out_prog_cdl_size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="out_cdl_expected_size.Local" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1" InOut="OUT"&gt;&lt;/Sub1&gt;</OutParameter3XML>
+    <OutParameter3Merge>8</OutParameter3Merge>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>CreateJob_with_params.lrt</Name>
+    <FullName>..\General\CreateJob_with_params.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>4</NumberOfInParameters>
+    <InParameter1Name>in_job_type.Param</InParameter1Name>
+    <InParameter1XML>&lt;Sub1 Name="in_job_type" Type="RCM_JOB_TYPE" TId="E_LRT_SER_TYPE_RCM_JOB_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_RCM_JOB_TYPE_CDL" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="_RCM_JOB_TYPE" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter1XML>
+    <InParameter1Merge>1</InParameter1Merge>
+    <InParameter2Name>in_prog_handle.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub3 Name="in_prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="out_cdl_prog_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="out_cdl_prog_handle.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="4" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter2XML>
+    <InParameter2Merge>1</InParameter2Merge>
+    <InParameter3Name>in_prog_id.Param</InParameter3Name>
+    <InParameter3XML>&lt;Sub3 Name="in_prog_id" Type="XPROGRAM_ID" TId="E_LRT_SER_TYPE_XPROGRAM_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="out_cdl_prog_id" ExpectedValue="" IsExpGetRef="" IsGetRef="out_cdl_prog_id.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="4" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter3XML>
+    <InParameter3Merge>1</InParameter3Merge>
+    <InParameter4Name>in_client_handle.Param</InParameter4Name>
+    <InParameter4XML>&lt;Param Name="in_client_handle" Type="RCM_CLIENT_HANDLE" TId="E_LRT_SER_TYPE_RCM_CLIENT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="msp_client_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="msp_client_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter4XML>
+    <InParameter4Merge>1</InParameter4Merge>
+    <NumberOfOutParameters>1</NumberOfOutParameters>
+    <OutParameter1Name>out_job_handle.Param</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="out_job_handle" Type="XRCM_JOB_HANDLE*" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="g_job_handle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <OutParameter1Merge>1</OutParameter1Merge>
+    <NumberOfContextParameters>1</NumberOfContextParameters>
+    <ContextParameter1Name>in_context</ContextParameter1Name>
+    <ContextParameter1Value>labrat_rcm.MSP</ContextParameter1Value>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrsTableData>

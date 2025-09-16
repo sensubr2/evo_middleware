@@ -1,0 +1,45 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>XRCM_UpdateResolution(conflict_handle=external_conflict_handle, session_handle=session_handle, job=job_handle, action=E_XRCM_RES_ACTION_CANCEL, p_info(info_type=E_XRCM_CANCEL_INFO_TYPE_DEFAULT, cancel_options=E_XRCM_CANCEL_OPTIONS_UNDEF),retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>6</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>x37_gen</Api_x0020_Name>
+    <Function_x0020_Name>XRCM_UpdateResolution()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="XRCM_UpdateResolution()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="conflict_handle" Type="XRCM_CONFLICT_HANDLE" TId="E_LRT_SER_TYPE_XRCM_CONFLICT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="external_conflict_handle" ExpectedValue="" OnError="" Check="" IsGetRef="external_conflict_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="session_handle" Type="XRCM_SESSION_HANDLE" TId="E_LRT_SER_TYPE_XRCM_SESSION_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="session_handle" ExpectedValue="" OnError="" Check="" IsGetRef="session_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="job" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="job_handle" ExpectedValue="" OnError="" Check="" IsGetRef="job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="action" Type="XRCM_RESOLUTION_ACTION" TId="E_LRT_SER_TYPE_XRCM_RESOLUTION_ACTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_XRCM_RES_ACTION_CANCEL" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="_XRCM_RESOLUTION_ACTION" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="p_info" Type="XRCM_CANCEL_INFO*" TId="E_LRT_SER_TYPE_XRCM_CANCEL_INFO" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="_XRCM_CANCEL_INFO" Value="" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;Sub1 Name="info_type" Type="XRCM_CANCEL_INFO_TYPE" TId="E_LRT_SER_TYPE_XRCM_CANCEL_INFO_TYPE" Len="1" Union="FALSE" Callback="" CSharpType="int" Value="E_XRCM_CANCEL_INFO_TYPE_DEFAULT" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="_XRCM_CANCEL_INFO_TYPE" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;Sub1 Name="cancel_options" Type="XRCM_CANCEL_OPTIONS" TId="E_LRT_SER_TYPE_XRCM_CANCEL_OPTIONS" Len="1" Union="FALSE" Callback="" CSharpType="int" Value="E_XRCM_CANCEL_OPTIONS_UNDEF" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="_XRCM_CANCEL_OPTIONS" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>XRCM_CommitResolution(conflict_handle=external_conflict_handle, session_handle=session_handle, only_if_resolved=XFALSE, is_resolved=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>5</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>x37_gen</Api_x0020_Name>
+    <Function_x0020_Name>XRCM_CommitResolution()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="XRCM_CommitResolution()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="conflict_handle" Type="XRCM_CONFLICT_HANDLE" TId="E_LRT_SER_TYPE_XRCM_CONFLICT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="external_conflict_handle" ExpectedValue="" OnError="" Check="" IsGetRef="external_conflict_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="session_handle" Type="XRCM_SESSION_HANDLE" TId="E_LRT_SER_TYPE_XRCM_SESSION_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="session_handle" ExpectedValue="" OnError="" Check="" IsGetRef="session_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="only_if_resolved" Type="XBOOL" TId="E_LRT_SER_TYPE_XBOOL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="XFALSE" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="xbool" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="is_resolved" Type="XBOOL*" TId="E_LRT_SER_TYPE_XBOOL" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="XFALSE" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="xbool*" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_rcm.EPG</executerName>
+    <Minor>0</Minor>
+    <Details>CB_RCM_AddClient_p_client0_perform_instructions(instruction_iterator=?)</Details>
+    <IsActive>false</IsActive>
+    <Number_x0020_Of_x0020_Parameters>1</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>rcm</Api_x0020_Name>
+    <Function_x0020_Name>CB_RCM_AddClient_p_client0_perform_instructions()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CB_RCM_AddClient_p_client0_perform_instructions()" Direction="PASSIVE_MOCK" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="instruction_iterator" Type="RCM_INSTRUCTION_ITERATOR" TId="E_LRT_SER_TYPE_RCM_INSTRUCTION_ITERATOR" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="instruction_itr" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.EPG_Mock</executerRealName>
+  </StepsTable>
+   <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

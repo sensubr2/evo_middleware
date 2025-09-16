@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___a_d_v_a_n_c_e_d" kind="group">
+    <compoundname>ADVANCED</compoundname>
+    <title>Advances Tests</title>
+    <briefdescription>
+<para>xpvr Advanced tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

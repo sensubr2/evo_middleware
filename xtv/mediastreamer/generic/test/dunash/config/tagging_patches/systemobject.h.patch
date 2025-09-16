@@ -1,0 +1,11 @@
+--- ../systemobject.h	2013-10-30 15:45:19.004105000 +0200
++++ systemobject.h	2013-10-30 16:19:24.003122000 +0200
+@@ -1236,7 +1236,7 @@
+   *
+   *  @param[in]     sys_object_handle Handle to the sys object.
+   *  @param[in]     property_id ID of the property to be retrieved.
+-  *  @param[out]    byte_array Pointer to byte array buffer to retrieve data.
++  *  @param[out]    byte_array Pointer to byte array buffer to retrieve data.  {SIZENULL SIZECONST(array_size)}
+   *  @param[in,out] array_size On input, size of array buffer. On output, size
+   *                 of array retrieved.
+   *

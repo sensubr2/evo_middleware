@@ -1,0 +1,311 @@
+# Microsoft Developer Studio Generated Dependency File, included by engine.mak
+
+.\src\utilities.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\tdate.h"\
+	".\inc\utilities.h"\
+	
+
+.\src\xapp_auto.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_ctlg.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_general.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xdebug.h"\
+	"..\..\..\inc\xdebug_api.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xtvser_common.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\..\..\xremote_msg\inc\xremotemsg.h"\
+	"..\..\..\xrpc\inc\xrpc.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_live.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_play.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_push.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_pvr.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_rb.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_rcm.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_sched.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_setup.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_util.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	
+
+.\src\xapp_xquota.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\utilities.h"\
+	".\inc\xapp.h"\
+	".\inc\xapp_config.h"\
+	

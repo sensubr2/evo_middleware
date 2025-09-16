@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s" kind="group">
+    <compoundname>MISC_BASIC_TESTS</compoundname>
+    <title>Basic Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s_1g66ee7f1fd2e7ff37f66d04c285a19dac" prot="public" static="no">
+        <name>PVR_MISC_TESTS_1</name>
+        <initializer>&quot;[8.1] PPC&quot;</initializer>
+        <briefdescription>
+<para>TODO [8.1]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="442" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="442" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___m_i_s_c___b_a_s_i_c___t_e_s_t_s_1g5128f59f4ff1101eb6cb5983e1b484ea" prot="public" static="no">
+        <name>PVR_MISC_TESTS_2</name>
+        <initializer>&quot;[8.2] DTune&quot;</initializer>
+        <briefdescription>
+<para>TODO [8.2]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="443" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="443" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Basic tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

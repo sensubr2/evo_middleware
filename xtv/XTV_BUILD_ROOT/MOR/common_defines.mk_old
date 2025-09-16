@@ -1,0 +1,228 @@
+#############################################################################
+#  Copyright (c) 2005  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  makefile
+#  Version      :
+#  Author       :  STBD CM
+#  Type of file :  makefile
+#  Description  :  Main XTVSER project makefile
+#
+##############################################################################
+#
+#  Modification History
+#  --------------------
+#
+# Preliminary version.
+#
+##############################################################################
+#
+#  Symbols defined in this script
+#  --------------------------------
+#  Name                                 Description
+#  ----                                 -----------
+#  CUSTOMER_ID                          Used as part of CASM - but might be used
+#                                       by other components in the future.
+#  PROJECT_PREBUILT_LIBRARIES           A list of pre-built libraries used by the
+#                                       project. This also currently includes
+#                                       component pre-built files, to be changed
+#                                       in the future.
+#  LOCAL_COMPONENTS                     A list of components to be built for this
+#                                       project.
+#  XTV_MAKE_ARGS                            Aruguemts past to every component makefile
+#
+#  Symbols imported into this script
+#  ---------------------------------
+#  Name                                 Description
+#  ----                                 -----------
+#  NDS_ROOT                             Root of cygwin drive
+#  NDS_HOST                             Which system the makefiles are being run on
+#  PLATFORM_IDENTIFIER                  What chipset is being compiled
+#  KERNEL_TYPE                          Type of kernel for box, defined by the
+#                                       mk file in the project folder
+#  COMPONENTS_TO_BUILD                  Overide on the command line to build only
+#                                       stated components
+#  NDS_DEFINES                          An extra defines on the command line passed in
+#
+##############################################################################
+$(warning : Entering xtvser common_defines.mk makefile)
+XTV_PDL:=
+XTV_MAKE_ARGS:=
+XTV_PROJECT_DEFINES:=
+XTV_PROJECT_DEFINE_DEBUG:=
+TARGET_XTV_DEFINES_MAKEFILE:=$(NDS_ROOT)/components/evo_middleware/xtv/xtv/targets/$(TARGET)_xtv.mk
+#################################################################
+# XTVSER PROJECT DEFINES
+##################################################################
+
+############################################
+# COMMON DEFINES FOR ALL MOR CUSTOMERS
+############################################
+
+XTV_PROJECT_DEFINES:= ENABLE_XTV_BUILD_ROOT_VERSION
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_SYSTEM_TYPE_PVOD_RCM
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_PROJECT_MOR
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_XTV_ROADMAP_6
+XTV_PROJECT_DEFINES+= TYPE_TO_STRING_ON
+XTV_PROJECT_DEFINES+= DISABLE_O_DIRECT
+XTV_PROJECT_DEFINES+= USE_XTVFS_POS_XTRUNCATE
+XTV_PROJECT_DEFINES+= DVB_PLATFORM
+XTV_PROJECT_DEFINES+= XTVSER_CHAR_SET_UNICODE
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_SUPPRESS_ON
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_DISPLAY_DISAPPEARED
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_RESCHEDULE_OUT_OF_DISK_RECORDINGS
+
+XTV_PROJECT_DEFINE_DEBUG += XDEBUG_CONFIG_PRINT_TASK_ID
+XTV_PROJECT_DEFINE_DEBUG += XDEBUG_CONFIG_NO_COMPONENT_SERIAL_OUT
+
+XTV_PROJECT_DEFINES += XTVSER_CONFIG_XDB_ROLLBACK_SUPP_ENG_3
+
+#if true - XTV is  1.0.9 onwards
+XTV_PROJECT_DEFINES += XTVSER_CONFIG_PROJECT_NAME='\"MOR\"' 
+XTV_PROJECT_DEFINES += XTVSER_CONFIG_MW_NDS_CORE 
+XTV_PROJECT_DEFINES += XTVSER_FEATURE_POWER_FAILURE_RECOVERY
+
+ifeq ($(FEATURE_DISK_SHORT_TEST), used)
+XTV_PROJECT_DEFINES += XTVSER_FEATURE_DISK_SHORT_TEST
+endif
+
+############################################
+# END !!! ----------COMMON DEFINES FOR ALL MOR CUSTOMERS
+############################################
+
+############################################
+# FEATURE DEFINES FOR ALL MOR CUSTOMERS
+############################################	
+ifeq ($(PMON),on)
+XTV_PROJECT_DEFINES +=  XTVSER_FEATURE_PMON_ON XTVSER_FEATURE_PMON_CPUMON_ON
+endif
+
+
+ifeq ($(FEATURE_IP_PDL), used)
+XTV_PDL=on
+XTV_MAKE_ARGS+=PDL=on
+endif
+
+ifeq ($(PDL), on)
+XTV_PDL=on
+endif
+
+ifeq ($(BDL), on)
+XTV_PROJECT_DEFINES+= XXTVSER_FEATURE_MDI_PDL
+endif
+
+ifeq ($(XTV_PDL), on)
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_PDL
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_IMPEXP_ON
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_CTM_FT_ON
+
+XTV_MAKE_ARGS+=XTVSER_FEATURE=PDL
+XTV_MAKE_ARGS+=ENABLE_NETWORK_CLIENT=false
+XTV_MAKE_ARGS+=ENABLE_FT=true
+endif
+
+ifeq ($(ED), on)
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_EXTERNAL_EXPANSION_DISK
+endif
+
+ifeq ($(MS_POLLING_VIDEO_DECODER), true)
+XTV_PROJECT_DEFINES+= MS_POLLING_VIDEO_DECODER
+endif
+
+ifdef XDEBUG_DISABLE_ABORT
+XTV_PROJECT_DEFINE_DEBUG += XDEBUG_CONFIG_DISABLE_ABORT
+endif
+
+ifdef XDEBUG_DIRECT_TO_UART
+XTV_PROJECT_DEFINE_DEBUG += XDEBUG_CONFIG_UART_READY_ON_BOOT
+XTV_PROJECT_DEFINE_DEBUG += XDEBUG_CONFIG_DIRECT_TO_UART
+endif
+
+ifeq ($(XRPC), _xrpc)
+XTV_PROJECT_DEFINES +=XTVSER_CONFIG_RPC_ON
+XTV_PROJECT_DEFINES +=XTVSER_CONFIG_XRPC_ACTIVE
+endif
+
+#to add viasat only for now
+ifeq ($(CUSTOMER),ViasatPVR)
+XTV_PROJECT_DEFINES += XPUSH_CONFIG_MANREC
+endif
+
+ifeq ($(BOX_TYPE), xtv)
+XTV_MAKE_ARGS+=ENABLE_DISK=true
+ifeq ($(DRIVERS_API),cdi)
+XTV_MAKE_ARGS+=ENABLE_PVR=true
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_XTVFS_PUSH_SEMAPHORE
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_XTVFS_SMART_ATA_PASS_THROUGH
+else
+XTV_MAKE_ARGS+=ENABLE_PVR=false
+endif
+else
+XTV_PROJECT_DEFINES+= XDEBUG_STANDALONE
+XTV_MAKE_ARGS+=ENABLE_DISK=false
+XTV_MAKE_ARGS+=ENABLE_PVR=false
+endif
+
+ifeq ($(VOD_TYPE), IP_VOD)
+XTV_MAKE_ARGS+= ENABLE_NETWORK_CLIENT=true
+endif
+
+
+ifeq ($(FEATURE_USB_XTVLITE), used)
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_EXTERNAL_DRIVE_PLAYABILITY
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_SUPPORT_INIT_MODES
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_EXTERNAL_EXPANSION_DISK
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_DEVICES_WHITE_LIST
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_DISABLE_OLD_DEVICE_MANAGER
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_FAST_BOOT
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_NO_INTERNAL_DISK
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_QUOTA_DVRLITE
+else
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_XDB_BACKUP_ENABLED
+endif
+
+ifeq ($(INIT_MODES),on)
+XTV_PROJECT_DEFINES+= XTVSER_FEATURE_SUPPORT_INIT_MODES
+endif
+############################################
+# END !!! ----------FEATURE DEFINES FOR ALL MOR CUSTOMERS
+############################################
+
+
+############################################
+# APP DEFINES FOR ALL MOR CUSTOMERS
+############################################
+ifneq ($(findstring $(APP), $(LOW_LEVEL_TEST_APPS)), $(APP))
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_PSC_ON
+XTV_PROJECT_DEFINES+= XTVSER_CONFIG_XPUSH_ON
+XTV_PROJECT_DEFINE_DEBUG+=PSC_DEBUG_ON
+XTV_PROJECT_DEFINE_DEBUG+=PANEL_CONFIG_DEBUG_ON
+else
+XTV_PROJECT_DEFINES+= XDEBUG_STANDALONE # To be used when compiling xdebug without all xtvser
+XTV_PROJECT_DEFINES+= XDEBUG_CONFIG_REGISTER_STUBS_FOR_STANDALONE
+endif
+
+############################################
+# END !!!-------APP DEFINES FOR ALL MOR CUSTOMERS
+############################################
+
+
+############################################
+# PLATFORM defines  DEFINES FOR ALL MOR CUSTOMERS
+############################################
+
+include $(TARGET_XTV_DEFINES_MAKEFILE)
+
+############################################
+# END !!! ---------PLATFORM defines  DEFINES FOR ALL MOR CUSTOMERS
+############################################
+
+export XTV_MAKE_ARGS:=$(XTV_MAKE_ARGS)
+export XTV_PROJECT_DEFINE_DEBUG:=$(XTV_PROJECT_DEFINE_DEBUG)
+export XTV_PROJECT_DEFINES:=$(XTV_PROJECT_DEFINES)

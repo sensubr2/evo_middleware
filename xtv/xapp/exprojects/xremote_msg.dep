@@ -1,0 +1,27 @@
+# Microsoft Developer Studio Generated Dependency File, included by xremote_msg.mak
+
+..\..\..\xremote_msg\Src\PCcomGlue.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\xdebug_api.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\xremote_msg\inc\ndscomglue.h"\
+	"..\..\..\xremote_msg\inc\xcom.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+..\..\..\xremote_msg\Src\XCom.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\xdebug_api.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\xremote_msg\inc\ndscomglue.h"\
+	"..\..\..\xremote_msg\inc\xcom.h"\
+	
+
+..\..\..\xremote_msg\Src\XRemoteMsg.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\xdebug_api.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\xremote_msg\inc\ndscomglue.h"\
+	"..\..\..\xremote_msg\inc\xcom.h"\
+	"..\..\..\xremote_msg\inc\xremotemsg.h"\
+	

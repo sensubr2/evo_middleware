@@ -1,0 +1,17 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>0</Minor>
+    <Details>CTM_SessionClose(session=ctm_session_handle (Global), retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_SessionClose()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTM_SessionClose()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="session" Type="CTM_SESSION_HANDLE" TId="E_LRT_SER_TYPE_CTM_SESSION_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="ctm_session_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="ctm_session_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

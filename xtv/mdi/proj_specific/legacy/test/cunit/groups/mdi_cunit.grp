@@ -1,0 +1,3 @@
+./suites/mdi_init.sut
+./suites/mdi_tests.sut
+^

@@ -1,0 +1,110 @@
+/****************************************************************************
+	(C) NDS Technologies Israel, Ltd., 2000
+	All rights reserved
+
+	Project:		XTV
+	Module:			XTVFS
+	File:			XI64h.c
+	Author:			Semion Zak, Noam Inbari
+
+	Description:	Poor men OO 64 bit long platform independent interface.
+					Implementation is platform dependent.
+					software implementation using asm for st5528
+	Last changed by $Author: Szak $
+
+****************************************************************************/
+/* system include files */
+/*
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <assert.h>
+#include <math.h>
+*/
+/* project include files */
+#include "xi64.h"
+/*****************************************************************************\
+  \Definitions
+\*****************************************************************************/
+#define To64(a) (*((XI64*)&a))
+#define CONST const
+
+/*****************************************************************************\
+  \Constants
+\*****************************************************************************/
+#define BUILD_DATE __DATE__" " __TIME__
+#define VER_VERSION_STR "1.0.0"
+/* Version string for "what" utility */
+const char *xi64_s_mult_ver_version_str =
+	"@(#)xi64s_st5528_mult: "VER_VERSION_STR" "BUILD_DATE;
+
+#if 1
+/*======================== Multiplication Functionality ===========================*/
+static void lmul (unsigned long a, unsigned long b, unsigned long carry, unsigned long *hi, unsigned long *low)
+{
+ __asm{
+  ldl 4;  /* carry */
+  ldl 2;  /* a */
+  ldl 3;  /* b */
+  lmul;
+  ldl 6;  /*low */
+  stnl  0;
+  ldl 5;  /* high */
+  stnl  0;
+ }
+}
+#endif
+
+void XI64Mul(XI64* presultf, CONST  XI64* poriginf, CONST XI64* poffsetf) /* *presult = *porigin + *poffset */
+{
+
+	/*=========================================================================
+
+	rX is a 32 bit varible.
+	=======================
+
+	-	-	r6	r7
+	*
+	-	-	r4	r5
+	=
+	r0	r1	r2	r3
+
+	Multiply R5 by R7, leaving the 64-bit result in R2 and R3.
+	Multiply R5 by R6, adding the 64-bit result to R1 and R2.
+	Multiply R4 by R7, adding the 64-bit result to R1 and R2.
+	Multiply R4 by R6, adding the 64-bit result to R0 and R1.
+
+	The real result is 128 bit (R0 -> R3),
+	we will return the 64 bit result ((high)R2 (low)R3)
+
+	=====================================================================*/
+
+	long	r1=0,
+			 r2=0,
+				r3=0,
+				   r4,
+				   r6;
+
+	unsigned long r5,r7;
+
+	XI64GetLong(poriginf,&r6,&r7);
+	XI64GetLong(poffsetf,&r4,&r5);
+
+	/*	r2 r3 = r5 * r7 */
+	lmul (r5, r7, 0, &r2, &r3);
+
+	/* r1 r2 = r5 * r6 + r2 */
+	if (r6) {
+		lmul(r5, r6, r2 ,&r1, &r2);
+	}
+
+	/*	r1 r2 += r4 * r7 + r2*/
+	if (r4) {
+		lmul(r4, r7, r2, &r1, &r2);
+	}
+
+	XI64SetLong(presultf,r2,r3);
+}
+
+/*======================== End Multiplication Functionality =======================*/
+

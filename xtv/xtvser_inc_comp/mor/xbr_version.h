@@ -1,0 +1,1 @@
+../../XTV_BUILD_ROOT/MOR/xbr_version.h

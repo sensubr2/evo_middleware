@@ -1,0 +1,123 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>InitDevices(retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>1</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>mscdl</Api_x0020_Name>
+    <Function_x0020_Name>InitDevices()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="InitDevices()" Direction="ACTIVE" ReturnType="int" ReturnTId="E_LRT_SER_TYPE_int" CSharpType="int"&gt;&lt;Return Name="retVal" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>1</Minor>
+    <Details>XCON_New(xcon_type=E_XCON_TYPE_LOCAL_PLAYBACK, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>xcon</Api_x0020_Name>
+    <Function_x0020_Name>XCON_New()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="XCON_New()" Direction="ACTIVE" ReturnType="uint32_t" ReturnTId="E_LRT_SER_TYPE_uint32_t" CSharpType="uint"&gt;&lt;Param Name="xcon_type" Type="XCON_TYPE" TId="E_LRT_SER_TYPE_XCON_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="E_XCON_TYPE_LOCAL_PLAYBACK" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="_XCON_TYPE" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="uint32_t" TId="E_LRT_SER_TYPE_uint32_t" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="xcon_handle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>2</Minor>
+    <Details>PMT_ReadFromFile(config_file_name=config_file, stream_name=?, p_pmt(v_tpid=?, video_type=?, a_tpid=?, audio_type=?, p_tpid=?, c_tpid=?),retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>4</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>pmt</Api_x0020_Name>
+    <Function_x0020_Name>PMT_ReadFromFile()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="PMT_ReadFromFile()" Direction="ACTIVE" ReturnType="TEST_PMT_DATA*" ReturnTId="E_LRT_SER_TYPE_TEST_PMT_DATA" CSharpType="_TEST_PMT_DATA"&gt;&lt;Param Name="config_file_name" Type="char*" TId="E_LRT_SER_TYPE_char" Len="100" InOut="IN" Union="FALSE" Callback="" CSharpType="sbyte" Value="config_file" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="config_file" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_ASCII" Enum="" RealLen="100"&gt;&lt;/Param&gt;&lt;Param Name="stream_name" Type="char*" TId="E_LRT_SER_TYPE_char" Len="100" InOut="OUT" Union="FALSE" Callback="" CSharpType="sbyte" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="stream_file" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="100"&gt;&lt;/Param&gt;&lt;Param Name="p_pmt" Type="TEST_PMT_DATA*" TId="E_LRT_SER_TYPE_TEST_PMT_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="_TEST_PMT_DATA" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="#S#p_pmt" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;Sub1 Name="v_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="#L#p_pmt0" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="video_type" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="#L#p_pmt1" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="a_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="#L#p_pmt2" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="audio_type" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="#L#p_pmt3" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="p_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="#L#p_pmt4" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="c_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="#L#p_pmt5" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="TEST_PMT_DATA*" TId="E_LRT_SER_TYPE_TEST_PMT_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="_TEST_PMT_DATA" Value="" ExpectedValue="!=0" OnError="" Check="!=" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>3</Minor>
+    <Details>XCON_SetPmt(id=xcon_handle, p_pmt(v_tpid=?, video_type=?, a_tpid=?, audio_type=?, p_tpid=?, c_tpid=?))</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>xcon</Api_x0020_Name>
+    <Function_x0020_Name>XCON_SetPmt()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="XCON_SetPmt()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="id" Type="uint32_t" TId="E_LRT_SER_TYPE_uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="xcon_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="xcon_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="p_pmt" Type="TEST_PMT_DATA*" TId="E_LRT_SER_TYPE_TEST_PMT_DATA" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="_TEST_PMT_DATA" Value="p_pmt" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="#S#p_pmt" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;Sub1 Name="v_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="#L#p_pmt0" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="video_type" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="#L#p_pmt1" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="a_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="#L#p_pmt2" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="audio_type" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="#L#p_pmt3" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="p_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="#L#p_pmt4" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="c_tpid" Type="unsigned int" TId="E_LRT_SER_TYPE_unsignedint" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="#L#p_pmt5" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>4</Minor>
+    <Details>MSM_DEVICEMAN_RegisterActivityResponseListener(listener=CB_MSM_DEVICEMAN_RegisterActivityResponseListener_listener, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>msm_deviceman</Api_x0020_Name>
+    <Function_x0020_Name>MSM_DEVICEMAN_RegisterActivityResponseListener()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MSM_DEVICEMAN_RegisterActivityResponseListener()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="listener" Type="MSM_DEVICEMAN_ACTIVITY_RESPONSE_LISTENER" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="CB_MSM_DEVICEMAN_RegisterActivityResponseListener_listener" CSharpType="uint" Value="CB_MSM_DEVICEMAN_RegisterActivityResponseListener_listener" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>5</Minor>
+    <Details>SYSTEMLOCATOR_CreateEmpty(protocol=SYSTEMLOCATOR_PROTOCOL_LOCAL, type=SYSTEMLOCATOR_TYPE_VFILE, handle=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>4</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>systemlocator</Api_x0020_Name>
+    <Function_x0020_Name>SYSTEMLOCATOR_CreateEmpty()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="SYSTEMLOCATOR_CreateEmpty()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="protocol" Type="SYSTEMLOCATOR_Protocol" TId="E_LRT_SER_TYPE_SYSTEMLOCATOR_Protocol" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMLOCATOR_PROTOCOL_LOCAL" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="type" Type="SYSTEMLOCATOR_Type" TId="E_LRT_SER_TYPE_SYSTEMLOCATOR_Type" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMLOCATOR_TYPE_VFILE" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Param Name="handle" Type="SYSTEMLOCATOR_Handle*" TId="E_LRT_SER_TYPE_SYSTEMLOCATOR_Handle" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="source_locator" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>6</Minor>
+    <Details>SYSTEMLOCATOR_SetStringProperty(handle=source_locator, property_id=SYSTEMLOCATOR_PROPID_S_VIRTUAL_FILE, property_value=stream_file, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>4</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>systemlocator</Api_x0020_Name>
+    <Function_x0020_Name>SYSTEMLOCATOR_SetStringProperty()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="SYSTEMLOCATOR_SetStringProperty()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="handle" Type="SYSTEMLOCATOR_Handle" TId="E_LRT_SER_TYPE_SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="source_locator" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="source_locator" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="property_id" Type="SYSTEMLOCATOR_Propid" TId="E_LRT_SER_TYPE_SYSTEMLOCATOR_Propid" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMLOCATOR_PROPID_S_VIRTUAL_FILE" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="property_value" Type="uint8_t*" TId="E_LRT_SER_TYPE_uint8_t" Len="256" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="stream_file" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="stream_file" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_ASCII" Enum="" RealLen="256"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>7</Minor>
+    <Details>openDisplayDevices(xcon=xcon_handle, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>mscdl</Api_x0020_Name>
+    <Function_x0020_Name>openDisplayDevices()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="openDisplayDevices()" Direction="ACTIVE" ReturnType="int" ReturnTId="E_LRT_SER_TYPE_int" CSharpType="int"&gt;&lt;Param Name="xcon" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="xcon_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="xcon_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>MSM_DEVICEMAN_Open(h_media_connection=xcon_handle, h_replace_mc=MCM_MEDIACONN_HANDLE_INVALID, mc_type=MCM_MEDIACONN_TYPE_PLAYBACK, source_locator=source_locator, destination_locator=SYSTEMLOCATOR_NULL_HANDLE, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>6</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>msm_deviceman</Api_x0020_Name>
+    <Function_x0020_Name>MSM_DEVICEMAN_Open()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MSM_DEVICEMAN_Open()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="h_media_connection" Type="MCM_MEDIACONN_HANDLE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="xcon_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="xcon_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="h_replace_mc" Type="MCM_MEDIACONN_HANDLE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MCM_MEDIACONN_HANDLE_INVALID" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="mc_type" Type="MCM_MEDIACONN_TYPE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MCM_MEDIACONN_TYPE_PLAYBACK" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="source_locator" Type="SYSTEMLOCATOR_Handle" TId="E_LRT_SER_TYPE_SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="source_locator" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="source_locator" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="destination_locator" Type="SYSTEMLOCATOR_Handle" TId="E_LRT_SER_TYPE_SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMLOCATOR_NULL_HANDLE" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details>playback of file to demux</Test_x0020_Details>
+  </DetailsTable>
+</StepsTableData>

@@ -1,0 +1,7 @@
+XCON_New (ACTIVE)
+XCON_Free (ACTIVE)
+XCON_GetType (ACTIVE)
+XCON_SetPmt (ACTIVE)
+XCON_GetPmt (ACTIVE)
+XCON_SetDemuxInstance (ACTIVE)
+XCON_GetDemuxInstance (ACTIVE)

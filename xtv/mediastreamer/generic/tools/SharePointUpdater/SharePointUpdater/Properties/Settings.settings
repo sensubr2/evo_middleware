@@ -1,0 +1,26 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="SharePointUpdater.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="SharePointUpdater_GmoshitcSPSite_Lists" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://mysiteshareatnds.nds.com/personal/gmoshitc/_vti_bin/Lists.asmx</Value>
+    </Setting>
+    <Setting Name="UKCQ" Type="(Connection string)" Scope="Application">
+      <DesignTimeValue Profile="(Default)">&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;SerializableConnectionString xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"&gt;
+  &lt;ConnectionString&gt;Data Source=UKCQSVR;Initial Catalog=Live3;Persist Security Info=True;User ID=cq_read;Password=cqread&lt;/ConnectionString&gt;
+  &lt;ProviderName&gt;System.Data.SqlClient&lt;/ProviderName&gt;
+&lt;/SerializableConnectionString&gt;</DesignTimeValue>
+      <Value Profile="(Default)">Data Source=UKCQSVR;Initial Catalog=Live3;Persist Security Info=True;User ID=cq_read;Password=cqread</Value>
+    </Setting>
+    <Setting Name="SharePointUpdater_MediaStreamerSPWebServices_Lists" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://shareatnds.nds.com/global/RD/STBD/SD/MS/_vti_bin/lists.asmx</Value>
+    </Setting>
+    <Setting Name="WindowsApplication2_GmoshitcSPSite_Lists" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://mysiteshareatnds.nds.com/personal/gmoshitc/_vti_bin/Lists.asmx</Value>
+    </Setting>
+    <Setting Name="WindowsApplication2_MediaStreamerSPWebServices_Lists" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://shareatnds.nds.com/global/RD/STBD/SD/MS/_vti_bin/lists.asmx</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

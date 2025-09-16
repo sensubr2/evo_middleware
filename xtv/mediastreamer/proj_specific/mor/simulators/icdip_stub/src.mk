@@ -1,0 +1,1 @@
+../../../../generic/simulators/icdip_stub/src.mk

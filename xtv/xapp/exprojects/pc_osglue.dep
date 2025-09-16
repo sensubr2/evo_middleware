@@ -1,0 +1,12 @@
+# Microsoft Developer Studio Generated Dependency File, included by pc_osglue.mak
+
+..\..\pc_osglue\src\mem_man.c : \
+	"..\..\pc_osglue\inc\mem_man.h"\
+	
+
+..\..\pc_osglue\src\portwin.c : \
+	"..\..\..\inc\xporting.h"\
+	"..\..\pc_osglue\inc\mem_man.h"\
+	"..\..\pc_osglue\inc\portwin.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	

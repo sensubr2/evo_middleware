@@ -1,0 +1,4 @@
+./suites/init_tests_3TB_cfg.sut
+./suites/xtvfs_not_kernel.sut
+./suites/SingleDiskCommon.sut
+^

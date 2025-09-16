@@ -1,0 +1,58 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "xdebug_osd", "xdebug_osd\xdebug_osd.vcproj", "{03265D7A-2AD2-4991-8044-6CAAFE3AB6AE}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9616E63E-6BCD-4665-9AFB-B52E58A10357} = {9616E63E-6BCD-4665-9AFB-B52E58A10357}
+		{AA681063-4898-40E2-9D80-753E0BCED834} = {AA681063-4898-40E2-9D80-753E0BCED834}
+		{EF1977E2-8118-4F94-BA1D-7D7E57F6276A} = {EF1977E2-8118-4F94-BA1D-7D7E57F6276A}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XRPC", "XRPC_xdebug_osd.vcproj", "{AA681063-4898-40E2-9D80-753E0BCED834}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9616E63E-6BCD-4665-9AFB-B52E58A10357} = {9616E63E-6BCD-4665-9AFB-B52E58A10357}
+		{EF1977E2-8118-4F94-BA1D-7D7E57F6276A} = {EF1977E2-8118-4F94-BA1D-7D7E57F6276A}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "portingLayer", "..\..\..\xosglue\windows\portingLayer.vcproj", "{EF1977E2-8118-4F94-BA1D-7D7E57F6276A}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XRemoteMsg", "..\..\..\test_tools\xremote_msg\xremote_msg.vcproj", "{9616E63E-6BCD-4665-9AFB-B52E58A10357}"
+	ProjectSection(ProjectDependencies) = postProject
+		{EF1977E2-8118-4F94-BA1D-7D7E57F6276A} = {EF1977E2-8118-4F94-BA1D-7D7E57F6276A}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 1
+		SccProjectUniqueName0 = ..\\..\\..\\xosglue\\windows\\portingLayer.vcproj
+		SccProjectName0 = portingLayer
+		SccLocalPath0 = ..\\..\\..\\xosglue\\windows
+		SccProvider0 = MSSCCI:ClearCase
+	EndGlobalSection
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Release = Release
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{03265D7A-2AD2-4991-8044-6CAAFE3AB6AE}.Debug.ActiveCfg = Debug|Win32
+		{03265D7A-2AD2-4991-8044-6CAAFE3AB6AE}.Debug.Build.0 = Debug|Win32
+		{03265D7A-2AD2-4991-8044-6CAAFE3AB6AE}.Release.ActiveCfg = Release|Win32
+		{03265D7A-2AD2-4991-8044-6CAAFE3AB6AE}.Release.Build.0 = Release|Win32
+		{AA681063-4898-40E2-9D80-753E0BCED834}.Debug.ActiveCfg = Debug|Win32
+		{AA681063-4898-40E2-9D80-753E0BCED834}.Debug.Build.0 = Debug|Win32
+		{AA681063-4898-40E2-9D80-753E0BCED834}.Release.ActiveCfg = Release|Win32
+		{AA681063-4898-40E2-9D80-753E0BCED834}.Release.Build.0 = Release|Win32
+		{EF1977E2-8118-4F94-BA1D-7D7E57F6276A}.Debug.ActiveCfg = Debug|Win32
+		{EF1977E2-8118-4F94-BA1D-7D7E57F6276A}.Debug.Build.0 = Debug|Win32
+		{EF1977E2-8118-4F94-BA1D-7D7E57F6276A}.Release.ActiveCfg = Release|Win32
+		{EF1977E2-8118-4F94-BA1D-7D7E57F6276A}.Release.Build.0 = Release|Win32
+		{9616E63E-6BCD-4665-9AFB-B52E58A10357}.Debug.ActiveCfg = Debug|Win32
+		{9616E63E-6BCD-4665-9AFB-B52E58A10357}.Debug.Build.0 = Debug|Win32
+		{9616E63E-6BCD-4665-9AFB-B52E58A10357}.Release.ActiveCfg = Release|Win32
+		{9616E63E-6BCD-4665-9AFB-B52E58A10357}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

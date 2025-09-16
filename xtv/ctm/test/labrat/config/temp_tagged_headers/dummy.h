@@ -1,0 +1,2 @@
+/* Dummy */
+int foo(void);

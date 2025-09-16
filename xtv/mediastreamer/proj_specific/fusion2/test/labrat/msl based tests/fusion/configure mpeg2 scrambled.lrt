@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>MW.MSM</executerName>
+    <executerRealName>MW.MSM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="MSL_SERVICE_REALMADRIDTV" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_serviceId" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

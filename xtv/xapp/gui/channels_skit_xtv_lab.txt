@@ -1,0 +1,8 @@
+511[10], 4[5], 507[5]                *0 //   scr 10 min, scr 5 min, scr 5 min
+511[10], 7[10]              *1 // scr 10 min, scr 10 min
+511[10], 7[10], 11[10]         *2 // scr 10 min , scr 10 min, clr 10 min
+18[30], 511[10], 7[10], 4[5], 507[5]    *3 // scr 30 min, scr 10 min, scr 10 min, scr 5, scr 5
+4[5], 104[5], 507[5]         *4 // scr 5 min, clr 5 min, scr 5 min
+511[10], 7[10], 4[5]              *5 // scr 10 min, scr 10 min, scr 5 min
+18[30], 511[10], 7[10], 11[10], 4[5], 507[5]  *6 // scr 30min, scr 10 min, scr 10min, clr 10min, scr 5min, scr 5min 
+511[10], 7[10], 4[5], 507[5]           *7//scr 10 min, scr 10 min, scr 5, scr 5

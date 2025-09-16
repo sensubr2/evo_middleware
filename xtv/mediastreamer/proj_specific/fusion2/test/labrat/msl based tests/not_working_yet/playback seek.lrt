@@ -1,0 +1,61 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>1</Minor>
+    <Details>MS_TEST_Seek(xConnection=1, position=seekMsec (Input), seekMode=MS_TEST_SEEK_CURRENT, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_Seek()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_Seek()" Direction="ACTIVE" ReturnType="MS_TEST_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_TEST_STATUS" CSharpType="int"&gt;&lt;Param Name="xConnection" Type="XCONNECTION" TId="E_LRT_SER_TYPE_XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="position" Type="XLONG" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="seekMsec" ExpectedValue="" IsExpGetRef="" IsGetRef="seekMsec.Param" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="seekMode" Type="MS_TEST_SEEK_MODE" TId="E_LRT_SER_TYPE_MS_TEST_SEEK_MODE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_SEEK_CURRENT" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="ms_test_seek_mode" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_TEST_STATUS" TId="E_LRT_SER_TYPE_MS_TEST_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="MS_TEST_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MS_TEST_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>0</Minor>
+    <Details>MS_TEST_GetPosition(xConnection=1, position=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_GetPosition()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_GetPosition()" Direction="ACTIVE" ReturnType="MS_TEST_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_TEST_STATUS" CSharpType="int"&gt;&lt;Param Name="xConnection" Type="XCONNECTION" TId="E_LRT_SER_TYPE_XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="position" Type="XLONG*" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="beforePos.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_TEST_STATUS" TId="E_LRT_SER_TYPE_MS_TEST_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="MS_TEST_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MS_TEST_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>3</Minor>
+    <Details>MS_TEST_GetPosition(xConnection=1, position=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_GetPosition()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_GetPosition()" Direction="ACTIVE" ReturnType="MS_TEST_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_TEST_STATUS" CSharpType="int"&gt;&lt;Param Name="xConnection" Type="XCONNECTION" TId="E_LRT_SER_TYPE_XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="position" Type="XLONG*" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="afterPos.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_TEST_STATUS" TId="E_LRT_SER_TYPE_MS_TEST_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="MS_TEST_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MS_TEST_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>4</Minor>
+    <Details>MS_TEST_CheckPositionDiff(startPos=beforePos (Local), endPos=beforePos (Local), expectedDiff=seekMsec (Input), errorTollerance=errorTollerance (Input), reportDiff=?, reportExpectedDiff=?, reportStartPos=?, reportEndPos=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_CheckPositionDiff()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_CheckPositionDiff()" Direction="ACTIVE" ReturnType="MS_TEST_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_TEST_STATUS" CSharpType="int"&gt;&lt;Param Name="startPos" Type="XLONG" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="beforePos" ExpectedValue="" IsExpGetRef="" IsGetRef="beforePos.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="endPos" Type="XLONG" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="beforePos" ExpectedValue="" IsExpGetRef="" IsGetRef="beforePos.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="expectedDiff" Type="XLONG" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="seekMsec" ExpectedValue="" IsExpGetRef="" IsGetRef="seekMsec.Param" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="errorTollerance" Type="XLONG" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="errorTollerance" ExpectedValue="" IsExpGetRef="" IsGetRef="errorTollerance.Param" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="reportDiff" Type="XLONG*" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="reportExpectedDiff" Type="XLONG*" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="reportStartPos" Type="XLONG*" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="reportEndPos" Type="XLONG*" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_TEST_STATUS" TId="E_LRT_SER_TYPE_MS_TEST_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="MS_TEST_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MS_TEST_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>2</Minor>
+    <Details>LRT_CTL_Sleep(msec=1000)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_Sleep()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="LRT_CTL_Sleep()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="msec" Type="unsigned long" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

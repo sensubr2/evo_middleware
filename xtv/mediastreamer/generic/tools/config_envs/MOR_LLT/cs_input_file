@@ -1,0 +1,26 @@
+##################################################################################################
+##
+##        DO NOT REMOVE OR CHANGE THIS SECTION
+##
+## File format:
+## LLT_VERSION=required baseline for LLT (must appear in case you did not use the "recommended-llt" option when calling to envedit.sh)
+## Here will appear all the needed overrides versions, in the format:
+## component_VERSION=required baseline for the component, for example:
+## AVCU_VERSION=AVCU_F50.9.REL_AVCU_MAIN_Int
+## Lines that start with ## will not appear at the config_spec_tpl file, 
+## all the other lines (including the versions and notes start with #) will appear at the beginning of the config_spec_tpl file
+##
+## example for file, including baseline for msl (using recommended for dms), and overrides for AVCU and MPM:
+## LLT_VERSION=LLT_BLD_006_LLT_Main_Int
+## AVCU_VERSION=AVCU_F50.9.REL_AVCU_MAIN_Int
+## MPM_VERSION=MPM_F50.3.REL_MPM_MAIN_Int
+##
+####################################################################################################
+
+
+## Start adding actual lines below this line
+
+#LLT_VERSION=LLT_BLD_Contains_Media_Streamer_12.90008.224b_afisher_ms_comp_drm_transcoding_evolution.INT_LLT_EVOLUTION_CI_Integration_WPtestms
+LLT_VERSION=LLT_BLD_020_LLT_Main_Int
+
+## EOF

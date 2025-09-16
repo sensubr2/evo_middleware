@@ -1,0 +1,1 @@
+../../../../../generic/src/ms_vgc_stub.cpp

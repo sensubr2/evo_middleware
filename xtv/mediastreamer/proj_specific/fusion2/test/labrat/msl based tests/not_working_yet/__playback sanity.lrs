@@ -1,0 +1,376 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled 2 minutes.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled 2 minutes.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 clear 30 seconds.lrs</Name>
+    <FullName>.\_playback mpeg2 clear 30 seconds.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled 2 minutes.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled 2 minutes.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 clear 30 seconds.lrs</Name>
+    <FullName>.\_playback mpeg4 clear 30 seconds.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled audio 2 minutes.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled audio 2 minutes.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>false</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 1000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 1000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 clear speed 1000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg2 clear speed 1000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 1000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 1000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 clear speed 1000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg4 clear speed 1000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled audio speed 1000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled audio speed 1000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 12000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 12000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 clear speed 12000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg2 clear speed 12000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 12000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 12000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 clear speed 12000 reach EOF.lrs</Name>
+    <FullName>.\_playback mpeg4 clear speed 12000 reach EOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed -4000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed -4000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 clear speed -4000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg2 clear speed -4000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed -4000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed -4000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 clear speed -4000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg4 clear speed -4000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed -30000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed -30000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 clear speed -30000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg2 clear speed -30000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed -30000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed -30000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 clear speed -30000 reach BOF.lrs</Name>
+    <FullName>.\_playback mpeg4 clear speed -30000 reach BOF.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 1000 to 2000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 1000 to 2000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 1000 to 2000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 1000 to 2000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 1000 to 6000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 1000 to 6000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 1000 to 6000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 1000 to 6000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 1000 to 12000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 1000 to 12000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 1000 to 12000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 1000 to 12000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 1000 to 30000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 1000 to 30000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 1000 to 30000 to 1000.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 1000 to 30000 to 1000.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled 2 minutes speed 2000 append same polarity.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled 2 minutes speed 2000 append same polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled 2 minutes speed 2000 append same polarity.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled 2 minutes speed 2000 append same polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled audio 2 minutes speed 1000 append same polarity.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled audio 2 minutes speed 1000 append same polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled audio 2 minutes speed 1000 append diff polarity.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled audio 2 minutes speed 1000 append diff polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled 2 minutes speed -2000 append same polarity.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled 2 minutes speed -2000 append same polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled 2 minutes speed -2000 append diff polarity.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled 2 minutes speed -2000 append diff polarity.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 1000 seek.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 1000 seek.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 1000 seek.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 1000 seek.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled audio speed 1000 seek.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled audio speed 1000 seek.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg2 scrambled speed 30000 seek.lrs</Name>
+    <FullName>.\_playback mpeg2 scrambled speed 30000 seek.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_playback mpeg4 scrambled speed 30000 seek.lrs</Name>
+    <FullName>.\_playback mpeg4 scrambled speed 30000 seek.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___c_l_e_a_n_u_p___t_e_s_t_s" kind="group">
+    <compoundname>CLEANUP_TESTS</compoundname>
+    <title>[3] Cleanup Tests</title>
+    <innergroup refid="group___t_o_d_o___t_e_s_t">ToDo Tests</innergroup>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___c_l_e_a_n_u_p___t_e_s_t_s_1ga8e6e393a66f760101e722e0f023718c" prot="public" static="no">
+        <name>CLEANUP_TEST_1</name>
+        <initializer>&quot;[3.1] Delete one ad&quot;</initializer>
+        <briefdescription>
+<para>[3.1] Delete one ad </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="135" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="136" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___c_l_e_a_n_u_p___t_e_s_t_s_1gc3497318b5e98963b928009e63c679c1" prot="public" static="no">
+        <name>CLEANUP_TEST_2</name>
+        <initializer>&quot;[3.2] Delete all ads - ten ads&quot;</initializer>
+        <briefdescription>
+<para>[3.2] Delete all ads - ten ads </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="136" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="137" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___c_l_e_a_n_u_p___t_e_s_t_s_1g2b488cb7fe83803afd69233b72665c1c" prot="public" static="no">
+        <name>CLEANUP_TEST_3</name>
+        <initializer>&quot;[3.3] Delete all ads - nine ads&quot;</initializer>
+        <briefdescription>
+<para>[3.3] Delete all ads - nine ads </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="137" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="138" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Cleanup tests for the cleanup Module. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

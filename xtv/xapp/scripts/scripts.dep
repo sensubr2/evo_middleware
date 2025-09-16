@@ -1,0 +1,49 @@
+# Microsoft Developer Studio Generated Dependency File, included by scripts.mak
+
+.\src\scripts_services.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\scripts_xapp.h"\
+	
+
+.\src\scripts_xapp.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xsignup.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\scripts_xapp.h"\
+	

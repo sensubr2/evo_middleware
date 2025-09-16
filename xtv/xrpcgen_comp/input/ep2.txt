@@ -1,0 +1,6 @@
+..\..\Tools\EP2\inc\XtvTypes.h
+..\..\Tools\EP2\inc\XTVSer_common.h
+..\..\Tools\EP2\Headers\CaApi.h
+..\..\Tools\EP2\Headers\PscApi.h
+..\..\Tools\EP2\Headers\CaDesc.h
+..\..\Tools\EP2\Headers\Ep2callback.h

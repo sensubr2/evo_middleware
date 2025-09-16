@@ -1,0 +1,1 @@
+../../../../../generic/inc/device_resolver_common.h

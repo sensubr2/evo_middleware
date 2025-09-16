@@ -1,0 +1,1 @@
+../../../../../generic/src/device_resolver_stub.c

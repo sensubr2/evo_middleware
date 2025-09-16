@@ -1,0 +1,17 @@
+xdebug.h              - needed by mediastreamer
+xporting.h            - needed by mediastreamer
+xutils_staticlist.h   - needed by mediastreamer
+meta_def.h            - needed by mediastreamer
+meta_mst.h	      - needed by mediastreamer
+meta_rpl.h            - needed by mediastreamer
+meta_srv.h	      - needed by mediastreamer
+rasp_com.h            - needed by metadata
+rasp_hil.h	      - needed by metadata
+xtvser_common.h       - needed by mediastreamer (version.c)
+cdi_proxy.h           - needed by mediastreaemr
+tmpdebug.h            - needed by xutils (xutils_staticlist.c)
+tv_core.h             - needed by metadata
+xt_t048.h             - needed by metadata
+xt_t448.h             - needed by metadata
+xtvporting.h          - needed by metadata
+

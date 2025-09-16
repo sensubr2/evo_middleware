@@ -1,0 +1,18 @@
+# Doxyfile 1.4.3
+
+# This file describes the settings to be used by the documentation system
+# doxygen (www.doxygen.org) for a component
+
+@INCLUDE_PATH = ./low_level_design/
+@INCLUDE = doxygen_config.txt
+
+HTML_OUTPUT = ./low_level_design/doxygen/html
+RTF_OUTPUT = ./low_level_design/doxygen/rtf
+
+GENERATE_XML = YES
+
+# you'll need a copy of this file per interface held within the component/inc directory. 
+# Ensure you explicitly include any common header files!
+INPUT = \
+      ../../../MSM_IF/inc/msm_common.h \
+      ../../../MSM_IF/inc/msm_mediaconn.h

@@ -1,0 +1,41 @@
+CFLAGS := -I../export -DXDEBUG_CONFIG_DIRECT_PRINTF=printf -g 
+
+.PHONY: all clean distclean
+
+TESTS=pctest_nondebug pctest_debug pctest_debug_fld pctest_check_halt pctest_no_assert pctest_check_halt_no_assert
+
+all: $(TESTS)
+
+clean:
+	@-rm -f *.o > /dev/null 2>&1
+
+distclean: clean
+	@-rm $(TESTS) > /dev/null 2>&1
+
+CFLAGS_pctest_nondebug :=
+CFLAGS_pctest_debug := -DXDEBUG_LAB_COMPILE_LEVEL
+CFLAGS_pctest_debug_fld := -DXDEBUG_FLD_COMPILE_LEVEL
+CFLAGS_pctest_check_halt := -DXDEBUG_LAB_COMPILE_LEVEL -DXDEBUG_CONFIG_DIRECT_PRINTF_ASSERT=check_halt
+CFLAGS_pctest_no_assert := -DXDEBUG_LAB_COMPILE_LEVEL -DXDEBUG_CONFIG_DISABLE_ABORT
+CFLAGS_pctest_check_halt_no_assert := -DXDEBUG_LAB_COMPILE_LEVEL -DXDEBUG_CONFIG_DIRECT_PRINTF_ASSERT=check_halt -DXDEBUG_CONFIG_DISABLE_ABORT
+
+% ::
+pctest_nondebug:
+	$(CC) $(CFLAGS) $(CFLAGS_$@) pctest.c -o $@
+pctest_debug:
+	$(CC) $(CFLAGS) $(CFLAGS_$@) pctest.c -o $@
+pctest_debug_fld:
+	$(CC) $(CFLAGS) $(CFLAGS_$@) pctest.c -o $@
+pctest_check_halt:
+	$(CC) $(CFLAGS) $(CFLAGS_$@) pctest.c -o $@
+pctest_no_assert:
+	$(CC) $(CFLAGS) $(CFLAGS_$@) pctest.c -o $@
+pctest_check_halt_no_assert:
+	$(CC) $(CFLAGS) $(CFLAGS_$@) pctest.c -o $@
+
+
+ #gcc -Wall -I../export/ -DXDEBUG_CONFIG_DIRECT_PRINTF=printf pctest.c -o pctest_nondebug
+ #gcc -Wall -I../export/ -DXDEBUG_CONFIG_DIRECT_PRINTF=printf -DXDEBUG_LAB_COMPILE_LEVEL pctest.c -o pctest_debug
+ #gcc -Wall -I../export/ -DXDEBUG_CONFIG_DIRECT_PRINTF=printf -DXDEBUG_FLD_COMPILE_LEVEL pctest.c -o pctest_debug_fld
+ #gcc -Wall -I../export/ -DXDEBUG_CONFIG_DIRECT_PRINTF=printf -DXDEBUG_LAB_COMPILE_LEVEL -DXDEBUG_LEVEL_API_ENABLE -DXDEBUG_LEVEL_MSG_ENABLE -DXDEBUG_LEVEL_EVN_ENABLE pctest.c -o pctest_debug_all
+ #gcc -Wall -I../export/ -DXDEBUG_CONFIG_DIRECT_PRINTF=printf -DXDEBUG_LAB_COMPILE_LEVEL pctest.c -o pctest_debug -DXDEBUG_CONFIG_DIRECT_PRINTF_ASSERT=check_halt

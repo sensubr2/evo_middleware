@@ -1,0 +1,4 @@
+./suites/user_content_select_file_with_subtitles.sut
+./suites/user_content_all_transitions.sut
+./suites/user_content_EOF.sut
+^

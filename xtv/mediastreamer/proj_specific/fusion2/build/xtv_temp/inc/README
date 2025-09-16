@@ -1,0 +1,7 @@
+xtvtypes.h    - needed by mediastreamer
+xtvfsapi.h    - needed by mediastreamer
+n3t008.h      - needed by verifier stub
+ndstypes.h    - needed by metadata 
+porting.h     - needed by metadata
+powerstate.h  - needed by xtvfsapi.h
+

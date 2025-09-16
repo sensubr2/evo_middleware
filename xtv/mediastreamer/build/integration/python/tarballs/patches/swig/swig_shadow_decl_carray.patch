@@ -1,0 +1,148 @@
+diff -ru swig-2.0.2/Lib/python/pyrun.swg swig_new/Lib/python/pyrun.swg
+--- swig-2.0.2/Lib/python/pyrun.swg	2010-10-01 06:01:08.000000000 +0200
++++ swig-2.0.2/Lib/python/pyrun.swg	2012-04-29 21:08:20.000000000 +0300
+@@ -1209,7 +1209,7 @@
+ */
+ 
+ SWIGRUNTIME PyObject* 
+-SWIG_Python_NewShadowInstance(SwigPyClientData *data, PyObject *swig_this)
++SWIG_Python_NewShadowInstance(SwigPyClientData *data, PyObject *swig_this_in)
+ {
+ #if (PY_VERSION_HEX >= 0x02020000)
+   PyObject *inst = 0;
+@@ -1224,22 +1224,22 @@
+ 	if (dict == NULL) {
+ 	  dict = PyDict_New();
+ 	  *dictptr = dict;
+-	  PyDict_SetItem(dict, SWIG_This(), swig_this);
++	  PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+ 	}
+       }
+ #else
+       PyObject *key = SWIG_This();
+-      PyObject_SetAttr(inst, key, swig_this);
++      PyObject_SetAttr(inst, key, swig_this_in);
+ #endif
+     }
+   } else {
+ #if PY_VERSION_HEX >= 0x03000000
+     inst = PyBaseObject_Type.tp_new((PyTypeObject*) data->newargs, Py_None, Py_None);
+-    PyObject_SetAttr(inst, SWIG_This(), swig_this);
++    PyObject_SetAttr(inst, SWIG_This(), swig_this_in);
+     Py_TYPE(inst)->tp_flags &= ~Py_TPFLAGS_VALID_VERSION_TAG;
+ #else
+     PyObject *dict = PyDict_New();
+-    PyDict_SetItem(dict, SWIG_This(), swig_this);
++    PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+     inst = PyInstance_NewRaw(data->newargs, dict);
+     Py_DECREF(dict);
+ #endif
+@@ -1249,7 +1249,7 @@
+ #if (PY_VERSION_HEX >= 0x02010000)
+   PyObject *inst;
+   PyObject *dict = PyDict_New();
+-  PyDict_SetItem(dict, SWIG_This(), swig_this);
++  PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+   inst = PyInstance_NewRaw(data->newargs, dict);
+   Py_DECREF(dict);
+   return (PyObject *) inst;
+@@ -1271,14 +1271,14 @@
+ #ifdef Py_TPFLAGS_GC
+   PyObject_GC_Init(inst);
+ #endif
+-  PyDict_SetItem(inst->in_dict, SWIG_This(), swig_this);
++  PyDict_SetItem(inst->in_dict, SWIG_This(), swig_this_in);
+   return (PyObject *) inst;
+ #endif
+ #endif
+ }
+ 
+ SWIGRUNTIME void
+-SWIG_Python_SetSwigThis(PyObject *inst, PyObject *swig_this)
++SWIG_Python_SetSwigThis(PyObject *inst, PyObject *swig_this_in)
+ {
+  PyObject *dict;
+ #if (PY_VERSION_HEX >= 0x02020000) && !defined(SWIG_PYTHON_SLOW_GETSET_THIS)
+@@ -1289,12 +1289,12 @@
+      dict = PyDict_New();
+      *dictptr = dict;
+    }
+-   PyDict_SetItem(dict, SWIG_This(), swig_this);
++   PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+    return;
+  }
+ #endif
+  dict = PyObject_GetAttrString(inst, (char*)"__dict__");
+- PyDict_SetItem(dict, SWIG_This(), swig_this);
++ PyDict_SetItem(dict, SWIG_This(), swig_this_in);
+  Py_DECREF(dict);
+ } 
+ 
+diff -ru swig-2.0.2/Lib/typemaps/carrays.swg swig_new/Lib/typemaps/carrays.swg
+--- swig-2.0.2/Lib/typemaps/carrays.swg	2010-02-28 01:26:02.000000000 +0200
++++ swig-2.0.2/Lib/typemaps/carrays.swg	2012-04-29 21:10:39.000000000 +0300
+@@ -13,8 +13,8 @@
+  *
+  *        TYPE *new_NAME(int nelements)
+  *        void delete_NAME(TYPE *);
+- *        TYPE NAME_getitem(TYPE *, int index);
+- *        void NAME_setitem(TYPE *, int index, TYPE value);
++ *        TYPE NAME_getitem(TYPE *, int idx);
++ *        void NAME_setitem(TYPE *, int idx, TYPE value);
+  * 
+  * ----------------------------------------------------------------------------- */
+ 
+@@ -28,18 +28,18 @@
+     %delete_array(ary);
+   }
+ 
+-  static TYPE NAME##_getitem(TYPE *ary, size_t index) {
+-    return ary[index];
++  static TYPE NAME##_getitem(TYPE *ary, size_t idx) {
++    return ary[idx];
+   }
+-  static void NAME##_setitem(TYPE *ary, size_t index, TYPE value) {
+-    ary[index] = value;
++  static void NAME##_setitem(TYPE *ary, size_t idx, TYPE value) {
++    ary[idx] = value;
+   }
+ %}
+ 
+ TYPE *new_##NAME(size_t nelements);
+ void delete_##NAME(TYPE *ary);
+-TYPE NAME##_getitem(TYPE *ary, size_t index);
+-void NAME##_setitem(TYPE *ary, size_t index, TYPE value);
++TYPE NAME##_getitem(TYPE *ary, size_t idx);
++void NAME##_setitem(TYPE *ary, size_t idx, TYPE value);
+ 
+ %enddef
+ 
+@@ -53,8 +53,8 @@
+  *          struct NAME {
+  *              NAME(int nelements);
+  *             ~NAME();
+- *              TYPE getitem(int index);
+- *              void setitem(int index, TYPE value);
++ *              TYPE getitem(int idx);
++ *              void setitem(int idx, TYPE value);
+  *              TYPE * cast();
+  *              static NAME *frompointer(TYPE *t);
+  *         }
+@@ -85,12 +85,12 @@
+     %delete_array(self);
+   }
+   
+-  TYPE getitem(size_t index) {
+-    return self[index];
++  TYPE getitem(size_t idx) {
++    return self[idx];
+   }
+ 
+-  void setitem(size_t index, TYPE value) {
+-    self[index] = value;
++  void setitem(size_t idx, TYPE value) {
++    self[idx] = value;
+   }
+ 
+   TYPE * cast() {
+

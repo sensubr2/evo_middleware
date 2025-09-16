@@ -1,0 +1,86 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="CTMSTUB_XTV_Init()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtv_labrat_simulators_and_stubs</Api_x0020_Name>
+    <Function_x0020_Name>CTMSTUB_XTV_Init()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="CTM_Run()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_Run()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="0x1234" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="impexp_handle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalStr()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="char*" TId="E_LRT_SER_TYPE_char" Len="256" InOut="INOUT" Union="FALSE" Callback="" CSharpType="sbyte" Value="&amp;quot;http://www.google.com/dummyFileName&amp;quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="url" ChildSelected="FALSE" UnionIndex="-1" HandleInput="ASCII" Enum="" RealLen="256"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalStr()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>1</Minor>
+    <FuncXml>&lt;Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="val" Type="unsigned long*" TId="E_LRT_SER_TYPE_unsignedlong" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="0xFFFE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="PDL_XCON" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>lrt_ctl</Api_x0020_Name>
+    <Function_x0020_Name>LRT_CTL_SetGlobalUlong()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_ctm.CTMMessageQueue</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MS_PDL_RegisterNfyState()" Direction="PASSIVE_MOCK" ReturnType="MS_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_STATUS" CSharpType="int"&gt;&lt;Param Name="func" Type="MSNFY_State" TId="E_LRT_SER_TYPE_MSNFY_State" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="MS_nfy_State" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_STATUS" TId="E_LRT_SER_TYPE_MS_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="MS_STATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_MS_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>ms_pdl</Api_x0020_Name>
+    <Function_x0020_Name>MS_PDL_RegisterNfyState()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.CTMMessageQueue</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_ctm.CTMMessageQueue</executerName>
+    <Minor>2</Minor>
+    <FuncXml>&lt;Func Name="MS_PDL_RegisterNfyItemInfo()" Direction="PASSIVE_MOCK" ReturnType="MS_STATUS" CSharpType="int"&gt;&lt;Param Name="func" Type="MSNFY_PDL_ItemInfo" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="MS_nfy_info" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="MS_STATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_MS_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>ms_pdl</Api_x0020_Name>
+    <Function_x0020_Name>MS_PDL_RegisterNfyItemInfo()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.CTMMessageQueue</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_ctm.CTMMessageQueue</executerName>
+    <Minor>1</Minor>
+    <FuncXml>&lt;Func Name="MS_PDL_RegisterNfyEOF()" Direction="PASSIVE_MOCK" ReturnType="MS_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_STATUS" CSharpType="int"&gt;&lt;Param Name="func" Type="MSNFY_EOF" TId="E_LRT_SER_TYPE_MSNFY_EOF" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="MS_nfy_EOF" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_STATUS" TId="E_LRT_SER_TYPE_MS_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="MS_STATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_MS_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>ms_pdl</Api_x0020_Name>
+    <Function_x0020_Name>MS_PDL_RegisterNfyEOF()</Function_x0020_Name>
+    <executerRealName>labrat_ctm.CTMMessageQueue</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

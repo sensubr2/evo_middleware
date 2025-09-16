@@ -1,0 +1,8 @@
+log.dir=C:/cruisecontrol/logs
+cc.dir=C:/cruisecontrol
+site.path=http://dyukelso-xp:8080/cruisecontrol/buildresults
+build.branch=PDL_Comp_Proj_Integration
+always.address=mgoldshmidt@nds.com
+quiet.period=300
+schedule.interval=900
+

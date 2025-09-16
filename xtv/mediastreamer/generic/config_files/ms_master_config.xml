@@ -1,0 +1,2261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="MS.CFG">
+   <section name="MS_SYSTEMCONFIG_SECTION">
+    <key name="MsCfgFileVersion" type="STRING" value="11.0.0">
+    </key>
+    <key name="IsAbortEnabled" type="BOOLEAN" value="True">
+    </key>
+    <key name="ShouldAssertOnOverflow" type="BOOLEAN" value="False">
+    </key>
+    <key name="ReleaseHistoryDebugEnabled" type="BOOLEAN" value="False">
+    </key>
+    <key name="DriverDebugFrequency" type="INTEGER" value="1000">
+    </key>
+    <key name="ProcfsDevicesPaths" type="STRING" value="/proc/callisto/cdi/video_decoder /proc/callisto/cdi/audio_decoder">
+    </key>
+    <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+    </key>
+    <key name="MaxLocalRecordings" type="INTEGER" value="2">
+    </key>
+    <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+    </key>
+    <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+    </key>
+    <key name="MaxServersStreamExport" type="INTEGER" value="0">
+    </key>
+    <key name="MaxClientStreamImport" type="INTEGER" value="0">
+    </key>
+    <key name="MaxPendingServersStreamExport" type="INTEGER" value="0">
+    </key>
+    <key name="MaxPlaybacksFromHorizontalNetwork" type="INTEGER" value="0">
+    </key>
+    <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+    </key>
+    <key name="MaxUDPClients" type="INTEGER" value="0">
+    </key>
+    <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+    </key>
+    <key name="NetworkInternalProtocolVersion" type="INTEGER" value="0">
+    </key>
+    <key name="MaxDTTConnections" type="INTEGER" value="0">
+    </key>
+    <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+    </key>
+    <key name="MaxLiveToHorizontalClient" type="INTEGER" value="0">
+    </key>
+    <key name="MaxLocalIPTVLive" type="INTEGER" value="0">
+    </key>
+    <key name="MaxIPTVRecord" type="INTEGER" value="0">
+    </key>
+    <key name="MaxUSBCAMLive" type="INTEGER" value="0">
+    </key>
+    <key name="VideoPidForTestApp" type="INTEGER" value="0">
+    </key>
+    <key name="AudioPidForTestApp" type="INTEGER" value="0">
+    </key>
+    <key name="MaxDiskCopies" type="INTEGER" value="0">
+    </key>
+    <key name="MaxFileTransfers" type="INTEGER" value="0">
+    </key>
+    <key name="MaxTransfersToNet" type="INTEGER" value="0">
+    </key>
+    <key name="MaxAdaptiveBitrateLives" type="INTEGER" value="1">
+    </key>
+    <key name="MaxSegmentedDownloads" type="INTEGER" value="0">
+    </key>
+    <key name="MaxSmoothStreamingVods" type="INTEGER" value="0">
+    </key>
+    <key name="MaxLocalBDLRecordingsFromTotal" type="INTEGER" value="0">
+    </key>
+    <key name="MaxUserContentPlaybacks" type="INTEGER" value="0">
+    </key>
+    <key name="MaxItems" type="INTEGER" value="3">
+    </key>
+    <key name="MaxSplicers" type="INTEGER" value="2">
+    </key>
+    <key name="MAX_SUBSTITUTED_PLAYBACKS" type="INTEGER" value="6">
+    </key>
+    <key name="HttpTimeout" type="INTEGER" value="10000">
+    </key>
+    <key name="AvDataTimeout" type="INTEGER" value="10000">
+    </key>
+    <key name="CommandTimeout" type="INTEGER" value="10000">
+    </key>
+    <key name="KeepAliveTimeout" type="INTEGER" value="60000">
+    </key>
+    <key name="UDPTimeout" type="INTEGER" value="10000">
+    </key>
+    <key name="EnableHighSocketPriority" type="BOOLEAN" value="False">
+    </key>
+    <key name="NetworkStreamingTimeout" type="INTEGER" value="750">
+    </key>
+    <key name="ConnectionEstablishmentTimeout" type="INTEGER" value="750">
+    </key>
+    <key name="MaxClockSyncJitter" type="INTEGER" value="0">
+    </key>
+    <key name="RunLiveOrPlaybackToNetTimer" type="INTEGER" value="20000">
+    </key>
+    <key name="MaxCEsPerTE" type="INTEGER" value="0">
+    </key>
+    <key name="WatchdogInterval" type="INTEGER" value="60000">
+    </key>
+    <key name="WatchdogPrintout" type="STRING" value="EVENT MGR THREAD IS ALIVE">
+    </key>
+    <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+    </key>
+    <key name="NumSmlPacketsInRead" type="INTEGER" value="50">
+    </key>
+    <key name="MaxAllowedTimeBetweenSmlReads" type="INTEGER" value="5">
+    </key>
+    <key name="BandwidthResolution" type="INTEGER" value="3000">
+    </key>
+    <key name="ClientDemuxInputBufferSize130" type="INTEGER" value="572000">
+    </key>
+    <key name="ClientDemuxInputBufferSize188" type="INTEGER" value="385024">
+    </key>
+    <key name="DisplayJitterInitialBufferTime" type="INTEGER" value="350">
+    </key>
+    <key name="LocalDemuxInputBufferSize130" type="INTEGER" value="1064960">
+    </key>
+    <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="1347584">
+    </key>
+    <key name="HorizontalDemuxInputBufferSize188" type="INTEGER" value="1540096">
+    </key>
+    <key name="DemuxInputBufferMaxQueueSize" type="INTEGER" value="16">
+    </key>
+    <key name="AbrLiveDemuxInputBufferSize" type="INTEGER" value="7700480">
+    </key>
+    <key name="MaxAsyncNetworkReaderObject" type="INTEGER" value="2">
+    </key>
+    <key name="MaxIframesToInjectInHLSTrickModes" type="INTEGER" value="2">
+    </key>
+    <key name="MinHorizontalResInHLS" type="INTEGER" value=" 0">
+    </key>
+    <key name="MaxHorizontalResInHLS" type="INTEGER" value=" 0">
+    </key>
+    <key name="MinVerticalResInHLS" type="INTEGER" value=" 0">
+    </key>
+    <key name="MaxVerticalResInHLS" type="INTEGER" value=" 0">
+    </key>
+    <key name="AbrAfterChangeTuneTime" type="INTEGER" value=" 0">
+    </key>
+    <key name="VideoDecoderCriticalBufferLevel" type="INTEGER" value="50000">
+    </key>
+    <key name="AudioDecoderCriticalBufferLevel" type="INTEGER" value="5000">
+    </key>
+    <key name="DisplayStepTimeoutPercentage" type="INTEGER" value="80">
+    </key>
+    <key name="DisplayStepTimeoutAudio" type="INTEGER" value="100">
+    </key>
+    <key name="DisplayIFrameDelayForRecovery" type="INTEGER" value="100">
+    </key>
+    <key name="DisplayMaxIFramesReleasedToDemux" type="INTEGER" value="1">
+    </key>
+    <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+    </key>
+    <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="False">
+    </key>
+    <key name="DemuxSrcThreshold" type="INTEGER" value="188">
+    </key>
+    <key name="DecoderLevelMonitorDelay" type="INTEGER" value="100">
+    </key>
+    <key name="DecoderLevelMonitorDelayAfterDecoderStarted" type="INTEGER" value="0">
+    </key>
+    <key name="DecoderEventMonitorDelay" type="INTEGER" value="200">
+    </key>
+    <key name="QueryRBLevelInForwardHeuristic" type="BOOLEAN" value="False">
+    </key>
+    <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1860000">
+    </key>
+    <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="6000000">
+    </key>
+    <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="150000">
+    </key>
+    <key name="MaxAcceptedPTSDisorder" type="INTEGER" value="54000">
+    </key>
+    <key name="UseVideoDecoderPTS" type="BOOLEAN" value="True">
+    </key>
+    <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="False">
+    </key>
+    <key name="DecoderOldModesetForce" type="BOOLEAN" value="False">
+    </key>
+    <key name="UseVideoDecoderMpeg2IframeIndexing" type="BOOLEAN" value="False">
+    </key>
+    <key name="BufferingMinBufferLevelPercentage" type="INTEGER" value="75">
+    </key>
+    <key name="BufferingSVPMinBufferLevelPercentage" type="INTEGER" value="30">
+    </key>
+    <key name="MinBufferedBytesForStartPumping" type="INTEGER" value="0">
+    </key>
+    <key name="NetworkBuffersHighLevelPercentage" type="INTEGER" value="75">
+    </key>
+    <key name="NetworkBuffersNormalLevelPercentage" type="INTEGER" value="50">
+    </key>
+    <key name="NetworkBuffersLowLevelPercentage" type="INTEGER" value="25">
+    </key>
+    <key name="UserSpaceBufferSize130" type="INTEGER" value="2928640">
+    </key>
+    <key name="UserSpaceBufferSize188" type="INTEGER" value="2695168">
+    </key>
+    <key name="UserSpaceBufferSizeFileXfer" type="INTEGER" value="2502656">
+    </key>
+    <key name="NumIFramesToBuffer" type="INTEGER" value="2">
+    </key>
+    <key name="MaxPacketsToPushInPlaybackBySize" type="INTEGER" value="2048">
+    </key>
+    <key name="MaxPacketsToPushInPlaybackByTime" type="INTEGER" value="400">
+    </key>
+    <key name="IsPlaybackPushBySize" type="BOOLEAN" value="True">
+    </key>
+    <key name="MaxPacketsToPushInAudioOnlyPlayback" type="INTEGER" value="80">
+    </key>
+    <key name="MaxBytesToPushInFileXfer" type="INTEGER" value="1251328">
+    </key>
+    <key name="HasSecondaryScramblingQuantumConstraints" type="BOOLEAN" value="False">
+    </key>
+    <key name="NumChunksToBufferBeforeDemux" type="INTEGER" value="1">
+    </key>
+    <key name="ReadRetrialAfterEOFSeen" type="INTEGER" value="250">
+    </key>
+    <key name="UserSpaceBufferSizeUserContentVideo" type="INTEGER" value="3145728">
+    </key>
+    <key name="UserSpaceBufferSizeUserContentAudio" type="INTEGER" value="409600">
+    </key>
+    <key name="UserSpaceBufferSizeUserContentSubtitles" type="INTEGER" value="8192">
+    </key>
+    <key name="DiagnosticsVideoEsFileName" type="STRING" value="">
+    </key>
+    <key name="DiagnosticsAudioEsFileName" type="STRING" value="">
+    </key>
+    <key name="DiagnosticsSubtitlesEsFileName" type="STRING" value="">
+    </key>
+    <key name="DiagnosticsWritePesHeadersVideoFrequency" type="INTEGER" value="0">
+    </key>
+    <key name="DiagnosticsWritePesHeadersAudioFrequency" type="INTEGER" value="0">
+    </key>
+    <key name="DiagnosticsWritePesHeadersSubsFrequency" type="INTEGER" value="0">
+    </key>
+    <key name="DashPeriodChangeAVSyncHandling" type="BOOLEAN" value="False">
+    </key>
+    <key name="MaxReadSizePercentage" type="INTEGER" value="100">
+    </key>
+    <key name="MaxReadSizeAudioOnlyPercentage" type="INTEGER" value="100">
+    </key>
+    <key name="StreamingInactivityTimeout" type="INTEGER" value="1800000">
+    </key>
+    <key name="UnderflowRecoveredThresholdUserContent" type="INTEGER" value="0">
+    </key>
+    <key name="UCParserAudioOnlyFirstBurstTimeoutInMilli" type="INTEGER" value="2500">
+    </key>
+    <key name="UCParserAudioOnlyContinuousBurstTimeoutInMilli" type="INTEGER" value="500">
+    </key>
+    <key name="UCParserDurationLimitForIframeTrickmode" type="INTEGER" value="1">
+    </key>
+    <key name="UnderflowRecoveredThresholdPercentage" type="INTEGER" value="0">
+    </key>
+    <key name="AudioOnlyRecoveryUnderflowThreashold" type="INTEGER" value="0">
+    </key>
+    <key name="TimeToIgnoreUnderflow" type="INTEGER" value="0">
+    </key>
+    <key name="SmoothStreamingBufferSize" type="INTEGER" value="4194304">
+    </key>
+    <key name="SmoothStreamingDownloadBufferSize" type="INTEGER" value="4202496">
+    </key>
+    <key name="UserSpaceBufferSizeStreamExport" type="INTEGER" value="2406400">
+    </key>
+    <key name="DemuxOutputSupportsMmap" type="BOOLEAN" value="True">
+    </key>
+    <key name="MaxDemuxOutputBufferSize130" type="INTEGER" value="2097152">
+    </key>
+    <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+    </key>
+    <key name="InitialBurstTimeoutFactor" type="INTEGER" value="1">
+    </key>
+    <key name="MaxTranscodePlaybacksToNetwork" type="INTEGER" value="0">
+    </key>
+    <key name="MaxTranscodePlaybacksToDisk" type="INTEGER" value="0">
+    </key>
+    <key name="MaxTranscoderOutputBufferSize" type="INTEGER" value="0">
+    </key>
+    <key name="TranscodeWriteThresholdPercentage" type="INTEGER" value="100">
+    </key>
+    <key name="MaxPendingHttpRequests" type="INTEGER" value="0">
+    </key>
+    <key name="NoESFilterStopStartInChunkInputFlush" type="BOOLEAN" value="False">
+    </key>
+    <key name="HttpStreamOutIPTOSValue" type="INTEGER" value="0">
+    </key>
+    <key name="HttpBackgroundTransferIPTOSValue" type="INTEGER" value="0">
+    </key>
+    <key name="HttpStreamOutSendBufferSize" type="INTEGER" value="0">
+    </key>
+    <key name="WriteThresholdPercentage" type="INTEGER" value="50">
+    </key>
+    <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="250">
+    </key>
+    <key name="FtNetQuantumSizeBytes" type="INTEGER" value="258048">
+    </key>
+    <key name="IsPacerEnabledForPDL" type="BOOLEAN" value="False">
+    </key>
+    <key name="IsPacerEnabledForTransferToNet" type="BOOLEAN" value="False">
+    </key>
+    <key name="PacerMinSleepThresholdMilli" type="INTEGER" value="10">
+    </key>
+    <key name="BitPacingIntervalMilli" type="INTEGER" value="1000">
+    </key>
+    <key name="BitPacingAllowedBytesInInterval" type="INTEGER" value="1966080">
+    </key>
+    <key name="SmlPacketPerPush" type="INTEGER" value="10">
+    </key>
+    <key name="NetworkMaxSpeedSmoothForward" type="INTEGER" value="2000">
+    </key>
+    <key name="NetworkMaxSpeedSmoothBackwards" type="INTEGER" value="0">
+    </key>
+    <key name="NetworkMaxIFramesPerSec" type="INTEGER" value="8">
+    </key>
+    <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="0">
+    </key>
+    <key name="DemuxOutputThresholdCrossedPercentageForNet" type="INTEGER" value="100">
+    </key>
+    <key name="DemuxOutputThresholdCrossedTimeFactorForNet" type="INTEGER" value="0">
+    </key>
+    <key name="WaitForDisconnectionTimeout" type="INTEGER" value="0">
+    </key>
+    <key name="HorizontalClientReconnectionTimeout" type="INTEGER" value="0">
+    </key>
+    <key name="UserContentGetPositionFromABRC" type="BOOLEAN" value="False">
+    </key>
+    <key name="DefaultDecoderSpeedForNonTs" type="INTEGER" value="0">
+    </key>
+    <key name="MaxRemuxedSockets" type="INTEGER" value="4">
+    </key>
+    <key name="IpTunerUnlockedTimeout" type="INTEGER" value="3000">
+    </key>
+    <key name="DataSocketClosingTimeout" type="INTEGER" value="5000">
+    </key>
+    <key name="MaxContinuousReadsFromSocket" type="INTEGER" value="20">
+    </key>
+    <key name="ChangeDefaultRcvBufferSize" type="BOOLEAN" value="True">
+    </key>
+    <key name="CustomRcvBufferSize" type="INTEGER" value="131072">
+    </key>
+    <key name="UdpErrorTolerance" type="INTEGER" value="3">
+    </key>
+    <key name="NetSrcOptimalBufferingLevel" type="INTEGER" value="50000">
+    </key>
+    <key name="PrepareTimeThresholdInMilli" type="INTEGER" value="60000">
+    </key>
+    <key name="ActivateTimeThresholdInMilli" type="INTEGER" value="25000">
+    </key>
+    <key name="EdgeNotificationDelay" type="INTEGER" value="10000">
+    </key>
+    <key name="InjectionBitrateRefreshTimeout" type="INTEGER" value="5000">
+    </key>
+    <key name="InjectionBitrateWarnValue" type="INTEGER" value="50000">
+    </key>
+    <key name="StreamingMonitorTimeout" type="INTEGER" value="3000">
+    </key>
+    <key name="StreamingMonitorBuffThresholdPercentage" type="INTEGER" value="50">
+    </key>
+    <key name="MaxBadSectorRecoveryTimes" type="INTEGER" value="0">
+    </key>
+    <key name="NumMDIEntriesToRequest" type="INTEGER" value="10">
+    </key>
+    <key name="MaxEstimationOfIFrame" type="INTEGER" value="1000">
+    </key>
+    <key name="MaxDiffBetweenFileSizeAndMdiInfo" type="INTEGER" value="400">
+    </key>
+    <key name="Mpeg2IFrameChunkInGopPercent" type="INTEGER" value="150">
+    </key>
+    <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+    </key>
+    <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="500">
+    </key>
+    <key name="HEVCGopSizeInMilli" type="INTEGER" value="1500">
+    </key>
+    <key name="UseDsff" type="BOOLEAN" value="False">
+    </key>
+    <key name="DsffLengthInMillis" type="INTEGER" value="4000">
+    </key>
+    <key name="DsffSpeed" type="INTEGER" value="2000">
+    </key>
+    <key name="StreamBitRateRefreshTimeout" type="INTEGER" value="5000">
+    </key>
+    <key name="DiscardEOSMarker" type="BOOLEAN" value="False">
+    </key>
+    <key name="MinPlayOffsetFromEOF" type="INTEGER" value="900">
+    </key>
+    <key name="PtsMaxVideoSearchLength" type="INTEGER" value="30000">
+    </key>
+    <key name="PtsMaxAudioSearchLength" type="INTEGER" value="600000">
+    </key>
+    <key name="GetPosPtsPriority" type="INTEGER" value="1">
+    </key>
+    <key name="GetPosTpidPriority" type="INTEGER" value="2">
+    </key>
+    <key name="GetPosHeuristicPriority" type="INTEGER" value="3">
+    </key>
+    <key name="UsePassthroughModeInGPDMA" type="BOOLEAN" value="False">
+    </key>
+    <key name="CmdDevicePath" type="STRING" value="/dev/nds/contiguousmemory1">
+    </key>
+    <key name="AudioChangeReinjectionSkip" type="INTEGER" value="500">
+    </key>
+    <key name="IFramesPerSecAudio" type="INTEGER" value="8">
+    </key>
+    <key name="Mpeg2ArrayLength" type="INTEGER" value="4">
+    </key>
+    <key name="Mpeg2Limit0BitRate" type="INTEGER" value="10000">
+    </key>
+    <key name="Mpeg2Limit0MaxSmoothForward" type="INTEGER" value="4000">
+    </key>
+    <key name="Mpeg2Limit0MaxSpeedForward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="4000">
+    </key>
+    <key name="Mpeg2Limit0MaxSpeedBackward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit0MaxIFramesPerSec" type="INTEGER" value="8">
+    </key>
+    <key name="Mpeg2Limit1BitRate" type="INTEGER" value="14000">
+    </key>
+    <key name="Mpeg2Limit1MaxSmoothForward" type="INTEGER" value="4000">
+    </key>
+    <key name="Mpeg2Limit1MaxSpeedForward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="4000">
+    </key>
+    <key name="Mpeg2Limit1MaxSpeedBackward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit1MaxIFramesPerSec" type="INTEGER" value="6">
+    </key>
+    <key name="Mpeg2Limit2BitRate" type="INTEGER" value="16000">
+    </key>
+    <key name="Mpeg2Limit2MaxSmoothForward" type="INTEGER" value="4000">
+    </key>
+    <key name="Mpeg2Limit2MaxSpeedForward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+    </key>
+    <key name="Mpeg2Limit2MaxSpeedBackward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit2MaxIFramesPerSec" type="INTEGER" value="4">
+    </key>
+    <key name="Mpeg2Limit3BitRate" type="INTEGER" value="30000">
+    </key>
+    <key name="Mpeg2Limit3MaxSmoothForward" type="INTEGER" value="2000">
+    </key>
+    <key name="Mpeg2Limit3MaxSpeedForward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+    </key>
+    <key name="Mpeg2Limit3MaxSpeedBackward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg2Limit3MaxIFramesPerSec" type="INTEGER" value="4">
+    </key>
+    <key name="Mpeg4ArrayLength" type="INTEGER" value="2">
+    </key>
+    <key name="Mpeg4Limit0BitRate" type="INTEGER" value="4000">
+    </key>
+    <key name="Mpeg4Limit0MaxSmoothForward" type="INTEGER" value="1000">
+    </key>
+    <key name="Mpeg4Limit0MaxSpeedForward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg4Limit0MaxSmoothBackward" type="INTEGER" value="0">
+    </key>
+    <key name="Mpeg4Limit0MaxSpeedBackward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg4Limit0MaxIFramesPerSec" type="INTEGER" value="8">
+    </key>
+    <key name="Mpeg4Limit1BitRate" type="INTEGER" value="30000">
+    </key>
+    <key name="Mpeg4Limit1MaxSmoothForward" type="INTEGER" value="1000">
+    </key>
+    <key name="Mpeg4Limit1MaxSpeedForward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg4Limit1MaxSmoothBackward" type="INTEGER" value="0">
+    </key>
+    <key name="Mpeg4Limit1MaxSpeedBackward" type="INTEGER" value="32000">
+    </key>
+    <key name="Mpeg4Limit1MaxIFramesPerSec" type="INTEGER" value="8">
+    </key>
+    <key name="HEVCArrayLength" type="INTEGER" value="1">
+    </key>
+    <key name="HEVCLimit0BitRate" type="INTEGER" value="30000">
+    </key>
+    <key name="HEVCLimit0MaxSmoothForward" type="INTEGER" value="1000">
+    </key>
+    <key name="HEVCLimit0MaxSpeedForward" type="INTEGER" value="32000">
+    </key>
+    <key name="HEVCLimit0MaxSmoothBackward" type="INTEGER" value="0">
+    </key>
+    <key name="HEVCLimit0MaxSpeedBackward" type="INTEGER" value="32000">
+    </key>
+    <key name="HEVCLimit0MaxIFramesPerSec" type="INTEGER" value="8">
+    </key>
+    <key name="SmoothRewindGopOverlapInGopPercent" type="INTEGER" value="200">
+    </key>
+    <key name="SmoothRewindMaxGopsInjection" type="INTEGER" value="10">
+    </key>
+    <key name="RepeaterSleepTimeBetweenCycles" type="INTEGER" value="0">
+    </key>
+    <key name="RepeaterNumberOfBytesPerCycle" type="INTEGER" value="0">
+    </key>
+    <key name="TotalMemoryPoolName" type="STRING" value="MS_TOTAL_MEMORY_POOL">
+    </key>
+    <key name="TotalMemoryPoolFlags" type="INTEGER" value="0">
+    </key>
+    <key name="TotalThreadMemoryPoolName" type="STRING" value="MS_THREAD_MEMORY_POOL">
+    </key>
+    <key name="TotalThreadMemoryPoolFlags" type="INTEGER" value="0">
+    </key>
+    <key name="TotalThreadMemoryChunkSize" type="INTEGER" value="0">
+    </key>
+    <key name="EVENT_MGR_THREAD_PRIORITY" type="INTEGER" value="16">
+    </key>
+    <key name="EVENT_MGR_THREAD_STACKSIZE" type="INTEGER" value="58672">
+    </key>
+    <key name="AVCU_WT_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="AVCU_WT_THREAD_STACKSIZE" type="INTEGER" value="32768">
+    </key>
+    <key name="DECODER_WRITER_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="DECODER_WRITER_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="ABR_WT_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="ABR_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="ABR_HTTP_WT_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="ABR_HTTP_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="TS_PACKETIZATION_WT_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="TS_PACKETIZATION_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="DLI_WT_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="DLI_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="NETWORK_THREAD_PRIORITY" type="INTEGER" value="14">
+    </key>
+    <key name="NETWORK_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="NETWORK_ERROR_THREAD_PRIORITY" type="INTEGER" value="15">
+    </key>
+    <key name="NETWORK_ERROR_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="GENERAL_WT_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="GENERAL_WT_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="DRM_WT_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="DRM_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="CDI_WT_THREAD_PRIORITY" type="INTEGER" value="15">
+    </key>
+    <key name="CDI_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="MDI_WT_THREAD_PRIORITY" type="INTEGER" value="14">
+    </key>
+    <key name="MDI_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="RANGE_MGR_THREAD_PRIORITY" type="INTEGER" value="14">
+    </key>
+    <key name="RANGE_MGR_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="RANGE_THREAD_PRIORITY" type="INTEGER" value="14">
+    </key>
+    <key name="RANGE_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="CLIENT_NFY_THREAD_PRIORITY" type="INTEGER" value="11">
+    </key>
+    <key name="CLIENT_NFY_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="DEV_RES_WT_THREAD_PRIORITY" type="INTEGER" value="13">
+    </key>
+    <key name="DEV_RES_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="FS_WT_THREAD_PRIORITY" type="INTEGER" value="12">
+    </key>
+    <key name="FS_WT_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="EspProcUntilPTSToleranceVideo" type="INTEGER" value="7200">
+    </key>
+    <key name="EspProcUntilPTSToleranceAudio" type="INTEGER" value="30000">
+    </key>
+    <key name="EspProcFromPTSToleranceVideo" type="INTEGER" value="900000">
+    </key>
+    <key name="EspProcFromPTSToleranceAudio" type="INTEGER" value="900000">
+    </key>
+    <key name="EspIsStartWithSubstitutionByPTS" type="BOOLEAN" value="False">
+    </key>
+    <key name="EspSpliceAudioPTS" type="BOOLEAN" value="True">
+    </key>
+    <key name="EspAudioPTSDiffMpeg2" type="INTEGER" value="30000">
+    </key>
+    <key name="EspAudioPTSDiffMpeg4" type="INTEGER" value="30000">
+    </key>
+    <key name="EspStcDelta" type="INTEGER" value="3600">
+    </key>
+    <key name="OutInPtsTimeoutInMilli" type="INTEGER" value="20000">
+    </key>
+    <key name="EspPTSIntervalForJITNotification" type="INTEGER" value="450000">
+    </key>
+    <key name="PtsPollIntervalInMilliToRaiseFramePresentedEvent" type="INTEGER" value="200">
+    </key>
+    <key name="PtsToleranceOfFramePresentedEvent" type="INTEGER" value="180000">
+    </key>
+    <key name="PtsToleranceOfPolledOutPoint" type="INTEGER" value="10800">
+    </key>
+    <key name="MaxRateBufferThreshold" type="INTEGER" value="50">
+    </key>
+    <key name="TypicalAudioBitrate" type="INTEGER" value="131072">
+    </key>
+    <key name="UsePatPmt" type="BOOLEAN" value="True">
+    </key>
+    <key name="DetectEofBasedOnPts" type="BOOLEAN" value="False">
+    </key>
+   </section>
+  </file>
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_MSM_MS" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalBDLRecordingsFromTotal" type="INTEGER" value="2">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="8">
+     </key>
+     <key name="MaxServersStreamExport" type="INTEGER" value="1">
+     </key>
+     <key name="MaxClientStreamImport" type="INTEGER" value="1">
+     </key>
+     <key name="MaxPendingServersStreamExport" type="INTEGER" value="4">
+     </key>
+     <key name="KeepAliveTimeout" type="INTEGER" value="10000">
+     </key>
+     <key name="NetworkStreamingTimeout" type="INTEGER" value="10000">
+     </key>
+     <key name="HttpTimeout" type="INTEGER" value="10000">
+     </key>
+     <key name="ConnectionEstablishmentTimeout" type="INTEGER" value="750">
+     </key>
+     <key name="MaxRateBufferThreshold" type="INTEGER" value="75">
+     </key>
+     <key name="MaxCEsPerTE" type="INTEGER" value="5">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1340000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="13500000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="544000">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="50000">
+     </key>
+     <key name="GetPosPtsPriority" type="INTEGER" value="0">
+     </key>
+     <key name="GetPosTpidPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKYD_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalBDLRecordingsFromTotal" type="INTEGER" value="2">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="3">
+     </key>
+     <key name="MaxCEsPerTE" type="INTEGER" value="5">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderPTS" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="IsPlaybackPushBySize" type="BOOLEAN" value="False">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKIT_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="3">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="4">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="960">
+     </key>
+     <key name="Mpeg2Limit0BitRate" type="INTEGER" value="7500">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothForward" type="INTEGER" value="6000">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="6000">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="6">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="6">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="3">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="1">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="20">
+     </key>
+     <key name="EnableHighSocketPriority" type="BOOLEAN" value="True">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderMpeg2IframeIndexing" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="InitialBurstTimeoutFactor" type="INTEGER" value="1">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="500">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="200">
+     </key>
+     <key name="DemuxOutputThresholdCrossedPercentageForNet" type="INTEGER" value="50">
+     </key>
+     <key name="DemuxOutputThresholdCrossedTimeFactorForNet" type="INTEGER" value="5">
+     </key>
+     <key name="UDPTimeout" type="INTEGER" value="60000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="MinBufferedBytesForStartPumping" type="INTEGER" value="385024">
+     </key>
+     <key name="TimeToIgnoreUnderflow" type="INTEGER" value="3000">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/oberon/cdi/decoder/video_decoder /proc/oberon/cdi/decoder/audio_decoder">
+     </key>
+     <key name="MaxPendingHttpRequests" type="INTEGER" value="4">
+     </key>
+     <key name="HorizontalClientReconnectionTimeout" type="INTEGER" value="30000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_IPCLIENT">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="1">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="3">
+     </key>
+     <key name="VideoPidForTestApp" type="INTEGER" value="513">
+     </key>
+     <key name="AudioPidForTestApp" type="INTEGER" value="641">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="6">
+     </key>
+     <key name="AvDataTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="EnableHighSocketPriority" type="BOOLEAN" value="True">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderMpeg2IframeIndexing" type="BOOLEAN" value="True">
+     </key>
+     <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="3080192">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/oberon/cdi/decoder/video_decoder /proc/oberon/cdi/decoder/audio_decoder">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_XSI_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalBDLRecordingsFromTotal" type="INTEGER" value="2">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="5">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="2">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="2">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="3">
+     </key>
+     <key name="MaxCEsPerTE" type="INTEGER" value="5">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1340000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="13500000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="544000">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderPTS" type="BOOLEAN" value="False">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="50000">
+     </key>
+     <key name="GetPosPtsPriority" type="INTEGER" value="0">
+     </key>
+     <key name="GetPosTpidPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_HD_PVR_LEGACY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/bskyb/cdi/video_decoder /proc/bskyb/cdi/audiodecoder">
+     </key>
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="4">
+     </key>
+     <key name="MaxServersStreamExport" type="INTEGER" value="1">
+     </key>
+     <key name="MaxClientStreamImport" type="INTEGER" value="1">
+     </key>
+     <key name="MaxPendingServersStreamExport" type="INTEGER" value="4">
+     </key>
+     <key name="NetworkStreamingTimeout" type="INTEGER" value="10000">
+     </key>
+     <key name="HttpTimeout" type="INTEGER" value="10000">
+     </key>
+     <key name="ConnectionEstablishmentTimeout" type="INTEGER" value="750">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1340000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="13500000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="544000">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="50000">
+     </key>
+     <key name="GetPosPtsPriority" type="INTEGER" value="0">
+     </key>
+     <key name="GetPosTpidPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothForward" type="INTEGER" value="1000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="8">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="12">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="18">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="1">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="30">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="10010624">
+     </key>
+     <key name="MaxTranscoderOutputBufferSize" type="INTEGER" value="524144">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="DemuxOutputThresholdCrossedPercentageForNet" type="INTEGER" value="50">
+     </key>
+     <key name="DemuxOutputThresholdCrossedTimeFactorForNet" type="INTEGER" value="5">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY_SAMSUNG">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/oberon/cdi/decoder/video_decoder /proc/oberon/cdi/decoder/audio_decoder">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_IPCLIENT">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="0">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="VideoPidForTestApp" type="INTEGER" value="513">
+     </key>
+     <key name="AudioPidForTestApp" type="INTEGER" value="641">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="5">
+     </key>
+     <key name="AvDataTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="3080192">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ROGERS_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="2">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="2">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="3">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalIPTVLive" type="INTEGER" value="14">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="39">
+     </key>
+     <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="2695168">
+     </key>
+     <key name="UDPTimeout" type="INTEGER" value="2000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxItems" type="INTEGER" value="10">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="5">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxAdaptiveBitrateLives" type="INTEGER" value="0">
+     </key>
+     <key name="MAX_SUBSTITUTED_PLAYBACKS" type="INTEGER" value="0">
+     </key>
+     <key name="MaxSmoothStreamingVods" type="INTEGER" value="1">
+     </key>
+     <key name="MaxSegmentedDownloads" type="INTEGER" value="1">
+     </key>
+     <key name="MaxServersStreamExport" type="INTEGER" value="5">
+     </key>
+     <key name="MaxPendingServersStreamExport" type="INTEGER" value="5">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1860000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="6000000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="150000">
+     </key>
+     <key name="UseFallbackHeuristicForTPIDMonitoring" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="MaxTranscodePlaybacksToNetwork" type="INTEGER" value="1">
+     </key>
+     <key name="MaxTranscoderOutputBufferSize" type="INTEGER" value="962560">
+     </key>
+     <key name="TranscodeWriteThresholdPercentage" type="INTEGER" value="100">
+     </key>
+     <key name="MaxPendingHttpRequests" type="INTEGER" value="4">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="DemuxOutputTimeout" type="INTEGER" value="1000">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="IsPlaybackPushBySize" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="True">
+     </key>
+     <key name="WaitForDisconnectionTimeout" type="INTEGER" value="10000">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="NetworkStreamingTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="HorizontalClientReconnectionTimeout" type="INTEGER" value="30000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="STAR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalBDLRecordingsFromTotal" type="INTEGER" value="2">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="8">
+     </key>
+     <key name="MaxRateBufferThreshold" type="INTEGER" value="75">
+     </key>
+     <key name="MaxCEsPerTE" type="INTEGER" value="5">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1340000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="13500000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="544000">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="50000">
+     </key>
+     <key name="GetPosPtsPriority" type="INTEGER" value="0">
+     </key>
+     <key name="GetPosTpidPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxItems" type="INTEGER" value="10">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="5">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxAdaptiveBitrateLives" type="INTEGER" value="0">
+     </key>
+     <key name="MAX_SUBSTITUTED_PLAYBACKS" type="INTEGER" value="0">
+     </key>
+     <key name="MaxSmoothStreamingVods" type="INTEGER" value="1">
+     </key>
+     <key name="MaxSegmentedDownloads" type="INTEGER" value="1">
+     </key>
+     <key name="MaxServersStreamExport" type="INTEGER" value="5">
+     </key>
+     <key name="MaxPendingServersStreamExport" type="INTEGER" value="5">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1860000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="6000000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="150000">
+     </key>
+     <key name="UseFallbackHeuristicForTPIDMonitoring" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="MaxTranscodePlaybacksToNetwork" type="INTEGER" value="1">
+     </key>
+     <key name="MaxTranscoderOutputBufferSize" type="INTEGER" value="962560">
+     </key>
+     <key name="TranscodeWriteThresholdPercentage" type="INTEGER" value="100">
+     </key>
+     <key name="MaxPendingHttpRequests" type="INTEGER" value="4">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="DemuxOutputTimeout" type="INTEGER" value="1000">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="IsPlaybackPushBySize" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="True">
+     </key>
+     <key name="WaitForDisconnectionTimeout" type="INTEGER" value="10000">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="NetworkStreamingTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="HorizontalClientReconnectionTimeout" type="INTEGER" value="30000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_IPTV_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxItems" type="INTEGER" value="26">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxAdaptiveBitrateLives" type="INTEGER" value="0">
+     </key>
+     <key name="MAX_SUBSTITUTED_PLAYBACKS" type="INTEGER" value="0">
+     </key>
+     <key name="MaxSmoothStreamingVods" type="INTEGER" value="1">
+     </key>
+     <key name="MaxSegmentedDownloads" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalIPTVLive" type="INTEGER" value="14">
+     </key>
+     <key name="MaxIPTVRecord" type="INTEGER" value="4">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="1">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1860000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="6000000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="150000">
+     </key>
+     <key name="UseFallbackHeuristicForTPIDMonitoring" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="MaxTranscodePlaybacksToNetwork" type="INTEGER" value="1">
+     </key>
+     <key name="MaxTranscoderOutputBufferSize" type="INTEGER" value="962560">
+     </key>
+     <key name="TranscodeWriteThresholdPercentage" type="INTEGER" value="100">
+     </key>
+     <key name="MaxPendingHttpRequests" type="INTEGER" value="4">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="DemuxOutputTimeout" type="INTEGER" value="1000">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="IsPlaybackPushBySize" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="True">
+     </key>
+     <key name="WaitForDisconnectionTimeout" type="INTEGER" value="30000">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="350">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="TNC_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="6">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="6">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="3">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="1">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="20">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderMpeg2IframeIndexing" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="InitialBurstTimeoutFactor" type="INTEGER" value="1">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="500">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="200">
+     </key>
+     <key name="DemuxOutputThresholdCrossedPercentageForNet" type="INTEGER" value="50">
+     </key>
+     <key name="DemuxOutputThresholdCrossedTimeFactorForNet" type="INTEGER" value="5">
+     </key>
+     <key name="UDPTimeout" type="INTEGER" value="60000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="MinBufferedBytesForStartPumping" type="INTEGER" value="385024">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/oberon/cdi/decoder/video_decoder /proc/oberon/cdi/decoder/audio_decoder">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VOO_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="6">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="6">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="3">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="1">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="20">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderMpeg2IframeIndexing" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="InitialBurstTimeoutFactor" type="INTEGER" value="1">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="500">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="200">
+     </key>
+     <key name="DemuxOutputThresholdCrossedPercentageForNet" type="INTEGER" value="50">
+     </key>
+     <key name="DemuxOutputThresholdCrossedTimeFactorForNet" type="INTEGER" value="5">
+     </key>
+     <key name="UDPTimeout" type="INTEGER" value="60000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="MinBufferedBytesForStartPumping" type="INTEGER" value="385024">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/ndscdi/cdi/videodecoder /proc/ndscdi/cdi/audiodecoder">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ZIGGO_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="6">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="6">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="3">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="1">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="20">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderMpeg2IframeIndexing" type="BOOLEAN" value="True">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="InitialBurstTimeoutFactor" type="INTEGER" value="1">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="500">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="200">
+     </key>
+     <key name="DemuxOutputThresholdCrossedPercentageForNet" type="INTEGER" value="50">
+     </key>
+     <key name="DemuxOutputThresholdCrossedTimeFactorForNet" type="INTEGER" value="5">
+     </key>
+     <key name="UDPTimeout" type="INTEGER" value="60000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="MinBufferedBytesForStartPumping" type="INTEGER" value="385024">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/oberon/cdi/decoder/video_decoder /proc/oberon/cdi/decoder/audio_decoder">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKYNZ_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="3">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="4">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="960">
+     </key>
+     <key name="Mpeg2Limit0BitRate" type="INTEGER" value="7500">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothForward" type="INTEGER" value="6000">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="6000">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_DVB_MH_HD_PVR">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="2">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalBDLRecordingsFromTotal" type="INTEGER" value="2">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="3">
+     </key>
+     <key name="MaxCEsPerTE" type="INTEGER" value="5">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseVideoDecoderPTS" type="BOOLEAN" value="False">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="2502656">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="IsPlaybackPushBySize" type="BOOLEAN" value="False">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="IsPlaybackPushBySize" type="BOOLEAN" value="True">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_IPCLIENT">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="0">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="VideoPidForTestApp" type="INTEGER" value="513">
+     </key>
+     <key name="AudioPidForTestApp" type="INTEGER" value="641">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="5">
+     </key>
+     <key name="AvDataTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="3080192">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_IPCLIENT">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="0">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="VideoPidForTestApp" type="INTEGER" value="513">
+     </key>
+     <key name="AudioPidForTestApp" type="INTEGER" value="641">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="5">
+     </key>
+     <key name="AvDataTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="3080192">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_HEADED_GW_IPCLIENT">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="0">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="VideoPidForTestApp" type="INTEGER" value="513">
+     </key>
+     <key name="AudioPidForTestApp" type="INTEGER" value="641">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="5">
+     </key>
+     <key name="AvDataTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="3080192">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+     <key name="CmdDevicePath" type="STRING" value="/dev/nds/contiguousmemory1">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VGW_IPCLIENT">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="0">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="4">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="VideoPidForTestApp" type="INTEGER" value="513">
+     </key>
+     <key name="AudioPidForTestApp" type="INTEGER" value="641">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="5">
+     </key>
+     <key name="AvDataTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="LocalDemuxInputBufferSize188" type="INTEGER" value="3080192">
+     </key>
+     <key name="IsPacerEnabled" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="Mpeg2GopSizeInMilli" type="INTEGER" value="500">
+     </key>
+     <key name="Mpeg4GopSizeInMilli" type="INTEGER" value="1300">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="15000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VGW_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="ProcfsDevicesPaths" type="STRING" value="/proc/callisto/cdi/video_decoder /proc/callisto/cdi/audio_decoder">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_GATEWAY">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="0">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="MaxServersStreamExport" type="INTEGER" value="1">
+     </key>
+     <key name="MaxClientStreamImport" type="INTEGER" value="1">
+     </key>
+     <key name="MaxPendingServersStreamExport" type="INTEGER" value="4">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="NetworkStreamingTimeout" type="INTEGER" value="750">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1340000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="13500000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="544000">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="True">
+     </key>
+     <key name="MaxDemuxOutputBufferSize188" type="INTEGER" value="5005312">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="50000">
+     </key>
+     <key name="DemuxOutputTimeoutForRecord" type="INTEGER" value="1000">
+     </key>
+     <key name="GetPosPtsPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosTpidPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+     <key name="DemuxOutputTimeoutForNet" type="INTEGER" value="100">
+     </key>
+     <key name="DemuxOutputThresholdCrossedPercentageForNet" type="INTEGER" value="50">
+     </key>
+     <key name="DemuxOutputThresholdCrossedTimeFactorForNet" type="INTEGER" value="5">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_IPCLIENT">
+   <file name="MS.CFG">
+    <section name="MS_SYSTEMCONFIG_SECTION">
+     <key name="MaxLocalPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLocalRecordings" type="INTEGER" value="0">
+     </key>
+     <key name="MaxStreamsFromNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxPlaybacksToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxLiveToNetwork" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUDPClients" type="INTEGER" value="0">
+     </key>
+     <key name="MaxItems" type="INTEGER" value="0">
+     </key>
+     <key name="MaxServerPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxClientPlaybacks" type="INTEGER" value="0">
+     </key>
+     <key name="MaxDiskCopies" type="INTEGER" value="0">
+     </key>
+     <key name="MaxFileTransfers" type="INTEGER" value="0">
+     </key>
+     <key name="MaxUserContentPlaybacks" type="INTEGER" value="1">
+     </key>
+     <key name="NetworkInternalProtocolVersion" type="INTEGER" value="4">
+     </key>
+     <key name="AvDataTimeout" type="INTEGER" value="0">
+     </key>
+     <key name="WatchdogAssertsActive" type="BOOLEAN" value="False">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg2" type="INTEGER" value="1340000">
+     </key>
+     <key name="VideoDecoderEstimatedRateBufferSizeMpeg4" type="INTEGER" value="13500000">
+     </key>
+     <key name="AudioDecoderEstimatedRateBufferSize" type="INTEGER" value="544000">
+     </key>
+     <key name="MSFeatureUseVideoDecoderEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="MSFeatureUseEofDecodersEvents" type="BOOLEAN" value="True">
+     </key>
+     <key name="UseAudioDecoderEventForEOF" type="BOOLEAN" value="True">
+     </key>
+     <key name="EdgeNotificationDelay" type="INTEGER" value="50000">
+     </key>
+     <key name="GetPosPtsPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosTpidPriority" type="INTEGER" value="1">
+     </key>
+     <key name="GetPosHeuristicPriority" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit0MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit1MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit2MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+     <key name="Mpeg2Limit3MaxSmoothBackward" type="INTEGER" value="0">
+     </key>
+    </section>
+   </file>
+  </profile>
+ </profiles>
+</fusion_config_database>

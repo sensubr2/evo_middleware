@@ -1,0 +1,7 @@
+./suites/user_content_select_file_with_subtitles.sut
+./suites/user_content_all_transitions.sut
+./suites/user_content_EOF.sut
+./suites/fusion_record.sut
+./suites/fusion_playback.sut
+./suites/udp_client_SI.sut
+^

@@ -1,0 +1,23 @@
+# type of MW - determines where to put the slaves file
+MW_TYPE=fusion
+
+# Test project that runs the cunit and operates the others
+MASTER_TEST_PROJECT=UPC_server_debug
+
+# test project that runs in slave mode - waiting soap commands. (GUI mode)
+SLAVE_TEST_PROJECT=UPC_client_debug
+
+# number of slave devices to launch
+NUM_SLAVES=1
+
+# default test group
+TEST_GROUP=groups/multiroom_pvr_sanity.grp
+
+# whether to appear in auto run script
+SHOW_IN_AUTO_RUN=true
+
+# true or false. If true, only build.sh is called.
+BUILD_ONLY=true
+
+# true or false. If true, runs also in auto run short
+AUTO_RUN_SHORT=true

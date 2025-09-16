@@ -1,0 +1,78 @@
+#!/bin/bash
+
+# This script will convert a media streamer configuration file to a src file
+# called ms_config.c, which will be located with the MS src files, 
+# so the configuration can be read from memory.
+
+# It should be run from the directory where the config file is located
+
+path=`pwd`
+config_file_disk="MS.CFG"
+config_file_memory="src/ms_config.c"
+backup_config_c_file="src/ms_config.c.bak"
+
+#check if config file from disk exists in the path
+if [ ! -e $path/$config_file_disk ] ; then
+   echo "Usage: Please run the script from the directory where the configuration file is located."
+   exit 1
+fi
+
+#backup previous version of configuration
+if [ -e $path/$config_file_memory ] ; then
+    cp $path/$config_file_memory $path/$backup_config_c_file
+    if [ $? == 0 ] ; then
+	echo -n "[previous $config_file_memory was backed up as "
+	echo "$backup_config_c_file]"
+    fi
+fi
+
+#writing header of NDS files
+echo  \
+"/*****************************************************************************\\
+  Copyright (C) 2005  : NDS Ltd.
+  
+  P R O P R I E T A R Y        C O N F I D E N T I A L
+  
+  The copyright of this document is vested in NDS Ltd. without whose prior
+  written permission its contents must not be published,adapted
+  or reproduced in any form or disclosed or issued to any third party.
+  
+  ===========================================================================
+  \Implementation details: MS Configuration module. Has 2 options:
+    1. variables data read from configuration file
+    2. variables data read from memory
+  ===========================================================================
+  VSS file:    $Workfile: $    $Revision: $
+  VSS last change:    $Author: $    $Date: $    $Modtime: $
+  
+\*****************************************************************************/
+
+#ifndef CONFIG_FILE
+/* Configuration string for Media Streamer */
+char* Config[] = {"\
+> $path/$config_file_memory
+
+# converting configuration file to c file
+cat $path/$config_file_disk | \
+cut -d '#' -f 1 | \
+sed 's/^[ ]*$/EMPTYLINE/g' | grep -v EMPTYLINE | \
+sed 's/[ \t]*$//g' | \
+sed 's/^/&\"/g' | sed 's/$/\" ,&/g' \
+>> $path/$config_file_memory
+
+## explanation:
+# cat $path/$config_file_disk | \
+# cut -d '#' -f 1 | \             #removing comments
+# sed 's/^[ ]*$/EMPTYLINE/g' | grep -v EMPTYLINE | \ # removing empty lines
+# sed "s/=[ \t]*'\(.*\)'.*$/=\1/g" | \ #remove quotes from strings (and any chars after them)
+# sed 's/[ \t]*$//g' | \          #removing blank characters from end of lines
+# sed 's/^/&\"/g' | sed 's/$/\" ,&/g' \ #surrounding every line with quotes (")
+# >> $path/$config_file_memory          #appending to the new c file.
+
+
+echo -e '"" };\n#endif\n' >> $path/$config_file_memory  #footer of the file
+
+echo -e "configuration file: $path/$config_file_disk " 
+echo -e "was converted to c file: $path/$config_file_memory"
+echo -e "Convertion Successful."
+

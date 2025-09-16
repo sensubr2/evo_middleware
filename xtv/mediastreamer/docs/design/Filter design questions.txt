@@ -1,0 +1,21 @@
+Filter design questions
+-----------------------
+
+1. Are EOF/BOF handled?
+
+2. Handling speed 0.
+
+3. handling speed changes.
+
+4. handling I-Frame only
+
+5. handling reverse
+
+6. transitions / where do I fit in a splice?
+	beware order: switch and some time later cancel (close) old item
+
+7. - ReadDone & PreReadDone end before Read &  PreRead... 
+
+8. Different handling of live and recorded content (i.e. CA issues)
+
+9. correct handling of flush arriving at various states of the filter

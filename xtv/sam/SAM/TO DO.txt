@@ -1,0 +1,70 @@
+1. Change Error Condition to MACRO --> Done
+	
+	if (SAM_IsInitialised() == 0)/*Change this when two step init is in place*/
+	{
+		XDEBUG_LOW_REPORT_0(0u,"SAM not initialised");
+		return SAM_NOT_INITIALISED;
+	}
+	if(client_id <= 0 || client_id > MAX_CLIENTS)
+	{
+		XDEBUG_LOW_REPORT_1(0u,"Invalid client_id = %d ",client_id);
+		*sam_handle = SAM_INVALID_FILE_HANDLE;
+		return SAM_INVALID_CLIENT;
+	}
+	
+	// this is bad because we are calling function of chking invalid handle then we are mointoring return type
+	if(checksamhandle(sam_handle))
+	{
+		XDEBUG_LOW_REPORT_1(0u,"Invalid handle = %d ",sam_handle);
+		return SAM_INVALID_HANDLE;
+	}
+
+	2. Check the condition fo rLINUx object for Disk power ON/OFF
+	
+					if ( fileObj -> fsIndex == SAM_XTVFS_OBJECT )
+				{
+					XULONG fileCount;
+					
+					fileCount = SamGetFileCount( fileObj );
+
+					if ( 0 == fileCount )
+					{
+						XULONG samDevHandle;
+						
+						/*TODO:Need to check the invalid devman handle*/
+						
+						samDevHandle = 	GetSamDevmanHandle();
+
+						if( 0 != samDevHandle  )
+						{
+							status = SetDevPowerState(samDevHandle,XTRUE);
+							if ( 0 !=  status )
+							{
+								XDEBUG_LOW_REPORT_1(0u,"SetDevPowerState failed:%d",status );
+							}
+						}
+						else
+						{
+							XDEBUG_LOW_REPORT_1(0u,"Invalid Deviceman handle:%d",samDevHandle);
+						}
+					}
+				}
+				
+	Make power Off/On seprate API and call for open/close
+	
+	3. Make changes in xdebug print to notify LOW/HIGH/ERROR
+	
+	4. Chnage the MACRO name MAX_CLIENTS to SAM_MAX_CLIENT and ARA_MAQX_CLIENT respectively as teh same macro is defined to different value.
+	
+	5. Check the sam_interface level API for optimization.
+	
+	6. ADD parameter Error checking in all interface level API.
+	
+	7. Try to localize the change in SAM object by intilizing NOT_SUPPORTED in create object function.
+	
+	8. change SAMXTVFSFileStatus to mor egeneric name.
+	
+	9. Optimized _SAM_OPEN_SESSION structure.Remove unsed variable
+	
+	
+	

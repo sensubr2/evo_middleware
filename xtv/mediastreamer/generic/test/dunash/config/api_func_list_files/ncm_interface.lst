@@ -1,0 +1,2 @@
+NCM_IF_DHCP_GetLease (DUMMY)
+NCM_IF_GetDefaultLANInterface (DUMMY)

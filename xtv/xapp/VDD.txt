@@ -1,0 +1,1211 @@
+Date: 13/01/2010
+Product: XAPP
+Version Number: 2.0.32_rel5
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Changes for CI team
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Date: 04/12/2009
+Product: XAPP
+Version Number: 2.6.28_rel10.1
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Major changes:
+1)change in xautomation.pl (Dealt with the case when image got killed but ps 
+lists image name.
+2)Added flag in XRPC .vcproj
+3)Solution/workarounf for MFC crash 
+4)Created new test sets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Date: 09/08/2009
+
+Date: 11/11/2009
+Product: XAPP
+Version Number: 2.6.28_rel10
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+XAPP_2.6.28_rel10
+****************************************************
+Major changes:
+CQ 488993:Crash reovery implementation in xapp .
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Date: 09/08/2009
+Product: XAPP
+Version Number: 2.6.28_rel9_rel2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+XAPP_2.6.28_rel9_rel2
+****************************************************
+Major changes:
+
+a)Fix for xtv version for MOR
+b)Added a API that will get the bouquet id from core.(changed files middleawre.c,added enqutil.h 
+./xapp/xrpc/mor/inc,xapp_mor.txt and xapp_mor.mk
+c)Modification on xapp_build_tool.sh that will copy the channels.txt based on 
+the project.
+d)Modified channel_viasat with new channel.
+
+
+Date: 06/08/2009
+Product: XAPP
+Version Number: 2.6.28_rel8.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+XAPP_2.6.28_rel8.2
+****************************************************
+Major changes:
+-Fix for CQ463977: <XAPP:Manual Recording implementation for MOR>]
+
+Date: 27/07/2009
+Product: XAPP
+Version Number: 2.6.28_rel7
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+XAPP_2.6.28_rel7
+****************************************************
+Major changes:
+-Fix for CQ 461643:Added support for new 37 API
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Date: 09/12/2008
+Product: XAPP
+Version Number: 2.6.19c  
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+XAPP_2.6.19c
+****************************************************
+
+Major changes:
+1)Fix in XAPP_CTLG_DeleteItem.
+2)Fix for CQ 266954---Xapp should stop RB when RB is active and user sets it to zero.
+3)Fix in catchuptolive.
+4)Updated sanity scripts with MOR trick mode speed.
+
+Date: 09/12/2008
+Product: XAPP
+Version Number: 2.6.19b  
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+XAPP_2.6.19b
+****************************************************
+
+Major changes: 
+==============
+-Fix in middleware.c to get event list. Transport id and network id should be of data type ushort.
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Date: 05/12/2008
+Product: XAPP
+Version Number: 2.6.19a  
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+XAPP_2.6.19a
+****************************************************
+
+Major changes: 
+==============
+- Fix in xapp_rb.c for live pause and catchup to live and crash while starting review buffer .
+- Fix in middleware.c in MWARE_GetLiveService,MWARE_GetFirstService and MWARE_GetServiceRef to     return logical channel number instead of   service id
+- Updated middleware.c with bouquet id =62c1 for Viasat India stream
+- Fixes in Xapp_rcm,xapp,sched ,xapp_ctlg and sched_page.c for service id.
+- Updated channels_mor with viasat India channels.
+- Closed function Defaultstartlive in testappl_dlg.cpp and enabled mware_init() call in          xapp_general.c
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Date: 16/08/2010
+Product: XAPP
+Version Number: 2.0.32
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+***************************************************
+XAPP_2.0.32
+****************************************************
+- Merge of MOR branch (2.6.28_rel10.4) to XApp Main:
+- change xapp_last_channel_key and XAPP_LIVE_SetLastChannelKey from XLONG to XUSHORT
+
+
+
+***************************************************
+XAPP_2.0.30
+****************************************************
+- channels_foxtel.txt: change channel 116 to be 213
+- middleware.h: change transport_id in struct MWARE_SERVICE_REF from XUCHAR to XUSHORT
+- XRPC_files.c: add ifdef x37_init_module
+
+***************************************************
+XAPP_2.0.29
+****************************************************
+- add skit_ams project to xapp pc side makefile
+
+***************************************************
+XAPP_2.0.28
+****************************************************
+- Update channels.txt for viasat, astro and dbs projects
+- Workaround in GetImageVersion for MOR project: need to define settings in xapp_general.c
+- Add XAPP_SKIT_UDP in xapp comp makefile
+- Add script 206 - PRE-TESTING: Live on both tuners.Should be used to check live on both tuners before starting to run 
+  any scripts.
+	
+
+***************************************************
+XAPP_2.0.27
+****************************************************
+- merge changes for 4SR from child stream
+
+
+***************************************************
+XAPP_2.0.26
+****************************************************
+- correct pc side makefile
+
+***************************************************
+XAPP_2.0.25
+****************************************************
+
+Most of the changes in this release for correct support of MOR Projects. ALl fixes tested on MOR Viasat and SKIT
+NOTE: XAPP project for Astro should be compiled with a flag PROJECT_ASTRO in engine and gui
+
+1. CQ 263122 - fix of script 199, added  status |= XAPP_RCM_ByNotification ( notify_payload.identifier ) ; 
+2. CQ 284734 - fix in xapp_catalog,c , added call to 
+XAPP_CTLG_SetPropNumber (*prog_handle, E_XCATALOG_PROP_BOOKING_TYPE,F_XBOOKING_TYPE_EXPLICIT);
+3. CQ 266954 - Fix for scenario: when RB was active and user now sets it to 0. We need to stop RB in this case
+   in MOR project.  
+   Fix in xapp_setup.c 
+4. CQ 263125 - deleted all not necessary waiting for E_XPVR_NOTIFY_STOP_REVIEW_BUFFER_RECORD from the scripts 
+5. updated SCRIPT_Generation: generation of RB_STOP notification only in case of RB OFF (was done in XAPP release 2.0.20)
+6. Add path ..\..\inc to all projects for support of working in CC dynamic view
+7. Added mapping of speeds to xapp_play.c and utilities.c - during scripts running on MOR platform XAPP mapping all speed "OTV only" speeds 
+   to MOR speeds. 
+8. Added fix for scenario (MOR): two future recordings in two different channels and live is on 3rd channels.
+    The user has cancelled live as a resolution of conflict and now a tuning options dialog box.
+	Fix in tuning_option.cpp - we need to pass to XAPP_LIVE_Viewing pseudo channel
+	calling GetPseudoChannelByXlocator()
+9. Added function XSTATUS User_Deleted_Item () for resolving issue of notification E_XRCM_NOTIFY_CONFLICT_RESOLVED. 
+   Issue: in the last XTV releases XTV doesn't send more notification E_XRCM_NOTIFY_CONFLICT_RESOLVED if user deleted event
+   Resolve missing  E_XRCM_NOTIFY_CONFLICT_RESOLVED in script8 (for example)
+10. Implemented MW_EVENT_REF_WRAPPER  as unified function (updated calls in start live, book event and etc) 
+11. Updated all calls to XTwoBytesToUshort and memcopy to new GetChannelByXlocatorEvent and GetChannelByXlocator
+12. Updated function XAPP_GetPlaybackInfo() - still not implemented fully
+13. Implemented function XAPP_GetLiveConnection() 
+14. Updated MWARE_GetEventInfo() - should resolve issue of getting events (Tal Guy suggestion to init parameters)
+15. Add flag WORKAROUND_FOR_DTUNE to project MOR and SKIT
+16. Change in XSTATUS MWARE_GetServiceRef 	serviceRef->channel_key		= core_channel;
+17. Create new function XSTATUS GetPseudoChannelByXlocator () for MOR only. Used in RCM GUI live conflict
+18. Updated MWARE_GetLiveService for MOR - returns PseudoChannel key
+19. Implemented new additinal way for handling RCM conflict by notification in scripts. Wneh notification E_XRCM_NOTIFY_CONFLICT_OPENED arrives
+    XAPP keeps conflict handle in temp variable. When script calls XAPP_RCM_ByNotification() and get conflcit handle = 0 ussualy it means that script missed notification 
+	E_XRCM_NOTIFY_CONFLICT_OPENED due to timing issues. In this case we can get kept variable and not miss all RCM sequence due to handle = 0
+	Added 2 functions:
+	XSTATUS SetXappConflictHandle (_in_ XULONG conflict_handle)
+	XSTATUS GetXappConflictHandle (_out_ XRCM_CONFLICT_HANDLE * conflict_handle)
+20. Added handling of case returned status XCATALOG_WARN_WAIT_STOP_RECORD to XAPP_CTLG_DeleteItem() - XAPP function doesn't need to return warning in this case 
+21. Updated SKIT channels_skit.txt for new SKIT stream
+22. Change the scripts' drop down in GUI to enable running temp scripts: scripts.h, scripts.cpp, scripts_xapp.h
+	add new file scripts_temp.c
+23. xapp_auto.c - remove unnecessary if in XAPP_AUTO_SetTimeT about cycle and mod...
+24. Moved XPVR_UnitTest script to script111
+25. Add text explanation about using REW and FF on PVR tab
+26. Fix for scenario LP + 2SR on 2 other channels: xapp_rb.c XAPP_RB_CatchUpToLive() 
+	if (tuner_num <= 0 && rb_play_connection == XCONNECTION_INVALID)
+27. Added 2 new scripts 200 and 202	
+28. Added new SKIT project for UDP
+29. Fix for bug in Generation - correct handaling of case when STB time not the same as PC time. 
+    changes in xapp_scriptgen.c: XAPP_InitScriptGeneration() and XAPP_calcDelay() 
+30. Correct server name when xapp runs xprocess.
+31. Cpoy vdd.txt and user manual to libraries folder
+32. Skit Headend restart was changed to 6-8am
+33. MAX length of STB name was changed to 10 characters (instead of 7)
+34. Bug fix - write the stb log port to XProcessPortHandling.txt
+35. MOR: change in MWARE_GetNextService to get the last channel
+
+
+***************************************************
+XAPP_2.0.24
+****************************************************
+
+Major changes: 
+==============
+- adding support for foxtel ams-ixtv project in the pcside makefile.
+
+***************************************************
+XAPP_2.0.22
+****************************************************
+
+Major changes: 
+==============
+
+- Fix for MOR in middleware.c in function MWARE_GetEventInfo()
+- Fix for MOR in middleware.c in function MWARE_Close()
+- Removed workaround for MOR (calling start RB in booting of XAPP) :
+   in testappl_dlg.cpp closed calling of  DefaultStartLive(66);
+   in xapp_general.c added call MWARE_Init() to XAPP_Inint()
+- Added new scripts: 189, 198, 200 and 204. These scripts utility scripts and not for testing!
+- Fix in print step of script8(): Cancel event[0]   
+
+missing in VOD of XAPP_2.0.21
+- Add WORKAROUND_FOR_DTUNE flag to xtv6 -> engine that correct result of scripts: 	workaround for scripts that running on DTUNE or nSR projects. In this scripts
+     in B2B scenarion there will be E_XREC_ERR_REASON_OK instead of E_XREC_WARN_REASON_CONFLICT
+	 in this scenario events should be E_XEVENT_STAT_RECORDED
+	 
+***************************************************
+XAPP_2.0.22
+****************************************************
+
+Major changes: 
+==============
+
+- Fix all XAPP_Debug print that were with ' (fix for xml) 
+- Add code to XAPP_PrintMsgReport () that checks before print to xml and replace ' to _
+
+***************************************************
+XAPP_2.0.21
+****************************************************
+
+Major changes: 
+==============
+
+- Updated script 352 - should be speed 330 instead of 500 for BSkyB (added define SCRIPT_BSkyB)
+- Added new parametr level SCRIPT_BeforeRunningScript () (level of verification); All scripts are updated as SCRIPT_VERIFY_LOW_LEVEL by defoult (also generation)
+- Added new scripts - 186 187 188 - they have SCRIPT_VERIFY_HIGH_LEVEL
+- Added XSTATUS_NOTIFY_NOT_ARRIVED_ERROR
+- Fix for event and service name in middleware.c and middleware_foxtel.c - if OTV didn't succeed to get information about an event or a service name we set it as "unkown" - resolves some issues of illegal characters in xml
+- fix in debug print of XAPP_PLAY_GetSpeed()
+- Updated all scripts that have waiting for END_REVIEW_BUFFER notification - added WaitUntil () before this notification.
+- Added workaround for notification E_XRCM_NOTIFY_CONFLICT_OPENED in XAPP_AUTO_WaitNotify() - timeout*2 in this case - resolves issue of missing this notification and failed of all scripts due to this because we get conflict handle with this notification only.
+- Updated MOR headend restart time
+- Addded SCRIPTS_MOR flag 
+- Fix in XAPP_AUTO_CheckProp () in checking duraton
+- Updated channels.txt for MOR  
+- Added new pre-build action in GUI compilation - copy of all needed windows dll to xapp\libaries that resolves issue of exe that doesn't run on the other PCs sometimes
+
+***************************************************
+XAPP_2.0.20
+****************************************************
+
+Major changes: 
+==============
+- Fixed script 56
+- Updated The Headend time for BSkyB
+- SCRIPT_Generation: generation ofRB_STOP notification only in case of RB OFF
+- Updated a function XAPP_RB_StopReviewBuffer() - added waint for notification.
+- Updated a function XAPP_RB_Stop() - added case of scenario when RB OFF and there was LP and RB was stopped by XTV - in this case we don't call XPVR_RB_STOP() and only close our RB handles and etc.
+- XAPP_DeleteCatalog calls only 3 times XAPP_GTLG_DeletAll instead of 10 times.
+
+***************************************************
+XAPP_2.0.19
+****************************************************
+
+Major changes: 
+==============
+- Fixed all reminders scripts
+- Fixed script 159 (catch up to live)
+- Updated channels_foxtel.txt
+- CQ65109: fixed PVR tab functions 
+- Added define x37_xdevman to XRPC_file.c
+- Removed generation for E_XSETUP_NOTIFY_VALUE_CHANGED in xapp_scriptgen.c
+- Removed *msgGroup |= F_XCLIENT_MSG_GROUP_XSETUP_EVENTS; from AddClient
+
+***************************************************
+XAPP_2.0.18
+****************************************************
+
+Major changes: 
+==============
+- Added 71 new scripts and new fules scripts_400.c, scripts_500.c, scripts_600.c
+- Updated scripts_list.h
+- Added MOR project to scripts_xapp.c (headend restart)
+- Added Power Save feature (stdby button), flag POWER_SAVE_PROJECT added to SKIT.
+- Updated User Manual
+- Added new project "Test_connection" - TBD to implement it
+- Added workaround for MOR to testapp_dlg.cpp
+- Added set of default before script generation running
+- Redesigned RVR tab. Now FF and REW works as EPG, support of MOR project
+
+
+***************************************************
+XAPP_2.0.17
+****************************************************
+
+Major changes: 
+==============
+- Updated channel_skit.txt (added 6 to channel keys)
+- CTestApplDlg::OnUpdateLiveInfo () char	out_str[6] in order to support a stream with 4 or more number of key
+
+
+***************************************************
+XAPP_2.0.16
+****************************************************
+
+Major changes: 
+==============
+- Added flags to ALL projects that support new xtvser_common.h (to scripts.vcproj)
+- Fix in xapp_auto: in funsction  XAPP_AUTO_CheckProp() for duration print
+- Fix in xapp_deviceman.c: add flag XAPP_PROJECT_XTV6_5 for the old API. This flag also added to engine.vcproj to FOXTEL UDP amd FOXTEL XTV6 - only these project still work owth XTV 1.0.5 that have this old API
+- Updated all SetSetup functions in xapp_scriptgen.c : added XAPP_AUTO_WaitUntil() too all those functions
+- Updated channels_foxtel.txt
+
+***************************************************
+XAPP_2.0.15
+****************************************************
+
+Major changes: 
+==============
+- Updated makefile: instead of "gen" to cheak flag "pc_side"
+- Removed flag  XTVSER_SUPPORT_OLD_IP_NAMES from xrpc of FOXTEL_UDP
+- Updated xapp_deviceman.c to work with API 37 and not via internal deviceman API, xapp.h includes xtv37_deviceman.h
+- Added script 357
+- Added flags to ALL projects that support new xtvser_common.h (flags were moved from this file to makefils of projects)
+- Updated all scripts manually: removed SCRIPT_SetNotifyPayload ( 0, E_XPVR_NOTIFY_STOP_RECORD , &notify_payload ) after stop RB
+	
+
+
+***************************************************
+XAPP_2.0.14
+****************************************************
+
+Major changes: 
+==============
+- Add makefile in root that supports Crouse Control
+
+
+***************************************************
+XAPP_2.0.13
+****************************************************
+
+Major changes: 
+==============
+- Change in version according to CC policy 
+2 - major change
+0 - main of XAPP (for XTV6 1.0.7 and up)
+13 - change
+
+- CQ 57611: added code that supports getting of sets for X-Automation via txt file from X-monitor. 
+Shoud be run with X-Monitor 2.1.4
+- Small fix in XAPP_AUTO_GetChannelSet() of xapp_auto.c: tmp_ch[6] that supports channels with long channel key
+- Add new projects: FOXTEL UDP, FOXTEL 4SR
+- Add xapp_tool_build.sh
+- Update channle_skit.txt for STB Lab stream, for XTV LAB stream channels_skit_our_xtv_lab.txt
+
+***************************************************
+XAPP_2.1.12
+****************************************************
+
+Major changes: 
+==============
+- small fix for Power save (to add new xapp_deviceman.c to the project)
+
+***************************************************
+XAPP_2.1.12a
+****************************************************
+
+Major changes: 
+==============
+- small fix for Power save (to add new xapp_deviceman.c to the project)
+
+***************************************************
+XAPP_2.1.11a
+****************************************************
+
+Major changes: 
+==============
+- CQ14520: Power Save feature, only with flag POWER_SAVE_SUPPORT. In this version the flag added only for SKIT (in gui)
+- Reorganization: moved deviceman init to XAPP_init () from Middaleware.c and created new file xapp_deviceman.c
+- New script 356 and new "empty" scripts till 370 for future scripts 
+
+
+***************************************************
+XAPP_2.1.10d
+****************************************************
+- Fix for SKIT (flag)
+- Update User Manual
+
+
+***************************************************
+XAPP_2.1.10c
+****************************************************
+- Add filter, sort and prop files for MOR. 
+- Add channels.txt for MOR
+
+
+***************************************************
+XAPP_2.1.10b
+****************************************************
+- Fix for MOR
+
+***************************************************
+XAPP_2.1.10a
+****************************************************
+
+Major changes: 
+==============
+- Fix for PDB scripts
+- Full support of MOR
+
+***************************************************
+XAPP_2.1.9a
+****************************************************
+
+Major changes: 
+==============
+- Add new flag: PROJECT_WITHOUT_XPUSH, that need to be used in projects that not XPUSH
+- Removed support for Printing STEPS of scripts to STB log. xapp_general.c
+- Updating description to scripts: 106-110, 112-115, 137-140
+- Cleaning bad scripts that were recreated : 142,186-189,198,200,111 (now are empty)
+- Fixing manually scripts that wasn't in DB yet: 5,9,43,49,63,64
+- Fixed scripts that already in DB and signed as reviewed: 8,10,20,22 (need change in Xmonitor DB, to remove old steps and to run again)
+- Changes to milestones support (CQ53378):
+	1. changed mil_xtv_xapp_milestones.h added new mils for XAPP services calls
+	2. Added new functions: XAPP_PrintMilToSTB that is specific for printing milestones.
+	3. Added new function for rpc_util.c in skyplus: PrintMil() for printing milestones.
+	4. Added calls to XAPP_PrintMilToSTB from main xapp services were was call to print steps func.  
+   For working with milestones need:
+	- MBOT Tree with XRPC_MILs support in XDEBUG (it is not open in regular versions)
+	- Perform XRPC generation
+	- Add to scripts and engine compilation flag: MILESTONES
+
+
+***************************************************
+XAPP_2.1.8a
+****************************************************
+
+Major changes: 
+==============
+- Partial support of MOR (new project, new bat fils and etc)
+- Small changes in steps of scripts 1, 4, 47, 58
+
+****************************************************
+XAPP_2.1.7a
+****************************************************
+
+Major changes: 
+==============
+- new scripts from 300 - 355
+- Print of Steps to STB log
+- UDP port in title
+
+****************************************************
+XAPP_2.1.6a
+****************************************************
+
+Major changes: 
+==============
+- PDB scripts were added (scripts_pdb_xapp.c)
+- Support of PDB: for using it add flag XAPP_WITH_PDB to scripts and xrpc
+- Update of User Manual
+
+****************************************************
+XAPP_2.1.5a
+****************************************************
+
+Major changes: 
+==============
+- disable XAPP conflict screens when running scripts from X-Monitor change at file testappl_dgl.cpp
+- Add script names utill 300 to script_lisc.h and script_xapp.h
+- Fixed issue of getting wrong status from functions (status wasn't seted) change in file xapp_rb.c
+
+
+****************************************************
+XAPP_2.1.4a
+****************************************************
+
+Major changes: 
+==============
+- Update all cases of selecting a script via XAPP GUI to create the latest version of XML (with <testset_name>).
+- Fix of xml- now it shows a run of a test set with a number of scripts as one test set and not a number of them.
+- Fix of debug prints: now show Script# and not #.
+
+****************************************************
+XAPP_2.1.3a
+****************************************************
+
+Major changes: 
+==============
+- Update all names of scripts for new data base ("XX" instead of "scriptXX")
+- Add support to run sets of scripts from remote lacation (X-Monitor)
+- Fix for scripts and debug prints
+- Update User Manual
+
+****************************************************
+XAPP_2.1.2a
+****************************************************
+
+Major changes: 
+==============
+- Add inc folder in xapp\xrpc\ and mil_xtv_xapp_milestones.h file for milestounes support
+- Fix for CQ 32839: To call PC current time instead of STB during running scripts - changes in xapp.h, xapp_auto.c, xapp_services.c
+- Updated descriptions to scripts in scripts_xapp.c and scripts_new.c 
+
+
+****************************************************
+XAPP_2.1.1a
+****************************************************
+
+Major changes: 
+==============
+- Add in rpc_utils.c files milestones support 
+NOTE: you have to run XRPC generation with flag XDEBUG_MILESTONES and create a new STB image in order to take this support!!!!
+
+****************************************************
+XAPP_2.1.0a
+****************************************************
+
+Major changes: 
+==============
+- CQ 32839: To call PC current time instead of STB during running scripts - changes in xapp.h, xapp_auto.c, xapp_services.c
+- Add #define XAPP_WARNING X_WARN_CREATE (_XAPP_MODULE, 152, "") and used for debug prints
+- Add new function  XAPP_AUTO_CheckPropBool() that is used for the new verification
+- Add new function  XAPP_AUTO_CheckCatalogState() that is used for the new verification
+- Add new function  XAPP_GetCatalogState() that is used for the generation 
+- CQ 32856: Script Generation: New STEPS for RCM 
+- CQ 32841: New verifications for scripts: state of Catalog, check duration and etc
+- Add "return status" instead of "return X_OK" to some function of engine in: xapp_ctlg.c, xapp_rb.c, 
+- Add "return XSTATUS_ERROR" in the case when XAPP_GetIndexOfHandle() is failed during script generation - xapp_scriptgen.c
+- All scripts are upadeted for new verification
+- Update User Manual
+
+
+****************************************************
+XAPP_2.0.11a
+****************************************************
+
+Major changes: 
+==============
+- Implement EPG Service: Stop Live, RB,  PB and tune to EPG Service. 
+  NOTE: Not implemented for Foxtel.
+- Implement StandBy: Stop Live, RB, PB WITHOUT any tuning
+- CQ 16345: XAPP_RCM_GetTuneOptions returns wrong values on Hermes platform
+
+****************************************************
+XAPP_2.0.10a
+****************************************************
+
+Major changes: 
+==============
+only for 2.0.10a
+- Removed XPUSH rages for SKIT project
+All changes for 2.0.10 and 2.0.10a
+- Add a script for XPVR_UnitTests to GUI: PVR_COMPONENT_TESTING
+- Add 23 new scripts to New scripts set
+- Add 26 new tested scripts from New scripts to RB regression set and 3 new scripts to RCM regression set
+- Fix for Foxtel Headend restart time
+- Update User Manual document
+- Add SKIT project
+- Add automtic running of bat file from \xapp\build per project during compilation of XAPP
+- Add print via XDEBUG to PrintToLog(XUCHAR * message) in all rpc_utils.c files
+- CQ 14565: X-Automation: xml report isn't correct in script 97 - Script was updated
+- Update scripts 53, 54, 57, 193, 194(added playback of event), 136 - small correction
+- Small fixes in xapp_scripgen.c: to print STEP abour GT and RB in minutes instead of msec , fix in generation of XAPP_SETUP_SetFavoriteAudioLanguage(), added print of STEP to XAPP_SETUP_SetDeletionMode(), added print of duration to STEP about booking of MR
+
+
+****************************************************
+XAPP_2.0.9a
+****************************************************
+
+Major changes: 
+==============
+- Add a script for XPVR_UnitTests
+
+****************************************************
+XAPP_2.0.8 - DONE USE IT!!
+****************************************************
+
+Major changes: 
+==============
+- Update xsl_file.xsl to display crash script statistics
+- Correct some prints in scripts generation
+- Add a script for XPVR_UnitTests (run '-rs 12' from the command line)
+- changes between the XApp and XProcess (init failed, default STB, 
+  show current running scriptSave the XApp log name in the registry)
+- Update User Manual document
+
+
+
+****************************************************
+XAPP_2.0.7b
+****************************************************
+
+Major changes: 
+==============
+- remove NDS_XTVSER_VersionName from Foxtel (rpc_utils.c)
+
+
+****************************************************
+XAPP_2.0.7a
+****************************************************
+
+Major changes: 
+==============
+- cQ 14996: Script Generation: wrong generation of script - missed all callings of functuons and steps
+- add button to view the last generated script
+- correct xapp-path that is written to XProcess file
+- correct the request handling from XMonitor to capture the STB log 
+
+
+
+****************************************************
+XAPP_2.0.6a
+****************************************************
+
+Major changes: 
+==============
+- Add new scripts and sets: RCM, MDI stress scripts, PVR component testing (for PVR developers)
+- CQ 14969: Script Generation: add  XAPP_CTLG_GetPropertyInfo() to script when to enter "Show properties" incorrectly
+- Several scripts were update for to resolve known issue of 2 notification (E_XPVR_NOTIFY_STOP_RECORD and    E_XPVR_NOTIFY_STOP_REVIEW_BUFFER_RECORD) are expacted in the same time after stop of RB. Removed wait for E_XPVR_NOTIFY_STOP_RECORD
+- Add new Headend timeout for BSkyB. We passed to new BSkyB stream 11000.
+- Updated User Manual document 
+
+
+****************************************************
+XAPP_2.0.5a
+****************************************************
+
+Major changes: 
+==============
+- Implement RCM scenario: Tuner Immediate conflict with Time Shifted RB Playback
+- Display the value of property, event status and record reason in the log.NOTE: Those are new RPC calls. Needs RPC
+  generation and re-compilation and linkage!!
+- Activate XProcess when XApp initialized. NOTE: Need installation of XProcess!!!
+- Changes in XAPP_RB_Stop: enable to stop the RB play even if RB handle is illegal.
+- Add button to open XApp User Manual. From now the user manual is available also in the xapp root.
+- Save the STB log name in the registry: HKEY_LOCAL_MACHINE\Software\NDS\XAPP\StbLog_<STB_Name> (for XProcess)
+- Clear Playback info when there is no RB.
+- Correct defect in save program property
+- Changes in middleware_foxtel.c (mainly for foxtel_iq2)
+- Delete the unused function XAPP_RB_GetInfo. (Use XAPP_RB_GetReviewBufferInfo function instead if needed)
+- The STB name is limited to 8 characters (should be the STB bar code)
+- Enlarge the script name from 50 to 100 characters.
+- Add new set of channels and new "channels_sky.txt" is updated for new BSKYB stream 11000. Old "channels_sky.txt" still exist as "channels_sky_old.txt"
+
+
+
+
+****************************************************
+XAPP_2.0.4a
+****************************************************
+
+Major changes: 
+==============
+- support of XTV 1.0.7
+
+****************************************************
+XAPP_2.0.4
+****************************************************
+
+Major changes: 
+==============
+- Capture STB logs. NOTE: Need new installation of EzLogTool (from version 1.6.0)
+- Add xapp run time to the xml report for the Scripts DB
+- Recovery of XML report if XApp crash during scripts running
+  (flush every print, write report name to the registry
+  and notify XProcess when script finish)
+- Calculate the max script duration while generation
+- Save the xapp port for EzLog in Windows registry under "HKEY_LOCAL_MACHINE\Software\NDS\XAPP\Ports"
+  and delete it when xapp terminated successfully.- Capture STB logs using EzLogTool (version 1.6.0)
+- rpc_util.c for SKIT: call to NDS_XTVSER_VersionName is not supported!!!. 
+  We kept the call to remind that the Tree version should be changed manually
+- Correct XApp_AddClient
+- Correct Debug prints
+
+
+
+****************************************************
+XAPP_2.0.3b
+****************************************************
+
+added #define _CRT_SECURE_NO_DEPRECATE to xrpc_files.c
+
+****************************************************
+XAPP_2.0.3a
+****************************************************
+
+Major changes: 
+==============
+- support of XTV 1.0.7
+
+
+****************************************************
+XAPP_2.0.3
+****************************************************
+
+Major changes: 
+==============
+- Get the image setting (tree version, xtv version...) and write it to the xml report.
+NOTES: 
+  - logs new location: c:\XAPP_LOGS\<xtv_version>\<yyyy_mm>\<yyyy_mm_dd>\<stb>\<HH_MM>
+  - A new RPC function was added to rpc_utils.c, therefor you need to perform RPC generation 
+    with this xapp version!!
+
+- Add correction in DelteAll: wait for notification when there is currently recording event.
+- NDSqc00147121: ScriptGenerator: Add timing to XAPP_SCRIPTGEN_XAPP_RCM_TunerImmediateForViewing
+- NDSqc00136994: X-Automation: problematic notifications "reach begin\end" during RB playbac,
+- change PrintToLog to print messages using o_printf and not XDebug
+- correct existing scripts with missing timing and steps description
+- split XAPP_Init into 2 functions: Init Infrastructure (such as communication. XProcess, Logs..) and
+  Init XApp Modules
+- Notify XProcess when a script finish running and the xml report path
+- change xsl: include the java inside and no need to generate html
+- change xapp prints of catalog handle from decimal to hexadecimal
+
+  
+****************************************************
+XAPP_2.0.2a
+****************************************************
+
+Major changes: 
+==============
+- support of XTV 1.0.7
+- update of x37prop.txt for all projects
+
+
+****************************************************
+XAPP_2.0.2
+****************************************************
+
+Major changes: 
+==============
+- change the logs location and the xml file name 
+- exist XAPP_CTLG_GetProperty when XCATALOG_GetPropertyInfo returns with error
+- enable to enter speed in the text box for Live and PlayBack only after selecting 
+  'other' from the drop down list of speeds
+- NDSqc00136983: Delete All: to implement without using DeleteAll () of API-37
+- NDSqc00100612: set property -Xulong
+- NDSqc00146622: start RB when RB off
+- correct debug prints in same functions
+
+
+****************************************************
+XAPP_2.0.1
+****************************************************
+
+Major changes: 
+=============
+- Warnings removal
+- Automatic display of the xml scripts report only when the script's request was locally (and not from xmonitor)
+- add retry mechanism in foxtel middleware
+- define general speeds for live and playback
+- capture xapp log using EzLogTool
+- NDSqc00137266: XAPP Close: to stop RB and Playback after XAPP is down
+- NDSqc00138211: ScriptGeneration: error handling during generation 
+
+
+****************************************************
+XAPP_2.0.0
+****************************************************
+
+Major changes: 
+=============
+X-Auto phase2: 
+- communication with XProcess and XMonitor (communication with xapp from remote)
+- xapp support for ip communication
+- support for execute xapp from command line
+
+****************************************************
+XAPP_1.1.4
+****************************************************
+
+Major changes: 
+=============
+- Updated README.doc 
+- small fix in xapp_rb.c (prevent double calling of start RB)
+- change all debug pring in middleware.c and middleware_foxtel.c via XAPP_dedug(). 
+- adding retry code to middleware.c and middleware_foxtel.c  
+- fix for Headend restart time for BSKYB project
+- added 2 new scripts
+- added fix to 10 scripts due to MBOT bug NDSqc00142038 XAPP: all playback speeds  that are NOT x2, x,6, x12 or x30 cause stuck of STB
+- fix for xml_report
+- added new flag XAPP_XREMOTE_MSG to xremote_msg comp as support for IP
+
+
+
+****************************************************
+XAPP_1.1.3
+****************************************************
+
+Major changes: 
+=============
+- Updated README.do cabout support for XTV 1.0.5.3 and Hermes platform (IP connection)
+- fix for bug NDSqc00137683 "Event and service names are defined with different length in different places of code"
+- added support for getting logs via ezLog tool (see README.doc how to use it)
+- fix for Headend restart time for SKIT project
+- added xloc_parser_bskyb.c for BSKyB
+- fix in build.bat files of all projects
+- XAPP_Scriptgen.c was updated (claen unnecessary lines of code) 
+
+****************************************************
+XAPP_1.1.2
+****************************************************
+
+Major changes: 
+=============
+- NDSqc00132735: Value of event properties are not correct (Catalog page -> Show Properties) 
+The generation of filter, sort and props files was NOT corrected!
+only workaround: the generation of files should be manualy for every project/version.
+- Correct the selection of filter and sort (the defined id and not the combobox index)
+
+
+****************************************************
+XAPP_1.1.1
+****************************************************
+
+Major changes: 
+=============
+- fix for SCRIPT_InitTest (): for case when deleteAll() doesn't succeed
+
+
+****************************************************
+XAPP_1.1.0
+****************************************************
+
+Major changes: 
+=============
+- xapp moved to vs2005
+- convert xapp time to local STB time (and not GMT)
+- correct disk booking conflict
+- correct headend restart time
+- don't retrieve prog-id from catalog for XRCM_QUERY_TYPE_MONITORING_MONITORED 
+- update x-auto report
+- other minor changes...
+
+
+****************************************************
+XAPP_1.0.3
+
+****************************************************
+Major changes: 
+=============
+- support for xml report generation
+- scripts corrections for the xml report and the notifications
+- Fix for XCATALOG_FindById warning messages
+
+
+
+
+****************************************************
+XAPP_1.0.2
+
+****************************************************
+Major changes: 
+=============
+
+- Support for UDP (added to BSKYB only)
+- Prints to STB log (new function in rpc_utils.c in FOXTEL, BSKAYB and SKIT projects) 
+
+
+****************************************************
+XAPP_1.0.1
+
+****************************************************
+Major changes: 
+=============
+
+- Version was changed according to version policy
+- Rollback support for PVOD (not XTV6): add files to xrpc\sky
+
+
+****************************************************
+XAPP_4.01d
+
+****************************************************
+Major changes: 
+=============
+
+- Don't wait for "immediate" notification in script (old scripts are not updated yet, only generation for new scripts). We wait those notification
+in engine's functions after XPVR functions and pass result to global variable that are checked inthe end of script/
+- Add new verification (of notifications) in the scripts.
+- Add new scripts.
+
+****************************************************
+XAPP_4.01c
+
+****************************************************
+Major changes: 
+=============
+
+- Add fix for RCM: calling function XRCM_ReleaseConflictParams() after XRCM_CreateConflictPara
+- Add new comments in Generation for support the reports and scenarios with conflict
+- Change in XAPP_RCM:  begin conflcit XAPP_RCM_BeginConflictSession ( )  session moved to the GUI from XAPP_RCM_TunerBooking ()
+			
+
+
+****************************************************
+XAPP_4.01b
+
+****************************************************
+Major changes: 
+=============
+
+For XTV6: 
+- Add parser for filter, sort and properties from x37_gen.h and x37_proj.h 
+(instread of xtv1_037.h)
+- Add build_xapp_xtv6.bat
+
+
+
+****************************************************
+XAPP_4.01a
+
+****************************************************
+Major changes: 
+=============
+
+- Changes in Script generation (return status, fix in verification and etc)
+- Old scripts were updated (added verification section)
+- Fix for XAPP_DeleteAll (). We stop only script generation but not script running
+- Support for SKIT project
+
+
+****************************************************
+XAPP_4.01
+
+****************************************************
+Major changes: 
+=============
+- Version only for XAPP (without XappScriptGen)- fix in Script Generation
+- Channels txt files were updated: added new set 6 (with long channels) and set 0 is updated
+- Support for Foxtel (added project XTV6 FOXTEL)
+- Added fix for Live Pause (RB OFF)
+- Support for xloc_parser.c when there isn't OCP code
+- Fix for XAPP_DeleteAll (). Now we try 10 time to call this functuin, after this we try to delete each recording by calling XAPP_DelteItem
+If we still don't succeed we stop script generation or script running
+- 
+
+****************************************************
+4.00_XappScriptGen 2.00
+****************************************************
+Major changes: 
+=============
+- This version includes support for XTV 6 project and new implementation for updated RCM API
+
+****************************************************
+3.02k_XappScriptGen 1.14
+****************************************************
+Major changes: 
+=============
+- Fix in XAPP_AUTO_WaitNotify () for conflicts 
+- Implemented "back" for "one minute before" conflict
+- Updated files for SKIT: xloc_parser.c and channels_skit.txt
+
+****************************************************
+3.02k_XappScriptGen 1.13
+****************************************************
+Major changes: 
+=============
+- Fix for calculation of delta during Script Generation
+
+****************************************************
+3.02k_XappScriptGen 1.12
+****************************************************
+Major changes: 
+=============
+- New sets of channles.txt for SKIT, FOXTEL, BSkyB. Please note that not all set is posible to use for all projects
+- Support for SKIT XTV 6 
+
+****************************************************
+3.02k_XappScriptGen 1.11
+****************************************************
+Major changes: 
+=============
+- Update scripts_xapp.c for new algorithm of timing - we added time correction as new parameter to function SCRIPT_InitTest ( 5,  XTRUE, XTRUE, 3 );
+- Add new algorithm of timing
+
+****************************************************
+3.02k_XappScriptGen 1.10
+****************************************************
+Major changes: 
+=============
+- Update scripts_xapp.c
+- Correction for Timeout during Headend's restart in scripts_xapp.c (for Foxtel and NZ stream). For other projects it should be changed accoring to the time of the Headend's restart
+- Support for creating one final file after script generation in script_generation.c
+- Add channels.c for BSkyB
+- Add print of scenarios in the script
+
+
+****************************************************
+3.02k_XappScriptGen 1.9
+****************************************************
+Major changes: 
+=============
+- Update scripts_xapp.c
+- Add Timeout during Headend's restart in scripts_xapp.c (for Foxtel stream). For other projects it should be changed accoring to the time of the Headend's restart
+- Support of scripts for BSkyB (remove Foxtel flag from scripts_services.c)
+
+****************************************************
+3.02k_XappScriptGen 1.8_1
+****************************************************
+Major changes: 
+=============
+update XappScriptGen version
+
+****************************************************
+3.02k_XappScriptGen 1.8
+****************************************************
+Major changes: 
+=============
+- Remove "Print Flag" algorithm from handle_notifications to print the missing immediate notifications 
+that were not printed to the scripts.
+- Correct XAPP_DeleteCatalog to keep deleting the catalog until the number of items is zero.
+- Add XAPP_Debug in XAPP_RCM_commitResolution that Conflict_Resolved notification arrives only for tuner conflict.
+- Update scripts_xapp.c
+
+
+****************************************************
+3.02k_XappScriptGen 1.7_1
+****************************************************
+Major changes: 
+=============
+Manual recording bug fix: correct XAPP_CTLG_BookManualAtDelta.
+
+
+****************************************************
+3.02k_XappScriptGen 1.7
+****************************************************
+Major changes: 
+=============
+Manual recording bug fix: calculate delta for manual recording as the real delta in seconds and not  
+multiple of cycle as in regular booking.
+
+****************************************************
+3.02k_XappScriptGen 1.6_1
+****************************************************
+Major changes: 
+=============
+- Fix for SFRB (scripts_xapp.c)
+- fix for scripts range 71-99
+
+
+****************************************************
+3.02k_XappScriptGen 1.5
+****************************************************
+Major changes: 
+=============
+Correct the bug that causes delay in getting of notifications.
+In XAPP_AUTO_GetTimeCorrection () - when calculate time_correction, consider also the seconds when the script was created.
+
+
+****************************************************
+3.02k_XappScriptGen 1.4
+****************************************************
+Major changes: 
+=============
+- correction in verification mechanism
+- handle delete item (mark deleted item as illegal on the programs_array and check verification only for legal programs)
+- add scripts to scripts_xapp.c
+- corrections in XAPP_AUTO_WaitNotify and in XAPP_AUTO_Process_Notification (copy the parameters of the arrived notification) for handling conflict problem
+- check if notification arrived every 2 seconds
+- change order in init_script: stop_plat, stop_live and then stop recordings
+- remove the call to stop_xpush until PUSH will be implemented correctly in XAPP
+- add waiting for notifications after calling to XPVR functions
+- XAPP_LIVE_Viewing, XAPP_LIVE_Stop: remove waiting for notifications 
+- handle leds (pause) when reach begin/end of playback or RB - in comments for now, it is not fully implemented
+
+
+
+
+****************************************************
+3.02k_XappScriptGen 1.3
+****************************************************
+Major changes: 
+=============
+add prototype of XAPP_AUTO_CheckVerification
+change to define the value of delete_ctlg and stop_xpush in init script generation
+handle errors and warnings return from stop script
+correct handling of prog_handles and rb_handles arrays
+remove unnecessary prints while script generation
+add pop-up window when start script generation to display the default setup
+
+
+
+
+****************************************************
+3.02k_XappScriptGen 1.2
+****************************************************
+Major changes: 
+=============
+xapp_scriptgen.h :change version to 1.2
+xapp_auto.c      :handle invalid input channel set
+                 :add new function for event verification 
+xapp_setup.c     :default_setup of SGT and EGT in min
+testappl.c       :handle errors and warnings in start script
+scripts_xapp.c   :add verification_ok as a global parameter
+xapp_scriptgen.c :handle verification prints
+                 :add tab to all prints to main file (handle2) for indentation of script code
+                 :get the real duration of event when printing to the result file
+                 :add script verification
+                 :correct handling of SFRB_handle array
+resource.h       :starting to add screen that display default setup when start script generation . note: this is not fully implemented!!
+add startScriptgen.h, startScriptgen.cpp :starting to add screen that display default setup when start script generation . note: this is not fully implemented!!
+
+
+
+
+****************************************************
+3.02k_XappScriptGen 1.1
+****************************************************
+Major changes: 
+=============
+- XAPP_SCRIPTGEN_XAPP_NotifyMsg: print to script XAPP_AUTO_WaitNotify with parameters timeout and time_depth 
+- add this paramters into output file name_script_param via XAPP_ScriptFileClose
+- set these parametrs: timeout = 10000, time_depth = 10
+	
+Bug fixes:
+=========
+
+
+Open bugs and known issues: 
+==========================
+
+NDSqc00082502 - Take other information when looking for LIVE(MONITORED)
+NDSqc00082567 - display problem in xp
+
+
+Not supported:
+=============
+
+NDSqc00093989 - priority 1
+NDSqc00094113 - priority 1
+
+NDSqc00082294 - ppv 
+NDSqc00083709 - PVOD events playback
+NDSqc00084030 - button for save XPUSH event-XPUSH tab
+NDSqc00084032 - PFD
+NDSqc00084298 - Installation kit
+
+NDSqc00084372 - PVOD properties
+NDSqc00084376 - event type in the catalog
+
+NDSqc00084406 - PPT						
+NDSqc00084414 - GRID / channel for live
+NDSqc00084427 - sleep mode
+
+Compatibility:
+=============
+1. SkyPlus PVOD
+
+
+Install:
+=======
+1. PC must have CINT installed on (installation can be found under: http://niki/twiki/bin/view/CDA/RpcInstructions/cint_installer.exe)
+2. The following additional components should be included in the tree: 
+	- xremote_msg 	- version 2.00a
+	- xrpc		- version 7.7
+	- xapp	        - version 2.02a
+	- pc_osglue	
+	- yocto_epg
+3. All *.h files from xtvser\xrpc\xrpcgen\input\xapp_sky.txt (or xapp_dtv.txt) should be commented with XRPC tags.
+4. In MNOP, build xtvser.bld, including XTVSER_Test_Libs.bld. 
+   (generate RPC files, builds xremote_msg, XRPC, xtv_project_rpc and coreporting_rpc, and also builds the pc side)
+   COMPILATION OF PC SIDE MUST BE DONE FROM W:\!!!!! (run setw first!!!)
+5. Link all the related libraries, with yocto_epg. (in MNOP - link with OED_*_xapp.bld)
+6. Download the image to the STB. 
+7. Once the SVL is built, run XTVSER\tools\xapp\XAPP_TOOL\TestAppl.exe.
+For more information, see user's manual: http://niki/twiki/bin/view/CDA/Xapp
+8. Imporant: You must have xtv1_037.h file in the same folder with your executable. 
+   If you are using the executable from 7, then it should be under this folder. If it does not exist there,
+   you must copy it by yourself.
+   When running with a debugger, this file must be under xtvser\tools\xapp\testappl.
+9. Before running the xapp, run log_tool.exe (can be founf under xapp_plus\log_tool, and also under XAPP_TOOL, if compiling the PC side from build_xapp_plus_pvod.bat)
+
+Development Test:
+================
+Sanity on PVOD project
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,0 +1,10 @@
+
+ifneq (,$(filter $(NDS_PROJECT),foxtel_epg2009 fxsnt_shrek foxtel_pdl pr7 skit_xpush skit_olivia))
+XTV_PROJECT_DEFINES += XTVSER_CONFIG_XINIT_INIT_TIMEOUT=210000
+else
+ifneq (,$(filter $(NDS_PROJECT),mor))
+XTV_PROJECT_DEFINES += XTVSER_CONFIG_XINIT_INIT_TIMEOUT=0xFFFFFFF
+else
+XTV_PROJECT_DEFINES += XTVSER_CONFIG_XINIT_INIT_TIMEOUT=120000
+endif
+endif

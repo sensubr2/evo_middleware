@@ -1,0 +1,3775 @@
+diff -ruN Python-2.6.6.ref/Demo/pysvr/pysvr.c Python-2.6.6/Demo/pysvr/pysvr.c
+--- Python-2.6.6.ref/Demo/pysvr/pysvr.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Demo/pysvr/pysvr.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /* A multi-threaded telnet-like server that gives a Python prompt.
+ 
+ Usage: pysvr [port]
+@@ -187,7 +189,7 @@
+     struct workorder *work;
+     pthread_t tdata;
+ 
+-    work = malloc(sizeof(struct workorder));
++    work = MSL_SRV_PYTHON_Malloc(sizeof(struct workorder));
+     if (work == NULL) {
+         oprogname();
+         fprintf(stderr, "out of memory for thread.\n");
+@@ -261,7 +263,7 @@
+   done:
+     fprintf(stderr, "End thread for connection %d.\n", work->conn);
+     close(work->conn);
+-    free(work);
++    MSL_SRV_PYTHON_Free(work);
+ }
+ 
+ static void
+diff -ruN Python-2.6.6.ref/Include/pymem.h Python-2.6.6/Include/pymem.h
+--- Python-2.6.6.ref/Include/pymem.h	2010-02-14 16:00:19.000000000 +0200
++++ Python-2.6.6/Include/pymem.h	2012-08-20 14:46:57.000000000 +0300
+@@ -6,6 +6,7 @@
+ #define Py_PYMEM_H
+ 
+ #include "pyport.h"
++#include "msl_srv_python.h"
+ 
+ #ifdef __cplusplus
+ extern "C" {
+@@ -72,10 +73,10 @@
+ /* Returns NULL to indicate error if a negative size or size larger than
+    Py_ssize_t can represent is supplied.  Helps prevents security holes. */
+ #define PyMem_MALLOC(n)		(((n) < 0 || (n) > PY_SSIZE_T_MAX) ? NULL \
+-				: malloc((n) ? (n) : 1))
++				: MSL_SRV_PYTHON_Malloc((n) ? (n) : 1))
+ #define PyMem_REALLOC(p, n)	(((n) < 0 || (n) > PY_SSIZE_T_MAX) ? NULL \
+-				: realloc((p), (n) ? (n) : 1))
+-#define PyMem_FREE		free
++				: MSL_SRV_PYTHON_Realloc((p), (n) ? (n) : 1))
++#define PyMem_FREE		MSL_SRV_PYTHON_Free
+ 
+ #endif	/* PYMALLOC_DEBUG */
+ 
+diff -ruN Python-2.6.6.ref/Mac/Modules/ae/_AEmodule.c Python-2.6.6/Mac/Modules/ae/_AEmodule.c
+--- Python-2.6.6.ref/Mac/Modules/ae/_AEmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Mac/Modules/ae/_AEmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ 
+ /* =========================== Module _AE =========================== */
+ 
+@@ -212,7 +214,7 @@
+                           PyMac_GetOSType, &desiredType,
+                           &dataPtr__in_len__))
+         return NULL;
+-    if ((dataPtr__out__ = malloc(dataPtr__in_len__)) == NULL)
++    if ((dataPtr__out__ = MSL_SRV_PYTHON_Malloc(dataPtr__in_len__)) == NULL)
+     {
+         PyErr_NoMemory();
+         goto dataPtr__error__;
+@@ -229,7 +231,7 @@
+                          PyMac_BuildOSType, theAEKeyword,
+                          PyMac_BuildOSType, typeCode,
+                          dataPtr__out__, (int)dataPtr__len__);
+-    free(dataPtr__out__);
++    MSL_SRV_PYTHON_Free(dataPtr__out__);
+  dataPtr__error__: ;
+     return _res;
+ }
+@@ -372,7 +374,7 @@
+                           PyMac_GetOSType, &desiredType,
+                           &dataPtr__in_len__))
+         return NULL;
+-    if ((dataPtr__out__ = malloc(dataPtr__in_len__)) == NULL)
++    if ((dataPtr__out__ = MSL_SRV_PYTHON_Malloc(dataPtr__in_len__)) == NULL)
+     {
+         PyErr_NoMemory();
+         goto dataPtr__error__;
+@@ -387,7 +389,7 @@
+     _res = Py_BuildValue("O&s#",
+                          PyMac_BuildOSType, typeCode,
+                          dataPtr__out__, (int)dataPtr__len__);
+-    free(dataPtr__out__);
++    MSL_SRV_PYTHON_Free(dataPtr__out__);
+  dataPtr__error__: ;
+     return _res;
+ }
+@@ -477,7 +479,7 @@
+                           PyMac_GetOSType, &desiredType,
+                           &dataPtr__in_len__))
+         return NULL;
+-    if ((dataPtr__out__ = malloc(dataPtr__in_len__)) == NULL)
++    if ((dataPtr__out__ = MSL_SRV_PYTHON_Malloc(dataPtr__in_len__)) == NULL)
+     {
+         PyErr_NoMemory();
+         goto dataPtr__error__;
+@@ -492,7 +494,7 @@
+     _res = Py_BuildValue("O&s#",
+                          PyMac_BuildOSType, typeCode,
+                          dataPtr__out__, (int)dataPtr__len__);
+-    free(dataPtr__out__);
++    MSL_SRV_PYTHON_Free(dataPtr__out__);
+  dataPtr__error__: ;
+     return _res;
+ }
+diff -ruN Python-2.6.6.ref/Mac/Modules/cf/_CFmodule.c Python-2.6.6/Mac/Modules/cf/_CFmodule.c
+--- Python-2.6.6.ref/Mac/Modules/cf/_CFmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Mac/Modules/cf/_CFmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ 
+ /* =========================== Module _CF =========================== */
+ 
+@@ -2340,7 +2342,7 @@
+     PyObject *_res = NULL;
+ 
+     int size = CFStringGetLength(_self->ob_itself)+1;
+-    char *data = malloc(size);
++    char *data = MSL_SRV_PYTHON_Malloc(size);
+ 
+     if( data == NULL ) return PyErr_NoMemory();
+     if ( CFStringGetCString(_self->ob_itself, data, size, 0) ) {
+@@ -2349,7 +2351,7 @@
+         PyErr_SetString(PyExc_RuntimeError, "CFStringGetCString could not fit the string");
+         _res = NULL;
+     }
+-    free(data);
++    MSL_SRV_PYTHON_Free(data);
+     return _res;
+ 
+ }
+@@ -2359,7 +2361,7 @@
+     PyObject *_res = NULL;
+ 
+     int size = CFStringGetLength(_self->ob_itself)+1;
+-    Py_UNICODE *data = malloc(size*sizeof(Py_UNICODE));
++    Py_UNICODE *data = MSL_SRV_PYTHON_Malloc(size*sizeof(Py_UNICODE));
+     CFRange range;
+ 
+     range.location = 0;
+@@ -2367,7 +2369,7 @@
+     if( data == NULL ) return PyErr_NoMemory();
+     CFStringGetCharacters(_self->ob_itself, range, data);
+     _res = (PyObject *)PyUnicode_FromUnicode(data, size-1);
+-    free(data);
++    MSL_SRV_PYTHON_Free(data);
+     return _res;
+ 
+ }
+diff -ruN Python-2.6.6.ref/Mac/Modules/cf/pycfbridge.c Python-2.6.6/Mac/Modules/cf/pycfbridge.c
+--- Python-2.6.6.ref/Mac/Modules/cf/pycfbridge.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Mac/Modules/cf/pycfbridge.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /*
+ ** Convert objects from Python to CoreFoundation and vice-versa.
+ */
+@@ -63,12 +65,12 @@
+     PyObject *key_py = NULL, *value_py = NULL;
+     int i;
+ 
+-    allkeys = malloc(size*sizeof(CFTypeRef *));
++    allkeys = MSL_SRV_PYTHON_Malloc(size*sizeof(CFTypeRef *));
+     if (allkeys == NULL) {
+         PyErr_NoMemory();
+         goto err;
+     }
+-    allvalues = malloc(size*sizeof(CFTypeRef *));
++    allvalues = MSL_SRV_PYTHON_Malloc(size*sizeof(CFTypeRef *));
+     if (allvalues == NULL) {
+         PyErr_NoMemory();
+         goto err;
+@@ -91,8 +93,8 @@
+     Py_XDECREF(key_py);
+     Py_XDECREF(value_py);
+     Py_XDECREF(rv);
+-    free(allkeys);
+-    free(allvalues);
++    MSL_SRV_PYTHON_Free(allkeys);
++    MSL_SRV_PYTHON_Free(allvalues);
+     return NULL;
+ }
+ 
+@@ -126,7 +128,7 @@
+ PyObject *
+ PyCF_CF2Python_string(CFStringRef src) {
+     int size = CFStringGetLength(src)+1;
+-    Py_UNICODE *data = malloc(size*sizeof(Py_UNICODE));
++    Py_UNICODE *data = MSL_SRV_PYTHON_Malloc(size*sizeof(Py_UNICODE));
+     CFRange range;
+     PyObject *rv;
+ 
+@@ -135,7 +137,7 @@
+     if( data == NULL ) return PyErr_NoMemory();
+     CFStringGetCharacters(src, range, data);
+     rv = (PyObject *)PyUnicode_FromUnicode(data, size-1);
+-    free(data);
++    MSL_SRV_PYTHON_Free(data);
+     return rv;
+ }
+ 
+diff -ruN Python-2.6.6.ref/Mac/Modules/drag/_Dragmodule.c Python-2.6.6/Mac/Modules/drag/_Dragmodule.c
+--- Python-2.6.6.ref/Mac/Modules/drag/_Dragmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Mac/Modules/drag/_Dragmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ 
+ /* ========================== Module _Drag ========================== */
+ 
+@@ -381,7 +383,7 @@
+                           &dataPtr__in_len__,
+                           &dataOffset))
+         return NULL;
+-    if ((dataPtr__out__ = malloc(dataPtr__in_len__)) == NULL)
++    if ((dataPtr__out__ = MSL_SRV_PYTHON_Malloc(dataPtr__in_len__)) == NULL)
+     {
+         PyErr_NoMemory();
+         goto dataPtr__error__;
+@@ -395,7 +397,7 @@
+     if (_err != noErr) return PyMac_Error(_err);
+     _res = Py_BuildValue("s#",
+                          dataPtr__out__, (int)dataPtr__len__);
+-    free(dataPtr__out__);
++    MSL_SRV_PYTHON_Free(dataPtr__out__);
+  dataPtr__error__: ;
+     return _res;
+ }
+diff -ruN Python-2.6.6.ref/Mac/Modules/list/_Listmodule.c Python-2.6.6/Mac/Modules/list/_Listmodule.c
+--- Python-2.6.6.ref/Mac/Modules/list/_Listmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Mac/Modules/list/_Listmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ 
+ /* ========================== Module _List ========================== */
+ 
+@@ -370,7 +372,7 @@
+                           &dataPtr__in_len__,
+                           PyMac_GetPoint, &theCell))
+         return NULL;
+-    if ((dataPtr__out__ = malloc(dataPtr__in_len__)) == NULL)
++    if ((dataPtr__out__ = MSL_SRV_PYTHON_Malloc(dataPtr__in_len__)) == NULL)
+     {
+         PyErr_NoMemory();
+         goto dataPtr__error__;
+@@ -381,7 +383,7 @@
+              _self->ob_itself);
+     _res = Py_BuildValue("s#",
+                          dataPtr__out__, (int)dataPtr__len__);
+-    free(dataPtr__out__);
++    MSL_SRV_PYTHON_Free(dataPtr__out__);
+  dataPtr__error__: ;
+     return _res;
+ }
+diff -ruN Python-2.6.6.ref/Mac/Modules/qd/_Qdmodule.c Python-2.6.6/Mac/Modules/qd/_Qdmodule.c
+--- Python-2.6.6.ref/Mac/Modules/qd/_Qdmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Mac/Modules/qd/_Qdmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ 
+ /* =========================== Module _Qd =========================== */
+ 
+@@ -1444,7 +1446,7 @@
+ static void BMObj_dealloc(BitMapObject *self)
+ {
+     Py_XDECREF(self->referred_object);
+-    if (self->referred_bitmap) free(self->referred_bitmap);
++    if (self->referred_bitmap) MSL_SRV_PYTHON_Free(self->referred_bitmap);
+     self->ob_type->tp_free((PyObject *)self);
+ }
+ 
+@@ -6505,13 +6507,13 @@
+                     &bounds) )
+         return NULL;
+     data = PyString_AsString(source);
+-    if ((ptr=(BitMap *)malloc(sizeof(BitMap))) == NULL )
++    if ((ptr=(BitMap *)MSL_SRV_PYTHON_Malloc(sizeof(BitMap))) == NULL )
+         return PyErr_NoMemory();
+     ptr->baseAddr = (Ptr)data;
+     ptr->rowBytes = rowbytes;
+     ptr->bounds = bounds;
+     if ( (_res = BMObj_New(ptr)) == NULL ) {
+-        free(ptr);
++        MSL_SRV_PYTHON_Free(ptr);
+         return NULL;
+     }
+     ((BitMapObject *)_res)->referred_object = source;
+@@ -7098,7 +7100,7 @@
+     BitMapObject *it;
+     BitMapPtr itself_copy;
+ 
+-    if ((itself_copy=(BitMapPtr)malloc(sizeof(BitMap))) == NULL)
++    if ((itself_copy=(BitMapPtr)MSL_SRV_PYTHON_Malloc(sizeof(BitMap))) == NULL)
+         return PyErr_NoMemory();
+     *itself_copy = *itself;
+     it = (BitMapObject *)BMObj_New(itself_copy);
+diff -ruN Python-2.6.6.ref/Mac/Modules/scrap/_Scrapmodule.c Python-2.6.6/Mac/Modules/scrap/_Scrapmodule.c
+--- Python-2.6.6.ref/Mac/Modules/scrap/_Scrapmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Mac/Modules/scrap/_Scrapmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ 
+ /* ========================= Module _Scrap ========================== */
+ 
+@@ -174,16 +176,16 @@
+     if (_err != noErr) return PyMac_Error(_err);
+     if (infoCount == 0) return Py_BuildValue("[]");
+ 
+-    if ((infolist = (ScrapFlavorInfo *)malloc(infoCount*sizeof(ScrapFlavorInfo))) == NULL )
++    if ((infolist = (ScrapFlavorInfo *)MSL_SRV_PYTHON_Malloc(infoCount*sizeof(ScrapFlavorInfo))) == NULL )
+         return PyErr_NoMemory();
+ 
+     _err = GetScrapFlavorInfoList(_self->ob_itself, &infoCount, infolist);
+     if (_err != noErr) {
+-        free(infolist);
++        MSL_SRV_PYTHON_Free(infolist);
+         return NULL;
+     }
+     if ((_res = PyList_New(infoCount)) == NULL ) {
+-        free(infolist);
++        MSL_SRV_PYTHON_Free(infolist);
+         return NULL;
+     }
+     for(i=0; i<infoCount; i++) {
+@@ -191,11 +193,11 @@
+             infolist[i].flavorFlags);
+         if ( !item || PyList_SetItem(_res, i, item) < 0 ) {
+             Py_DECREF(_res);
+-            free(infolist);
++            MSL_SRV_PYTHON_Free(infolist);
+             return NULL;
+         }
+     }
+-    free(infolist);
++    MSL_SRV_PYTHON_Free(infolist);
+     return _res;
+ }
+ 
+diff -ruN Python-2.6.6.ref/Modules/audioop.c Python-2.6.6/Modules/audioop.c
+--- Python-2.6.6.ref/Modules/audioop.c	2010-07-03 16:39:22.000000000 +0300
++++ Python-2.6.6/Modules/audioop.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ 
+ /* audioopmodule - Module to detect peak values in arrays */
+ 
+@@ -1128,8 +1130,8 @@
+                         "not enough memory for output buffer");
+         return 0;
+     }
+-    prev_i = (int *) malloc(nchannels * sizeof(int));
+-    cur_i = (int *) malloc(nchannels * sizeof(int));
++    prev_i = (int *) MSL_SRV_PYTHON_Malloc(nchannels * sizeof(int));
++    cur_i = (int *) MSL_SRV_PYTHON_Malloc(nchannels * sizeof(int));
+     if (prev_i == NULL || cur_i == NULL) {
+         (void) PyErr_NoMemory();
+         goto exit;
+@@ -1249,9 +1251,9 @@
+     }
+   exit:
+     if (prev_i != NULL)
+-        free(prev_i);
++        MSL_SRV_PYTHON_Free(prev_i);
+     if (cur_i != NULL)
+-        free(cur_i);
++        MSL_SRV_PYTHON_Free(cur_i);
+     return rv;
+ }
+ 
+diff -ruN Python-2.6.6.ref/Modules/_bsddb.c Python-2.6.6/Modules/_bsddb.c
+--- Python-2.6.6.ref/Modules/_bsddb.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/_bsddb.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /*----------------------------------------------------------------------
+   Copyright (c) 1999-2001, Digital Creations, Fredericksburg, VA, USA
+   and Andrew Kuchling. All rights reserved.
+@@ -366,7 +368,7 @@
+ #define CLEAR_DBT(dbt)              (memset(&(dbt), 0, sizeof(dbt)))
+ 
+ #define FREE_DBT(dbt)               if ((dbt.flags & (DB_DBT_MALLOC|DB_DBT_REALLOC)) && \
+-                                         dbt.data != NULL) { free(dbt.data); dbt.data = NULL; }
++                                         dbt.data != NULL) { MSL_SRV_PYTHON_Free(dbt.data); dbt.data = NULL; }
+ 
+ 
+ static int makeDBError(int err);
+@@ -454,7 +456,7 @@
+          * the code check for DB_THREAD and forceably set DBT_MALLOC
+          * when we otherwise would leave flags 0 to indicate that.
+          */
+-        key->data = malloc(PyBytes_GET_SIZE(keyobj));
++        key->data = MSL_SRV_PYTHON_Malloc(PyBytes_GET_SIZE(keyobj));
+         if (key->data == NULL) {
+             PyErr_SetString(PyExc_MemoryError, "Key memory allocation failed");
+             return 0;
+@@ -485,7 +487,7 @@
+         /* Make a key out of the requested recno, use allocated space so DB
+          * will be able to realloc room for the real key if needed. */
+         recno = NUMBER_AsLong(keyobj);
+-        key->data = malloc(sizeof(db_recno_t));
++        key->data = MSL_SRV_PYTHON_Malloc(sizeof(db_recno_t));
+         if (key->data == NULL) {
+             PyErr_SetString(PyExc_MemoryError, "Key memory allocation failed");
+             return 0;
+@@ -1405,7 +1407,7 @@
+             CLEAR_DBT(*secKey);
+             PyBytes_AsStringAndSize(result, &data, &size);
+             secKey->flags = DB_DBT_APPMALLOC;   /* DB will free */
+-            secKey->data = malloc(size);        /* TODO, check this */
++            secKey->data = MSL_SRV_PYTHON_Malloc(size);        /* TODO, check this */
+             if (secKey->data) {
+                 memcpy(secKey->data, data, size);
+                 secKey->size = size;
+@@ -2040,7 +2042,7 @@
+     }
+ 
+     length = PyObject_Length(cursorsObj);
+-    cursors = malloc((length+1) * sizeof(DBC*));
++    cursors = MSL_SRV_PYTHON_Malloc((length+1) * sizeof(DBC*));
+     if (!cursors) {
+         PyErr_NoMemory();
+         return NULL;
+@@ -2050,13 +2052,13 @@
+     for (x=0; x<length; x++) {
+         PyObject* item = PySequence_GetItem(cursorsObj, x);
+         if (item == NULL) {
+-            free(cursors);
++            MSL_SRV_PYTHON_Free(cursors);
+             return NULL;
+         }
+         if (!DBCursorObject_Check(item)) {
+             PyErr_SetString(PyExc_TypeError,
+                             "Sequence of DBCursor objects expected");
+-            free(cursors);
++            MSL_SRV_PYTHON_Free(cursors);
+             return NULL;
+         }
+         cursors[x] = ((DBCursorObject*)item)->dbc;
+@@ -2066,7 +2068,7 @@
+     MYDB_BEGIN_ALLOW_THREADS;
+     err = self->db->join(self->db, cursors, &dbc, flags);
+     MYDB_END_ALLOW_THREADS;
+-    free(cursors);
++    MSL_SRV_PYTHON_Free(cursors);
+     RETURN_IF_ERR();
+ 
+     /* FIXME: this is a buggy interface.  The returned cursor
+@@ -2712,7 +2714,7 @@
+     /* Turn the stat structure into a dictionary */
+     type = _DB_get_type(self);
+     if ((type == -1) || ((d = PyDict_New()) == NULL)) {
+-        free(sp);
++        MSL_SRV_PYTHON_Free(sp);
+         return NULL;
+     }
+ 
+@@ -2735,7 +2737,7 @@
+ #endif
+         MAKE_HASH_ENTRY(ffactor);
+         MAKE_HASH_ENTRY(buckets);
+-        MAKE_HASH_ENTRY(free);
++        MAKE_HASH_ENTRY(MSL_SRV_PYTHON_Free);
+         MAKE_HASH_ENTRY(bfree);
+         MAKE_HASH_ENTRY(bigpages);
+         MAKE_HASH_ENTRY(big_bfree);
+@@ -2766,7 +2768,7 @@
+ #if (DBVER >= 43)
+         MAKE_BT_ENTRY(empty_pg);
+ #endif
+-        MAKE_BT_ENTRY(free);
++        MAKE_BT_ENTRY(MSL_SRV_PYTHON_Free);
+         MAKE_BT_ENTRY(int_pgfree);
+         MAKE_BT_ENTRY(leaf_pgfree);
+         MAKE_BT_ENTRY(dup_pgfree);
+@@ -2803,7 +2805,7 @@
+ #undef MAKE_BT_ENTRY
+ #undef MAKE_QUEUE_ENTRY
+ 
+-    free(sp);
++    MSL_SRV_PYTHON_Free(sp);
+     return d;
+ }
+ 
+@@ -2998,7 +3000,7 @@
+     if (size == 0 && (flags & DB_FAST_STAT)) {
+         flags = 0;
+         if (!err)
+-            free(sp);
++            MSL_SRV_PYTHON_Free(sp);
+         goto redo_stat_for_length;
+     }
+ 
+@@ -3009,7 +3011,7 @@
+ 
+     self->haveStat = 1;
+ 
+-    free(sp);
++    MSL_SRV_PYTHON_Free(sp);
+     return size;
+ }
+ 
+@@ -3914,7 +3916,7 @@
+     recno = (db_recno_t) irecno;
+     /* use allocated space so DB will be able to realloc room for the real
+      * key */
+-    key.data = malloc(sizeof(db_recno_t));
++    key.data = MSL_SRV_PYTHON_Malloc(sizeof(db_recno_t));
+     if (key.data == NULL) {
+         PyErr_SetString(PyExc_MemoryError, "Key memory allocation failed");
+         return NULL;
+@@ -4763,7 +4765,7 @@
+     d = PyDict_New();
+     if (d == NULL) {
+         if (statp)
+-            free(statp);
++            MSL_SRV_PYTHON_Free(statp);
+         return NULL;
+     }
+ 
+@@ -4801,7 +4803,7 @@
+     MAKE_ENTRY(region_nowait);
+ 
+ #undef MAKE_ENTRY
+-    free(statp);
++    MSL_SRV_PYTHON_Free(statp);
+     return d;
+ } /* DBEnv_log_stat */
+ 
+@@ -4826,7 +4828,7 @@
+     /* Turn the stat structure into a dictionary */
+     d = PyDict_New();
+     if (d == NULL) {
+-        free(sp);
++        MSL_SRV_PYTHON_Free(sp);
+         return NULL;
+     }
+ 
+@@ -4888,7 +4890,7 @@
+     MAKE_ENTRY(region_nowait);
+ 
+ #undef MAKE_ENTRY
+-    free(sp);
++    MSL_SRV_PYTHON_Free(sp);
+     return d;
+ }
+ 
+@@ -4928,7 +4930,7 @@
+     list = PyList_New(0);
+     if (list == NULL) {
+         if (log_list)
+-            free(log_list);
++            MSL_SRV_PYTHON_Free(log_list);
+         return NULL;
+     }
+ 
+@@ -4949,7 +4951,7 @@
+             }
+             Py_DECREF(item);
+         }
+-        free(log_list_start);
++        MSL_SRV_PYTHON_Free(log_list_start);
+     }
+     return list;
+ }
+@@ -4975,7 +4977,7 @@
+     /* Turn the stat structure into a dictionary */
+     d = PyDict_New();
+     if (d == NULL) {
+-        free(sp);
++        MSL_SRV_PYTHON_Free(sp);
+         return NULL;
+     }
+ 
+@@ -5004,7 +5006,7 @@
+ #undef MAKE_DB_LSN_ENTRY
+ #undef MAKE_ENTRY
+ #undef MAKE_TIME_T_ENTRY
+-    free(sp);
++    MSL_SRV_PYTHON_Free(sp);
+     return d;
+ }
+ 
+@@ -5745,7 +5747,7 @@
+ 
+     stats=PyDict_New();
+     if (stats == NULL) {
+-        free(listp);
++        MSL_SRV_PYTHON_Free(listp);
+         return NULL;
+     }
+ 
+@@ -5753,7 +5755,7 @@
+         key=NUMBER_FromLong(listp[countp].eid);
+         if(!key) {
+             Py_DECREF(stats);
+-            free(listp);
++            MSL_SRV_PYTHON_Free(listp);
+             return NULL;
+         }
+ #if (PY_VERSION_HEX >= 0x02040000)
+@@ -5766,20 +5768,20 @@
+         if(!tuple) {
+             Py_DECREF(key);
+             Py_DECREF(stats);
+-            free(listp);
++            MSL_SRV_PYTHON_Free(listp);
+             return NULL;
+         }
+         if(PyDict_SetItem(stats, key, tuple)) {
+             Py_DECREF(key);
+             Py_DECREF(tuple);
+             Py_DECREF(stats);
+-            free(listp);
++            MSL_SRV_PYTHON_Free(listp);
+             return NULL;
+         }
+         Py_DECREF(key);
+         Py_DECREF(tuple);
+     }
+-    free(listp);
++    MSL_SRV_PYTHON_Free(listp);
+     return stats;
+ }
+ #endif
+@@ -5827,7 +5829,7 @@
+ 
+     stats=PyDict_New();
+     if (stats == NULL) {
+-        free(statp);
++        MSL_SRV_PYTHON_Free(statp);
+         return NULL;
+     }
+ 
+@@ -5841,7 +5843,7 @@
+ 
+ #undef MAKE_ENTRY
+ 
+-    free(statp);
++    MSL_SRV_PYTHON_Free(statp);
+     return stats;
+ }
+ #endif
+@@ -6369,7 +6371,7 @@
+     RETURN_IF_ERR();
+ 
+     if ((dict_stat = PyDict_New()) == NULL) {
+-        free(sp);
++        MSL_SRV_PYTHON_Free(sp);
+         return NULL;
+     }
+ 
+@@ -6390,7 +6392,7 @@
+ #undef MAKE_INT_ENTRY
+ #undef MAKE_LONG_LONG_ENTRY
+ 
+-    free(sp);
++    MSL_SRV_PYTHON_Free(sp);
+     return dict_stat;
+ }
+ #endif
+diff -ruN Python-2.6.6.ref/Modules/bsddbmodule.c Python-2.6.6/Modules/bsddbmodule.c
+--- Python-2.6.6.ref/Modules/bsddbmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/bsddbmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /* Berkeley DB interface.
+    Author: Michael McLay
+    Hacked: Guido van Rossum
+@@ -298,7 +300,7 @@
+     BSDDB_BGN_SAVE(dp)
+     status = (dp->di_bsddb->get)(dp->di_bsddb, &krec, &drec, 0);
+     if (status == 0) {
+-        if (drec.size > sizeof(buf)) data = malloc(drec.size);
++        if (drec.size > sizeof(buf)) data = MSL_SRV_PYTHON_Malloc(drec.size);
+         else data = buf;
+         if (data!=NULL) memcpy(data,drec.data,drec.size);
+     }
+@@ -313,7 +315,7 @@
+     }
+ 
+     result = PyString_FromStringAndSize(data, (int)drec.size);
+-    if (data != buf) free(data);
++    if (data != buf) MSL_SRV_PYTHON_Free(data);
+     return result;
+ }
+ 
+@@ -414,7 +416,7 @@
+     BSDDB_BGN_SAVE(dp)
+     status = (dp->di_bsddb->seq)(dp->di_bsddb, &krec, &drec, R_FIRST);
+     if (status == 0) {
+-        if (krec.size > sizeof(buf)) data = malloc(krec.size);
++        if (krec.size > sizeof(buf)) data = MSL_SRV_PYTHON_Malloc(krec.size);
+         else data = buf;
+         if (data != NULL) memcpy(data,krec.data,krec.size);
+     }
+@@ -426,7 +428,7 @@
+         else
+             item = PyString_FromStringAndSize(data,
+                                               (int)krec.size);
+-        if (data != buf) free(data);
++        if (data != buf) MSL_SRV_PYTHON_Free(data);
+         if (item == NULL) {
+             Py_DECREF(list);
+             return NULL;
+@@ -442,7 +444,7 @@
+             (dp->di_bsddb, &krec, &drec, R_NEXT);
+         if (status == 0) {
+             if (krec.size > sizeof(buf))
+-                data = malloc(krec.size);
++                data = MSL_SRV_PYTHON_Malloc(krec.size);
+             else data = buf;
+             if (data != NULL)
+                 memcpy(data,krec.data,krec.size);
+@@ -529,7 +531,7 @@
+     BSDDB_BGN_SAVE(dp)
+     status = (dp->di_bsddb->seq)(dp->di_bsddb, &krec, &drec, R_CURSOR);
+     if (status == 0) {
+-        if (drec.size > sizeof(buf)) data = malloc(drec.size);
++        if (drec.size > sizeof(buf)) data = MSL_SRV_PYTHON_Malloc(drec.size);
+         else data = buf;
+         if (data!=NULL) memcpy(data,drec.data,drec.size);
+     }
+@@ -549,7 +551,7 @@
+     else
+         result = Py_BuildValue("s#s#", krec.data, krec.size,
+                                data, drec.size);
+-    if (data != buf) free(data);
++    if (data != buf) MSL_SRV_PYTHON_Free(data);
+     return result;
+ }
+ 
+@@ -570,10 +572,10 @@
+     status = (dp->di_bsddb->seq)(dp->di_bsddb, &krec,
+                                  &drec, sequence_request);
+     if (status == 0) {
+-        if (krec.size > sizeof(kbuf)) kdata = malloc(krec.size);
++        if (krec.size > sizeof(kbuf)) kdata = MSL_SRV_PYTHON_Malloc(krec.size);
+         else kdata = kbuf;
+         if (kdata != NULL) memcpy(kdata,krec.data,krec.size);
+-        if (drec.size > sizeof(dbuf)) ddata = malloc(drec.size);
++        if (drec.size > sizeof(dbuf)) ddata = MSL_SRV_PYTHON_Malloc(drec.size);
+         else ddata = dbuf;
+         if (ddata != NULL) memcpy(ddata,drec.data,drec.size);
+     }
+@@ -597,8 +599,8 @@
+     else
+         result = Py_BuildValue("s#s#", kdata, krec.size,
+                                ddata, drec.size);
+-    if (kdata != kbuf) free(kdata);
+-    if (ddata != dbuf) free(ddata);
++    if (kdata != kbuf) MSL_SRV_PYTHON_Free(kdata);
++    if (ddata != dbuf) MSL_SRV_PYTHON_Free(ddata);
+     return result;
+ }
+ 
+diff -ruN Python-2.6.6.ref/Modules/cPickle.c Python-2.6.6/Modules/cPickle.c
+--- Python-2.6.6.ref/Modules/cPickle.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/cPickle.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ #include "Python.h"
+ #include "cStringIO.h"
+ #include "structmember.h"
+@@ -154,7 +156,7 @@
+         Py_DECREF(*p);
+     }
+     if (self->data)
+-        free(self->data);
++        MSL_SRV_PYTHON_Free(self->data);
+     PyObject_Del(self);
+ }
+ 
+@@ -175,7 +177,7 @@
+         return NULL;
+     self->size = 8;
+     self->length = 0;
+-    self->data = malloc(self->size * sizeof(PyObject*));
++    self->data = MSL_SRV_PYTHON_Malloc(self->size * sizeof(PyObject*));
+     if (self->data)
+         return (PyObject*)self;
+     Py_DECREF(self);
+@@ -226,7 +228,7 @@
+     nbytes = (size_t)bigger * sizeof(PyObject *);
+     if (nbytes / sizeof(PyObject *) != (size_t)bigger)
+         goto nomemory;
+-    tmp = realloc(self->data, nbytes);
++    tmp = MSL_SRV_PYTHON_Realloc(self->data, nbytes);
+     if (tmp == NULL)
+         goto nomemory;
+     self->data = tmp;
+@@ -534,7 +536,7 @@
+         int size;
+ 
+         size = ((n < 32) ? 32 : n);
+-        if (!( self->buf = (char *)malloc(size))) {
++        if (!( self->buf = (char *)MSL_SRV_PYTHON_Malloc(size))) {
+             PyErr_NoMemory();
+             return -1;
+         }
+@@ -542,7 +544,7 @@
+         self->buf_size = size;
+     }
+     else if (n > self->buf_size) {
+-        char *newbuf = (char *)realloc(self->buf, n);
++        char *newbuf = (char *)MSL_SRV_PYTHON_Realloc(self->buf, n);
+         if (!newbuf)  {
+             PyErr_NoMemory();
+             return -1;
+@@ -578,7 +580,7 @@
+     int i;
+ 
+     if (self->buf_size == 0) {
+-        if (!( self->buf = (char *)malloc(40))) {
++        if (!( self->buf = (char *)MSL_SRV_PYTHON_Malloc(40))) {
+             PyErr_NoMemory();
+             return -1;
+         }
+@@ -602,7 +604,7 @@
+             PyErr_NoMemory();
+             return -1;
+         }
+-        newbuf = (char *)realloc(self->buf, bigger);
++        newbuf = (char *)MSL_SRV_PYTHON_Realloc(self->buf, bigger);
+         if (!newbuf)  {
+             PyErr_NoMemory();
+             return -1;
+@@ -702,7 +704,7 @@
+ static char *
+ pystrndup(const char *s, int n)
+ {
+-    char *r = (char *)malloc(n+1);
++    char *r = (char *)MSL_SRV_PYTHON_Malloc(n+1);
+     if (r == NULL)
+         return (char*)PyErr_NoMemory();
+     memcpy(r, s, n);
+@@ -2762,7 +2764,7 @@
+     lm = PyDict_Size(self->memo);
+     if (lm < 0) return NULL;
+     lm++;
+-    have_get = malloc(lm);
++    have_get = MSL_SRV_PYTHON_Malloc(lm);
+     if (have_get == NULL) return PyErr_NoMemory();
+     memset(have_get, 0, lm);
+ 
+@@ -2862,10 +2864,10 @@
+         Pdata_clear(data, 0);
+     }
+ 
+-    free(have_get);
++    MSL_SRV_PYTHON_Free(have_get);
+     return r;
+   err:
+-    free(have_get);
++    MSL_SRV_PYTHON_Free(have_get);
+     return NULL;
+ }
+ 
+@@ -3295,12 +3297,12 @@
+         }
+     }
+ 
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+     PDATA_PUSH(self->stack, py_int, -1);
+     return 0;
+ 
+   finally:
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+ 
+     return res;
+ }
+@@ -3406,12 +3408,12 @@
+     if (!( l = PyLong_FromString(s, &end, 0)))
+         goto finally;
+ 
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+     PDATA_PUSH(self->stack, l, -1);
+     return 0;
+ 
+   finally:
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+ 
+     return res;
+ }
+@@ -3481,12 +3483,12 @@
+     if (!( py_float = PyFloat_FromDouble(d)))
+         goto finally;
+ 
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+     PDATA_PUSH(self->stack, py_float, -1);
+     return 0;
+ 
+   finally:
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+ 
+     return res;
+ }
+@@ -3541,7 +3543,7 @@
+     /********************************************/
+ 
+     str = PyString_DecodeEscape(p, len, NULL, 0, NULL);
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+     if (str) {
+         PDATA_PUSH(self->stack, str, -1);
+         res = 0;
+@@ -3549,7 +3551,7 @@
+     return res;
+ 
+   insecure:
+-    free(s);
++    MSL_SRV_PYTHON_Free(s);
+     PyErr_SetString(PyExc_ValueError,"insecure string pickle");
+     return -1;
+ }
+@@ -4520,9 +4522,9 @@
+         s=self->marks_size+20;
+         if (s <= self->num_marks) s=self->num_marks + 1;
+         if (self->marks == NULL)
+-            marks=(int *)malloc(s * sizeof(int));
++            marks=(int *)MSL_SRV_PYTHON_Malloc(s * sizeof(int));
+         else
+-            marks=(int *)realloc(self->marks,
++            marks=(int *)MSL_SRV_PYTHON_Realloc(self->marks,
+                                        s * sizeof(int));
+         if (!marks) {
+             PyErr_NoMemory();
+@@ -5395,11 +5397,11 @@
+     Py_XDECREF(self->find_class);
+ 
+     if (self->marks) {
+-        free(self->marks);
++        MSL_SRV_PYTHON_Free(self->marks);
+     }
+ 
+     if (self->buf_size) {
+-        free(self->buf);
++        MSL_SRV_PYTHON_Free(self->buf);
+     }
+ 
+     Py_TYPE(self)->tp_free((PyObject *)self);
+diff -ruN Python-2.6.6.ref/Modules/cStringIO.c Python-2.6.6/Modules/cStringIO.c
+--- Python-2.6.6.ref/Modules/cStringIO.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/cStringIO.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ #include "Python.h"
+ #include "import.h"
+@@ -363,9 +364,9 @@
+               char *newbuf;
+               self->buf_size*=2;
+               if (self->buf_size <= position) self->buf_size=position+1;
+-              newbuf = (char*) realloc(self->buf,self->buf_size);
++              newbuf = (char*) MSL_SRV_PYTHON_Realloc(self->buf,self->buf_size);
+               if (!newbuf) {
+-                  free(self->buf);
++                  MSL_SRV_PYTHON_Free(self->buf);
+                   self->buf = 0;
+                   self->buf_size=self->pos=0;
+                   return PyErr_NoMemory();
+@@ -403,10 +404,10 @@
+             assert(newl + 1 < INT_MAX);
+             oself->buf_size = (int)(newl+1);
+         }
+-        newbuf = (char*)realloc(oself->buf, oself->buf_size);
++        newbuf = (char*)MSL_SRV_PYTHON_Realloc(oself->buf, oself->buf_size);
+         if (!newbuf) {
+             PyErr_SetString(PyExc_MemoryError,"out of memory");
+-            free(oself->buf);
++            MSL_SRV_PYTHON_Free(oself->buf);
+             oself->buf = 0;
+             oself->buf_size = oself->pos = 0;
+             return -1;
+@@ -443,7 +444,7 @@
+ 
+ static PyObject *
+ O_close(Oobject *self, PyObject *unused) {
+-    if (self->buf != NULL) free(self->buf);
++    if (self->buf != NULL) MSL_SRV_PYTHON_Free(self->buf);
+     self->buf = NULL;
+ 
+     self->pos = self->string_size = self->buf_size = 0;
+@@ -518,7 +519,7 @@
+ static void
+ O_dealloc(Oobject *self) {
+     if (self->buf != NULL)
+-        free(self->buf);
++        MSL_SRV_PYTHON_Free(self->buf);
+     PyObject_Del(self);
+ }
+ 
+@@ -569,7 +570,7 @@
+     self->string_size = 0;
+     self->softspace = 0;
+ 
+-    self->buf = (char *)malloc(size);
++    self->buf = (char *)MSL_SRV_PYTHON_Malloc(size);
+     if (!self->buf) {
+               PyErr_SetString(PyExc_MemoryError,"out of memory");
+               self->buf_size = 0;
+diff -ruN Python-2.6.6.ref/Modules/_ctypes/_ctypes_test.c Python-2.6.6/Modules/_ctypes/_ctypes_test.c
+--- Python-2.6.6.ref/Modules/_ctypes/_ctypes_test.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/_ctypes/_ctypes_test.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /*****************************************************************
+   This file should be kept compatible with Python 2.3, see PEP 291.
+  *****************************************************************/
+@@ -147,7 +149,7 @@
+ 
+ EXPORT(char *) my_strdup(char *src)
+ {
+-    char *dst = (char *)malloc(strlen(src)+1);
++    char *dst = (char *)MSL_SRV_PYTHON_Malloc(strlen(src)+1);
+     if (!dst)
+         return NULL;
+     strcpy(dst, src);
+@@ -156,14 +158,14 @@
+ 
+ EXPORT(void)my_free(void *ptr)
+ {
+-    free(ptr);
++    MSL_SRV_PYTHON_Free(ptr);
+ }
+ 
+ #ifdef HAVE_WCHAR_H
+ EXPORT(wchar_t *) my_wcsdup(wchar_t *src)
+ {
+     size_t len = wcslen(src);
+-    wchar_t *ptr = (wchar_t *)malloc((len + 1) * sizeof(wchar_t));
++    wchar_t *ptr = (wchar_t *)MSL_SRV_PYTHON_Malloc((len + 1) * sizeof(wchar_t));
+     if (ptr == NULL)
+         return NULL;
+     memcpy(ptr, src, (len+1) * sizeof(wchar_t));
+diff -ruN Python-2.6.6.ref/Modules/_ctypes/darwin/dlfcn_simple.c Python-2.6.6/Modules/_ctypes/darwin/dlfcn_simple.c
+--- Python-2.6.6.ref/Modules/_ctypes/darwin/dlfcn_simple.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/_ctypes/darwin/dlfcn_simple.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /*
+ Copyright (c) 2002 Peter O'Gorman <ogorman@users.sourceforge.net>
+ 
+@@ -225,12 +227,12 @@
+     }
+     else
+     {
+-        malloc_sym = malloc(sym_len + 2);
++        malloc_sym = MSL_SRV_PYTHON_Malloc(sym_len + 2);
+         if (malloc_sym)
+         {
+             sprintf(malloc_sym, "_%s", symbol);
+             value = dlsymIntern(handle, malloc_sym);
+-            free(malloc_sym);
++            MSL_SRV_PYTHON_Free(malloc_sym);
+         }
+         else
+         {
+diff -ruN Python-2.6.6.ref/Modules/_cursesmodule.c Python-2.6.6/Modules/_cursesmodule.c
+--- Python-2.6.6.ref/Modules/_cursesmodule.c	2010-08-05 19:35:53.000000000 +0300
++++ Python-2.6.6/Modules/_cursesmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /*
+  *   This is a curses module for Python.
+  *
+@@ -2856,7 +2858,7 @@
+                         continue;
+                     if (strncmp(key_n,"KEY_F(",6)==0) {
+                         char *p1, *p2;
+-                        key_n2 = malloc(strlen(key_n)+1);
++                        key_n2 = MSL_SRV_PYTHON_Malloc(strlen(key_n)+1);
+                         if (!key_n2) {
+                             PyErr_NoMemory();
+                             break;
+@@ -2875,7 +2877,7 @@
+                         key_n2 = key_n;
+                     SetDictInt(key_n2,key);
+                     if (key_n2 != key_n)
+-                        free(key_n2);
++                        MSL_SRV_PYTHON_Free(key_n2);
+                 }
+ #endif
+                 SetDictInt("KEY_MIN", KEY_MIN);
+diff -ruN Python-2.6.6.ref/Modules/_curses_panel.c Python-2.6.6/Modules/_curses_panel.c
+--- Python-2.6.6.ref/Modules/_curses_panel.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/_curses_panel.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /*
+  *   Interface to the ncurses panel library
+  *
+@@ -89,7 +91,7 @@
+ {
+     list_of_panels *new;
+ 
+-    if ((new = (list_of_panels *)malloc(sizeof(list_of_panels))) == NULL) {
++    if ((new = (list_of_panels *)MSL_SRV_PYTHON_Malloc(sizeof(list_of_panels))) == NULL) {
+         PyErr_NoMemory();
+         return -1;
+     }
+@@ -108,7 +110,7 @@
+     temp = lop;
+     if (temp->po == po) {
+         lop = temp->next;
+-        free(temp);
++        MSL_SRV_PYTHON_Free(temp);
+         return;
+     }
+     while (temp->next == NULL || temp->next->po != po) {
+@@ -120,7 +122,7 @@
+         temp = temp->next;
+     }
+     n = temp->next->next;
+-    free(temp->next);
++    MSL_SRV_PYTHON_Free(temp->next);
+     temp->next = n;
+     return;
+ }
+diff -ruN Python-2.6.6.ref/Modules/expat/xmlparse.c Python-2.6.6/Modules/expat/xmlparse.c
+--- Python-2.6.6.ref/Modules/expat/xmlparse.c	2010-01-22 03:05:13.000000000 +0200
++++ Python-2.6.6/Modules/expat/xmlparse.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /* Copyright (c) 1998, 1999, 2000 Thai Open Source Software Center Ltd
+    See the file COPYING for copying permission.
+ */
+@@ -710,12 +712,12 @@
+   }
+   else {
+     XML_Memory_Handling_Suite *mtemp;
+-    parser = (XML_Parser)malloc(sizeof(struct XML_ParserStruct));
++    parser = (XML_Parser)MSL_SRV_PYTHON_Malloc(sizeof(struct XML_ParserStruct));
+     if (parser != NULL) {
+       mtemp = (XML_Memory_Handling_Suite *)&(parser->m_mem);
+-      mtemp->malloc_fcn = malloc;
+-      mtemp->realloc_fcn = realloc;
+-      mtemp->free_fcn = free;
++      mtemp->malloc_fcn = MSL_SRV_PYTHON_Malloc;
++      mtemp->realloc_fcn = MSL_SRV_PYTHON_Realloc;
++      mtemp->free_fcn = MSL_SRV_PYTHON_Free;
+     }
+   }
+ 
+diff -ruN Python-2.6.6.ref/Modules/gdbmmodule.c Python-2.6.6/Modules/gdbmmodule.c
+--- Python-2.6.6.ref/Modules/gdbmmodule.c	2008-06-09 07:58:54.000000000 +0300
++++ Python-2.6.6/Modules/gdbmmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* DBM module using dictionary interface */
+ /* Author: Anthony Baxter, after dbmmodule.c */
+@@ -103,7 +104,7 @@
+         for (key=gdbm_firstkey(dp->di_dbm); key.dptr;
+              key = gdbm_nextkey(dp->di_dbm,okey)) {
+             size++;
+-            if(okey.dsize) free(okey.dptr);
++            if(okey.dsize) MSL_SRV_PYTHON_Free(okey.dptr);
+             okey=key;
+         }
+         dp->di_size = size;
+@@ -132,7 +133,7 @@
+         return NULL;
+     }
+     v = PyString_FromStringAndSize(drec.dptr, drec.dsize);
+-    free(drec.dptr);
++    MSL_SRV_PYTHON_Free(drec.dptr);
+     return v;
+ }
+ 
+@@ -257,19 +258,19 @@
+     while (key.dptr) {
+         item = PyString_FromStringAndSize(key.dptr, key.dsize);
+         if (item == NULL) {
+-            free(key.dptr);
++            MSL_SRV_PYTHON_Free(key.dptr);
+             Py_DECREF(v);
+             return NULL;
+         }
+         err = PyList_Append(v, item);
+         Py_DECREF(item);
+         if (err != 0) {
+-            free(key.dptr);
++            MSL_SRV_PYTHON_Free(key.dptr);
+             Py_DECREF(v);
+             return NULL;
+         }
+         nextkey = gdbm_nextkey(dp->di_dbm, key);
+-        free(key.dptr);
++        MSL_SRV_PYTHON_Free(key.dptr);
+         key = nextkey;
+     }
+     return v;
+@@ -307,7 +308,7 @@
+     key = gdbm_firstkey(dp->di_dbm);
+     if (key.dptr) {
+         v = PyString_FromStringAndSize(key.dptr, key.dsize);
+-        free(key.dptr);
++        MSL_SRV_PYTHON_Free(key.dptr);
+         return v;
+     }
+     else {
+@@ -339,7 +340,7 @@
+     nextkey = gdbm_nextkey(dp->di_dbm, key);
+     if (nextkey.dptr) {
+         v = PyString_FromStringAndSize(nextkey.dptr, nextkey.dsize);
+-        free(nextkey.dptr);
++        MSL_SRV_PYTHON_Free(nextkey.dptr);
+         return v;
+     }
+     else {
+diff -ruN Python-2.6.6.ref/Modules/getaddrinfo.c Python-2.6.6/Modules/getaddrinfo.c
+--- Python-2.6.6.ref/Modules/getaddrinfo.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/getaddrinfo.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /*
+  * Copyright (C) 1995, 1996, 1997, and 1998 WIDE Project.
+  * All rights reserved.
+@@ -156,20 +157,20 @@
+ 
+ #define GET_CANONNAME(ai, str) \
+ if (pai->ai_flags & AI_CANONNAME) {\
+-    if (((ai)->ai_canonname = (char *)malloc(strlen(str) + 1)) != NULL) {\
++    if (((ai)->ai_canonname = (char *)MSL_SRV_PYTHON_Malloc(strlen(str) + 1)) != NULL) {\
+         strcpy((ai)->ai_canonname, (str));\
+     } else {\
+         error = EAI_MEMORY;\
+-        goto free;\
++        goto MSL_SRV_PYTHON_Free;\
+     }\
+ }
+ 
+ #ifdef HAVE_SOCKADDR_SA_LEN
+ #define GET_AI(ai, gai_afd, addr, port) {\
+     char *p;\
+-    if (((ai) = (struct addrinfo *)malloc(sizeof(struct addrinfo) +\
++    if (((ai) = (struct addrinfo *)MSL_SRV_PYTHON_Malloc(sizeof(struct addrinfo) +\
+                                           ((gai_afd)->a_socklen)))\
+-        == NULL) goto free;\
++        == NULL) goto MSL_SRV_PYTHON_Free;\
+     memcpy(ai, pai, sizeof(struct addrinfo));\
+     (ai)->ai_addr = (struct sockaddr *)((ai) + 1);\
+     memset((ai)->ai_addr, 0, (gai_afd)->a_socklen);\
+@@ -182,9 +183,9 @@
+ #else
+ #define GET_AI(ai, gai_afd, addr, port) {\
+     char *p;\
+-    if (((ai) = (struct addrinfo *)malloc(sizeof(struct addrinfo) +\
++    if (((ai) = (struct addrinfo *)MSL_SRV_PYTHON_Malloc(sizeof(struct addrinfo) +\
+                                           ((gai_afd)->a_socklen)))\
+-        == NULL) goto free;\
++        == NULL) goto MSL_SRV_PYTHON_Free;\
+     memcpy(ai, pai, sizeof(struct addrinfo));\
+     (ai)->ai_addr = (struct sockaddr *)((ai) + 1);\
+     memset((ai)->ai_addr, 0, (gai_afd)->a_socklen);\
+@@ -214,9 +215,9 @@
+     do {
+         next = ai->ai_next;
+         if (ai->ai_canonname)
+-            free(ai->ai_canonname);
++            MSL_SRV_PYTHON_Free(ai->ai_canonname);
+         /* no need to free(ai->ai_addr) */
+-        free(ai);
++        MSL_SRV_PYTHON_Free(ai);
+     } while ((ai = next) != NULL);
+ }
+ 
+@@ -472,7 +473,7 @@
+         } else
+             error = EAI_FAIL;
+     }
+- free:
++ MSL_SRV_PYTHON_Free:
+     if (top)
+         freeaddrinfo(top);
+  bad:
+@@ -514,7 +515,7 @@
+ #endif
+     *res = cur;
+     return SUCCESS;
+- free:
++ MSL_SRV_PYTHON_Free:
+     if (cur)
+         freeaddrinfo(cur);
+ #ifdef ENABLE_IPV6
+@@ -569,13 +570,13 @@
+             error = EAI_FAIL;
+             break;
+         }
+-        goto free;
++        goto MSL_SRV_PYTHON_Free;
+     }
+ 
+     if ((hp->h_name == NULL) || (hp->h_name[0] == 0) ||
+         (hp->h_addr_list[0] == NULL)) {
+         error = EAI_FAIL;
+-        goto free;
++        goto MSL_SRV_PYTHON_Free;
+     }
+ 
+     for (i = 0; (ap = hp->h_addr_list[i]) != NULL; i++) {
+@@ -625,7 +626,7 @@
+ #endif
+     *res = top;
+     return SUCCESS;
+- free:
++ MSL_SRV_PYTHON_Free:
+     if (top)
+         freeaddrinfo(top);
+ #ifdef ENABLE_IPV6
+diff -ruN Python-2.6.6.ref/Modules/_hotshot.c Python-2.6.6/Modules/_hotshot.c
+--- Python-2.6.6.ref/Modules/_hotshot.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/_hotshot.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /*
+  * This is the High Performance Python Profiler portion of HotShot.
+  */
+@@ -312,7 +314,7 @@
+     if ((err = unpack_packed_int(self, &len, 0)))
+         return err;
+ 
+-    buf = (char *)malloc(len);
++    buf = (char *)MSL_SRV_PYTHON_Malloc(len);
+     if (!buf) {
+         PyErr_NoMemory();
+         return ERR_EXCEPTION;
+@@ -322,12 +324,12 @@
+         ch = fgetc(self->logfp);
+         buf[i] = ch;
+         if (ch == EOF) {
+-            free(buf);
++            MSL_SRV_PYTHON_Free(buf);
+             return ERR_EOF;
+         }
+     }
+     *pvalue = PyString_FromStringAndSize(buf, len);
+-    free(buf);
++    MSL_SRV_PYTHON_Free(buf);
+     if (*pvalue == NULL) {
+         return ERR_EXCEPTION;
+     }
+@@ -1408,7 +1410,7 @@
+         ++rev;
+     while (rev[i] != ' ' && rev[i] != '\0')
+         ++i;
+-    buffer = (char *)malloc(i + 1);
++    buffer = (char *)MSL_SRV_PYTHON_Malloc(i + 1);
+     if (buffer != NULL) {
+         memmove(buffer, rev, i);
+         buffer[i] = '\0';
+@@ -1441,7 +1443,7 @@
+                   (self->linetimings ? "yes" : "no"));
+     pack_add_info(self, "platform", Py_GetPlatform());
+     pack_add_info(self, "executable", Py_GetProgramFullPath());
+-    free(buffer);
++    MSL_SRV_PYTHON_Free(buffer);
+     buffer = (char *) Py_GetVersion();
+     if (buffer == NULL)
+         PyErr_Clear();
+@@ -1616,7 +1618,7 @@
+         char *s = get_version_string();
+ 
+         PyModule_AddStringConstant(module, "__version__", s);
+-        free(s);
++        MSL_SRV_PYTHON_Free(s);
+         Py_INCREF(&LogReaderType);
+         PyModule_AddObject(module, "LogReaderType",
+                            (PyObject *)&LogReaderType);
+diff -ruN Python-2.6.6.ref/Modules/_localemodule.c Python-2.6.6/Modules/_localemodule.c
+--- Python-2.6.6.ref/Modules/_localemodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/_localemodule.c	2012-08-20 14:27:03.000000000 +0300
+@@ -42,7 +42,7 @@
+ #endif
+ 
+ #ifdef RISCOS
+-char *strdup(const char *);
++char *MSL_SRV_PYTHON_Strdup(const char *);
+ #endif
+ 
+ PyDoc_STRVAR(locale__doc__, "Support for POSIX locales.");
+diff -ruN Python-2.6.6.ref/Modules/_lsprof.c Python-2.6.6/Modules/_lsprof.c
+--- Python-2.6.6.ref/Modules/_lsprof.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/_lsprof.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ #include "Python.h"
+ #include "compile.h"
+ #include "frameobject.h"
+@@ -227,7 +229,7 @@
+ newProfilerEntry(ProfilerObject *pObj, void *key, PyObject *userObj)
+ {
+     ProfilerEntry *self;
+-    self = (ProfilerEntry*) malloc(sizeof(ProfilerEntry));
++    self = (ProfilerEntry*) MSL_SRV_PYTHON_Malloc(sizeof(ProfilerEntry));
+     if (self == NULL) {
+         pObj->flags |= POF_NOMEMORY;
+         return NULL;
+@@ -235,7 +237,7 @@
+     userObj = normalizeUserObj(userObj);
+     if (userObj == NULL) {
+         PyErr_Clear();
+-        free(self);
++        MSL_SRV_PYTHON_Free(self);
+         pObj->flags |= POF_NOMEMORY;
+         return NULL;
+     }
+@@ -268,7 +270,7 @@
+ newSubEntry(ProfilerObject *pObj,  ProfilerEntry *caller, ProfilerEntry* entry)
+ {
+     ProfilerSubEntry *self;
+-    self = (ProfilerSubEntry*) malloc(sizeof(ProfilerSubEntry));
++    self = (ProfilerSubEntry*) MSL_SRV_PYTHON_Malloc(sizeof(ProfilerSubEntry));
+     if (self == NULL) {
+         pObj->flags |= POF_NOMEMORY;
+         return NULL;
+@@ -286,7 +288,7 @@
+ static int freeSubEntry(rotating_node_t *header, void *arg)
+ {
+     ProfilerSubEntry *subentry = (ProfilerSubEntry*) header;
+-    free(subentry);
++    MSL_SRV_PYTHON_Free(subentry);
+     return 0;
+ }
+ 
+@@ -295,7 +297,7 @@
+     ProfilerEntry *entry = (ProfilerEntry*) header;
+     RotatingTree_Enum(entry->calls, freeSubEntry, NULL);
+     Py_DECREF(entry->userObj);
+-    free(entry);
++    MSL_SRV_PYTHON_Free(entry);
+     return 0;
+ }
+ 
+@@ -305,13 +307,13 @@
+     pObj->profilerEntries = EMPTY_ROTATING_TREE;
+     /* release the memory hold by the ProfilerContexts */
+     if (pObj->currentProfilerContext) {
+-        free(pObj->currentProfilerContext);
++        MSL_SRV_PYTHON_Free(pObj->currentProfilerContext);
+         pObj->currentProfilerContext = NULL;
+     }
+     while (pObj->freelistProfilerContext) {
+         ProfilerContext *c = pObj->freelistProfilerContext;
+         pObj->freelistProfilerContext = c->previous;
+-        free(c);
++        MSL_SRV_PYTHON_Free(c);
+     }
+     pObj->freelistProfilerContext = NULL;
+ }
+@@ -397,7 +399,7 @@
+     else {
+         /* free list exhausted, allocate a new one */
+         pContext = (ProfilerContext*)
+-            malloc(sizeof(ProfilerContext));
++            MSL_SRV_PYTHON_Malloc(sizeof(ProfilerContext));
+         if (pContext == NULL) {
+             pObj->flags |= POF_NOMEMORY;
+             goto restorePyerr;
+@@ -716,7 +718,7 @@
+         else
+             pObj->currentProfilerContext = pContext->previous;
+         if (pContext)
+-            free(pContext);
++            MSL_SRV_PYTHON_Free(pContext);
+     }
+ 
+ }
+diff -ruN Python-2.6.6.ref/Modules/main.c Python-2.6.6/Modules/main.c
+--- Python-2.6.6.ref/Modules/main.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/main.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* Python interpreter main program */
+ 
+ #include "Python.h"
+@@ -258,7 +259,7 @@
+             /* -c is the last option; following arguments
+                that look like options are left for the
+                command to interpret. */
+-            command = (char *)malloc(strlen(_PyOS_optarg) + 2);
++            command = (char *)MSL_SRV_PYTHON_Malloc(strlen(_PyOS_optarg) + 2);
+             if (command == NULL)
+                 Py_FatalError(
+                    "not enough memory to copy -c argument");
+@@ -271,7 +272,7 @@
+             /* -m is the last option; following arguments
+                that look like options are left for the
+                module to interpret. */
+-            module = (char *)malloc(strlen(_PyOS_optarg) + 2);
++            module = (char *)MSL_SRV_PYTHON_Malloc(strlen(_PyOS_optarg) + 2);
+             if (module == NULL)
+                 Py_FatalError(
+                    "not enough memory to copy -m argument");
+@@ -519,10 +520,10 @@
+ 
+     if (command) {
+         sts = PyRun_SimpleStringFlags(command, &cf) != 0;
+-        free(command);
++        MSL_SRV_PYTHON_Free(command);
+     } else if (module) {
+         sts = RunModule(module, 1);
+-        free(module);
++        MSL_SRV_PYTHON_Free(module);
+     }
+     else {
+ 
+diff -ruN Python-2.6.6.ref/Modules/nismodule.c Python-2.6.6/Modules/nismodule.c
+--- Python-2.6.6.ref/Modules/nismodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/nismodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /***********************************************************
+     Written by:
+     Fred Gansevles <Fred.Gansevles@cs.utwente.nl>
+@@ -182,7 +183,7 @@
+     if (err != 0)
+         return nis_error(err);
+     res = PyString_FromStringAndSize (match, len);
+-    free (match);
++    MSL_SRV_PYTHON_Free (match);
+     return res;
+ }
+ 
+@@ -371,11 +372,11 @@
+     if (list->stat != NIS_TRUE)
+         goto finally;
+ 
+-    free(server);
++    MSL_SRV_PYTHON_Free(server);
+     return list->maps;
+ 
+   finally:
+-    free(server);
++    MSL_SRV_PYTHON_Free(server);
+     return NULL;
+ }
+ 
+diff -ruN Python-2.6.6.ref/Modules/posixmodule.c Python-2.6.6/Modules/posixmodule.c
+--- Python-2.6.6.ref/Modules/posixmodule.c	2010-07-24 13:05:19.000000000 +0300
++++ Python-2.6.6/Modules/posixmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* POSIX module implementation */
+ 
+@@ -743,14 +744,14 @@
+     if (!result)
+         return FALSE;
+     if (result > MAX_PATH+1) {
+-        new_path = malloc(result * sizeof(wchar_t));
++        new_path = MSL_SRV_PYTHON_Malloc(result * sizeof(wchar_t));
+         if (!new_path) {
+             SetLastError(ERROR_OUTOFMEMORY);
+             return FALSE;
+         }
+         result = GetCurrentDirectoryW(result, new_path);
+         if (!result) {
+-            free(new_path);
++            MSL_SRV_PYTHON_Free(new_path);
+             return FALSE;
+         }
+     }
+@@ -761,7 +762,7 @@
+     env[1] = new_path[0];
+     result = SetEnvironmentVariableW(env, new_path);
+     if (new_path != _new_path)
+-        free(new_path);
++        MSL_SRV_PYTHON_Free(new_path);
+     return result;
+ }
+ #endif
+@@ -2000,7 +2001,7 @@
+     Py_BEGIN_ALLOW_THREADS
+     do {
+         bufsize = bufsize + bufsize_incr;
+-        tmpbuf = malloc(bufsize);
++        tmpbuf = MSL_SRV_PYTHON_Malloc(bufsize);
+         if (tmpbuf == NULL) {
+             break;
+         }
+@@ -2011,7 +2012,7 @@
+ #endif
+ 
+         if (res == NULL) {
+-            free(tmpbuf);
++            MSL_SRV_PYTHON_Free(tmpbuf);
+         }
+     } while ((res == NULL) && (errno == ERANGE));
+     Py_END_ALLOW_THREADS
+@@ -2020,7 +2021,7 @@
+         return posix_error();
+ 
+     dynamic_return = PyString_FromString(tmpbuf);
+-    free(tmpbuf);
++    MSL_SRV_PYTHON_Free(tmpbuf);
+ 
+     return dynamic_return;
+ }
+@@ -2049,7 +2050,7 @@
+            terminating \0. If the buffer is too small, len includes
+            the space needed for the terminator. */
+         if (len >= sizeof wbuf/ sizeof wbuf[0]) {
+-            wbuf2 = malloc(len * sizeof(wchar_t));
++            wbuf2 = MSL_SRV_PYTHON_Malloc(len * sizeof(wchar_t));
+             if (wbuf2)
+                 len = GetCurrentDirectoryW(len, wbuf2);
+         }
+@@ -2059,11 +2060,11 @@
+             return NULL;
+         }
+         if (!len) {
+-            if (wbuf2 != wbuf) free(wbuf2);
++            if (wbuf2 != wbuf) MSL_SRV_PYTHON_Free(wbuf2);
+             return win32_error("getcwdu", NULL);
+         }
+         resobj = PyUnicode_FromWideChar(wbuf2, len);
+-        if (wbuf2 != wbuf) free(wbuf2);
++        if (wbuf2 != wbuf) MSL_SRV_PYTHON_Free(wbuf2);
+         return resobj;
+     }
+ #endif
+@@ -2131,7 +2132,7 @@
+             Py_UNICODE wch;
+             /* Overallocate for \\*.*\0 */
+             len = PyUnicode_GET_SIZE(po);
+-            wnamebuf = malloc((len + 5) * sizeof(wchar_t));
++            wnamebuf = MSL_SRV_PYTHON_Malloc((len + 5) * sizeof(wchar_t));
+             if (!wnamebuf) {
+                 PyErr_NoMemory();
+                 return NULL;
+@@ -2142,19 +2143,19 @@
+                 wnamebuf[len++] = L'\\';
+             wcscpy(wnamebuf + len, L"*.*");
+             if ((d = PyList_New(0)) == NULL) {
+-                free(wnamebuf);
++                MSL_SRV_PYTHON_Free(wnamebuf);
+                 return NULL;
+             }
+             hFindFile = FindFirstFileW(wnamebuf, &wFileData);
+             if (hFindFile == INVALID_HANDLE_VALUE) {
+                 int error = GetLastError();
+                 if (error == ERROR_FILE_NOT_FOUND) {
+-                    free(wnamebuf);
++                    MSL_SRV_PYTHON_Free(wnamebuf);
+                     return d;
+                 }
+                 Py_DECREF(d);
+                 win32_error_unicode("FindFirstFileW", wnamebuf);
+-                free(wnamebuf);
++                MSL_SRV_PYTHON_Free(wnamebuf);
+                 return NULL;
+             }
+             do {
+@@ -2184,7 +2185,7 @@
+                     Py_DECREF(d);
+                     win32_error_unicode("FindNextFileW", wnamebuf);
+                     FindClose(hFindFile);
+-                    free(wnamebuf);
++                    MSL_SRV_PYTHON_Free(wnamebuf);
+                     return NULL;
+                 }
+             } while (result == TRUE);
+@@ -2192,10 +2193,10 @@
+             if (FindClose(hFindFile) == FALSE) {
+                 Py_DECREF(d);
+                 win32_error_unicode("FindClose", wnamebuf);
+-                free(wnamebuf);
++                MSL_SRV_PYTHON_Free(wnamebuf);
+                 return NULL;
+             }
+-            free(wnamebuf);
++            MSL_SRV_PYTHON_Free(wnamebuf);
+             return d;
+         }
+         /* Drop the argument parsing error as narrow strings
+@@ -2439,7 +2440,7 @@
+                                       sizeof(woutbuf)/sizeof(woutbuf[0]),
+                                       woutbuf, &wtemp);
+             if (result > sizeof(woutbuf)/sizeof(woutbuf[0])) {
+-                woutbufp = malloc(result * sizeof(Py_UNICODE));
++                woutbufp = MSL_SRV_PYTHON_Malloc(result * sizeof(Py_UNICODE));
+                 if (!woutbufp)
+                     return PyErr_NoMemory();
+                 result = GetFullPathNameW(wpath, result, woutbufp, &wtemp);
+@@ -2449,7 +2450,7 @@
+             else
+                 v = win32_error_unicode("GetFullPathNameW", wpath);
+             if (woutbufp != woutbuf)
+-                free(woutbufp);
++                MSL_SRV_PYTHON_Free(woutbufp);
+             return v;
+         }
+         /* Drop the argument parsing error as narrow strings
+@@ -7218,7 +7219,7 @@
+     if (name == NULL)
+     return PyErr_NoMemory();
+     result = PyString_FromString(name);
+-    free(name);
++    MSL_SRV_PYTHON_Free(name);
+     return result;
+ }
+ #endif
+diff -ruN Python-2.6.6.ref/Modules/pyexpat.c Python-2.6.6/Modules/pyexpat.c
+--- Python-2.6.6.ref/Modules/pyexpat.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/pyexpat.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ #include "Python.h"
+ #include <ctype.h>
+ 
+@@ -1134,7 +1135,7 @@
+     new_parser->buffer_size = self->buffer_size;
+     new_parser->buffer_used = 0;
+     if (self->buffer != NULL) {
+-        new_parser->buffer = malloc(new_parser->buffer_size);
++        new_parser->buffer = MSL_SRV_PYTHON_Malloc(new_parser->buffer_size);
+         if (new_parser->buffer == NULL) {
+ #ifndef Py_TPFLAGS_HAVE_GC
+             /* Code for versions 2.0 and 2.1 */
+@@ -1175,7 +1176,7 @@
+     for (i = 0; handler_info[i].name != NULL; i++)
+         /* do nothing */;
+ 
+-    new_parser->handlers = malloc(sizeof(PyObject *) * i);
++    new_parser->handlers = MSL_SRV_PYTHON_Malloc(sizeof(PyObject *) * i);
+     if (!new_parser->handlers) {
+         Py_DECREF(new_parser);
+         return PyErr_NoMemory();
+@@ -1377,7 +1378,7 @@
+     for (i = 0; handler_info[i].name != NULL; i++)
+         /* do nothing */;
+ 
+-    self->handlers = malloc(sizeof(PyObject *) * i);
++    self->handlers = MSL_SRV_PYTHON_Malloc(sizeof(PyObject *) * i);
+     if (!self->handlers) {
+         Py_DECREF(self);
+         return PyErr_NoMemory();
+@@ -1408,11 +1409,11 @@
+             self->handlers[i] = NULL;
+             Py_XDECREF(temp);
+         }
+-        free(self->handlers);
++        MSL_SRV_PYTHON_Free(self->handlers);
+         self->handlers = NULL;
+     }
+     if (self->buffer != NULL) {
+-        free(self->buffer);
++        MSL_SRV_PYTHON_Free(self->buffer);
+         self->buffer = NULL;
+     }
+     Py_XDECREF(self->intern);
+@@ -1597,7 +1598,7 @@
+     if (strcmp(name, "buffer_text") == 0) {
+         if (PyObject_IsTrue(v)) {
+             if (self->buffer == NULL) {
+-                self->buffer = malloc(self->buffer_size);
++                self->buffer = MSL_SRV_PYTHON_Malloc(self->buffer_size);
+                 if (self->buffer == NULL) {
+                     PyErr_NoMemory();
+                     return -1;
+@@ -1608,7 +1609,7 @@
+         else if (self->buffer != NULL) {
+             if (flush_character_buffer(self) < 0)
+                 return -1;
+-            free(self->buffer);
++            MSL_SRV_PYTHON_Free(self->buffer);
+             self->buffer = NULL;
+         }
+         return 0;
+@@ -1682,9 +1683,9 @@
+           flush_character_buffer(self);
+         }
+         /* free existing buffer */
+-        free(self->buffer);
++        MSL_SRV_PYTHON_Free(self->buffer);
+       }
+-      self->buffer = malloc(new_buffer_size);
++      self->buffer = MSL_SRV_PYTHON_Malloc(new_buffer_size);
+       if (self->buffer == NULL) {
+         PyErr_NoMemory();
+         return -1;
+diff -ruN Python-2.6.6.ref/Modules/readline.c Python-2.6.6/Modules/readline.c
+--- Python-2.6.6.ref/Modules/readline.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/readline.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* This module makes GNU readline available to Python.  It has ideas
+  * contributed by Lee Busby, LLNL, and William Magro, Cornell Theory
+  * Center.  The completer interface was inspired by Lele Gaifax.  More
+@@ -21,7 +22,7 @@
+ #endif
+ 
+ #ifdef SAVE_LOCALE
+-#  define RESTORE_LOCALE(sl) { setlocale(LC_CTYPE, sl); free(sl); }
++#  define RESTORE_LOCALE(sl) { setlocale(LC_CTYPE, sl); MSL_SRV_PYTHON_Free(sl); }
+ #else
+ #  define RESTORE_LOCALE(sl)
+ #endif
+@@ -78,12 +79,12 @@
+         return NULL;
+     /* Make a copy -- rl_parse_and_bind() modifies its argument */
+     /* Bernard Herzog */
+-    copy = malloc(1 + strlen(s));
++    copy = MSL_SRV_PYTHON_Malloc(1 + strlen(s));
+     if (copy == NULL)
+         return PyErr_NoMemory();
+     strcpy(copy, s);
+     rl_parse_and_bind(copy);
+-    free(copy); /* Free the copy */
++    MSL_SRV_PYTHON_Free(copy); /* Free the copy */
+     Py_RETURN_NONE;
+ }
+ 
+@@ -346,8 +347,8 @@
+     if(!PyArg_ParseTuple(args, "s:set_completer_delims", &break_chars)) {
+         return NULL;
+     }
+-    free((void*)rl_completer_word_break_characters);
+-    rl_completer_word_break_characters = strdup(break_chars);
++    MSL_SRV_PYTHON_Free((void*)rl_completer_word_break_characters);
++    rl_completer_word_break_characters = MSL_SRV_PYTHON_Strdup(break_chars);
+     Py_RETURN_NONE;
+ }
+ 
+@@ -377,10 +378,10 @@
+     }
+     /* free memory allocated for the history entry */
+     if (entry->line)
+-        free(entry->line);
++        MSL_SRV_PYTHON_Free(entry->line);
+     if (entry->data)
+-        free(entry->data);
+-    free(entry);
++        MSL_SRV_PYTHON_Free(entry->data);
++    MSL_SRV_PYTHON_Free(entry);
+ 
+     Py_RETURN_NONE;
+ }
+@@ -414,10 +415,10 @@
+     }
+     /* free memory allocated for the old history entry */
+     if (old_entry->line)
+-        free(old_entry->line);
++        MSL_SRV_PYTHON_Free(old_entry->line);
+     if (old_entry->data)
+-        free(old_entry->data);
+-    free(old_entry);
++        MSL_SRV_PYTHON_Free(old_entry->data);
++    MSL_SRV_PYTHON_Free(old_entry);
+ 
+     Py_RETURN_NONE;
+ }
+@@ -780,7 +781,7 @@
+             char *s = PyString_AsString(r);
+             if (s == NULL)
+                 goto error;
+-            result = strdup(s);
++            result = MSL_SRV_PYTHON_Strdup(s);
+         }
+         Py_DECREF(r);
+         goto done;
+@@ -823,7 +824,7 @@
+ setup_readline(void)
+ {
+ #ifdef SAVE_LOCALE
+-    char *saved_locale = strdup(setlocale(LC_CTYPE, NULL));
++    char *saved_locale = MSL_SRV_PYTHON_Strdup(setlocale(LC_CTYPE, NULL));
+     if (!saved_locale)
+         Py_FatalError("not enough memory to save locale");
+ #endif
+@@ -849,7 +850,7 @@
+     rl_attempted_completion_function = (CPPFunction *)flex_complete;
+     /* Set Python word break characters */
+     rl_completer_word_break_characters =
+-        strdup(" \t\n`~!@#$%^&*()-=+[{]}\\|;:'\",<>/?");
++        MSL_SRV_PYTHON_Strdup(" \t\n`~!@#$%^&*()-=+[{]}\\|;:'\",<>/?");
+         /* All nonalphanums except '.' */
+ 
+     begidx = PyInt_FromLong(0L);
+@@ -988,7 +989,7 @@
+     int signal;
+ 
+ #ifdef SAVE_LOCALE
+-    char *saved_locale = strdup(setlocale(LC_CTYPE, NULL));
++    char *saved_locale = MSL_SRV_PYTHON_Strdup(setlocale(LC_CTYPE, NULL));
+     if (!saved_locale)
+         Py_FatalError("not enough memory to save locale");
+     setlocale(LC_CTYPE, "");
+@@ -1045,7 +1046,7 @@
+            on the other hand, the address of the last line stays the
+            same as long as history isn't extended, so it appears to
+            be malloc'd but managed by the history package... */
+-        free(state);
++        MSL_SRV_PYTHON_Free(state);
+     }
+     /* Copy the malloc'ed buffer into a PyMem_Malloc'ed one and
+        release the original. */
+@@ -1056,7 +1057,7 @@
+         p[n] = '\n';
+         p[n+1] = '\0';
+     }
+-    free(q);
++    MSL_SRV_PYTHON_Free(q);
+     RESTORE_LOCALE(saved_locale)
+     return p;
+ }
+diff -ruN Python-2.6.6.ref/Modules/_ssl.c Python-2.6.6/Modules/_ssl.c
+--- Python-2.6.6.ref/Modules/_ssl.c	2010-08-03 21:50:32.000000000 +0300
++++ Python-2.6.6/Modules/_ssl.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,5 @@
++#include "msl_srv_python.h"
++
+ /* SSL socket module
+ 
+    SSL support based on patches by Brian E Gallew and Laszlo Kovacs.
+@@ -1594,7 +1596,7 @@
+     if (_ssl_locks == NULL) {
+         _ssl_locks_count = CRYPTO_num_locks();
+         _ssl_locks = (PyThread_type_lock *)
+-            malloc(sizeof(PyThread_type_lock) * _ssl_locks_count);
++            MSL_SRV_PYTHON_Malloc(sizeof(PyThread_type_lock) * _ssl_locks_count);
+         if (_ssl_locks == NULL)
+             return 0;
+         memset(_ssl_locks, 0, sizeof(PyThread_type_lock) * _ssl_locks_count);
+@@ -1605,7 +1607,7 @@
+                 for (j = 0;  j < i;  j++) {
+                     PyThread_free_lock(_ssl_locks[j]);
+                 }
+-                free(_ssl_locks);
++                MSL_SRV_PYTHON_Free(_ssl_locks);
+                 return 0;
+             }
+         }
+diff -ruN Python-2.6.6.ref/Modules/svmodule.c Python-2.6.6/Modules/svmodule.c
+--- Python-2.6.6.ref/Modules/svmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/svmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* SV module -- interface to the Indigo video board */
+ 
+ /* WARNING! This module is for hardware that we don't have any more,
+@@ -521,7 +522,7 @@
+ 
+     switch (info.format) {
+     case SV_RGB8_FRAMES:
+-        bitvector = malloc(SV_BITVEC_SIZE(info.size));
++        bitvector = MSL_SRV_PYTHON_Malloc(SV_BITVEC_SIZE(info.size));
+         break;
+     case SV_YUV411_FRAMES_AND_BLANKING_BUFFER:
+         break;
+@@ -587,7 +588,7 @@
+ 
+   finally:
+     if (bitvector)
+-        free(bitvector);
++        MSL_SRV_PYTHON_Free(bitvector);
+ 
+     Py_XDECREF(videodata);
+     Py_XDECREF(bitvecobj);
+diff -ruN Python-2.6.6.ref/Modules/timemodule.c Python-2.6.6/Modules/timemodule.c
+--- Python-2.6.6.ref/Modules/timemodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Modules/timemodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Time module */
+ 
+@@ -476,7 +477,7 @@
+      * will be ahead of time...
+      */
+     for (i = 1024; ; i += i) {
+-        outbuf = (char *)malloc(i);
++        outbuf = (char *)MSL_SRV_PYTHON_Malloc(i);
+         if (outbuf == NULL) {
+             return PyErr_NoMemory();
+         }
+@@ -489,10 +490,10 @@
+                is unknown. */
+             PyObject *ret;
+             ret = PyString_FromStringAndSize(outbuf, buflen);
+-            free(outbuf);
++            MSL_SRV_PYTHON_Free(outbuf);
+             return ret;
+         }
+-        free(outbuf);
++        MSL_SRV_PYTHON_Free(outbuf);
+ #if defined _MSC_VER && _MSC_VER >= 1400 && defined(__STDC_SECURE_LIB__)
+         /* VisualStudio .NET 2005 does this properly */
+         if (buflen == 0 && errno == EINVAL) {
+diff -ruN Python-2.6.6.ref/Modules/zlib/example.c Python-2.6.6/Modules/zlib/example.c
+--- Python-2.6.6.ref/Modules/zlib/example.c	2006-03-09 03:59:27.000000000 +0200
++++ Python-2.6.6/Modules/zlib/example.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* example.c -- usage example of the zlib compression library
+  * Copyright (C) 1995-2004 Jean-loup Gailly.
+  * For conditions of distribution and use, see copyright notice in zlib.h
+@@ -558,8 +559,8 @@
+     test_dict_deflate(compr, comprLen);
+     test_dict_inflate(compr, comprLen, uncompr, uncomprLen);
+ 
+-    free(compr);
+-    free(uncompr);
++    MSL_SRV_PYTHON_Free(compr);
++    MSL_SRV_PYTHON_Free(uncompr);
+ 
+     return 0;
+ }
+diff -ruN Python-2.6.6.ref/Modules/zlib/gzio.c Python-2.6.6/Modules/zlib/gzio.c
+--- Python-2.6.6.ref/Modules/zlib/gzio.c	2006-03-09 03:59:27.000000000 +0200
++++ Python-2.6.6/Modules/zlib/gzio.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* gzio.c -- IO on .gz files
+  * Copyright (C) 1995-2005 Jean-loup Gailly.
+  * For conditions of distribution and use, see copyright notice in zlib.h
+@@ -36,12 +37,12 @@
+ #endif
+ 
+ #ifndef STDC
+-extern voidp  malloc OF((uInt size));
+-extern void   free   OF((voidpf ptr));
++extern voidp  MSL_SRV_PYTHON_Malloc OF((uInt size));
++extern void   MSL_SRV_PYTHON_Free   OF((voidpf ptr));
+ #endif
+ 
+-#define ALLOC(size) malloc(size)
+-#define TRYFREE(p) {if (p) free(p);}
++#define ALLOC(size) MSL_SRV_PYTHON_Malloc(size)
++#define TRYFREE(p) {if (p) MSL_SRV_PYTHON_Free(p);}
+ 
+ static int const gz_magic[2] = {0x1f, 0x8b}; /* gzip magic header */
+ 
+diff -ruN Python-2.6.6.ref/Modules/zlib/zutil.c Python-2.6.6/Modules/zlib/zutil.c
+--- Python-2.6.6.ref/Modules/zlib/zutil.c	2006-03-09 03:59:27.000000000 +0200
++++ Python-2.6.6/Modules/zlib/zutil.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* zutil.c -- target dependent utility functions for the compression library
+  * Copyright (C) 1995-2005 Jean-loup Gailly.
+  * For conditions of distribution and use, see copyright notice in zlib.h
+@@ -292,9 +293,9 @@
+ #ifndef MY_ZCALLOC /* Any system without a special alloc function */
+ 
+ #ifndef STDC
+-extern voidp  malloc OF((uInt size));
++extern voidp  MSL_SRV_PYTHON_Malloc OF((uInt size));
+ extern voidp  calloc OF((uInt items, uInt size));
+-extern void   free   OF((voidpf ptr));
++extern void   MSL_SRV_PYTHON_Free   OF((voidpf ptr));
+ #endif
+ 
+ voidpf zcalloc (opaque, items, size)
+@@ -303,7 +304,7 @@
+     unsigned size;
+ {
+     if (opaque) items += size - size; /* make compiler happy */
+-    return sizeof(uInt) > 2 ? (voidpf)malloc(items * size) :
++    return sizeof(uInt) > 2 ? (voidpf)MSL_SRV_PYTHON_Malloc(items * size) :
+                               (voidpf)calloc(items, size);
+ }
+ 
+@@ -311,7 +312,7 @@
+     voidpf opaque;
+     voidpf ptr;
+ {
+-    free(ptr);
++    MSL_SRV_PYTHON_Free(ptr);
+     if (opaque) return; /* make compiler happy */
+ }
+ 
+diff -ruN Python-2.6.6.ref/Modules/zlibmodule.c Python-2.6.6/Modules/zlibmodule.c
+--- Python-2.6.6.ref/Modules/zlibmodule.c	2010-05-12 02:45:55.000000000 +0300
++++ Python-2.6.6/Modules/zlibmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* zlibmodule.c -- gzip-compatible data compression */
+ /* See http://www.gzip.org/zlib/ */
+ 
+@@ -142,7 +143,7 @@
+ 
+     zst.avail_out = length + length/1000 + 12 + 1;
+ 
+-    output = (Byte*)malloc(zst.avail_out);
++    output = (Byte*)MSL_SRV_PYTHON_Malloc(zst.avail_out);
+     if (output == NULL) {
+         PyErr_SetString(PyExc_MemoryError,
+                         "Can't allocate memory to compress data");
+@@ -194,7 +195,7 @@
+         zlib_error(zst, err, "while finishing compression");
+ 
+  error:
+-    free(output);
++    MSL_SRV_PYTHON_Free(output);
+ 
+     return ReturnVal;
+ }
+diff -ruN Python-2.6.6.ref/Objects/classobject.c Python-2.6.6/Objects/classobject.c
+--- Python-2.6.6.ref/Objects/classobject.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Objects/classobject.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Class object implementation */
+ 
+@@ -1946,7 +1947,7 @@
+         "__ge__",
+     };
+ 
+-    name_op = (PyObject **)malloc(sizeof(PyObject *) * NAME_OPS);
++    name_op = (PyObject **)MSL_SRV_PYTHON_Malloc(sizeof(PyObject *) * NAME_OPS);
+     if (name_op == NULL)
+         return -1;
+     for (i = 0; i < NAME_OPS; ++i) {
+diff -ruN Python-2.6.6.ref/Objects/obmalloc.c Python-2.6.6/Objects/obmalloc.c
+--- Python-2.6.6.ref/Objects/obmalloc.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Objects/obmalloc.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ #include "Python.h"
+ 
+ #ifdef WITH_PYMALLOC
+@@ -531,7 +532,7 @@
+             return NULL;                /* overflow */
+ #endif
+         nbytes = numarenas * sizeof(*arenas);
+-        arenaobj = (struct arena_object *)realloc(arenas, nbytes);
++        arenaobj = (struct arena_object *)MSL_SRV_PYTHON_Realloc(arenas, nbytes);
+         if (arenaobj == NULL)
+             return NULL;
+         arenas = arenaobj;
+@@ -562,7 +563,7 @@
+     arenaobj = unused_arena_objects;
+     unused_arena_objects = arenaobj->nextarena;
+     assert(arenaobj->address == 0);
+-    arenaobj->address = (uptr)malloc(ARENA_SIZE);
++    arenaobj->address = (uptr)MSL_SRV_PYTHON_Malloc(ARENA_SIZE);
+     if (arenaobj->address == 0) {
+         /* The allocation failed: return NULL after putting the
+          * arenaobj back.
+@@ -910,7 +911,7 @@
+      */
+     if (nbytes == 0)
+         nbytes = 1;
+-    return (void *)malloc(nbytes);
++    return (void *)MSL_SRV_PYTHON_Malloc(nbytes);
+ }
+ 
+ /* free */
+@@ -1016,7 +1017,7 @@
+                 unused_arena_objects = ao;
+ 
+                 /* Free the entire arena. */
+-                free((void *)ao->address);
++                MSL_SRV_PYTHON_Free((void *)ao->address);
+                 ao->address = 0;                        /* mark unassociated */
+                 --narenas_currently_allocated;
+ 
+@@ -1122,7 +1123,7 @@
+     }
+ 
+     /* We didn't allocate this address. */
+-    free(p);
++    MSL_SRV_PYTHON_Free(p);
+ }
+ 
+ /* realloc.  If p is NULL, this acts like malloc(nbytes).  Else if nbytes==0,
+@@ -1188,14 +1189,14 @@
+      * at p.  Instead we punt:  let C continue to manage this block.
+      */
+     if (nbytes)
+-        return realloc(p, nbytes);
++        return MSL_SRV_PYTHON_Realloc(p, nbytes);
+     /* C doesn't define the result of realloc(p, 0) (it may or may not
+      * return NULL then), but Python's docs promise that nbytes==0 never
+      * returns NULL.  We don't pass 0 to realloc(), to avoid that endcase
+      * to begin with.  Even then, we can't be sure that realloc() won't
+      * return NULL.
+      */
+-    bp = realloc(p, 1);
++    bp = MSL_SRV_PYTHON_Realloc(p, 1);
+     return bp ? bp : p;
+ }
+ 
+diff -ruN Python-2.6.6.ref/Parser/grammar.c Python-2.6.6/Parser/grammar.c
+--- Python-2.6.6.ref/Parser/grammar.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Parser/grammar.c	2012-08-20 15:31:20.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Grammar implementation */
+ 
+@@ -43,7 +44,7 @@
+         Py_FatalError("no mem to resize dfa in adddfa");
+     d = &g->g_dfa[g->g_ndfas++];
+     d->d_type = type;
+-    d->d_name = strdup(name);
++    d->d_name = MSL_SRV_PYTHON_Strdup(name);
+     d->d_nstates = 0;
+     d->d_state = NULL;
+     d->d_initial = -1;
+@@ -105,7 +106,7 @@
+         Py_FatalError("no mem to resize labellist in addlabel");
+     lb = &ll->ll_label[ll->ll_nlabels++];
+     lb->lb_type = type;
+-    lb->lb_str = strdup(str);
++    lb->lb_str = MSL_SRV_PYTHON_Strdup(str);
+     if (Py_DebugFlag)
+         printf("Label @ %8p, %d: %s\n", ll, ll->ll_nlabels,
+                PyGrammar_LabelRepr(lb));
+@@ -162,7 +163,7 @@
+                         lb->lb_str,
+                         g->g_dfa[i].d_type);
+                 lb->lb_type = g->g_dfa[i].d_type;
+-                free(lb->lb_str);
++                MSL_SRV_PYTHON_Free(lb->lb_str);
+                 lb->lb_str = NULL;
+                 return;
+             }
+@@ -173,7 +174,7 @@
+                     printf("Label %s is terminal %d.\n",
+                         lb->lb_str, i);
+                 lb->lb_type = i;
+-                free(lb->lb_str);
++                MSL_SRV_PYTHON_Free(lb->lb_str);
+                 lb->lb_str = NULL;
+                 return;
+             }
+@@ -198,21 +199,21 @@
+                 name_len = p - src;
+             else
+                 name_len = strlen(src);
+-            dest = (char *)malloc(name_len + 1);
++            dest = (char *)MSL_SRV_PYTHON_Malloc(name_len + 1);
+             if (!dest) {
+                 printf("Can't alloc dest '%s'\n", src);
+                 return;
+             }
+             strncpy(dest, src, name_len);
+             dest[name_len] = '\0';
+-            free(lb->lb_str);
++            MSL_SRV_PYTHON_Free(lb->lb_str);
+             lb->lb_str = dest;
+         }
+         else if (lb->lb_str[2] == lb->lb_str[0]) {
+             int type = (int) PyToken_OneChar(lb->lb_str[1]);
+             if (type != OP) {
+                 lb->lb_type = type;
+-                free(lb->lb_str);
++                MSL_SRV_PYTHON_Free(lb->lb_str);
+                 lb->lb_str = NULL;
+             }
+             else
+@@ -224,7 +225,7 @@
+                                        lb->lb_str[2]);
+             if (type != OP) {
+                 lb->lb_type = type;
+-                free(lb->lb_str);
++                MSL_SRV_PYTHON_Free(lb->lb_str);
+                 lb->lb_str = NULL;
+             }
+             else
+@@ -237,7 +238,7 @@
+                                                 lb->lb_str[3]);
+             if (type != OP) {
+                 lb->lb_type = type;
+-                free(lb->lb_str);
++                MSL_SRV_PYTHON_Free(lb->lb_str);
+                 lb->lb_str = NULL;
+             }
+             else
+diff -ruN Python-2.6.6.ref/PC/bdist_wininst/install.c Python-2.6.6/PC/bdist_wininst/install.c
+--- Python-2.6.6.ref/PC/bdist_wininst/install.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/PC/bdist_wininst/install.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /*
+   IMPORTANT NOTE: IF THIS FILE IS CHANGED, WININST-6.EXE MUST BE RECOMPILED
+   WITH THE MSVC6 WININST.DSW WORKSPACE FILE MANUALLY, AND WININST-7.1.EXE MUST
+@@ -227,8 +228,8 @@
+ static void set_failure_reason(char *reason)
+ {
+     if (failure_reason)
+-    free(failure_reason);
+-    failure_reason = strdup(reason);
++    MSL_SRV_PYTHON_Free(failure_reason);
++    failure_reason = MSL_SRV_PYTHON_Strdup(reason);
+     success = FALSE;
+ }
+ static char *get_failure_reason()
+@@ -241,8 +242,8 @@
+ static void add_to_filelist(char *path)
+ {
+     struct tagFile *p;
+-    p = (struct tagFile *)malloc(sizeof(struct tagFile));
+-    p->path = strdup(path);
++    p = (struct tagFile *)MSL_SRV_PYTHON_Malloc(sizeof(struct tagFile));
++    p->path = MSL_SRV_PYTHON_Strdup(path);
+     p->next = file_list;
+     file_list = p;
+ }
+@@ -791,7 +792,7 @@
+     SetStdHandle(STD_OUTPUT_HANDLE, old_stdout);
+     SetStdHandle(STD_ERROR_HANDLE, old_stderr);
+     out_buf_size = min(GetFileSize(redirected, NULL), 4096);
+-    *pOutput = malloc(out_buf_size+1);
++    *pOutput = MSL_SRV_PYTHON_Malloc(out_buf_size+1);
+     if (*pOutput) {
+         DWORD nread = 0;
+         SetFilePointer(redirected, 0, 0, FILE_BEGIN);
+@@ -867,7 +868,7 @@
+         err_buf_size = GetFileSize(redirected, NULL);
+         if (err_buf_size==INVALID_FILE_SIZE) // an error - let's try anyway...
+             err_buf_size = 4096;
+-        err_buf = malloc(prefix_len + err_buf_size + 1);
++        err_buf = MSL_SRV_PYTHON_Malloc(prefix_len + err_buf_size + 1);
+         if (err_buf) {
+             DWORD n = 0;
+             strcpy(err_buf, prefix);
+@@ -875,7 +876,7 @@
+             ReadFile(redirected, err_buf+prefix_len, err_buf_size, &n, NULL);
+             err_buf[prefix_len+n] = '\0';
+             set_failure_reason(err_buf);
+-            free(err_buf);
++            MSL_SRV_PYTHON_Free(err_buf);
+         } else {
+             set_failure_reason("Out of memory!");
+         }
+@@ -1069,7 +1070,7 @@
+     *pexe_size = ofs - pmd->uncomp_size - pmd->bitmap_size;
+ 
+     src = ((char *)pmd) - pmd->uncomp_size;
+-    ini_file = malloc(MAX_PATH); /* will be returned, so do not free it */
++    ini_file = MSL_SRV_PYTHON_Malloc(MAX_PATH); /* will be returned, so do not free it */
+     if (!ini_file)
+         return FALSE;
+     if (!GetTempPath(sizeof(tempdir), tempdir)
+@@ -1087,7 +1088,7 @@
+     strncpy(dst, src, pmd->uncomp_size);
+     src += strlen(dst) + 1;
+     /* Up to next \0 is the pre-install script */
+-    *out_preinstall_script = strdup(src);
++    *out_preinstall_script = MSL_SRV_PYTHON_Strdup(src);
+     *out_ini_file = ini_file;
+     UnmapViewOfFile(dst);
+     return TRUE;
+@@ -1410,7 +1411,7 @@
+                                 (LPARAM)(LPSTR)vers_name);
+         SendMessage(hwnd, LB_SETCURSEL, itemindex, 0);
+         SendMessage(hwnd, LB_SETITEMDATA, itemindex,
+-                    (LPARAM)(LPSTR)strdup(pathname));
++                    (LPARAM)(LPSTR)MSL_SRV_PYTHON_Strdup(pathname));
+         return TRUE;
+     }
+     return FALSE;
+@@ -1461,7 +1462,7 @@
+                   core_version);
+         if (ERROR_SUCCESS == RegOpenKeyEx(hkRoot, subkey_name, 0, KEY_READ, &hk)) {
+             InstalledVersionInfo *ivi =
+-                  (InstalledVersionInfo *)malloc(sizeof(InstalledVersionInfo));
++                  (InstalledVersionInfo *)MSL_SRV_PYTHON_Malloc(sizeof(InstalledVersionInfo));
+             value_size = sizeof(ivi->prefix);
+             if (ivi &&
+                 ERROR_SUCCESS == RegQueryValueEx(hk, NULL, NULL, NULL,
+@@ -1629,7 +1630,7 @@
+                                 /* retrieve the python version and pythondll to use */
+                     result = SendDlgItemMessage(hwnd, IDC_VERSIONS_LIST,
+                                                  LB_GETTEXTLEN, (WPARAM)id, 0);
+-                    pbuf = (char *)malloc(result + 1);
++                    pbuf = (char *)MSL_SRV_PYTHON_Malloc(result + 1);
+                     if (pbuf) {
+                         /* guess the name of the python-dll */
+                         SendDlgItemMessage(hwnd, IDC_VERSIONS_LIST,
+@@ -1646,7 +1647,7 @@
+                                      py_major, py_minor);
+ #endif
+                         }
+-                        free(pbuf);
++                        MSL_SRV_PYTHON_Free(pbuf);
+                     } else
+                         strcpy(pythondll, "");
+                     /* retrieve the scheme for this version */
+@@ -2031,7 +2032,7 @@
+                             "Postinstall script finished.\n"
+                             "Click the Finish button to exit the Setup wizard.");
+ 
+-            free(buffer);
++            MSL_SRV_PYTHON_Free(buffer);
+             SetCursor(hCursor);
+             CloseLogfile();
+         }
+@@ -2329,7 +2330,7 @@
+     long result;
+     char *line;
+ 
+-    line = strdup(string); /* so we can change it */
++    line = MSL_SRV_PYTHON_Strdup(string); /* so we can change it */
+ 
+     keyname = strchr(line, '[');
+     if (!keyname)
+@@ -2358,7 +2359,7 @@
+             MessageBox(GetFocus(), string, "Could not delete key", MB_OK);
+         RegCloseKey(hKey);
+     }
+-    free(line);
++    MSL_SRV_PYTHON_Free(line);
+ }
+ 
+ void DeleteRegistryValue(char *string)
+@@ -2370,7 +2371,7 @@
+     long result;
+     char *line;
+ 
+-    line = strdup(string); /* so we can change it */
++    line = MSL_SRV_PYTHON_Strdup(string); /* so we can change it */
+ 
+ /* Format is 'Reg DB Value: [key]name=value' */
+     keyname = strchr(line, '[');
+@@ -2400,7 +2401,7 @@
+             MessageBox(GetFocus(), string, "Could not delete value", MB_OK);
+         RegCloseKey(hKey);
+     }
+-    free(line);
++    MSL_SRV_PYTHON_Free(line);
+ }
+ 
+ BOOL MyDeleteFile(char *line)
+@@ -2454,7 +2455,7 @@
+ 
+         if (buffer && buffer[0])
+             MessageBox(GetFocus(), buffer, "uninstall-script", MB_OK);
+-        free(buffer);
++        MSL_SRV_PYTHON_Free(buffer);
+ 
+         strcpy(lastscript, scriptname);
+     }
+@@ -2498,7 +2499,7 @@
+         return 1; /* Error */
+     }
+ 
+-    lines = (char **)malloc(sizeof(char *) * lines_buffer_size);
++    lines = (char **)MSL_SRV_PYTHON_Malloc(sizeof(char *) * lines_buffer_size);
+     if (!lines)
+         return SystemError(0, "Out of memory");
+ 
+@@ -2509,10 +2510,10 @@
+         while (isspace(buffer[len-1]))
+             len -= 1;
+         buffer[len] = '\0';
+-        lines[nLines++] = strdup(buffer);
++        lines[nLines++] = MSL_SRV_PYTHON_Strdup(buffer);
+         if (nLines >= lines_buffer_size) {
+             lines_buffer_size += 10;
+-            lines = (char **)realloc(lines,
++            lines = (char **)MSL_SRV_PYTHON_Realloc(lines,
+                                      sizeof(char *) * lines_buffer_size);
+             if (!lines)
+                 return SystemError(0, "Out of memory");
+diff -ruN Python-2.6.6.ref/PC/getpathp.c Python-2.6.6/PC/getpathp.c
+--- Python-2.6.6.ref/PC/getpathp.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/PC/getpathp.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Return the initial module search path. */
+ /* Used by DOS, OS/2, Windows 3.1, Windows 95/98, Windows NT. */
+@@ -240,7 +241,7 @@
+     /* Tried to use sysget("winver") but here is too early :-( */
+     versionLen = _tcslen(PyWin_DLLVersionString);
+     /* Space for all the chars, plus one \0 */
+-    keyBuf = keyBufPtr = malloc(sizeof(keyPrefix) +
++    keyBuf = keyBufPtr = MSL_SRV_PYTHON_Malloc(sizeof(keyPrefix) +
+                                 sizeof(TCHAR)*(versionLen-1) +
+                                 sizeof(keySuffix));
+     if (keyBuf==NULL) goto done;
+@@ -266,7 +267,7 @@
+     /* Allocate a temp array of char buffers, so we only need to loop
+        reading the registry once
+     */
+-    ppPaths = malloc( sizeof(TCHAR *) * numKeys );
++    ppPaths = MSL_SRV_PYTHON_Malloc( sizeof(TCHAR *) * numKeys );
+     if (ppPaths==NULL) goto done;
+     memset(ppPaths, 0, sizeof(TCHAR *) * numKeys);
+     /* Loop over all subkeys, allocating a temp sub-buffer. */
+@@ -288,7 +289,7 @@
+         /* Find the value of the buffer size, malloc, then read it */
+         RegQueryValueEx(subKey, NULL, 0, NULL, NULL, &reqdSize);
+         if (reqdSize) {
+-            ppPaths[index] = malloc(reqdSize);
++            ppPaths[index] = MSL_SRV_PYTHON_Malloc(reqdSize);
+             if (ppPaths[index]) {
+                 RegQueryValueEx(subKey, NULL, 0, NULL,
+                                 (LPBYTE)ppPaths[index],
+@@ -303,7 +304,7 @@
+     if (dataSize == 0) goto done;
+ 
+     /* original datasize from RegQueryInfo doesn't include the \0 */
+-    dataBuf = malloc((dataSize+1) * sizeof(TCHAR));
++    dataBuf = MSL_SRV_PYTHON_Malloc((dataSize+1) * sizeof(TCHAR));
+     if (dataBuf) {
+         TCHAR *szCur = dataBuf;
+         DWORD reqdSize = dataSize;
+@@ -340,13 +341,13 @@
+            buffer and convert.
+         */
+ #ifdef UNICODE
+-        retval = (char *)malloc(reqdSize+1);
++        retval = (char *)MSL_SRV_PYTHON_Malloc(reqdSize+1);
+         if (retval)
+             WideCharToMultiByte(CP_ACP, 0,
+                             dataBuf, -1, /* source */
+                     retval, reqdSize+1, /* dest */
+                     NULL, NULL);
+-        free(dataBuf);
++        MSL_SRV_PYTHON_Free(dataBuf);
+ #else
+         retval = dataBuf;
+ #endif
+@@ -355,13 +356,13 @@
+     /* Loop freeing my temp buffers */
+     if (ppPaths) {
+         for(index=0;index<numKeys;index++)
+-            if (ppPaths[index]) free(ppPaths[index]);
+-        free(ppPaths);
++            if (ppPaths[index]) MSL_SRV_PYTHON_Free(ppPaths[index]);
++        MSL_SRV_PYTHON_Free(ppPaths);
+     }
+     if (newKey)
+         RegCloseKey(newKey);
+     if (keyBuf)
+-        free(keyBuf);
++        MSL_SRV_PYTHON_Free(keyBuf);
+     return retval;
+ }
+ #endif /* Py_ENABLE_SHARED */
+@@ -558,7 +559,7 @@
+     if (envpath != NULL)
+         bufsz += strlen(envpath) + 1;
+ 
+-    module_search_path = buf = malloc(bufsz);
++    module_search_path = buf = MSL_SRV_PYTHON_Malloc(bufsz);
+     if (buf == NULL) {
+         /* We can't exit, so print a warning and limp along */
+         fprintf(stderr, "Can't malloc dynamic PYTHONPATH.\n");
+@@ -572,9 +573,9 @@
+         }
+ #ifdef MS_WINDOWS
+         if (machinepath)
+-            free(machinepath);
++            MSL_SRV_PYTHON_Free(machinepath);
+         if (userpath)
+-            free(userpath);
++            MSL_SRV_PYTHON_Free(userpath);
+ #endif /* MS_WINDOWS */
+         return;
+     }
+@@ -594,13 +595,13 @@
+         strcpy(buf, userpath);
+         buf = strchr(buf, '\0');
+         *buf++ = DELIM;
+-        free(userpath);
++        MSL_SRV_PYTHON_Free(userpath);
+     }
+     if (machinepath) {
+         strcpy(buf, machinepath);
+         buf = strchr(buf, '\0');
+         *buf++ = DELIM;
+-        free(machinepath);
++        MSL_SRV_PYTHON_Free(machinepath);
+     }
+     if (pythonhome == NULL) {
+         if (!skipdefault) {
+diff -ruN Python-2.6.6.ref/PC/_msi.c Python-2.6.6/PC/_msi.c
+--- Python-2.6.6.ref/PC/_msi.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/PC/_msi.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* Helper library for MSI creation with Python.
+  * Copyright (C) 2005 Martin v. Löwis
+  * Licensed to PSF under a contributor agreement.
+@@ -45,12 +46,12 @@
+ 
+ static FNFCIALLOC(cb_alloc)
+ {
+-    return malloc(cb);
++    return MSL_SRV_PYTHON_Malloc(cb);
+ }
+ 
+ static FNFCIFREE(cb_free)
+ {
+-    free(memory);
++    MSL_SRV_PYTHON_Free(memory);
+ }
+ 
+ static FNFCIOPEN(cb_open)
+@@ -111,11 +112,11 @@
+     char *name = _tempnam("", "tmp");
+     if ((name != NULL) && ((int)strlen(name) < cbTempName)) {
+         strcpy(pszTempName, name);
+-        free(name);
++        MSL_SRV_PYTHON_Free(name);
+         return TRUE;
+     }
+ 
+-    if (name) free(name);
++    if (name) MSL_SRV_PYTHON_Free(name);
+     return FALSE;
+ }
+ 
+@@ -319,14 +320,14 @@
+ 
+     code = MsiRecordGetInteger(err, 1); /* XXX code */
+     if (MsiFormatRecord(0, err, res, &size) == ERROR_MORE_DATA) {
+-        res = malloc(size+1);
++        res = MSL_SRV_PYTHON_Malloc(size+1);
+         MsiFormatRecord(0, err, res, &size);
+         res[size]='\0';
+     }
+     MsiCloseHandle(err);
+     PyErr_SetString(MSIError, res);
+     if (res != buf)
+-        free(res);
++        MSL_SRV_PYTHON_Free(res);
+     return NULL;
+ }
+ 
+@@ -368,7 +369,7 @@
+         return NULL;
+     status = MsiRecordGetString(record->h, field, res, &size);
+     if (status == ERROR_MORE_DATA) {
+-        res = (char*) malloc(size + 1);
++        res = (char*) MSL_SRV_PYTHON_Malloc(size + 1);
+         if (res == NULL)
+             return PyErr_NoMemory();
+         status = MsiRecordGetString(record->h, field, res, &size);
+@@ -377,7 +378,7 @@
+         return msierror((int) status);
+     string = PyString_FromString(res);
+     if (buf != res)
+-        free(res);
++        MSL_SRV_PYTHON_Free(res);
+     return string;
+ }
+ 
+@@ -542,7 +543,7 @@
+     status = MsiSummaryInfoGetProperty(si->h, field, &type, &ival,
+         &fval, sval, &ssize);
+     if (status == ERROR_MORE_DATA) {
+-        sval = malloc(ssize);
++        sval = MSL_SRV_PYTHON_Malloc(ssize);
+         status = MsiSummaryInfoGetProperty(si->h, field, &type, &ival,
+             &fval, sval, &ssize);
+     }
+@@ -556,7 +557,7 @@
+         case VT_LPSTR:
+             result = PyString_FromStringAndSize(sval, ssize);
+             if (sval != sbuf)
+-                free(sval);
++                MSL_SRV_PYTHON_Free(sval);
+             return result;
+     }
+     PyErr_Format(PyExc_NotImplementedError, "result of type %d", type);
+diff -ruN Python-2.6.6.ref/PC/os2emx/dlfcn.c Python-2.6.6/PC/os2emx/dlfcn.c
+--- Python-2.6.6.ref/PC/os2emx/dlfcn.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/PC/os2emx/dlfcn.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* -*- C -*- ***********************************************
+ Copyright 1991-1995 by Stichting Mathematisch Centrum, Amsterdam,
+ The Netherlands.
+@@ -82,10 +83,10 @@
+ 
+     if (!tmp)
+     {
+-        tmp = (DLLchain) malloc(sizeof(tDLLchain));
++        tmp = (DLLchain) MSL_SRV_PYTHON_Malloc(sizeof(tDLLchain));
+         if (!tmp)
+             goto nomem;
+-        tmp->name = strdup(filename);
++        tmp->name = MSL_SRV_PYTHON_Strdup(filename);
+         tmp->next = dlload;
+         set_chain = 1;
+     }
+@@ -147,8 +148,8 @@
+     if (tmp)
+     {
+         if (tmp->name)
+-            free(tmp->name);
+-        free(tmp);
++            MSL_SRV_PYTHON_Free(tmp->name);
++        MSL_SRV_PYTHON_Free(tmp);
+     }
+     return 0;
+ }
+@@ -200,9 +201,9 @@
+     switch (rc = DosFreeModule(tmp->handle))
+     {
+         case NO_ERROR:
+-            free(tmp->name);
++            MSL_SRV_PYTHON_Free(tmp->name);
+             dlload = tmp->next;
+-            free(tmp);
++            MSL_SRV_PYTHON_Free(tmp);
+             return 0;
+         case ERROR_INVALID_HANDLE:
+ inv_handle:
+diff -ruN Python-2.6.6.ref/PC/os2emx/getpathp.c Python-2.6.6/PC/os2emx/getpathp.c
+--- Python-2.6.6.ref/PC/os2emx/getpathp.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/PC/os2emx/getpathp.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Return the initial module search path. */
+ /* This version used by OS/2+EMX */
+@@ -322,7 +323,7 @@
+     if (envpath != NULL)
+         bufsz += strlen(envpath) + 1;
+ 
+-    module_search_path = buf = malloc(bufsz);
++    module_search_path = buf = MSL_SRV_PYTHON_Malloc(bufsz);
+     if (buf == NULL) {
+         /* We can't exit, so print a warning and limp along */
+         fprintf(stderr, "Can't malloc dynamic PYTHONPATH.\n");
+diff -ruN Python-2.6.6.ref/PC/os2vacpp/getpathp.c Python-2.6.6/PC/os2vacpp/getpathp.c
+--- Python-2.6.6.ref/PC/os2vacpp/getpathp.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/PC/os2vacpp/getpathp.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Return the initial module search path. */
+ /* Used by DOS, OS/2, Windows 3.1.  Works on NT too. */
+@@ -198,7 +199,7 @@
+             if (bWin32s && reqdSize==0) reqdSize = 512;
+             dataSize += reqdSize + 1; /* 1 for the ";" */
+         }
+-        dataBuf = malloc(dataSize+1);
++        dataBuf = MSL_SRV_PYTHON_Malloc(dataSize+1);
+         if (dataBuf==NULL)
+             return NULL; /* pretty serious?  Raise error? */
+         /* Now loop over, grabbing the paths.
+@@ -227,12 +228,12 @@
+         rc = RegQueryValue(newKey, "", dataBuf+off, &dataSize);
+         if (rc==ERROR_SUCCESS) {
+             if (strlen(dataBuf)==0)
+-                free(dataBuf);
++                MSL_SRV_PYTHON_Free(dataBuf);
+             else
+                 retval = dataBuf; /* caller will free */
+         }
+         else
+-            free(dataBuf);
++            MSL_SRV_PYTHON_Free(dataBuf);
+     }
+ 
+     if (newKey)
+@@ -374,7 +375,7 @@
+         bufsz += strlen(userpath) + 1;
+ #endif
+ 
+-    module_search_path = buf = malloc(bufsz);
++    module_search_path = buf = MSL_SRV_PYTHON_Malloc(bufsz);
+     if (buf == NULL) {
+         /* We can't exit, so print a warning and limp along */
+         fprintf(stderr, "Can't malloc dynamic PYTHONPATH.\n");
+diff -ruN Python-2.6.6.ref/PC/pyconfig.h Python-2.6.6/PC/pyconfig.h
+--- Python-2.6.6.ref/PC/pyconfig.h	2009-05-04 16:30:43.000000000 +0300
++++ Python-2.6.6/PC/pyconfig.h	2012-08-20 14:27:03.000000000 +0300
+@@ -91,7 +91,7 @@
+ /* CE6 doesn't have strdup() but _strdup(). Assume the same for earlier versions. */
+ #if defined(MS_WINCE)
+ #  include <stdlib.h>
+-#  define strdup _strdup
++#  define MSL_SRV_PYTHON_Strdup _strdup
+ #endif
+ 
+ #ifdef MS_WINCE
+diff -ruN Python-2.6.6.ref/PC/w9xpopen.c Python-2.6.6/PC/w9xpopen.c
+--- Python-2.6.6.ref/PC/w9xpopen.c	2008-03-25 06:18:18.000000000 +0200
++++ Python-2.6.6/PC/w9xpopen.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /*
+  * w9xpopen.c
+  *
+@@ -61,7 +62,7 @@
+     */
+     for (i=1;i<argc;i++)
+         cmdlen += strlen(argv[i])*2 + 3; /* one space, maybe 2 quotes */
+-    cmdline = cmdlinefill = (char *)malloc(cmdlen+1);
++    cmdline = cmdlinefill = (char *)MSL_SRV_PYTHON_Malloc(cmdlen+1);
+     if (cmdline == NULL)
+         return -1;
+     for (i=1;i<argc;i++) {
+@@ -97,7 +98,7 @@
+         &si, &pi
+         );
+ 
+-    free(cmdline);
++    MSL_SRV_PYTHON_Free(cmdline);
+ 
+     if (bRet) {
+         if (WaitForSingleObject(pi.hProcess, INFINITE) != WAIT_FAILED) {
+diff -ruN Python-2.6.6.ref/PC/_winreg.c Python-2.6.6/PC/_winreg.c
+--- Python-2.6.6.ref/PC/_winreg.c	2010-06-09 00:17:16.000000000 +0300
++++ Python-2.6.6/PC/_winreg.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /*
+   _winreg.c
+ 
+@@ -801,7 +802,7 @@
+                         return FALSE;
+                     i = PyList_Size(value);
+                 }
+-                obs = malloc(sizeof(PyObject *) * i);
++                obs = MSL_SRV_PYTHON_Malloc(sizeof(PyObject *) * i);
+                 memset(obs, 0, sizeof(PyObject *) * i);
+                 for (j = 0; j < i; j++)
+                 {
+@@ -848,14 +849,14 @@
+                 }
+                 /* And doubly-terminate the list... */
+                 *P = '\0';
+-                free(obs);
++                MSL_SRV_PYTHON_Free(obs);
+                 break;
+             reg_multi_fail:
+                 if (obs) {
+                     for (j = 0; j < i; j++)
+                         Py_XDECREF(obs[j]);
+ 
+-                    free(obs);
++                    MSL_SRV_PYTHON_Free(obs);
+                 }
+                 return FALSE;
+             }
+@@ -922,7 +923,7 @@
+             {
+                 int index = 0;
+                 int s = countStrings(retDataBuf, retDataSize);
+-                char **str = (char **)malloc(sizeof(char *)*s);
++                char **str = (char **)MSL_SRV_PYTHON_Malloc(sizeof(char *)*s);
+                 if (str == NULL)
+                     return PyErr_NoMemory();
+ 
+@@ -947,7 +948,7 @@
+                                         NULL)
+                                    );
+                 }
+-                free(str);
++                MSL_SRV_PYTHON_Free(str);
+ 
+                 break;
+             }
+diff -ruN Python-2.6.6.ref/Python/bltinmodule.c Python-2.6.6/Python/bltinmodule.c
+--- Python-2.6.6.ref/Python/bltinmodule.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/bltinmodule.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* Built-in functions */
+ 
+ #include "Python.h"
+@@ -746,7 +747,7 @@
+                 werrstr("is a directory");
+             else
+                 exists = 1;
+-            free(d);
++            MSL_SRV_PYTHON_Free(d);
+         }
+     }
+ #elif defined(RISCOS)
+diff -ruN Python-2.6.6.ref/Python/compile.c Python-2.6.6/Python/compile.c
+--- Python-2.6.6.ref/Python/compile.c	2010-06-23 00:47:04.000000000 +0300
++++ Python-2.6.6/Python/compile.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /*
+  * This file compiles an abstract syntax tree (AST) into Python bytecode.
+  *
+@@ -1278,13 +1279,13 @@
+ static int
+ compiler_make_closure(struct compiler *c, PyCodeObject *co, int args)
+ {
+-    int i, free = PyCode_GetNumFree(co);
+-    if (free == 0) {
++    int i, MSL_SRV_PYTHON_Free = PyCode_GetNumFree(co);
++    if (MSL_SRV_PYTHON_Free == 0) {
+         ADDOP_O(c, LOAD_CONST, (PyObject*)co, consts);
+         ADDOP_I(c, MAKE_FUNCTION, args);
+         return 1;
+     }
+-    for (i = 0; i < free; ++i) {
++    for (i = 0; i < MSL_SRV_PYTHON_Free; ++i) {
+         /* Bypass com_addop_varname because it will generate
+            LOAD_DEREF but LOAD_CLOSURE is needed.
+         */
+@@ -1314,7 +1315,7 @@
+         }
+         ADDOP_I(c, LOAD_CLOSURE, arg);
+     }
+-    ADDOP_I(c, BUILD_TUPLE, free);
++    ADDOP_I(c, BUILD_TUPLE, MSL_SRV_PYTHON_Free);
+     ADDOP_O(c, LOAD_CONST, (PyObject*)co, consts);
+     ADDOP_I(c, MAKE_CLOSURE, args);
+     return 1;
+diff -ruN Python-2.6.6.ref/Python/dynload_aix.c Python-2.6.6/Python/dynload_aix.c
+--- Python-2.6.6.ref/Python/dynload_aix.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/dynload_aix.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Support for dynamic loading of extension modules */
+ 
+@@ -45,15 +46,15 @@
+     /*
+     -- Get the list of loaded modules into ld_info structures.
+     */
+-    if ((ldibuf = malloc(bufsize)) == NULL) {
++    if ((ldibuf = MSL_SRV_PYTHON_Malloc(bufsize)) == NULL) {
+         PyErr_SetString(PyExc_ImportError, strerror(errno));
+         return -1;
+     }
+     while ((errflag = loadquery(L_GETINFO, ldibuf, bufsize)) == -1
+            && errno == ENOMEM) {
+-        free(ldibuf);
++        MSL_SRV_PYTHON_Free(ldibuf);
+         bufsize += 1024;
+-        if ((ldibuf = malloc(bufsize)) == NULL) {
++        if ((ldibuf = MSL_SRV_PYTHON_Malloc(bufsize)) == NULL) {
+             PyErr_SetString(PyExc_ImportError, strerror(errno));
+             return -1;
+         }
+@@ -80,12 +81,12 @@
+             ldiptr = (struct ld_info *)((char*)ldiptr + offset);
+             continue;
+         }
+-        if ((modptr = (ModulePtr)malloc(sizeof(Module))) == NULL) {
++        if ((modptr = (ModulePtr)MSL_SRV_PYTHON_Malloc(sizeof(Module))) == NULL) {
+             PyErr_SetString(PyExc_ImportError, strerror(errno));
+             while (*modlistptr) {
+                 modptr = (ModulePtr)*modlistptr;
+                 *modlistptr = (void *)modptr->next;
+-                free(modptr);
++                MSL_SRV_PYTHON_Free(modptr);
+             }
+             return -1;
+         }
+@@ -99,7 +100,7 @@
+         offset = (unsigned int)ldiptr->ldinfo_next;
+         ldiptr = (struct ld_info *)((char*)ldiptr + offset);
+     } while (offset);
+-    free(ldibuf);
++    MSL_SRV_PYTHON_Free(ldibuf);
+     return 0;
+ }
+ 
+diff -ruN Python-2.6.6.ref/Python/import.c Python-2.6.6/Python/import.c
+--- Python-2.6.6.ref/Python/import.c	2010-05-20 21:41:08.000000000 +0300
++++ Python-2.6.6/Python/import.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Module definition and import implementation */
+ 
+@@ -1437,7 +1438,7 @@
+         /* take a snapshot of the module spec for restoration
+          * after the 8 character DLL hackery
+          */
+-        saved_buf = strdup(buf);
++        saved_buf = MSL_SRV_PYTHON_Strdup(buf);
+         saved_len = len;
+         saved_namelen = namelen;
+ #endif /* PYOS_OS2 */
+@@ -1493,7 +1494,7 @@
+         /* don't need/want the module name snapshot anymore */
+         if (saved_buf)
+         {
+-            free(saved_buf);
++            MSL_SRV_PYTHON_Free(saved_buf);
+             saved_buf = NULL;
+         }
+ #endif
+diff -ruN Python-2.6.6.ref/Python/pyarena.c Python-2.6.6/Python/pyarena.c
+--- Python-2.6.6.ref/Python/pyarena.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/pyarena.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ #include "Python.h"
+ #include "pyarena.h"
+ 
+@@ -80,7 +81,7 @@
+ {
+     /* Allocate header and block as one unit.
+        ab_mem points just past header. */
+-    block *b = (block *)malloc(sizeof(block) + size);
++    block *b = (block *)MSL_SRV_PYTHON_Malloc(sizeof(block) + size);
+     if (!b)
+         return NULL;
+     b->ab_size = size;
+@@ -95,7 +96,7 @@
+ block_free(block *b) {
+     while (b) {
+         block *next = b->ab_next;
+-        free(b);
++        MSL_SRV_PYTHON_Free(b);
+         b = next;
+     }
+ }
+@@ -130,20 +131,20 @@
+ PyArena *
+ PyArena_New()
+ {
+-    PyArena* arena = (PyArena *)malloc(sizeof(PyArena));
++    PyArena* arena = (PyArena *)MSL_SRV_PYTHON_Malloc(sizeof(PyArena));
+     if (!arena)
+         return (PyArena*)PyErr_NoMemory();
+ 
+     arena->a_head = block_new(DEFAULT_BLOCK_SIZE);
+     arena->a_cur = arena->a_head;
+     if (!arena->a_head) {
+-        free((void *)arena);
++        MSL_SRV_PYTHON_Free((void *)arena);
+         return (PyArena*)PyErr_NoMemory();
+     }
+     arena->a_objects = PyList_New(0);
+     if (!arena->a_objects) {
+         block_free(arena->a_head);
+-        free((void *)arena);
++        MSL_SRV_PYTHON_Free((void *)arena);
+         return (PyArena*)PyErr_NoMemory();
+     }
+ #if defined(Py_DEBUG)
+@@ -183,7 +184,7 @@
+     assert(r == 0);
+     assert(PyList_GET_SIZE(arena->a_objects) == 0);
+     Py_DECREF(arena->a_objects);
+-    free(arena);
++    MSL_SRV_PYTHON_Free(arena);
+ }
+ 
+ void *
+diff -ruN Python-2.6.6.ref/Python/pystate.c Python-2.6.6/Python/pystate.c
+--- Python-2.6.6.ref/Python/pystate.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/pystate.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Thread and interpreter state structures and their interfaces */
+ 
+@@ -59,7 +60,7 @@
+ PyInterpreterState_New(void)
+ {
+     PyInterpreterState *interp = (PyInterpreterState *)
+-                                 malloc(sizeof(PyInterpreterState));
++                                 MSL_SRV_PYTHON_Malloc(sizeof(PyInterpreterState));
+ 
+     if (interp != NULL) {
+         HEAD_INIT();
+@@ -143,7 +144,7 @@
+         Py_FatalError("PyInterpreterState_Delete: remaining threads");
+     *p = interp->next;
+     HEAD_UNLOCK();
+-    free(interp);
++    MSL_SRV_PYTHON_Free(interp);
+ }
+ 
+ 
+@@ -157,7 +158,7 @@
+ static PyThreadState *
+ new_threadstate(PyInterpreterState *interp, int init)
+ {
+-    PyThreadState *tstate = (PyThreadState *)malloc(sizeof(PyThreadState));
++    PyThreadState *tstate = (PyThreadState *)MSL_SRV_PYTHON_Malloc(sizeof(PyThreadState));
+ 
+     if (_PyThreadState_GetFrame == NULL)
+         _PyThreadState_GetFrame = threadstate_getframe;
+@@ -287,7 +288,7 @@
+     }
+     *p = tstate->next;
+     HEAD_UNLOCK();
+-    free(tstate);
++    MSL_SRV_PYTHON_Free(tstate);
+ }
+ 
+ 
+diff -ruN Python-2.6.6.ref/Python/pythonrun.c Python-2.6.6/Python/pythonrun.c
+--- Python-2.6.6.ref/Python/pythonrun.c	2010-05-26 01:40:38.000000000 +0300
++++ Python-2.6.6/Python/pythonrun.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Python interpreter top-level routines, including init/exit */
+ 
+@@ -255,7 +256,7 @@
+         initsite(); /* Module site */
+ 
+     if ((p = Py_GETENV("PYTHONIOENCODING")) && *p != '\0') {
+-        p = icodeset = codeset = strdup(p);
++        p = icodeset = codeset = MSL_SRV_PYTHON_Strdup(p);
+         free_codeset = 1;
+         errors = strchr(p, ':');
+         if (errors) {
+@@ -273,13 +274,13 @@
+        stdin and stdout if these are terminals, unless overridden.  */
+ 
+     if (!overridden || !Py_FileSystemDefaultEncoding) {
+-        saved_locale = strdup(setlocale(LC_CTYPE, NULL));
++        saved_locale = MSL_SRV_PYTHON_Strdup(setlocale(LC_CTYPE, NULL));
+         setlocale(LC_CTYPE, "");
+         loc_codeset = nl_langinfo(CODESET);
+         if (loc_codeset && *loc_codeset) {
+             PyObject *enc = PyCodec_Encoder(loc_codeset);
+             if (enc) {
+-                loc_codeset = strdup(loc_codeset);
++                loc_codeset = MSL_SRV_PYTHON_Strdup(loc_codeset);
+                 Py_DECREF(enc);
+             } else {
+                 if (PyErr_ExceptionMatches(PyExc_LookupError)) {
+@@ -293,7 +294,7 @@
+         } else
+             loc_codeset = NULL;
+         setlocale(LC_CTYPE, saved_locale);
+-        free(saved_locale);
++        MSL_SRV_PYTHON_Free(saved_locale);
+ 
+         if (!overridden) {
+             codeset = icodeset = loc_codeset;
+@@ -357,7 +358,7 @@
+         Py_XDECREF(sys_isatty);
+ 
+         if (free_codeset)
+-            free(codeset);
++            MSL_SRV_PYTHON_Free(codeset);
+     }
+ }
+ 
+diff -ruN Python-2.6.6.ref/Python/strdup.c Python-2.6.6/Python/strdup.c
+--- Python-2.6.6.ref/Python/strdup.c	2000-07-22 21:47:25.000000000 +0300
++++ Python-2.6.6/Python/strdup.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* strdup() replacement (from stdwin, if you must know) */
+ 
+ #include "pgenheaders.h"
+@@ -6,7 +7,7 @@
+ strdup(const char *str)
+ {
+ 	if (str != NULL) {
+-		register char *copy = malloc(strlen(str) + 1);
++		register char *copy = MSL_SRV_PYTHON_Malloc(strlen(str) + 1);
+ 		if (copy != NULL)
+ 			return strcpy(copy, str);
+ 	}
+diff -ruN Python-2.6.6.ref/Python/symtable.c Python-2.6.6/Python/symtable.c
+--- Python-2.6.6.ref/Python/symtable.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/symtable.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ #include "Python.h"
+ #include "Python-ast.h"
+ #include "code.h"
+@@ -368,7 +369,7 @@
+ 
+ static int
+ analyze_name(PySTEntryObject *ste, PyObject *dict, PyObject *name, long flags,
+-             PyObject *bound, PyObject *local, PyObject *free,
++             PyObject *bound, PyObject *local, PyObject *MSL_SRV_PYTHON_Free,
+              PyObject *global)
+ {
+     if (flags & DEF_GLOBAL) {
+@@ -408,7 +409,7 @@
+     if (bound && PyDict_GetItem(bound, name)) {
+         SET_SCOPE(dict, name, FREE);
+         ste->ste_free = 1;
+-        if (PyDict_SetItem(free, name, Py_None) < 0)
++        if (PyDict_SetItem(MSL_SRV_PYTHON_Free, name, Py_None) < 0)
+             return 0;
+         return 1;
+     }
+@@ -442,7 +443,7 @@
+ */
+ 
+ static int
+-analyze_cells(PyObject *scope, PyObject *free)
++analyze_cells(PyObject *scope, PyObject *MSL_SRV_PYTHON_Free)
+ {
+     PyObject *name, *v, *w;
+     int success = 0;
+@@ -457,7 +458,7 @@
+         flags = PyInt_AS_LONG(v);
+         if (flags != LOCAL)
+             continue;
+-        if (!PyDict_GetItem(free, name))
++        if (!PyDict_GetItem(MSL_SRV_PYTHON_Free, name))
+             continue;
+         /* Replace LOCAL with CELL for this name, and remove
+            from free. It is safe to replace the value of name
+@@ -465,7 +466,7 @@
+          */
+         if (PyDict_SetItem(scope, name, w) < 0)
+             goto error;
+-        if (!PyDict_DelItem(free, name) < 0)
++        if (!PyDict_DelItem(MSL_SRV_PYTHON_Free, name) < 0)
+             goto error;
+     }
+     success = 1;
+@@ -524,7 +525,7 @@
+ */
+ static int
+ update_symbols(PyObject *symbols, PyObject *scope,
+-               PyObject *bound, PyObject *free, int classflag)
++               PyObject *bound, PyObject *MSL_SRV_PYTHON_Free, int classflag)
+ {
+     PyObject *name, *v, *u, *w, *free_value = NULL;
+     Py_ssize_t pos = 0;
+@@ -553,7 +554,7 @@
+ 
+     /* add a free variable when it's only use is for creating a closure */
+     pos = 0;
+-    while (PyDict_Next(free, &pos, &name, &v)) {
++    while (PyDict_Next(MSL_SRV_PYTHON_Free, &pos, &name, &v)) {
+         PyObject *o = PyDict_GetItem(symbols, name);
+ 
+         if (o) {
+@@ -612,11 +613,11 @@
+ */
+ 
+ static int
+-analyze_child_block(PySTEntryObject *entry, PyObject *bound, PyObject *free,
++analyze_child_block(PySTEntryObject *entry, PyObject *bound, PyObject *MSL_SRV_PYTHON_Free,
+                     PyObject *global, PyObject* child_free);
+ 
+ static int
+-analyze_block(PySTEntryObject *ste, PyObject *bound, PyObject *free,
++analyze_block(PySTEntryObject *ste, PyObject *bound, PyObject *MSL_SRV_PYTHON_Free,
+               PyObject *global)
+ {
+     PyObject *name, *v, *local = NULL, *scope = NULL;
+@@ -664,7 +665,7 @@
+     while (PyDict_Next(ste->ste_symbols, &pos, &name, &v)) {
+         long flags = PyInt_AS_LONG(v);
+         if (!analyze_name(ste, scope, name, flags,
+-                          bound, local, free, global))
++                          bound, local, MSL_SRV_PYTHON_Free, global))
+             goto error;
+     }
+ 
+@@ -711,7 +712,7 @@
+     if (!check_unoptimized(ste))
+         goto error;
+ 
+-    if (PyDict_Update(free, newfree) < 0)
++    if (PyDict_Update(MSL_SRV_PYTHON_Free, newfree) < 0)
+         goto error;
+     success = 1;
+  error:
+@@ -727,7 +728,7 @@
+ }
+ 
+ static int
+-analyze_child_block(PySTEntryObject *entry, PyObject *bound, PyObject *free,
++analyze_child_block(PySTEntryObject *entry, PyObject *bound, PyObject *MSL_SRV_PYTHON_Free,
+                     PyObject *global, PyObject* child_free)
+ {
+     PyObject *temp_bound = NULL, *temp_global = NULL, *temp_free = NULL;
+@@ -747,7 +748,7 @@
+     temp_free = PyDict_New();
+     if (!temp_free)
+         goto error;
+-    if (PyDict_Update(temp_free, free) < 0)
++    if (PyDict_Update(temp_free, MSL_SRV_PYTHON_Free) < 0)
+         goto error;
+     temp_global = PyDict_New();
+     if (!temp_global)
+@@ -773,19 +774,19 @@
+ static int
+ symtable_analyze(struct symtable *st)
+ {
+-    PyObject *free, *global;
++    PyObject *MSL_SRV_PYTHON_Free, *global;
+     int r;
+ 
+-    free = PyDict_New();
+-    if (!free)
++    MSL_SRV_PYTHON_Free = PyDict_New();
++    if (!MSL_SRV_PYTHON_Free)
+         return 0;
+     global = PyDict_New();
+     if (!global) {
+-        Py_DECREF(free);
++        Py_DECREF(MSL_SRV_PYTHON_Free);
+         return 0;
+     }
+-    r = analyze_block(st->st_top, NULL, free, global);
+-    Py_DECREF(free);
++    r = analyze_block(st->st_top, NULL, MSL_SRV_PYTHON_Free, global);
++    Py_DECREF(MSL_SRV_PYTHON_Free);
+     Py_DECREF(global);
+     return r;
+ }
+diff -ruN Python-2.6.6.ref/Python/thread_atheos.h Python-2.6.6/Python/thread_atheos.h
+--- Python-2.6.6.ref/Python/thread_atheos.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_atheos.h	2012-08-20 11:54:33.000000000 +0300
+@@ -204,7 +204,7 @@
+     dprintf(("PyThread_allocate_lock called\n"));
+ 
+ #ifdef FASTLOCK
+-    lock = (fastmutex_t *) malloc(sizeof(fastmutex_t));
++    lock = (fastmutex_t *) MSL_SRV_PYTHON_Malloc(sizeof(fastmutex_t));
+     if (lock == NULL) {
+         dprintf(("PyThread_allocate_lock failed: out of memory\n"));
+         return (PyThread_type_lock) NULL;
+@@ -217,7 +217,7 @@
+     if (fastmutex_create(name, lock) < 0) {
+         dprintf(("PyThread_allocate_lock failed: %s\n",
+                  strerror(errno)));
+-        free(lock);
++        MSL_SRV_PYTHON_Free(lock);
+         lock = NULL;
+     }
+     dprintf(("PyThread_allocate_lock()-> %p\n", lock));
+@@ -244,7 +244,7 @@
+         dprintf(("PyThread_free_lock(%p) failed: %s\n", lock,
+                  strerror(errno)));
+     }
+-    free(lock);
++    MSL_SRV_PYTHON_Free(lock);
+ #else
+     if (delete_semaphore((sem_id) lock) < 0) {
+         dprintf(("PyThread_free_lock(%p) failed: %s\n", lock,
+diff -ruN Python-2.6.6.ref/Python/thread_beos.h Python-2.6.6/Python/thread_beos.h
+--- Python-2.6.6.ref/Python/thread_beos.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_beos.h	2012-08-20 11:54:33.000000000 +0300
+@@ -216,7 +216,7 @@
+ 
+     dprintf(("PyThread_allocate_lock called\n"));
+ 
+-    lock = (benaphore_t *)malloc( sizeof( benaphore_t ) );
++    lock = (benaphore_t *)MSL_SRV_PYTHON_Malloc( sizeof( benaphore_t ) );
+     if( lock == NULL ) {
+         /* TODO: that's bad, raise MemoryError */
+         return (PyThread_type_lock)NULL;
+diff -ruN Python-2.6.6.ref/Python/thread.c Python-2.6.6/Python/thread.c
+--- Python-2.6.6.ref/Python/thread.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread.c	2012-08-20 14:46:57.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ 
+ /* Thread package.
+    This is intended to be usable independently from Python.
+@@ -288,7 +289,7 @@
+         assert(p == NULL);
+         goto Done;
+     }
+-    p = (struct key *)malloc(sizeof(struct key));
++    p = (struct key *)MSL_SRV_PYTHON_Malloc(sizeof(struct key));
+     if (p != NULL) {
+         p->id = id;
+         p->key = key;
+@@ -327,7 +328,7 @@
+     while ((p = *q) != NULL) {
+         if (p->key == key) {
+             *q = p->next;
+-            free((void *)p);
++            MSL_SRV_PYTHON_Free((void *)p);
+             /* NB This does *not* free p->value! */
+         }
+         else
+@@ -381,7 +382,7 @@
+     while ((p = *q) != NULL) {
+         if (p->key == key && p->id == id) {
+             *q = p->next;
+-            free((void *)p);
++            MSL_SRV_PYTHON_Free((void *)p);
+             /* NB This does *not* free p->value! */
+             break;
+         }
+@@ -414,7 +415,7 @@
+     while ((p = *q) != NULL) {
+         if (p->id != id) {
+             *q = p->next;
+-            free((void *)p);
++            MSL_SRV_PYTHON_Free((void *)p);
+             /* NB This does *not* free p->value! */
+         }
+         else
+diff -ruN Python-2.6.6.ref/Python/thread_cthread.h Python-2.6.6/Python/thread_cthread.h
+--- Python-2.6.6.ref/Python/thread_cthread.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_cthread.h	2012-08-20 11:53:38.000000000 +0300
+@@ -118,7 +118,7 @@
+     lock = mutex_alloc();
+     if (mutex_init(lock)) {
+         perror("mutex_init");
+-        free((void *) lock);
++        MSL_SRV_PYTHON_Free((void *) lock);
+         lock = 0;
+     }
+     dprintf(("PyThread_allocate_lock() -> %p\n", lock));
+diff -ruN Python-2.6.6.ref/Python/thread_lwp.h Python-2.6.6/Python/thread_lwp.h
+--- Python-2.6.6.ref/Python/thread_lwp.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_lwp.h	2012-08-20 11:54:33.000000000 +0300
+@@ -97,13 +97,13 @@
+ PyThread_type_lock PyThread_allocate_lock(void)
+ {
+     struct lock *lock;
+-    extern char *malloc(size_t);
++    extern char *MSL_SRV_PYTHON_Malloc(size_t);
+ 
+     dprintf(("PyThread_allocate_lock called\n"));
+     if (!initialized)
+         PyThread_init_thread();
+ 
+-    lock = (struct lock *) malloc(sizeof(struct lock));
++    lock = (struct lock *) MSL_SRV_PYTHON_Malloc(sizeof(struct lock));
+     lock->lock_locked = 0;
+     (void) mon_create(&lock->lock_monitor);
+     (void) cv_create(&lock->lock_condvar, lock->lock_monitor);
+@@ -115,7 +115,7 @@
+ {
+     dprintf(("PyThread_free_lock(%p) called\n", lock));
+     mon_destroy(((struct lock *) lock)->lock_monitor);
+-    free((char *) lock);
++    MSL_SRV_PYTHON_Free((char *) lock);
+ }
+ 
+ int PyThread_acquire_lock(PyThread_type_lock lock, int waitflag)
+diff -ruN Python-2.6.6.ref/Python/thread_nt.h Python-2.6.6/Python/thread_nt.h
+--- Python-2.6.6.ref/Python/thread_nt.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_nt.h	2012-08-20 11:54:33.000000000 +0300
+@@ -68,10 +68,10 @@
+ PNRMUTEX
+ AllocNonRecursiveMutex(void)
+ {
+-    PNRMUTEX mutex = (PNRMUTEX)malloc(sizeof(NRMUTEX)) ;
++    PNRMUTEX mutex = (PNRMUTEX)MSL_SRV_PYTHON_Malloc(sizeof(NRMUTEX)) ;
+     if (mutex && !InitializeNonRecursiveMutex(mutex))
+     {
+-        free(mutex) ;
++        MSL_SRV_PYTHON_Free(mutex) ;
+         mutex = NULL ;
+     }
+     return mutex ;
+@@ -83,7 +83,7 @@
+     if (mutex)
+     {
+         DeleteNonRecursiveMutex(mutex) ;
+-        free(mutex) ;
++        MSL_SRV_PYTHON_Free(mutex) ;
+     }
+ }
+ 
+diff -ruN Python-2.6.6.ref/Python/thread_os2.h Python-2.6.6/Python/thread_os2.h
+--- Python-2.6.6.ref/Python/thread_os2.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_os2.h	2012-08-20 11:54:33.000000000 +0300
+@@ -133,20 +133,20 @@
+ PyThread_allocate_lock(void)
+ {
+ #if defined(PYCC_GCC)
+-    _fmutex *sem = malloc(sizeof(_fmutex));
++    _fmutex *sem = MSL_SRV_PYTHON_Malloc(sizeof(_fmutex));
+     if (!initialized)
+         PyThread_init_thread();
+     dprintf(("%ld: PyThread_allocate_lock() -> %lx\n",
+              PyThread_get_thread_ident(),
+              (long)sem));
+     if (_fmutex_create(sem, 0)) {
+-        free(sem);
++        MSL_SRV_PYTHON_Free(sem);
+         sem = NULL;
+     }
+     return (PyThread_type_lock)sem;
+ #else
+     APIRET rc;
+-    type_os2_lock lock = (type_os2_lock)malloc(sizeof(struct os2_lock_t));
++    type_os2_lock lock = (type_os2_lock)MSL_SRV_PYTHON_Malloc(sizeof(struct os2_lock_t));
+ 
+     dprintf(("PyThread_allocate_lock called\n"));
+     if (!initialized)
+@@ -177,11 +177,11 @@
+ #if defined(PYCC_GCC)
+     if (aLock) {
+         _fmutex_close((_fmutex *)aLock);
+-        free((_fmutex *)aLock);
++        MSL_SRV_PYTHON_Free((_fmutex *)aLock);
+     }
+ #else
+     DosCloseEventSem(lock->changed);
+-    free(aLock);
++    MSL_SRV_PYTHON_Free(aLock);
+ #endif
+ }
+ 
+diff -ruN Python-2.6.6.ref/Python/thread_pth.h Python-2.6.6/Python/thread_pth.h
+--- Python-2.6.6.ref/Python/thread_pth.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_pth.h	2012-08-20 11:54:33.000000000 +0300
+@@ -129,7 +129,7 @@
+     if (!initialized)
+         PyThread_init_thread();
+ 
+-    lock = (pth_lock *) malloc(sizeof(pth_lock));
++    lock = (pth_lock *) MSL_SRV_PYTHON_Malloc(sizeof(pth_lock));
+     memset((void *)lock, '\0', sizeof(pth_lock));
+     if (lock) {
+         lock->locked = 0;
+@@ -138,7 +138,7 @@
+         status = pth_cond_init(&lock->lock_released);
+         CHECK_STATUS("pth_cond_init");
+         if (error) {
+-            free((void *)lock);
++            MSL_SRV_PYTHON_Free((void *)lock);
+             lock = NULL;
+         }
+     }
+@@ -152,7 +152,7 @@
+ 
+     dprintf(("PyThread_free_lock(%p) called\n", lock));
+ 
+-    free((void *)thelock);
++    MSL_SRV_PYTHON_Free((void *)thelock);
+ }
+ 
+ int PyThread_acquire_lock(PyThread_type_lock lock, int waitflag)
+diff -ruN Python-2.6.6.ref/Python/thread_pthread.h Python-2.6.6/Python/thread_pthread.h
+--- Python-2.6.6.ref/Python/thread_pthread.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_pthread.h	2012-08-20 11:54:33.000000000 +0300
+@@ -290,14 +290,14 @@
+     if (!initialized)
+         PyThread_init_thread();
+ 
+-    lock = (sem_t *)malloc(sizeof(sem_t));
++    lock = (sem_t *)MSL_SRV_PYTHON_Malloc(sizeof(sem_t));
+ 
+     if (lock) {
+         status = sem_init(lock,0,1);
+         CHECK_STATUS("sem_init");
+ 
+         if (error) {
+-            free((void *)lock);
++            MSL_SRV_PYTHON_Free((void *)lock);
+             lock = NULL;
+         }
+     }
+@@ -320,7 +320,7 @@
+     status = sem_destroy(thelock);
+     CHECK_STATUS("sem_destroy");
+ 
+-    free((void *)thelock);
++    MSL_SRV_PYTHON_Free((void *)thelock);
+ }
+ 
+ /*
+@@ -390,7 +390,7 @@
+     if (!initialized)
+         PyThread_init_thread();
+ 
+-    lock = (pthread_lock *) malloc(sizeof(pthread_lock));
++    lock = (pthread_lock *) MSL_SRV_PYTHON_Malloc(sizeof(pthread_lock));
+     if (lock) {
+         memset((void *)lock, '\0', sizeof(pthread_lock));
+         lock->locked = 0;
+@@ -404,7 +404,7 @@
+         CHECK_STATUS("pthread_cond_init");
+ 
+         if (error) {
+-            free((void *)lock);
++            MSL_SRV_PYTHON_Free((void *)lock);
+             lock = 0;
+         }
+     }
+@@ -427,7 +427,7 @@
+     status = pthread_cond_destroy( &thelock->lock_released );
+     CHECK_STATUS("pthread_cond_destroy");
+ 
+-    free((void *)thelock);
++    MSL_SRV_PYTHON_Free((void *)thelock);
+ }
+ 
+ int
+diff -ruN Python-2.6.6.ref/Python/thread_solaris.h Python-2.6.6/Python/thread_solaris.h
+--- Python-2.6.6.ref/Python/thread_solaris.h	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/Python/thread_solaris.h	2012-08-20 11:54:33.000000000 +0300
+@@ -29,7 +29,7 @@
+ 
+     func = ((struct func_arg *) funcarg)->func;
+     arg = ((struct func_arg *) funcarg)->arg;
+-    free(funcarg);
++    MSL_SRV_PYTHON_Free(funcarg);
+     (*func)(arg);
+     return 0;
+ }
+@@ -44,13 +44,13 @@
+     dprintf(("PyThread_start_new_thread called\n"));
+     if (!initialized)
+         PyThread_init_thread();
+-    funcarg = (struct func_arg *) malloc(sizeof(struct func_arg));
++    funcarg = (struct func_arg *) MSL_SRV_PYTHON_Malloc(sizeof(struct func_arg));
+     funcarg->func = func;
+     funcarg->arg = arg;
+     if (thr_create(0, 0, new_func, funcarg,
+                    THR_DETACHED | THR_NEW_LWP, &tid)) {
+         perror("thr_create");
+-        free((void *) funcarg);
++        MSL_SRV_PYTHON_Free((void *) funcarg);
+         return -1;
+     }
+     return tid;
+@@ -129,10 +129,10 @@
+     if (!initialized)
+         PyThread_init_thread();
+ 
+-    lock = (mutex_t *) malloc(sizeof(mutex_t));
++    lock = (mutex_t *) MSL_SRV_PYTHON_Malloc(sizeof(mutex_t));
+     if (mutex_init(lock, USYNC_THREAD, 0)) {
+         perror("mutex_init");
+-        free((void *) lock);
++        MSL_SRV_PYTHON_Free((void *) lock);
+         lock = 0;
+     }
+     dprintf(("PyThread_allocate_lock() -> %p\n", lock));
+@@ -144,7 +144,7 @@
+ {
+     dprintf(("PyThread_free_lock(%p) called\n", lock));
+     mutex_destroy((mutex_t *) lock);
+-    free((void *) lock);
++    MSL_SRV_PYTHON_Free((void *) lock);
+ }
+ 
+ int
+diff -ruN Python-2.6.6.ref/RISCOS/Modules/drawfmodule.c Python-2.6.6/RISCOS/Modules/drawfmodule.c
+--- Python-2.6.6.ref/RISCOS/Modules/drawfmodule.c	2008-06-09 07:58:54.000000000 +0300
++++ Python-2.6.6/RISCOS/Modules/drawfmodule.c	2012-08-20 14:46:53.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* drawf  DrawFile functions */
+ 
+ #include "oslib/os.h"
+@@ -77,7 +78,7 @@
+ { PyDrawFObject *b=PyObject_NEW(PyDrawFObject,&PyDrawFType);
+   if(!b) return NULL;
+   size+=HDRSIZE;
+-  b->drawf=malloc(size);
++  b->drawf=MSL_SRV_PYTHON_Malloc(size);
+   if(!b->drawf)
+   { Py_DECREF(b);
+     return (PyDrawFObject*)PyErr_NoMemory();
+@@ -173,7 +174,7 @@
+   n=PyList_Size(pl);
+   size+=4*n+8;
+   for(i=0;i<n;i++) if(!PyInt_Check(PyList_GetItem(pl,i))) size+=4;
+-  diag=realloc(self->drawf,self->size+size);
++  diag=MSL_SRV_PYTHON_Realloc(self->drawf,self->size+size);
+   if(!diag) return PyErr_NoMemory();
+   self->drawf=diag;
+   dobj=(drawfile_object*)((char*)diag+self->size);
+@@ -229,7 +230,7 @@
+       /* path has zero extension, so forget it; it would be invisible anyway */
+       self->size-=size;
+       self->nobjs--;
+-      diag=realloc(self->drawf,self->size);
++      diag=MSL_SRV_PYTHON_Realloc(self->drawf,self->size);
+       if(!diag) return PyErr_NoMemory();
+       self->drawf=diag;
+   }
+@@ -252,7 +253,7 @@
+      (int*)&fill,(int*)&bg_hint,(int*)&style,&xsize,&ysize)) return NULL;
+   len=strlen(text);
+   size=((len+4)&(~3))+52;
+-  diag=realloc(self->drawf,self->size+size);
++  diag=MSL_SRV_PYTHON_Realloc(self->drawf,self->size+size);
+   if(!diag) return PyErr_NoMemory();
+   self->drawf=diag;
+   dobj=(drawfile_object*)((char*)diag+self->size);
+@@ -294,7 +295,7 @@
+      (int*)&fill,(int*)&bg_hint,(int*)&style,&xsize,&ysize,&t1,&t2,&t3,&t4,&t5,&t6)) return NULL;
+   len=strlen(text);
+   size=((len+4)&(~3))+52+28;
+-  diag=realloc(self->drawf,self->size+size);
++  diag=MSL_SRV_PYTHON_Realloc(self->drawf,self->size+size);
+   if(!diag) return PyErr_NoMemory();
+   self->drawf=diag;
+   dobj=(drawfile_object*)((char*)diag+self->size);
+@@ -338,7 +339,7 @@
+     size+=m+2;
+   }
+   size=(size+3)&(~3);
+-  diag=realloc(self->drawf,self->size+size);
++  diag=MSL_SRV_PYTHON_Realloc(self->drawf,self->size+size);
+   if(!diag) return PyErr_NoMemory();
+   self->drawf=diag;
+   dobj=(drawfile_object*)((char*)diag+self->size);
+@@ -368,7 +369,7 @@
+   if(!PyArg_ParseTuple(arg,"O!|s",&PyDrawFType,(PyObject*)&g,&name))
+        return NULL;
+   size=g->size-4;
+-  diag=realloc(self->drawf,self->size+size);
++  diag=MSL_SRV_PYTHON_Realloc(self->drawf,self->size+size);
+   if(!diag) return PyErr_NoMemory();
+   self->drawf=diag;
+   self->nobjs++;
+diff -ruN Python-2.6.6.ref/RISCOS/Modules/getpath_riscos.c Python-2.6.6/RISCOS/Modules/getpath_riscos.c
+--- Python-2.6.6.ref/RISCOS/Modules/getpath_riscos.c	2010-05-09 18:15:40.000000000 +0300
++++ Python-2.6.6/RISCOS/Modules/getpath_riscos.c	2012-08-20 14:46:53.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ #include "Python.h"
+ #include "osdefs.h"
+ 
+@@ -9,7 +10,7 @@
+     char *pypath = getenv("Python$Path");
+     if (pypath) {
+         int pathlen = strlen(pypath);
+-        module_search_path = malloc(pathlen + 1);
++        module_search_path = MSL_SRV_PYTHON_Malloc(pathlen + 1);
+         if (module_search_path)
+             strncpy(module_search_path, pypath, pathlen + 1);
+         else {
+diff -ruN Python-2.6.6.ref/RISCOS/Modules/swimodule.c Python-2.6.6/RISCOS/Modules/swimodule.c
+--- Python-2.6.6.ref/RISCOS/Modules/swimodule.c	2008-06-09 07:58:54.000000000 +0300
++++ Python-2.6.6/RISCOS/Modules/swimodule.c	2012-08-20 14:46:53.000000000 +0300
+@@ -1,3 +1,4 @@
++#include "msl_srv_python.h"
+ /* swi
+ 
+    RISC OS swi functions
+@@ -58,7 +59,7 @@
+   if(size<1) size=1;
+   b=PyObject_NEW(PyBlockObject,&PyBlockType);
+   if(!b) return NULL;
+-  b->block=malloc(4*size);
++  b->block=MSL_SRV_PYTHON_Malloc(4*size);
+   if(!b->block)
+   { Py_DECREF(b);
+     return PyErr_NoMemory();
+@@ -173,7 +174,7 @@
+   if(!PyArg_ParseTuple(arg,"i",&n)) return NULL;
+   if(n<1) n=1;
+   if(self->heap)
+-  { void *v=realloc(self->block,4*n);
++  { void *v=MSL_SRV_PYTHON_Realloc(self->block,4*n);
+     if (!v) return PyErr_NoMemory();
+     self->block=v;
+   }

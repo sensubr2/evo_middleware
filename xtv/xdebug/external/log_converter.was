@@ -1,0 +1,28 @@
+proc main
+
+  string Line                ; A line of text
+  integer hDLL
+  string strOutput
+  string DLLPATH = "W:\build_artifacts\compressed_log_converter.dll"
+
+  
+  ; The following script segment expects to see a stream of
+  ;integers coming into the COM port.
+  set aspect RXDATA ON       ;Tell Aspect to handle port data.
+  if dllload DLLPATH  hDLL
+    while 1                     ;Loop forever.
+    while $RXDATA               ;See if there is data
+      rget Line 255             ;Get a line of data
+      if dllcall hDLL "ConvertRoutine" Line strOutput
+      else
+        errormsg "ConvertRoutine failure"
+        exit
+      endif
+      termmsg strOutput
+      endwhile
+    endwhile
+  else
+    errormsg "DLL Load Failure"
+  endif
+  
+endproc

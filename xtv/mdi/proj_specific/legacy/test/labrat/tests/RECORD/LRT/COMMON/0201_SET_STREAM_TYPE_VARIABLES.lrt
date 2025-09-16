@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="definitionType" ExpectedValue="" IsExpGetRef="" IsGetRef="definitionType.Input" IsSetRef="gDefinitionType" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="encodingType" ExpectedValue="" IsExpGetRef="" IsGetRef="encodingType.Input" IsSetRef="gEncodingType" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="utcTime" ExpectedValue="" IsExpGetRef="" IsGetRef="utcTime.Input" IsSetRef="gUtcTime" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="systemType" ExpectedValue="" IsExpGetRef="" IsGetRef="systemType.Input" IsSetRef="gSystemType" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="streamType" ExpectedValue="" IsExpGetRef="" IsGetRef="streamType.Input" IsSetRef="gStreamType" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>5</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="systemTypePid" ExpectedValue="" IsExpGetRef="" IsGetRef="systemTypePid.Input" IsSetRef="gSystemTypePid" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>6</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="transportType" ExpectedValue="" IsExpGetRef="" IsGetRef="transportType.Input" IsSetRef="gTransportType" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

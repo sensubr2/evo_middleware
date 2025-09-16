@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___r_e_c_o_r_d___t_e_s_t_s" kind="group">
+    <compoundname>RECORD_TESTS</compoundname>
+    <title>[4] Record Tests</title>
+    <innergroup refid="group___r_e_c_o_r_d___b_a_s_i_c___t_e_s_t_s">Basic Test cases</innergroup>
+    <innergroup refid="group___r_e_c_o_r_d___a_d_v_a_n_c_e___t_e_s_t_s">Advance Test cases</innergroup>
+    <innergroup refid="group___r_e_c_o_r_d___e_d_g_e___t_e_s_t_s">Edge Test cases</innergroup>
+    <briefdescription>
+<para>Test record.c module and panel which handles the logic of recording an event file. </para>    </briefdescription>
+    <detaileddescription>
+<para><linebreak/>
+ This tests check record without RB.<linebreak/>
+ </para>    </detaileddescription>
+  </compounddef>
+</doxygen>

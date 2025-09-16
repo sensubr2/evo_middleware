@@ -1,0 +1,724 @@
+#@#@#@CMS_MEDIA_SERVICES/RASP_High/proj_specific/fusion2/src/RASP_High/src/rasp_mdm.c
+/******************************************************************************
+ *
+ * rasp_mdm.c -- Rasp High interface with the mdm device manager
+ * 
+ *
+ * Copyright (C) 2005 NDS.  All rights reserved.
+ *
+ *	last modified by Stephane Khelifi
+ *					 
+ ******************************************************************************/
+
+#define FILE_NAME				"rasp_mdm.c"
+#include <stdarg.h>
+#include <string.h>
+#include <stropts.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include "rasp_mw.h"
+#include "mdm_device.h"
+#include "demuxcommon.h"
+#include "raspdemuxrasp.h"
+#include "raspdemuxraspcontrol.h"
+#include "rasp_com_int.h"
+#include "rsph_inc.h"
+
+/******************** TYPE DEFINITIONS ****************************************/
+
+/******************** LOCAL FUNCTION PROTOTYPES *******************************/
+
+static XSTATUS registerDevices (void);
+
+#ifndef RHI_UPC_HACK
+static XSTATUS fillRemuxIds (const char * const	pRaspPath,MDM_DEVICE_DMX_RASP_GROUP *pRaspCaps);
+static XSTATUS copyAndCatWithoutBufferOverflow(	char	*destString,int		destStringSize,const char	*srcString1,const char	*srcString2);
+#endif
+
+/******************** GLOBAL FUNCTIONS ****************************************/
+
+/******************************************************************************
+ *
+ * RaspMwInit -- 
+ *
+ * Doesn't perform anything at init time.
+ *
+ * OUTPUTS
+ *		returns				X_OK if successful,
+ *							
+ *	
+ ******************************************************************************/
+XSTATUS RaspMwInit(void)
+{
+	/* We don't need the function's return value, so we ignore it */
+	/*lint -save -e534 */
+	RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_DEBUG_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE, "RaspMwInit ...");
+	/*lint +e534 */
+	
+	if (registerDevices() != X_OK)
+	{
+		/* We don't need the function's return value, so we ignore it */
+		/*lint -save -e534 */
+		RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+			"RaspMwInit: registerDevices Failed ");
+		/*lint +e534 */		
+	}
+
+	return(X_OK);
+}
+
+/******************************************************************************
+ *
+ * RaspMwGetDeviceOwnership -- request ownership of a device.
+ *
+ * This function is called by the Rasp High level component at start time to
+ * get ownership of the rasp device 
+ *
+ * INPUTS
+ *		connectionHandle   the XCONNECTION of the record
+ *		device             the device type (RASP)
+ *      deviceId           the device ID of the requested device
+ *
+ * OUTPUTS
+ *		returns				X_OK if successful,
+ *							
+ *	
+ ******************************************************************************/
+
+XSTATUS RaspMwGetDeviceOwnership (XCONNECTION			connectionHandle,
+								  RASP_HIGH_CONTEXT	    raspHighConHandle,
+								  int                   device,
+								  XULONG                deviceId)
+{
+	if(device != DEVICE_DEMUX_RASP)
+	{
+		/* We don't need the function's return value, so we ignore it */
+		/*lint -save -e534 */
+		RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+				    "RaspMwGetDeviceOwnership: unexpected device type: %d",
+					device);
+		/*lint +e534 */		
+
+		if (MwRaspReqOwnership (connectionHandle, raspHighConHandle, -1,INVALID_DEVICE_ID) != XSTATUS_OK)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+				"RaspMwGetDeviceOwnership: MwRaspReqOwnership Failed ");
+			/*lint +e534 */		
+		}
+		
+
+		return(X_ERROR);
+
+	}
+	
+	/* We don't need the function's return value, so we ignore it */
+	/*lint -save -e534 */
+	RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_DEBUG_MSG,raspHighConHandle,
+			"RaspMwGetDeviceOwnership: XMW_CONN_AllocateDevice succeeded !");
+	/*lint +e534 */		
+
+	if (MwRaspReqOwnership (connectionHandle, raspHighConHandle, device, deviceId) != XSTATUS_OK)
+	{
+		/* We don't need the function's return value, so we ignore it */
+		/*lint -save -e534 */
+		RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+			"RaspMwGetDeviceOwnership: MwRaspReqOwnership Failed ");
+		/*lint +e534 */		
+	}
+	
+
+	return(X_OK);
+
+}
+
+/******************************************************************************
+ *
+ * RaspMwGetDeviceInfo -- request info about the specified device.
+ *
+ * This function is called by the Rasp High level component to
+ * get information (device ID, device name) about a specified device. 
+ *
+ * INPUTS
+ *		connectionHandle   the XCONNECTION of the record
+ *		device             the device type (RASP)
+ *      
+ * OUTPUTS
+ *		pdeviceId           the device ID of the requested device
+ *		pdeviceName         the device name of the requested device
+ *      returns				X_OK if successful,
+ *							failure status if not
+ *	
+ ******************************************************************************/
+
+XSTATUS RaspMwGetDeviceInfo      (XCONNECTION			connectionHandle,
+								  RASP_HIGH_CONTEXT     raspHighConHandle,
+								  int                   device,
+								  XULONG                *pdeviceId,
+								  char                  *pdeviceName)
+{
+	MDM_DEVICE_ID demuxId;
+	MDM_DEVICE_ID raspId;
+	MDM_DEVICE_ID remuxId;
+
+	if(device == DEVICE_DEMUX_RASP)
+	{
+		if (MDM_DEVICE_RequestDeviceInstanceID((MCM_MEDIACONN_HANDLE) connectionHandle,
+												 MDM_DEVICE_DEMUX_CONTROL,
+												 &demuxId) != MDM_STATUS_OK)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_2((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+				    "RaspMwGetDeviceInfo (xCon=%u, raspCon=%u): MDM_DEVICE_RequestDeviceInstanceID failed getting demux ID ",
+					connectionHandle,
+					raspHighConHandle);
+			/*lint +e534 */		
+
+			return(X_ERROR);
+		}
+
+		if (MDM_DEVICE_RequestDeviceInstanceID((MCM_MEDIACONN_HANDLE) connectionHandle,
+												 MDM_DEVICE_DEMUX_RASP_GROUP,
+												 &raspId) != MDM_STATUS_OK )
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_2((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+				    "RaspMwGetDeviceInfo (xCon=%u, raspCon=%u): MDM_DEVICE_RequestDeviceInstanceID failed getting rasp ID ",
+					connectionHandle,
+					raspHighConHandle);
+			/*lint +e534 */		
+
+			return(X_ERROR);
+		}
+		
+			
+		*pdeviceId = (XULONG)raspId;
+		sprintf(pdeviceName, "%s%s%d%s%d", MDM_DEVICE_STR_NDS_PATH, MDM_DEVICE_STR_DEMUX, demuxId, "/rasp", raspId);
+	}
+
+	else if(device == DEVICE_DEMUX_REMUX)
+	{
+		if (MDM_DEVICE_RequestDeviceInstanceID((MCM_MEDIACONN_HANDLE) connectionHandle,
+												 MDM_DEVICE_DEMUX_REMUX,
+												 &remuxId) != MDM_STATUS_OK )
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_2((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+				    "RaspMwGetDeviceInfo (xCon=%u, raspCon=%u): MDM_DEVICE_RequestDeviceInstanceID failed getting remux ID ",
+					connectionHandle,
+					raspHighConHandle);
+			/*lint +e534 */		
+
+			return(X_ERROR);
+		}
+		*pdeviceId = (XULONG)remuxId;
+	}
+	else
+	{
+		/* We don't need the function's return value, so we ignore it */
+		/*lint -save -e534 */
+		RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+				    "RaspMwGetDeviceInfo: unexpected device type: %d",
+					device);
+		/*lint +e534 */		
+
+		return(X_ERROR);
+	}
+
+	/* We don't need the function's return value, so we ignore it */
+	/*lint -save -e534 */
+	RASP_MW_PRINT_2((RHI_NOTIFY_ID)RHI_DEBUG_MSG,raspHighConHandle,
+			    "RaspMwGetDeviceInfo (xcon=%u, raspCon=%u) succeed !",
+				connectionHandle,
+				raspHighConHandle);
+	/*lint +e534 */		
+
+	return(X_OK);
+}
+
+/******************************************************************************
+ *
+ * RaspMwReleaseDevice -- request ownership of a device.
+ *
+ * This function is called by the Rasp High level component at start time to
+ * get ownership of the rasp device 
+ *
+ * INPUTS
+ *		connectionHandle   the XCONNECTION of the record
+ *		device             the device type (RASP)
+ *      deviceId           the device ID of the requested device
+ *
+ * OUTPUTS
+ *		returns				X_OK if successful,
+ *							
+ *	
+ ******************************************************************************/
+
+XSTATUS RaspMwReleaseDevice (XCONNECTION                 connectionHandle,
+							 RASP_HIGH_CONTEXT	         raspHighConHandle,
+							 int                         device,
+							 XULONG                      deviceId)
+{
+	if(device != DEVICE_DEMUX_RASP)
+	{
+		/* We don't need the function's return value, so we ignore it */
+		/*lint -save -e534 */
+		RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,raspHighConHandle,
+				    "RaspMwReleaseDevice: unexpected device type: %d",
+					device);
+		/*lint +e534 */		
+
+		return(X_ERROR);	
+	}
+		
+	/* We don't need the function's return value, so we ignore it */
+	/*lint -save -e534 */
+	RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_DEBUG_MSG,raspHighConHandle,
+		    "RaspMwReleaseDevice: XMW_CONN_ReleaseDevice succeeded !");
+	/*lint +e534 */		
+
+	return(X_OK);
+
+}
+
+/******************** LOCAL FUNCTIONS *****************************************/
+
+
+static XSTATUS registerDevices (void)
+{
+	uint32_t					demuxId;
+	uint32_t					raspId;
+	uint32_t					i;
+	char						raspPath[NDS_MAX_DEV_LENGTH];
+	MDM_DEVICE_DMX_RASP_GROUP	raspCaps;
+	char						controlDevicePath[NDS_MAX_DEV_LENGTH];
+	int                         controlHandle;
+
+	for(demuxId = 0U ; demuxId < MDM_DEVICE_MAX_NUM_DEMUXES; demuxId++)
+	{
+		for (raspId = 0U ; raspId < MDM_DEVICE_MAX_NUM_RASP_GROUPS; raspId++)
+		{
+			sprintf(raspPath, "%s%s%d%s%d", MDM_DEVICE_STR_NDS_PATH, MDM_DEVICE_STR_DEMUX, demuxId, "/rasp", raspId);
+			
+			strcpy(controlDevicePath,raspPath);
+			strcat(controlDevicePath,"/control");
+
+			if((controlHandle = RHL_OPEN(controlDevicePath, O_RDWR)) == -1)
+			{		
+				/* We don't need the function's return value, so we ignore it */
+				/*lint -save -e534 */
+				RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_DEBUG_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,"registerDevices : failed to open %s ", 
+							controlDevicePath);
+				/*lint +e534 */		
+
+				/* If the open failed, it seems that this device doesn't exist, so continue with the next demux. */
+				raspId = MDM_DEVICE_MAX_NUM_RASP_GROUPS;
+			}
+			else
+			{
+
+				if(RHL_CLOSE(controlHandle) == -1)
+				{
+					/* We don't need the function's return value, so we ignore it */
+					/*lint -save -e534 */
+					RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,"registerDevices : failed to close %s ", 
+													controlDevicePath);
+					/*lint +e534 */		
+
+					return (X_ERROR);
+				}
+
+				raspCaps.demux_id = (MDM_DEVICE_ID)demuxId;
+				raspCaps.device_id = (MDM_DEVICE_ID)raspId;
+				raspCaps.max_num_recordings = 1U;
+
+				for (i = 0U ; i < MDM_DEVICE_MAX_NUM_RASP_RECORD_REMUXES; i++)
+				{
+					raspCaps.remux_ids[i] = MDM_DEVICE_ID_INVALID;
+				} 
+
+#ifndef RHI_UPC_HACK
+				if (fillRemuxIds(raspPath, &raspCaps) != X_OK)
+				{
+					return(X_ERROR);
+				}
+#else
+				raspCaps.remux_ids[0] = raspId;
+#endif
+				/* We don't need the function's return value, so we ignore it */
+				/*lint -save -e534 */
+				RASP_MW_PRINT_8((RHI_NOTIFY_ID)RHI_DEBUG_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+							"registerDevices: %s, demuxID = %d, deviceID = %d, numRec = %d, remux_ids: %d | %d | %d | %d ",
+							raspPath,
+							raspCaps.demux_id,
+							raspCaps.device_id,
+							raspCaps.max_num_recordings,
+							raspCaps.remux_ids[0],
+							raspCaps.remux_ids[1],
+							raspCaps.remux_ids[2],
+							raspCaps.remux_ids[3]);
+				/*lint +e534 */		
+
+				if (MDM_DEVICE_RegisterCapabilities(MDM_DEVICE_DEMUX_RASP_GROUP, (void*)(&raspCaps)) != MDM_STATUS_OK)
+				{
+					/* We don't need the function's return value, so we ignore it */
+					/*lint -save -e534 */
+					RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+						"registerDevices : MDM_DEVICE_RegisterCapabilities failed to register device %s", 
+						raspPath);
+					/*lint +e534 */		
+
+					return(X_ERROR);
+				}
+			}
+		}
+	}
+
+	return(X_OK);
+}
+
+#ifndef RHI_UPC_HACK
+static XSTATUS fillRemuxIds (const char * const			pRaspPath, 
+							 MDM_DEVICE_DMX_RASP_GROUP *pRaspCaps)
+{
+
+	XSTATUS                xStatus;
+
+	int                    raspHandle;
+	int                    controlHandle;
+	XBOOL                  bRaspOpen;
+	XBOOL                  bCtrlOpen;
+	unsigned int           i;
+
+	uint32_t               control_mode;
+    uint32_t               tsMode;
+	uint16_t               numConnections = 0 ;
+
+	char                   controlDevicePath[NDS_MAX_DEV_LENGTH];
+	char                   raspDevicePath[NDS_MAX_DEV_LENGTH];
+
+	/* for new ioctl get caps */	
+    DemuxRaspCapsV0        cdiRaspCapsV0;
+	DemuxRaspCapsV1        cdiRaspCapsV1;
+	DemuxRaspCapsEx        cdiRaspCapsStruct;
+	uint32_t               cdiRaspCapsVersion;
+
+	int                    remuxIds[MDM_DEVICE_MAX_NUM_RASP_RECORD_REMUXES];
+	
+
+	xStatus = X_OK;
+	bRaspOpen = XFALSE;
+	bCtrlOpen = XFALSE;
+	
+	/* Initialization to avoid compiler warning */
+	raspHandle = 0; 
+	xStatus = copyAndCatWithoutBufferOverflow(controlDevicePath,sizeof(controlDevicePath),pRaspPath,"/control");
+	if (xStatus != X_OK)
+	{
+		RASP_MW_PRINT_2((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+						"pRaspPath is too long pRaspPath=%s, could not concatenate pRaspPath and '/control' to raspDevicePath of size %d ", 
+						pRaspPath,
+						sizeof(raspDevicePath));
+
+	}
+	if (xStatus == X_OK )
+	{
+		if((controlHandle = RHL_OPEN(controlDevicePath, O_RDWR)) == -1)
+		{		
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,"fillRemuxIds : failed to open %s ", 
+						controlDevicePath);
+			/*lint +e534 */
+
+			xStatus = X_ERROR;
+		}
+	}
+	
+	if(xStatus == X_OK)
+	{
+		bCtrlOpen = XTRUE;
+
+		control_mode = DEMUX_RASP_MODE_RASP_EXCLUSIVE;
+		if (RHL_IOCTL1(controlHandle, DEMUX_RASP_CONTROL_SET_MODE, &control_mode) == -1)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_ERROR_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+				"fillRemuxIds: ioctl failed setting mode .");
+			/*lint +e534 */
+		}
+
+		tsMode = DEMUX_TS_MODE_MPEG;
+		if (RHL_IOCTL1(controlHandle, DEMUX_SET_TS_MODE, &tsMode ) == -1)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_ERROR_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+				"fillRemuxIds: ioctl failed setting ts mode.");
+			/*lint +e534 */
+		}
+
+		xStatus = copyAndCatWithoutBufferOverflow(raspDevicePath,sizeof(raspDevicePath), pRaspPath, "/rasp");
+		if (xStatus != X_OK)
+		{
+			RASP_MW_PRINT_2((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+							"pRaspPath is too long pRaspPath=%s, could not concatenate pRaspPath and '/rasp' to raspDevicePath of size %d ", 
+							pRaspPath,
+							sizeof(raspDevicePath));
+		}
+
+		if((raspHandle = RHL_OPEN(raspDevicePath,  O_RDWR)) == -1)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,"fillRemuxIds : failed to open %s ", 
+						raspDevicePath);
+			/*lint +e534 */
+			
+			xStatus = X_ERROR;
+		}
+		else
+		{
+			bRaspOpen = XTRUE;
+		}
+	}
+	
+	if(bCtrlOpen == XTRUE)
+	{
+		if(RHL_CLOSE(controlHandle) == -1)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,"fillRemuxIds : failed to close %s ", 
+						controlDevicePath);
+			/*lint +e534 */
+
+		}
+		else
+		{
+			bCtrlOpen = XFALSE;
+		}
+
+	}
+
+
+	if(xStatus == X_OK)
+	{
+		/* get the capabilities structure version. 
+		   Currently, 2 different structure are defined V0 and V1
+		*/
+		/* the variable raspHandle was initialized */
+		/*lint -save -e645 -e644*/
+		if ((RHL_IOCTL1 (raspHandle, DEMUX_RASP_GET_CAPS_EX_VERSIONS, &cdiRaspCapsVersion)) == -1)
+		/*lint +e645 +e644 */
+		{
+    		/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_ERROR_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+							"fillRemuxIds: ioctl failed getting caps version.");
+			/*lint +e534 */
+
+			/* don't return without closing the device. */
+			xStatus = X_ERROR;
+		}
+	}
+
+	if(xStatus == X_OK)
+	{
+		/* the variable cdiRaspCapsVersion was initialized */
+		/*lint -save -e645 -e644 */
+		cdiRaspCapsStruct.version = cdiRaspCapsVersion;
+		/*lint +e645 +e644 */
+		if (cdiRaspCapsStruct.version == DEMUX_RASP_CAP_V0)
+		{
+			cdiRaspCapsStruct.capabilitySize = sizeof(DemuxRaspCapsV0);
+			cdiRaspCapsStruct.capability = &cdiRaspCapsV0;
+		}
+
+		else if (cdiRaspCapsStruct.version == DEMUX_RASP_CAP_V1)
+		{
+			cdiRaspCapsStruct.capabilitySize = sizeof(DemuxRaspCapsV1);
+			cdiRaspCapsStruct.capability = &cdiRaspCapsV1;
+		}
+		
+		/* this last else if is for working around 
+		the bug CQ174929 of BCM: in case that the version which comes bask 
+		is both V0 and V1, use V1.
+		*/
+		else if(cdiRaspCapsStruct.version == (DEMUX_RASP_CAP_V0|DEMUX_RASP_CAP_V1))
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_WARN_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+						"fillRemuxIds: caps version invalid %d, bug CQ174929, perform workaround",
+						cdiRaspCapsStruct.version);
+			/*lint +e534 */
+
+			cdiRaspCapsStruct.capabilitySize = sizeof(DemuxRaspCapsV1);
+			cdiRaspCapsStruct.capability = &cdiRaspCapsV1;
+			cdiRaspCapsStruct.version = DEMUX_RASP_CAP_V1;
+		}
+
+		else
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_ERROR_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+								"fillRemuxIds: caps version invalid %d, can't call DEMUX_RASP_GET_CAPS_EX",
+								cdiRaspCapsStruct.version);
+			/*lint +e534 */
+			
+			xStatus = X_ERROR;
+		}
+	}
+	
+	
+	if(xStatus == X_OK)
+	{
+		/* get caps */
+		if ((RHL_IOCTL1 (raspHandle, DEMUX_RASP_GET_CAPS_EX, &cdiRaspCapsStruct)) == -1)
+		{
+    		/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_0((RHI_NOTIFY_ID)RHI_FATAL_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+							"fillRemuxIds: ioctl failed getting capabilities.");
+			/*lint +e534 */
+
+			/* don't return without closing the device. */
+			xStatus = X_ERROR;
+		}
+	}
+
+	if(xStatus == X_OK)
+	{
+		if ((RHL_IOCTL1 (raspHandle, DEMUX_RASP_GET_CONNECTION_IDS, remuxIds)) == -1)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,"fillRemuxIds : failed to get the connection ids of %s ", 
+						raspDevicePath);
+			/*lint +e534 */
+
+			xStatus = X_ERROR;
+		}
+	}
+	
+	if(xStatus == X_OK)
+	{
+
+		/* the variables cdiRaspCapsStruct, cdiRaspCapsV0 and cdiRaspCapsV1 were initialized */
+		/*lint -save -e645 -e644 */
+		if (cdiRaspCapsStruct.version == DEMUX_RASP_CAP_V0)
+		{
+			numConnections = cdiRaspCapsV0.numConnections;
+		}
+		else if (cdiRaspCapsStruct.version == DEMUX_RASP_CAP_V1)
+		{
+			numConnections = cdiRaspCapsV1.numConnections;
+		/*lint +e645 -e644 */
+		}
+		else
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_ERROR_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+						"fillRemuxIds: caps version invalid %d",
+						cdiRaspCapsStruct.version);
+			/*lint +e534 */
+		
+			xStatus = X_ERROR;
+		}
+	}
+
+
+	if(xStatus == X_OK)
+	{
+		/* the variable numConnections was initialized */
+		/*lint -save -e645 -e644 */
+		if (numConnections > MDM_DEVICE_MAX_NUM_RASP_RECORD_REMUXES)
+		/*lint +e645 +e644 */
+		{
+
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_DEBUG_MSG,
+						(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+						"fillRemuxIds: there are more connection than MDM_DEVICE_MAX_NUM_RASP_RECORD_REMUXES: cdiRaspCaps.numConnections = %d",
+						numConnections);
+			/*lint +e534 */
+
+			for (i=0U; i < MDM_DEVICE_MAX_NUM_RASP_RECORD_REMUXES; i++)
+			{
+				/* the variable remux_ids was initialized */
+				/*lint -save -e645 -e644 */
+				pRaspCaps->remux_ids[i] = (uint8_t)remuxIds[i];
+				/*lint +e645 +e644 */
+			} 
+		}
+		else
+		{			
+			for (i=0U; i < numConnections; i++)
+			{
+				pRaspCaps->remux_ids[i] = (uint8_t)remuxIds[i];
+			}
+		}
+	}
+
+	if(bRaspOpen == XTRUE)
+	{
+		if(RHL_CLOSE(raspHandle) == -1)
+		{
+			/* We don't need the function's return value, so we ignore it */
+			/*lint -save -e534 */
+			RASP_MW_PRINT_1((RHI_NOTIFY_ID)RHI_FATAL_MSG,(RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,"fillRemuxIds : failed to close %s ", 
+						raspDevicePath);
+			/*lint +e534 */
+		}
+		else
+		{
+			bRaspOpen = XFALSE;
+		}
+	}
+
+
+	return(xStatus);
+}
+static XSTATUS copyAndCatWithoutBufferOverflow(	char	*destString,
+													int		destStringSize,
+													const char	*srcString1,
+													const char	*srcString2)
+{
+	XSTATUS	xStatus;
+	int		srcStringSize1;
+	int		srcStringSize2;
+	int		returnedLen;
+
+	xStatus = X_OK;
+
+	srcStringSize1 = strlen(srcString1);
+	srcStringSize2 = strlen(srcString2);
+	returnedLen = snprintf(destString, destStringSize, "%s%s", srcString1, srcString2);
+
+	/* The return value is compiler depend. If the string is too long the return value can be higher than size or -1 */
+	if ((returnedLen >= destStringSize) || (returnedLen == -1))
+	{
+
+		xStatus = X_ERROR;
+		
+		RASP_MW_PRINT_4((RHI_NOTIFY_ID)RHI_ERROR_MSG, (RASP_HIGH_CONTEXT)RASP_NULL_HANDLE,
+							"Exceeding destString boundaries: "
+							"destStringSize=%d, srcStringSize1=%d, srcStringSize2=%d, returnedLen=%d", 
+							destStringSize,
+							srcStringSize1,
+							srcStringSize2,
+							returnedLen);
+	}
+	return (xStatus);
+}
+
+#endif

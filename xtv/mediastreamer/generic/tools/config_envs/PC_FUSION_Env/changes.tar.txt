@@ -1,0 +1,4617 @@
+#@#@#@BUILD_SYSTEM/COMMON_MAKEFILES/projects/fusion2/makefile
+#############################################################################
+#  Copyright (c) 2005  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  makefile
+#  Type of file :  makefile
+#  Description  :  Project makefile for the Fusion 2 project.
+##############################################################################
+
+include $(NDS_ROOT)/hosts/$(NDS_HOST)/commands.mk
+
+##################################################################
+#
+# Profiling section
+# NDS_MW_PROJECT used for the build
+# By default use the predefined NDS_MW_PROJECT setting if it exists
+#
+##################################################################
+ifeq (,$(NDS_MW_PROJECT))
+  ifneq (,$(FUSION_PROFILE))
+    NDS_MW_PROJECT:=$(FUSION_PROFILE)
+	LOCAL_MSG:= FUSION_PROFILE is deprecated. Please, Use NDS_MW_PROJECT instead.
+    $(call WARNING,LOCAL_MSG)
+  endif
+else
+  ifneq (,$(FUSION_PROFILE))
+	LOCAL_MSG:= FUSION_PROFILE is deprecated. NDS_MW_PROJECT takes precedent.
+    $(call WARNING,LOCAL_MSG)
+  endif
+  override FUSION_PROFILE:=$(NDS_MW_PROJECT)
+endif
+
+ifneq (,$(NDS_MW_PROJECT))
+  ifneq (,$(wildcard $(NDS_ROOT)/projects/fusion2/profiling/mw_projects/$(NDS_MW_PROJECT).mk))
+    include $(NDS_ROOT)/projects/fusion2/profiling/mw_projects/$(NDS_MW_PROJECT).mk
+  else
+    ifneq (,$(wildcard $(NDS_ROOT)/projects/fusion2/profiling/product_projects/$(NDS_MW_PROJECT).mk))
+      include $(NDS_ROOT)/projects/fusion2/profiling/product_projects/$(NDS_MW_PROJECT).mk
+    else
+      ifneq (,$(wildcard $(NDS_ROOT)/projects/fusion2/profiling/base_profiles/$(NDS_MW_PROJECT).mk))
+        include $(NDS_ROOT)/projects/fusion2/profiling/base_profiles/$(NDS_MW_PROJECT).mk
+      else
+	    # Keep this path to be backward compliant with old FUSION_PROFILE structure
+        ifneq (,$(wildcard $(NDS_ROOT)/projects/fusion2/profiling/$(NDS_MW_PROJECT).mk))
+          include $(NDS_ROOT)/projects/fusion2/profiling/$(NDS_MW_PROJECT).mk
+        else
+          ifneq (,$(wildcard $(NDS_ROOT)/projects/$(NDS_BUILD_PROJECT)/$(NDS_MW_PROJECT).mk))
+            PROJECT_USE_PRIVATE_MW_PROJECT:=YES
+            include $(NDS_ROOT)/projects/$(NDS_BUILD_PROJECT)/$(NDS_MW_PROJECT).mk
+          else
+	        LOCAL_MSG := $(NDS_MW_PROJECT).mk does not exist either in $(NDS_ROOT)/project/fusion2/profiling/* nor in $(NDS_ROOT)/projects/$(NDS_BUILD_PROJECT)
+	        LOCAL_MSG += Please, check your NDS_MW_PROJECT name
+            $(error ERROR: $(LOCAL_MSG))
+          endif
+        endif 
+      endif 
+    endif
+  endif
+  include $(NDS_ROOT)/projects/fusion2/fusion_profile.mk
+endif
+
+PROJECT_DEFINES := $(sort $(PROJECT_DEFINES))
+
+##################################################################
+# Setting the environment for the platform
+##################################################################
+ifneq (,$(wildcard $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk))
+  include $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk
+else
+  LOCAL_MSG:=Unable to find $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk
+  $(call WARNING,LOCAL_MSG)
+  include $(NDS_TOOLS_ROOT)/platforms/$(NDS_PLATFORM)/setenv.mk
+endif
+
+# NDS_OS_BUILD_TYPE is used to copy drivers necessary for the platform
+# It may be set in the platfrom setenv.mk file
+ifeq (,$(NDS_OS_BUILD_TYPE))
+  NDS_OS_BUILD_TYPE := release
+endif
+
+ifeq (,$(wildcard $(NDS_ROOT)/scripts))
+# Workaround for NDS_PLATFORM using build.sh script
+  ifeq (FUSIONOS,$(findstring FUSIONOS,$(NDS_ROOT)))
+    VERSION_FILES:=NO
+    $(warning no VERSION_FILES.)
+  else
+    $(error Error, you need to  create a link or symlink to ../../../BUILD_SYSTEM/COMMON_MAKEFILES/scripts to be able to run your build.)
+  endif	
+endif
+
+##################################################################
+# Arguments passed to sub-make
+# NOTE: Used in preference to export, since this will over-ride
+# any definitions in the sub-makes.
+##################################################################
+MAKE_ARGS:=
+MAKE_ARGS+=NDS_TRANSPORT_MODE="$(NDS_TRANSPORT_MODE)"
+MAKE_ARGS+=PROJECT_PREBUILT_LIBRARIES="$(PROJECT_PREBUILT_LIBRARIES)"
+MAKE_ARGS+=PRODUCT_IDENTIFIER="$(PRODUCT_IDENTIFIER)"
+MAKE_ARGS+=PROJECT_IDENTIFIER="$(PROJECT_IDENTIFIER)"
+MAKE_ARGS+=NDS_OS_BUILD_TYPE=$(NDS_OS_BUILD_TYPE)
+MAKE_ARGS+=PROJECT_DEFINES="$(PROJECT_DEFINES)"
+MAKE_ARGS+=PROJECT_SHARED_LIBS="$(PROJECT_SHARED_LIBS)"
+MAKE_ARGS+=NDS_DEFINES="$(NDS_DEFINES)"
+MAKE_ARGS+=PROJECT_ENABLE_PUBLICLIBS="$(PROJECT_ENABLE_PUBLICLIBS)"
+MAKE_ARGS+=PROJECT_LINT_CONFIG="$(PROJECT_LINT_CONFIG)"
+MAKE_ARGS+=PROJECT_PARENT=fusion2
+MAKE_ARGS+=NDS_VGV_PROJECT="$(NDS_VGV_PROJECT)"
+MAKE_ARGS+=NDS_MW_PROJECT="$(NDS_MW_PROJECT)"
+MAKE_ARGS+=$(NDS_TARGET)
+# to be removed soon because FUSION_PROFILE is deprecated
+MAKE_ARGS+=FUSION_PROFILE="$(FUSION_PROFILE)"
+MAKE_ARGS+=FUSION_PROFILE_DEFINES="$(FUSION_PROFILE_DEFINES)"
+MAKE_ARGS+=$(PROJECT_MAKE_ARGS)
+
+##################################################################
+# Setting the conditional targets
+##################################################################
+ifeq (YES,$(DIAG_BINARY_MODE))
+  include $(NDS_ROOT)/scripts/diag_binary_mode/diag_binary_mode.mk
+else
+  DIAG_CC_HOOK:=
+  DIAG_BINARY:=
+endif
+
+LOCAL_CP_FS:=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS
+LOCAL_CP_DRIVERS:=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/drivers
+
+##################################################################
+# Define the .PHONY Targets
+##################################################################
+.PHONY: clean_options
+ifneq (,$(wildcard $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)))
+clean_options:: 
+	@find $(NDS_BUILD_ROOT)/$(NDS_PLATFORM) -name "*_options.mk" -exec rm -f {} \;
+else
+clean_options:: 
+endif
+
+.PHONY: clean_all
+clean_all:: clean_preprocessed clean
+
+.PHONY: clean
+clean:: clean_options $(LOCAL_COMPONENTS)
+
+.PHONY: clean_preprocessed
+clean_preprocessed:: clean_options $(LOCAL_COMPONENTS)
+
+.PHONY: version_files
+ifneq ($(VERSION_FILES), NO)
+version_files::
+	@cd $(NDS_ROOT) && $(NDS_ROOT)/scripts/version_files/version_files.pl
+else
+version_files::
+endif
+
+.PHONY: install
+install:: all $(LOCAL_CP_FS) local_cp_config_xml create_add_dirs local_fusionconfig make_additional_utils $(LOCAL_CP_DRIVERS) epilogue
+
+.PHONY: all
+ifeq (install, $(filter install, $(MAKECMDGOALS)))
+all:: prologue display_env clean_options version_files link_include $(DIAG_CC_HOOK) $(LOCAL_COMPONENTS) $(DIAG_BINARY) kw_analysis
+else
+all:: prologue display_env clean_options version_files link_include $(DIAG_CC_HOOK) $(LOCAL_COMPONENTS) $(DIAG_BINARY) kw_analysis epilogue
+endif
+
+.PHONY: link_only
+link_only:: clean_options display_env link_include $(LOCAL_COMPONENTS) $(LOCAL_CP_FS) local_cp_config_xml create_add_dirs local_fusionconfig make_additional_utils $(LOCAL_CP_DRIVERS) epilogue
+
+.PHONY: lint_only
+lint_only:: clean_options display_env $(LOCAL_COMPONENTS)
+
+.PHONY: print_cmd_line
+print_cmd_line:: clean_options display_env $(LOCAL_COMPONENTS)
+
+
+##################################################################
+# Define the all targets
+##################################################################
+
+.PHONY: prologue
+prologue::
+
+.PHONY: diplay_env
+display_env:
+	@echo 
+	@echo "*************************************************************************"
+	@echo Build environment variables
+	@echo "*************************************************************************"
+	@echo "PATH = $(PATH)"
+	@echo "SHELL = $(SHELL)"
+	@echo "MAKE = $(MAKE)"
+	@echo "MAKE TARGETS = $(MAKECMDGOALS)"
+	@echo "NDS_ROOT = $(NDS_ROOT)"
+	@echo "NDS_BUILD_ROOT = $(NDS_BUILD_ROOT)"
+	@echo "NDS_BUILD_PROJECT = $(NDS_BUILD_PROJECT)"
+	@echo "NDS_BOOT_PROCESS = $(NDS_BOOT_PROCESS)"
+	@echo "NDS_PLATFORM = $(NDS_PLATFORM)"
+	@echo "NDS_FUSIONOS = $(NDS_FUSIONOS)"
+	@echo "NDS_BUILD_TYPE = $(NDS_BUILD_TYPE)"
+	@echo "NDS_BUILD_TYPE_DEFAULT = $(NDS_BUILD_TYPE_DEFAULT)"
+	@echo "NDS_OS_BUILD_TYPE = $(NDS_OS_BUILD_TYPE)"
+	@echo "NDS_DEFINES = $(NDS_DEFINES)"
+	@echo "NDS_PARALLEL = $(NDS_PARALLEL)"
+	@echo "NDS_USE_SHORT_INCLUDE_PATH = $(NDS_USE_SHORT_INCLUDE_PATH)"
+	@echo 
+	@echo "*************************************************************************"
+	@echo $(NDS_PLATFORM) settings
+	@echo "*************************************************************************"
+	@echo "NDS_PLATFORM_ENDIAN = $(NDS_PLATFORM_ENDIAN)"
+	@echo "COMPILER_ROOT = $(COMPILER_ROOT)"
+	@echo "JAVA_HOME = $(JAVA_HOME)"
+	@echo "NDS_KERNEL_CONFIG = $(NDS_KERNEL_CONFIG)"
+	@echo "ARCH = $(ARCH)"
+	@echo "NDS_GCOV_PATH = $(NDS_GCOV_PATH)"
+	@echo "NDS_OPROF_PATH = $(NDS_OPROF_PATH)"
+	@echo "PLATFORM_HELPER_LIBS = $(PLATFORM_HELPER_LIBS)"
+	@echo "PLATFORM_SHARED_LIBS = $(PLATFORM_SHARED_LIBS)"
+	@echo 
+	@echo "*************************************************************************"
+	@echo "List of defines exported by the NDS_MW_PROJECT: $(NDS_MW_PROJECT)"
+	@echo "*************************************************************************"
+	@echo "FUSION_PROFILE_DEFINES = $(FUSION_PROFILE_DEFINES)"
+	@echo
+	@if [ "$(PROJECT_USE_PRIVATE_MW_PROJECT)" = "YES" ]; then \
+		echo "*************************************************************************"; \
+		echo "List of differences between $(PROJECT_USE_MW_PROJECT) and $(NDS_MW_PROJECT)"; \
+		echo "*************************************************************************"; \
+		echo "ADDED DEFINES = $(LOCAL_FUSION_PROFILE_DEFINES_ADD)"; \
+		echo "REMOVED DEFINES = $(LOCAL_FUSION_PROFILE_DEFINES_REMOVE)"; \
+		echo; \
+	fi
+	@echo "*************************************************************************"
+	@echo "List of defines exported by the project: $(NDS_BUILD_PROJECT)"
+	@echo "*************************************************************************"
+	@echo "PROJECT_DEFINES = $(PROJECT_DEFINES)"
+	@echo 
+	@echo "*************************************************************************"
+	@echo 
+	
+
+.PHONY: link_include
+ifneq (YES,$(NDS_USE_SHORT_INCLUDE_PATH))
+link_include:
+else
+# Select which sim header files should be linked	
+ifeq (,$(filter SIM_USE_CLASSIC_OPTIMISED, $(FUSION_PROFILE_DEFINES)))
+    LOCAL_SIM_UNUSED := sim_co
+else
+    LOCAL_SIM_UNUSED := sim
+endif
+
+link_include:
+	@echo "Creating a copy of all public header files" ;\
+	$(COMMANDS_MKDIR) $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/inc_dir ;\
+	for i in `find $(NDS_ROOT)/components/*/*/inc/ -maxdepth 1 -mindepth 1` ;\
+	do \
+		link=yes ;\
+		group=`echo $$i|rev|cut -d "/" -f 4|rev` ;\
+		comp=`echo $$i|rev|cut -d "/" -f 3|rev` ;\
+		if [ "$$group" = "infrastructure" ];\
+		then \
+			link=no ;\
+		fi;\
+		if [ "$$group" = "tests" ];\
+		then \
+			link=no ;\
+		fi;\
+		if [ "$$group" = "misc_libraries" ];\
+		then \
+			if [ "$$comp" = "diag" ];\
+			then \
+				link=no ;\
+			fi ;\
+		fi ;\
+		if [ "$$comp" = "$(LOCAL_SIM_UNUSED)" ];\
+		then \
+			link=no ;\
+		fi;\
+		if [ "$$link" != "no" ];\
+		then \
+			cp -ruH $$i $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/inc_dir/`basename $$i`;\
+		fi;\
+	done
+	chmod -R 777 $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/inc_dir
+endif
+
+##################################################################
+# Executing KW scripts
+# first calculate the COMOPNENT_ROOT- remove "build" directory from NDS_ROOT which contains the full path to build directory
+#
+##################################################################
+.PHONY: kw_analysis
+# ifneq (,$(NDS_KW))
+# kw_analysis:
+# 	@echo "*************************************************************************"
+# 	@echo Running klocwork script on $(NDS_KW)
+# 	@echo "*************************************************************************"
+# 	@for i in $(NDS_KW);\
+# 	do\
+# 		component_root=`echo $$i|rev|cut -d "/" -f 2-|rev` ;\
+# 		component_name=`echo $$i|rev|cut -d "/" -f 2|rev` ;\
+# 		$(NDS_ROOT)/scripts/klockwork/kwbuildspec.pl --component $$component_name --buildroot $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/KW --kwpath $(NDS_KW_PATH) --root $$component_root;\
+# 		if [ $(NDS_KW_PROFILE) != NONE  -a  $(NDS_KW_PROFILE) != none ]; then\
+# 			echo "Launching KWUSER scan/build on component $$component_name";\
+# 			kwuser_cmd="$(NDS_ROOT)/scripts/klockwork/kwuser.pl --component=$$component_name  --buildroot=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/KW --kwexepath=$(NDS_KW_PATH) --kwbuildspec=$(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/KW/$$component_name\_all --kwf=$(NDS_KW_CONFIG) --kwprofile=$(NDS_KW_PROFILE) --platform=$(NDS_TARGET_NAME) --srcroot=$(VOB_ROOT) --verbose";\
+# 			echo "$$kwuser_cmd";\
+# 			$$kwuser_cmd;\
+# 			echo "kwuser.pl exit status is: $$?";\
+# 		fi;\
+# 	done
+# else 
+kw_analysis:
+#endif
+
+.PHONY: $(LOCAL_COMPONENTS)
+$(LOCAL_COMPONENTS):
+	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(NDS_ROOT)/components/$@ $(MAKE_ARGS)
+
+.PHONY: epilogue
+epilogue::
+
+##################################################################
+# Expanding the install target
+# $(LOCAL_CP_FS) and $(LOCAL_CP_DRIVERS) copy interesting files
+# to the output repository.
+#
+##################################################################
+
+.PHONY: $(LOCAL_CP_FS)
+# NOTE: $? is a space separated list of files newer than the target
+# Only run the copy if there are some files in <project>/fs/NDS/
+# - otherwise cp reports a spurious error.
+LOCAL_FS_FILES:=$(wildcard $(NDS_ROOT)/projects/$(NDS_BUILD_PROJECT)/fs/NDS/*)
+
+ifeq (,$(LOCAL_FS_FILES))
+$(LOCAL_CP_FS): $(LOCAL_FS_FILES)
+	@echo "*************************************************************************"
+	@echo $(NDS_ROOT)/projects/$(NDS_BUILD_PROJECT)/fs/NDS is empty - not attempting copy to $@
+	@echo "*************************************************************************"
+else
+  LOCAL_FS_MW_PROJECT_FILES:=$(wildcard $(NDS_ROOT)/projects/$(NDS_BUILD_PROJECT)/fs/NDS/$(NDS_MW_PROJECT)/*)
+  ifneq (, $(LOCAL_FS_MW_PROJECT_FILES))
+    LOCAL_FS_FILES:=$(LOCAL_FS_MW_PROJECT_FILES)
+  endif
+
+$(LOCAL_CP_FS): $(LOCAL_FS_FILES)
+	@echo "*************************************************************************"
+	@echo Copying files to $@
+	$(COMMANDS_MKDIR) $@
+	$(COMMANDS_CP) $(CP_OPTIONS) $? $@
+	@chmod -R u+w $@
+	@touch $@
+	@echo End of copying files to $@
+	@echo "*************************************************************************"
+endif
+
+.PHONY: local_cp_config_xml
+ifneq (false,$(COPY_COMPONENTS_CONFIG_XML))
+local_cp_config_xml:
+	@echo "*************************************************************************"
+	@echo "Copying components xml config files"
+	@echo "*************************************************************************"
+	@mkdir -p $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS/config
+	@cd $(NDS_ROOT) && \
+	for i in `find components -type f -path "*/inc/config/*" -follow 2>/dev/null`;\
+	do\
+		cp -f --parents $$i $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS/config;\
+		if [ $$? != 0 ];\
+		then\
+			break;\
+		fi;\
+	done
+endif
+
+.PHONY: create_add_dirs
+create_add_dirs:
+# create additional directories under fs/NDS
+# upnp directory is being created for upnp services which are needed by some projects 
+	@echo "*************************************************************************"
+	@echo "Creating additional directories"
+	@echo "*************************************************************************"
+	@mkdir -p $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS/upnp
+
+.PHONY: local_fusionconfig
+local_fusionconfig::
+
+ifneq (,$(wildcard $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigImport))
+local_fusionconfig::
+	@echo "*************************************************************************"
+	@echo "Generating FusionConfigImport tool"
+	@echo "*************************************************************************"
+	@mkdir -p $(NDS_BUILD_ROOT)/FusionConfig
+	@$(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigImport NDS_OS_BUILD_TYPE=$(NDS_OS_BUILD_TYPE)
+	@PATH="$(NDS_HOST_CC):${PATH}" $(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigImport -f $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigImport/makefile.host OUTPUT_PATH=$(NDS_BUILD_ROOT)/FusionConfig
+endif
+ifneq (,$(wildcard $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigExport))
+local_fusionconfig::
+	@echo "*************************************************************************"
+	@echo "Generating FusionConfigExport tool"
+	@echo "*************************************************************************"
+	@mkdir -p $(NDS_BUILD_ROOT)/FusionConfig
+	@$(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigExport NDS_OS_BUILD_TYPE=$(NDS_OS_BUILD_TYPE)
+	@PATH="$(NDS_HOST_CC):${PATH}" $(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigExport -f $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigExport/makefile.host OUTPUT_PATH=$(NDS_BUILD_ROOT)/FusionConfig
+else
+	@echo "FusionConfigExport doesn't exist in your view and therefore won't be generated. Please add it ASAP."
+endif
+ifneq (,$(wildcard $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigDump))
+local_fusionconfig::
+	@echo "*************************************************************************"
+	@echo "Generating FusionConfigDump tool"
+	@echo "*************************************************************************"
+	@mkdir -p $(NDS_BUILD_ROOT)/FusionConfig
+	@$(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigDump NDS_OS_BUILD_TYPE=$(NDS_OS_BUILD_TYPE)
+	@PATH="$(NDS_HOST_CC):${PATH}" $(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigDump -f $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigDump/makefile.host OUTPUT_PATH=$(NDS_BUILD_ROOT)/FusionConfig
+endif
+ifneq (,$(wildcard $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigPatch))
+local_fusionconfig::
+	@echo "*************************************************************************"
+	@echo "Generating FusionConfigPatch tool"
+	@echo "*************************************************************************"
+	@mkdir -p $(NDS_BUILD_ROOT)/FusionConfig
+	@$(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigPatch NDS_OS_BUILD_TYPE=$(NDS_OS_BUILD_TYPE)
+	@PATH="$(NDS_HOST_CC):${PATH}" $(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigPatch -f $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigPatch/makefile.host OUTPUT_PATH=$(NDS_BUILD_ROOT)/FusionConfig
+endif
+ifneq (,$(wildcard $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigXmlPatch))
+local_fusionconfig::
+	@echo "*************************************************************************"
+	@echo "Generating FusionConfigXmlPatch tool"
+	@echo "*************************************************************************"
+	@mkdir -p $(NDS_BUILD_ROOT)/FusionConfig
+	@$(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigXmlPatch NDS_OS_BUILD_TYPE=$(NDS_OS_BUILD_TYPE)
+	@PATH="$(NDS_HOST_CC):${PATH}" $(MAKE) -C $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigXmlPatch -f $(NDS_ROOT)/tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/FusionConfigXmlPatch/makefile.host OUTPUT_PATH=$(NDS_BUILD_ROOT)/FusionConfig
+endif
+
+.PHONY: make_additional_utils
+make_additional_utils::
+
+# ifneq (,$(wildcard $(NDS_ROOT)/components/system_resource_management/pdm/src/disk_partition1))
+# make_additional_utils::
+# 	@echo "*************************************************************************"
+# 	@echo "Generating PDM disk partition utility"
+# 	@echo "*************************************************************************"
+# 	@$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(NDS_ROOT)/components/system_resource_management/pdm/src/disk_partition1 $(MAKE_ARGS)
+# endif
+
+.PHONY: $(LOCAL_CP_DRIVERS)
+# Copying interesting parts of $(NDS_PLATFORM) to be able to run the tests on the STB
+
+# The following has to be kept until all platform have fixed their copy_drivers.sh script
+LOCAL_PLATFORM_COPY_DRIVERS:=NO
+LOCAL_PLATFORM_PATH := $(PLATFORM_ROOT)/$(NDS_PLATFORM_ENDIAN)/$(NDS_OS_BUILD_TYPE)
+ifneq (,$(wildcard  $(LOCAL_PLATFORM_PATH)/Scripts/copy_drivers.sh))
+  LOCAL_PLATFORM_COPY_DRIVERS:=YES
+endif
+
+
+#ifneq (,$(wildcard  $(LOCAL_PLATFORM_PATH)/Scripts/copy_drivers.sh))
+ifeq (YES, $(LOCAL_PLATFORM_COPY_DRIVERS))
+  LOCAL_DRIVERS_FILES := $(wildcard $(LOCAL_PLATFORM_PATH)/Scripts/unified_startup.sh)
+  LOCAL_DRIVERS_FILES += $(wildcard $(LOCAL_PLATFORM_PATH)/Scripts/unified_stop.sh)
+  LOCAL_DRIVERS_FILES += $(wildcard $(LOCAL_PLATFORM_PATH)/BootImage/vmlinuz)
+else
+  LOCAL_DRIVERS_FILES := $(wildcard $(LOCAL_PLATFORM_PATH)/Modules/*.ko)
+  LOCAL_DRIVERS_FILES += $(wildcard $(LOCAL_PLATFORM_PATH)/Scripts/*)
+  LOCAL_DRIVERS_FILES += $(wildcard $(LOCAL_PLATFORM_PATH)/lib/*.ko)
+  LOCAL_DRIVERS_FILES += $(wildcard $(LOCAL_PLATFORM_PATH)/lib/*.so)
+  LOCAL_DRIVERS_FILES += $(wildcard $(LOCAL_PLATFORM_PATH)/lib/xtvfs_format)
+  LOCAL_DRIVERS_FILES += $(wildcard $(LOCAL_PLATFORM_PATH)/BootImage/vmlinuz)
+endif 	
+
+ifeq (,$(strip $(LOCAL_DRIVERS_FILES)))
+$(LOCAL_CP_DRIVERS): $(LOCAL_DRIVERS_FILES)
+	@echo "*************************************************************************"
+	@echo $(NDS_PLATFORM) does not contain any driver to copy to $@
+	@echo "*************************************************************************"
+else
+$(LOCAL_CP_DRIVERS): $(LOCAL_DRIVERS_FILES)
+	@echo "*************************************************************************"
+	@echo Copying files to $@
+	@$(COMMANDS_MKDIR) $@
+	@$(COMMANDS_CP) $(CP_OPTIONS) $? $@/
+	@if [ "$(LOCAL_PLATFORM_COPY_DRIVERS)" = "YES" ] ;\
+	then\
+		echo Running $(NDS_PLATFORM) copy_drivers.sh script;\
+		$(COMMANDS_CP) $(CP_OPTIONS) $(LOCAL_PLATFORM_PATH)/Scripts/copy_drivers.sh $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/ ;\
+		chmod -R 777 $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/copy_drivers.sh ;\
+		if [ "$(NDS_HOST)" != "win32" ];\
+		then\
+			dos2unix $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/copy_drivers.sh ;\
+		fi;\
+		sh $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/copy_drivers.sh $(VOB_ROOT) $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/ ;\
+	fi
+	@chmod -R 777 $@
+	@if [ "$(NDS_HOST)" != "win32" ];\
+	then\
+		if ls $@/*.sh;\
+		then\
+			dos2unix $@/*.sh;\
+		fi;\
+	fi	
+	@touch $@
+	@if test -f $@/vmlinuz ;\
+	then\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/vmlinuz $@/kernel ;\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/vmlinuz $@/vmlinuz-console-initrd-7401c0-nand ;\
+	fi;\
+	if test -f $@/nvram.bin ;\
+	then\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/nvram.bin $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/ ;\
+	fi;\
+	if test -f $@/xtvfs_format ;\
+	then\
+		$(COMMANDS_MKDIR) $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS/bin;\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/xtvfs_format $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS/bin/ ;\
+	fi;\
+	if test -f $@/unified_stop.sh ;\
+	then\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/unified_stop.sh $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/ ;\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/unified_stop.sh $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/unified_stop7401.sh ;\
+	fi;\
+	if test -f $@/unified_startup.sh ;\
+	then\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/unified_startup.sh $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/ ;\
+		$(COMMANDS_CP) $(CP_OPTIONS) $@/unified_startup.sh $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/unified_startup_7401c1.sh ;\
+	fi;\
+	# Update the configuration based on the platform specific files (helpers library (storage/ip) mostly)
+	@if test -d $(LOCAL_PLATFORM_PATH)/config/ ;\
+	then\
+		$(COMMANDS_MKDIR) $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS/config/ ;\
+		$(COMMANDS_CP) $(CP_OPTIONS) $(LOCAL_PLATFORM_PATH)/config/* $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/$(NDS_PLATFORM_ENDIAN)/fs/NDS/config/ ;\
+	fi
+	@echo End of copying files to $@
+	@echo "*************************************************************************"
+endif
+
+##################################################################
+# If an epilogue.mk exists for the platform, include it now.
+# (epilogue target). This performs platform-specific epilogue actions.
+# Currently, the platform epilogue actions defined in epilogue.mk take
+# place after the project epilogue above.
+##################################################################
+-include $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/epilogue.mk
+-include $(NDS_TOOLS_ROOT)/platforms/$(NDS_PLATFORM)/epilogue.mk
+
+##################################################################
+# End of File.
+##################################################################
+
+#@#@#@BUILD_SYSTEM/FUSION_PROFILE/mw_projects/BSKYB_ADSMART.mk
+include $(NDS_ROOT)/projects/fusion2/profiling/mw_projects/BSKYB_HD_PVR.mk
+
+FUSION_PROFILE_OPTIONS_ADD += DYNAMIC_TSA
+FUSION_PROFILE_OPTIONS_ADD += BDL
+DEFAULT_SETTINGS_ADD += CAROUSEL_MHC
+
+FUSION_PROFILE_OPTIONS_ADD += LEGACY
+LEGACY_SETTINGS_ADD := MIGRATION
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#@#@#@CMS_INTEGRATION/msa/build/integration/msl/services/msl/msl_srv_mdm.c
+/*
+    Copyright (c) NDS Limited 2007
+
+    P R O P R I E T A R Y  & C O N F I D E N T I A L
+
+    The copyright of this code and related documentation together with
+    any other associated intellectual property rights are vested in
+    NDS Limited and may not be used except in accordance with the terms
+	of the license that you have entered into with NDS Limited.
+	Use of this material without an express license from NDS Limited
+	shall be an infringement of copyright and any other intellectual
+	property rights that may be incorporated with this material.
+*/
+
+/*****************************************************************************\
+  \Include files
+\*****************************************************************************/
+#include <string.h>
+#include "diag_log.h"
+#include "msl_srv.h"
+#include "msl_srv_mdm.h"
+#include "msl_srv_common.h"
+
+/*****************************************************************************\
+\Definitions
+\*****************************************************************************/
+#define MAX_CONCURRENT_JOB  (20)
+
+/*****************************************************************************\
+\Global Variables
+\*****************************************************************************/
+static DIAG_LOG_uiSegmentId_t MslSrvMdmDiagSeg;
+static uint8_t  MslSrvMdmInitialized = 0;
+
+static JOB_CONCURRENT_INFO JobsInfo[MAX_CONCURRENT_JOB];
+static uint8_t  jobInfoSize;
+
+/*****************************************************************************\
+  \Private Function declarations
+\*****************************************************************************/
+static void     MslSrvMdmNewEntry (uint32_t idx, SYSTEMJOB_Type type, SYSTEMLOCATOR_Handle src, SYSTEMLOCATOR_Handle dest);
+static void     MslSrvMdmReuseEntry (uint32_t idx, SYSTEMJOB_Type type, SYSTEMLOCATOR_Handle src, SYSTEMLOCATOR_Handle dest);
+static void     MslSrvMdmNewEntryForSubst (uint32_t newIDX, uint32_t mainIDX, SYSTEMJOB_Type type, SYSTEMLOCATOR_Handle src, SYSTEMLOCATOR_Handle dest);
+static void     MslSrvMdmClearEntry (uint32_t idx);
+static void     MslSrvMdmCopyEntry (uint32_t targetIdx, uint32_t sourceIdx);
+static void     MslSrvMdmSwapEntry (uint32_t targetIdx, uint32_t sourceIdx);
+static void     MslSrvMdmPreserveAllMdmHandles (void);
+static void     printJobInfoIndex (int index);
+static void     printJobInfo (void);
+static SYSTEM_STATUS handle_STREAM_FROM_HTTP (JOB_CONCURRENT_INFO CurrentjobInfo, uint32_t * mdmHandle);
+
+/*****************************************************************************\
+  \Public Function Implementations
+\*****************************************************************************/
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_MDM_Init (DIAG_LOG_uiSegmentId_t diagSegmentId)
+{
+	uint32_t        idx;
+
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_MDM_Init");
+
+	if (MslSrvMdmInitialized)
+	{
+		return MSL_COMMON_STATUS_ALREADY_INITED;
+	}
+
+	MslSrvMdmDiagSeg = diagSegmentId;
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MSL_SRV_MDM_Init called"));
+
+	/*initiate table */
+	for (idx = 0; idx < MAX_CONCURRENT_JOB; idx++)
+	{
+/*               JobsInfo[idx].mdm_handle = &MdmHandle[idx]; */
+		MslSrvMdmClearEntry (idx);
+	}
+	jobInfoSize = 0;
+
+	MslSrvMdmInitialized = 1;
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+
+static void printJobInfo (void)
+{
+	int             idx = 0;
+
+	DIAG_DECLARE_FUNCTION ("printJobInfo");
+
+	for (idx = 0; idx < jobInfoSize; idx++)
+	{
+		if (JobsInfo[idx].mdm_handle != MDM_HANDLE_INVALID)
+		{
+			printJobInfoIndex (idx);
+		}
+	}
+}
+
+static void printJobInfoIndex (int idx)
+{
+	DIAG_DECLARE_FUNCTION ("printJobInfoIndex");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("=========================================\n"));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("ENTRY NUMBER %d ", idx));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[%d].job_type[%d] ", idx, JobsInfo[idx].job_type));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[%d].source_locator[0x%x] ", idx, JobsInfo[idx].source_locator));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[%d].destination_locator[0x%x] ", idx, JobsInfo[idx].destination_locator));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[%d].reuse_mdm_handle[0x%x] ", idx, JobsInfo[idx].reuse_mdm_handle));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[%d].preserve_mdm_handle[0x%x] ", idx, JobsInfo[idx].preserve_mdm_handle));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[%d].substitution_mdm_handle[0x%x] ", idx, JobsInfo[idx].substitution_mdm_handle));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[%d].mdm_handle[0x%x] ", idx, JobsInfo[idx].mdm_handle));
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_MDM_QueryConcurrency (JOB_CONCURRENT_INFO CurrentjobInfo, uint32_t * mdmHandle)
+{
+	SYSTEM_STATUS   status;
+	uint8_t         found = 0;
+	uint8_t         found_cap = 0;
+	uint32_t        idx = 0;
+	bool            bool_is_subst = false;
+
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_MDM_QueryConcurrency");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MSL_SRV_MDM_QueryConcurrency called"));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("CurrentjobInfo.jobtype[0x%x] ", CurrentjobInfo.job_type));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("CurrentjobInfo.destination_locator[0x%x] ", CurrentjobInfo.destination_locator));
+	if (CurrentjobInfo.substitution_mdm_handle == MSL_SRV_MDM_SUBST_MDM_HANDLE)
+	{
+		DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("Substitution connection"));
+		bool_is_subst = true;
+
+	}
+	/*case live job - search the table and use the reuse option and the same entry if any live exist */
+	switch (CurrentjobInfo.job_type)
+	{
+		case SYSTEMJOB_TYPE_LIVE_VIEWING:
+		case SYSTEMJOB_TYPE_IPTV_LIVE:
+		case SYSTEMJOB_TYPE_PLAYBACK:
+			for (idx = 0; idx < jobInfoSize; idx++)
+			{
+				if ((JobsInfo[idx].job_type == SYSTEMJOB_TYPE_LIVE_VIEWING && JobsInfo[idx].substitution_mdm_handle == MDM_HANDLE_INVALID) || (JobsInfo[idx].job_type == SYSTEMJOB_TYPE_PLAYBACK && JobsInfo[idx].substitution_mdm_handle == MDM_HANDLE_INVALID) || (JobsInfo[idx].job_type == SYSTEMJOB_TYPE_IPTV_LIVE))
+				{
+					printJobInfoIndex (idx);
+					/*reuse roll - reuse the entry */
+					/* TODO: do we need to reuse the live connections at all, right now cause of FZ we'll never reuse them */
+					if (JobsInfo[idx].job_type == SYSTEMJOB_TYPE_LIVE_VIEWING)
+					{	/* In case we are working with FastZapping mode, we can not reuse the same resources from the live. we need to have a different set of chain ready instead. */
+						DIAG_LOG_WARN (MslSrvMdmDiagSeg, ("We are not reusing the job resources since we are in case of FastZapping.!!!"));
+						break;
+					}
+					/* in case it's subst mcon, there is a differnet assignment in the jobinfo array */
+					if (bool_is_subst)
+					{
+						MslSrvMdmNewEntryForSubst (jobInfoSize, idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+						idx = jobInfoSize;
+						jobInfoSize++;
+
+						DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[idx=%d].mdm_handle=[0x%X] , jobInfoSize = %d (SUBST).", idx, JobsInfo[idx].mdm_handle, jobInfoSize));
+					}
+					else
+					{
+						MslSrvMdmReuseEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+					}
+					found = 1;
+					break;
+				}
+			}
+			if (!found)
+			{
+				/*add new entry at the end of the list */
+				idx = jobInfoSize;
+				MslSrvMdmNewEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+				jobInfoSize++;
+			}
+			printJobInfoIndex (idx);
+			break;
+		case SYSTEMJOB_TYPE_PLAY_TO_HTTP:
+		case SYSTEMJOB_TYPE_LIVE_TO_HTTP:
+		case SYSTEMJOB_TYPE_IPTV_LIVE_TO_HTTP:
+#ifndef NO_WP2267
+		case SYSTEMJOB_TYPE_TRANSCODE_RECORDING_TO_HTTP:
+	case SYSTEMJOB_TYPE_TRANSCODE_RB_PLAY_TO_HTTP:
+#endif /* NO_WP2267 */
+			return handle_STREAM_FROM_HTTP (CurrentjobInfo, mdmHandle);
+			break;
+		case SYSTEMJOB_TYPE_STREAM_FROM_HTTP:
+			return handle_STREAM_FROM_HTTP (CurrentjobInfo, mdmHandle);
+			break;
+
+			/* TODO: should these go with the regular lives above? Or re-use? */
+		case SYSTEMJOB_TYPE_OTT_ABR_LIVE:
+		case SYSTEMJOB_TYPE_OTT_ABR_VOD:
+#ifndef NO_WP2224
+		case SYSTEMJOB_TYPE_MS_SMOOTH_STREAMING_VOD:
+	case SYSTEMJOB_TYPE_MS_SMOOTH_STREAMING_LIVE:
+#endif
+			/*add new entry at the end of table */
+			idx = jobInfoSize;
+			MslSrvMdmNewEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+			jobInfoSize++;
+			break;
+		case SYSTEMJOB_TYPE_PLAY_NFF_FROM_HTTP:
+			for (idx = 0; idx < jobInfoSize; idx++)
+			{
+				if (JobsInfo[idx].job_type == SYSTEMJOB_TYPE_PLAY_NFF_FROM_HTTP)
+				{
+					/*reuse roll - reuse the entry */
+					MslSrvMdmReuseEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+					found = 1;
+					break;
+				}
+			}
+			if (!found)
+			{
+				/*add new entry at the end of the list */
+				idx = jobInfoSize;
+				MslSrvMdmNewEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+				jobInfoSize++;
+			}
+			break;
+
+		case SYSTEMJOB_TYPE_RECORD:
+		case SYSTEMJOB_TYPE_RB_RECORD:
+		case SYSTEMJOB_TYPE_BDL_RECORD:
+		case SYSTEMJOB_TYPE_IPTV_RECORD:
+		case SYSTEMJOB_TYPE_PLAY_FROM_HORIZONTAL_FILE:
+		case SYSTEMJOB_TYPE_PLAY_NFF_TO_HTTP:
+#ifdef HOME_NETWORK_CA2DRM_STREAMING
+		case SYSTEMJOB_TYPE_PLAY_CA_TERM_TO_HTTP:
+#endif
+			/*add new entry at the end of table */
+			idx = jobInfoSize;
+			MslSrvMdmNewEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+			jobInfoSize++;
+			break;
+
+		case SYSTEMJOB_TYPE_CAPTURE:
+			for (idx = 0; idx < jobInfoSize; idx++)
+			{
+				if (JobsInfo[idx].job_type == SYSTEMJOB_TYPE_CAPTURE)
+				{
+					/*reuse roll - reuse the entry */
+					MslSrvMdmReuseEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+					found_cap = 1;
+					break;
+				}
+			}
+			if (!found_cap)
+			{
+				/*add new entry at the end of the list */
+				idx = jobInfoSize;
+				MslSrvMdmNewEntry (idx, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+				jobInfoSize++;
+			}
+			break;
+		case SYSTEMJOB_TYPE_UNDEF:
+		case SYSTEMJOB_TYPE_SCAN:
+		case SYSTEMJOB_TYPE_IP_VOD_PLAYBACK:
+		case SYSTEMJOB_TYPE_RB_PLAY:
+		case SYSTEMJOB_TYPE_REMINDER:
+		case SYSTEMJOB_TYPE_LIVE_RESERVATION:
+		case SYSTEMJOB_TYPE_DOWNLOAD:
+		case SYSTEMJOB_TYPE_DOWNLOAD_RESET_JOB:
+		case SYSTEMJOB_TYPE_PASSIVE_STANDBY:
+		case SYSTEMJOB_TYPE_AUTOMATIC_SYSTEM_MAINTAINANCE_TASK:
+		case SYSTEMJOB_TYPE_MANUAL_SYSTEM_MAINTAINANCE_TASK:
+		case SYSTEMJOB_TYPE_SW_UPDATE_SCAN:
+		case SYSTEMJOB_TYPE_HEALTH_CHECK:
+		case SYSTEMJOB_TYPE_MP2TS_IP_CAPTURE:
+		case SYSTEMJOB_TYPE_RB_PLAY_TO_HTTP:
+		case SYSTEMJOB_TYPE_LIVE_FROM_HTTP:
+		case SYSTEMJOB_TYPE_PLAY_FROM_HTTP:
+		case SYSTEMJOB_TYPE_RB_PLAY_FROM_HTTP:
+		case SYSTEMJOB_TYPE_VOD:
+		case SYSTEMJOB_TYPE_VOD_TO_HTTP:
+		case SYSTEMJOB_TYPE_VOD_FROM_HTTP:
+		case SYSTEMJOB_TYPE_GATEWAY_STANDBY:
+#ifndef NO_WP2225
+		case SYSTEMJOB_TYPE_SEGMENTED_DOWNLOAD:
+#endif
+		case SYSTEMJOB_TYPE_LAST:
+		default:
+			DIAG_LOG_ERROR (MslSrvMdmDiagSeg, ("Unsupported job type"));
+			break;
+	}
+
+	MslSrvMdmPreserveAllMdmHandles ();
+
+	printJobInfo ();
+
+	status = MDM_RESOURCE_QueryConcurrency (jobInfoSize, JobsInfo);
+	if (status != MDM_STATUS_OK)
+	{
+		DIAG_LOG_ERROR (MslSrvMdmDiagSeg, ("Failed to get mdm handle. status[0x%X]", status));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+	/* update num of current jobs */
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[idx=%d].mdm_handle=[0x%X].", idx, JobsInfo[idx].mdm_handle));
+
+	*mdmHandle = JobsInfo[idx].mdm_handle;
+
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("Succeed to get mdm handle[0x%X].", *mdmHandle));
+	printJobInfo ();
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_MDM_DeleteMdmHandle (uint32_t mdmHandle)
+{
+	/*
+	   Before deleting an entry of a job from JobsInfo list,
+	   check if a handle exits not only in the MDM handle field but also in the reuse field.
+	   If the handle exists in the reuse field, then keep that entry in the JobsInfo list,
+	   but change the reuse field value from this old MDM handle to the an INVALID handle
+	 */
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	int32_t         idx = 0;
+	int32_t         keep_idx_for_deletion = -1;
+
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_MDM_DeleteMdmHandle");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MSL_SRV_MDM_DeleteMdmHandle called, mdmHandle[0x%X]", mdmHandle));
+
+	/*search the mdm handle and if exists update the table accordingly - order is not important
+	   clean the place copied from */
+	for (idx = 0; idx < jobInfoSize; idx++)
+	{
+		if (mdmHandle == JobsInfo[idx].reuse_mdm_handle)
+		{
+			DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("Found mdm handle[0x%X] to delete as a reuse job type.", mdmHandle));
+			JobsInfo[idx].reuse_mdm_handle = MDM_HANDLE_INVALID;
+		}
+
+		if (mdmHandle == JobsInfo[idx].mdm_handle)
+		{
+/* we are not deleting the entery in the loop as we need to scan the whole array for deleting the relevant reuse_mdm_handle without skipping any entery*/
+			keep_idx_for_deletion = idx;
+		}
+	}
+	if (keep_idx_for_deletion >= 0)
+	{
+		DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("delete JobsInfo[%d].mdm_handle[0x%X] ", idx, JobsInfo[keep_idx_for_deletion].mdm_handle));
+
+		if (keep_idx_for_deletion == jobInfoSize - 1)
+		{
+			MslSrvMdmClearEntry (keep_idx_for_deletion);
+			/* DIAG_LOG_INFO(MslSrvMdmDiagSeg, ("delete JobsInfo[%d].mdm_handle[0x%X] ",idx,*(JobsInfo[idx].mdm_handle))); */
+		}
+		else
+		{
+			MslSrvMdmCopyEntry (keep_idx_for_deletion, jobInfoSize - 1);
+			MslSrvMdmClearEntry (jobInfoSize - 1);
+		}
+		jobInfoSize--;
+	}
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("jobInfoSize= %d ", jobInfoSize));
+
+	status = MDM_RESOURCE_DeleteMdmHandle (mdmHandle);
+	if (status != MDM_STATUS_OK)
+	{
+		DIAG_LOG_ERROR (MslSrvMdmDiagSeg, ("Failed to delete mdm handle. status[0x%X]", status));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("Succeed to delete mdm handle[0x%X]", mdmHandle));
+	printJobInfo ();
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static void MslSrvMdmNewEntry (uint32_t idx, SYSTEMJOB_Type type, SYSTEMLOCATOR_Handle src, SYSTEMLOCATOR_Handle dest)
+{
+	DIAG_DECLARE_FUNCTION ("MslSrvMdmNewEntry");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MslSrvMdmNewEntry called"));
+
+	JobsInfo[idx].job_type = type;
+	JobsInfo[idx].source_locator = src;
+	JobsInfo[idx].destination_locator = dest;
+	JobsInfo[idx].reuse_mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].preserve_mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].substitution_mdm_handle = MDM_HANDLE_INVALID;
+}
+
+/*===========================================================================*/
+static void MslSrvMdmReuseEntry (uint32_t idx, SYSTEMJOB_Type type, SYSTEMLOCATOR_Handle src, SYSTEMLOCATOR_Handle dest)
+{
+	DIAG_DECLARE_FUNCTION ("MslSrvMdmReuseEntry");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MslSrvMdmReuseEntry called"));
+
+	JobsInfo[idx].job_type = type;
+	JobsInfo[idx].source_locator = src;
+	JobsInfo[idx].destination_locator = dest;
+	JobsInfo[idx].reuse_mdm_handle = JobsInfo[idx].mdm_handle;
+	JobsInfo[idx].preserve_mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].substitution_mdm_handle = MDM_HANDLE_INVALID;
+}
+
+/*===========================================================================*/
+static void MslSrvMdmNewEntryForSubst (uint32_t newIDX, uint32_t mainIDX, SYSTEMJOB_Type type, SYSTEMLOCATOR_Handle src, SYSTEMLOCATOR_Handle dest)
+{
+	int             i = 0;
+	uint32_t        temp_subst_mdm_handle = MDM_HANDLE_INVALID;
+	uint32_t        keep_prev_subst_handle = MDM_HANDLE_INVALID;
+
+	DIAG_DECLARE_FUNCTION ("MslSrvMdmNewEntryForSubst");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MslSrvMdmNewEntryForSubst called"));
+
+	JobsInfo[newIDX].job_type = type;
+	JobsInfo[newIDX].source_locator = src;
+	JobsInfo[newIDX].destination_locator = dest;
+	JobsInfo[newIDX].reuse_mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[newIDX].preserve_mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[newIDX].mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[newIDX].substitution_mdm_handle = JobsInfo[mainIDX].mdm_handle;
+	for (i = 0; i < jobInfoSize; i++)
+	{
+		if (JobsInfo[i].substitution_mdm_handle == JobsInfo[mainIDX].mdm_handle && JobsInfo[i].mdm_handle != MDM_HANDLE_INVALID)
+		{
+			if (temp_subst_mdm_handle < JobsInfo[i].mdm_handle)
+			{
+				temp_subst_mdm_handle = JobsInfo[i].mdm_handle;
+				keep_prev_subst_handle = JobsInfo[i].preserve_mdm_handle;
+				JobsInfo[i].substitution_mdm_handle = MDM_HANDLE_INVALID;
+				JobsInfo[i].reuse_mdm_handle = MDM_HANDLE_INVALID;
+			}
+		}
+	}
+	if (temp_subst_mdm_handle != MDM_HANDLE_INVALID)
+	{
+		JobsInfo[newIDX].reuse_mdm_handle = temp_subst_mdm_handle;
+	}
+
+	if (keep_prev_subst_handle != MDM_HANDLE_INVALID)
+	{
+		JobsInfo[newIDX].substitution_mdm_handle = keep_prev_subst_handle;
+	}
+
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[mainIDX = %d].mdm_handle = %d", mainIDX, JobsInfo[mainIDX].mdm_handle));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[newIDX = %d].reuse_mdm_handle = %d", newIDX, JobsInfo[newIDX].reuse_mdm_handle));
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[newIDX = %d].substitution_mdm_handle = %d", newIDX, JobsInfo[newIDX].substitution_mdm_handle));
+	printJobInfo ();
+
+}
+
+/*===========================================================================*/
+static void MslSrvMdmClearEntry (uint32_t idx)
+{
+	DIAG_DECLARE_FUNCTION ("MslSrvMdmClearEntry");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MslSrvMdmClearEntry called"));
+
+	JobsInfo[idx].job_type = SYSTEMJOB_TYPE_UNDEF;
+	JobsInfo[idx].source_locator = SYSTEMLOCATOR_NULL_HANDLE;
+	JobsInfo[idx].destination_locator = SYSTEMLOCATOR_NULL_HANDLE;
+	JobsInfo[idx].reuse_mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].preserve_mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].mdm_handle = MDM_HANDLE_INVALID;
+	JobsInfo[idx].substitution_mdm_handle = MDM_HANDLE_INVALID;
+}
+
+/*===========================================================================*/
+static void MslSrvMdmCopyEntry (uint32_t targetIdx, uint32_t sourceIdx)
+{
+	DIAG_DECLARE_FUNCTION ("MslSrvMdmCopyEntry");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MslSrvMdmCopyEntry called"));
+
+	JobsInfo[targetIdx].job_type = JobsInfo[sourceIdx].job_type;
+	JobsInfo[targetIdx].source_locator = JobsInfo[sourceIdx].source_locator;
+	JobsInfo[targetIdx].destination_locator = JobsInfo[sourceIdx].destination_locator;
+	JobsInfo[targetIdx].reuse_mdm_handle = JobsInfo[sourceIdx].reuse_mdm_handle;
+	JobsInfo[targetIdx].preserve_mdm_handle = JobsInfo[sourceIdx].preserve_mdm_handle;
+	JobsInfo[targetIdx].mdm_handle = JobsInfo[sourceIdx].mdm_handle;
+	JobsInfo[targetIdx].substitution_mdm_handle = JobsInfo[sourceIdx].substitution_mdm_handle;
+}
+
+static void MslSrvMdmSwapEntry (uint32_t targetIdx, uint32_t sourceIdx)
+{
+	JOB_CONCURRENT_INFO temp;
+
+	DIAG_DECLARE_FUNCTION ("MslSrvMdmSwapEntry");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MslSrvMdmSwapEntry called"));
+
+	temp.job_type = JobsInfo[targetIdx].job_type;
+	temp.source_locator = JobsInfo[targetIdx].source_locator;
+	temp.destination_locator = JobsInfo[targetIdx].destination_locator;
+	temp.reuse_mdm_handle = JobsInfo[targetIdx].reuse_mdm_handle;
+	temp.preserve_mdm_handle = JobsInfo[targetIdx].preserve_mdm_handle;
+	temp.mdm_handle = JobsInfo[targetIdx].mdm_handle;
+	temp.substitution_mdm_handle = JobsInfo[targetIdx].substitution_mdm_handle;
+
+	JobsInfo[targetIdx].job_type = JobsInfo[sourceIdx].job_type;
+	JobsInfo[targetIdx].source_locator = JobsInfo[sourceIdx].source_locator;
+	JobsInfo[targetIdx].destination_locator = JobsInfo[sourceIdx].destination_locator;
+	JobsInfo[targetIdx].reuse_mdm_handle = JobsInfo[sourceIdx].reuse_mdm_handle;
+	JobsInfo[targetIdx].preserve_mdm_handle = JobsInfo[sourceIdx].preserve_mdm_handle;
+	JobsInfo[targetIdx].mdm_handle = JobsInfo[sourceIdx].mdm_handle;
+	JobsInfo[targetIdx].substitution_mdm_handle = JobsInfo[sourceIdx].substitution_mdm_handle;
+
+	JobsInfo[sourceIdx].job_type = temp.job_type;
+	JobsInfo[sourceIdx].source_locator = temp.source_locator;
+	JobsInfo[sourceIdx].destination_locator = temp.destination_locator;
+	JobsInfo[sourceIdx].reuse_mdm_handle = temp.reuse_mdm_handle;
+	JobsInfo[sourceIdx].preserve_mdm_handle = temp.preserve_mdm_handle;
+	JobsInfo[sourceIdx].mdm_handle = temp.mdm_handle;
+	JobsInfo[sourceIdx].substitution_mdm_handle = temp.substitution_mdm_handle;
+
+}
+
+/*===========================================================================*/
+static void MslSrvMdmPreserveAllMdmHandles (void)
+{
+	uint32_t        idx;
+
+	DIAG_DECLARE_FUNCTION ("MslSrvMdmPreserveAllMdmHandles");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("MslSrvMdmPreserveAllMdmHandles called"));
+
+	for (idx = 0; idx < jobInfoSize; idx++)
+	{
+		if (JobsInfo[idx].mdm_handle != MDM_HANDLE_INVALID)
+		{
+			JobsInfo[idx].preserve_mdm_handle = JobsInfo[idx].mdm_handle;
+		}
+	}
+}
+
+static SYSTEM_STATUS handle_STREAM_FROM_HTTP (JOB_CONCURRENT_INFO CurrentjobInfo, uint32_t * mdmHandle)
+{
+	uint32_t        idx = 0;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_DECLARE_FUNCTION ("handle_STREAM_FROM_HTTP");
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("handle_STREAM_FROM_HTTP called"));
+
+	MslSrvMdmNewEntry (jobInfoSize, CurrentjobInfo.job_type, CurrentjobInfo.source_locator, CurrentjobInfo.destination_locator);
+	jobInfoSize++;
+
+	/* handle fast zapping, in a such way if the test pass reuse_mdm_handle 
+	   is the way to signal which job to take out in the query call */
+	if (CurrentjobInfo.reuse_mdm_handle != MDM_HANDLE_INVALID)
+	{
+		for (idx = 0; idx < jobInfoSize; idx++)
+		{
+			if (JobsInfo[idx].mdm_handle == CurrentjobInfo.reuse_mdm_handle)
+			{
+				break;
+			}
+		}
+		/* save that index in the last enty */
+		MslSrvMdmSwapEntry (idx, jobInfoSize - 1);
+		jobInfoSize--;
+	}
+
+	MslSrvMdmPreserveAllMdmHandles ();
+	printJobInfo ();
+
+	status = MDM_RESOURCE_QueryConcurrency (jobInfoSize, JobsInfo);
+	if (status != MDM_STATUS_OK)
+	{
+		DIAG_LOG_ERROR (MslSrvMdmDiagSeg, ("Failed to get mdm handle. status[0x%X]", status));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+	/* update num of current jobs */
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("JobsInfo[idx=%d].mdm_handle=[0x%X].", idx, JobsInfo[idx].mdm_handle));
+
+	if (CurrentjobInfo.reuse_mdm_handle != MDM_HANDLE_INVALID)
+	{
+		*mdmHandle = JobsInfo[idx].mdm_handle;
+		/* return the entry we hid back */
+		jobInfoSize++;
+
+	}
+	else
+	{
+
+		*mdmHandle = JobsInfo[jobInfoSize - 1].mdm_handle;
+	}
+	DIAG_LOG_INFO (MslSrvMdmDiagSeg, ("Succeed to get mdm handle[0x%X].", *mdmHandle));
+
+	printJobInfo ();
+	return MSL_SRV_STATUS_OK;
+}
+
+
+#@#@#@CMS_INTEGRATION/msa/build/integration/msl/services/msl/msl_srv_subst.c
+/*
+   Copyright (c) NDS Limited 2005
+ 
+   P R O P R I E T A R Y & C O N F I D E N T I A L
+ 
+   The copyright of this code and related documentation together with
+   any other associated intellectual property rights are vested in
+   NDS Limited and may not be used except in accordance with the terms
+   of the licence that you have entered into with NDS Limited.
+   Use of this material without an express licence from NDS Limited
+   shall be an infringement of copyright and any other intellectual
+   property rights that may be incorporated with this material.
+*/
+
+/*****************************************************************************\
+\ Includes 
+\*****************************************************************************/
+
+#include <string.h>
+
+#include "diag_log.h"
+#include "systemitc_api.h"
+#include "systemtime.h"
+#include "systemalarm.h"
+#include "videodecoder.h"
+#include "mpm_device.h"
+#include "mpm_stc.h"
+#include "xtvtypes.h"
+
+#include "systemobject_mssi.h"
+
+#include "msl_srv_subst.h"
+#include "msl_srv_sysinit.h"
+#include "msl_srv_conn_record.h"
+#include "msl_srv_conn_play.h"
+#include "msl_srv_conn_live.h"
+#include "msl_srv_conn_int.h"
+#include "msl_srv_bem.h"
+#include "msl_srv_mdm.h"
+#include "msl_srv_mfs.h"
+#include "sim_mock.h"
+#include "usm_notify.h"
+#include "msm_common.h"
+
+/*****************************************************************************\
+\definitions
+\*****************************************************************************/
+
+#define MSL_SRV_SUBST_MAX_REQUESTS 			(5)
+#define MSL_SRV_SUBST_QUEUE_DEPTH			(5)
+#define MSL_SRV_SUBST_STACK_SIZE			(1024)
+#define MSL_SRV_SUBST_PRIORITY				(15)
+#define FF 									(1)
+#define REW 								(-1)
+#define MSL_SUBST_LIVE_FILENAME				"LIVE"
+#define MSL_SUBST_CFG_FILE_NAME				"msl_subst.cfg"
+#define MSL_SUBST_SWITCH_DEF_ERROR_TIMEOUT  (5)
+#define MSL_SRV_SUBST_MAX_WINDOW_SIZE		(5)
+#define MAX_POSITION_OFFSET					(1500)	/* milliseconds */
+#define MSL_SRV_SUBST_POLL_MDI_SECS			(10)	/* seconds */
+#define MSL_SRV_STREAM_SVL_INVALID			(-1)	/* --> igadiyan: check if can use MSL_SRV_STREAM_LAST_SERVICE instead (from msl_srv_stream.h). */
+#define MSL_SRV_GET_POS_TIMEOUT						(5)	/* seconds */
+#define MSL_SRV_SUBST_OPEN_PREPARE_MAX_RETRIES (2)
+
+/** message types to the main thread */
+typedef enum
+{
+	MSL_SRV_SUBST_STATE_UNDEF,
+	MSL_SRV_SUBST_STATE_INITIAL,
+	MSL_SRV_SUBST_STATE_WAIT_FOR_TIMER,
+	MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF,
+	MSL_SRV_SUBST_STATE_ERROR,
+	MSL_SRV_SUBST_STATE_IDLE,
+	MSL_SRV_SUBST_STATE_LAST
+} MSL_SRV_SUBST_STATE;
+
+/** message types to the main thread */
+typedef enum
+{
+	MSL_SRV_SUBST_MESSAGE_NULL = 0,
+	MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY,
+	MSL_SRV_SUBST_MESSAGE_SET_SPEED,
+	MSL_SRV_SUBST_MESSAGE_SET_POSITION,
+	MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE,
+	MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT,
+	MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT,
+	MSL_SRV_SUBST_MESSAGE_END_SUBST,
+	MSL_SRV_SUBST_MESSAGE_TOO_LATE,
+	MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING,
+	MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS,
+	MSL_SRV_SUBST_MESSAGE_LAST
+} MSL_SRV_SUBST_MESSAGE_TYPE;
+
+typedef union SUBST_THREAD_MESSAGE_PAYLOAD
+{
+	uint32_t        speed;
+	SYSTEM_STATUS   status;
+	xint64_t        position;
+	uint32_t        switchDefTimeSendingSec;
+	MSL_SRV_STREAM_SVL service;
+} SUBST_THREAD_MESSAGE_PAYLOAD;
+
+/* define of main thread message */
+typedef struct _SUBST_THREAD_MESSAGE
+{
+	MSL_SRV_SUBST_MESSAGE_TYPE message_type;
+	SUBST_THREAD_MESSAGE_PAYLOAD payload;
+
+} SUBST_THREAD_MESSAGE;
+
+/* transition point type bit mask */
+typedef enum _MSL_SRV_SUBST_USM_EVENT
+{
+	MSL_SRV_SUBST_USM_EVENT_UNDEF = 0,
+	MSL_SRV_SUBST_USM_EVENT_STOP,
+	MSL_SRV_SUBST_USM_EVENT_HALT,
+	MSL_SRV_SUBST_USM_EVENT_END_SUBST,
+	MSL_SRV_SUBST_USM_EVENT_END_LIVE_SCENARIO,
+	MSL_SRV_SUBST_USM_EVENT_SET_POSITION_DONE,
+	MSL_SRV_SUBST_USM_EVENT_SET_POSITION_CB,
+	MSL_SRV_SUBST_USM_EVENT_SET_SPEED_DONE,
+	MSL_SRV_SUBST_USM_EVENT_SET_SPEED_CB,
+	MSL_SRV_SUBST_USM_EVENT_LAST
+} MSL_SRV_SUBST_USM_EVENT;
+
+typedef struct MSL_SRV_SUBST_USM_MESSAGE
+{
+	MSL_SRV_SUBST_USM_EVENT event;
+	SYSTEM_STATUS   status;
+} MSL_SRV_SUBST_USM_MESSAGE;
+
+/* transition point type bit mask */
+typedef enum _MSL_SUBST_TP_KIND
+{
+	MSL_SUBST_TP_KIND_UNDEF = 0x0,
+	MSL_SUBST_TP_KIND_FROM = 0x1,
+	MSL_SUBST_TP_KIND_TO = 0x2,
+	MSL_SUBST_TP_KIND_MAIN = 0x4,
+	MSL_SUBST_TP_KIND_AD = 0x8,
+	MSL_SUBST_TP_KIND_LAST = 0x10
+} MSL_SUBST_TP_KIND;
+
+typedef struct _playList_entry
+{
+	MSM_SPLICER_SWITCH_DEFINITION switchPoint;
+	char            storageName[MSL_DB_MAX_STORAGE_NAME_SIZE];
+	char            fileName[MSL_DB_MAX_FILE_NAME_SIZE];
+	MSL_SUBST_TP_KIND fromKind;
+	MSL_SUBST_TP_KIND toKind;
+	MSL_PLAY_PARAMS toPlayParams;	/* AD play params. valid only if toKind=MSL_SUBST_TP_KIND_AD */
+} MSL_SUBST_PLAYLIST_ENTRY;
+
+typedef struct _window
+{
+	int             low_index;
+	int             high_index;
+	int             size;
+} MSL_SUBST_WINDOW;
+
+extern MSL_SRV_STREAM_SERVICE_SPLICES msl_srv_stream_splices[MSL_MAX_SERVICES];
+extern SYSTEM_STATUS MSL_SRV_CONVERT_ParseMso (SYSTEMOBJECT_HANDLE msoHandle);
+extern char    *MSL_SRV_CONVERT_SystemExceptionType2Str (SYSTEM_EXCEPTION_Type status);
+
+/* extern char* MslSrvConvertMssiType2Str(uint32_t type); */
+
+/*****************************************************************************\
+\Local Variables 
+\*****************************************************************************/
+
+static MSL_SUBST_PLAYLIST_ENTRY PlayList[MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE];
+static DIAG_LOG_uiSegmentId_t MslSrvSubstDiagSeg;
+static bool     MslSrvSubstDiagSegInitialized = false;
+
+static SYSTEMUTIL_THR_Thread_t MslSrvSubstMainThreadPid = SYSTEMUTIL_THR_INITIALIZER;	/* Main thread pid */
+static SYSTEMITC_API_QUEUE MslSubstItcQueue;	/* msl_srv_subst message queue */
+static MSL_SRV_SUBST_STATE CurrentState = MSL_SRV_SUBST_STATE_UNDEF;	/* current state machine state */
+static SYSTEMALARM_ALARM_HANDLE SwitchDefAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;	/* handle for timer alarm */
+static SYSTEMALARM_ALARM_HANDLE WaitForFirstLivePtsAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;	/* handle for timer alarm */
+static MCM_MEDIACONN_HANDLE MainHandle = MCM_MEDIACONN_HANDLE_INVALID;	/* Main handle. assuming only one substitution at a time */
+static int      CurrentPlayListIndex = -1;
+static int      PlayListSize = 0;
+static int      PlayDirection = FF;
+static uint32_t SendingSwitchDefTimout = 0;
+static MSL_SUBST_WINDOW Window;	/* window of opened subst connections */
+static MSL_LIVE_PARAMS MainLiveParams;
+static MSL_PLAY_PARAMS MainPlayParams;
+static MSM_INDEXER_HANDLE MsmIndexerHandle;
+static USM_NotifyClass MslSrvSubstNotifyObj;
+static MSL_SUBST_MODE Mode = MSL_SUBST_MDOE_UNDEF;
+static MCM_MEDIACONN_TYPE MainMediaConnType;
+static int32_t  CurrentSpeed = 1000;	/* default for live */
+static xint64_t LastSetPosition = 0;
+static MSL_SRV_SUBST_SPLICER_EVENT_LISTENER SplicerCallbackFn = NULL;
+static SYSTEMALARM_ALARM_HANDLE PollMetadataAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+static bool     SwitchDefTimerPendingSpliceDef = false;
+static MSM_INDEXER_ASSIGNMENT myass[MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE];
+static MSL_SRV_STREAM_SPLICE_POINT sparr[MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE];
+
+static bool     SendIsTooLateQuery = false;	/* in case of too late event and when the data was not taken by MDi, this flag will be set as true */
+
+static uint32_t CurrentLangIdx;
+
+/*****************************************************************************\
+\Local Function Dec
+\*****************************************************************************/
+
+static void    *MslSrvSubstMainThread (void *args);
+static SYSTEM_STATUS SetTP (MSM_SPLICER_TRANSITION_POINT_DEFINITION tp, MSL_SUBST_TP_KIND kind, int i);
+static void     ResetTP (MSM_SPLICER_TRANSITION_POINT_DEFINITION * tp);
+static void     SetPLEfnames (int i, char *filename, char *storagename);
+static void     PrintSwitchDef (MSM_SPLICER_SWITCH_DEFINITION switchDef);
+static void     PrintTransPoint (MSM_SPLICER_TRANSITION_POINT_DEFINITION tp);
+static void     PrintPL (void);
+static void     PrintPlaylistEntry (MSL_SUBST_PLAYLIST_ENTRY playlistEntry);
+static void     PrintWindow (void);
+static void     InitPL (MSM_SPLICER_TRANSITION_POINT_DATA_TYPE bitmask);
+static SYSTEM_STATUS BuildPlaylist (uint32_t master_srv, int scenario);
+
+#if defined(DIAG_DEBUG)
+static const char *SubstFsmStateToString (MSL_SRV_SUBST_STATE state);
+static const char *SubstUsmMsgTypeToString (MSL_SRV_SUBST_USM_EVENT event);
+static const char *SubstMsgTypeToString (MSL_SRV_SUBST_MESSAGE_TYPE msg_type);
+static const char *TpKindTostring (MSL_SUBST_TP_KIND kind);
+#endif /* DIAG_DEBUG */
+static SYSTEM_STATUS FsmInitialState (SUBST_THREAD_MESSAGE * msg);
+static SYSTEM_STATUS FsmWaitForTimerState (SUBST_THREAD_MESSAGE * msg);
+static SYSTEM_STATUS FsmWaitForSwitchDefState (SUBST_THREAD_MESSAGE * msg);
+static SYSTEM_STATUS FsmIdleState (SUBST_THREAD_MESSAGE * msg);
+static SYSTEM_STATUS FsmErrorState (SUBST_THREAD_MESSAGE * msg);
+static void     TimerCb (SYSTEMALARM_ALARM_HANDLE handle, uint32_t user_data_handle);
+static SYSTEM_STATUS SetTimer (SYSTEMTIME_TIMEDATE timeout, SYSTEMALARM_Callback cb, SYSTEMALARM_ALARM_HANDLE * handle, uint32_t user_data);
+static SYSTEM_STATUS CalculateSwitchDefTimeSendingAndSetTimer (void);
+static SYSTEM_STATUS OpenSubstConAndSendSwitchDef (void);
+static void     SplicerEventListener (MSM_SPLICER_EVENT_MESSAGE message);
+static void     ReportErrorAndGoToErrorState (char *errMsg);
+static SYSTEM_STATUS StartMainLive (MSL_SRV_STREAM_SVL masterSrv);
+static SYSTEM_STATUS OpenPrepareMainPlayCon (MSL_SUBST_PLAYBACK_PARAMS playParams, MSL_SRV_STREAM_SVL * svc);
+static SYSTEM_STATUS RunPlayCon (MCM_MEDIACONN_HANDLE mediaConnHandle, MSL_SRV_STREAM_SVL svc);
+static SYSTEM_STATUS WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT event, uint32_t timeout, SYSTEM_STATUS eventStatus);
+static void     MslSrvSubstUsmStatusParser (void *msg, char *msgType);
+static void     EndSubst (void);
+static SYSTEM_STATUS CloseSubstCons (void);
+static bool     SetPlayListIndexViaPosition (xint64_t positionMilSeconds, bool skipAdd, bool * isInEndBoundaries);
+static SYSTEM_STATUS NeedToWaitForFirstLivePts (bool * wait);
+static SYSTEM_STATUS WaitForFirstLivePts (void);
+static SYSTEM_STATUS SendSwitchDef (void);
+static SYSTEM_STATUS CalculateSwitchDefTimeOutAndSetTimer (void);
+static SYSTEM_STATUS GetCurrentStreamTime (ClockValue * stc);
+static SYSTEM_STATUS GetCurrentPts (MSM_PTS * currentMsmPts);
+static SYSTEM_STATUS SetPosition (xint64_t positionMilSeconds);
+static void     HaltCb (MCM_MEDIACONN_HANDLE main_asset_mcon, SYSTEM_STATUS switch_status, const void *p_private_data);
+static SYSTEM_STATUS SetSpeed (uint32_t speed);
+static xint64_t getAbsolutePosition (xint64_t position);
+static void     PollSplicePoints (MSL_SRV_STREAM_SVL service);
+static void     PollMetadataCb (SYSTEMALARM_ALARM_HANDLE handle, uint32_t svc);
+static bool     IsNextSwitchPointDefined (xint64_t positionMilSeconds);
+static SYSTEM_STATUS TooLateEventHandling (void);
+
+static SYSTEM_STATUS CloseOpenedSubstCons_No_Main (void);
+static void     IsTooLateCB (MCM_MEDIACONN_HANDLE main_asset_mcon, SYSTEM_STATUS status, uint32_t from_playlist_entry_id, uint32_t to_playlist_entry_id, int32_t speed, bool is_too_late);
+
+static SYSTEM_STATUS AudioChangeOfSingleMcon (MCM_MEDIACONN_HANDLE mediaConnHandle);
+static SYSTEM_STATUS HandleSystemExceptionsofSCSI (SYSTEMOBJECT_HANDLE msoHandle, MCM_MEDIACONN_HANDLE mediaConnHandle);
+static void     ChangeLangIdx (bool bSendDummyLangIdx);
+
+/*****************************************************************************\
+\Public Function Implementations
+\*****************************************************************************/
+
+SYSTEM_STATUS MSL_SRV_SUBST_Init (DIAG_LOG_uiSegmentId_t diagSegmentId)
+{
+	SYSTEM_STATUS   status;
+
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_Init");
+	MslSrvSubstDiagSeg = diagSegmentId;
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("MSL_SRV_SUBST_Init called"));
+
+	if (MslSrvSubstDiagSegInitialized)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("MSL_SRV_SUBST_Init already initialized!"));
+		return MSL_SRV_STATUS_OK;
+	}
+	LastSetPosition = i32_to_xint64_t (0, 0U);
+	status = SYSTEMITC_API_CreateEventQueue (&MslSubstItcQueue);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMITC_API_CreateEventQueue"), (status));
+
+	MslSrvSubstDiagSegInitialized = true;
+
+	/* Create subst thread */
+	status = SYSTEMUTIL_THR_InitThreadParam (&MslSrvSubstMainThreadPid);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMUTIL_THR_InitThreadParam"), (status));
+
+	status = SYSTEMUTIL_THR_SetPriority (&MslSrvSubstMainThreadPid, MSL_SRV_SUBST_PRIORITY);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMUTIL_THR_SetPriority"), (status));
+
+	/* Create sfm thread */
+	status = SYSTEMUTIL_THR_Create (&MslSrvSubstMainThreadPid, "MSL_SRV_SUBST", MslSrvSubstMainThread, NULL, g_MSL_Context);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMUTIL_THR_Create"), (status));
+
+	status = USM_NTFY_Construct (&MslSrvSubstNotifyObj, MSL_SRV_SUBST_QUEUE_DEPTH, sizeof (MSL_SRV_SUBST_USM_MESSAGE), sizeof (MSL_SRV_SUBST_USM_EVENT), (USM_NOTIFY_PARSER) MslSrvSubstUsmStatusParser, (USM_NOTIFY_CMP) NULL);
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon USM_NTFY_Construct"), (status));
+
+	status = MSM_SPLICER_RegisterEventListener (SplicerEventListener);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_RegisterEventListener"), (status));
+	CurrentLangIdx = 1;
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_SUBST_Start (MSL_SUBST_PARAMS * pSubstParams, MCM_MEDIACONN_HANDLE * mainHandle)
+{
+	SYSTEM_STATUS   status;
+	SUBST_THREAD_MESSAGE msg;
+	bool            isInEndBoundaries;
+
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_Start");
+
+	*mainHandle = MCM_MEDIACONN_HANDLE_INVALID;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("called with mainConnType = %d, scenario = %d master_srv = %d switch Def TimeOut = %d", pSubstParams->mainMediaConnType, pSubstParams->scenarioNo, pSubstParams->masterSrv, pSubstParams->switchDefTimeSendingSec));
+
+	status = MSL_SRV_SYSINIT_SetActivityState (SYSINIT_API_ActivityStateRequestPVR);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_SYSINIT_SetActivityState"), (status));
+
+	MainMediaConnType = pSubstParams->mainMediaConnType;
+
+	if (pSubstParams->mainMediaConnType == MCM_MEDIACONN_TYPE_LIVEVIEWING)
+	{
+		status = StartMainLive (pSubstParams->masterSrv);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon StartLiveSubst"), (status));
+		CurrentPlayListIndex = 0;
+		Mode = MSL_SUBST_MDOE_TIMING;
+		SendingSwitchDefTimout = pSubstParams->switchDefTimeSendingSec;
+		CurrentSpeed = 1000;
+		PlayDirection = FF;
+	}
+	else if (pSubstParams->mainMediaConnType == MCM_MEDIACONN_TYPE_PLAYBACK)
+	{
+		/* running main playback connection */
+		status = OpenPrepareMainPlayCon (pSubstParams->playParams, &pSubstParams->masterSrv);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon OpenPrepareMainPlayCon"), (status));
+		status = RunPlayCon (MainPlayParams.mediaConnHandle, pSubstParams->masterSrv);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon RunPlayCon"), (status));
+		status = MSL_SRV_BEM_MakeVisible (1);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_BEM_MakeVisible"), (status));
+
+		if (pSubstParams->mode == MSL_SUBST_MDOE_TIMING)
+		{
+			Mode = MSL_SUBST_MDOE_TIMING;
+			SendingSwitchDefTimout = pSubstParams->switchDefTimeSendingSec;
+		}
+		else
+		{
+			Mode = MSL_SUBST_MDOE_WINDOW;
+		}
+		CurrentSpeed = pSubstParams->playParams.speed;
+		if (CurrentSpeed < 0)
+		{
+			PlayDirection = REW;
+		}
+		else
+		{
+			PlayDirection = FF;
+		}
+	}
+	else
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Unsupported substitution type %d", pSubstParams->mainMediaConnType));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/* gotta read the config file extract scenario's data, adjust by msl_srv_stream data */
+	status = BuildPlaylist (pSubstParams->masterSrv, pSubstParams->scenarioNo);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon BuildPlaylist"), (status));
+
+	if (pSubstParams->mainMediaConnType == MCM_MEDIACONN_TYPE_PLAYBACK)
+	{
+		SwitchDefTimerPendingSpliceDef = !SetPlayListIndexViaPosition (pSubstParams->playParams.positionMilSeconds, true, &isInEndBoundaries);
+	}
+
+	CurrentState = MSL_SRV_SUBST_STATE_INITIAL;
+	Window.size = 1;
+	Window.low_index = CurrentPlayListIndex;
+	Window.high_index = CurrentPlayListIndex;
+
+	/* sending PlayList ready msg to subst thread */
+	msg.message_type = MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY;
+
+	status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, msg.message_type, &msg, sizeof (SUBST_THREAD_MESSAGE));
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMITC_API_PostEvent"), (status));
+
+	*mainHandle = MainHandle;
+	SendIsTooLateQuery = false;
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_SUBST_RegisterSpliceEventListener (MSL_SRV_SUBST_SPLICER_EVENT_LISTENER event_listener)
+{
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_RegisterSpliceEventListener");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("MSL_SRV_SUBST_RegisterSpliceEventListener(%p)", event_listener));
+
+	SplicerCallbackFn = event_listener;
+
+	return status;
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_SUBST_WaitForEndLiveScenario (MCM_MEDIACONN_HANDLE mainHandle, uint32_t timeout, SYSTEM_STATUS * scenarioStatus)
+{
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_WaitForEndLiveScenario");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("called for main Mcon = [hMC=0x%x], timeout = %d", mainHandle, timeout));
+
+	if (mainHandle != MainHandle)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("mainHandle [hMC=0x%x] does not match to opened subst mainHandle [hMC=0x%x]", mainHandle, MainHandle));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_END_LIVE_SCENARIO, timeout, MSL_SRV_STATUS_OK);
+
+	*scenarioStatus = status;
+
+	if (status == MSL_SRV_STATUS_EVENT_NOT_ARRIVED)
+	{
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_SUBST_End (MCM_MEDIACONN_HANDLE mainHandle)
+{
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_End");
+
+	SUBST_THREAD_MESSAGE threadMsg;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	uint32_t        timeout = 10;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("called for main Mcon = [hMC=0x%x], window size = %d", mainHandle, Window.size));
+
+	if (mainHandle != MainHandle)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("mainHandle [hMC=0x%x] does not match to opened subst mainHandle [hMC=0x%x]", mainHandle, MainHandle));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/* sending msg to thread */
+	threadMsg.message_type = MSL_SRV_SUBST_MESSAGE_END_SUBST;
+	status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, threadMsg.message_type, &threadMsg, sizeof (SUBST_THREAD_MESSAGE));
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMITC_API_PostEvent"), (status));
+
+	status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_END_SUBST, timeout, MSL_SRV_STATUS_OK);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+
+	return MSL_SRV_STATUS_OK;
+
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_SUBST_SetSpeed (MCM_MEDIACONN_HANDLE mainHandle, int32_t speed)
+{
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_SetSpeed");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	SUBST_THREAD_MESSAGE threadMsg;
+	int             timeout = 10;
+
+	if (mainHandle != MainHandle)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("mainHandle [hMC=0x%x] does not match to opened subst mainHandle [hMC=0x%x]", mainHandle, MainHandle));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+	if (Mode == MSL_SUBST_MDOE_TIMING)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Set speed is not supported in timing mode"));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("called for main Mcon [hMC=0x%x], speed = %d, previous speed = %d", mainHandle, speed, CurrentSpeed));
+
+	/* sending msg to thread */
+	threadMsg.message_type = MSL_SRV_SUBST_MESSAGE_SET_SPEED;
+	threadMsg.payload.speed = speed;
+
+	status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, threadMsg.message_type, &threadMsg, sizeof (SUBST_THREAD_MESSAGE));
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMITC_API_PostEvent"), (status));
+
+	status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_SET_SPEED_DONE, timeout, MSL_SRV_STATUS_OK);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_SUBST_SetPosition (MCM_MEDIACONN_HANDLE mainHandle, xint64_t positionMilSeconds)
+{
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_SetPosition");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	SUBST_THREAD_MESSAGE threadMsg;
+	uint32_t        timeout = 10;
+
+	if (mainHandle != MainHandle)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("mainHandle [hMC=0x%x] does not match to opened subst mainHandle [hMC=0x%x]", mainHandle, MainHandle));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+	if (Mode == MSL_SUBST_MDOE_TIMING)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Set position is not supported in timing mode"));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("called for main Mcon = [hMC=0x%x], position = = %llu ms", mainHandle, positionMilSeconds));
+
+	/* sending msg to thread */
+	threadMsg.message_type = MSL_SRV_SUBST_MESSAGE_SET_POSITION;
+	threadMsg.payload.position = positionMilSeconds;
+
+	status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, threadMsg.message_type, &threadMsg, sizeof (SUBST_THREAD_MESSAGE));
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMITC_API_PostEvent"), (status));
+
+	status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_SET_POSITION_DONE, timeout, MSL_SRV_STATUS_OK);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+SYSTEM_STATUS MSL_SRV_SUBST_SetSwitchDefTimeSending (MCM_MEDIACONN_HANDLE mainHandle, uint32_t switchDefTimeSendingSec)
+{
+	SUBST_THREAD_MESSAGE threadMsg;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_SetSwitchDefTimeSending");
+
+	if (mainHandle != MainHandle)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("mainHandle [hMC=0x%x] does not match to opened subst mainHandle [hMC=0x%x]", mainHandle, MainHandle));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	if (Mode == MSL_SUBST_MDOE_WINDOW)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, (" SetSwitchDefTimeSending not supported in window mode"));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/* sending msg to thread */
+	threadMsg.message_type = MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING;
+	threadMsg.payload.switchDefTimeSendingSec = switchDefTimeSendingSec;
+
+	status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, threadMsg.message_type, &threadMsg, sizeof (SUBST_THREAD_MESSAGE));
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMITC_API_PostEvent"), (status));
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+
+SYSTEM_STATUS MSL_SRV_SUBST_ChangeAudio (bool bSendDummyLangIdx)
+{
+	int             i;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_DECLARE_FUNCTION ("MSL_SRV_SUBST_ChangeAudio");
+
+	if (MainMediaConnType != MCM_MEDIACONN_TYPE_LIVEVIEWING)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Audio chage is supported in live only!"));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/*changing language index */
+	ChangeLangIdx (bSendDummyLangIdx);
+
+	/* changing main audio */
+
+	status = AudioChangeOfSingleMcon (MainHandle);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon AudioChangeOfSingleMcon", MainHandle), (status));
+
+	/* scanning all opened SUBST mcons and chaging audio by sending SCSI object with a different language index */
+	for (i = Window.low_index; i <= Window.high_index; i++)
+	{
+		if (i >= 0 && i < PlayListSize)
+		{
+			if (PlayList[i].toKind == MSL_SUBST_TP_KIND_AD && PlayList[i].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID)
+			{
+				status = AudioChangeOfSingleMcon (PlayList[i].toPlayParams.mediaConnHandle);
+				MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon AudioChangeOfSingleMcon [hMC=0x%x] ", PlayList[i].toPlayParams.mediaConnHandle), (status));
+			}
+		}
+	}
+
+	return status;
+
+}
+
+/*****************************************************************************\
+\Private Function Implementations
+\*****************************************************************************/
+static SYSTEM_STATUS AudioChangeOfSingleMcon (MCM_MEDIACONN_HANDLE mediaConnHandle)
+{
+	SYSTEMOBJECT_HANDLE scsi_msoHandle = SYSTEMOBJECT_HANDLE_INVALID;
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_DECLARE_FUNCTION ("AudioChangeOfSingleMcon");
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Going to change audio of mcon [hMC=0x%x], LangIdx[%d].", mediaConnHandle, CurrentLangIdx));
+
+	status = MSL_SRV_STREAM_ChangeAudio (mediaConnHandle, CurrentLangIdx, &scsi_msoHandle);
+
+	if (SYSTEM_STATUS_IS_OK (status) && scsi_msoHandle != SYSTEMOBJECT_HANDLE_INVALID)
+	{
+
+		status = HandleSystemExceptionsofSCSI (scsi_msoHandle, mediaConnHandle);
+		if (!SYSTEM_STATUS_IS_OK (status))
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to parse SCSI object  (audio change) for mcon [hMC=0x%x]. status[0x%X]", mediaConnHandle, status));
+			status = MSL_SRV_STATUS_NOT_OK;
+		}
+	}
+	else
+	{
+		status = MSL_SRV_STATUS_NOT_OK;
+	}
+
+	if (scsi_msoHandle != SYSTEMOBJECT_HANDLE_INVALID)
+	{
+		SYSTEMOBJECT_Delete (scsi_msoHandle);
+	}
+	return status;
+}
+
+/*****************************************************************************/
+static SYSTEM_STATUS HandleSystemExceptionsofSCSI (SYSTEMOBJECT_HANDLE msoHandle, MCM_MEDIACONN_HANDLE mediaConnHandle)
+{
+	SYSTEM_STATUS   returnStatus = MSL_SRV_STATUS_OK;
+
+#ifdef ADSMART_WP1795
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	uint32_t        tempIntPropValueType = 0;
+	uint32_t        tempIntPropValueReason = 0;
+	int             i;
+	int             timeout = 10;
+
+	DIAG_DECLARE_FUNCTION ("HandleSystemExceptionsofSCSI");
+
+	if (MainHandle == mediaConnHandle)
+	{
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Not parsing SCSI for main mcon  [hMC=0x%x]", mediaConnHandle));
+		return MSL_SRV_STATUS_OK;
+	}
+	/* Get Streaming status type */
+	status = SYSTEMOBJECT_GetInteger (msoHandle, SYSTEMOBJECT_MSSI_PROPID_I_TYPE, &tempIntPropValueType);
+	switch (status)
+	{
+		case SYSTEMOBJECT_STATUS_OK:
+			DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Streaming Status Type = %d", tempIntPropValueType));
+			break;
+		case SYSTEMOBJECT_STATUS_PROPERTY_NOT_SET:
+			DIAG_LOG_WARN (MslSrvSubstDiagSeg, ("Streaming Status Type not set."));
+			break;
+		default:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to get Streaming Status Type"));
+			/* returnStatus = MSL_SRV_STATUS_NOT_OK;  */
+			break;
+	}
+
+	/* Get Streaming status reason */
+	status = SYSTEMOBJECT_GetInteger (msoHandle, SYSTEMOBJECT_MSSI_PROPID_I_REASON, &tempIntPropValueReason);
+	switch (status)
+	{
+		case SYSTEMOBJECT_STATUS_OK:
+			DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Streaming Status Reason = %d [%s]", tempIntPropValueReason, MSL_SRV_CONVERT_SystemExceptionType2Str (tempIntPropValueReason)));
+			if (tempIntPropValueReason == SYSTEM_EXCEPTION_TYPE_MISSING_AUDIO_PID && tempIntPropValueType == SYSTEMOBJECT_MSSI_TYPE_STREAMING_STOPPED)
+			{
+				/* destroying all open mcons */
+				for (i = Window.low_index; i <= Window.high_index; i++)
+				{
+					if (i >= 0 && i < PlayListSize)
+					{
+						if (PlayList[i].toKind == MSL_SUBST_TP_KIND_AD && PlayList[i].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID)
+						{
+
+							DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("About to DESTROY subst mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+
+							status = MSL_SRV_CONN_PLAY_Destroy (PlayList[i].toPlayParams.mediaConnHandle);
+							MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_Destroy"), (status));
+
+							status = MSL_SRV_MDM_DeleteMdmHandle (PlayList[i].toPlayParams.mdmHandle);
+							MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_MDM_DeleteMdmHandle"), (status));
+
+							status = MSL_SRV_MFS_CloseVfile (PlayList[i].toPlayParams.playVfileHandle);
+							MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_MFS_CloseVfile"), (status));
+
+							status = SYSTEMLOCATOR_Delete (PlayList[i].toPlayParams.playDestLocator);
+							MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMLOCATOR_Delete"), (status));
+
+							PlayList[i].toPlayParams.mediaConnHandle = MCM_MEDIACONN_HANDLE_INVALID;
+
+						}
+
+						/* closing current AD playback, need to get stop notification --???? do we need it ???? */
+						if (i == (CurrentPlayListIndex - 1) && (CurrentState == MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF) && (MainMediaConnType == MCM_MEDIACONN_TYPE_LIVEVIEWING))
+						{
+							status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_STOP, timeout, MSL_SRV_STATUS_OK);
+							if (!SYSTEM_STATUS_IS_OK (status))
+							{
+								returnStatus = MSL_SRV_STATUS_NOT_OK;
+								DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_STOP) of mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+							}
+						}
+
+					}
+				}
+				/*reseting MS playlist (cont. with the main maon) */
+				status = MSM_SPLICER_SubstitutionReset (MainHandle);
+				MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_SubstitutionReset "), (status));
+
+			}
+			break;
+		case SYSTEMOBJECT_STATUS_PROPERTY_NOT_SET:
+			DIAG_LOG_WARN (MslSrvSubstDiagSeg, ("Streaming Status Reason not set."));
+			break;
+		default:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to get Streaming Status Reason"));
+			/* returnStatus = MSL_SRV_STATUS_NOT_OK;  */
+			break;
+	}
+#endif
+	return returnStatus;
+}
+
+/*****************************************************************************/
+
+static void ChangeLangIdx (bool bSendDummyLangIdx)
+{
+	DIAG_DECLARE_FUNCTION ("ChangeLangIdx");
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("CurrentLangIdx before change: %d", CurrentLangIdx));
+
+	if (!bSendDummyLangIdx)
+	{
+		CurrentLangIdx = (CurrentLangIdx == 1) ? 2 : 1;
+	}
+	else
+	{
+		CurrentLangIdx = (uint32_t) MSL_SRV_SUBST_DUMMY_LANG_IDX;
+	}
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("CurrentLangIdx changed to: %d", CurrentLangIdx));
+
+	return;
+
+}
+
+/*****************************************************************************/
+
+static void    *MslSrvSubstMainThread (void *args)
+{
+	SUBST_THREAD_MESSAGE message;
+	MSL_SRV_SUBST_MESSAGE_TYPE msg_type = MSL_SRV_SUBST_MESSAGE_NULL;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	uint32_t        payload_size = 0;
+
+	DIAG_DECLARE_FUNCTION ("MslSrvSubstMainThread");
+	DIAG_LOG_FN_ENTRY (MslSrvSubstDiagSeg);
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Running the subst thread..."));
+
+	/* remove warnings about unused args */
+	args = args;
+	memset (&message, 0, sizeof (message));
+
+	while (1)
+	{
+		/* wait for message */
+		status = SYSTEMITC_API_PendEvent (&MslSubstItcQueue, SYSTEMITC_API_PEND_FOREVER);
+
+		if (status == SYSTEMITC_OK)
+		{
+			/* read message */
+			payload_size = sizeof (SUBST_THREAD_MESSAGE);
+			status = SYSTEMITC_API_ReadEvent (&MslSubstItcQueue, &msg_type, (void *) &message, &payload_size);
+		}
+
+		DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("SUBST in fsm state = %s msg = %s", SubstFsmStateToString (CurrentState), SubstMsgTypeToString (msg_type)));
+
+		/*  case current state */
+		switch (CurrentState)
+		{
+			case MSL_SRV_SUBST_STATE_INITIAL:
+				status = FsmInitialState (&message);
+				break;
+
+			case MSL_SRV_SUBST_STATE_WAIT_FOR_TIMER:
+				status = FsmWaitForTimerState (&message);
+				break;
+
+			case MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF:
+				status = FsmWaitForSwitchDefState (&message);
+				break;
+
+			case MSL_SRV_SUBST_STATE_IDLE:
+				status = FsmIdleState (&message);
+				break;
+
+			case MSL_SRV_SUBST_STATE_ERROR:
+				status = FsmErrorState (&message);
+				break;
+
+			case MSL_SRV_SUBST_STATE_UNDEF:
+			case MSL_SRV_SUBST_STATE_LAST:
+			default:
+				/*  Unrecognized message arrived  */
+				DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Illegale state, ignoring msg"));
+				break;
+		}
+		if (status != MSL_SRV_STATUS_OK)
+		{
+			ReportErrorAndGoToErrorState ("Error in state machine");
+		}
+
+	}			/*  main loop  */
+	DIAG_LOG_FN_EXIT (MslSrvSubstDiagSeg, 0);
+
+	return NULL;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS FsmInitialState (SUBST_THREAD_MESSAGE * msg)
+{
+	DIAG_DECLARE_FUNCTION ("FsmInitialState");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	switch (msg->message_type)
+	{
+		case MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY:
+			/* end of PlayList - nothing to do - shouldn't happen in live
+			   can happen if starting playback after the last AD */
+			if ((CurrentPlayListIndex >= PlayListSize) || (CurrentPlayListIndex < 0))
+			{
+				CurrentState = MSL_SRV_SUBST_STATE_IDLE;
+			}
+			else
+			{
+				sleep (2);	/* in order to start playback/live display, so the call to MPM_DEVICE_GetVideoDecoderPTS will return displayed pts */
+				if (MainMediaConnType == MCM_MEDIACONN_TYPE_LIVEVIEWING)
+				{
+					CurrentState = MSL_SRV_SUBST_STATE_WAIT_FOR_TIMER;
+					status = WaitForFirstLivePts ();
+					MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForFirstLivePts "), (status));
+				}
+				else	/* playabck */
+				{
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("In Playback mode. calling SendSwitchDef func"));
+					status = SendSwitchDef ();	/* in playback working in window mode, no need to wait for sending switch def */
+					MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SendSwitchDef"), (status));
+				}
+			}
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_END_SUBST:
+		case MSL_SRV_SUBST_MESSAGE_SET_POSITION:
+		case MSL_SRV_SUBST_MESSAGE_SET_SPEED:
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE:
+		case MSL_SRV_SUBST_MESSAGE_TOO_LATE:
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT:
+		case MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT:
+		case MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING:
+		case MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("unexpected message %s for this state", SubstMsgTypeToString (msg->message_type)));
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_LAST:
+		case MSL_SRV_SUBST_MESSAGE_NULL:
+		default:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Illegale message type[%d]", msg->message_type));
+			return MSL_SRV_STATUS_NOT_OK;
+
+	}
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS FsmWaitForTimerState (SUBST_THREAD_MESSAGE * msg)
+{
+	DIAG_DECLARE_FUNCTION ("FsmWaitForTimerState");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	switch (msg->message_type)
+	{
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT:
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Got switch def time out msg"));
+			status = SendSwitchDef ();
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SendSwitchDef "), (status));
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT:
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Got live pts time out msg"));
+			status = WaitForFirstLivePts ();
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForFirstLivePts "), (status));
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_END_SUBST:
+			EndSubst ();
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING:
+			SendingSwitchDefTimout = msg->payload.switchDefTimeSendingSec;
+			/* calculate a new timeout for sending switch def */
+			if (SwitchDefAlarmHandle != SYSTEMALARM_HANDLE_ILLEGAL)
+			{
+				status = SYSTEMALARM_Cancel (SwitchDefAlarmHandle);
+				SwitchDefAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+				MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMALARM_Cancel"), (status));
+				status = CalculateSwitchDefTimeSendingAndSetTimer ();
+				MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CalculateSwitchDefTimeSendingAndSetTimer "), (status));
+			}
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS:
+			PollSplicePoints (msg->payload.service);
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY:
+		case MSL_SRV_SUBST_MESSAGE_SET_POSITION:
+		case MSL_SRV_SUBST_MESSAGE_SET_SPEED:
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE:
+		case MSL_SRV_SUBST_MESSAGE_TOO_LATE:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("unexpected message %s for this state", SubstMsgTypeToString (msg->message_type)));
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_NULL:
+		case MSL_SRV_SUBST_MESSAGE_LAST:
+		default:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Illegale message type[%d]", msg->message_type));
+			return MSL_SRV_STATUS_NOT_OK;
+
+	}
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS FsmWaitForSwitchDefState (SUBST_THREAD_MESSAGE * msg)
+{
+	DIAG_DECLARE_FUNCTION ("FsmWaitForSwitchDefState");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	MSL_SRV_SUBST_USM_MESSAGE usmMsg;
+
+	switch (msg->message_type)
+	{
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE:
+
+			if (PlayDirection == FF)
+			{
+				DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Got switch def done, from_mcon [hMC=0x%x],to_mcon [hMC=0x%x]", PlayList[CurrentPlayListIndex].switchPoint.from_mcon, PlayList[CurrentPlayListIndex].switchPoint.to_mcon));
+			}
+			else
+			{
+				DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Got switch def done, from_mcon [hMC=0x%x],to_mcon [hMC=0x%x]", PlayList[CurrentPlayListIndex].switchPoint.to_mcon, PlayList[CurrentPlayListIndex].switchPoint.from_mcon));
+			}
+
+			/* cancel error timer */
+			status = SYSTEMALARM_Cancel (SwitchDefAlarmHandle);
+			SwitchDefAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMALARM_Cancel"), (status));
+
+			if (msg->payload.status == MSL_SRV_STATUS_OK)
+			{
+				sleep (4);	/* in order to be sure that the decoder performs the switch */
+				/* end of PlayList - nothing to do */
+				if ((CurrentPlayListIndex + PlayDirection >= PlayListSize) || (CurrentPlayListIndex + PlayDirection < 0))
+				{
+					/* in live - reaching to end of playlist - meaning end of scenario */
+					if (MainMediaConnType == MCM_MEDIACONN_TYPE_LIVEVIEWING)
+					{
+						usmMsg.event = MSL_SRV_SUBST_USM_EVENT_END_LIVE_SCENARIO;
+						usmMsg.status = MSL_SRV_STATUS_OK;
+						USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+					}
+					CurrentState = MSL_SRV_SUBST_STATE_IDLE;
+				}
+				else if (Mode == MSL_SUBST_MDOE_WINDOW)
+				{
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("CurrentPlayListIndex before changes is %d", CurrentPlayListIndex));
+					CurrentPlayListIndex += PlayDirection;
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("CurrentPlayListIndex after changes is %d", CurrentPlayListIndex));
+					/* next switch is out of Window */
+					if (CurrentPlayListIndex > Window.high_index || CurrentPlayListIndex < Window.low_index)
+					{
+						DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Next switch is out of window"));
+						status = SendSwitchDef ();
+						MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SendSwitchDef"), (status));
+					}
+					else	/* next switch is In window */
+					{
+						DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Next switch is in window"));
+						/* calculate next switch  def timeout, and set timer */
+						status = CalculateSwitchDefTimeOutAndSetTimer ();
+						MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CalculateSwitchDefTimeOutAndSetTimer"), (status));
+					}
+				}
+				else	/* timing mode */
+				{
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Timing mode..."));
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("CurrentPlayListIndex is %d", CurrentPlayListIndex));
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("PlayList[CurrentPlayListIndex (%d)].switchPoint.to_mcon = [hMC=0x%x]", CurrentPlayListIndex, PlayList[CurrentPlayListIndex].switchPoint.to_mcon));
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("PlayList[CurrentPlayListIndex (%d)].switchPoint.from_mcon = [hMC=0x%x]", CurrentPlayListIndex, PlayList[CurrentPlayListIndex].switchPoint.from_mcon));
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("PlayList[CurrentPlayListIndex + PlayDirection (%d)].switchPoint.from_mcon = [hMC=0x%x]", CurrentPlayListIndex + PlayDirection, PlayList[CurrentPlayListIndex + PlayDirection].switchPoint.from_mcon));
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("PlayList[CurrentPlayListIndex + PlayDirection (%d)].switchPoint.to_mcon = [hMC=0x%x]", CurrentPlayListIndex + PlayDirection, PlayList[CurrentPlayListIndex + PlayDirection].switchPoint.to_mcon));
+
+					/* in case that getting SWITCH DEF DONE message from MS about moving back to main, need to close the AD mcon */
+					if (PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_AD && PlayList[CurrentPlayListIndex - PlayDirection].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID)
+					{
+						PrintWindow ();
+						DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("About to close subst mcon [hMC=0x%x]", PlayList[CurrentPlayListIndex - PlayDirection].toPlayParams.mediaConnHandle));
+						status = MSL_SRV_CONN_PLAY_End (&(PlayList[CurrentPlayListIndex - PlayDirection].toPlayParams));
+						MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_End"), (status));
+						PlayList[CurrentPlayListIndex - PlayDirection].toPlayParams.mediaConnHandle = MCM_MEDIACONN_HANDLE_INVALID;
+					}
+					CurrentPlayListIndex += PlayDirection;
+					status = CalculateSwitchDefTimeSendingAndSetTimer ();
+					MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CalculateSwitchDefTimeSendingAndSetTimer "), (status));
+					CurrentState = MSL_SRV_SUBST_STATE_WAIT_FOR_TIMER;
+				}
+
+			}
+			else	/* error */
+			{
+				ReportErrorAndGoToErrorState ("Switch def CB returns with error");
+			}
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT:
+			ReportErrorAndGoToErrorState ("Switch def CB wasnt arrive until timout");
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_END_SUBST:
+			EndSubst ();
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_SET_SPEED:
+		case MSL_SRV_SUBST_MESSAGE_SET_POSITION:
+			/* cancel error timer */
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Canceling SYSTEMALARM for SwitchDefAlarmHandle ... "));
+			status = SYSTEMALARM_Cancel (SwitchDefAlarmHandle);
+			SwitchDefAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMALARM_Cancel"), (status));
+
+			/* set position */
+			if (msg->message_type == MSL_SRV_SUBST_MESSAGE_SET_POSITION)
+			{
+				status = SetPosition (msg->payload.position);
+				usmMsg.event = MSL_SRV_SUBST_USM_EVENT_SET_POSITION_DONE;
+			}
+			else	/* set speed */
+			{
+				status = SetSpeed (msg->payload.speed);
+				usmMsg.event = MSL_SRV_SUBST_USM_EVENT_SET_SPEED_DONE;
+			}
+
+			/* report notification status */
+			usmMsg.status = status;
+			USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SetPosition"), (status));
+
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Current PlayList Index = %d", CurrentPlayListIndex));
+			/* need to wait for switch def */
+			if ((CurrentPlayListIndex < PlayListSize) && (CurrentPlayListIndex >= 0))
+			{
+				/* calculate next switch  def timeout, and set timer */
+				status = CalculateSwitchDefTimeOutAndSetTimer ();
+				MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CalculateSwitchDefTimeOutAndSetTimer"), (status));
+			}
+			else	/* end of PlayList - nothing to do */
+			{
+				DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("In FsmWaitForSwitchDefState end of PlayList - nothing to do"));
+				CurrentState = MSL_SRV_SUBST_STATE_IDLE;
+			}
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_TOO_LATE:
+			if (SendingSwitchDefTimout <= ASSET_END_BOUNDARY && Mode == MSL_SUBST_MDOE_WINDOW)	/*too late message can be treated only in Playback mode */
+			{
+				status = TooLateEventHandling ();
+				MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon TooLateEventHandling"), (status));
+
+			}
+			else	/* error */
+			{
+				ReportErrorAndGoToErrorState ("Unexpected MSG - MSL_SRV_SUBST_MESSAGE_TOO_LATE");
+			}
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING:
+			SendingSwitchDefTimout = msg->payload.switchDefTimeSendingSec;
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS:
+			PollSplicePoints (msg->payload.service);
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY:
+		case MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("unexpected message %s for this state", SubstMsgTypeToString (msg->message_type)));
+			return MSL_SRV_STATUS_NOT_OK;
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_NULL:
+		case MSL_SRV_SUBST_MESSAGE_LAST:
+		default:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Illegale message type[%d]", msg->message_type));
+			return MSL_SRV_STATUS_NOT_OK;
+
+	}
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS FsmIdleState (SUBST_THREAD_MESSAGE * msg)
+{
+	DIAG_DECLARE_FUNCTION ("FsmIdleState");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	MSL_SRV_SUBST_USM_MESSAGE usmMsg;
+
+	switch (msg->message_type)
+	{
+		case MSL_SRV_SUBST_MESSAGE_END_SUBST:
+			EndSubst ();
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_SET_SPEED:
+		case MSL_SRV_SUBST_MESSAGE_SET_POSITION:
+			if (msg->message_type == MSL_SRV_SUBST_MESSAGE_SET_POSITION)
+			{
+				status = SetPosition (msg->payload.position);
+				usmMsg.event = MSL_SRV_SUBST_USM_EVENT_SET_POSITION_DONE;
+			}
+			else	/* set speed */
+			{
+				status = SetSpeed (msg->payload.speed);
+				usmMsg.event = MSL_SRV_SUBST_USM_EVENT_SET_SPEED_DONE;
+			}
+
+			usmMsg.status = status;
+			USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SetPosition"), (status));
+
+			/* need to wait for switch def */
+			if ((CurrentPlayListIndex < PlayListSize) && (CurrentPlayListIndex >= 0))
+			{
+				CurrentState = MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF;
+				/* next switch is out of Window */
+				if (CurrentPlayListIndex > Window.high_index || CurrentPlayListIndex < Window.low_index)
+				{
+					DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Next switch is out of window"));
+					status = SendSwitchDef ();
+					MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SendSwitchDef"), (status));
+				}
+				else	/* next switch is In window */
+				{
+					DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Next switch is in window"));
+					/* calculate next switch  def timeout, and set timer */
+					status = CalculateSwitchDefTimeOutAndSetTimer ();
+					MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CalculateSwitchDefTimeOutAndSetTimer"), (status));
+				}
+			}
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING:
+			SendingSwitchDefTimout = msg->payload.switchDefTimeSendingSec;
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS:
+			PollSplicePoints (msg->payload.service);
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY:
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE:
+		case MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT:
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT:
+		case MSL_SRV_SUBST_MESSAGE_TOO_LATE:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("unexpected message %s for this state", SubstMsgTypeToString (msg->message_type)));
+			return MSL_SRV_STATUS_NOT_OK;
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_NULL:
+		case MSL_SRV_SUBST_MESSAGE_LAST:
+		default:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Illegale message type[%d]", msg->message_type));
+			return MSL_SRV_STATUS_NOT_OK;
+	}
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS FsmErrorState (SUBST_THREAD_MESSAGE * msg)
+{
+	DIAG_DECLARE_FUNCTION ("FsmErrorState");
+
+	switch (msg->message_type)
+	{
+		case MSL_SRV_SUBST_MESSAGE_END_SUBST:
+			EndSubst ();
+			break;
+
+		case MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY:
+		case MSL_SRV_SUBST_MESSAGE_SET_POSITION:
+		case MSL_SRV_SUBST_MESSAGE_SET_SPEED:
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE:
+		case MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT:
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT:
+		case MSL_SRV_SUBST_MESSAGE_TOO_LATE:
+		case MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING:
+		case MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("In error state. ignoring msg %s", SubstMsgTypeToString (msg->message_type)));
+			break;	/* ignoring all msg */
+
+		case MSL_SRV_SUBST_MESSAGE_NULL:
+		case MSL_SRV_SUBST_MESSAGE_LAST:
+		default:
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Illegale message type[%d]", msg->message_type));
+			break;
+	}
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS StartMainLive (MSL_SRV_STREAM_SVL masterSrv)
+{
+	DIAG_DECLARE_FUNCTION ("StartMainLive");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Starting LIVE substitution"));
+
+	strcpy (MainLiveParams.jobName, "Live");
+	status = MSL_SRV_CONN_LIVE_Start (masterSrv, &MainLiveParams);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_LIVE_Start"), (status));
+
+	status = MSM_SPLICER_SubstitutionStart (MainLiveParams.mediaConnHandle, MCM_MEDIACONN_TYPE_LIVEVIEWING);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_SubstitutionStart"), (status));
+
+	MainHandle = MainLiveParams.mediaConnHandle;
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+
+static SYSTEM_STATUS TooLateEventHandling (void)
+{
+
+	DIAG_DECLARE_FUNCTION ("TooLateEventHandling");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	int             NextPlayListIndex = CurrentPlayListIndex + PlayDirection;
+	int             from_pl_idx = -1;
+	int             to_pl_idx = -1;
+
+	SendIsTooLateQuery = false;
+
+	/*reseting MS playlist */
+	status = MSM_SPLICER_SubstitutionReset (MainHandle);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_SubstitutionReset "), (status));
+
+	/*closing all subst mcons */
+	status = CloseOpenedSubstCons_No_Main ();
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CloseOpenedSubstCons_No_Main "), (status));
+
+	/* checking if the next splice does exist in the playlist */
+	if (NextPlayListIndex >= 0 && NextPlayListIndex < PlayListSize)
+	{
+		/* checking if the next index is defined */
+		if (xint64_t_cmp (&(PlayList[NextPlayListIndex].switchPoint.main_transition_point.shrec_msec_position), &i64zero) != 0)
+		{
+			/* TODO: check if it's true?!?!? */
+			if (PlayDirection == FF)
+			{
+				from_pl_idx = CurrentPlayListIndex;
+				to_pl_idx = NextPlayListIndex;
+			}
+			else
+			{
+				from_pl_idx = NextPlayListIndex;
+				to_pl_idx = CurrentPlayListIndex;
+			}
+
+			status = MSM_SPLICER_IsSwitchPointDefTooLate (MainHandle, from_pl_idx, to_pl_idx, PlayList[NextPlayListIndex].switchPoint.main_transition_point.shrec_msec_position, PlayList[NextPlayListIndex].switchPoint.main_transition_point.shrec_packet_number, IsTooLateCB);
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_IsSwitchPointDefTooLate"), (status));
+			DIAG_LOG_INFO ((MslSrvSubstDiagSeg), ("Called MSM_SPLICER_IsSwitchPointDefTooLate from entryId %d to entryId %d. main mcon [hMC=0x%x] ", from_pl_idx, to_pl_idx, MainHandle));
+
+		}
+		else		/* if the next splice has not been defined yet, need to wait till the next update */
+		{
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("the next splice is not defined yet (NextPlayListIndex = %d). waiting for MDI...", NextPlayListIndex));
+
+			SendIsTooLateQuery = true;
+			/* TODO!!!!: need to trigger MSM_SPLICER_IsSwitchPointDefTooLate again when we got an interrupt from MDI about new data in cache */
+
+		}
+	}
+	else			/* next splice not in scope ( end of PlayList - nothing to do ) */
+	{
+		CurrentState = MSL_SRV_SUBST_STATE_IDLE;
+	}
+
+	return status;
+
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS OpenPrepareMainPlayCon (MSL_SUBST_PLAYBACK_PARAMS playParams, MSL_SRV_STREAM_SVL * svc)
+{
+	DIAG_DECLARE_FUNCTION ("OpenPrepareMainPlayCon");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	int             i = 0,
+		j = 0;
+	uint16_t        retcount = 0;
+	MSM_POSITION    position = { {MSM_REF_POINT_VSTART, playParams.positionMilSeconds}, 0, 0, 0 };
+	MSM_UNITS       units = MSM_UNIT_V_OFFSET;
+	MSL_SRV_STREAM_SVL serviceId;
+
+	/* Initializing arrays */
+	memset (myass, 0, sizeof (myass));
+	memset (sparr, 0, sizeof (sparr));
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Openning PLAYBACK substitution. storageName = %s, fileName = %s, position = %llu ms, speed = %d,myass size =%d, sparr size =%d,position addr = %x", playParams.storageName, playParams.fileName, playParams.positionMilSeconds, playParams.speed, sizeof (myass), sizeof (sparr)));
+
+	strcpy (MainPlayParams.storageName, playParams.storageName);
+	strcpy (MainPlayParams.fileName, playParams.fileName);
+	MainPlayParams.mediaConnType = MCM_MEDIACONN_TYPE_PLAYBACK;
+
+	/* Get service ID of recording - needed to determine the splice points */
+	status = MSL_SRV_CONN_RECORD_GetVfileServiceId (playParams.storageName, playParams.fileName, &serviceId);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_RECORD_GetVfileServiceId"), (status));
+	*svc = serviceId;
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Recording's serviceId = %d", serviceId));
+
+	status = MSL_SRV_CONN_PLAY_OpenPrepare (units, position, playParams.speed, &MainPlayParams);
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_OpenPrepare"), (status));
+
+	/* get splice point assignments for this playback */
+	status = MSM_INDEXER_OpenIndexByMCMHandle (MainPlayParams.mediaConnHandle, (uint8_t *) MSL_SRV_CONN_RECORD_SPLICING_INDEX_NAME, &MsmIndexerHandle);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_INDEXER_OpenIndexByMCMHandle"), (status));
+
+	for (i = 0; i < MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE; ++i)
+	{
+		myass[i].pData = (uint8_t *) & sparr[i];
+		myass[i].data_length = sizeof (MSL_SRV_STREAM_SPLICE_POINT);
+	}
+
+	status = MSM_INDEXER_GetNextAssignmentsFromPacket (MsmIndexerHandle, i64zero, (uint16_t) MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE, myass, &retcount);
+	MSL_CHECK_STATUS (MslSrvSubstDiagSeg, ("Failed upon MSM_INDEXER_GetNextAssignmentsFromPacket"), status);
+	if (retcount == 0)
+	{
+		DIAG_LOG_WARN (MslSrvSubstDiagSeg, ("No assignments stored in MSM_INdexer for this recording - this probably indicates an error unless it's the review buffer"));
+/*               return MSL_SRV_STATUS_NOT_OK; */
+	}
+	if (retcount >= MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE)
+	{
+
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("assginments for this recording (%d) is higher then limit(%d)", retcount, MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	j = 0;
+	/* save splice point assignments in msl_srv_stream_splices structure */
+	for (i = 0; i < retcount; i++)
+	{
+		/* there are some drivers which gives 2 splicing points events for one splicing points -
+		   (packet before splicing and splicing point itself),holding only the splicing point */
+		if ((i != retcount - 1) && (sparr[i + 1].packet_number - (sparr[i].packet_number) <= 5) && (sparr[i + 1].packet_number - (sparr[i].packet_number) >= 0))
+		{
+			i++;
+		}
+		msl_srv_stream_splices[serviceId].splice_point[j].packet_number = sparr[i].packet_number;
+		memcpy (&msl_srv_stream_splices[serviceId].splice_point[j].position, &sparr[i].position, sizeof (MSM_VFILE_POSITION));
+		DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("update position of splice %d on service %d to packet %llu (0x%llx) position = %llu", j, serviceId, msl_srv_stream_splices[serviceId].splice_point[j].packet_number, msl_srv_stream_splices[serviceId].splice_point[j].packet_number, msl_srv_stream_splices[serviceId].splice_point[j].position.offset));
+		j++;
+	}
+
+	MainHandle = MainPlayParams.mediaConnHandle;
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS RunPlayCon (MCM_MEDIACONN_HANDLE mediaConnHandle, MSL_SRV_STREAM_SVL svc)
+{
+	DIAG_DECLARE_FUNCTION ("RunPlayCon");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	uint32_t        timeout = 10;
+	SYSTEM_EXCEPTION_Type stateStatus;
+
+	status = MSL_SRV_CONN_PLAY_Run (mediaConnHandle);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_Run"), (status));
+
+	status = MSL_SRV_CONN_PLAY_WaitForState (mediaConnHandle, MCM_MEDIACONN_STATE_RUNNING, timeout, &stateStatus);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_WaitForState"), (status));
+	if (stateStatus != SYSTEM_EXCEPTION_TYPE_NO_EXCEPTION)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to validate NO EXEPTION"));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/* set timer to poll for new splice point defs */
+	if ((PollMetadataAlarmHandle == SYSTEMALARM_HANDLE_ILLEGAL) && (svc != MSL_SRV_STREAM_SVL_INVALID))
+	{
+		status = SetTimer (MSL_SRV_SUBST_POLL_MDI_SECS, PollMetadataCb, &PollMetadataAlarmHandle, svc);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SetTimer"), (status));
+	}
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS SetTimer (SYSTEMTIME_TIMEDATE timeout, SYSTEMALARM_Callback cb, SYSTEMALARM_ALARM_HANDLE * handle, uint32_t user_data)
+{
+	DIAG_DECLARE_FUNCTION ("SetTimer");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	SYSTEMALARM_ALARM_INFO alarmInfo;
+
+	alarmInfo.alarm_data.rel_info.user_data = user_data;
+	alarmInfo.alarm_data.rel_info.timeout = timeout * 1000;	/* function gets timeout in mili seconds */
+	alarmInfo.alarm_data.rel_info.callback = cb;
+	alarmInfo.alarm_data.rel_info.is_repeating = false;
+	alarmInfo.is_absolute = false;
+
+	status = SYSTEMALARM_Set (&alarmInfo, handle);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMALARM_Set"), (status));
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS CalculateSwitchDefTimeSendingAndSetTimer (void)
+{
+	DIAG_DECLARE_FUNCTION ("CalculateSwitchDefTimeSendingAndSetTimer");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	int             timeoutInt;
+	int             nextTpTime;
+	SYSTEMTIME_TIMEDATE timeout = 0;
+	MSM_PTS         currentMsmPts;
+	MSM_PTS         nextTpPts;
+	ClockValue      stc;
+
+	status = GetCurrentPts (&currentMsmPts);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon GetCurrentPts"), (status));
+
+	GetCurrentStreamTime (&stc);
+
+	nextTpPts = PlayList[CurrentPlayListIndex].switchPoint.from_transition_point.pts;
+	nextTpTime = (nextTpPts - currentMsmPts) / 90000;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Current PTS displayed = 0x%09llx, Current STC: 0x%09llx, Next transition point PTS = 0x%09llx.", currentMsmPts, stc, nextTpPts));
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Next transition point is in %d seconds", nextTpTime));
+
+	timeoutInt = nextTpTime - SendingSwitchDefTimout;
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("timeoutInt is in %d seconds", timeoutInt));
+
+	if (timeoutInt > 0)
+	{
+		timeout = timeoutInt;
+	}
+	else
+	{
+		if (nextTpTime > 0)
+		{
+			timeout = 0;
+		}
+		else
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Error in timeout calculation, Current PTS dislpayed = 0x%09llx Current STC: 0x%09llx, Next transition point PTS = 0x%09llx", currentMsmPts, stc, nextTpPts));
+			return MSL_SRV_STATUS_NOT_OK;
+		}
+	}
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("timeout for sending switch def = %d seconds", timeout));
+
+	/* set timer to switch def sending */
+	status = SetTimer (timeout, TimerCb, &SwitchDefAlarmHandle, 0);	/* igadiyan: may to set the user data value as const in case that it's not in use */
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SetTimer"), (status));
+
+	return MSL_SRV_STATUS_OK;
+
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS SendSwitchDef (void)
+{
+	DIAG_DECLARE_FUNCTION ("SendSwitchDef");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	SYSTEMTIME_TIMEDATE timeout = 0;
+	int             i = 0;
+	MSM_UNITS       msm_units;
+	MSM_POSITION    msm_position;
+
+	/* in playback mode, need to check if the next switchdef is defined */
+	if (MainMediaConnType != MCM_MEDIACONN_TYPE_LIVEVIEWING)
+	{
+		/* Get current position in stream */
+		status = MSL_SRV_CONN_PLAY_GetPosition (MainHandle, MSM_UNIT_V_OFFSET, MSM_REF_POINT_VSTART);
+		if (!SYSTEM_STATUS_IS_OK (status))
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("MSL_SRV_CONN_PLAY_GetPosition failed"));
+			return status;
+		}
+		status = MSL_SRV_CONN_PLAY_WaitForPosition (MainHandle, MSM_SP_NFY_REASON_QUERY, MSM_SP_STATUS_OK, MSL_SRV_GET_POS_TIMEOUT, &msm_units, &msm_position);
+
+		if (!SYSTEM_STATUS_IS_OK (status))
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("MSL_SRV_CONN_PLAY_WaitForPosition failed fater calling MSL_SRV_CONN_PLAY_GetPosition"));
+			return status;
+		}
+
+		/* Recalculate CurrentPlayListIndex by calling SetPlayListIndexViaPosition() */
+		SwitchDefTimerPendingSpliceDef = !IsNextSwitchPointDefined (msm_position.vfile_offset_msec.offset);
+
+		/* Abort if next splice point not defined yet */
+		if (SwitchDefTimerPendingSpliceDef)
+		{
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Not sending SwitchDef as splice def not yet ready"));
+			CurrentState = MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF;
+			return status;
+		}
+	}			/* END if (MainMediaConnType != MCM_MEDIACONN_TYPE_LIVEVIEWING) */
+
+	/* window size about to over max size, need to decrease window boundaries */
+	if (Window.size == MSL_SRV_SUBST_MAX_WINDOW_SIZE)
+	{
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Window.size == MSL_SRV_SUBST_MAX_WINDOW_SIZE"));
+		/* deleting tail */
+		if (PlayDirection == FF)
+		{
+			i = Window.low_index;
+			Window.low_index++;
+		}
+		else		/* deleting head */
+		{
+			i = Window.high_index;
+			Window.high_index--;
+		}
+
+		/* close subst connection if needed and cancel switch point */
+		if (PlayList[i].fromKind == MSL_SUBST_TP_KIND_AD && PlayList[i - 1].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID && PlayDirection == FF)
+		{
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("About to close subst mcon [hMC=0x%x]", PlayList[i - 1].switchPoint.to_mcon));
+			status = MSL_SRV_CONN_PLAY_End (&PlayList[i - 1].toPlayParams);
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_End "), (status));
+			PlayList[i - 1].toPlayParams.mediaConnHandle = MCM_MEDIACONN_HANDLE_INVALID;
+		}
+		else if ((PlayList[i].toKind == MSL_SUBST_TP_KIND_AD && PlayList[i + 1].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID) && PlayDirection == REW)
+		{
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("About to close subst mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+			status = MSL_SRV_CONN_PLAY_End (&PlayList[i + 1].toPlayParams);
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_End "), (status));
+			PlayList[i + 1].toPlayParams.mediaConnHandle = MCM_MEDIACONN_HANDLE_INVALID;
+		}
+
+		if (MainMediaConnType != MCM_MEDIACONN_TYPE_LIVEVIEWING)
+		{
+			status = MSM_SPLICER_CancelSwitchPointDef (MainHandle, PlayList[i].switchPoint.from_playlist_entry_id, PlayList[i].switchPoint.to_playlist_entry_id);
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_CancelSwitchPointDef "), (status));
+		}
+
+		Window.size--;
+	}
+
+	/* if we need to move to ad, need to open new subst connection */
+	if ((PlayList[CurrentPlayListIndex].toKind == MSL_SUBST_TP_KIND_AD && (PlayDirection == FF)) || (PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_AD && (PlayDirection == REW)))
+	{
+		status = OpenSubstConAndSendSwitchDef ();
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon OpenSubstConAndSendSwitchDef "), (status));
+	}
+	else			/* sending switch def */
+	{
+		DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Next switch is to MAIN, about to send switchDef"));
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Calling MSM_SPLICER_SwitchPointDef with params: from_playlist_entry_id =%u; to_playlist_entry_id = %u; from_mcon = [hMC=0x%x];  to_mcon [hMC=0x%x];CurrentPlayListIndex=%d", PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.from_mcon, PlayList[CurrentPlayListIndex].switchPoint.to_mcon, CurrentPlayListIndex));
+
+		PrintSwitchDef (PlayList[CurrentPlayListIndex].switchPoint);
+		status = MSM_SPLICER_SwitchPointDef (MainHandle, &PlayList[CurrentPlayListIndex].switchPoint);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_SwitchPointDef"), (status));
+	}
+
+	/* sets windows parameters */
+	if (PlayDirection == FF)
+	{
+		Window.high_index = CurrentPlayListIndex;
+	}
+	else
+	{
+		Window.low_index = CurrentPlayListIndex;
+	}
+	Window.size++;
+
+	/* set error timer for switch def done timout */
+	if (Mode == MSL_SUBST_MDOE_WINDOW)
+	{
+		status = CalculateSwitchDefTimeOutAndSetTimer ();
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CalculateSwitchDefTimeOutAndSetTimer"), (status));
+	}
+	else			/* timing mode */
+	{
+		timeout = SendingSwitchDefTimout + MSL_SUBST_SWITCH_DEF_ERROR_TIMEOUT;
+		DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("timeout for switch def done = %d seconds", timeout));
+		status = SetTimer (timeout, TimerCb, &SwitchDefAlarmHandle, 0);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SetTimer"), (status));
+	}
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("window low = %d, window high = %d, window size = %d", Window.low_index, Window.high_index, Window.size));
+	CurrentState = MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF;
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS OpenSubstConAndSendSwitchDef (void)
+{
+	DIAG_DECLARE_FUNCTION ("OpenSubstConAndSendSwitchDef");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	MSL_PLAY_PARAMS playParams;
+	MSM_UNITS       units = MSM_UNIT_V_OFFSET;
+	int32_t         speed = 1000;
+	MSM_POSITION    position = { {MSM_REF_POINT_VSTART, 0}, 0, 0, 0 };
+	int             retryCounterOpenPrepare = (int) MSL_SRV_SUBST_OPEN_PREPARE_MAX_RETRIES;
+	int             playListIndexOfStorage = -1;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Next switch is to AD, about to open subst connection"));
+	if (PlayDirection == REW)
+	{
+		playListIndexOfStorage = CurrentPlayListIndex + PlayDirection;
+	}
+	else
+	{
+
+		playListIndexOfStorage = CurrentPlayListIndex;
+	}
+
+	strcpy (playParams.storageName, PlayList[playListIndexOfStorage].storageName);
+	strcpy (playParams.fileName, PlayList[playListIndexOfStorage].fileName);
+	playParams.mediaConnType = MCM_MEDIACONN_TYPE_SUBSTITUTION;
+
+	while (retryCounterOpenPrepare > 0)
+	{
+		status = MSL_SRV_CONN_PLAY_OpenPrepare (units, position, speed, &playParams);
+		if (SYSTEM_STATUS_IS_OK (status))
+		{
+			retryCounterOpenPrepare = 0;
+		}
+		else
+		{
+			retryCounterOpenPrepare--;
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("MSL_SRV_CONN_PLAY_OpenPrepare failed. Tring again (retryCounterOpenPrepare = %d)!", retryCounterOpenPrepare));
+		}
+
+	}
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_OpenPrepare"), (status));
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Opened subst connection [hMC=0x%x], about to send switchDef", playParams.mediaConnHandle));
+	if (MainMediaConnType == MCM_MEDIACONN_TYPE_PLAYBACK && PlayDirection == REW)
+	{
+		PlayList[CurrentPlayListIndex].switchPoint.from_mcon = playParams.mediaConnHandle;
+
+		if (CurrentPlayListIndex + PlayDirection < PlayListSize && CurrentPlayListIndex + PlayDirection >= 0)
+		{
+			PlayList[CurrentPlayListIndex + PlayDirection].switchPoint.to_mcon = playParams.mediaConnHandle;
+		}
+	}
+	else
+	{
+
+		PlayList[CurrentPlayListIndex].switchPoint.to_mcon = playParams.mediaConnHandle;
+		if (CurrentPlayListIndex + 1 < PlayListSize)
+		{
+			PlayList[CurrentPlayListIndex + 1].switchPoint.from_mcon = playParams.mediaConnHandle;
+		}
+
+	}
+
+	PrintSwitchDef (PlayList[CurrentPlayListIndex].switchPoint);
+
+	status = RunPlayCon (playParams.mediaConnHandle, MSL_SRV_STREAM_SVL_INVALID);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon RunPlayCon"), (status));
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Calling MSM_SPLICER_SwitchPointDef with params: from_playlist_entry_id =%u; to_playlist_entry_id = %u; from_mcon = [hMC=0x%x];  to_mcon [hMC=0x%x];CurrentPlayListIndex=%d", PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.from_mcon, PlayList[CurrentPlayListIndex].switchPoint.to_mcon, CurrentPlayListIndex));
+	status = MSM_SPLICER_SwitchPointDef (MainHandle, &PlayList[CurrentPlayListIndex].switchPoint);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_SwitchPointDef"), (status));
+
+	PlayList[CurrentPlayListIndex].toPlayParams = playParams;
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS CalculateSwitchDefTimeOutAndSetTimer (void)
+{
+	DIAG_DECLARE_FUNCTION ("CalculateSwitchDefTimeOutAndSetTimer");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_NOT_OK;
+	SYSTEMTIME_TIMEDATE timeout = 0;
+	int             timeOutInt = -1;
+	MSM_PTS         currentMsmPts;
+	ClockValue      stc;
+
+	if (CurrentSpeed == 0)
+	{
+		DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("speed set to 0, no need to wait for switch def"));
+		return MSL_SRV_STATUS_OK;
+	}
+	status = GetCurrentStreamTime (&stc);
+
+	if (SYSTEM_STATUS_IS_OK (status))
+	{
+		status = GetCurrentPts (&currentMsmPts);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon GetCurrentPts"), (status));
+	}
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("CurrentPlayListIndex = %d, Play Direction = %s", CurrentPlayListIndex, (PlayDirection == FF ? "FF" : "REW")));
+	PrintPlaylistEntry (PlayList[CurrentPlayListIndex]);
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Current PTS displayed = 0x%09llx, Current STC: 0x%09llx", currentMsmPts, stc));
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("PlayList[CurrentPlayListIndex].switchPoint.to_transition_point.pts = 0x%09llx", PlayList[CurrentPlayListIndex].switchPoint.to_transition_point.pts));
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("PlayList[CurrentPlayListIndex].switchPoint.from_transition_point.pts = 0x%09llx", PlayList[CurrentPlayListIndex].switchPoint.from_transition_point.pts));
+
+	if (PlayDirection == REW)
+	{
+		timeOutInt = ((currentMsmPts - PlayList[CurrentPlayListIndex].switchPoint.to_transition_point.pts) / (-90 * CurrentSpeed)) + MSL_SUBST_SWITCH_DEF_ERROR_TIMEOUT;
+	}
+	else			/* FF */
+	{
+		timeOutInt = ((PlayList[CurrentPlayListIndex].switchPoint.from_transition_point.pts - currentMsmPts) / (90 * CurrentSpeed)) + MSL_SUBST_SWITCH_DEF_ERROR_TIMEOUT;
+	}
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("timeout for switch def done = %d seconds", timeOutInt));
+	if (timeOutInt < 0)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("timeout for switch def done is negative = %d seconds", timeOutInt));
+		status = MSL_SRV_STATUS_NOT_OK;
+	}
+	else
+	{
+		timeout = timeOutInt;
+	}
+
+	if (SYSTEM_STATUS_IS_OK (status))
+	{
+		status = SetTimer (timeout, TimerCb, &SwitchDefAlarmHandle, 0);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SetTimer"), (status));
+	}
+
+	return status;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS SetPosition (xint64_t positionMilSeconds)
+{
+	DIAG_DECLARE_FUNCTION ("SetPosition");
+
+	MSM_POSITION    newPosition = { {MSM_REF_POINT_VSTART, positionMilSeconds}, 0, 0, 0 };
+	MSM_UNITS       units = MSM_UNIT_V_OFFSET;
+	int             windowOldLowIndex = -1;
+	int             windowOldHighIndex = -1;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	uint32_t        timeout = 5;
+	int             i;
+	bool            isInEndBoundaries;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("SetPosition called..."));
+
+	SetPlayListIndexViaPosition (positionMilSeconds, false, &isInEndBoundaries);
+
+	LastSetPosition = positionMilSeconds;
+	/* if the position in at asset boundaries - the MS will do the set position to the start/end(depand on playback direction) of the next asset */
+	if (isInEndBoundaries)
+	{
+		LastSetPosition += MAX_POSITION_OFFSET * PlayDirection;
+	}
+
+	/* set position is out of Window */
+	if (CurrentPlayListIndex > Window.high_index || CurrentPlayListIndex < Window.low_index)
+	{
+		/* if set position is out of window, set position to main */
+		SetPlayListIndexViaPosition (positionMilSeconds, true, &isInEndBoundaries);
+
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Set Position is out of window. newPositionIndex = %d, window low = %d, window high = %d", CurrentPlayListIndex, Window.low_index, Window.high_index));
+
+		/* halting old window, and open a new one */
+		status = MSM_SPLICER_Halt (MainHandle, HaltCb, NULL);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_Halt"), (status));
+
+		status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_HALT, timeout, MSL_SRV_STATUS_OK);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+
+		status = MSM_SPLICER_SubstitutionReset (MainHandle);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_SubstitutionReset"), (status));
+
+		status = MSM_SP_SetPosition (MainHandle, units, &newPosition);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SP_SetPosition"), (status));
+
+		/* waiting for MS CB for set positiobn */
+		status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_SET_POSITION_CB, timeout, MSL_SRV_STATUS_OK);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+
+		status = MSM_SPLICER_Resume (MainHandle);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_Resume"), (status));
+
+		windowOldLowIndex = Window.low_index;
+		windowOldHighIndex = Window.high_index;
+		Window.low_index = Window.high_index = CurrentPlayListIndex;
+		Window.size = 1;
+		/* closing old window connections */
+		for (i = windowOldLowIndex; i <= windowOldHighIndex; i++)
+		{
+			if (i >= 0 && i < PlayListSize)
+			{
+				if (PlayList[i].toKind == MSL_SUBST_TP_KIND_AD && PlayList[i].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID)
+				{
+					DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("About to close subst mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+					status = MSL_SRV_CONN_PLAY_End (&PlayList[i].toPlayParams);
+					MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+					PlayList[i].toPlayParams.mediaConnHandle = MCM_MEDIACONN_HANDLE_INVALID;
+				}
+			}
+		}
+
+		if ((CurrentPlayListIndex < PlayListSize) && (CurrentPlayListIndex >= 0))
+		{
+			status = SendSwitchDef ();
+			MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon sendSwitchDef"), (status));
+		}
+
+	}
+	else			/* set position is in Window */
+	{
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Set Position is in window. newPositionIndex = %d, window low = %d, window high = %d", CurrentPlayListIndex, Window.low_index, Window.high_index));
+
+		status = MSM_SP_SetPosition (MainHandle, units, &newPosition);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SP_SetPosition"), (status));
+
+		/* waiting for MS CB for set positiobn */
+		status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_SET_POSITION_CB, timeout, MSL_SRV_STATUS_OK);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+	}
+
+	sleep (3);		/* in order to set poaition will bw shown on the screen, so the call to MPM_DEVICE_GetVideoDecoderPTS will return displayed pts */
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS SetSpeed (uint32_t speed)
+{
+	DIAG_DECLARE_FUNCTION ("SetSpeed");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	uint32_t        timeout = 10;
+
+	status = MSM_SP_SetSpeed (MainHandle, speed);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SP_SetSpeed"), (status));
+
+	CurrentSpeed = speed;
+
+	/* waiting for MS CB for set speed */
+	status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_SET_SPEED_CB, timeout, MSL_SRV_STATUS_OK);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon WaitForUsmEventAndStatus"), (status));
+
+	if (speed >= 0)
+	{
+		if (PlayDirection != FF)
+		{
+			//CurrentPlayListIndex++;
+			PlayDirection = FF;
+
+		}
+	}
+	else
+	{
+		if (PlayDirection != REW)
+		{
+			CurrentPlayListIndex--;
+			PlayDirection = REW;
+		}
+	}
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static void ReportErrorAndGoToErrorState (char *errMsg)
+{
+	DIAG_DECLARE_FUNCTION ("ReportErrorAndGoToErrorState");
+
+	MSL_SRV_SUBST_USM_MESSAGE usmMsg;
+
+	DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("%s", errMsg));
+
+	if (MainMediaConnType == MCM_MEDIACONN_TYPE_LIVEVIEWING)
+	{
+		usmMsg.event = MSL_SRV_SUBST_USM_EVENT_END_LIVE_SCENARIO;
+		usmMsg.status = MSL_SRV_STATUS_NOT_OK;
+		USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+	}
+
+	CurrentState = MSL_SRV_SUBST_STATE_ERROR;
+}
+
+/*===========================================================================*/
+/* todo a getter of such kind to make updates on certain fields only */
+static SYSTEM_STATUS SetTP (MSM_SPLICER_TRANSITION_POINT_DEFINITION tp, MSL_SUBST_TP_KIND kind, int i)
+{
+	/* todo check indexing? */
+	MSM_SPLICER_TRANSITION_POINT_DEFINITION *ptp = NULL;
+	MSM_SPLICER_SWITCH_DEFINITION *pswicthDef = &PlayList[i].switchPoint;
+
+	switch (kind)
+	{
+		case MSL_SUBST_TP_KIND_FROM:
+			ptp = &(pswicthDef->from_transition_point);
+			break;
+		case MSL_SUBST_TP_KIND_TO:
+			ptp = &(pswicthDef->to_transition_point);
+			break;
+		case MSL_SUBST_TP_KIND_MAIN:
+			ptp = &(pswicthDef->main_transition_point);
+			break;
+		case MSL_SUBST_TP_KIND_AD:
+			/* TODO: what do we do here? */
+			break;
+		case MSL_SUBST_TP_KIND_UNDEF:
+		case MSL_SUBST_TP_KIND_LAST:
+		default:
+			break;	/*  todo error FGJ */
+	}
+	/* todo may be more intelligent copy */
+	memcpy (ptp, &tp, sizeof (MSM_SPLICER_TRANSITION_POINT_DEFINITION));
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static void ResetTP (MSM_SPLICER_TRANSITION_POINT_DEFINITION * tp)
+{
+	tp->pts = 0;
+	tp->vfile_msec_position.offset = 0;
+	tp->shrec_msec_position = 0;
+	tp->shrec_packet_number = 0;
+	tp->vfile_msec_position.relative_to = MSM_REF_POINT_UNDEF;
+	tp->data_type_bitmask = 0x0;
+}
+
+/*===========================================================================*/
+static void SetPLEfnames (int i, char *filename, char *storagename)
+{
+	memcpy (&PlayList[i].fileName[0], filename, sizeof (PlayList[i].fileName));
+	memcpy (&PlayList[i].storageName, storagename, sizeof (PlayList[i].storageName));
+}
+
+/*===========================================================================*/
+static void PrintSwitchDef (MSM_SPLICER_SWITCH_DEFINITION switchDef)
+{
+	DIAG_DECLARE_FUNCTION ("PrintSwitchDef");
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("From: entry %d mcon [hMC=0x%x] ", switchDef.from_playlist_entry_id, switchDef.from_mcon));
+	PrintTransPoint (switchDef.from_transition_point);
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("To: entry %d mcon [hMC=0x%x] ", switchDef.to_playlist_entry_id, switchDef.to_mcon));
+	PrintTransPoint (switchDef.to_transition_point);
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Main: "));
+	PrintTransPoint (switchDef.main_transition_point);
+}
+
+/*===========================================================================*/
+static void PrintTransPoint (MSM_SPLICER_TRANSITION_POINT_DEFINITION tp)
+{
+	DIAG_DECLARE_FUNCTION ("PrintTransPoint");
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("        PTS: 0x%09llx, SHREC_POS: [%#x:%#x], SHREC_PN: [%#x:%#x], BITMASK: 0x%x", tp.pts, xint64_t_high (&(tp.shrec_msec_position)), xint64_t_low (&(tp.shrec_msec_position)), xint64_t_high (&(tp.shrec_packet_number)), xint64_t_low (&(tp.shrec_packet_number)), tp.data_type_bitmask));
+}
+
+/*===========================================================================*/
+static void PrintWindow (void)
+{
+	int             i;
+
+	DIAG_DECLARE_FUNCTION ("PrintWindow");
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("===============================PRINTING PLAYLIST: START======================================="));
+
+	for (i = Window.low_index; i <= Window.high_index; i++)
+	{
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("===============================Index: %d=======================================", i));
+		PrintPlaylistEntry (PlayList[i]);
+	}
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("===============================PRINTING PLAYLIST: END======================================="));
+}
+
+/*===========================================================================*/
+static void PrintPlaylistEntry (MSL_SUBST_PLAYLIST_ENTRY playlistEntry)
+{
+
+	DIAG_DECLARE_FUNCTION ("PrintPlaylistEntry");
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("  FROM: entry %d mcon [hMC=0x%x] ", playlistEntry.switchPoint.from_playlist_entry_id, playlistEntry.switchPoint.from_mcon));
+	PrintTransPoint (playlistEntry.switchPoint.from_transition_point);
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("  TO: entry %d mcon [hMC=0x%x] ", playlistEntry.switchPoint.to_playlist_entry_id, playlistEntry.switchPoint.to_mcon));
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("        File name: %s from storage %s", playlistEntry.fileName, playlistEntry.storageName));
+	PrintTransPoint (playlistEntry.switchPoint.to_transition_point);
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("  MAIN: "));
+	PrintTransPoint (playlistEntry.switchPoint.main_transition_point);
+}
+
+/*===========================================================================*/
+static void PrintPL (void)
+{
+	DIAG_DECLARE_FUNCTION ("PrintPL");
+	int             i;
+
+	for (i = 0; i < PlayListSize; ++i)
+	{
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("========= PLAYLIST AT INDEX [%d] from %s to %s ============", i, TpKindTostring (PlayList[i].fromKind), TpKindTostring (PlayList[i].toKind)));
+		PrintPlaylistEntry (PlayList[i]);
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("========= ************************************ ============"));
+	}
+}
+
+/*===========================================================================*/
+static void InitPL (MSM_SPLICER_TRANSITION_POINT_DATA_TYPE bitmask)
+{
+	int             i;
+
+	for (i = 0; i < MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE; ++i)
+	{
+		PlayList[i].switchPoint.from_playlist_entry_id = i;
+		PlayList[i].switchPoint.to_playlist_entry_id = i + 1;
+
+		PlayList[i].switchPoint.from_mcon = PlayList[i].switchPoint.to_mcon = MCM_MEDIACONN_HANDLE_INVALID;
+
+		ResetTP (&PlayList[i].switchPoint.from_transition_point);
+		ResetTP (&PlayList[i].switchPoint.to_transition_point);
+		ResetTP (&PlayList[i].switchPoint.main_transition_point);
+
+		PlayList[i].switchPoint.from_transition_point.data_type_bitmask = PlayList[i].switchPoint.to_transition_point.data_type_bitmask = MSM_SPLICER_TRANSITION_POINT_DATA_TYPE_PTS;
+		PlayList[i].switchPoint.main_transition_point.data_type_bitmask = bitmask;
+
+		strcpy (PlayList[i].fileName, MSL_SUBST_LIVE_FILENAME);
+		PlayList[i].fromKind = MSL_SUBST_TP_KIND_UNDEF;
+		PlayList[i].toKind = MSL_SUBST_TP_KIND_UNDEF;
+	}
+}
+
+/*===========================================================================*/
+/*
+  precondition: main is open so its data updated in the case of playback
+  inputs:  
+  service of the main? in the case of live
+  scenario of the subst
+*/
+/*===========================================================================*/
+static SYSTEM_STATUS BuildPlaylist (uint32_t master_srv, int scenario)
+{
+	DIAG_DECLARE_FUNCTION ("BuildPlaylist");
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	SYSTEMCONFIG_HANDLE fileHandle;
+	char            line[14],	/* SCENARIO_xxx */
+	                avail[9],	/* AVAIL_xx */
+	                set[7],	/* SET_xx */
+	                slot[8],	/* SLOT_xx */
+	                ad[6],	/* AD_xx */
+	                adname[MSL_DB_MAX_FILE_NAME_SIZE],
+	                description[256],
+	                dbname[MSL_DB_MAX_STORAGE_NAME_SIZE];
+	uint32_t        av = 0,
+		st = 0,
+		len = sizeof (set),
+		live_splice = 0,
+		i = 0;
+	MSL_SUBST_TP_KIND kind = MSL_SUBST_TP_KIND_UNDEF;
+
+	xuint64_t       in_pts,
+	                out_pts,
+	                main_out_pts,
+	                main_in_pts;
+	MSM_SPLICER_TRANSITION_POINT_DEFINITION from,
+	                to,
+	                mainAsset;
+
+	/* do some init perhaps */
+	MSM_SPLICER_TRANSITION_POINT_DATA_TYPE bitmask = MSM_SPLICER_TRANSITION_POINT_DATA_TYPE_PTS;
+
+	if (MainMediaConnType == MCM_MEDIACONN_TYPE_PLAYBACK)
+	{
+		bitmask |= (MSM_SPLICER_TRANSITION_POINT_DATA_TYPE_PACKET_NUMBER | MSM_SPLICER_TRANSITION_POINT_DATA_TYPE_SHREC_TIME_OFFSET);
+
+	}
+	/*  init stuff */
+	InitPL (bitmask);
+
+	status = SYSTEMCONFIG_OpenFile (MSL_SUBST_CFG_FILE_NAME, &fileHandle);
+	if (!SYSTEM_STATUS_IS_OK (status))
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("failed to open MSL Stream Config file: %s", MSL_SUBST_CFG_FILE_NAME));
+		return status;
+	}
+
+	snprintf (line, sizeof (line), "%s_%d", "SCENARIO", scenario);
+	do
+	{			/*  loop on avails within given scenario section */
+		snprintf (avail, sizeof (avail), "%s_%d", "AVAIL", av++);
+		len = sizeof (set);
+		status = SYSTEMCONFIG_GetStringValue (fileHandle, line, avail, &len, set);
+		if (status == SYSTEMCONFIG_STATUS_KEYWORD_NOT_FOUND)
+		{
+			--av;
+			if (!av)
+			{
+				DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Not even a single avail in %s !! Check the %s file", line, MSL_SUBST_CFG_FILE_NAME));
+				return MSL_SRV_STATUS_NOT_OK;
+			}
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Found total of %d avails set in scenario %d", av, scenario));
+			break;
+		}
+		else if (status == SYSTEMCONFIG_STATUS_SECTION_NOT_FOUND)
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("%s not found in %s", line, MSL_SUBST_CFG_FILE_NAME));
+			return MSL_SRV_STATUS_NOT_OK;
+		}
+		else if (!SYSTEM_STATUS_IS_OK (status))
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to read %s info for %s : status %d", avail, line, status));
+			return MSL_SRV_STATUS_NOT_OK;
+		}
+		else
+		{
+			/* MISRA */
+		}
+
+		set[len] = 0;
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Looking for %s to fill %s (%s) in %s", set, avail, line));
+		if (!strncmp (set, "DUMMY", 5))
+		{
+			live_splice += msl_srv_stream_splices[master_srv].avail_splices[av - 1];	/*  dummy set - skip its avail's splices */
+			if ((kind & MSL_SUBST_TP_KIND_FROM) && (kind & MSL_SUBST_TP_KIND_AD))
+			{
+				kind = MSL_SUBST_TP_KIND_TO | MSL_SUBST_TP_KIND_MAIN;
+			}
+			continue;
+		}
+
+		/* by this point we should have the real avail_x=set_y data to go on with */
+		/* but first we move live_splice */
+		/* we now go for slots in set to end up with slot_z=ad_w data */
+		st = 0;
+		len = sizeof (ad);
+		do
+		{		/*  loop on slot within a set */
+			snprintf (slot, sizeof (slot), "%s_%d", "SLOT", st++);
+			status = SYSTEMCONFIG_GetStringValue (fileHandle, set, slot, &len, ad);
+			if (status == SYSTEMCONFIG_STATUS_KEYWORD_NOT_FOUND)
+			{
+				--st;
+				if (!st)
+				{
+					DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Not even a single slot in %s of %s!! Check you %s file", set, scenario, MSL_SUBST_CFG_FILE_NAME));
+					return MSL_SRV_STATUS_NOT_OK;
+				}
+				DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Found total of %d slots in %s for scenario %d", st, set, scenario));
+				if ((kind & MSL_SUBST_TP_KIND_FROM) && (kind & MSL_SUBST_TP_KIND_AD))
+				{
+					kind = MSL_SUBST_TP_KIND_TO | MSL_SUBST_TP_KIND_MAIN;
+					++i;
+					++live_splice;
+				}
+				break;
+			}
+			else if (status == SYSTEMCONFIG_STATUS_SECTION_NOT_FOUND)
+			{
+				DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("%s not found in %s for %s ", slot, MSL_SUBST_CFG_FILE_NAME, set));
+			}
+			else if (!SYSTEM_STATUS_IS_OK (status))
+			{
+				len = sizeof (description);
+				SYSTEMCONFIG_GetStringValue (fileHandle, set, "SET_NAME", &len, description);
+				description[len] = 0;
+				DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to read %s info for %s (%s) \"%s\" of %s", slot, set, avail, description, line));
+				return MSL_SRV_STATUS_NOT_OK;
+			}
+			else
+			{
+				/* MISRA */
+			}
+			ad[len] = 0;
+			len = sizeof (description);
+			SYSTEMCONFIG_GetStringValue (fileHandle, set, "SET_NAME", &len, description);
+			description[len] = 0;
+			DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Got %s to fit to %s in %s (%s) of %s", ad, slot, set, description, line));
+			if (!strncmp (ad, "DUMMY", 5))
+			{
+				/* come here: if we last switched from ad, add to main now */
+				if ((kind & MSL_SUBST_TP_KIND_FROM) && (kind & MSL_SUBST_TP_KIND_AD))
+				{
+					kind = MSL_SUBST_TP_KIND_TO | MSL_SUBST_TP_KIND_MAIN;
+					++i;
+				}
+				++live_splice;
+				continue;
+			}
+			/* now go find the ad, get its filename and PTSs */
+			len = sizeof (adname);
+
+			status = SYSTEMCONFIG_GetInt64Value (fileHandle, ad, "IN_PTS", &in_pts);
+			if (!SYSTEM_STATUS_IS_OK (status))
+			{
+				DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to read IN_PTS info for %s", ad));
+			}
+			status = SYSTEMCONFIG_GetInt64Value (fileHandle, ad, "OUT_PTS", &out_pts);
+			if (!SYSTEM_STATUS_IS_OK (status))
+			{
+				DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to read OUT_PTS info for %s", ad));
+			}
+			status = SYSTEMCONFIG_GetStringValue (fileHandle, ad, "FILE_NAME", &len, adname);
+			adname[len] = 0;
+			len = sizeof (description);
+			status = SYSTEMCONFIG_GetStringValue (fileHandle, ad, "ASSET_NAME", &len, description);
+			description[len] = 0;
+			DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Out with %s: \"%s\" file for %s with PTSs 0x%09llx to 0x%09llx", description, adname, ad, in_pts, out_pts));
+			len = sizeof (dbname);
+			status = SYSTEMCONFIG_GetStringValue (fileHandle, ad, "DB_NAME", &len, dbname);
+			dbname[len] = 0;
+
+			/*  get locator and fill up */
+			main_out_pts = msl_srv_stream_splices[master_srv].splice_point[live_splice].pts;
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("PTSs of this slot: 0x%09llx to 0x%09llx", main_out_pts, msl_srv_stream_splices[master_srv].splice_point[live_splice + 1].pts));
+			ResetTP (&mainAsset);
+			mainAsset.pts = main_out_pts;
+			mainAsset.shrec_msec_position = msl_srv_stream_splices[master_srv].splice_point[live_splice].position.offset;
+			mainAsset.shrec_packet_number = msl_srv_stream_splices[master_srv].splice_point[live_splice].packet_number;
+			mainAsset.data_type_bitmask = bitmask;
+
+			if ((kind == MSL_SUBST_TP_KIND_UNDEF) || ((kind & MSL_SUBST_TP_KIND_TO) && (kind & MSL_SUBST_TP_KIND_MAIN)))
+			{	/* first TP ever or after some main  => from main */
+				DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Inserting FROM MAIN on index %d live_splice = %d", i, live_splice));
+				SetTP (mainAsset, MSL_SUBST_TP_KIND_FROM, i);
+				PlayList[i].fromKind = MSL_SUBST_TP_KIND_MAIN;
+				PlayList[i].switchPoint.from_mcon = MainHandle;
+				kind = MSL_SUBST_TP_KIND_FROM | MSL_SUBST_TP_KIND_MAIN;	/* unnesessary */
+			}
+			SetTP (mainAsset, MSL_SUBST_TP_KIND_MAIN, i);
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Inserting TO AD on index %d", i));
+			ResetTP (&to);
+			to.pts = in_pts;
+			to.data_type_bitmask = MSM_SPLICER_TRANSITION_POINT_DATA_TYPE_PTS;
+			SetTP (to, MSL_SUBST_TP_KIND_TO, i);
+
+			SetPLEfnames (i, adname, dbname);
+			kind = MSL_SUBST_TP_KIND_TO | MSL_SUBST_TP_KIND_AD;	/* unnessesary */
+			PlayList[i].toKind = MSL_SUBST_TP_KIND_AD;
+			++i;
+			++live_splice;
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Inserting FROM AD on index %d", i));
+			ResetTP (&from);
+			from.pts = out_pts;
+			/* from.shrec_msec_position = msl_srv_stream_splices[master_srv].splice_point[live_splice].position.offset; */
+			from.data_type_bitmask = MSM_SPLICER_TRANSITION_POINT_DATA_TYPE_PTS;
+			SetTP (from, MSL_SUBST_TP_KIND_FROM, i);
+			PlayList[i].fromKind = MSL_SUBST_TP_KIND_AD;
+			kind = MSL_SUBST_TP_KIND_FROM | MSL_SUBST_TP_KIND_AD;	/*  until a dummy/missing slot will set this to MSL_SUBST_TP_KIND_TO MSL_SUBST_TP_KIND_MAIN */
+
+			ResetTP (&mainAsset);
+			main_in_pts = msl_srv_stream_splices[master_srv].splice_point[live_splice].pts;
+			mainAsset.pts = main_in_pts;
+			mainAsset.shrec_msec_position = msl_srv_stream_splices[master_srv].splice_point[live_splice].position.offset;
+			mainAsset.shrec_packet_number = msl_srv_stream_splices[master_srv].splice_point[live_splice].packet_number;
+			mainAsset.data_type_bitmask = bitmask;	/* ?? */
+
+			SetTP (mainAsset, MSL_SUBST_TP_KIND_MAIN, i);
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Also closing with TO MAIN on index %d live_splice = %d", i, live_splice));
+			SetTP (mainAsset, MSL_SUBST_TP_KIND_TO, i);	/*  to be overwritten if needed */
+			PlayList[i].toKind = MSL_SUBST_TP_KIND_MAIN;
+			PlayList[i].switchPoint.to_mcon = MainHandle;
+		} while (true);	/*  loop on slots */
+
+	} while (true);		/* loop on avails */
+	PlayListSize = i;
+	PrintPL ();
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static void EndSubst (void)
+{
+	DIAG_DECLARE_FUNCTION ("EndSubst");
+
+	SYSTEM_STATUS   status;
+	MSL_SRV_SUBST_USM_MESSAGE usmMsg;
+
+	status = CloseSubstCons ();
+
+	if (status == MSL_SRV_STATUS_OK && CurrentState != MSL_SRV_SUBST_STATE_ERROR)
+	{
+		status = MSL_SRV_STATUS_OK;
+	}
+	else
+	{
+		if (CurrentState == MSL_SRV_SUBST_STATE_ERROR)
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("MSL SUBST Was in error state"));
+		}
+		status = MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/* reset subst global params */
+	CurrentState = MSL_SRV_SUBST_STATE_UNDEF;
+	SwitchDefAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+	WaitForFirstLivePtsAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+	PollMetadataAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+	MainHandle = MCM_MEDIACONN_HANDLE_INVALID;
+	CurrentPlayListIndex = -1;
+	PlayListSize = 0;
+	SendingSwitchDefTimout = 0;
+	LastSetPosition = 0;
+	SwitchDefTimerPendingSpliceDef = false;
+	SendIsTooLateQuery = false;
+	CurrentLangIdx = 1;
+
+	usmMsg.event = MSL_SRV_SUBST_USM_EVENT_END_SUBST;
+	usmMsg.status = status;
+	USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+}
+
+/*===========================================================================*/
+/* closing all mcons in case of too late / missed message				     */
+/*===========================================================================*/
+
+static SYSTEM_STATUS CloseOpenedSubstCons_No_Main (void)
+{
+	DIAG_DECLARE_FUNCTION ("CloseOpenedSubstCons_No_Main");
+
+	SYSTEM_STATUS   exitStatus = MSL_SRV_STATUS_OK;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	int             i;
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Window.size = %d, Window.low_index=%d,Window.high_index=%d", Window.size, Window.low_index, Window.high_index));
+	/* closing opened subst connections */
+	if (Window.size > 0)
+	{
+		PrintWindow ();
+		for (i = Window.low_index; i <= Window.high_index; i++)
+		{
+			if (i >= 0 && i < PlayListSize)
+			{
+				if (PlayList[i].toKind == MSL_SUBST_TP_KIND_AD)
+				{
+					if (PlayList[i].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID)
+					{
+						DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("About to close subst mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+						status = MSL_SRV_CONN_PLAY_End (&PlayList[i].toPlayParams);
+						if (!SYSTEM_STATUS_IS_OK (status))
+						{
+							exitStatus = MSL_SRV_STATUS_NOT_OK;
+							DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon MSL_SRV_CONN_PLAY_End of mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+						}
+						else
+						{
+							PlayList[i].toPlayParams.mediaConnHandle = MCM_MEDIACONN_HANDLE_INVALID;
+						}
+					}
+
+				}
+			}
+		}
+	}
+	Window.low_index = Window.high_index = CurrentPlayListIndex;
+	Window.size = 1;
+
+	return exitStatus;
+
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS CloseSubstCons (void)
+{
+	DIAG_DECLARE_FUNCTION ("CloseSubstCons");
+
+	SYSTEM_STATUS   status;
+	SYSTEM_STATUS   exitStatus = MSL_SRV_STATUS_OK;
+	SYSTEM_EXCEPTION_Type stateStatus;
+	uint32_t        timeout = 5;
+	int             i;
+
+	/*
+	   Live Stop:
+
+	   Stop Live media connection
+	   Stop, Free and Destroy All Subst media connections
+	   Free and Destroy Live media connection
+	   Destroy ASM session  - Not Relevant
+
+	   Playback Stop:
+
+	   ASM fetch cancel / look ahead cancel  - Not Relevant
+	   Stop main playback media connection
+	   Stop, Free and Destroy all subst media connections
+	   Destroy ASM session - Not Relevant
+	   Free and Destroy playback media connection
+
+	 */
+	if (SwitchDefAlarmHandle != SYSTEMALARM_HANDLE_ILLEGAL)
+	{
+		status = SYSTEMALARM_Cancel (SwitchDefAlarmHandle);
+		SwitchDefAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+	}
+
+	if (WaitForFirstLivePtsAlarmHandle != SYSTEMALARM_HANDLE_ILLEGAL)
+	{
+		status = SYSTEMALARM_Cancel (WaitForFirstLivePtsAlarmHandle);
+		WaitForFirstLivePtsAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+	}
+
+	if (PollMetadataAlarmHandle != SYSTEMALARM_HANDLE_ILLEGAL)
+	{
+		status = SYSTEMALARM_Cancel (PollMetadataAlarmHandle);
+		PollMetadataAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+	}
+
+	/* stop MAIN connection */
+	status = MSL_SRV_CONN_INT_Stop (MainHandle);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_INT_Stop"), (status));
+
+	status = MSL_SRV_CONN_INT_WaitForState (MainHandle, MCM_MEDIACONN_STATE_STOPPED, 30, timeout, &stateStatus);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_INT_WaitForState"), (status));
+	if (stateStatus != SYSTEM_EXCEPTION_TYPE_NO_EXCEPTION)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed to validate SYSTEM_EXCEPTION_TYPE_NO_EXCEPTION - got an exeption"));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Window.size = %d, Window.low_index=%d,Window.high_index=%d", Window.size, Window.low_index, Window.high_index));
+	/* closing opened subst connections */
+	if (Window.size > 0)
+	{
+		PrintWindow ();
+		for (i = Window.low_index; i <= Window.high_index; i++)
+		{
+			if (i >= 0 && i < PlayListSize)
+			{
+				if (PlayList[i].toKind == MSL_SUBST_TP_KIND_AD)
+				{
+					if (PlayList[i].toPlayParams.mediaConnHandle != MCM_MEDIACONN_HANDLE_INVALID)
+					{
+						DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("About to close subst mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+						status = MSL_SRV_CONN_PLAY_End (&PlayList[i].toPlayParams);
+						if (!SYSTEM_STATUS_IS_OK (status))
+						{
+							exitStatus = MSL_SRV_STATUS_NOT_OK;
+							DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon MSL_SRV_CONN_PLAY_End of mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+						}
+						else
+						{
+							PlayList[i].toPlayParams.mediaConnHandle = MCM_MEDIACONN_HANDLE_INVALID;
+						}
+					}
+					/* closing current AD playback, need to get stop notification */
+					if (i == (CurrentPlayListIndex - 1) && (CurrentState == MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF) && (MainMediaConnType == MCM_MEDIACONN_TYPE_LIVEVIEWING))
+					{
+						status = WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT_STOP, timeout, MSL_SRV_STATUS_OK);
+						if (!SYSTEM_STATUS_IS_OK (status))
+						{
+							exitStatus = MSL_SRV_STATUS_NOT_OK;
+							DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon WaitForUsmEventAndStatus of mcon [hMC=0x%x]", PlayList[i].switchPoint.to_mcon));
+						}
+					}
+
+				}
+			}
+		}
+	}
+
+	/* free and destroy MAIN connection */
+	if (MainMediaConnType == MCM_MEDIACONN_TYPE_LIVEVIEWING)
+	{
+		status = MSM_SPLICER_SubstitutionEnd (MainHandle);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_SPLICER_SubstitutionEnd"), (status));
+
+		status = MSL_SRV_CONN_LIVE_FreeDestroy (&MainLiveParams);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_LIVE_FreeDestroy"), (status));
+	}
+	else			/* playback */
+	{
+		status = MSM_INDEXER_CloseIndex (MsmIndexerHandle);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSM_INDEXER_CloseIndex"), (status));
+
+		status = MSL_SRV_CONN_PLAY_FreeDestroy (&MainPlayParams);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MSL_SRV_CONN_PLAY_FreeDestroy"), (status));
+	}
+
+	return MSL_SRV_STATUS_OK;
+
+}
+
+/*===========================================================================*/
+static void TimerCb (SYSTEMALARM_ALARM_HANDLE handle, uint32_t user_data_handle)
+{
+	DIAG_DECLARE_FUNCTION ("TimerCb");
+
+	SUBST_THREAD_MESSAGE msg;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Got timer alarm"));
+
+	if (handle == WaitForFirstLivePtsAlarmHandle)
+	{
+		WaitForFirstLivePtsAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+		msg.message_type = MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT;
+	}
+	else
+	{
+		SwitchDefAlarmHandle = SYSTEMALARM_HANDLE_ILLEGAL;
+		msg.message_type = MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT;
+	}
+
+	/* sending msg to subst thread according to alaram */
+	status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, msg.message_type, &msg, sizeof (SUBST_THREAD_MESSAGE));
+
+	if (!SYSTEM_STATUS_IS_OK (status))
+	{
+		DIAG_LOG_ERROR ((MslSrvSubstDiagSeg), ("Failed upon SYSTEMITC_API_PostEvent"));
+	}
+}
+
+/*===========================================================================*/
+static void SplicerEventListener (MSM_SPLICER_EVENT_MESSAGE message)
+{
+	DIAG_DECLARE_FUNCTION ("SplicerEventListener");
+
+	SUBST_THREAD_MESSAGE threadMsg;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	MSL_SRV_SUBST_USM_MESSAGE usmMsg;
+	xint64_t        absPosition = i64zero;
+	xint64_t        xint64_t_temp1 = i64zero;
+	xint64_t        xint64_t_temp2 = i64zero;
+	xint64_t        xint64_t_temp3 = i64zero;
+
+	/* If a listener has been registered, call it */
+	if (SplicerCallbackFn != NULL)
+	{
+		DIAG_LOG_MIL ((MslSrvSubstDiagSeg), ("Calling splicer callback [%p]", SplicerCallbackFn));
+		SplicerCallbackFn (message);
+	}
+
+	/* error cases */
+	if (message.main_asset_media_connection != MainHandle || message.speed != CurrentSpeed)
+	{
+		DIAG_LOG_ERROR ((MslSrvSubstDiagSeg), ("Wrong speed [%d]/main connection [hMC=0x%x] (CurrentSpeed should be [%d], MainHandle:[hMC=0x%x] )", message.speed, message.main_asset_media_connection, CurrentSpeed, MainHandle));
+		status = MSL_SRV_STATUS_NOT_OK;
+	}
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("in SplicerEventListener with params: from_playlist_entry_id =%u; to_playlist_entry_id = %u; from_mcon = [hMC=0x%x];  to_mcon [hMC=0x%x];CurrentPlayListIndex=%d", PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.from_mcon, PlayList[CurrentPlayListIndex].switchPoint.to_mcon, CurrentPlayListIndex));
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("in SplicerEventListener with params from MS: cur_displayed_playlist_entry_id =%u; cur_media_connection [hMC=0x%x]; previous_displayed_play_list_entry_id = %u; previous_media_connection [hMC=0x%x], main_asset_media_connection [hMC=0x%x]; event_status = %u", message.cur_displayed_playlist_entry_id, message.cur_media_connection, message.previous_displayed_play_list_entry_id, message.previous_media_connection, message.main_asset_media_connection, message.event_status));
+
+	DIAG_LOG_MIL ((MslSrvSubstDiagSeg), ("message.event_type = %d", message.event_type));
+
+	if (message.event_type == MSM_SPLICER_EVENT_SPLICE)
+	{
+		if (message.previous_media_connection != PlayList[CurrentPlayListIndex].switchPoint.from_mcon && PlayDirection == FF)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: message.previous_media_connection [0x%x] != PlayList[CurrentPlayListIndex].switchPoint.from_mcon [0x%x] ", message.event_status, message.previous_media_connection, PlayList[CurrentPlayListIndex].switchPoint.from_mcon));
+		}
+
+		if (message.previous_media_connection != PlayList[CurrentPlayListIndex].switchPoint.to_mcon && PlayDirection == REW)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: message.previous_media_connection [0x%x] != PlayList[CurrentPlayListIndex].switchPoint.to_mcon [0x%x] ", message.event_status, message.previous_media_connection, PlayList[CurrentPlayListIndex].switchPoint.to_mcon));
+		}
+
+		if (message.event_status != MSM_SPLICER_STATUS_OK)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d] returned event status error ", message.event_status));
+		}
+
+		if (message.cur_media_connection != PlayList[CurrentPlayListIndex].switchPoint.to_mcon && PlayDirection == FF)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: message.cur_media_connection[0x%x] != PlayList[CurrentPlayListIndex].switchPoint.to_mcon[0x%x]", message.event_status, message.cur_media_connection, PlayList[CurrentPlayListIndex].switchPoint.to_mcon));
+		}
+
+		if (message.cur_media_connection != PlayList[CurrentPlayListIndex].switchPoint.from_mcon && PlayDirection == REW)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: message.cur_media_connection[0x%x] != PlayList[CurrentPlayListIndex].switchPoint.from_mcon[0x%x]", message.event_status, message.cur_media_connection, PlayList[CurrentPlayListIndex].switchPoint.from_mcon));
+		}
+
+		if (message.previous_displayed_play_list_entry_id != PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id && PlayDirection == FF)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: message.previous_displayed_play_list_entry_id [%u] != PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id[%u] ", message.event_status, message.previous_displayed_play_list_entry_id, PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id));
+		}
+
+		if (message.previous_displayed_play_list_entry_id != PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id && PlayDirection == REW)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: message.previous_displayed_play_list_entry_id [%u] != PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id[%u] ", message.event_status, message.previous_displayed_play_list_entry_id, PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id));
+		}
+
+		if (message.cur_displayed_playlist_entry_id != PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id && PlayDirection == FF)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: 	message.cur_displayed_playlist_entry_id [%u] != PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id [%u]", message.event_status, message.cur_displayed_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.to_playlist_entry_id));
+		}
+
+		if (message.cur_displayed_playlist_entry_id != PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id && PlayDirection == REW)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: 	message.cur_displayed_playlist_entry_id [%u] != PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id [%u]", message.event_status, message.cur_displayed_playlist_entry_id, PlayList[CurrentPlayListIndex].switchPoint.from_playlist_entry_id));
+		}
+
+		if ((MainMediaConnType != MCM_MEDIACONN_TYPE_LIVEVIEWING) && ((message.position_in_cur_entry != 0) && (PlayList[CurrentPlayListIndex].toKind == MSL_SUBST_TP_KIND_AD) && PlayDirection == FF))
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: in MCM_MEDIACONN_TYPE_LIVEVIEWING: message.position_in_cur_entry != 0) && (PlayList[CurrentPlayListIndex].toKind==MSL_SUBST_TP_KIND_AD ", message.event_status));
+		}
+
+		if ((MainMediaConnType != MCM_MEDIACONN_TYPE_LIVEVIEWING) && ((message.position_in_cur_entry != 0) && (PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_AD) && PlayDirection == REW))
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: in MCM_MEDIACONN_TYPE_LIVEVIEWING: message.position_in_cur_entry != 0) && (PlayList[CurrentPlayListIndex].fromKind==MSL_SUBST_TP_KIND_AD ", message.event_status));
+		}
+
+		if ((xint64_t_cmp (&(message.position_in_cur_entry), &(PlayList[CurrentPlayListIndex].switchPoint.to_transition_point.shrec_msec_position)) != 0) && (PlayList[CurrentPlayListIndex].toKind == MSL_SUBST_TP_KIND_MAIN) && PlayDirection == FF)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]: message.position_in_cur_entry != PlayList[CurrentPlayListIndex].switchPoint.to_transition_point.shrec_msec_position) && (PlayList[CurrentPlayListIndex].toKind==MSL_SUBST_TP_KIND_MAIN) ", message.event_status));
+		}
+
+		if ((xint64_t_cmp (&(message.position_in_prev_entry), &(PlayList[CurrentPlayListIndex].switchPoint.from_transition_point.shrec_msec_position)) != 0) && (PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_MAIN) && PlayDirection == REW)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]:(message.position_in_prev_entry != PlayList[CurrentPlayListIndex].switchPoint.from_transition_point.shrec_msec_position) && 	(PlayList[CurrentPlayListIndex].fromKind==MSL_SUBST_TP_KIND_MAIN)", message.event_status));
+		}
+
+		if (CurrentPlayListIndex < 0 || CurrentPlayListIndex >= PlayListSize)
+		{
+			DIAG_LOG_WARN ((MslSrvSubstDiagSeg), ("Error in splice parameters. splice event status [%d]:CurrentPlayListIndex [%i] < 0 || CurrentPlayListIndex [%i] >= PlayListSize [%i]", message.event_status, CurrentPlayListIndex, CurrentPlayListIndex, PlayListSize));
+		}
+	}
+
+	switch (message.event_type)
+	{
+		case MSM_SPLICER_EVENT_SPLICE:
+			threadMsg.message_type = MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE;
+			threadMsg.payload.status = status;
+			status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, threadMsg.message_type, &threadMsg, sizeof (SUBST_THREAD_MESSAGE));
+
+			if (!SYSTEM_STATUS_IS_OK (status))
+			{
+				ReportErrorAndGoToErrorState ("Failed upon SYSTEMITC_API_PostEvent");
+			}
+			break;
+
+		case MSM_SPLICER_EVENT_STOP_DISPLAYING_ASSET:
+			usmMsg.event = MSL_SRV_SUBST_USM_EVENT_STOP;
+			usmMsg.status = status;
+			USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+			break;
+
+		case MSM_SPLICER_EVENT_SPEED_CHANGE:
+			usmMsg.event = MSL_SRV_SUBST_USM_EVENT_SET_SPEED_CB;
+			usmMsg.status = status;
+			USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+			break;
+
+		case MSM_SPLICER_EVENT_SET_POSITION:
+			if (status == MSL_SRV_STATUS_OK)
+			{
+				absPosition = getAbsolutePosition (LastSetPosition);
+				xint64_t_temp3 = i32_to_xint64_t (0, (uint32_t) MAX_POSITION_OFFSET);
+				xint64_t_temp1 = xint64_t_add (&absPosition, &xint64_t_temp3);
+				xint64_t_temp2 = xint64_t_sub (&absPosition, &xint64_t_temp3);
+				if (xint64_t_cmp (&xint64_t_temp1, &(message.position_in_cur_entry)) < 0 || xint64_t_cmp (&xint64_t_temp2, &(message.position_in_cur_entry)) > 0)
+				{
+					DIAG_LOG_ERROR ((MslSrvSubstDiagSeg), ("Error in position. msg position = %llu, last abs position = %llu", message.position_in_cur_entry, absPosition));
+
+					status = MSL_SRV_STATUS_NOT_OK;
+				}
+			}
+			usmMsg.event = MSL_SRV_SUBST_USM_EVENT_SET_POSITION_CB;
+			usmMsg.status = status;
+			USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+			break;
+		case MSM_SPLICER_EVENT_MISSED:
+			/* Fallthrough; logic is the same */
+		case MSM_SPLICER_EVENT_TOO_LATE:
+			DIAG_LOG_MIL ((MslSrvSubstDiagSeg), ("Got %s", message.event_type == MSM_SPLICER_EVENT_TOO_LATE ? "MSM_SPLICER_EVENT_TOO_LATE" : "MSM_SPLICER_EVENT_MISSED"));
+			threadMsg.message_type = MSL_SRV_SUBST_MESSAGE_TOO_LATE;
+			threadMsg.payload.status = status;
+			status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, threadMsg.message_type, &threadMsg, sizeof (SUBST_THREAD_MESSAGE));
+
+			if (!SYSTEM_STATUS_IS_OK (status))
+			{
+				ReportErrorAndGoToErrorState ("Failed upon SYSTEMITC_API_PostEvent");
+			}
+			break;
+		case MSM_SPLICER_EVENT_START_DISPLAYING_ASSET:	/* TODO - what about this??? */
+			break;
+		case MSM_SPLICER_EVENT_LAST:
+		case MSM_SPLICER_EVENT_INVALID:
+	    case MSM_SPLICER_EVENT_TOO_CLOSE_TO_LIVE:
+		default:
+			ReportErrorAndGoToErrorState ("Unsupported msg type got in SplicerEventListener");
+			break;
+	}
+
+}
+
+/*===========================================================================*/
+static void HaltCb (MCM_MEDIACONN_HANDLE main_asset_mcon, SYSTEM_STATUS switch_status, const void *p_private_data)
+{
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	MSL_SRV_SUBST_USM_MESSAGE usmMsg;
+
+	if ((main_asset_mcon != MainHandle) || (switch_status != MSM_SPLICER_STATUS_OK))
+	{
+		status = MSL_SRV_STATUS_NOT_OK;
+
+	}
+	usmMsg.event = MSL_SRV_SUBST_USM_EVENT_HALT;
+	usmMsg.status = status;
+	USM_NTFY_ReportNotification (&MslSrvSubstNotifyObj, (char *) &usmMsg);
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS WaitForUsmEventAndStatus (MSL_SRV_SUBST_USM_EVENT event, uint32_t timeout, SYSTEM_STATUS eventStatus)
+{
+	MSL_SRV_SUBST_USM_EVENT msgType;
+	MSL_SRV_SUBST_USM_MESSAGE arrivedMsg;
+	USM_NOTIFY_STATUS status;
+	int             isArrived;
+
+	DIAG_DECLARE_FUNCTION ("WaitForUsmEventAndStatus");
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("called for event = %s", SubstUsmMsgTypeToString (event)));
+
+	msgType = event;
+
+	status = USM_NTFY_WaitForMsg (&MslSrvSubstNotifyObj,	/* notify object */
+				      &msgType,	/* The msgType we looking for */
+				      5,	/* past windows in sec   */
+				      timeout,	/* timeout in sec */
+				      (unsigned char *) &arrivedMsg,	/* arrived message */
+				      &isArrived);	/* 1 - if message arrived */
+
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon USM_NTFY_WaitForMsg"), (status));
+
+	if (!isArrived)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Event [%s] and Status [%d] not arrived.", SubstUsmMsgTypeToString (event), eventStatus));
+		return MSL_SRV_STATUS_EVENT_NOT_ARRIVED;
+	}
+
+	if (arrivedMsg.status != eventStatus)
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Event [%s] arrived with status [%d]. expected status [%d]", SubstUsmMsgTypeToString (event), arrivedMsg.status, eventStatus));
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Event [%s] arrived with status [%d]", SubstUsmMsgTypeToString (event), arrivedMsg.status));
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static void MslSrvSubstUsmStatusParser (void *msg, char *msgType)
+{
+	DIAG_DECLARE_FUNCTION ("MslSrvSubstUsmStatusParser");
+
+	MSL_SRV_SUBST_USM_MESSAGE *localMsg;
+	MSL_SRV_SUBST_USM_EVENT *localMsgType;
+
+	/* copy variables */
+	localMsg = (MSL_SRV_SUBST_USM_MESSAGE *) msg;
+	localMsgType = (MSL_SRV_SUBST_USM_EVENT *) msgType;
+
+	*localMsgType = localMsg->event;
+
+	DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("msg.event = %s msg.status= %d", SubstUsmMsgTypeToString (localMsg->event), localMsg->status));
+
+	return;
+}
+
+/*===========================================================================*/
+static bool IsNextSwitchPointDefined (xint64_t positionMilSeconds)
+{
+	bool            next_splice_point_defined = true;
+	int             i;
+
+	DIAG_DECLARE_FUNCTION ("IsNextSwitchPointDefined");
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("positionMilSeconds = [%#x:%#x] ", xint64_t_high (&positionMilSeconds), xint64_t_low (&positionMilSeconds)));
+
+	if (xint64_t_cmp (&positionMilSeconds, &(PlayList[0].switchPoint.from_transition_point.shrec_msec_position)) >= 0)
+	{
+		for (i = 0; i < PlayListSize - 1; i++)
+		{
+			/* DIAG_LOG_INFO(MslSrvSubstDiagSeg, ("i=%d",i)); */
+			/* If position in playlist located */
+			if ((xint64_t_cmp (&positionMilSeconds, &(PlayList[i].switchPoint.main_transition_point.shrec_msec_position)) >= 0) && (xint64_t_cmp (&positionMilSeconds, &(PlayList[i + 1].switchPoint.main_transition_point.shrec_msec_position)) < 0))
+			{
+				break;
+			}
+
+			/* If next splice point def undefined */
+			if (xint64_t_cmp (&(PlayList[i + 1].switchPoint.main_transition_point.shrec_msec_position), &i64zero) == 0)
+			{
+				DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("IsNextSwitchPointDefined: switch point=%d undefined", (i + 1)));
+				next_splice_point_defined = false;
+				break;
+			}
+		}
+	}
+
+	return next_splice_point_defined;
+}
+
+/*===========================================================================*/
+static bool SetPlayListIndexViaPosition (xint64_t positionMilSeconds, bool skipAdd, bool * isInEndBoundaries)
+{
+	bool            next_splice_point_defined;
+	xint64_t        temp1_xint64 = i64zero;
+	xint64_t        temp2_xint64 = i64zero;
+
+	DIAG_DECLARE_FUNCTION ("SetPlayListIndexViaPosition");
+
+	int             i = -1;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("pos = [%#x:%#x] miliSec", xint64_t_high (&positionMilSeconds), xint64_t_low (&positionMilSeconds)));
+
+	*isInEndBoundaries = false;
+
+	/* If next splice point def undefined, we may be in RB mode and need to wait for the splice to get recorded first */
+	next_splice_point_defined = IsNextSwitchPointDefined (positionMilSeconds);
+	if (!next_splice_point_defined)
+	{
+		DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("SetPlayListIndexViaPosition: need to wait for splice point def"));
+		CurrentPlayListIndex = 0;
+	}
+	else
+	{
+		if (xint64_t_cmp (&(positionMilSeconds), &(PlayList[0].switchPoint.from_transition_point.shrec_msec_position)) >= 0)
+		{
+			for (i = 0; i < PlayListSize - 1; i++)
+			{
+				if ((xint64_t_cmp (&positionMilSeconds, &(PlayList[i].switchPoint.main_transition_point.shrec_msec_position)) >= 0) && (xint64_t_cmp (&positionMilSeconds, &(PlayList[i + 1].switchPoint.main_transition_point.shrec_msec_position)) < 0))
+				{
+					break;
+				}
+			}
+		}
+
+		if (PlayDirection == REW)
+		{
+			CurrentPlayListIndex = i;
+		}
+		else		/* FF */
+		{
+			CurrentPlayListIndex = i + 1;
+		}
+
+		if (skipAdd)
+		{
+			for (; 0 <= i && i < PlayListSize; i += PlayDirection)
+			{
+				if ((PlayDirection == FF && PlayList[i].fromKind == MSL_SUBST_TP_KIND_MAIN) || (PlayDirection == REW && PlayList[i].fromKind == MSL_SUBST_TP_KIND_AD && PlayList[i].toKind == MSL_SUBST_TP_KIND_MAIN))
+				{
+					CurrentPlayListIndex = i;
+					break;
+				}
+				DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Skipping add in index %d", i));
+			}
+		}
+
+		/* if the position is at asset end boundaries - we need to wait for the next switch */
+		temp2_xint64 = i32_to_xint64_t (0, (uint32_t) ASSET_END_BOUNDARY);
+		if (PlayDirection == REW)
+		{
+			temp1_xint64 = xint64_t_sub (&positionMilSeconds, &temp2_xint64);
+			if (CurrentPlayListIndex < PlayListSize && CurrentPlayListIndex >= 0 && xint64_t_cmp (&temp1_xint64, &(PlayList[CurrentPlayListIndex].switchPoint.main_transition_point.shrec_msec_position)) <= 0)
+			{
+				*isInEndBoundaries = true;
+				CurrentPlayListIndex--;
+			}
+
+		}
+		else		/* FF */
+		{
+			temp1_xint64 = xint64_t_add (&positionMilSeconds, &(temp2_xint64));
+			if (CurrentPlayListIndex < PlayListSize && CurrentPlayListIndex >= 0 && xint64_t_cmp (&temp1_xint64, &(PlayList[CurrentPlayListIndex].switchPoint.main_transition_point.shrec_msec_position)) >= 0)
+			{
+				*isInEndBoundaries = true;
+				CurrentPlayListIndex++;
+			}
+		}
+
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("CurrentPlayListIndex = %d", CurrentPlayListIndex));
+	}
+
+	return next_splice_point_defined;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS WaitForFirstLivePts (void)
+{
+	DIAG_DECLARE_FUNCTION ("WaitForFirstLivePts");
+
+	bool            wait = false;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	SYSTEMTIME_TIMEDATE timeout = 0;
+
+	status = NeedToWaitForFirstLivePts (&wait);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon NeedToWaitForFirstLivePts"), (status));
+
+	if (wait)
+	{
+		timeout = 1;
+		status = SetTimer (timeout, TimerCb, &WaitForFirstLivePtsAlarmHandle, 0);
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon SetTimer"), (status));
+	}
+	else
+	{
+		status = CalculateSwitchDefTimeSendingAndSetTimer ();
+		MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon CalculateSwitchDefTimeSendingAndSetTimer "), (status));
+	}
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS NeedToWaitForFirstLivePts (bool * wait)
+{
+	DIAG_DECLARE_FUNCTION ("NeedToWaitForFirstLivePts");
+
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	MSM_PTS         currentMsmPts;
+	MSM_PTS         firstTpPts;
+
+	status = GetCurrentPts (&currentMsmPts);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon GetCurrentPts"), (status));
+
+	firstTpPts = PlayList[0].switchPoint.from_transition_point.pts;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Current PTS dislpayed = 0x%09llx,  transition point PTS = 0x%09llx", currentMsmPts, firstTpPts));
+
+	if (currentMsmPts < firstTpPts)
+	{
+		*wait = false;
+	}
+	else
+	{
+		*wait = true;
+	}
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS GetCurrentPts (MSM_PTS * currentMsmPts)
+{
+
+	MCM_MEDIACONN_HANDLE fromHandle = MCM_MEDIACONN_HANDLE_INVALID;
+	PTS             mpm_pts;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_DECLARE_FUNCTION ("GetCurrentPts");
+
+	if (PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_MAIN)
+	{
+		fromHandle = MainHandle;
+	}
+	else if (PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_AD)
+	{
+		fromHandle = PlayList[CurrentPlayListIndex].switchPoint.from_mcon;
+	}
+	else
+	{
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/* calculate current position according to current PTS displayed. 
+	   assuming live position is not starting in the middle of an add, */
+	status = MPM_DEVICE_GetVideoDecoderPTS (fromHandle, &mpm_pts);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MPM_DEVICE_GetVideoDecoderPTS"), (status));
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("mpm_pts = 0x%09llx", mpm_pts));
+
+	*currentMsmPts = mpm_pts.high;
+	*currentMsmPts <<= 32;
+	*currentMsmPts |= mpm_pts.low;
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("currentMsmPts = 0x%09llx", currentMsmPts));
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static xint64_t getAbsolutePosition (xint64_t position)
+{
+	int             i = 0;
+	xint64_t        absPos = position;
+
+	DIAG_DECLARE_FUNCTION ("getAbsolutePosition");
+
+	if (xint64_t_cmp (&position, &(PlayList[0].switchPoint.main_transition_point.shrec_msec_position)) >= 0)
+	{
+		for (i = 0; i < PlayListSize - 1; i++)
+		{
+			if ((xint64_t_cmp (&position, &(PlayList[i].switchPoint.main_transition_point.shrec_msec_position)) >= 0) && (xint64_t_cmp (&position, &(PlayList[i + 1].switchPoint.main_transition_point.shrec_msec_position)) < 0))
+			{
+				break;
+			}
+		}
+		if (PlayList[i].toKind == MSL_SUBST_TP_KIND_AD)
+		{
+			absPos = xint64_t_sub (&position, &PlayList[i].switchPoint.main_transition_point.shrec_msec_position);
+		}
+	}
+
+	DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("position = [%#x:%#x], absolute position = [%#x:%#x] ms", xint64_t_high (&position), xint64_t_low (&position), xint64_t_high (&absPos), xint64_t_low (&absPos)));
+
+	return absPos;
+}
+
+/*===========================================================================*/
+static SYSTEM_STATUS GetCurrentStreamTime (ClockValue * stc)
+{
+	MCM_MEDIACONN_HANDLE fromHandle = MCM_MEDIACONN_HANDLE_INVALID;
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+
+	DIAG_DECLARE_FUNCTION ("GetCurrentStreamTime");
+
+	if ((PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_MAIN && PlayDirection == FF) || (PlayList[CurrentPlayListIndex].toKind == MSL_SUBST_TP_KIND_MAIN && PlayDirection == REW))
+	{
+		fromHandle = MainHandle;
+	}
+	else if (PlayList[CurrentPlayListIndex].fromKind == MSL_SUBST_TP_KIND_AD && PlayDirection == FF)
+	{
+		fromHandle = PlayList[CurrentPlayListIndex].switchPoint.from_mcon;
+	}
+	else if (PlayList[CurrentPlayListIndex].toKind == MSL_SUBST_TP_KIND_AD && PlayDirection == REW)
+	{
+		fromHandle = PlayList[CurrentPlayListIndex].switchPoint.to_mcon;
+	}
+	else
+	{
+		return MSL_SRV_STATUS_NOT_OK;
+	}
+
+	/* DIAG_LOG_INFO(MslSrvSubstDiagSeg, ("fromHandle = [hMC=0x%x]",fromHandle)); */
+	status = MPM_STC_GetCurrentStreamTime (fromHandle, stc);
+	MSL_CHECK_STATUS ((MslSrvSubstDiagSeg), ("Failed upon MPM_STC_GetCurrentStreamTime"), (status));
+
+	return MSL_SRV_STATUS_OK;
+}
+
+/*===========================================================================*/
+static void PollMetadataCb (SYSTEMALARM_ALARM_HANDLE handle, uint32_t svc)
+{
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	SUBST_THREAD_MESSAGE msg;
+
+	DIAG_DECLARE_FUNCTION ("PollMetadataCb");
+
+	/* send poll msg to subst thread */
+	msg.message_type = MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS;
+	msg.payload.service = svc;
+	status = SYSTEMITC_API_PostEvent (&MslSubstItcQueue, msg.message_type, &msg, sizeof (SUBST_THREAD_MESSAGE));
+
+	if (!SYSTEM_STATUS_IS_OK (status))
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon SYSTEMITC_API_PostEvent %x", status));
+	}
+}
+
+/*===========================================================================*/
+/* Fetch the list of currently defined splice points from the indexer then compare them  */
+/* with the splice points we have already defined. As new splice points are found update */
+/* the playlist.                                                                         */
+static void PollSplicePoints (MSL_SRV_STREAM_SVL service)
+{
+	SYSTEM_STATUS   status = MSL_SRV_STATUS_OK;
+	uint16_t        retcount = 0;
+	int             i,
+	                j,
+	                k;
+	MSM_UNITS       msm_units;
+	MSM_POSITION    msm_position;
+	bool            isInEndBoundaries;
+
+	DIAG_DECLARE_FUNCTION ("PollSplicePoints");
+
+	/* Initializing arrays */
+	memset (myass, 0, sizeof (myass));
+	memset (sparr, 0, sizeof (sparr));
+
+	/* DIAG_LOG_INFO(MslSrvSubstDiagSeg, ("myass size =%d, sparr size = %d",
+	   sizeof(myass),
+	   sizeof(sparr)));
+
+	 */
+
+	/* set timer to continue polling for new splice point defs */
+	status = SetTimer (MSL_SRV_SUBST_POLL_MDI_SECS, PollMetadataCb, &PollMetadataAlarmHandle, service);
+	if (!SYSTEM_STATUS_IS_OK (status))
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon SetTimer %x", status));
+	}
+
+	/* Initialise array passed to indexer */
+	for (i = 0; i < MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE; ++i)
+	{
+		myass[i].pData = (uint8_t *) & sparr[i];
+		myass[i].data_length = sizeof (MSL_SRV_STREAM_SPLICE_POINT);
+	}
+
+	/* Get current assignments */
+	status = MSM_INDEXER_GetNextAssignmentsFromPacket (MsmIndexerHandle, i64zero, (uint16_t) MSL_SRV_STREAM_MAX_SPLICES_IN_SERVICE, myass, &retcount);
+	if (!SYSTEM_STATUS_IS_OK (status))
+	{
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon MSM_INDEXER_GetNextAssignmentsFromPacket %x", status));
+	}
+
+	/* Step through each splice point found */
+	j = 0;
+	for (i = 0; i < retcount; i++)
+	{
+		/* there are some drivers which gives 2 splicing points events for one splicing points -
+		   (packet before splicing and splicing point itself),holding only the splicing point */
+		if ((i != retcount - 1) && (sparr[i + 1].packet_number - (sparr[i].packet_number) <= 5) && (sparr[i + 1].packet_number - (sparr[i].packet_number) >= 0))
+		{
+			i++;
+		}
+
+		/* If splice point already stored, ignore it */
+		if (msl_srv_stream_splices[service].splice_point[j].packet_number == sparr[i].packet_number)
+		{
+			/*       DIAG_LOG_INFO(MslSrvSubstDiagSeg, ("SP %d stored already", i)); */
+		}
+		/* Splice point not stored yet */
+		else if (msl_srv_stream_splices[service].splice_point[j].packet_number == 0)
+		{
+			/* Update msl_srv_stream_splices */
+			msl_srv_stream_splices[service].splice_point[j].packet_number = sparr[i].packet_number;
+			memcpy (&msl_srv_stream_splices[service].splice_point[j].position, &sparr[i].position, sizeof (MSM_VFILE_POSITION));
+			DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("update position of splice %d on service %d to packet %llu (0x%llx) position = %llu pts=x%llx", j, service, msl_srv_stream_splices[service].splice_point[j].packet_number, msl_srv_stream_splices[service].splice_point[j].packet_number, msl_srv_stream_splices[service].splice_point[j].position.offset, msl_srv_stream_splices[service].splice_point[j].pts));
+
+			/* Now update PlayList */
+			for (k = 0; k < PlayListSize; k++)
+			{
+				/* Is this the play list entry to be updated? */
+				if (PlayList[k].switchPoint.main_transition_point.pts == msl_srv_stream_splices[service].splice_point[j].pts)
+				{
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("Update PlayList[%d]", k));
+
+					/* Update main transition point */
+					PlayList[k].switchPoint.main_transition_point.shrec_msec_position = msl_srv_stream_splices[service].splice_point[j].position.offset;
+					PlayList[k].switchPoint.main_transition_point.shrec_packet_number = msl_srv_stream_splices[service].splice_point[j].packet_number;
+
+					/* Update from transition point if splicing from main to ad */
+					if (PlayList[k].fromKind == MSL_SUBST_TP_KIND_MAIN)
+					{
+						PlayList[k].switchPoint.from_transition_point.shrec_msec_position = msl_srv_stream_splices[service].splice_point[j].position.offset;
+						PlayList[k].switchPoint.from_transition_point.shrec_packet_number = msl_srv_stream_splices[service].splice_point[j].packet_number;
+					}
+
+					/* Update to transition point if splicing to main from ad */
+					if (PlayList[k].toKind == MSL_SUBST_TP_KIND_MAIN)
+					{
+						PlayList[k].switchPoint.to_transition_point.shrec_msec_position = msl_srv_stream_splices[service].splice_point[j].position.offset;
+						PlayList[k].switchPoint.to_transition_point.shrec_packet_number = msl_srv_stream_splices[service].splice_point[j].packet_number;
+					}
+
+					break;	/* Don't need to keep searching play list for entry to update */
+				}
+			}
+
+			/* If PTS of new splice point not found in playlist */
+			if (k == PlayListSize)
+			{
+				DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("ERROR: Couldn't update new splice def as PTS (0x%llx) not found in playlist", PlayList[k].switchPoint.main_transition_point.pts));
+			}
+			/* If we were waiting for a complete splice def */
+			else if (SwitchDefTimerPendingSpliceDef)
+			{
+				/* Get current position in stream */
+				status = MSL_SRV_CONN_PLAY_GetPosition (MainHandle, MSM_UNIT_V_OFFSET, MSM_REF_POINT_VSTART);
+				status = MSL_SRV_CONN_PLAY_WaitForPosition (MainHandle, MSM_SP_NFY_REASON_QUERY, MSM_SP_STATUS_OK, MSL_SRV_GET_POS_TIMEOUT, &msm_units, &msm_position);
+
+				/* Recalculate CurrentPlayListIndex by calling SetPlayListIndexViaPosition() */
+				SwitchDefTimerPendingSpliceDef = !SetPlayListIndexViaPosition (msm_position.vfile_offset_msec.offset, false, &isInEndBoundaries);
+
+				/* Try to send new switch def */
+				status = SendSwitchDef ();
+				if (!SYSTEM_STATUS_IS_OK (status))
+				{
+					DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Failed upon sendSwitchDef %x", status));
+				}
+				else
+				{
+					DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("SendSwitchDef completed, SwitchDefTimerPendingSpliceDef=%d", SwitchDefTimerPendingSpliceDef));
+				}
+			}
+			else
+			{	/* MISRA */
+			}
+
+			/* PrintPL(); */
+		}
+		/* Unexpected splice point found */
+		else
+		{
+			DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Error at sp %d, pkt %llu!=%llu", i, msl_srv_stream_splices[service].splice_point[j].packet_number, sparr[i].packet_number));
+			/* PrintPL(); */
+		}
+
+		j++;
+	}
+
+}
+
+/*===========================================================================*/
+static void IsTooLateCB (MCM_MEDIACONN_HANDLE main_asset_mcon, SYSTEM_STATUS status, uint32_t from_playlist_entry_id, uint32_t to_playlist_entry_id, int32_t speed, bool is_too_late)
+{
+
+	SYSTEM_STATUS   msl_status = MSL_SRV_STATUS_OK;
+
+	DIAG_DECLARE_FUNCTION ("IsTooLateCB");
+
+	/*if got failure from MS */
+	if (!SYSTEM_STATUS_IS_OK (status))
+	{
+
+		DIAG_LOG_ERROR (MslSrvSubstDiagSeg, ("Got error ststus from MS (status = %x) ", status));
+		/* */
+
+	}
+	if (from_playlist_entry_id != CurrentPlayListIndex)
+	{
+		DIAG_LOG_FATAL (MslSrvSubstDiagSeg, ("from_playlist_entry_id (%d) != CurrentPlayListIndex (%d). Doing nothing!", from_playlist_entry_id, CurrentPlayListIndex));
+		return;
+	}
+	/*if is_too_late == true; need to check the next PL index (check if it's not the end of PL before) */
+	if (is_too_late || !SYSTEM_STATUS_IS_OK (status))
+	{
+		DIAG_LOG_INFO (MslSrvSubstDiagSeg, ("is_too_late flag is true. Increasing CurrentPlayListIndex (%d) to to_playlist_entry_id (%d) ", CurrentPlayListIndex, to_playlist_entry_id));
+		CurrentPlayListIndex = to_playlist_entry_id;
+
+		msl_status = TooLateEventHandling ();
+		if (!SYSTEM_STATUS_IS_OK (msl_status))
+		{
+			DIAG_LOG_FATAL (MslSrvSubstDiagSeg, ("Failed upon TooLateEventHandling"));
+			return;
+		}
+	}
+	else			/*if is_too_late == false; need to set timer and call switchdef */
+	{
+		if ((CurrentPlayListIndex < PlayListSize) && (CurrentPlayListIndex >= 0))
+		{
+			msl_status = CalculateSwitchDefTimeSendingAndSetTimer ();
+
+			if (!SYSTEM_STATUS_IS_OK (msl_status))
+			{
+				DIAG_LOG_FATAL (MslSrvSubstDiagSeg, ("Failed upon CalculateSwitchDefTimeSendingAndSetTimer"));
+				return;
+			}
+			CurrentState = MSL_SRV_SUBST_STATE_WAIT_FOR_TIMER;
+		}
+		else		/*end of playlist. nothing to do! */
+		{
+			DIAG_LOG_MIL (MslSrvSubstDiagSeg, ("Arrived to end of PlayList. Nothing to do. (moved to MSL_SRV_SUBST_STATE_IDLE state)"));
+			CurrentState = MSL_SRV_SUBST_STATE_IDLE;
+		}
+	}
+}
+
+/*===========================================================================*/
+
+#if defined(DIAG_DEBUG)
+static const char *SubstFsmStateToString (MSL_SRV_SUBST_STATE state)
+{
+	/*  case current state */
+	switch (state)
+	{
+		case MSL_SRV_SUBST_STATE_INITIAL:
+			return "MSL_SRV_SUBST_STATE_INITIAL";
+
+		case MSL_SRV_SUBST_STATE_WAIT_FOR_TIMER:
+			return "MSL_SRV_SUBST_STATE_WAIT_FOR_TIMER";
+
+		case MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF:
+			return "MSL_SRV_SUBST_STATE_WAIT_FOR_SWITCH_DEF";
+
+		case MSL_SRV_SUBST_STATE_IDLE:
+			return "MSL_SRV_SUBST_STATE_IDLE";
+
+		case MSL_SRV_SUBST_STATE_ERROR:
+			return "MSL_SRV_SUBST_STATE_ERROR";
+
+		case MSL_SRV_SUBST_STATE_UNDEF:
+			return "MSL_SRV_SUBST_STATE_UNDEF";
+
+		case MSL_SRV_SUBST_STATE_LAST:
+			return "MSL_SRV_SUBST_STATE_LAST";
+		default:
+			return "UNKNOWN_STATE";
+
+	}
+	return "Illegal MSL_SRV_SUBST_STATE";
+}
+
+/*===========================================================================*/
+static const char *SubstMsgTypeToString (MSL_SRV_SUBST_MESSAGE_TYPE msg_type)
+{
+	switch (msg_type)
+	{
+		case MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY:
+			return "MSL_SRV_SUBST_MESSAGE_PLAYLIST_READY";
+
+		case MSL_SRV_SUBST_MESSAGE_SET_SPEED:
+			return "MSL_SRV_SUBST_MESSAGE_SET_SPEED";
+
+		case MSL_SRV_SUBST_MESSAGE_SET_POSITION:
+			return "MSL_SRV_SUBST_MESSAGE_SET_POSITION";
+
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE:
+			return "MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_DONE";
+
+		case MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT:
+			return "MSL_SRV_SUBST_MESSAGE_SWITCH_DEF_TIME_OUT";
+
+		case MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT:
+			return "MSL_SRV_SUBST_MESSAGE_LIVE_PTS_TIME_OUT";
+
+		case MSL_SRV_SUBST_MESSAGE_END_SUBST:
+			return "MSL_SRV_SUBST_MESSAGE_END_SUBST";
+
+		case MSL_SRV_SUBST_MESSAGE_NULL:
+			return "MSL_SRV_SUBST_MESSAGE_NULL";
+
+		case MSL_SRV_SUBST_MESSAGE_TOO_LATE:
+			return "MSL_SRV_SUBST_MESSAGE_TOO_LATE";
+
+		case MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING:
+			return "MSL_SRV_SUBST_MESSAGE_CHANGE_SWITCH_DEF_TIME_SENDING";
+
+		case MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS:
+			return "MSL_SRV_SUBST_MESSAGE_POLL_SPLICE_POINTS";
+
+		case MSL_SRV_SUBST_MESSAGE_LAST:
+			return "MSL_SRV_SUBST_MESSAGE_LAST";
+
+		default:
+			return "Illegal MSL_SRV_SUBST_MESSAGE";
+	}
+}
+
+/*===========================================================================*/
+static const char *SubstUsmMsgTypeToString (MSL_SRV_SUBST_USM_EVENT event)
+{
+	switch (event)
+	{
+		case MSL_SRV_SUBST_USM_EVENT_STOP:
+			return "MSL_SRV_SUBST_USM_EVENT_STOP";
+
+		case MSL_SRV_SUBST_USM_EVENT_HALT:
+			return "MSL_SRV_SUBST_USM_EVENT_HALT";
+
+		case MSL_SRV_SUBST_USM_EVENT_END_SUBST:
+			return "MSL_SRV_SUBST_USM_EVENT_END_SUBST";
+
+		case MSL_SRV_SUBST_USM_EVENT_END_LIVE_SCENARIO:
+			return "MSL_SRV_SUBST_USM_EVENT_END_LIVE_SCENARIO";
+
+		case MSL_SRV_SUBST_USM_EVENT_SET_POSITION_DONE:
+			return "MSL_SRV_SUBST_USM_EVENT_SET_POSITION_DONE";
+
+		case MSL_SRV_SUBST_USM_EVENT_SET_POSITION_CB:
+			return "MSL_SRV_SUBST_USM_EVENT_SET_POSITION_CB";
+
+		case MSL_SRV_SUBST_USM_EVENT_SET_SPEED_DONE:
+			return "MSL_SRV_SUBST_USM_EVENT_SET_SPEED_DONE";
+
+		case MSL_SRV_SUBST_USM_EVENT_SET_SPEED_CB:
+			return "MSL_SRV_SUBST_USM_EVENT_SET_SPEED_CB";
+
+		case MSL_SRV_SUBST_USM_EVENT_UNDEF:
+			return "MSL_SRV_SUBST_USM_EVENT_UNDEF";
+
+		case MSL_SRV_SUBST_USM_EVENT_LAST:
+			return "MSL_SRV_SUBST_USM_EVENT_LAST";
+		default:
+			return "Illegal MSL_SRV_SUBST_USM_EVENT";
+	}
+
+}
+
+/*===========================================================================*/
+static const char *TpKindTostring (MSL_SUBST_TP_KIND kind)
+{
+	switch (kind)
+	{
+		case MSL_SUBST_TP_KIND_UNDEF:
+			return "MSL_SUBST_TP_KIND_UNDEF";
+		case MSL_SUBST_TP_KIND_FROM:
+			return "FROM";
+		case MSL_SUBST_TP_KIND_TO:
+			return "TO";
+		case MSL_SUBST_TP_KIND_MAIN:
+			return "MAIN";
+		case MSL_SUBST_TP_KIND_AD:
+			return "AD";
+		case MSL_SUBST_TP_KIND_LAST:
+			return "MSL_SUBST_TP_KIND_LAST";
+		default:
+			return "Illegal MSL_SUBST_TP_KIND";
+	}
+
+}
+#endif /* DIAG_DEBUG */
+
+
+
+
+
+

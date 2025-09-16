@@ -1,0 +1,8 @@
+XFS_Open (DUMMY)
+XTVFS_Close (DUMMY)
+XTVFS_GetSafeOffset (DUMMY)
+XTVFS_ReadEx (DUMMY)
+XTVFS_Seek (DUMMY)
+XTVFS_SetMaxOffset (DUMMY)
+XTVFS_stat (DUMMY)
+XTVFS_WriteEx (DUMMY)

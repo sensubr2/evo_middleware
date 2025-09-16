@@ -1,0 +1,142 @@
+-----------------
+Fast-Forward 3x
+-----------------
+[R1] The STB shall decode MPEG-2 and MPEG-4 video at 3x fast-forward by processing:
+	-- the I-frame and all P-frames in a Group of Pictures (GOP), and
+	-- every GOP at a rate of three (3) GOPs per second;
+	-- i.e., Decode Rate = [1 I-Frame/GOP + 9 P-Frames/GOP] x 3 GOPs/sec = 30 Frames/sec.
+
+[R2] The STB shall render MPEG-2 and MPEG-4 video at 3x fast-forward by displaying:
+	-- all decoded I-Frames and P-Frames per [R1];
+	-- i.e., Display Rate = [1 I-Frame/GOP + 9 P-Frames/GOP] x 3 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Fast-Forward 6x
+-----------------
+[R3] The STB shall decode MPEG-2 and MPEG-4 video at 6x fast-forward by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- every GOP at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R4] The STB shall render MPEG-2 and MPEG-4 video at 6x fast-forward by processing:
+	-- by repeating five (5) times each I-frame decoded per [R3];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Fast-Forward 18x
+-----------------
+[R5] The STB shall decode MPEG-2 and MPEG-4 video at 18x fast-forward by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- one (1) out of three (3) GOPs at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R6] The STB shall render MPEG-2 and MPEG-4 video at 18x fast-forward by processing:
+	-- by repeating five (5) times each I-frame decoded per [R5];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Fast-Forward 30x
+-----------------
+[R7] The STB shall decode MPEG-2 and MPEG-4 video at 30x fast-forward by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- one (1) out of five (5) GOPs at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R8] The STB shall render MPEG-2 and MPEG-4 video at 30x fast-forward by processing:
+	-- by repeating five (5) times each I-frame decoded per [R7];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Fast-Forward 60x
+-----------------
+[R9] The STB shall decode MPEG-2 and MPEG-4 video at 60x fast-forward by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- six (6) evenly space GOPs within a key period at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R10] The STB shall render MPEG-2 and MPEG-4 video at 60x fast-forward by processing:
+	-- by repeating five (5) times each I-frame decoded per [R9];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+-----------------
+Fast-Forward 200x
+-----------------
+[R11] The STB shall decode MPEG-2 and MPEG-4 video at 200x fast-forward by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- one (1) out of 200 GOPs at a rate of one (1) GOP per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 1 GOPs/sec = 1 Frame/sec.
+
+[R12] The STB shall render MPEG-2 and MPEG-4 video at 200x fast-forward by processing:
+	-- by repeating 30 times each I-frame decoded per [R11];
+	-- i.e., Display Rate = 30 I-Frames repeated x 1 I-Frame/GOP x 1 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Rewind 6x
+-----------------
+[R13] The STB shall decode MPEG-2 and MPEG-4 video at 6x rewind by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- every GOP in reverse order at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R14] The STB shall render MPEG-2 and MPEG-4 video at 6x fast-forward by processing:
+	-- by repeating five (5) times each I-frame decoded per [R13];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Rewind 18x
+-----------------
+[R15] The STB shall decode MPEG-2 and MPEG-4 video at 18x rewind by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- one (1) out of three (3) GOPs in reverse order at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R16] The STB shall render MPEG-2 and MPEG-4 video at 18x rewind by processing:
+	-- by repeating five (5) times each I-frame decoded per [R15];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Rewind 30x
+-----------------
+[R17] The STB shall decode MPEG-2 and MPEG-4 video at 30x rewind by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- one (1) out of five (5) GOPs in reverse order at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R18] The STB shall render MPEG-2 and MPEG-4 video at 30x rewind by processing:
+	-- by repeating five (5) times each I-frame decoded per [R17];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+
+-----------------
+Rewind 60x
+-----------------
+[R19] The STB shall decode MPEG-2 and MPEG-4 video at 60x rewind by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- one (1) out of ten (10) GOPs in reverse order at a rate of six (6) GOPs per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 6 GOPs/sec = 6 Frames/sec.
+
+[R20] The STB shall render MPEG-2 and MPEG-4 video at 30x rewind by processing:
+	-- by repeating five (5) times each I-frame decoded per [R19];
+	-- i.e., Display Rate = 5 I-Frames repeated x 1 I-Frame/GOP x 6 GOPs/sec = 30 Frames/sec.
+
+-----------------
+Rewind 200x
+-----------------
+[R21] The STB shall decode MPEG-2 and MPEG-4 video at 200x fast-forward by processing:
+	-- only the I-frame in a Group of Pictures (GOP), and
+	-- one (1) out of 200 GOPs in reverse order at a rate of one (1) GOP per second;
+	-- i.e., Decode Rate = 1 I-Frame/GOP x 1 GOPs/sec = 1 Frame/sec.
+
+[R22] The STB shall render MPEG-2 and MPEG-4 video at 200x fast-forward by processing:
+	-- by repeating 30 times each I-frame decoded per [R21];
+	-- i.e., Display Rate = 30 I-Frames repeated x 1 I-Frame/GOP x 1 GOPs/sec = 30 Frames/sec.
+
+
+

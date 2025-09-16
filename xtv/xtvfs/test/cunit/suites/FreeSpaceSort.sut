@@ -1,0 +1,10 @@
+init_tests
+FreeSpaceSortTestInternal
+SystematicFreeSpaceSortTestInternal
+SystematicPageBoundaryFreeSpaceSortTestInternal
+SpecificFreeTestInternal
+FragmentOrderTestInternal
+FreeSort2x2x2TestInternal
+SortedAllocationTestInternal
+FreeSpaceAbsentAfterEofTestInternal
+^

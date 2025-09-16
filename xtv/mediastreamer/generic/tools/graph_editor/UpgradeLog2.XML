@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type='text/xsl' href='_UpgradeReport_Files/UpgradeReport.xslt'?><UpgradeLog>
+<Properties><Property Name="Solution" Value="WindowsApplication">
+</Property><Property Name="Solution File" Value="C:\Data\C_charp_application\Application\WindowsApplication.sln">
+</Property><Property Name="Date" Value="Thursday, July 07, 2011">
+</Property><Property Name="Time" Value="9:38 AM">
+</Property><Property Name="Log Number" Value="2">
+</Property></Properties><Event ErrorLevel="0" Project="" Source="WindowsApplication.sln" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication.sln">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\WindowsApplication.csproj" Description="Project file successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\WindowsApplication.csproj">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\Form1.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\Form1.cs">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\Form1.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\Form1.Designer.cs">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\Program.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\Program.cs">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\Properties\AssemblyInfo.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\Properties\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\Properties\Resources.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\Properties\Resources.Designer.cs">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\Form1.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\Form1.resx">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\Properties\Resources.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\WindowsApplication\Properties\Resources.resx">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\WindowsApplication.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="WindowsApplication" Source="WindowsApplication\WindowsApplication.csproj" Description="Converted">
+</Event><Event ErrorLevel="1" Project="DrawingFromGleeGraph" Source="..\DrawingFromGleeGraph\DrawingFromGleeGraph.csproj" Description="Warning: The project file is being backed up to a relative path that differs from the original solution relative path.  The difference in folder hierarchy may create problems in opening or building the backed up solution and project.">
+</Event><Event ErrorLevel="2" Project="DrawingFromGleeGraph" Source="..\DrawingFromGleeGraph\DrawingFromGleeGraph.csproj" Description="Unable to open project file to perform upgrade.  ">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\TestingGlee.csproj" Description="Project file successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\TestingGlee.csproj">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Form1.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Form1.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Form1.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Form1.Designer.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormAddEdge.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormAddEdge.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormAddEdge.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormAddEdge.Designer.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormNewGraph.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormNewGraph.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormNewGraph.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormNewGraph.Designer.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormNewNode.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormNewNode.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormNewNode.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormNewNode.Designer.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\GraphFileReader.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\GraphFileReader.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Program.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Program.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Properties\AssemblyInfo.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Properties\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Properties\Resources.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Properties\Resources.Designer.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Properties\Settings.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Properties\Settings.Designer.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\RemoveNode.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\RemoveNode.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\RemoveNode.Designer.cs" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\RemoveNode.Designer.cs">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Properties\Settings.settings" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Properties\Settings.settings">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Form1.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Form1.resx">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormAddEdge.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormAddEdge.resx">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormNewGraph.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormNewGraph.resx">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\FormNewNode.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\FormNewNode.resx">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\Properties\Resources.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\Properties\Resources.resx">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\RemoveNode.resx" Description="File successfully backed up as C:\Data\C_charp_application\Application\Backup1\TestingGlee\RemoveNode.resx">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\TestingGlee.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="TestingGlee" Source="TestingGlee\TestingGlee.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="" Source="WindowsApplication.sln" Description="Solution converted successfully">
+</Event><Event ErrorLevel="3" Project="" Source="WindowsApplication.sln" Description="Converted">
+</Event><Event ErrorLevel="0" Project="WindowsApplication" Source="WindowsApplication\WindowsApplication.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event><Event ErrorLevel="0" Project="TestingGlee" Source="TestingGlee\TestingGlee.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event></UpgradeLog>

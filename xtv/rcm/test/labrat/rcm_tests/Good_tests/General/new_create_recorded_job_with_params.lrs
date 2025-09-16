@@ -1,0 +1,56 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>new_params_for_create_recorded_job_with_params.lrt</Name>
+    <FullName>..\General_Plugins\new_params_for_create_recorded_job_with_params.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>2</NumberOfInParameters>
+    <InParameter1Name>in_prog_id.Param</InParameter1Name>
+    <InParameter1XML>&lt;Sub1 Name="in_prog_id" Type="XPROGRAM_ID" TId="E_LRT_SER_TYPE_XPROGRAM_ID" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="g_recorded_prog_id" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_recorded_prog_id" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="IN"&gt;&lt;/Sub1&gt;</InParameter1XML>
+    <InParameter1Merge>1</InParameter1Merge>
+    <InParameter2Name>in_prog_handle.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub1 Name="in_prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" Union="FALSE" Callback="" CSharpType="ushort" Value="g_recorded_prog_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_recorded_prog_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1" InOut="IN"&gt;&lt;/Sub1&gt;</InParameter2XML>
+    <InParameter2Merge>1</InParameter2Merge>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>create_rec_job.lrt</Name>
+    <FullName>.\create_rec_job.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>save_job_handle_in_job_handle1.lrt</Name>
+    <FullName>..\General_Plugins\save_job_handle_in_job_handle1.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>assign_rec_job.lrt</Name>
+    <FullName>.\assign_rec_job.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>check_fixed_disk_assignment.lrt</Name>
+    <FullName>.\check_fixed_disk_assignment.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrsTableData>

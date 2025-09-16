@@ -1,0 +1,45 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>attachAndConfigurePlaybackDevices(xcon=xcon_handle, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>mscdl</Api_x0020_Name>
+    <Function_x0020_Name>attachAndConfigurePlaybackDevices()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="attachAndConfigurePlaybackDevices()" Direction="ACTIVE" ReturnType="int" ReturnTId="E_LRT_SER_TYPE_int" CSharpType="int"&gt;&lt;Param Name="xcon" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="xcon_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="xcon_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="int" TId="E_LRT_SER_TYPE_int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="0" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>process1.Caller</executerName>
+    <Minor>0</Minor>
+    <Details>MSM_DEVICEMAN_Prepare(h_media_connection=xcon_handle, activity=MSM_MC_ACT_BUFFER_STREAM, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>3</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>msm_deviceman</Api_x0020_Name>
+    <Function_x0020_Name>MSM_DEVICEMAN_Prepare()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MSM_DEVICEMAN_Prepare()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" ReturnTId="E_LRT_SER_TYPE_SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="h_media_connection" Type="MCM_MEDIACONN_HANDLE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="xcon_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="xcon_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="activity" Type="MSM_DEVICEMAN_Activity" TId="E_LRT_SER_TYPE_MSM_DEVICEMAN_Activity" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MSM_MC_ACT_BUFFER_STREAM" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="MSM_DEVICEMAN_ActivityTag" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" TId="E_LRT_SER_TYPE_SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.Caller</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>process1.msm_deviceman_dispatcher_thread</executerName>
+    <Minor>0</Minor>
+    <Details>CB_MSM_DEVICEMAN_RegisterActivityResponseListener_listener(h_media_connection=?, activity_type=?, activity=?, status=?)</Details>
+    <IsActive>false</IsActive>
+    <Number_x0020_Of_x0020_Parameters>4</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>msm_deviceman</Api_x0020_Name>
+    <Function_x0020_Name>CB_MSM_DEVICEMAN_RegisterActivityResponseListener_listener()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CB_MSM_DEVICEMAN_RegisterActivityResponseListener_listener()" Direction="PASSIVE_MOCK" ReturnType="void" ReturnTId="E_LRT_SER_TYPE_void" CSharpType="void"&gt;&lt;Param Name="h_media_connection" Type="MCM_MEDIACONN_HANDLE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xcon_handle" OnError="" Check="" IsExpGetRef="xcon_handle" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="activity_type" Type="MCM_MEDIACONN_ACTIVITY_TYPE" TId="E_LRT_SER_TYPE_MCM_MEDIACONN_ACTIVITY_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MCM_MEDIACONN_ACTIVITY_TYPE_PREPARE" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="activity" Type="MSM_DEVICEMAN_Activity" TId="E_LRT_SER_TYPE_MSM_DEVICEMAN_Activity" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="MSM_MC_ACT_BUFFER_STREAM" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="MSM_DEVICEMAN_ActivityTag" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="status" Type="MSM_DEVICEMAN_STATUS" TId="E_LRT_SER_TYPE_MSM_DEVICEMAN_STATUS" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="#SYSTEM_STATUS_IS_OK()" OnError="" Check="#SYSTEM_STATUS_IS_OK()" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>process1.msm_deviceman_dispatcher_thread</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details>call CDL to attach and configure, and then MSM_DEVICEMAN_Prepare(buffer stream), expect error</Test_x0020_Details>
+  </DetailsTable>
+</StepsTableData>

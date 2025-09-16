@@ -1,0 +1,11 @@
+--- /view/hfrenkel_pc_compilation/vobs/CMS_MEDIA_SERVICES/Media_Streamer/build/components/media_services/msm/src/shared/inc/xtvtypes.h	2013-06-30 10:18:17.000000000 +0300
++++ /users/hfrenkel/pc_compilation_fils/eclipsed_files/for_patches/xtvtypes.h	2013-10-01 17:10:12.001308000 +0300
+@@ -258,7 +258,7 @@
+ Implementation is platform dependent.
+ */
+ 
+-/*  Private Implementation. Don't build on it !!! */
++/** Private Implementation. Don't build on it !!! */
+ typedef struct _XI64{
+ 	long DontUseIt[2];
+ } XI64;

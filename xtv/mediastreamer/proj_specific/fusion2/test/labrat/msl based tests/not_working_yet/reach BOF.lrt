@@ -1,0 +1,17 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.HDI</executerName>
+    <Minor>0</Minor>
+    <Details>MS_TEST_NFY_EOF(xConnection=?, isEof=?, retVal=MS_TEST_OK)</Details>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_NFY_EOF()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_NFY_EOF()" Direction="PASSIVE_MOCK" ReturnType="MS_TEST_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_TEST_STATUS" CSharpType="int"&gt;&lt;Param Name="xConnection" Type="XCONNECTION" TId="E_LRT_SER_TYPE_XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="1" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="isEof" Type="XBOOL" TId="E_LRT_SER_TYPE_XBOOL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="XFALSE" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="xbool" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_TEST_STATUS" TId="E_LRT_SER_TYPE_MS_TEST_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MS_TEST_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.HDI</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

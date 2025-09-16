@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaStartPlayback_Lrt()" Direction="ACTIVE">
+        <Param Name="number" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="dirNum" ExpectedValue="" IsExpGetRef="" IsGetRef="dirNum.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="connectionHandle" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="xConn" ExpectedValue="" IsExpGetRef="" IsGetRef="xConn.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="pContextHandle" Type="META_CONTEXT*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="conHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

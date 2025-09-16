@@ -1,0 +1,15 @@
+config=all
+full=false
+compile_mode=r
+App.dir=${PDLRoot.dir}
+Relative.suffix=/
+BuildConfig.dir=${App.dir}/ant
+Toolset.file=${BuildConfig.dir}/toolsets_data.xml
+LibTarget.dir=${XTVRoot.dir}/xtvser_build/${compile_mode}
+What.build=ctm_ft
+PackageLibs=true
+ApplicationBuild=false
+CompilationLog.file=${App.dir}/PDL.log
+include.files=inc/*.h,inc/*.hpp
+
+

@@ -1,0 +1,8 @@
+
+METACA_ControlFunction_Lrt (PASSIVE_MOCK)
+METACA_ControlPacketReady_Lrt (PASSIVE_MOCK)
+METACA_PrepareCW_Lrt (PASSIVE_MOCK)
+METACA_ApplyCW_Lrt  (PASSIVE_MOCK)
+METACA_RecordGetFixedData_Lrt (PASSIVE_MOCK)
+METACA_PlayGiveFixedData_Lrt (PASSIVE_MOCK)
+METACA_ExtendedControlFunction_Lrt (PASSIVE_MOCK)

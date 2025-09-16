@@ -1,0 +1,4 @@
+MEMMAN_API_AllocStaticP (DUMMY)
+MEMMAN_API_FreeStaticP (DUMMY)
+MEMMAN_API_MemoryPoolCreateP (DUMMY)
+MEMMAN_API_MemoryPoolDestroyP (DUMMY)

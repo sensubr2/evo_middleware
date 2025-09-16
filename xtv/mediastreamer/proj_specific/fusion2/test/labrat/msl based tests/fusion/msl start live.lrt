@@ -1,0 +1,262 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_MDM_QueryConcurrency()" Direction="ACTIVE">
+        <Param Name="jobInfo" Type="JOB_CONCURRENT_INFO" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="job_concurrent_info" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="job_type" Type="SYSTEMJOB_Type" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="SYSTEMJOB_TYPE_LIVE_VIEWING" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="SYSTEMJOB_TYPE_TAG">
+          </Sub1>
+          <Sub1 Name="source_locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveSourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveSourceLocator.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+          </Sub1>
+          <Sub1 Name="destination_locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveDestinationLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveDestinationLocator.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+          </Sub1>
+          <Sub1 Name="reuse_mdm_handle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="">
+          </Sub1>
+          <Sub1 Name="preserve_mdm_handle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="">
+          </Sub1>
+          <Sub1 Name="mdm_handle" Type="uint32_t*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="">
+          </Sub1>
+        </Param>
+        <Param Name="mdmHandle" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="LiveMdmHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_Create()" Direction="ACTIVE">
+        <Param Name="sessionHandle" Type="MCM_MEDIACONN_SESSION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="McmSessionHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="McmSessionHandle.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="sourceLocator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveSourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveSourceLocator.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="destinationLocator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveDestinationLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveDestinationLocator.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="mdmHandle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMdmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMdmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="pMediaConnHandle" Type="MCM_MEDIACONN_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="LiveMcmHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_Prepare()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_UTIL_TuneToService()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="timeout" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="pMsoHandle" Type="SYSTEMOBJECT_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="ssiHandle.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="SYSTEMOBJECT_Delete()" Direction="ACTIVE">
+        <Param Name="sys_object_handle" Type="SYSTEMOBJECT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="ssiHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="ssiHandle.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="SYSTEMOBJECT_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>5</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_WaitForMso()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="msoType" Type="SYSTEMOBJECT_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMOBJECT_TYPE_SCI" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="expMsoStatus" Type="SYSTEM_STATUS" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMOBJECT_STATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="timeout" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="pMsoHandle" Type="SYSTEMOBJECT_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="sciHandle.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>6</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_SetMso()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="msoHandle" Type="SYSTEMOBJECT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="sciHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="sciHandle.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>7</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_WaitForMso()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="msoType" Type="SYSTEMOBJECT_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMOBJECT_TYPE_CASI" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="expMsoStatus" Type="SYSTEM_STATUS" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMOBJECT_STATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="timeout" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="pMsoHandle" Type="SYSTEMOBJECT_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="casiHandle.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>8</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_UTIL_ValidateSystemObject()" Direction="ACTIVE">
+        <Param Name="msoHandle" Type="SYSTEMOBJECT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="casiHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="casiHandle.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="property" Type="MSL_SRV_VALID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MSL_SRV_VALID_AUTHORIZED" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MSL_SRV_VALID">
+        </Param>
+        <Param Name="pIsValid" Type="bool*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="bool" Value="" ExpectedValue="1" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>9</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="SYSTEMOBJECT_Delete()" Direction="ACTIVE">
+        <Param Name="sys_object_handle" Type="SYSTEMOBJECT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="casiHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="casiHandle.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="SYSTEMOBJECT_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>10</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_WaitForState()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="state" Type="MCM_MEDIACONN_STATE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MCM_MEDIACONN_STATE_PREPARED" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="timeout" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="pStateStatus" Type="SYSTEM_EXCEPTION_Type*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="SYSTEM_EXCEPTION_TYPE_NO_EXCEPTION" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="SYSTEM_EXCEPTIONS_TYPE_TAG*">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>11</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_Run()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>12</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_CONN_LIVE_WaitForState()" Direction="ACTIVE">
+        <Param Name="mediaConnHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="LiveMcmHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="LiveMcmHandle.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+        </Param>
+        <Param Name="state" Type="MCM_MEDIACONN_STATE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MCM_MEDIACONN_STATE_RUNNING" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="timeout" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Param Name="pStateStatus" Type="SYSTEM_EXCEPTION_Type*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="SYSTEM_EXCEPTION_TYPE_NO_EXCEPTION" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="SYSTEM_EXCEPTIONS_TYPE_TAG*">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>13</Major>
+    <executerName>MW.VRM</executerName>
+    <executerRealName>MW.VRM</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MSL_SRV_BEM_MakeVisible()" Direction="ACTIVE">
+        <Param Name="enable" Type="bool" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="bool" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Param>
+        <Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="">
+        </Return>
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

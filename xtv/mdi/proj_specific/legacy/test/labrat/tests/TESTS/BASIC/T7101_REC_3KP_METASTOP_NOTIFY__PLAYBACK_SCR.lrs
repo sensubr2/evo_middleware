@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrsData Ver="" Comment="" ReqTokens="">
+  <LrsTable>
+    <Name>0200_SET_REC_VARIABLES.lrt</Name>
+    <FullName>..\..\RECORD\LRT\COMMON\0200_SET_REC_VARIABLES.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>8</NumberOfInParameters>
+    <InParameter1Name>dirNum.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="dirNum" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>xConn.Input</InParameter2Name>
+    <InParameter2XML>
+      <Param Name="xConn" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>firstEventDesc.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="firstEventDesc" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x01000004" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>esPid.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="esPid" Type="unsigned short*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="3" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>appendPkt.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="appendPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>lastPkt.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="lastPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter6XML>
+    <InParameter7Name>ecmPid.Input</InParameter7Name>
+    <InParameter7XML>
+      <Param Name="ecmPid" Type="unsigned short*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter7XML>
+    <InParameter8Name>lastTime.Input</InParameter8Name>
+    <InParameter8XML>
+      <Param Name="lastTime" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter8XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>0201_SET_STREAM_TYPE_VARIABLES.lrt</Name>
+    <FullName>..\..\RECORD\LRT\COMMON\0201_SET_STREAM_TYPE_VARIABLES.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>7</NumberOfInParameters>
+    <InParameter1Name>definitionType.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="definitionType" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XSTREAM_DEFINITION_TYPE_UNDEF" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>encodingType.Input</InParameter2Name>
+    <InParameter2XML>
+      <Param Name="encodingType" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XSTREAM_ENCODING_TYPE_VIDEO_H262" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>utcTime.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="utcTime" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="12345678" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>systemType.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="systemType" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XSTREAM_SYSTEM_TYPE_UNDEF" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>streamType.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="streamType" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XVIDEO_T" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>systemTypePid.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="systemTypePid" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="200" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter6XML>
+    <InParameter7Name>transportType.Input</InParameter7Name>
+    <InParameter7XML>
+      <Param Name="transportType" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="XSTREAM_TRANSPORT_TYPE_MPEG2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter7XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>R5002_REC_SCR_3KP_EVEN_STOP_REC_LAST.lrs</Name>
+    <FullName>..\..\RECORD\SCR\R5002_REC_SCR_3KP_EVEN_STOP_REC_LAST.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>1200_SET_PLAYBACK_VARIABLES.lrt</Name>
+    <FullName>..\..\PLAYBACK\LRT\COMMON\1200_SET_PLAYBACK_VARIABLES.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>6</NumberOfInParameters>
+    <InParameter1Name>xConn.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="xConn" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>pmtPkt.Input</InParameter2Name>
+    <InParameter2XML>
+      <Param Name="pmtPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>origion.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="origion" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="META_ORIGIN_BEGINNING" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>timeOffset.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="timeOffset" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>playSpeed.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="playSpeed" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>stopLimitPkt.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="stopLimitPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter6XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>P6001_R5001_SCR_3KP_1000_START.lrs</Name>
+    <FullName>..\..\PLAYBACK\SCR\P6001_R5001_SCR_3KP_1000_START.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>1200_SET_PLAYBACK_VARIABLES.lrt</Name>
+    <FullName>..\..\PLAYBACK\LRT\COMMON\1200_SET_PLAYBACK_VARIABLES.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>6</NumberOfInParameters>
+    <InParameter1Name>xConn.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="xConn" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>pmtPkt.Input</InParameter2Name>
+    <InParameter2XML>
+      <Param Name="pmtPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>origion.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="origion" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="META_ORIGIN_BEGINNING" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>timeOffset.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="timeOffset" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x1e0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>playSpeed.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="playSpeed" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>stopLimitPkt.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="stopLimitPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x640" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter6XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>P6002_R5001_SCR_3KP_1000_TIMEOFFSET.lrs</Name>
+    <FullName>..\..\PLAYBACK\SCR\P6002_R5001_SCR_3KP_1000_TIMEOFFSET.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>1200_SET_PLAYBACK_VARIABLES.lrt</Name>
+    <FullName>..\..\PLAYBACK\LRT\COMMON\1200_SET_PLAYBACK_VARIABLES.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>6</NumberOfInParameters>
+    <InParameter1Name>xConn.Input</InParameter1Name>
+    <InParameter1XML>
+      <Param Name="xConn" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter1XML>
+    <InParameter2Name>pmtPkt.Input</InParameter2Name>
+    <InParameter2XML>
+      <Param Name="pmtPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter2XML>
+    <InParameter3Name>origion.Input</InParameter3Name>
+    <InParameter3XML>
+      <Param Name="origion" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="META_ORIGIN_BEGINNING" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter3XML>
+    <InParameter4Name>timeOffset.Input</InParameter4Name>
+    <InParameter4XML>
+      <Param Name="timeOffset" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x2100" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter4XML>
+    <InParameter5Name>playSpeed.Input</InParameter5Name>
+    <InParameter5XML>
+      <Param Name="playSpeed" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+    </InParameter5XML>
+    <InParameter6Name>stopLimitPkt.Input</InParameter6Name>
+    <InParameter6XML>
+      <Param Name="stopLimitPkt" Type="unsigned long*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="0x6e00" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+    </InParameter6XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>P6002_R5001_SCR_3KP_1000_TIMEOFFSET.lrs</Name>
+    <FullName>..\..\PLAYBACK\SCR\P6002_R5001_SCR_3KP_1000_TIMEOFFSET.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>False</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+</LrsData>

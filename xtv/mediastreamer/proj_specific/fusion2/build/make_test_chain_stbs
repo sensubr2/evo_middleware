@@ -1,0 +1,21 @@
+#! /bin/sh
+make \
+NDS_BUILD_ROOT=c:/fusion/build/test_chain/ \
+NDS_PLATFORM=p_int_x86_win_stbs \
+NDS_STB=b_pc_win_01_01 \
+NDS_PROJECT=test_chain \
+NDS_HOST=win32 \
+NDS_BUILD_TYPE=debug \
+PRODUCT_IDENTIFIER=FusionII \
+MEM_ALLOC=os_malloc \
+ENABLE_DISK=true \
+ENABLE_PVR=true \
+HIGH_API=xtt432 \
+VERIF=stub \
+NFS_BUILD_DIR=c:/fs \
+$@
+
+mkdir -p ./output
+if [ ! -e ./output/p_int_x86_win_stbs ];
+then ln -s c:/fusion/build/test_chain/p_int_x86_win_stbs ./output/;
+fi

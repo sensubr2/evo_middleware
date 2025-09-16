@@ -1,0 +1,1 @@
+../../../../../../../DARWIN_PLATFORM/dms/build/integration/dms/etc/HWSTB/set_ci_interface.sh

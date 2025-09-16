@@ -1,0 +1,28 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>0</Minor>
+    <Details>MS_TEST_LiveStop(xConnection=1, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_LiveStop()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_LiveStop()" Direction="ACTIVE" ReturnType="MS_TEST_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_TEST_STATUS" CSharpType="int"&gt;&lt;Param Name="xConnection" Type="XCONNECTION" TId="E_LRT_SER_TYPE_XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_TEST_STATUS" TId="E_LRT_SER_TYPE_MS_TEST_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="MS_TEST_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MS_TEST_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_client0.Labrat</executerName>
+    <Minor>1</Minor>
+    <Details>MS_TEST_LiveClose(xConnection=1, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ms_test</Api_x0020_Name>
+    <Function_x0020_Name>MS_TEST_LiveClose()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MS_TEST_LiveClose()" Direction="ACTIVE" ReturnType="MS_TEST_STATUS" ReturnTId="E_LRT_SER_TYPE_MS_TEST_STATUS" CSharpType="int"&gt;&lt;Param Name="xConnection" Type="XCONNECTION" TId="E_LRT_SER_TYPE_XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="MS_TEST_STATUS" TId="E_LRT_SER_TYPE_MS_TEST_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="MS_TEST_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="MS_TEST_STATUS" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_client0.Labrat</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

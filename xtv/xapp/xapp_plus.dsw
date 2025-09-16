@@ -1,0 +1,128 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "engine"=.\engine\engine.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "gui"=.\gui\gui.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name engine
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MWWrapper
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name scripts
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XOSGlue
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XRemoteMsg
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XRPC
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name middleware
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name pc_osglue
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name xremote_msg
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "middleware"=.\middleware\middleware.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "pc_osglue"=.\EXProjects\pc_osglue.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "scripts"=.\scripts\scripts.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "xremote_msg"=.\exprojects\xremote_msg.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "xrpc"=.\exprojects\xrpc.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

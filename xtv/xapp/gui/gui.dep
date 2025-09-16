@@ -1,0 +1,1630 @@
+# Microsoft Developer Studio Generated Dependency File, included by gui.mak
+
+.\src\add_crid.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\add_crid.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\catalog_page.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\catalog_props_list.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\delete_confirm.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\x37_props\inc\x37prop_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\Src\catalog_props_list.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_hdr_props.h"\
+	".\inc\catalog_page.h"\
+	".\inc\catalog_props_list.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\color_edit.cpp : \
+	".\inc\color_edit.h"\
+	".\stdafx.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\color_static_st.cpp : \
+	".\inc\color_static_st.h"\
+	".\stdafx.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\com_port.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\com_port.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\conflict_dlg.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\delete_confirm.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\delete_confirm.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\edit_crids.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\edit_crids.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\event_data.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\event_display_page.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\hscroll_list_box.cpp : \
+	".\inc\hscroll_list_box.h"\
+	".\stdafx.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\init_signup_crids.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\Src\log.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\manual_recording.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\manual_recording.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\mylist_ctrl.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\notify.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\props_parser.cpp : \
+	".\inc\props_parser.h"\
+	
+
+.\src\pvr_functions.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\quota.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\quota.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\rb_info.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\rb_info.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\RB_OSD.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\testappl.h"\
+	".\rb_osd.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\sched_page.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\manual_recording.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\rb_info.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\script_config.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\script_config.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\scripts.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\scripts\inc\scripts_xapp.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\segmentation.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\sched_page.h"\
+	".\inc\segmentation.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\Src\setup.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\signup_add_dlg.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\signup_check_secondary_props_dlg.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\signup_crid_list.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\add_crid.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\edit_crids.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\signup_hdr_props.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\log.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\testappl.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\signup_update_dlg.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\StdAfx.cpp : \
+	".\stdafx.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\testappl.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\com_port.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\script_config.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\testAppl.rc : \
+	".\res\BlankIcon.ico"\
+	".\res\cursor2.cur"\
+	".\res\KeepIcon.ico"\
+	".\res\Nds.ico"\
+	".\res\RecordIcon.ico"\
+	".\res\ReminderIcon.ico"\
+	".\res\TestAppl.ico"\
+	".\res\TestAppl.rc2"\
+	
+
+.\src\testappl_dlg.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\script_config.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\tuning_options.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\rb_osd.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\tuning_options.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\tuning_options.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\x37apis.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\x37_apis\src\x37apis_pvod.cpp"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+.\src\x37props.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_hdr_props.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\pvr_functions.h"\
+	".\inc\sched_page.h"\
+	".\inc\scripts.h"\
+	".\inc\setup.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\testappl_dlg.h"\
+	".\inc\x37apis.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\x37_apis\inc\x37apis_pvod.h"\
+	".\x37_props\inc\x37prop_pvod.h"\
+	".\x37_props\src\x37prop_pvod.cpp"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
+..\engine\src\xapp_live.c : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	
+
+.\src\xpush_page.cpp : \
+	"..\..\..\..\include\xtvtypes.h"\
+	"..\..\..\inc\deviceman.h"\
+	"..\..\..\inc\epg_bridge.h"\
+	"..\..\..\inc\tdate.h"\
+	"..\..\..\inc\tv_core.h"\
+	"..\..\..\inc\x37_prop.h"\
+	"..\..\..\inc\xporting.h"\
+	"..\..\..\inc\xpush_types.h"\
+	"..\..\..\inc\xt_t048.h"\
+	"..\..\..\inc\xtv1_037.h"\
+	"..\..\..\inc\xvod.h"\
+	"..\engine\inc\utilities.h"\
+	"..\engine\inc\xapp.h"\
+	"..\engine\inc\xapp_config.h"\
+	"..\log_tool\dbnlmsgs.h"\
+	"..\middleware\Inc\Middleware.h"\
+	"..\middleware\Inc\TVCoreWrapper.h"\
+	"..\xrpc\sky\inc\opentvx.h"\
+	"..\xrpc\sky\inc\rpc_utils.h"\
+	".\inc\catalog_hdr_props.h"\
+	".\inc\catalog_page.h"\
+	".\inc\color_edit.h"\
+	".\inc\color_static_st.h"\
+	".\inc\conflict_dlg.h"\
+	".\inc\event_data.h"\
+	".\inc\event_display_page.h"\
+	".\inc\hscroll_list_box.h"\
+	".\inc\init_signup_crids.h"\
+	".\inc\log.h"\
+	".\inc\mylist_ctrl.h"\
+	".\inc\notify.h"\
+	".\inc\props_parser.h"\
+	".\inc\sched_page.h"\
+	".\inc\signup_add_dlg.h"\
+	".\inc\signup_check_secondary_props_dlg.h"\
+	".\inc\signup_crid_list.h"\
+	".\inc\signup_hdr_props.h"\
+	".\inc\signup_update_dlg.h"\
+	".\inc\testappl.h"\
+	".\inc\xpush_page.h"\
+	".\stdafx.h"\
+	".\xsignup.h"\
+	".\xtv1_037.h"\
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Rasp</executerName>
+    <executerRealName>Control.MDI_Rasp</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="RASPLDI_LRT_Reset()" Direction="PASSIVE_MOCK">
+        <Param Name="connectionHandle" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Rasp</executerName>
+    <executerRealName>Control.MDI_Rasp</executerRealName>
+    <Minor>1</Minor>
+    <FuncXml>
+      <Func Name="RASPLDI_LRT_SetEventNotifyFunction()" Direction="PASSIVE_MOCK">
+        <Param Name="connectionHandle" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="RaspEventNotifyFunction" Type="RASP_EVENT_NOTIFY_FUNCTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="eventNotifyFunction.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Rasp</executerName>
+    <executerRealName>Control.MDI_Rasp</executerRealName>
+    <Minor>2</Minor>
+    <FuncXml>
+      <Func Name="RASPLDI_LRT_SetOverflowNotifyFunction()" Direction="PASSIVE_MOCK">
+        <Param Name="connectionHandle" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="RaspOverflowNotifyFunction" Type="RASP_OVERFLOW_NOTIFY_FUNCTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="raspOverFlowFunc.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Rasp</executerName>
+    <executerRealName>Control.MDI_Rasp</executerRealName>
+    <Minor>3</Minor>
+    <FuncXml>
+      <Func Name="RASPLDI_LRT_Configure()" Direction="PASSIVE_MOCK">
+        <Param Name="connectionHandle" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="triggerExecutor" Type="TRIGGER_EXECUTOR" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="F_TRIGGER_BY_EVENT" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="TRIGGER_EXECUTOR" />
+        <Param Name="eventHighWatermark" Type="XUSHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="0" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="timeHighWatermark" Type="XUSHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pidIndependentEvents" Type="F_RASP_EV_MASK" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="0x03000000" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Rasp</executerName>
+    <executerRealName>Control.MDI_Rasp</executerRealName>
+    <Minor>4</Minor>
+    <FuncXml>
+      <Func Name="RASPLDI_LRT_Start()" Direction="PASSIVE_MOCK">
+        <Param Name="connectionHandle" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Rasp</executerName>
+    <executerRealName>Control.MDI_Rasp</executerRealName>
+    <Minor>5</Minor>
+    <FuncXml>
+      <Func Name="CB_MetaRegRecordStartNotify_fnRecordStartNotify()" Direction="PASSIVE_MOCK">
+        <Param Name="contextHandle" Type="META_CONTEXT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="conHandle" IsExpGetRef="conHandle.Output" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.MDI_Verifier</executerName>
+    <executerRealName>Control.MDI_Verifier</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="METACA_RecordGetFixedData_Lrt()" Direction="PASSIVE_MOCK">
+        <Param Name="x_connection" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="context_handle" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="data" Type="NDS_BYTE*" Len="512" InOut="OUT" Union="FALSE" Callback="" CSharpType="byte" Value="&quot;ff&quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="ASCII" Enum="" />
+        <Param Name="data_length" Type="int*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="2" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="MetaStartRecord_Lrt()" Direction="ACTIVE">
+        <Param Name="number" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="DirNumber" ExpectedValue="" IsExpGetRef="" IsGetRef="DirNumber.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="connectionHandle" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="xConn" ExpectedValue="" IsExpGetRef="" IsGetRef="xConn.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="appendOffset" Type="META_PACKET_NUM" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="appentOffsetPktNum" ExpectedValue="" IsExpGetRef="" IsGetRef="appentOffsetPktNum.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          </Sub1>
+        </Param>
+        <Param Name="cycleTime" Type="META_TIME" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="DontUseIt" Type="long" Len="2" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="DontUseIt0" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+            <Sub2 Name="DontUseIt1" Type="long" Len="0" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          </Sub1>
+        </Param>
+        <Param Name="pContextHandle" Type="META_CONTEXT*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="conHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Return Name="retVal" Type="META_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="META_SUCCESS" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="XMW_TIME_GetCurrent()" Direction="PASSIVE_MOCK">
+        <Param Name="pTime" Type="XTIME*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="XTIME_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="time" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          <Sub1 Name="milli" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+        </Param>
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>1</Minor>
+    <FuncXml>
+      <Func Name="XMW_CONN_GetFromTag()" Direction="PASSIVE_MOCK">
+        <Param Name="tag" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pConnection" Type="XCONNECTION*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="xConn" ExpectedValue="" IsExpGetRef="" IsGetRef="xConn.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>2</Minor>
+    <FuncXml>
+      <Func Name="XMW_CONN_GetStreamComponentInfo()" Direction="PASSIVE_MOCK">
+        <Param Name="connection" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="pComponent_ref" Type="MW_STREAM_COMPONENT_REF*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="MW_STREAM_COMPONENT_REF_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="stream_type" Type="MW_XSTREAM_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="XVIDEO_T" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="MW_XSTREAM_TYPE_" />
+        </Param>
+        <Param Name="pIs_running" Type="XBOOL*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="xbool*" />
+        <Param Name="pComponent_info" Type="XSTREAM_COMPONENT_INFO*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="XSTREAM_COMPONENT_INFO_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="stream_info" Type="XSTREAM_INFO" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="XSTREAM_INFO_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="transport_type" Type="XSTREAM_TRANSPORT_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gTransportType" ExpectedValue="" IsExpGetRef="" IsGetRef="gTransportType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_TRANSPORT_TYPE_" />
+            <Sub2 Name="system_type" Type="XSTREAM_SYSTEM_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gSystemType" ExpectedValue="" IsExpGetRef="" IsGetRef="gSystemType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_SYSTEM_TYPE_" />
+            <Sub2 Name="stream_data" Type="MW_STREAM_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="MW_STREAM_DATA_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+              <Sub3 Name="reserved" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            </Sub2>
+          </Sub1>
+          <Sub1 Name="encoding_type" Type="XSTREAM_ENCODING_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gEncodingType" ExpectedValue="" IsExpGetRef="" IsGetRef="gEncodingType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_ENCODING_TYPE_" />
+          <Sub1 Name="definition_type" Type="XSTREAM_DEFINITION_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gDefinitionType" ExpectedValue="" IsExpGetRef="" IsGetRef="gDefinitionType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_DEFINITION_TYPE_" />
+          <Sub1 Name="pid" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="videoPid" ExpectedValue="" IsExpGetRef="" IsGetRef="videoPid.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="component_data" Type="MW_STREAM_COMPONENT_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="MW_STREAM_COMPONENT_DATA_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="stream_type" Type="MW_XSTREAM_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XVIDEO_T" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="MW_XSTREAM_TYPE_" />
+            <Sub2 Name="stream_tag" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>3</Minor>
+    <FuncXml>
+      <Func Name="XMW_CONN_GetFromTag()" Direction="PASSIVE_MOCK">
+        <Param Name="tag" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pConnection" Type="XCONNECTION*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="xConn" ExpectedValue="" IsExpGetRef="" IsGetRef="xConn.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>4</Minor>
+    <FuncXml>
+      <Func Name="XMW_CONN_GetStreamComponentInfo()" Direction="PASSIVE_MOCK">
+        <Param Name="connection" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="pComponent_ref" Type="MW_STREAM_COMPONENT_REF*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="MW_STREAM_COMPONENT_REF_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="stream_type" Type="MW_XSTREAM_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="XVIDEO_T" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="MW_XSTREAM_TYPE_" />
+        </Param>
+        <Param Name="pIs_running" Type="XBOOL*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="xbool*" />
+        <Param Name="pComponent_info" Type="XSTREAM_COMPONENT_INFO*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="XSTREAM_COMPONENT_INFO_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="stream_info" Type="XSTREAM_INFO" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="XSTREAM_INFO_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="transport_type" Type="XSTREAM_TRANSPORT_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gTransportType" ExpectedValue="" IsExpGetRef="" IsGetRef="gTransportType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_TRANSPORT_TYPE_" />
+            <Sub2 Name="system_type" Type="XSTREAM_SYSTEM_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gSystemType" ExpectedValue="" IsExpGetRef="" IsGetRef="gSystemType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_SYSTEM_TYPE_" />
+            <Sub2 Name="stream_data" Type="MW_STREAM_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="MW_STREAM_DATA_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+              <Sub3 Name="reserved" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            </Sub2>
+          </Sub1>
+          <Sub1 Name="encoding_type" Type="XSTREAM_ENCODING_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gEncodingType" ExpectedValue="" IsExpGetRef="" IsGetRef="gEncodingType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_ENCODING_TYPE_" />
+          <Sub1 Name="definition_type" Type="XSTREAM_DEFINITION_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gDefinitionType" ExpectedValue="" IsExpGetRef="" IsGetRef="gDefinitionType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_DEFINITION_TYPE_" />
+          <Sub1 Name="pid" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="videoPid" ExpectedValue="" IsExpGetRef="" IsGetRef="videoPid.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="component_data" Type="MW_STREAM_COMPONENT_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="MW_STREAM_COMPONENT_DATA_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="stream_type" Type="MW_XSTREAM_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XVIDEO_T" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="MW_XSTREAM_TYPE_" />
+            <Sub2 Name="stream_tag" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>5</Minor>
+    <FuncXml>
+      <Func Name="XMW_CONN_GetFromTag()" Direction="PASSIVE_MOCK">
+        <Param Name="tag" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="pConnection" Type="XCONNECTION*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="xConn" ExpectedValue="" IsExpGetRef="" IsGetRef="xConn.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware_Mock</executerRealName>
+    <Minor>6</Minor>
+    <FuncXml>
+      <Func Name="XMW_CONN_GetStreamComponentInfo()" Direction="PASSIVE_MOCK">
+        <Param Name="connection" Type="XCONNECTION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="xConn" IsExpGetRef="xConn.Input" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="pComponent_ref" Type="MW_STREAM_COMPONENT_REF*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="MW_STREAM_COMPONENT_REF_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="stream_type" Type="MW_XSTREAM_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="XVIDEO_T" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="MW_XSTREAM_TYPE_" />
+        </Param>
+        <Param Name="pIs_running" Type="XBOOL*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="xbool*" />
+        <Param Name="pComponent_info" Type="XSTREAM_COMPONENT_INFO*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="XSTREAM_COMPONENT_INFO_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="">
+          <Sub1 Name="stream_info" Type="XSTREAM_INFO" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="XSTREAM_INFO_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="transport_type" Type="XSTREAM_TRANSPORT_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gTransportType" ExpectedValue="" IsExpGetRef="" IsGetRef="gTransportType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_TRANSPORT_TYPE_" />
+            <Sub2 Name="system_type" Type="XSTREAM_SYSTEM_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gSystemType" ExpectedValue="" IsExpGetRef="" IsGetRef="gSystemType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_SYSTEM_TYPE_" />
+            <Sub2 Name="stream_data" Type="MW_STREAM_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="MW_STREAM_DATA_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+              <Sub3 Name="reserved" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+            </Sub2>
+          </Sub1>
+          <Sub1 Name="encoding_type" Type="XSTREAM_ENCODING_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gEncodingType" ExpectedValue="" IsExpGetRef="" IsGetRef="gEncodingType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_ENCODING_TYPE_" />
+          <Sub1 Name="definition_type" Type="XSTREAM_DEFINITION_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="gDefinitionType" ExpectedValue="" IsExpGetRef="" IsGetRef="gDefinitionType" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="XSTREAM_DEFINITION_TYPE_" />
+          <Sub1 Name="pid" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="videoPid" ExpectedValue="" IsExpGetRef="" IsGetRef="videoPid.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" />
+          <Sub1 Name="component_data" Type="MW_STREAM_COMPONENT_DATA" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="MW_STREAM_COMPONENT_DATA_" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="">
+            <Sub2 Name="stream_type" Type="MW_XSTREAM_TYPE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="XVIDEO_T" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="MW_XSTREAM_TYPE_" />
+            <Sub2 Name="stream_tag" Type="XULONG" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" />
+          </Sub1>
+        </Param>
+        <Return Name="retVal" Type="XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

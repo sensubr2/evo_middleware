@@ -1,0 +1,1 @@
+include $(XTV_FEATURE_SETS_PATH)/middleware/core42/core42.mk

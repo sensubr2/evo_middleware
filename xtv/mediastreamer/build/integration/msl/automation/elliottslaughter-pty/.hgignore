@@ -1,0 +1,11 @@
+syntax: glob
+
+*~
+.\#*
+.*.swp
+.DS_Store
+*.o
+pty
+test_good
+test_bad
+test_args

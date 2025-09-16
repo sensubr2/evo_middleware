@@ -1,0 +1,30 @@
+<html>
+
+<head>
+<style type="text/css">
+d1 {text-align: center}
+d2 {text-align: left}
+d3 {text-align: right}
+</style>
+</head>
+
+
+<body>
+
+<img src="XTV.jpg" >	
+
+
+<script type="text/javascript" src="xml_file.js"></script>
+<script>
+	// Load XML 
+	
+	var xml = new ActiveXObject("Microsoft.XMLDOM")
+	xml.async = false
+	xml.load("xml_file.xml")// Load XSL
+	var xsl = new ActiveXObject("Microsoft.XMLDOM")
+	xsl.async = false
+	xsl.load("xsl_file.xsl")// Transform
+	document.write(xml.transformNode(xsl))
+</script>
+</body>
+</html> 

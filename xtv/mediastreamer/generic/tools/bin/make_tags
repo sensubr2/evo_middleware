@@ -1,0 +1,1 @@
+find . -follow \( -name *.h -o -name *.c \) | etags --members --declarations -

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___r_b___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s" kind="group">
+    <compoundname>RB_PLAY_ADVANCE_TESTS</compoundname>
+    <title>Advance Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___r_b___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s_1g14f72054115012d58d04c517d4c53171" prot="public" static="no">
+        <name>RBPlayAdvanceCases</name>
+        <initializer>Tests to be added here</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="375" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="375" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Advance tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

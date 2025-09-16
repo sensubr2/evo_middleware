@@ -1,0 +1,110 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>init.lrt</Name>
+    <FullName>..\General\init.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>set_quota_sizes_with_params.lrt</Name>
+    <FullName>..\General\set_quota_sizes_with_params.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>4</NumberOfInParameters>
+    <InParameter1Name>in_quota_id.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_quota_id" Type="XQUOTA_ID" TId="E_LRT_SER_TYPE_XQUOTA_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_max_quota_size.Param</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="in_max_quota_size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <InParameter3Name>in_zquota_free_size.Param</InParameter3Name>
+    <InParameter3XML>&lt;Param Name="in_zquota_free_size" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="10000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter3XML>
+    <InParameter4Name>in_xquota_warning_limt.Param</InParameter4Name>
+    <InParameter4XML>&lt;Param Name="in_xquota_warning_limt" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1000" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter4XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>CreateCDLAssignReserveDisk.lrt</Name>
+    <FullName>.\CreateCDLAssignReserveDisk.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>false</IsPass>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>in_prog_handle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Sub3 Name="in_prog_handle" Type="XPROGHANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="4" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter1XML>
+    <InParameter2Name>in_prog_id.Input</InParameter2Name>
+    <InParameter2XML>&lt;Sub3 Name="in_prog_id" Type="XPROGRAM_ID" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="4" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub3&gt;</InParameter2XML>
+    <InParameter3Name>in_prog_size.Input</InParameter3Name>
+    <InParameter3XML>&lt;Sub1 Name="in_prog_size" Type="XULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="600" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;</InParameter3XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>check_assignment_disk_reservation.lrt</Name>
+    <FullName>.\check_assignment_disk_reservation.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>false</IsPass>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_job_handle.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_job_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>Update_assign_purpose.lrt</Name>
+    <FullName>.\Update_assign_purpose.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>2</NumberOfInParameters>
+    <InParameter1Name>in_job_handle.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_job_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>in_assign_purpose.Param</InParameter2Name>
+    <InParameter2XML>&lt;Sub2 Name="in_assign_purpose" Type="RCM_ASSIGN_PURPOSE" TId="E_LRT_SER_TYPE_RCM_ASSIGN_PURPOSE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="F_RCM_ASSIGN_PURPOSE_IP_DOWNLOAD" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="8" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub2&gt;</InParameter2XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>AssignJobResources.lrt</Name>
+    <FullName>..\General\AssignJobResources.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_job_handle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_job_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>check_assignment_disk_reservation_oc_ip.lrt</Name>
+    <FullName>.\check_assignment_disk_reservation_oc_ip.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>false</IsPass>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>in_job_handle.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="in_job_handle" Type="XRCM_JOB_HANDLE" TId="E_LRT_SER_TYPE_XRCM_JOB_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_job_handle" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="g_job_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>term.lrt</Name>
+    <FullName>..\General\term.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

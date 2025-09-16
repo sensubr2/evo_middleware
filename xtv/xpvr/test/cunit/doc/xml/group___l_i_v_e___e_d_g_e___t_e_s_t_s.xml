@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___l_i_v_e___e_d_g_e___t_e_s_t_s" kind="group">
+    <compoundname>LIVE_EDGE_TESTS</compoundname>
+    <title>Edge Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___l_i_v_e___e_d_g_e___t_e_s_t_s_1g7d7cea96387afa312fba456ee35f897d" prot="public" static="no">
+        <name>LiveEdgeCases</name>
+        <initializer>Tests to be added here</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="225" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="225" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Edge test cases. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

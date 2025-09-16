@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___t_o_d_o___t_e_s_t" kind="group">
+    <compoundname>TODO_TEST</compoundname>
+    <title>ToDo Tests</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___t_o_d_o___t_e_s_t_1g6ea49e73db0e3b22b2c8bd7cd3c144d8" prot="public" static="no">
+        <name>CLEANUP_TEST_4</name>
+        <initializer>&quot;[3.4] Delete after stend by - one ad&quot;</initializer>
+        <briefdescription>
+<para>TODO [3.4] Delete one ad after stend by. </para>        </briefdescription>
+        <detaileddescription>
+<para>step 1 - recored an ad <linebreak/>
+ step 2 - set the disk to slep <linebreak/>
+ step 3 - mark the ad to delete <linebreak/>
+ step 4 - waike the disk <linebreak/>
+ step 5 - confitem deletion </para>        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="140" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="141" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___t_o_d_o___t_e_s_t_1gac6bdd8a2c1e8ed2e6e3bb5a7c5a213d" prot="public" static="no">
+        <name>CLEANUP_TEST_5</name>
+        <initializer>&quot;[3.5] Delete after stend by - ten ads&quot;</initializer>
+        <briefdescription>
+<para>TODO [3.5] Delete ten ads after stend by. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="143" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="144" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___t_o_d_o___t_e_s_t_1gc2f9a39cafd0b9edab66992b0bd1137c" prot="public" static="no">
+        <name>EXPIRY_TEST_2</name>
+        <initializer>&quot;[4.2] two ads 5 min expiration time both&quot;</initializer>
+        <briefdescription>
+<para>TODO - Set two ads to by expired within 5 minutes, and verify there deletion. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="162" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="163" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___t_o_d_o___t_e_s_t_1g5bea1ebcc530dfc3e4e1468cd1ae746c" prot="public" static="no">
+        <name>EXPIRY_TEST_3</name>
+        <initializer>&quot;[4.3] two ads 5 min and 10 min expiration time&quot;</initializer>
+        <briefdescription>
+<para>TODO -Set two ad to by expired at deferent times. </para>        </briefdescription>
+        <detaileddescription>
+<para>Set one ad to by expired within 5 minutes <linebreak/>
+ Set anther ad to be expired within 10 minutes <linebreak/>
+ Verify there deletion </para>        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="164" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="165" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___t_o_d_o___t_e_s_t_1g19084a09770bdf15f7a491716b168ead" prot="public" static="no">
+        <name>QUERY_AD_TEST_1</name>
+        <initializer>&quot;[5.1] Get Ad Info - one add from 3&quot;</initializer>
+        <briefdescription>
+<para>TODO - Check the DAM_GetAdInfo API while there are 3 ads with the same ad_id. </para>        </briefdescription>
+        <detaileddescription>
+<para>The test should verify that the correct ad is returned </para>        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="184" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="185" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___t_o_d_o___t_e_s_t_1g57d3559b17b5322a91c2dc1ae5042368" prot="public" static="no">
+        <name>QUERY_AD_TEST_2</name>
+        <initializer>&quot;[5.2] Get Ad Info By Instance ID - one add from 3&quot;</initializer>
+        <briefdescription>
+<para>TODO - Check the DAM_GetAdInfoByInstanceID API while there are 3 ads with the same ad_id. </para>        </briefdescription>
+        <detaileddescription>
+<para>The test should verify that the correct ad is returned </para>        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="187" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="188" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___t_o_d_o___t_e_s_t_1gfd5e3e28918efc956c164c5adffcf5a5" prot="public" static="no">
+        <name>QUERY_AD_TEST_3</name>
+        <initializer>&quot;[5.3] Get Ad Info By Instance ID - one add from 4&quot;</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="190" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="191" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Dam todo tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

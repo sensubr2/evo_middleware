@@ -1,0 +1,1 @@
+../../../../../generic/src/fusion_connection_parameters.c

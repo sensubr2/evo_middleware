@@ -1,0 +1,6 @@
+MPM_STC_AbortPtsAlarm (DUMMY)
+MPM_STC_GetCurrentStreamTime (DUMMY)
+MPM_STC_Init (DUMMY)
+MPM_STC_SetPtsAlarm (DUMMY)
+MPM_STC_SetPtsOffset (DUMMY)
+MPM_STC_Term (DUMMY)

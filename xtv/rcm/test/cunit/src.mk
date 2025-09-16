@@ -1,0 +1,39 @@
+#export MIDDLEWARE=otv
+COMPONENT_C_FILES := src/utils/RCMUnit.c 
+COMPONENT_C_FILES += src/utils/rcm_test_basic_steps.c 
+COMPONENT_C_FILES += src/dic_conflict/rcm_test_disk_imm_conflict.c 
+COMPONENT_C_FILES += src/dbc_test/rcm_test_disk_book_conflict.c 
+COMPONENT_C_FILES += src/tic_test/rcm_test_channel_change.c 
+COMPONENT_C_FILES += src/tbc_test/rcm_test_booking_conflict.c
+COMPONENT_C_FILES += src/2sr_test/rcm_test_2sr.c
+COMPONENT_C_FILES += src/1min_before_test/rcm_test_1min_before.c 
+COMPONENT_C_FILES += src/utils/xtv_cunit_simulators_and_stubs.c
+COMPONENT_C_FILES += src/pip_test/rcm_test_pip_get_conflict_handle.c
+COMPONENT_C_FILES += src/pip_test/rcm_test_pip_live_creation.c
+COMPONENT_C_FILES += src/pip_test/rcm_test_pip_tic.c
+COMPONENT_C_FILES += src/ehdd_test/rcm_test_ehdd.c 
+COMPONENT_C_FILES += src/astro_tuner_sharing/rcm_test_astro_tuner_sharing.c
+
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/xtv_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/alarm_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/tdate_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/x37_client_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/x37_pvr_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/x37_setup_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/x37_utils_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/x37_xdevman_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/ManualSetup_Stubs/src/deviceman_ms_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/xsetup_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/pvr_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/type2str_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/x37_init_stubs.c
+
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/ManualTimeUtils_Stubs/src/alarm_mtu_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/ManualTimeUtils_Stubs/src/tdate_mtu_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/ClientDataUtils_Stubs/src/xclient_cdu_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/ClientDataUtils_Stubs/src/xpvr_cdu_stubs.c
+COMPONENT_C_FILES += ../../../test_tools/xtv_stubs/src/ManualSetup_Stubs/src/xsetup_ms_stubs.c
+
+COMPONENT_C_FILES += ../../../test_tools/xtvser_test_utils/src/manual_sized_xquota.c
+COMPONENT_C_FILES += ../../../test_tools/xtvser_test_utils/src/sqlite_xcatalog_sim.c
+COMPONENT_C_FILES += ../../../test_tools/xtvser_test_utils/src/TestResource.c

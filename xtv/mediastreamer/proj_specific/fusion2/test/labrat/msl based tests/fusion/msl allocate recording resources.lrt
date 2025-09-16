@@ -1,0 +1,96 @@
+<LrtData>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MSL_SRV_STREAM_CreateLocatorByServiceId()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="serviceId" Type="MSL_SRV_STREAM_SVL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="serviceId" ExpectedValue="" IsExpGetRef="" IsGetRef="serviceId.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="MSL_SRV_STREAM_SVL" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="sourceLocator.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>msl_srv_stream</Api_x0020_Name>
+    <Function_x0020_Name>MSL_SRV_STREAM_CreateLocatorByServiceId()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>8</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MSL_SRV_MDM_QueryConcurrency()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="jobInfo" Type="JOB_CONCURRENT_INFO" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="job_concurrent_info" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub1 Name="job_type" Type="SYSTEMJOB_Type" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="SYSTEMJOB_TYPE_RECORD" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="SYSTEMJOB_TYPE_TAG" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="source_locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="sourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="sourceLocator.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="destination_locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="shrecLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="shrecLocator.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="reuse_mdm_handle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="preserve_mdm_handle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="mdm_handle" Type="uint32_t*" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="MDM_HANDLE_INVALID" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Param Name="mdmHandle" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="RecordMdmHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>msl_srv_mdm</Api_x0020_Name>
+    <Function_x0020_Name>MSL_SRV_MDM_QueryConcurrency()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MSL_SRV_STREAM_CreateMsoByServiceId()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="serviceId" Type="MSL_SRV_STREAM_SVL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="serviceId" ExpectedValue="" IsExpGetRef="" IsGetRef="serviceId.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="MSL_SRV_STREAM_SVL" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="type" Type="SYSTEMOBJECT_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMOBJECT_TYPE_SDSI" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pHandle" Type="SYSTEMOBJECT_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="sdsiHandle.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>msl_srv_stream</Api_x0020_Name>
+    <Function_x0020_Name>MSL_SRV_STREAM_CreateMsoByServiceId()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MSL_SRV_STREAM_GetBroadcasterConfigurationByServiceId()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="serviceId" Type="MSL_SRV_STREAM_SVL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="serviceId" ExpectedValue="" IsExpGetRef="" IsGetRef="serviceId.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="MSL_SRV_STREAM_SVL" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pTransportStreamType" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="tsType.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pSpectrumInversion" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="spectrumInversion.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pCarrierNetworkId" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="carrierNetId.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>msl_srv_stream</Api_x0020_Name>
+    <Function_x0020_Name>MSL_SRV_STREAM_GetBroadcasterConfigurationByServiceId()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="SimDeliveryMockSetMsoByLocator()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="sourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="sourceLocator.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="handle" Type="SYSTEMOBJECT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="sdsiHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="sdsiHandle.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>sim_mock</Api_x0020_Name>
+    <Function_x0020_Name>SimDeliveryMockSetMsoByLocator()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>5</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="SimDeliveryMockSetBroadcasterConfiguration()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="sourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="sourceLocator.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="broadcasterConfiguration" Type="BROADCASTER_CONFIGURATION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="_BROADCASTER_CONFIGURATION" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub1 Name="transportStreamType" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="tsType" ExpectedValue="" IsExpGetRef="" IsGetRef="tsType.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="spectrumInversion" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="spectrumInversion" ExpectedValue="" IsExpGetRef="" IsGetRef="spectrumInversion.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="carrierNetworkId" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="carrierNetId" ExpectedValue="" IsExpGetRef="" IsGetRef="carrierNetId.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>sim_mock</Api_x0020_Name>
+    <Function_x0020_Name>SimDeliveryMockSetBroadcasterConfiguration()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>6</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MSL_SRV_STREAM_CreateMsoByServiceId()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="serviceId" Type="MSL_SRV_STREAM_SVL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="serviceId" ExpectedValue="" IsExpGetRef="" IsGetRef="serviceId.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="MSL_SRV_STREAM_SVL" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="type" Type="SYSTEMOBJECT_TYPE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="SYSTEMOBJECT_TYPE_SCI" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pHandle" Type="SYSTEMOBJECT_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="sciHandle.Local" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>msl_srv_stream</Api_x0020_Name>
+    <Function_x0020_Name>MSL_SRV_STREAM_CreateMsoByServiceId()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>7</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="SimDevicemanMockSetMsoByLocator()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="locator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="sourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="sourceLocator.Output" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="handle" Type="SYSTEMOBJECT_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="sciHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="sciHandle.Local" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="SIM_DEVICEMAN_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>sim_mock</Api_x0020_Name>
+    <Function_x0020_Name>SimDevicemanMockSetMsoByLocator()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>MW.VRM</executerName>
+    <Minor>0</Minor>
+    <FuncXml>&lt;Func Name="MSL_SRV_MFS_StartShrecRecording()" Direction="ACTIVE" ReturnType="SYSTEM_STATUS" CSharpType="uint"&gt;&lt;Param Name="pPartition" Type="uint8_t*" Len="256" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="&amp;quot;RECORDING&amp;quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="ASCII" Enum="" RealLen="256"&gt;&lt;/Param&gt;&lt;Param Name="pShrecHandle" Type="MSM_MFS_SHREC_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="shrecHandle.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pShrecLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="shrecLocator.Output" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="SYSTEM_STATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="MSL_SRV_STATUS_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>msl_srv_mfs</Api_x0020_Name>
+    <Function_x0020_Name>MSL_SRV_MFS_StartShrecRecording()</Function_x0020_Name>
+    <executerRealName>MW.VRM</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>2</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

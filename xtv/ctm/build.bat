@@ -1,0 +1,3 @@
+set ccRoot=C:\Work\CCProjects\SPS_PDL_Integration
+
+ant -emacs -logger org.apache.tools.ant.NoBannerLogger -Dcompile_mode=d -DPDLRoot.dir=%ccRoot%/TI_NDS_Middleware/CTM_FT -DMSRoot.dir=%ccRoot%/CMS_MEDIA_SERVICES/Media_Streamer/proj_specific/pdl -DXTVRoot.dir=%ccRoot%\ti_drivers_vob\build_root_comp\MBOT\nds_tree\nds -Dfull=true -Dconfig=BSKYB_HERMES_BROADCOM -DCompilersRoot.dir=C:/GHS -DGBSBuild.dir=%ccRoot%\EPGBuild

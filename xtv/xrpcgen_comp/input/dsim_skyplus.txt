@@ -1,0 +1,4 @@
+..\..\..\..\include\xtvtypes.h
+..\..\..\..\include\xi64api.h
+..\..\..\test_tools\dsim\inc\dsim.h
+..\..\..\test_tools\dsim\inc\gen_functions.h

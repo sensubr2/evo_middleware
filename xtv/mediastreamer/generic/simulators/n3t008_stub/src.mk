@@ -1,0 +1,2 @@
+COMPONENT_C_FILES:=\
+	src/n3t008.c

@@ -1,0 +1,417 @@
+
+# ------------------------------------ms.cfg------------------------------------
+#
+#                   CONFIGURATION FILE FORMAT:
+#                   --------------------------
+#
+#   1. Remarks begin with a hash sign ('#').
+#
+#   2. A remark line can consist ONLY one line.
+#
+#   3. Configuration file can contain blank lines.
+#
+#   4. An input variable line format is one of the following:
+#
+#      variable_name = int_value
+#      variable_name = 'my string value'
+#      variable_name = True | False
+#
+#   5. Each line in the configuration file can contain ONLY one input variable
+#      (using the above line formats!)
+#
+#   6. Variable names must start with a letter. They can consist of letters,
+#      numbers and underscores ('_'). Variable names can't contain white spaces.
+#
+#   7. String values are to be surrounded by a single quote signs (').
+#
+#      single quotes and hash signs aren't allowed inside the string.
+#
+#   8. Integer values are denoted in base 10 and should fit in to a signed 32
+#
+#      bit variable. Negative numbers are allowed.
+#
+#   9. Boolean are denoted with case insensitive 'True' and 'False' (w/o the ').
+#
+#   10. Float values are not allowed.
+#
+# ------------------------------------------------------------------------------
+
+
+
+#
+# MsVersion
+#
+# The MediaStreamer version that was used when variables were added/removed
+# last from this file.
+#
+MsCfgFileVersion='11.0.0' 
+
+# ------------------------------------ MS DEBUG FEATURES -----------------------
+#
+# MS Debug Abort option
+#
+# Whether to abort in error cases
+# True:  abort
+# False: don't abort
+#
+IsAbortEnabled=True
+#
+# MS Procfs Debug
+ProcfsDebugFrequency=1000
+ProcfsVideoDecoderFilePath='/proc/callisto/cdi/video_decoder'
+ProcfsAudioDecoderFilePath='/proc/callisto/cdi/audio_decoder'
+
+# ------------------------------- MEMORY_MGR / FILTER_CHAIN --------------------
+#STB's capabilities, needed for proper memory allocation
+MaxLocalPlaybacks=1
+MaxLocalRecordings=2
+MaxServerPlaybacks=0
+MaxClientPlaybacks=0
+MaxDiskCopies=0
+MaxFileTransfers=0
+MaxItems=3
+
+
+# ------------------------------------ WATCHDOG --------------------------------
+WatchdogInterval=60000
+WatchdogPrintout='EVENT MGR THREAD IS ALIVE'
+WatchdogAssertsActive=False
+
+
+# ------------------------------------ SML RECV SERVER -------------------------
+NumSmlPacketsInRead=50
+MaxAllowedTimeBetweenSmlReads=5
+
+
+# ------------------------------------ NETSRC ----------------------------------
+BandwidthResolution=3000
+
+
+# ------------------------------------ DISPLAY ---------------------------------
+# for network client:
+#ClientDemuxInputBufferSize=228800
+#ClientDemuxInputBufferSize=457600 #lcm(130, 11, 16)*40
+ClientDemuxInputBufferSize130=572000 #for TS packets of 130 bytes
+#ClientDemuxInputBufferSize188=573776 #for TS packets of 188 bytes: lcm(188,7,16)*109
+ClientDemuxInputBufferSize188=385024 #770048
+#ClientDemuxInputBufferSize=915200
+#ClientDemuxInputBufferSize=1830400
+#ClientDemuxInputBufferSize=2928640
+#ClientDemuxInputBufferSize=8785920
+DisplayJitterInitialBufferTime=3000 #msecs of buffering before starting decoders
+
+# for local playback:
+#LocalDemuxInputBufferSize=2928640 #lcm(130,11,4096)
+LocalDemuxInputBufferSize130=1064960 #for TS packets of 130 bytes: lcm(130,4096)*4
+LocalDemuxInputBufferSize188=1540096 #for TS packets of 188 bytes: lcm(188,4096)*8 (should be big enough to hold 2 MPEG2 I-frames)
+
+# reserved memory to handle alignment, to prevent intermediate buffer usage
+DemuxInputBufferReservedSize=4096
+
+DemuxInputBufferQuantumSize=16
+VideoDecoderCriticalBufferLevel=50000
+AudioDecoderCriticalBufferLevel=5000
+
+# Note: On Broadcom it takes about 40 ms to step on an MPEG4 I-frame.
+# In the past it used to be much quicker and we had a timeout of 30
+# ms which was enough
+DisplayStepTimeoutMpeg4=60
+DisplayStepTimeoutMpeg2=100
+DisplayStepTimeoutAudio=100
+DisplayIFrameDelayForRecovery=100
+DisplayMaxIFramesReleasedToDemux=1
+
+#
+# MSFeatureUseVideoDecoderEvents
+#
+# If set to True, MS will register to the video decoder events
+# (for frame decoded). If set to False, MS will not register to
+# video decoder events, instead a timeout will be used.
+MSFeatureUseVideoDecoderEvents=True
+
+#
+# MSFeatureCdiIssue8Support
+#
+# If set to True, MS will assume working with CDI Issue 8
+# version that supports:
+# 1. smooth rewind
+# 2. decoders EOF events
+# 3. Chunk input inject discontinuity
+# 4. Chunk input CHUNK_LIST_EX ioctl
+MSFeatureCdiIssue8Support=True
+
+#
+# DemuxSrcThreshold
+#
+# This is the minimal size of continuous chunk that the chunk_input/display
+# filter wants to deal with, anything smaller should not be reported. This
+# Threshold does not apply to discontinuous chunks (e.g. i-frames), they use
+# a seperate variable NumChunksToBufferBeforeDemux.
+# TODO: check this value
+DemuxSrcThreshold=50000 #50000 #100000
+
+
+#
+# DecoderLevelMonitorDelay
+#
+# When the display filter monitors the level of the rate buffers it will
+# issue a query to the rate buffers in this interval.
+#
+DecoderLevelMonitorDelay=100
+DecoderLevelMonitorDelayAfterDecoderStarted=0
+DecoderEventMonitorDelay=200
+
+#
+# DecoderEstimatedRateBufferSizes (in bytes)
+#
+# The rate buffer size as queried by XXX_DECODER_GET_RATE_BUFFER_STATE are not
+# accurate enough, because the driver has an internal "hidden" buffer that is
+# not reported to us. Hence our GetPosition calculations, that are based on
+# the next chunk to release minus the amount of data still in the rate buffers
+# is inaccurate. This variable (different for Mpeg2 and Mpeg4) will be used
+# as an estimate of the buffer's size. We will use this amount instead of
+# querying the buffer size.
+# NOTE: Set these variables to zero if you want the code to ignore them and
+# query the rate buffers instead.
+# These values were calculated by trial and error on Pace Viasat HDPVR 4.93 drivers.
+#
+VideoDecoderEstimatedRateBufferSizeMpeg2=1860000
+VideoDecoderEstimatedRateBufferSizeMpeg4=6000000
+AudioDecoderEstimatedRateBufferSize=150000
+
+# ------------------------------------ BUFFER PUMP -----------------------------
+#below the percent buffer pump will try to fill the buffer
+BufferingMinBufferLevelPercentage=75
+
+#on underflow, in client playback, buffer pump will buffer 75% before
+# restarting pumping
+NetworkBuffersHighLevelPercentage=75
+
+#on startup, in client playback, buffer pump will buffer 50% before pumping
+NetworkBuffersNormalLevelPercentage=50
+
+#on underflow, in client playback, buffer pump will discard 75% (leaving 25%)
+NetworkBuffersLowLevelPercentage=25
+
+#buffers allocated on user space (when no demux in/out buffers are in use)
+UserSpaceBufferSize130=2928640  #for TS packets of 130 bytes: (130*11*512*4)
+UserSpaceBufferSize188=2695168  #for TS packets of 188 bytes: (188*7*512*4)
+# size of buffer allocated in File Transfer (Progressive Download chain)
+UserSpaceBufferSizeFileXfer=2406400 #~2.2MB=(100*lcm(188,512)) for PDL
+                                    #(used to be 10 lcm, enlarged for performance)
+
+NumIFramesToBuffer=2 # number of I-frames that the buffer pump will aim to buffer
+
+MaxPacketsToPushInPlayback=2048 # max number of packets that the buffer pump will push at a time during playback.
+	                        # This means that we are pushing 3Mbit each time, which for 3Mbit per second
+                                # stream is one push per second
+
+MaxBytesToPushInFileXfer=1203200 #for progressive download: half buffer to fill and half to write to disk.
+                                 #~1.1MB = (50*lcm(188,512))
+
+#
+# NumChunksToBufferBeforeDemux
+#
+# This is the amount of discontinuous chunks (e.g. i-frames) that should be
+# buffered in the demux input buffers, before being sent to the decoder. This
+# level may differ from regular buffering of continuous data since the decoders
+# operate differently for the two kinds of content.
+#
+NumChunksToBufferBeforeDemux=1
+
+#
+# ReadRetrialAfterEOFSeen
+#
+# Delay in milliseconds after which the buffer pump filter will try to read
+# more data if it reached EOF.
+# should be low enough to allow playback as close as possible to live.
+# however, less than 250 is useless as MDI only saves indices every 500 msec
+# (so if we retry every 250, and the remux flushes to disk every 250, we
+# should be able to playback as close as 500 msec behind live).
+ReadRetrialAfterEOFSeen=250
+
+# ------------------------------------ REMUX -----------------------------------
+DemuxOutputSupportsMmap=True
+MaxDemuxOutputBufferSize130=2097152 #2MB
+MaxDemuxOutputBufferSize188=5005312 #~5MB rounded to lcm(188,4096)
+
+#time (msec) after which we flush demux output buffer to disk, even if below
+#threshold. set to 0 in order to disable timeout.
+DemuxOutputTimeout=250
+
+
+# ------------------------------------ DISK DEST -------------------------------
+#above 50% of demux output buffer level the disk dest will try to write to disk
+WriteThresholdPercentage=50
+
+
+# ------------------------------------ NETDEST ---------------------------------
+SmlPacketPerPush=10
+NetworkMaxSpeedSmoothForward=2000
+NetworkMaxSpeedSmoothBackwards=0
+NetworkMaxIFramesPerSec=8
+
+
+# ------------------------------------ UDP_RECV_SERVER -------------------------
+#number of IP streams, remuxed into one client demux
+MaxRemuxedSockets=4
+
+# if no packet are received for this amount of milliseconds, stream is
+# considered disconnected, and an unlocked event is sent
+IpTunerUnlockedTimeout=3000
+
+# if this amount of milliseconds has passed since a request to leave
+# multicast group and a new request has not arrived, the socket will be closed.
+DataSocketClosingTimeout=5000
+
+#
+# MaxContinuousReadsFromSocket
+#
+# The udp server reads continuously from a given socket until either the socket
+# buffer is empty, or there is no more room to read to or we have reached
+# MaxContinuousReadsFromSocket limit. This limit is needed in order to avoid
+# starvation, since during these continuous reads no other commands are
+# processed. To configure this number, think how many udp packets (one per read)
+# you're willing to handle before the next command is executed.
+MaxContinuousReadsFromSocket=20
+
+#
+# ChangeDefaultRcvBufferSize
+#
+# If True, then the udp receive server will change the default network stack
+# receive buffer size to CustomRcvBufferSize
+ChangeDefaultRcvBufferSize=True
+
+#
+# CustomRcvBufferSize
+#
+# The new size of the network stack receive buffer size, if
+# ChangeDefaultRcvBufferSize=True
+CustomRcvBufferSize=131072 #128KB
+
+#
+# UdpErrorTolerance
+#
+# The number of consecutive erroneous UDP packets that will be tolerated before
+# reading from network stops and error is raised to client.
+UdpErrorTolerance=3
+
+
+# ------------------------------------- NETSRC ---------------------------------
+#optimal level of buffering that takes into account mpeg spec and jitter
+
+#
+# NetSrcOptimalBufferingLevel
+#
+# This is the level of data that should be kept in the buffers, on average. This
+# level should be derived from the MPEG spec. neccessary buffering + the
+# expected network jitter.
+#
+NetSrcOptimalBufferingLevel=50000 #250000
+
+# ------------------------------------ RANGE MGR ------------------------------
+PrepareTimeThresholdInMilli=50000
+ActivateTimeThresholdInMilli=10000
+
+# ------------------------------------ POSITIONER ------------------------------
+NumMDIEntriesToRequest=10
+MaxEstimationOfIFrame=1000
+MaxDiffBetweenFileSizeAndMdiInfo=400
+#
+# GopPercentageForMpeg2Iframe
+#
+# During MPEG2 I-frame trick modes (where we don't have I-frame detection), this
+# value defines the size of the chunk read from disk for each I-frame. This
+# is relative to the GOP size. i.e. if this value is 150 then each time we will
+# read 150% of a GOP. This means that if we have 2 GOP per second, then we will
+# read 750 miliseconds of content.
+#
+Mpeg2IFrameChunkInGopPercent=150
+StreamGOPsRateNum=2
+StreamGOPsRateSec=1
+
+UseDsff=False
+DsffLengthInMillis=4000
+DsffSpeed=2000
+
+# when doing live pause, the transition controller will make sure go back from
+# end by the value below at the very least
+MinPlayOffsetFromEOF=900
+
+StreamBitRateRefreshTimeout=5000
+
+
+# ------------------------- Video Trick modes matrix new --------------------------
+
+# Audio is always the same, as it is low bitrate and meaningless anyway.
+
+IFramesPerSecAudio=8
+
+# MPEG4 will always have the same behaviour: smooth up to speed 1000,
+# and 8 I-frames per sec (as I-frames are indexed and therefore small).
+#
+# MPEG2 behaviour differs according to bitrate: smooth up to 4000.
+# and 4/6/8 I-frames per sec, as I-frames are estimated and therefore
+# large, and we have a limitation of ~60mbps for the demux throughput.
+#
+# TBD: if rewind needs a different slicing of bitrate groups,
+# you (Yanor) may consider dividing these groups into more groups
+# or having separate groups from rewind.
+#
+# we are NOT aware of definition (HD/SD).
+# 30000mbps is considered "infinity" for bitrate.
+# all numbers are in Kilo Bits Per Second.
+
+Mpeg2ArrayLength=4
+
+Mpeg2Limit0BitRate=10000
+Mpeg2Limit0MaxSmoothForward=4000
+Mpeg2Limit0MaxSpeedForward=32000
+Mpeg2Limit0MaxSmoothBackward=4000
+Mpeg2Limit0MaxSpeedBackward=32000
+Mpeg2Limit0MaxIFramesPerSec=8
+
+Mpeg2Limit1BitRate=14000
+Mpeg2Limit1MaxSmoothForward=4000
+Mpeg2Limit1MaxSpeedForward=32000
+Mpeg2Limit1MaxSmoothBackward=4000
+Mpeg2Limit1MaxSpeedBackward=32000
+Mpeg2Limit1MaxIFramesPerSec=6
+
+Mpeg2Limit2BitRate=16000
+Mpeg2Limit2MaxSmoothForward=4000
+Mpeg2Limit2MaxSpeedForward=32000
+Mpeg2Limit2MaxSmoothBackward=4000
+Mpeg2Limit2MaxSpeedBackward=32000
+Mpeg2Limit2MaxIFramesPerSec=4
+
+Mpeg2Limit3BitRate=30000
+Mpeg2Limit3MaxSmoothForward=2000
+Mpeg2Limit3MaxSpeedForward=32000
+Mpeg2Limit3MaxSmoothBackward=2000
+Mpeg2Limit3MaxSpeedBackward=32000
+Mpeg2Limit3MaxIFramesPerSec=4
+
+Mpeg4ArrayLength=1
+
+Mpeg4Limit0BitRate=30000
+Mpeg4Limit0MaxSmoothForward=1000
+Mpeg4Limit0MaxSpeedForward=32000
+Mpeg4Limit0MaxSmoothBackward=0
+Mpeg4Limit0MaxSpeedBackward=32000
+Mpeg4Limit0MaxIFramesPerSec=8
+
+#
+# SmoothRewindGopOverlapInGopPercent
+#
+# During smooth rewind trick modes (where we don't have I-frame detection), this
+# value defines the size of the data read from disk for the overlap between 2
+# consecutive injections.
+# It is relevant to the case where the drivers request 1 GOP of overlap.
+# This size is relative to the GOP size. i.e. if this value is 150 then each time
+# we will inject an overlap of 150% of a GOP (more than a GOP is injected because
+# we don't know exactly where the GOPs starts.
+# This means that if we have 2 GOPs per second, then we will read 750 miliseconds
+# of content.
+#
+SmoothRewindGopOverlapInGopPercent=200

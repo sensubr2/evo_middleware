@@ -1,0 +1,20 @@
+The scenario tested is:
+
+time     100                   110 
+		  |                     |  
+Live + A  |---------------------|  
+B		  |---------------------|  
+C         |---------------------|  
+
+Rec A is a reminder for a future event on ch.1 from time 100 to 110.  Time units is in seconds.
+Rec B is a reminder for a future event on ch.2 from time 100 to 110.
+Rec C is the reminder that is booked by the user for a future event on ch.3 from time 100 to 110.
+Live is in on ch.1
+
+The test starts at time 0. User books reminder for event C and gets a conflict.
+Live should have a tuner assigned to it.
+
+The test checks for disk booking conflict and verifies that it does not exist.
+Then it checks for a reminder booking conflict, performs all possible queries and cancels the jobs in the query for all conflicting reminders,
+verifying that canceling those jobs actually resolves the conflict.
+

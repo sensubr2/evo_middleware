@@ -1,0 +1,95 @@
+--- /view/hfrenkel_pc_compilation/vobs/CMS_MEDIA_SERVICES/FS_FOS/code/export/xtvfsapi.h	2009-05-21 16:18:53.000000000 +0300
++++ /users/hfrenkel/pc_compilation_fils/eclipsed_files/for_patches/xtvfsapi.h	2013-10-01 14:54:02.001343000 +0300
+@@ -460,6 +460,15 @@
+  * Files related API's
+  * --------------------------------------------------*/
+ #define		XTVFS_Open	XFS_Open
++
++/** 
++ * 
++ * @param[in] filename
++ * @param[in] mode
++ * @param[in] pfilesize
++ * @param[out] handle
++ *
++ **/
+ XTVFSSTATUS XFS_Open(						/* Open file */
+ 				char*			filename,	/* in, The name of the recorded file to open */
+ 				xtvfsMode		mode,		/* in, mode of the file to open */
+@@ -485,18 +494,36 @@
+ 				int			numBytes,		/* in, number of bytes to be written into the file */
+ 				XTVFS_Trans trans_handle	/* for future use. Set it to -1 */
+ 				);
++/**
++ * @param[in] handle
++ * @param[in] numbytes
++ * @param[out] buffer
++ * @param[out] pbytesRead
++ **/
+ XTVFSSTATUS XTVFS_ReadEx(					/* Reads a designated number of bytes from a file. Returns error state */
+ 				xtvfsFile	handle,			/* in, The file handle */
+ 				char*		buffer,			/* out, array that obtains the data from the file */
+ 				int			numbytes,		/* in, number of bytes to be written into the file */
+ 				int*		pbytesRead		/* out, actual number of readen bytes */
+ 				);
++/**
++ * @param[in] handle
++ * @param[in] buffer
++ * @param[in] numBytes
++ * @param[out] pbytesWritten
++ **/
+ XTVFSSTATUS XTVFS_WriteEx(					/* Writes a designated number of bytes to file. Returns error state */
+ 				xtvfsFile	handle,			/* in, The file handle */
+ 				const char*		buffer,			/* in, data to be written into the file */
+ 				int			numBytes,		/* in, number of bytes to be written into the file */
+ 				int*		pbytesWritten	/* out, actual number of written bytes */
+ 				);
++/**
++ * @param[in] handle
++ * @param[in] offset
++ * @param[in] origin
++ * @param[out] newOffset
++ **/
+ XTVFSSTATUS XTVFS_Seek(						/* move to a specific offset in the file */
+ 				xtvfsFile		handle,		/* in, The file handle */
+ 				const XI64*			offset,		/* in, position (relative to origin) to move to.
+@@ -513,6 +540,10 @@
+ 				xtvfsFile	handle,			/* in, The file handle */
+ 				XI64*		psize			/* out, the file size */
+ 				);
++/**
++ * @param[in] handle
++ * @param[in] maxOffset
++ **/
+ XTVFSSTATUS XTVFS_SetMaxOffset (			/* truncate file (stream) */
+ 				xtvfsFile	handle,			/* in, The file handle */
+ 				const XI64*	maxOffset		/* in, new max offset */
+@@ -538,6 +569,9 @@
+ 				const XI64*	totalNumbytes	/* in, known so far (including current)number of bytes to delete  */
+ 				);
+ 
++/** 
++ * @param[in] handle 
++ **/
+ XTVFSSTATUS XTVFS_Close(					/* close the file */
+ 				xtvfsFile	handle			/* in, The file handle */
+ 				);
+@@ -570,10 +604,18 @@
+ 				const char*		oldFileName,			/* in, The name of the file to be renamed */
+ 				const char*		newFileName				/* in, The new name for the file */
+ 				);
++/**
++ * @param[in] filename
++ * @param[out] info
++ **/
+ XTVFSSTATUS XTVFS_stat(								/* inqire the file attributes */
+ 				char*			filename,			/* in, The name of the file */
+ 				XTVFSFileStatus* info				/* out, file attribute information */
+ 				);
++/**
++ * @param[in] filename
++ * @param[out] safeOffset
++**/
+ XTVFSSTATUS XTVFS_GetSafeOffset(					/* inqire safe offset of an str file (for recovery after power cut) */
+ 				char*		filename,				/* in, The name of the str file */
+ 				XI64*		safeOffset				/* out, safe absolute offset (bytes) */

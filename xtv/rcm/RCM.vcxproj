@@ -1,0 +1,282 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Pip Debug|Win32">
+      <Configuration>Pip Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{9B34DEF3-A5EF-4846-8A6E-10945FAED7D0}</ProjectGuid>
+    <SccProjectName>
+    </SccProjectName>
+    <SccAuxPath />
+    <SccLocalPath>
+    </SccLocalPath>
+    <SccProvider>
+    </SccProvider>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v110</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\xtvser_build\debug\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'">..\..\xtvser_build\debug\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Debug\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'">Debug\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Release\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Release\</IntDir>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">.exe</TargetExt>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'">.exe</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'">true</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>..\..\..\nds\xtvser\rcm\projects\mor\inc\generic;..\..\..\nds\xtvser\rcm\test\cunit\inc;..\..\..\nds\xtvser\test_tools\xstubs_middleware\test\test_support;..\..\..\nds\xtvser\xdebug\inc;..\..\..\nds\include;..\..\..\nds\xtvser\rcm\framework\inc;..\..\..\nds\xtvser\test_tools\xstubs_middleware\export\mor;..\..\..\nds\tools\CUnit-2.1-0\CUnit\Headers;..\..\..\nds\xtvser\rcm\framework\rcm_utils\inc;..\..\..\nds\xtvser\rcm\inc;..\..\..\nds\xtvser\rcm\plugins_repository\sky_flavor\inc;..\..\..\nds\xtvser\rcm\plugins_repository\generic\inc;..\..\..\nds\xtvser\rcm\projects\mor\inc;..\..\..\nds\xtvser\inc\mor;..\..\..\nds\xtvser\xpvr\inc;..\..\..\nds\xtvser\xpsched\inc;..\..\..\nds\xtvser\xosglue\inc;..\..\..\nds\xtvser\xosglue\general\inc;..\..\..\nds\xtvser\xosglue\export;..\..\..\nds\xtvser\inc;..\..\..\nds\xtvser\xutils\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\inc;..\..\..\nds\xtvser\test_tools\xtvser_test_utils\test\test_support;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\ClientDataUtils_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\ManualSetup_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtvser_test_utils\inc;..\..\..\nds\xtvser\xosglue\windows\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\TR_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\CI_Stubs\inc;..\..\..\nds\xtvser\test_tools\xstubs_middleware\inc;..\..\..\nds\xtvser\rcm\plugins_repository\sky_flavor\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>DEBUG;RCM_TEMP_DEADLOCK_FIX;RCM_INTERNAL;RCM_PATCHES;XTVSER_CONFIG_SYSTEM_TYPE_PVOD_RCM;XTVSER_CONFIG_PLATFORM_PVR1;XTVSER_CONFIG_PSC_ON;XTVSER_CONFIG_SERIES_ON;XTVSER_CONFIG_BGTASK_ON;XTVSER_CONFIG_REMBOOK_ON;XTVSER_CONFIG_XPUSH_ON;XTVSER_CONFIG_CRIDRES_ON;XTVSER_CONFIG_CRIDRES_PUSH_API;XTVSER_CONFIG_XTV_ROADMAP_5;ROLLBACK_SUPPORT;XTVSER_CONFIG_PROJECT_MOR;XTVSER_CONFIG_PROJECT_NAME="Mor+";XTVSER_CONFIG_CPU_INTEL;XTVSER_CONFIG_CPU_LITTLE_ENDIAN;XTVSER_CONFIG_PLATFORM_NAME="PC";XTVSER_CONFIG_PLATFORM_PC;XTVSER_CONFIG_MW_NDS_CORE;_CRT_SECURE_NO_WARNINGS;TEST_UTILS_WINDOWS_XTVFS_ON;TEST_UTILS_SQLITE_XCATALOG_ON;TEST_UTILS_MANUAL_SIZED_XQUOTA_ON;TEST_UTILS_TEST_RESOURCE_ON;XDEBUG_CONFIG_PRINTF=printf;GMS_IN_COMPONENT_MODE;XDEBUG_CONFIG_FS_XTVFS;XDEBUG_STANDALONE;RCM_CUNIT_TESTS;RCM_TESTS;XTVSER_FEATURE_CSER_ENABLE;FEATURE_CONSECUTIVE_SERVICE_EVENT_ENABLE;FEATURE_LIVE_TUNER_RESERVED;XTVSER_FEATURE_STREAMING_SUPPORT;XTVSER_FEATURE_SIDELOADING_SUPPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <PreprocessToFile>false</PreprocessToFile>
+    </ClCompile>
+    <Lib>
+      <OutputFile>$(OutDir)rcm.lib</OutputFile>
+    </Lib>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>..\..\..\nds\xtvser\rcm\projects\mor\inc\pip;..\..\..\nds\xtvser\rcm\test\cunit\inc;..\..\..\nds\xtvser\test_tools\xstubs_middleware\test\test_support;..\..\..\nds\xtvser\xdebug\inc;..\..\..\nds\include;..\..\..\nds\xtvser\rcm\framework\inc;..\..\..\nds\xtvser\test_tools\xstubs_middleware\export\mor;..\..\..\nds\tools\CUnit-2.1-0\CUnit\Headers;..\..\..\nds\xtvser\rcm\framework\rcm_utils\inc;..\..\..\nds\xtvser\rcm\inc;..\..\..\nds\xtvser\rcm\plugins_repository\sky_flavor\inc;..\..\..\nds\xtvser\rcm\plugins_repository\generic\inc;..\..\..\nds\xtvser\rcm\projects\mor\inc;..\..\..\nds\xtvser\inc\mor;..\..\..\nds\xtvser\xpvr\inc;..\..\..\nds\xtvser\xpsched\inc;..\..\..\nds\xtvser\xosglue\inc;..\..\..\nds\xtvser\xosglue\general\inc;..\..\..\nds\xtvser\xosglue\export;..\..\..\nds\xtvser\inc;..\..\..\nds\xtvser\xutils\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\inc;..\..\..\nds\xtvser\test_tools\xtvser_test_utils\test\test_support;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\ClientDataUtils_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\ManualSetup_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtvser_test_utils\inc;..\..\..\nds\xtvser\xosglue\windows\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\TR_Stubs\inc;..\..\..\nds\xtvser\test_tools\xtv_stubs\src\CI_Stubs\inc;..\..\..\nds\xtvser\test_tools\xstubs_middleware\inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>DEBUG;RCM_TEMP_DEADLOCK_FIX;RCM_INTERNAL;RCM_PATCHES;XTVSER_CONFIG_SYSTEM_TYPE_PVOD_RCM;XTVSER_CONFIG_PLATFORM_PVR1;XTVSER_CONFIG_PSC_ON;XTVSER_CONFIG_SERIES_ON;XTVSER_CONFIG_BGTASK_ON;XTVSER_CONFIG_REMBOOK_ON;XTVSER_CONFIG_XPUSH_ON;XTVSER_CONFIG_CRIDRES_ON;XTVSER_CONFIG_CRIDRES_PUSH_API;XTVSER_CONFIG_XTV_ROADMAP_5;ROLLBACK_SUPPORT;XTVSER_CONFIG_PROJECT_MOR;XTVSER_CONFIG_PROJECT_NAME="Mor+";XTVSER_CONFIG_CPU_INTEL;XTVSER_CONFIG_CPU_LITTLE_ENDIAN;XTVSER_CONFIG_PLATFORM_NAME="PC";XTVSER_CONFIG_PLATFORM_PC;XTVSER_CONFIG_MW_NDS_CORE;_CRT_SECURE_NO_WARNINGS;TEST_UTILS_WINDOWS_XTVFS_ON;TEST_UTILS_SQLITE_XCATALOG_ON;TEST_UTILS_MANUAL_SIZED_XQUOTA_ON;TEST_UTILS_TEST_RESOURCE_ON;XDEBUG_CONFIG_PRINTF=printf;GMS_IN_COMPONENT_MODE;XDEBUG_CONFIG_FS_XTVFS;XDEBUG_STANDALONE;RCM_CUNIT_TESTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <PreprocessToFile>false</PreprocessToFile>
+    </ClCompile>
+    <Lib>
+      <OutputFile>$(OutDir)rcm.lib</OutputFile>
+    </Lib>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Lib>
+      <OutputFile>$(OutDir)rcm.lib</OutputFile>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <None Include="framework\src\makefile" />
+    <None Include="framework\src\src.mk" />
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Automated\Automated.c" />
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\CUError.c" />
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\MyMem.c" />
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\TestDB.c" />
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\TestRun.c" />
+    <ClCompile Include="..\..\tools\CUnit-2.1-0\CUnit\Sources\Framework\Util.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_alarm.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_conn.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_locator_core.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_misc.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_program.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_sems.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_setup.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_time.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\gms_time_utils.c" />
+    <ClCompile Include="..\test_tools\xstubs_middleware\src\stubs_xtt367.c" />
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\manual_sized_xquota.c" />
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\sqlite3.c" />
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\sqlite_xcatalog_sim.c" />
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\TestResource.c" />
+    <ClCompile Include="..\test_tools\xtvser_test_utils\src\windows_xtvfs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\alarm_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\CI_Stubs\src\xi64api_ci_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ClientDataUtils_Stubs\src\xclient_cdu_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ClientDataUtils_Stubs\src\xpvr_cdu_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualSetup_Stubs\src\deviceman_ms_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualSetup_Stubs\src\xsetup_ms_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs\src\alarm_mtu_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\ManualTimeUtils_Stubs\src\tdate_mtu_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\pvr_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\tdate_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\type2str_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_client_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_pvr_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_setup_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_utils_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\x37_xdevman_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\xi64api_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\xsetup_stubs.c" />
+    <ClCompile Include="..\test_tools\xtv_stubs\src\xtv_stubs.c" />
+    <ClCompile Include="..\xdebug\src\diskprint.c" />
+    <ClCompile Include="..\xdebug\src\mil_log.c" />
+    <ClCompile Include="..\xdebug\src\runtime.c" />
+    <ClCompile Include="..\xdebug\src\serialprint.c" />
+    <ClCompile Include="..\xdebug\src\skyplus_epg.c" />
+    <ClCompile Include="..\xdebug\src\xdbg_fs_xtvfs.c" />
+    <ClCompile Include="..\xdebug\src\xdebug.c" />
+    <ClCompile Include="..\xdebug\src\xsnprintf.c" />
+    <ClCompile Include="..\xosglue\general\src\xosglue_defs.c" />
+    <ClCompile Include="..\xosglue\windows\src\mem_man.c" />
+    <ClCompile Include="..\xosglue\windows\src\portwin.c" />
+    <ClCompile Include="framework\rcm_utils\src\array_list.c" />
+    <ClCompile Include="framework\rcm_utils\src\observed_container.c" />
+    <ClCompile Include="framework\rcm_utils\src\rcm_descriptor.c" />
+    <ClCompile Include="framework\rcm_utils\src\rcm_mem_allocator.c" />
+    <ClCompile Include="framework\src\assigner.c" />
+    <ClCompile Include="framework\src\cm_api.c" />
+    <ClCompile Include="framework\src\conflict.c" />
+    <ClCompile Include="framework\src\conflict_factory.c" />
+    <ClCompile Include="framework\src\conflict_private.c" />
+    <ClCompile Include="framework\src\conflict_query.c" />
+    <ClCompile Include="framework\src\conflict_session.c" />
+    <ClCompile Include="framework\src\contexts_manager.c" />
+    <ClCompile Include="framework\src\coordinator.c" />
+    <ClCompile Include="framework\src\fw_obc_views.c" />
+    <ClCompile Include="framework\src\job.c" />
+    <ClCompile Include="framework\src\jobs_api.c" />
+    <ClCompile Include="framework\src\job_factory.c" />
+    <ClCompile Include="framework\src\job_private.c" />
+    <ClCompile Include="framework\src\job_resources.c" />
+    <ClCompile Include="framework\src\rcm_cfg.c" />
+    <ClCompile Include="framework\src\rcm_db_provide.c" />
+    <ClCompile Include="framework\src\rcm_internal_db.c" />
+    <ClCompile Include="framework\src\resource_factory.c" />
+    <ClCompile Include="framework\src\resource_uses.c" />
+    <ClCompile Include="framework\src\rm_api.c" />
+    <ClCompile Include="framework\src\views_manager.c" />
+    <ClCompile Include="framework\src\watcher.c" />
+    <ClCompile Include="plugins_repository\generic\src\cdl_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\cdl_job.c" />
+    <ClCompile Include="plugins_repository\generic\src\cont_str_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\cont_str_job.c" />
+    <ClCompile Include="plugins_repository\generic\src\da_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\da_job.c" />
+    <ClCompile Include="plugins_repository\generic\src\decoder_imm_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\decoder_resource_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\decoder_resource_instance.c" />
+    <ClCompile Include="plugins_repository\generic\src\disk_book_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\disk_imm_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\disk_resource_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\disk_resource_instance.c" />
+    <ClCompile Include="plugins_repository\generic\src\disk_save_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\fast_forward.c" />
+    <ClCompile Include="plugins_repository\generic\src\ip_resource_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\ip_resource_instance.c" />
+    <ClCompile Include="plugins_repository\generic\src\job_resources_private.c" />
+    <ClCompile Include="plugins_repository\generic\src\live_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\live_job.c" />
+    <ClCompile Include="plugins_repository\generic\src\proj_obc_views.c" />
+    <ClCompile Include="plugins_repository\generic\src\rb_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\rb_job.c" />
+    <ClCompile Include="plugins_repository\generic\src\rcm_proj_funcs.c" />
+    <ClCompile Include="plugins_repository\generic\src\recording_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\recording_job.c" />
+    <ClCompile Include="plugins_repository\generic\src\reminder_book_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\resolve_instructions.c" />
+    <ClCompile Include="plugins_repository\generic\src\transcode_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\transcode_job.c" />
+    <ClCompile Include="plugins_repository\generic\src\tuner_book_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\tuner_imm_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\tuner_resource_factory.c" />
+    <ClCompile Include="plugins_repository\generic\src\tuner_resource_instance.c" />
+    <ClCompile Include="plugins_repository\mor_flavor\src\conflict_policy.c" />
+    <ClCompile Include="plugins_repository\sky_flavor\src\decoder_imm_conf.c" />
+    <ClCompile Include="plugins_repository\sky_flavor\src\disk_book_conf.c" />
+    <ClCompile Include="plugins_repository\sky_flavor\src\disk_imm_conf.c" />
+    <ClCompile Include="plugins_repository\sky_flavor\src\disk_save_conf.c" />
+    <ClCompile Include="plugins_repository\sky_flavor\src\reminder_book_conf.c" />
+    <ClCompile Include="plugins_repository\sky_flavor\src\tuner_book_conf.c" />
+    <ClCompile Include="plugins_repository\sky_flavor\src\tuner_imm_conf.c" />
+    <ClCompile Include="projects\mor\src\assignment_policy.c" />
+    <ClCompile Include="projects\mor\src\configurator.c" />
+    <ClCompile Include="projects\mor\src\rcm_if_generic.c">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Pip Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="projects\mor\src\rcm_if_pip.c">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="projects\mor\stubs\project_stubs.c" />
+    <ClCompile Include="test\cunit\src\1min_before_test\rcm_test_1min_before.c" />
+    <ClCompile Include="test\cunit\src\CEpg.cpp" />
+    <ClCompile Include="test\cunit\src\cont_str_test\rcm_test_cont_str_job.c" />
+    <ClCompile Include="test\cunit\src\cont_str_test\rcm_test_transcode_job.c" />
+    <ClCompile Include="test\cunit\src\dbc_test\rcm_test_disk_book_conflict.c" />
+    <ClCompile Include="test\cunit\src\dic_conflict\rcm_test_disk_imm_conflict.c" />
+    <ClCompile Include="test\cunit\src\external_disk_test\rcm_test_external_disk.c" />
+    <ClCompile Include="test\cunit\src\job_assignment_test\rcm_test_job_assignment.c" />
+    <ClCompile Include="test\cunit\src\pip_test\rcm_test_pip_get_conflict_handle.c" />
+    <ClCompile Include="test\cunit\src\pip_test\rcm_test_pip_live_creation.c" />
+    <ClCompile Include="test\cunit\src\pip_test\rcm_test_pip_tic.c" />
+    <ClCompile Include="test\cunit\src\rcm_test_prime_time\rcm_test_prime_time.c" />
+    <ClCompile Include="test\cunit\src\tbc_test\rcm_test_booking_conflict.c" />
+    <ClCompile Include="test\cunit\src\tic_test\rcm_test_channel_change.c" />
+    <ClCompile Include="test\cunit\src\utils\RCMUnit.c" />
+    <ClCompile Include="test\cunit\src\utils\rcm_test_basic_steps.c" />
+    <ClCompile Include="test\cunit\src\utils\xtv_cunit_simulators_and_stubs.c" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

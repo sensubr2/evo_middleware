@@ -1,0 +1,4 @@
+./suites/init_tests_4k_cfg.sut
+./suites/LongTests.sut
+./suites/FreeSpaceSort.sut
+^

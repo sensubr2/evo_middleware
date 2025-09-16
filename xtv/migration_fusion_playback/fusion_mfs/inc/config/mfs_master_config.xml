@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+    <baseset name="BASESET">
+        <file name="diag.cfg">
+            <section name="OVERRIDDEN_VALUES">
+                <key name="TRACE_LEVEL_MSM_MFS" type="STRING" value="AFEWMPRDHLMD&lt;&gt;"/>
+            </section>
+        </file>
+        <file name="mfs.cfg">
+            <section name="GENERAL">
+                <key name="BackupPolicy" type="INTEGER" value="2"/>
+            </section>
+            <section name="VFLISTS">
+                <key name="MaxLists" type="INTEGER" value="2"/>
+                <key name="MaxVFiles" type="INTEGER" value="1"/>
+            </section>
+            <section name="MEMORY_PARAMS">
+                <key name="EXTRA_SHREC_CACHE" type="INTEGER" value="1"/>
+                <key name="EXTRA_VFILE_CACHE" type="INTEGER" value="2"/>
+            </section>
+        </file>
+    </baseset>
+    <profiles>
+        <profile name="UPC_GATEWAY">
+            <file name="mfs.cfg">
+                <section name="VFLISTS">
+                    <key name="MaxLists" type="INTEGER" value="6"/>
+                    <key name="MaxVFiles" type="INTEGER" value="256"/>
+                </section>
+            </file>
+        </profile>
+        <profile name="COGECO_GATEWAY">
+            <file name="mfs.cfg">          
+                <section name="VFLISTS">
+                    <key name="MaxLists" type="INTEGER" value="30"/>
+                    <key name="MaxVFiles" type="INTEGER" value="100"/>
+                </section>
+            </file>
+        </profile>
+        <profile name="BSKYB_HD_PVR">
+            <file name="mfs.cfg">
+                <section name="GENERAL">
+                    <key name="EntityNameFormatType" type="INTEGER" value="1"/>
+                </section>
+            </file>
+        </profile>
+        <profile name="BSKYB_GATEWAY">
+            <file name="mfs.cfg">
+                <section name="VFLISTS">
+                    <key name="MaxLists" type="INTEGER" value="12"/>
+                </section>
+            </file>
+        </profile>
+        <profile name="SKYD_HD_PVR">
+            <file name="mfs.cfg">
+                <section name="GENERAL">
+                    <key name="BackupPolicy" type="INTEGER" value="1"/>
+                </section>
+            </file>
+        </profile>
+        <profile name="VOO_HD_PVR">
+            <file name="mfs.cfg">          
+                <section name="VFLISTS">
+                    <key name="MaxLists" type="INTEGER" value="6"/>
+                    <key name="MaxVFiles" type="INTEGER" value="256"/>
+                </section>
+            </file>
+        </profile>
+        <profile name="ZIGGO_GATEWAY">
+            <file name="mfs.cfg">          
+                <section name="VFLISTS">
+                    <key name="MaxLists" type="INTEGER" value="6"/>
+                    <key name="MaxVFiles" type="INTEGER" value="256"/>
+                </section>
+            </file>
+        </profile>        
+    </profiles>
+</fusion_config_database>
+

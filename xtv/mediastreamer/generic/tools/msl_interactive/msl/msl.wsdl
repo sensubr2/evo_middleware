@@ -1,0 +1,546 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="msl"
+ targetNamespace="http://localhost/msl.wsdl"
+ xmlns:tns="http://localhost/msl.wsdl"
+ xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"
+ xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+ xmlns:ns="urn:msl"
+ xmlns:SOAP="http://schemas.xmlsoap.org/wsdl/soap/"
+ xmlns:MIME="http://schemas.xmlsoap.org/wsdl/mime/"
+ xmlns:DIME="http://schemas.xmlsoap.org/ws/2002/04/dime/wsdl/"
+ xmlns:WSDL="http://schemas.xmlsoap.org/wsdl/"
+ xmlns="http://schemas.xmlsoap.org/wsdl/">
+
+<types>
+
+ <schema targetNamespace="urn:msl"
+  xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"
+  xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:ns="urn:msl"
+  xmlns="http://www.w3.org/2001/XMLSchema"
+  elementFormDefault="unqualified"
+  attributeFormDefault="unqualified">
+  <import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+  <simpleType name="POSITION-REF">
+   <restriction base="xsd:string">
+    <enumeration value="E-POSITION-REF-BEGIN"/>
+    <enumeration value="E-POSITION-REF-CURRENT"/>
+    <enumeration value="E-POSITION-REF-END"/>
+   </restriction>
+  </simpleType>
+ </schema>
+
+</types>
+
+<message name="GetSessionID">
+</message>
+
+<message name="GetSessionIDResult">
+ <part name="dummy" type="xsd:long"/>
+ <part name="id" type="xsd:long"/>
+ <part name="result" type="xsd:long"/>
+</message>
+
+<message name="GetServices">
+</message>
+
+<message name="GetServicesResult">
+ <part name="dummy" type="xsd:long"/>
+ <part name="names" type="xsd:string"/>
+ <part name="result" type="xsd:long"/>
+</message>
+
+<message name="GetEntries">
+</message>
+
+<message name="GetEntriesResult">
+ <part name="dummy" type="xsd:long"/>
+ <part name="names" type="xsd:string"/>
+ <part name="result" type="xsd:long"/>
+</message>
+
+<message name="LiveStartRequest">
+ <part name="channel-name" type="xsd:string"/>
+</message>
+
+<message name="LiveStartResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="LiveStopRequest">
+ <part name="channel-name" type="xsd:string"/>
+</message>
+
+<message name="LiveStopResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="RecordStartRequest">
+ <part name="channel-name" type="xsd:string"/>
+ <part name="file-name" type="xsd:string"/>
+</message>
+
+<message name="RecordStartResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="RecordStopRequest">
+ <part name="file-name" type="xsd:string"/>
+</message>
+
+<message name="RecordStopResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="RecordDeleteRequest">
+ <part name="file-name" type="xsd:string"/>
+</message>
+
+<message name="RecordDeleteResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="PlaybackStartRequest">
+ <part name="file-name" type="xsd:string"/>
+</message>
+
+<message name="PlaybackStartResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="PlaybackStopRequest">
+ <part name="file-name" type="xsd:string"/>
+</message>
+
+<message name="PlaybackStopResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="PlaybackSetSpeedRequest">
+ <part name="file-name" type="xsd:string"/>
+ <part name="speed" type="xsd:long"/>
+</message>
+
+<message name="PlaybackSetSpeedResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="PlaybackGetSpeed">
+ <part name="file-name" type="xsd:string"/>
+</message>
+
+<message name="PlaybackGetSpeedResult">
+ <part name="dummy" type="xsd:long"/>
+ <part name="speed" type="xsd:long"/>
+ <part name="result" type="xsd:long"/>
+</message>
+
+<message name="PlaybackSetPositionRequest">
+ <part name="file-name" type="xsd:string"/>
+ <part name="position" type="xsd:long"/>
+ <part name="ref" type="ns:POSITION-REF"/>
+</message>
+
+<message name="PlaybackSetPositionResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="PlaybackGetPosition">
+ <part name="file-name" type="xsd:string"/>
+</message>
+
+<message name="PlaybackGetPositionResult">
+ <part name="dummy" type="xsd:long"/>
+ <part name="position" type="xsd:long"/>
+ <part name="result" type="xsd:long"/>
+</message>
+
+<message name="SubstLiveStart">
+ <part name="channel-name" type="xsd:string"/>
+ <part name="scenario" type="xsd:long"/>
+ <part name="time-before-switch-to-set-splicedef" type="xsd:long"/>
+</message>
+
+<message name="MsTestSessionIdAllocatedResult">
+ <part name="dummy" type="xsd:long"/>
+ <part name="session-id" type="xsd:long"/>
+ <part name="result" type="xsd:long"/>
+</message>
+
+<message name="SubstLiveEndRequest">
+ <part name="session-id" type="xsd:long"/>
+</message>
+
+<message name="SubstLiveEndResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackStart">
+ <part name="file-name" type="xsd:string"/>
+ <part name="scenario" type="xsd:long"/>
+ <part name="time-before-switch-to-set-splicedef" type="xsd:long"/>
+ <part name="mode" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackEndRequest">
+ <part name="session-id" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackEndResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackSetSpeedRequest">
+ <part name="session-id" type="xsd:long"/>
+ <part name="speed" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackSetSpeedResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackSetPositionRequest">
+ <part name="session-id" type="xsd:long"/>
+ <part name="position" type="xsd:long"/>
+ <part name="ref" type="ns:POSITION-REF"/>
+</message>
+
+<message name="SubstPlaybackSetPositionResponse">
+ <part name="p-result" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackGetSpeed">
+ <part name="session-id" type="xsd:long"/>
+</message>
+
+<message name="SubstPlaybackGetPosition">
+ <part name="session-id" type="xsd:long"/>
+</message>
+
+<portType name="mslPortType">
+ <operation name="GetSessionID">
+  <documentation>Service definition of function ns__GetSessionID</documentation>
+  <input message="tns:GetSessionID"/>
+  <output message="tns:GetSessionIDResult"/>
+ </operation>
+ <operation name="GetServices">
+  <documentation>Service definition of function ns__GetServices</documentation>
+  <input message="tns:GetServices"/>
+  <output message="tns:GetServicesResult"/>
+ </operation>
+ <operation name="GetEntries">
+  <documentation>Service definition of function ns__GetEntries</documentation>
+  <input message="tns:GetEntries"/>
+  <output message="tns:GetEntriesResult"/>
+ </operation>
+ <operation name="LiveStart">
+  <documentation>Service definition of function ns__LiveStart</documentation>
+  <input message="tns:LiveStartRequest"/>
+  <output message="tns:LiveStartResponse"/>
+ </operation>
+ <operation name="LiveStop">
+  <documentation>Service definition of function ns__LiveStop</documentation>
+  <input message="tns:LiveStopRequest"/>
+  <output message="tns:LiveStopResponse"/>
+ </operation>
+ <operation name="RecordStart">
+  <documentation>Service definition of function ns__RecordStart</documentation>
+  <input message="tns:RecordStartRequest"/>
+  <output message="tns:RecordStartResponse"/>
+ </operation>
+ <operation name="RecordStop">
+  <documentation>Service definition of function ns__RecordStop</documentation>
+  <input message="tns:RecordStopRequest"/>
+  <output message="tns:RecordStopResponse"/>
+ </operation>
+ <operation name="RecordDelete">
+  <documentation>Service definition of function ns__RecordDelete</documentation>
+  <input message="tns:RecordDeleteRequest"/>
+  <output message="tns:RecordDeleteResponse"/>
+ </operation>
+ <operation name="PlaybackStart">
+  <documentation>Service definition of function ns__PlaybackStart</documentation>
+  <input message="tns:PlaybackStartRequest"/>
+  <output message="tns:PlaybackStartResponse"/>
+ </operation>
+ <operation name="PlaybackStop">
+  <documentation>Service definition of function ns__PlaybackStop</documentation>
+  <input message="tns:PlaybackStopRequest"/>
+  <output message="tns:PlaybackStopResponse"/>
+ </operation>
+ <operation name="PlaybackSetSpeed">
+  <documentation>Service definition of function ns__PlaybackSetSpeed</documentation>
+  <input message="tns:PlaybackSetSpeedRequest"/>
+  <output message="tns:PlaybackSetSpeedResponse"/>
+ </operation>
+ <operation name="PlaybackGetSpeed">
+  <documentation>Service definition of function ns__PlaybackGetSpeed</documentation>
+  <input message="tns:PlaybackGetSpeed"/>
+  <output message="tns:PlaybackGetSpeedResult"/>
+ </operation>
+ <operation name="PlaybackSetPosition">
+  <documentation>Service definition of function ns__PlaybackSetPosition</documentation>
+  <input message="tns:PlaybackSetPositionRequest"/>
+  <output message="tns:PlaybackSetPositionResponse"/>
+ </operation>
+ <operation name="PlaybackGetPosition">
+  <documentation>Service definition of function ns__PlaybackGetPosition</documentation>
+  <input message="tns:PlaybackGetPosition"/>
+  <output message="tns:PlaybackGetPositionResult"/>
+ </operation>
+ <operation name="SubstLiveStart">
+  <documentation>Service definition of function ns__SubstLiveStart</documentation>
+  <input message="tns:SubstLiveStart"/>
+  <output message="tns:MsTestSessionIdAllocatedResult"/>
+ </operation>
+ <operation name="SubstLiveEnd">
+  <documentation>Service definition of function ns__SubstLiveEnd</documentation>
+  <input message="tns:SubstLiveEndRequest"/>
+  <output message="tns:SubstLiveEndResponse"/>
+ </operation>
+ <operation name="SubstPlaybackStart">
+  <documentation>Service definition of function ns__SubstPlaybackStart</documentation>
+  <input message="tns:SubstPlaybackStart"/>
+  <output message="tns:MsTestSessionIdAllocatedResult"/>
+ </operation>
+ <operation name="SubstPlaybackEnd">
+  <documentation>Service definition of function ns__SubstPlaybackEnd</documentation>
+  <input message="tns:SubstPlaybackEndRequest"/>
+  <output message="tns:SubstPlaybackEndResponse"/>
+ </operation>
+ <operation name="SubstPlaybackSetSpeed">
+  <documentation>Service definition of function ns__SubstPlaybackSetSpeed</documentation>
+  <input message="tns:SubstPlaybackSetSpeedRequest"/>
+  <output message="tns:SubstPlaybackSetSpeedResponse"/>
+ </operation>
+ <operation name="SubstPlaybackSetPosition">
+  <documentation>Service definition of function ns__SubstPlaybackSetPosition</documentation>
+  <input message="tns:SubstPlaybackSetPositionRequest"/>
+  <output message="tns:SubstPlaybackSetPositionResponse"/>
+ </operation>
+ <operation name="SubstPlaybackGetSpeed">
+  <documentation>Service definition of function ns__SubstPlaybackGetSpeed</documentation>
+  <input message="tns:SubstPlaybackGetSpeed"/>
+  <output message="tns:PlaybackGetSpeedResult"/>
+ </operation>
+ <operation name="SubstPlaybackGetPosition">
+  <documentation>Service definition of function ns__SubstPlaybackGetPosition</documentation>
+  <input message="tns:SubstPlaybackGetPosition"/>
+  <output message="tns:PlaybackGetPositionResult"/>
+ </operation>
+</portType>
+
+<binding name="msl" type="tns:mslPortType">
+ <SOAP:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+ <operation name="GetSessionID">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="GetServices">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="GetEntries">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="LiveStart">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="LiveStop">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="RecordStart">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="RecordStop">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="RecordDelete">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="PlaybackStart">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="PlaybackStop">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="PlaybackSetSpeed">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="PlaybackGetSpeed">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="PlaybackSetPosition">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="PlaybackGetPosition">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstLiveStart">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstLiveEnd">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstPlaybackStart">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstPlaybackEnd">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstPlaybackSetSpeed">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstPlaybackSetPosition">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstPlaybackGetSpeed">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+ <operation name="SubstPlaybackGetPosition">
+  <SOAP:operation style="rpc" soapAction=""/>
+  <input>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </input>
+  <output>
+     <SOAP:body use="encoded" namespace="urn:msl" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+  </output>
+ </operation>
+</binding>
+
+<service name="msl">
+ <documentation>gSOAP 2.7.6d generated service definition</documentation>
+ <port name="msl" binding="tns:msl">
+  <SOAP:address location="http://localhost/msl_server"/>
+ </port>
+</service>
+
+</definitions>

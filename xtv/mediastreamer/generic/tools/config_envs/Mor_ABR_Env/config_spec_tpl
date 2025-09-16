@@ -1,0 +1,247 @@
+# NOTE: This is an auto generated config spec by MediaStreamer's ms_prepare_env.sh script.
+# NOTE: Config spec taken from view /view/Mor_ABR_Env
+
+UCM_ID_PLACE_HOLDER
+
+
+
+# Select checked out versions
+element * CHECKEDOUT
+
+# Component selection rules...
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/xcatalog_comp/..." xcatalog_comp_xcatalog_main_1.4.58l -nocheckout
+
+element "[3b963a0ffe0d11db95d900170850f412=/vobs/MHC_DEVELOPMENT]/javatestapp/..." JavaTestApp_Proj_48_15 -nocheckout
+
+element "[3bf48156879d4ed6952616b1a7c34e1e=/vobs/MHC_TOOLS]/apache_ant/..." Apache_Ant_Proj_01_08_2008.5175 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/xinit_comp/..." xinit_comp_xinit_main_4.4.1b -nocheckout
+
+element "[3bf48156879d4ed6952616b1a7c34e1e=/vobs/MHC_TOOLS]/j2sdk/..." j2sdk_Proj_09_26_2008 -nocheckout
+
+element "[b4ad76ea5e3549349d6a711cc75002b7=/vobs/SYSTEM_BIN]/mips4k_gcc_x86_linux_01/..." mips4k_gcc_x86_linux_01__3.4.6-uclibc-0.9.28_04 -nocheckout
+
+element "[67ef678d85d311db86d90017a43bfc98=/vobs/ti_nds_libs_vob]/verifier_lib_PACE_BCM_MIPS4K_LNUX_VIASAT_01/..." verifier_lib_PACE_BCM_MIPS4K_LNUX_VIASAT_01_3.117.02.35_ER14_02_PDL_MOR_Verifier_LIB -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/OCP_Bridge/..." OCP_Bridge_InterComponents_main_20.0.5 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/xtvharm_g4/..." xtvharm_g4_harm_g4_main_makefile_changes.1605 -nocheckout
+
+element "[b4ad76ea5e3549349d6a711cc75002b7=/vobs/SYSTEM_BIN]/mips4k_gcc_x86_win32_01/..." mips4k_gcc_x86_win32_01_3.4.6-uclibc-0.9.28_01 -nocheckout
+
+element "[67ef678d85d311db86d90017a43bfc98=/vobs/ti_nds_libs_vob]/verifier_lib_SAM_BCM_MIPS4K_LNUX_VIASAT_01/..." verifier_lib_SAM_BCM_MIPS4K_LNUX_VIASAT_01_3.117.25.2_MOR_Verifier_LIB_Int -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/XTVser_inc_Comp/..." XTVser_inc_Comp_InterComponents_main_20.4.34b_add_ctlgfiles_PDL -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/xtvlite/..." xtvlite_harm_g4_main_cable_tuner -nocheckout
+
+element "[ac3051dd885811db88fa0017a43b4fe0=/vobs/TI_NDS_Middleware]/MHW_IPStack/..." MHW_IPStack_IPStack_Comp_Proj__add_MhwNetworkConfig.h -nocheckout
+
+element "[222d64d650b54c75b2a75a52931a7976=/vobs/MHC_HDI4]/INC/..." HDI4_INC_Proj_23_10_9 -nocheckout
+
+element "[13f7478347b147618d607949587ddda6=/vobs/CMS_MEDIA_SERVICES]/FS_FOS/..." FS_FOS_ver_3.14 -nocheckout
+
+element "[e2053c7f7f824da583a516d0bce1e69e=/vobs/FUSIONOS]/CDI_INC/..." CDI_INC_FOSVERSION_23.1.3 -nocheckout
+
+element "[5a20b6780deb11dc824500170850f412=/vobs/JEPG_GIRGIT]/JEPG_VOD/..." JEPG_VOD_JEPG_VOD_Proj_ViaSAT_PDLE_MNT_1.0.15.3 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/Device_Manager_Comp/..." Device_Manager_Comp_deviceman_main_2.0.0 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/RemBook_Comp/..." RemBook_Comp_rembook_main_1_0_17 -nocheckout
+
+element "[67ef678d85d311db86d90017a43bfc98=/vobs/ti_nds_libs_vob]/verifier_lib_PACE_BCM_MIPS4K_LNUX_VIASAT_03/..." verifier_lib_PACE_BCM_MIPS4K_LNUX_VIASAT_03_3.117_link_from_850_to_855_PDL_MOR_Verifier_LIB -nocheckout
+
+element "[29339857d05c11db94e700170850f412=/vobs/MHC_PLATFORM_WRAPPER]/cdi_proxy/..." cdi_proxy_v1.26 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/Database_Comp/..." Database_Comp_xdb_main_2.4.18c -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/Series_Link_Comp/..." Series_Link_Comp_series_link_main_48.0.16 -nocheckout
+
+element "[29339857d05c11db94e700170850f412=/vobs/MHC_PLATFORM_WRAPPER]/ucos_wrap/..." ucos_wrap_v1.37 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/XTV_BUILD_ROOT/..." XTV_BUILD_ROOT_2.0.53.rel_XTV_BUILD_ROOT_MAIN_2_Int -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/flasheng/..." FlashEng_MHC_Flash_Engine_Proj_Phase2_09 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/AppEngine/..." AppEngine_MHC_EPGEngine_Proj_6_0_10_VIASATHDPVR_PDL_MNT_0_0_4 -nocheckout
+
+element "[29339857d05c11db94e700170850f412=/vobs/MHC_PLATFORM_WRAPPER]/hdi2cdi_shim/..." hdi2cdi_shim_VIASAT_v4.82.7 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/Xclient_Comp/..." Xclient_Comp_xclient_main_23.4.0a -nocheckout
+
+element "[b4ad76ea5e3549349d6a711cc75002b7=/vobs/SYSTEM_BIN]/CUnit-2.0-2/..." CUNIT2.1.0_CUnit-2.1.0_MAIN_Int -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/RCM_Comp/..." RCM_Comp_rcm_main_2_3.0.49 -nocheckout
+
+element "[13f7478347b147618d607949587ddda6=/vobs/CMS_MEDIA_SERVICES]/metadata/..." metadata_metadata_main_1.0.33_rel3 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/coreporting_skit_comp/..." coreporting_skit_comp_coreporting_skit_main_1.6.0 -nocheckout
+
+element "[1558c007c3b711da8efb00306e111669=/vobs/XTV_Low_Level_VOB]/Xosglue_Comp/..." Xosglue_Comp_xosglue_main_2.4.17b -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/xapp_bridge/..." xapp_bridge_xapp_bridge_main_Xapp_Bridge_17072007 -nocheckout
+
+
+element "[94b69c5602e011dc9d7a00170850f412=/vobs/NDS_RTSP]/RTSP/..." RTSP_RTSP_Proj_1_0_16 -nocheckout
+
+element "[8f3b4188f11811dd9640001b7803b150=/vobs/MHC_APPLICATION_ENGINES]/MHC_NF_BROWSER/..." MHC_NF_BROWSER_NetFront_Proj_0_2_1 -nocheckout
+
+element "[5751b379b11511db885700170850f412=/vobs/MHC_BUILD]/MHC_Project_Config/..." MHC_Project_Config_MHC_PROJECT_CONFIG_INT_VIASAT_PVR_EITSC -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/CorePorting_Comp/..." CorePorting_Comp_coreporting_main_3.0.10_NewProjects -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/Xsetup_Comp/..." Xsetup_Comp_xsetup_main_23.0.1 -nocheckout
+
+element "[13f7478347b147618d607949587ddda6=/vobs/CMS_MEDIA_SERVICES]/RASP_High/..." RASP_High_rasp_high_level_main_XTV6.1.0.16 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/AppManager/..." AppManager_MHC_ITVEngine_Proj_2_0_1 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/animagik/..." MHC_ANIMAGIK_Animagik_Proj_1_4_8 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/Browser/..." Browser_MHC_ITVEngine_Proj_1_0_46 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/pcutils/..." pcutils_pcutils_main_update_in_tv_core_for_Orchid_support -nocheckout
+
+element "[1558c007c3b711da8efb00306e111669=/vobs/XTV_Low_Level_VOB]/Xdebug_Comp/..." Xdebug_Comp_xdebug_main_22.4.28a -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/SQLite_Comp/..." SQLite_Comp_sqlite_main_ver_1.0.12.4208 -nocheckout
+
+element "[5a20b6780deb11dc824500170850f412=/vobs/JEPG_GIRGIT]/VIASAT/..." VIASAT_Viasat_PDL_Enh_Proj_MNT_1.0.5.37.46 -nocheckout
+
+element "[e2053c7f7f824da583a516d0bce1e69e=/vobs/FUSIONOS]/CDL/..." CDL_MOR_MASTER_ER18_20_05_09_Viasat_PDL_V_0.01 -nocheckout
+
+element "[cd74a1cb075911dc921300170850f412=/vobs/NDS_SERVICES]/flm/..." flm_FLM_Proj_1_0_6 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/Graphics/..." Graphics_1_6_3 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/PDB_Comp/..." PDB_Comp_pdm_main_1_0_48 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/Xremote_MSG_Comp/..." Xremote_MSG_Comp_xremote_msg_main_1.0.2 -nocheckout
+
+element "[2c6f3238f8b542b7b38f1004a6e1863b=/vobs/FUSIONOS_OUTPUT_DEL]/KERN_SAM_BCM_MIPS4K_LNUX_VIASAT_01/..." KERN_SAM_BCM_MIPS4K_LNUX_VIASAT_01_4.9.4_2.06_0.0 -nocheckout
+
+element "[2c6f3238f8b542b7b38f1004a6e1863b=/vobs/FUSIONOS_OUTPUT_DEL]/KERN_PACE_BCM_MIPS4K_LNUX_VIASAT_01/..." PACE_BCM_MIPS4K_LNUX_VIASAT_01_MAIN_1_M6_1.324_0.1.6344 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/iEngine/..." iEngine_MHC_ITVEngine_Proj_2_0_1 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/PDLM_Comp/..." PDLM_Comp_pdm_main_1_0_48 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/XRPC_comp/..." XRPC_comp_xrpc_main_xdebug_test2 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/interactiveheaders/..." InteractiveHeaders_MHC_ITVEngine_Proj_2_0_4_VIASATHDPVR_PDL_MNT_0_0_1 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/PDM_Comp/..." PDM_Comp_pdm_main_1_0_48 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/Xrpcgen_Comp/..." Xrpcgen_Comp_xrpc_main_support_for_xtv_1.0.7.1 -nocheckout
+
+element "[4d339adb347f11dc8626001b7803b140=/vobs/MHC_CASM]/CASM/..." CASM_CASM_Unified_2_1_121 -nocheckout
+
+element "[67ef678d85d311db86d90017a43bfc98=/vobs/ti_nds_libs_vob]/verifier_api_comp/..." verifier_api_comp_Verifier_API_Main_0.15_Verifier_API_main_Int -nocheckout
+
+element "[cd74a1cb075911dc921300170850f412=/vobs/NDS_SERVICES]/msp/..." msp_MSP_Proj_1_0_17 -nocheckout
+
+element "[5751b379b11511db885700170850f412=/vobs/MHC_BUILD]/MHC_BuildSystem/..." MHC_BuildSystem_MHC_BUILD_TOOLS_MAIN_2_10.53 -nocheckout
+
+element "[442856498ec9411a9919045e5b032d11=/vobs/FUSIONOS_INPUT_DEL]/DEL_SAM_BCM_MIPS4K_LNUX_VIASAT_01/..." /main/0 -nocheckout
+
+element "[5a20b6780deb11dc824500170850f412=/vobs/JEPG_GIRGIT]/DUIF_Core4_HD/..." DUIF_Core4_HD_Viasat_DUIF_Core4_HD_MNT_29_MAR_2010 -nocheckout
+
+element "[442856498ec9411a9919045e5b032d11=/vobs/FUSIONOS_INPUT_DEL]/DEL_PACE_BCM_MIPS4K_LNUX_VIASAT_01/..." DEL_PACE_BCM_MIPS4K_LNUX_VIASAT_01_1.156_0.0 -nocheckout
+
+element "[cd74a1cb075911dc921300170850f412=/vobs/NDS_SERVICES]/common_utils/..." common_utils_Common_Utils_Proj_1_0_5 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/MHC_DROID/..." MHC_DROID_MHC_EPGEngine_Proj_1_0_25 -nocheckout
+
+element "[1558c007c3b711da8efb00306e111669=/vobs/XTV_Low_Level_VOB]/Xutils_Comp/..." Xutils_Comp_xutils_main_24.4.6c -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/ctm_comp/..." ctm_comp_ctm_ft_main_3.0.12 -nocheckout
+
+element "[5751b379b11511db885700170850f412=/vobs/MHC_BUILD]/MHC_BuildTree/..." MHC_BuildTree_MHC_BUILD_TOOLS_MAIN_2_10.52 -nocheckout
+
+element "[8bd4df82e27011df858e00237deeaf96=/vobs/COMMON_MIDDLEWARE]/ABR/..." ABR_35.5267.REL_ABR_MAIN_Int  -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/xdat_comp/..." xdat_comp_xdat_main_2.0.6.5349 -nocheckout
+
+element "[5a20b6780deb11dc824500170850f412=/vobs/JEPG_GIRGIT]/GIRGIT/..." GIRGIT_ViaSAT_GIRGIT_Project_PDLEnhancements_3.2.61_MNT_3.2.61.63 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/ft_comp/..." ft_comp_ctm_ft_main_merged_with_initial_IT3 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/EpgEngine/..." EpgEngine_MHC_EPGEngine_Proj_6_0_10_VIASATHDPVR_PDL_MNT_0_0_4 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/BGtask_Comp/..." BGtask_Comp_bgtask_main_1_0_11_WarningAsError -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/flm_comp/..." flm_comp_flm_main_2.0.0 -nocheckout
+
+element "[e2053c7f7f824da583a516d0bce1e69e=/vobs/FUSIONOS]/BLD_SAM_BCM_MIPS4K_LNUX_VIASAT_01/..." BLD_SAM_BCM_MIPS4K_LNUX_VIASAT_01_4.9.4_2.03_0.2 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/psclite/..." MHC_Psclite_MHC_EPGEngine_Proj_4_0_17 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/nds_include/..." nds_include_InterComponents_main_add_ip_defs_h -nocheckout
+
+element "[e2053c7f7f824da583a516d0bce1e69e=/vobs/FUSIONOS]/BLD_PACE_BCM_MIPS4K_LNUX_VIASAT_01/..." 1.320_0.3.3100.bak -nocheckout
+
+element "[1dc3661261c411dc8396000ffe29f68f=/vobs/MOROS]/BLD_PACE_BCM_MIPS4K_LNUX_VIASAT_03/..." PACE_BCM_MIPS4K_LNUX_VIASAT_03_MAIN_1_M6_6.3_0.4_dev.55 -nocheckout
+
+element "[29339857d05c11db94e700170850f412=/vobs/MHC_PLATFORM_WRAPPER]/network_wrap/..." MHC_NETWORK_WRAP_NETWORK_WRAP_Proj_1_1_7 -nocheckout
+
+element "[4459683d5b8211dc8159001b7803b150=/vobs/MHC_LIB_MW_HDI_Interface]/Utilities/..." MHC_Utilities_MHC_Utilities_Proj_MHC_Utilities_9_4_9 -nocheckout
+
+element "[8a33912c61ca11dc8520000ffe29f68f=/vobs/MOROS_INPUT_DEL]/DEL_PACE_BCM_MIPS4K_LNUX_VIASAT_03/..." /main/0 -nocheckout
+
+element "[32a32a6d320c11dc82dc001b7803b140=/vobs/MHC_CORE_4_0]/API_4_0/..." API_4_0_CORE_40_Project_4_0_5 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/CridRes_Comp/..." CridRes_Comp_cridres_main_1.0.19 -nocheckout
+
+element "[a5034ec661bf11dc8296000ffe29f68f=/vobs/MOROS_OUTPUT_DEL]/KERN_PACE_BCM_MIPS4K_LNUX_VIASAT_03/..." PACE_BCM_MIPS4K_LNUX_VIASAT_03_MAIN_1_M6_6.3_0.1_dev.6425 -nocheckout
+
+element "[32a32a6d320c11dc82dc001b7803b140=/vobs/MHC_CORE_4_0]/CORE_4_0/..." CORE_4_0_CORE_40_Project_4_0_21_6 -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/xtv_version_comp/..." xtv_version_comp_xtv_version_main_1.4.7.1za -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/EPG_Bridge_Comp/..." EPG_Bridge_Comp_InterComponents_main_20.0.34 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/XINC_comp/..." XINC_comp_xinc_main_12.4.7g -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/Yocto_EPG_Comp/..." Yocto_EPG_Comp_yocto_epg_main_suport_for_hermes -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/TestPsc_Comp/..." TestPsc_Comp_testpsc_main_TestPSC_1.4.7a_support_PDL -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/pth_comp/..." pth_comp_pth_main_9.0.29_int -nocheckout
+
+element "[4638c14dc3b711da8f0000306e111669=/vobs/XTV_Tools_VOB]/Xapp_Comp/..." Xapp_Comp_xapp_main_2.0.2a_for_XTV_1.0.7 -nocheckout
+
+element "[67ef678d85d311db86d90017a43bfc98=/vobs/ti_nds_libs_vob]/verifier_glue_mor/..." verifier_glue_mor_MOR_Verifier_LIB_117.11 -nocheckout
+
+element "[351c4c3c310611dc862000170850f412=/vobs/MHC_ENGINES]/MCHAI_VMENGINE/..." MCHAI_VMENGINE_MCHAI_VMENGINE_Proj_Int_0_0_5 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/New_bDom_Comp/..." New_bDom_Comp_newbdom_main_BDom_generic2.0.22 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/ImpExp_comp/..." ImpExp_comp_impexp_main_5.4.2g -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/xpsched_comp/..." xpsched_comp_xpsched_main_23.4.9d -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/Ocode_Bridge_Comp/..." Ocode_Bridge_Comp_InterComponents_main_20.0.33a -nocheckout
+
+element "[67ef678d85d311db86d90017a43bfc98=/vobs/ti_nds_libs_vob]/verifier_lib_SAM_BCM_MIPS4K_LNUX_MOR_01/..." verifier_lib_SAM_BCM_MIPS4K_LNUX_MOR_01_MOR_Verifier_LIB_3.117.3.9735 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/Xpush_comp/..." Xpush_comp_xpush_main_8.4.32_rel2 -nocheckout
+
+element "[1558c007c3b711da8efb00306e111669=/vobs/XTV_Low_Level_VOB]/XTVFS_Comp/..." XTVFS_Comp_xtvfs_main_12.0.17.3_rel2.3982 -nocheckout
+
+element "[f788bf3dc3b611da8ece00306e111669=/vobs/XTV_High_Level_VOB]/xpvr_comp/..." xpvr_comp_xpvr_main_26.4.26q -nocheckout
+
+
+MEDIA_STREAMER_PLACE_HOLDER
+
+end ucm
+
+#UCMCustomElemBegin - DO NOT REMOVE - ADD CUSTOM ELEMENT RULES AFTER THIS LINE
+#UCMCustomElemEnd - DO NOT REMOVE - END CUSTOM ELEMENT RULES
+
+# Non-included component backstop rule: no checkouts
+element * /main/0 -ucm -nocheckout
+
+#UCMCustomLoadBegin - DO NOT REMOVE - ADD CUSTOM LOAD RULES AFTER THIS LINE
+load /vobs/CMS_MEDIA_SERVICES/Media_Streamer
+load /vobs/CMS_INTEGRATION/msa

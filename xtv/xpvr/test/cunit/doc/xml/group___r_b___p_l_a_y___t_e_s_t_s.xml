@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___r_b___p_l_a_y___t_e_s_t_s" kind="group">
+    <compoundname>RB_PLAY_TESTS</compoundname>
+    <title>[6] Review Buffer with play Tests</title>
+    <innergroup refid="group___r_b___p_l_a_y___b_a_s_i_c___t_e_s_t_s">Basic Test cases</innergroup>
+    <innergroup refid="group___r_b___p_l_a_y___a_d_v_a_n_c_e___t_e_s_t_s">Advance Test cases</innergroup>
+    <innergroup refid="group___r_b___p_l_a_y___e_d_g_e___t_e_s_t_s">Edge Test cases</innergroup>
+    <briefdescription>
+<para>Test play on RB, and Split mechanism. </para>    </briefdescription>
+    <detaileddescription>
+<para><linebreak/>
+ </para>    </detaileddescription>
+  </compounddef>
+</doxygen>

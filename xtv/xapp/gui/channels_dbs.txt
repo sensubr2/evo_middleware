@@ -1,0 +1,9 @@
+3[10], 1[5], 2[5]              *0 //   scr 10, scr 5, scr 5
+3[10], 5[10]              *1 // scr 10 min, scr 10 min
+3[10], 5[10], 7[10]         *2 // scr 10 min , scr 10 min, clr 10 min
+4[30], 5[10], 3[10], 1[5], 2[5]    *3 // scr 30 min, scr 10 min, scr 10 min, scr 5, scr 5
+1[5], 6[5], 2[5]         *4 // scr 5 min, clr 5 min (Not good for FOXTEL), scr 5 min
+3[10], 5[10], 1[5]              *5 // scr 10 min, scr 10 min, scr 5 min
+4[30], 3[10], 5[10], 7[10], 1[5], 2[5]  *6 // scr 30min, scr 10 min, scr 10min, clr 10min, scr 5min, scr 5min
+3[10], 5[10], 1[5], 2[5]    *7 // scr 10 min, scr 10 min, scr 5, scr 5
+

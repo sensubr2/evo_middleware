@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="xConn" ExpectedValue="" IsExpGetRef="" IsGetRef="xConn.Input" IsSetRef="gXconnPlay" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="pmtPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="pmtPkt.Input" IsSetRef="gPmtPktNum" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="origion" ExpectedValue="" IsExpGetRef="" IsGetRef="origion.Input" IsSetRef="gOrigin" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="timeOffset" ExpectedValue="" IsExpGetRef="" IsGetRef="timeOffset.Input" IsSetRef="gTimeOffset" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="playSpeed" ExpectedValue="" IsExpGetRef="" IsGetRef="playSpeed.Input" IsSetRef="gPlaySpeed" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+  <StepsTable>
+    <Major>5</Major>
+    <executerName>Control.Middleware</executerName>
+    <executerRealName>Control.Middleware</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="LRT_CTL_SetGlobalUlong()" Direction="ACTIVE">
+        <Param Name="val" Type="unsigned long*" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="uint" Value="stopLimitPkt" ExpectedValue="" IsExpGetRef="" IsGetRef="stopLimitPkt.Input" IsSetRef="gStopLimitPkt" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

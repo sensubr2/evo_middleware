@@ -1,0 +1,23 @@
+The scenario tested is:
+
+time     100                   110				200					210
+		  |                     |  
+Live + A  |---------------------|  
+B		  |---------------------|				 | - - - - - - - - - |
+C         |---------------------|  
+
+Rec A is a booking for a future event on ch.1 from time 100 to 110.  Time units is in seconds.
+Rec B is a booking for a future event on ch.2 from time 100 to 110.
+Rec C is the recording that is booked by the user for a future event on ch.3 from time 100 to 110.
+Live is in on ch.1
+
+The test starts at time 0. Live should have a tuner assigned to it.
+The test checks for disk booking conflict and verifies that it does not exist.
+Then it checks for a tuner booking conflict, and gets a conflict handle. 
+
+Before opening a session, the start time of event B is changed to 200 and the conflict
+becomes resolved. The test verifies that a CONFLICT_RESOLVED notification is sent from RCM to the EPG.
+
+EPG tries to perform the conflict queries, all except for the INITIATING_JOB return 0 jobs,
+and performs cleanup of the conflict resources.
+

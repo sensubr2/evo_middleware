@@ -1,0 +1,29 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MSP", "MSP\MSP.vcxproj", "{13E2B221-C212-4229-A2AA-D55DA323599B}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MSP_Tester", "MSP_Tester\MSP_Tester.vcxproj", "{BEBB5C84-1372-4B2A-B10E-4DEE2B70C146}"
+	ProjectSection(ProjectDependencies) = postProject
+		{13E2B221-C212-4229-A2AA-D55DA323599B} = {13E2B221-C212-4229-A2AA-D55DA323599B}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{13E2B221-C212-4229-A2AA-D55DA323599B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{13E2B221-C212-4229-A2AA-D55DA323599B}.Debug|Win32.Build.0 = Debug|Win32
+		{13E2B221-C212-4229-A2AA-D55DA323599B}.Release|Win32.ActiveCfg = Release|Win32
+		{13E2B221-C212-4229-A2AA-D55DA323599B}.Release|Win32.Build.0 = Release|Win32
+		{BEBB5C84-1372-4B2A-B10E-4DEE2B70C146}.Debug|Win32.ActiveCfg = Debug|Win32
+		{BEBB5C84-1372-4B2A-B10E-4DEE2B70C146}.Debug|Win32.Build.0 = Debug|Win32
+		{BEBB5C84-1372-4B2A-B10E-4DEE2B70C146}.Release|Win32.ActiveCfg = Release|Win32
+		{BEBB5C84-1372-4B2A-B10E-4DEE2B70C146}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

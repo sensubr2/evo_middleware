@@ -1,0 +1,1 @@
+XTV_MAKE_ARGS += MS_ENABLE_DTT=true

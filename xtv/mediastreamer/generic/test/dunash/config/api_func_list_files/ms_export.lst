@@ -1,0 +1,4 @@
+MS_EXPORT_WaitForRequests (ACTIVE)
+MS_EXPORT_NotifyRequestStatus (ACTIVE)
+MS_EXPORT_Write (ACTIVE)
+MS_EXPORT_Read_And_Write (ACTIVE)

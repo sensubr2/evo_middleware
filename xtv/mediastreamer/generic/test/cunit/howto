@@ -1,0 +1,100 @@
+Purpose of this howto:
+=====================
+This howto describes the mechanism for building and running cunit based tests.
+Cunit based tests come to replace labrat based tests.
+
+Hierarchy:
+==========
+The ms testing framework supports the following hierarchy:
+Group
+  --> Suites
+        --> tests
+
+Groups and suites are text file which determine in run time which tests will run.
+
+Group:
+-----
+A group file contains a list of suites, each placed in a separate line.
+Each suite is referred to by the name of the file containing that suite.
+The last line of the group file is a separate line containing the '^' symbol followed by a new line.
+Group files are by convention suffixed with the ".grp" extention
+
+Example:
+./suites/ms_init.sut
+./suites/ms_mor.sut
+^
+
+Suite:
+-----
+A suite contains a list of test names (see 'test' below).
+The last line of the suite file is a separate line containing the '^' symbol followed by a new line.
+Suite files are by convention suffixed with the ".sut" extention
+
+Example:
+ms_record
+ms_play
+^
+
+Test:
+----
+A test correspond to a single function which performs a single test.
+The prototype of a test function is "int TEST(void)"
+
+
+Compiling and running cunit executable:
+======================================
+
+Adding a test:
+-------------
+1. Add the test and make sure it is compiled. (i.e. either place it in an already compiled module (".c" file) 
+or add a new module and add it to src.mk under cunit/src.
+2. Add the name of the function with the macro DECLARE_TEST into "ms_tests_all.h" which is under cunit/src. 
+For example, if the name of the function implementing the test is "test_iframe_tm", then a new line should be added:
+DECLARE_TEST(test_iframe_tm)
+
+Compiling:
+---------
+Under the auto_M[4|6]_[release|debug] run the script named build_cunit.sh.
+This script creates a /NDS directory containing among other things an executable named mediastreamer_process. 
+The entire directory is coppied into the corresponding user's directory in nfs (stb_storage/7401...).
+This is all based on the "make_mor" script of the mor build system.
+
+
+Running:
+-------
+Mount the /NDS into the corresponding /NDS in the user's directory.
+From /NDS/bin run the following command:
+mediastreamer_process <group_file_name>
+
+Ready groups and suites:
+Under the cunit directory (.../Media_Streamer/generic/test/cunit) there are two directories:
+- groups
+- suites
+
+These directories contain ready group and suites.
+
+You can copy these directories into the /NDS/bin directory and then run, for example:
+
+# mediastreamer_process ./groups/development.grp
+
+The result of the run is a file named media-streamer-results.xml. 
+This file should be opened using a browser from a directory containing the following files:
+- CUnit-list.dtd
+- CUnit-list.xls
+- CUnit-run.dtd
+- CUnit-run.xls
+
+These files can be found in the following path:
+.../Media_Streamer/generic/test/cunit/dtd
+
+Developer test:
+--------------
+One of the tests that always exists is a test named ms_developer_test.
+This test is implemented in the file ms_developer_test.c (under cunit/src).
+In order to run the developer test run:
+ 
+# mediastreamer_process ./groups/development.grp
+
+The purpose of this is to limit the amount of changes (and check-outs) required from the 
+user in order to run his own test.
+

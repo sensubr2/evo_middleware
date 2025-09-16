@@ -1,0 +1,266 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___b_a_s_i_c___t_e_s_t_s" kind="group">
+    <compoundname>BASIC_TESTS</compoundname>
+    <title>Basic Test cases</title>
+      <sectiondef kind="define">
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g05c6b7364681653c28a3222c7e9614a0" prot="public" static="no">
+        <name>LiveStart_Test_case_1</name>
+        <initializer>&quot;[2.1] Test start live(Tuner:assigned, Xconn:sync)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is assigned and connection configure,run, stop and free are sync. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="120" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="120" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1ge8b1dde16c206020acad6c4a130c544b" prot="public" static="no">
+        <name>LiveStart_Test_case_2</name>
+        <initializer>&quot;[2.2] Test start live(Tuner:pending, Xconn:sync)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is Pending and connection configure,run, stop and free are sync. In this case a notification is sent after some time to retry for the tuner and bring out from the RCM Retry state then ensuring live has started. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="122" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="122" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g9a703d529efea3decf8740cfc8ff95dc" prot="public" static="no">
+        <name>LiveStart_Test_case_3</name>
+        <initializer>&quot;[2.3] Test start live(Tuner:assigned, Xconn:async)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is Assigned, connection configure is Async and connection run, stop and free are Sync. In this case the connection is established asynchronously. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="127" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="127" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g4808b358610d7f4cc49bd8a86751a81c" prot="public" static="no">
+        <name>LiveStart_Test_case_4</name>
+        <initializer>&quot;[2.4] Test start live(Tuner:assigned, Xconn:undef)&quot;</initializer>
+        <briefdescription>
+<para>When tuner is Assigned and connection configure,run, stop and free are undefined. This case handles with the situation of failure of the connection. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="130" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="130" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g3b268ef2c90e601d105538002966142b" prot="public" static="no">
+        <name>PlayStart_Test_case_1</name>
+        <initializer>&quot;3.1 Test Play started with normal conditions&quot;</initializer>
+        <briefdescription>
+<para>This test case tests start of play under normal conditions.We insert a dummy record in the catalog and try to play it. Ensuring in the last that play started. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="169" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="169" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1gba0ddfc4dc42036275f933663860fdbf" prot="public" static="no">
+        <name>RecordStart_Test_case1</name>
+        <initializer>&quot;[4.1] Test Recording (Tuner:assigned,Disc:assigned,xconn:sync)&quot;</initializer>
+        <briefdescription>
+<para>This test case test start of recording when tuner and disk are assigned successfully and connection is made synchronously. We insert a dummy booking in the catalog and try to start recordingon that file. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="207" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="207" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g88c74d4d3eee1cf128f3a142f9ad73d4" prot="public" static="no">
+        <name>RB_TESTS_1</name>
+        <initializer>&quot;[5.1] RB start (on non-SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.1]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="244" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="244" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1gad9fbe614eada9af0124e436a22f90d3" prot="public" static="no">
+        <name>RB_TESTS_2</name>
+        <initializer>&quot;[5.2] RB start (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.2]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="245" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="245" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g680398ff61fa492ddd732854e540b217" prot="public" static="no">
+        <name>RB_TESTS_3</name>
+        <initializer>&quot;[5.3] RB stop (on non-SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.3]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="246" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="246" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1geec38c0d77041dd2e44e117d7df884e7" prot="public" static="no">
+        <name>RB_TESTS_4</name>
+        <initializer>&quot;[5.4] RB stop (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.4]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="247" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="247" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g175d01690b79b4bc01f000304456ddf9" prot="public" static="no">
+        <name>RB_TESTS_5</name>
+        <initializer>&quot;[5.5] RB Cut (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.5]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="248" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="248" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1gdfd46a40682b4287d4eb3005b1e36326" prot="public" static="no">
+        <name>RB_TESTS_6</name>
+        <initializer>&quot;[5.6] RB C&amp;S (on SFRB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [5.6]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="249" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="249" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1ge220c772b1a64a4cac7eedce2609cf23" prot="public" static="no">
+        <name>RB_PLAY_TESTS_1</name>
+        <initializer>&quot;[6.1] RB Play start&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.1]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="284" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="284" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g53c93f6bfe409afe3bb907308d1b85a4" prot="public" static="no">
+        <name>RB_PLAY_TESTS_2</name>
+        <initializer>&quot;[6.2] RB Play stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.2]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="285" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="285" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g998feb7e05675a9fa17ec4a94bd71859" prot="public" static="no">
+        <name>RB_PLAY_TESTS_3</name>
+        <initializer>&quot;[6.3] RB Play, RB stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.3]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="286" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="286" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1gf41a24bd4d679be17b5d01e422f11ed1" prot="public" static="no">
+        <name>RB_PLAY_TESTS_4</name>
+        <initializer>&quot;[6.4] RB Split start&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.4]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="287" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="287" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g58fdf60bf65aeeac2507105de8cc18f6" prot="public" static="no">
+        <name>RB_PLAY_TESTS_5</name>
+        <initializer>&quot;[6.5] RB Split stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.5]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="288" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="288" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1gd19de24c85789e35d3131a1dd263cc24" prot="public" static="no">
+        <name>RB_PLAY_TESTS_6</name>
+        <initializer>&quot;[6.6] RB Split, RB stop&quot;</initializer>
+        <briefdescription>
+<para>TODO [6.6]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="289" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="289" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1gc6fc4366f83f43f1974640aac4bbd725" prot="public" static="no">
+        <name>PVR_CLEANUP_TESTS_1</name>
+        <initializer>&quot;[7.1] Cleanup (nothing to clean)&quot;</initializer>
+        <briefdescription>
+<para>TODO [7.1]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="325" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="325" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1gcc30c8d65d59f2aa7a576f3410f55fea" prot="public" static="no">
+        <name>PVR_CLEANUP_TESTS_2</name>
+        <initializer>&quot;[7.2] Cleanup (clean events, recordings &amp; RB)&quot;</initializer>
+        <briefdescription>
+<para>TODO [7.2]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="326" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="326" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g1363511199573f64d69ec13e275a54ef" prot="public" static="no">
+        <name>PVR_CLEANUP_TESTS_3</name>
+        <initializer>&quot;[7.3] Recover RB and/or Recordings and Cleanup&quot;</initializer>
+        <briefdescription>
+<para>TODO [7.3]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="327" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="327" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g66ee7f1fd2e7ff37f66d04c285a19dac" prot="public" static="no">
+        <name>PVR_MISC_TESTS_1</name>
+        <initializer>&quot;[8.1] PPC&quot;</initializer>
+        <briefdescription>
+<para>TODO [8.1]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="362" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="362" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="define" id="group___b_a_s_i_c___t_e_s_t_s_1g5128f59f4ff1101eb6cb5983e1b484ea" prot="public" static="no">
+        <name>PVR_MISC_TESTS_2</name>
+        <initializer>&quot;[8.2] DTune&quot;</initializer>
+        <briefdescription>
+<para>TODO [8.2]. </para>        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" line="363" bodyfile="C:/build_root_comp_new/NWNP/nds/xtvser/xpvr/test/cunit/inc/xpvr_test_description.h" bodystart="363" bodyend="-1"/>
+      </memberdef>
+      </sectiondef>
+    <briefdescription>
+<para>Basic tests. </para>    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+  </compounddef>
+</doxygen>

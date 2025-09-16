@@ -1,0 +1,381 @@
+#############################################################################
+#  Copyright (c) 2005  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  makefile
+#  Type of file :  makefile
+#  Description  :  Project makefile for Sky plus Orchid.
+##############################################################################
+
+include $(NDS_ROOT)/hosts/$(NDS_HOST)/commands.mk
+
+##################################################################
+# Identifiers as used in the name given to the verifier
+# Refer to document STA16620
+##################################################################
+
+ifeq "$(NDS_BUILD_ROOT)" ""
+$(warning TBD: NDS_BUILD_ROOT required)
+endif
+
+ifeq "$(NDS_PLATFORM)" ""
+$(warning TBD: NDS_PLATFORM required)
+endif
+
+ifeq "$(NDS_STB)" ""
+$(warning TBD: NDS_STB required)
+endif
+
+ifeq "$(NDS_PROJECT)" ""
+$(warning TBD: NDS_PROJECT required)
+endif
+
+
+NDS_TOOLS:=$(NDS_ROOT)/tools
+
+##################################################################
+# PROJECT_PREBUILT_LIBRARIES
+##################################################################
+
+PROJECT_PREBUILT_LIBRARIES:=
+
+##################################################################
+#
+# Project-specific defines.
+#
+##################################################################
+
+
+PROJECT_DEFINES:= ENABLE_XTV_TOOLS_UTILS_VERSION
+PROJECT_DEFINES+= XTVSER_CONFIG_SYSTEM_TYPE_PVOD_RCM
+PROJECT_DEFINES+= XTVSER_CONFIG_PROJECT_SKY_PLUS
+PROJECT_DEFINES+= XTVSER_CONFIG_PSC_ON
+PROJECT_DEFINES+= XTVSER_CONFIG_SERIES_ON
+PROJECT_DEFINES+= XTVSER_CONFIG_BGTASK_ON
+PROJECT_DEFINES+= XTVSER_CONFIG_REMBOOK_ON
+PROJECT_DEFINES+= XTVSER_CONFIG_XPUSH_ON
+PROJECT_DEFINES+= XTVSER_CONFIG_CRIDRES_ON
+PROJECT_DEFINES+= XTVSER_CONFIG_PDM_ON
+PROJECT_DEFINES+= XTVSER_FEATURE_DTUNE  
+PROJECT_DEFINES+= XTVSER_CONFIG_CRIDRES_PUSH_API
+PROJECT_DEFINES+= XTVSER_CONFIG_XTV_ROADMAP_6
+PROJECT_DEFINES+= XTVSER_CONFIG_OTV_ENV
+PROJECT_DEFINES+= ROLLBACK_SUPPORT
+PROJECT_DEFINES+= OPENTV 
+PROJECT_DEFINES+= NATIVE 
+PROJECT_DEFINES+= MLC_IN_NATIVE
+PROJECT_DEFINES+= XTVSER_CONFIG_MLC_OTVCRSL_SUPPORTED
+PROJECT_DEFINES+= XTVSER_FEATURE_COLLAPSE
+PROJECT_DEFINES+= NO_MDI_POWER_RECOVERY_SUPPORT
+PROJECT_DEFINES+= XTVSER_PR6_CGMS_A
+PROJECT_DEFINES+= XTVSER_CONFIG_ACTIVATE_TDATE_TIME_ARRIVED
+PROJECT_DEFINES+= XHDDLOWTESTABORTASYNCH_STUB
+PROJECT_DEFINES+= XDEBUG_CONFIG_USE_CUSTOM_PROJECT_DEFAULTS
+PROJECT_DEFINES+= XTVSER_FEATURE_DISK_SHORT_TEST
+PROJECT_DEFINES+= XTVSER_FEATURE_PVOD_CONTROL
+PROJECT_DEFINES+= XTVSER_FEATURE_DYNAMICAL_SUBSCRIPTION_UPDATE
+# Those defines were taken from xtvser_common.h (after separation)
+PROJECT_DEFINES+= XTVSER_CONFIG_PROJECT_NAME='\"Sky+\"'
+PROJECT_DEFINES+= XTVSER_DEFAULT_DISK_POWER_SAVE_MODE=1
+PROJECT_DEFINES+= XTVSER_FEATURE_MDI_CUNIT
+PROJECT_DEFINES+= XTVSER_FEATURE_MDI_MPEG4
+#PROJECT_DEFINES+= XTVSER_FEATURE_MDI_ES_PES_INDEXING
+#PROJECT_DEFINES+= XTVSER_FEATURE_MDI_PACKET_ACQUISITION
+
+#definitions entered by the user which are known in the code itself (not the makefiles)
+#there  is a possibility to enter more than one defines by strnging them separated by ":"
+PROJECT_DEFINES+= $(subst :, ,$(CODE_DEF))
+
+ifeq ($(TestTools), pdm_simulation)
+PROJECT_DEFINES += PDM_SIMULATION
+endif
+
+ifeq ($(LABRAT),TRUE)
+PROJECT_DEFINES+= $(CCFLAGS)
+endif
+
+ifeq  ($(CUNIT),TRUE)
+PROJECT_DEFINES+= $(CCFLAGS)
+endif
+
+ifdef TestTools
+PROJECT_DEFINES+= XOSGLUE_CONFIG_32_TASKS
+endif
+
+IP=
+ifdef XDEBUG_IP
+PROJECT_DEFINES+= XOSGLUE_CONFIG_32_TASKS
+PROJECT_DEFINES+= XDEBUG_CONFIG_NETWORKING
+IP=_ip
+endif
+
+ifdef XDAT
+	PROJECT_DEFINES+= XTVSER_CONFIG_XDAT_ON
+endif
+
+ifdef COMPRESS
+PROJECT_DEFINES+= XTVSER_CONFIG_COMPRESSED_DEBUG
+endif
+
+ifdef WATCHDOG
+PROJECT_DEFINES+= XTVSER_CONFIG_WATCHDOG_ON
+endif
+
+
+#GLOBAL DEBUG DEFINITIONS TO ALL DEBUG BUILDS (LAB AND FLD)
+
+PROJECT_DEFINE_DEBUG := DEBUG
+PROJECT_DEFINE_DEBUG += PSC_DEBUG_ON
+PROJECT_DEFINE_DEBUG += SERIES_CONFIG_XVOD_DEBUG_ON
+PROJECT_DEFINE_DEBUG += SERIES_CONFIG_SERIES_QC_TEST
+PROJECT_DEFINE_DEBUG += DEVICEMAN_CONFIG_DEBUG_ON
+PROJECT_DEFINE_DEBUG += PANEL_CONFIG_DEBUG_ON
+PROJECT_DEFINE_DEBUG += COREPORTING_DEBUG_ON
+PROJECT_DEFINE_DEBUG += PSC_DEBUG_ON
+PROJECT_DEFINE_DEBUG += PDM_CONFIG_DEBUG_ON
+PROJECT_DEFINE_DEBUG += COREPORTING_DEBUG_ON
+PROJECT_DEFINE_DEBUG += PSC_MSG_DEBUG_ON
+PROJECT_DEFINE_DEBUG += XDEBUG_CONFIG_NO_COMPONENT_SERIAL_OUT
+
+ifdef XDEBUG_STA
+PROJECT_DEFINES += XDEBUG_STANDALONE XDEBUG_CONFIG_REGISTER_STUBS_FOR_STANDALONE
+else
+PROJECT_DEFINES += TYPE_TO_STRING_ON
+PROJECT_DEFINE_DEBUG += OTV_XDEBUG_SUPPORT
+endif
+
+#check which debug/ndbg defines to use
+ifeq ($(NDS_BUILD_TYPE), debug)
+PROJECT_DEFINES +=$(PROJECT_DEFINE_DEBUG)
+XDEBUG_TYPE=dbg
+else
+ifeq ($(NDS_BUILD_TYPE), debug_fld)
+PROJECT_DEFINES +=$(PROJECT_DEFINE_DEBUG)
+XDEBUG_TYPE=dbg
+else
+XDEBUG_TYPE=ndbg
+endif
+endif
+##################################################################
+# List components which are built using the normal method,
+# others are handled using an explicit rule.
+# Each of the following components should have a makefile in
+# .../components/$(LOCAL_COMPONENT)
+##################################################################
+ifneq ($(LABRAT),TRUE)
+include $(NDS_ROOT)/projects/components.mk
+
+LOCAL_COMPONENTS :=  
+
+ifeq ($(TestTools), xapp_bridge)
+		LOCAL_COMPONENTS += $(xapp_bridge_path) $(xapp_path)
+endif
+
+ifeq ($(XRPC), _xrpc)
+		LOCAL_COMPONENTS += $(xremote_msg_path) $(xrpc_path)
+endif
+
+ifeq ($(TestTools), dsim)
+		LOCAL_COMPONENTS += $(dsim_path)
+endif
+
+ifeq ($(TestTools), xapp)
+	LOCAL_COMPONENTS += $(xapp_pc_path)
+#if more componenets are needed for xapp (except to xrpc components) please add them here
+endif
+
+ifeq ($(TestTools), testpsc)
+		LOCAL_COMPONENTS += $(testpsc_path)
+endif
+
+ifeq ($(TestTools), dbt)
+		LOCAL_COMPONENTS += $(xremote_msg_path) $(dbtesttool_path)
+endif
+
+ifeq ($(TestTools), pdm_simulation)
+	LOCAL_COMPONENTS += $(pdm_simulation_path)
+endif
+
+LOCAL_COMPONENTS += $(ocodebridge_path)
+LOCAL_COMPONENTS += $(coreporting_path)
+LOCAL_COMPONENTS += $(ssp_path)
+LOCAL_COMPONENTS += $(sqlite_path) 
+LOCAL_COMPONENTS += $(pdm_path) 
+LOCAL_COMPONENTS += $(xcatalog_path) 
+LOCAL_COMPONENTS += $(xpvr_path) 
+LOCAL_COMPONENTS += $(xpsched_path) 
+LOCAL_COMPONENTS += $(xinit_path) 
+LOCAL_COMPONENTS += $(bgtask_path)
+LOCAL_COMPONENTS += $(xtv_version_path) 
+LOCAL_COMPONENTS += $(cridres_path) 
+LOCAL_COMPONENTS += $(mdi_path) 
+LOCAL_COMPONENTS += $(rhl_path) 
+LOCAL_COMPONENTS += $(xclient_path) 
+LOCAL_COMPONENTS += $(rcm_path) 
+LOCAL_COMPONENTS += $(xpush_path) 
+LOCAL_COMPONENTS += $(xutils_path) 
+LOCAL_COMPONENTS += $(deviceman_path) 
+LOCAL_COMPONENTS += $(newbdom_path) 
+LOCAL_COMPONENTS += $(series_path)
+LOCAL_COMPONENTS += $(xdb_path) 
+LOCAL_COMPONENTS += $(xsetup_path) 
+LOCAL_COMPONENTS += $(rembook_path) 
+LOCAL_COMPONENTS += $(xdat_path)
+LOCAL_COMPONENTS += $(xutils_high_path)
+
+ifeq ($(TestTools), oth)
+	LOCAL_COMPONENTS := 
+	LOCAL_COMPONENTS += $(oth_path)
+	LOCAL_COMPONENTS += $(mdi_path) 
+	LOCAL_COMPONENTS += $(rhl_path) 
+	LOCAL_COMPONENTS += $(xutils_path) 		
+	LOCAL_COMPONENTS += $(xinit_path) 
+	LOCAL_COMPONENTS += $(xtv_version_path)  
+	LOCAL_COMPONENTS += $(deviceman_path) 
+	LOCAL_COMPONENTS += $(xosglue_path) 
+	LOCAL_COMPONENTS += $(coreporting_path)
+	LOCAL_COMPONENTS += $(xdat_path)
+endif
+
+ifeq ($(NDS_PLATFORM),nwnp)
+LOCAL_COMPONENTS := $(xtv_process_path)
+endif #not nwnp
+
+LOCAL_COMPONENTS := $(LOCAL_COMPONENTS:%=$(NDS_PLATFORM)/$(NDS)/%)
+
+
+endif #not labrat
+
+##################################################################
+# Arguments passed to sub-make
+# NOTE: Used in preference to export, since this will over-ride
+# any definitions in the sub-makes.
+##################################################################
+PROJ_NAME=skyplus
+MAKE_ARGS:=
+MAKE_ARGS+=NDS_TRANSPORT_MODE="$(NDS_TRANSPORT_MODE)"
+MAKE_ARGS+=PROJECT_PREBUILT_LIBRARIES:="$(PROJECT_PREBUILT_LIBRARIES)"
+MAKE_ARGS+=PRODUCT_IDENTIFIER:="$(PRODUCT_IDENTIFIER)"
+MAKE_ARGS+=PROJECT_IDENTIFIER:="$(PROJECT_IDENTIFIER)"
+MAKE_ARGS+=PROJECT_DEFINES:="$(PROJECT_DEFINES)"
+MAKE_ARGS+=NDS_TOOLS:="$(NDS_TOOLS)"
+MAKE_ARGS+=PROJ_NAME="$(PROJ_NAME)"
+MAKE_ARGS+=INCLUDE_OPENTV=TRUE
+MAKE_ARGS+=MIDDLEWARE=otv
+MAKE_ARGS+=BSKY_RECOVERY=FULL
+#MAKE_ARGS+=XTVSER_FEATURE=
+MAKE_ARGS+=PDB_REBUILD_DB_FROM_DB_FILE=on
+ifeq ($(LABRAT),TRUE)
+MAKE_ARGS+=COMPONENT_CC_OPTIONS_REMOVE:="-DTYPE_TO_STRING_ON -DOTV_XDEBUG_SUPPORT"
+MAKE_ARGS+=COMPONENT_CPP_OPTIONS_REMOVE:="-DTYPE_TO_STRING_ON -DOTV_XDEBUG_SUPPORT"
+endif
+
+#$(warning WARNING: MAKE_ARGS=$(MAKE_ARGS))
+
+.PHONY: all
+ifeq ($(LABRAT),TRUE)
+
+# Win stuff
+LOCAL_COMPONENTS := xtvser/test_tools/labrat/src/gen/src
+LOCAL_COMPONENTS += xtvser/test_tools/labrat/src/host
+
+# Target stuff
+ifeq ($(NDS_PLATFORM),nsnp)
+LOCAL_COMPONENTS += xtvser/test_tools/labrat/src/target/ctrl_process
+endif
+LOCAL_COMPONENTS += xtvser/$(LRT_COMP)/test/labrat/test_processes/control_process
+LOCAL_COMPONENTS := $(LOCAL_COMPONENTS:%=$(NDS_PLATFORM)/$(NDS)/%)
+
+all:  setenv $(LOCAL_COMPONENTS)
+else
+ifeq  ($(CUNIT),TRUE)
+
+LOCAL_COMPONENTS := xtvser/$(LOC_COMP)/test/cunit
+LOCAL_COMPONENTS := $(LOCAL_COMPONENTS:%=$(NDS_PLATFORM)/$(NDS)/%)
+
+all:  setenv $(LOCAL_COMPONENTS)
+
+else
+ifdef COMP
+ifeq ($(findstring /,${$(COMP)_path}),)
+all: setenv ${$(COMP)_path}
+else
+LOCAL_COMPONENTS := $(NDS_PLATFORM)/$(NDS)/${$(COMP)_path}
+all: setenv $(LOCAL_COMPONENTS)
+endif
+else
+all: setenv mils_generation xdebug_$(XDEBUG_TYPE)$(IP) xosglue$(IP) $(LOCAL_COMPONENTS) xtvfs
+endif
+endif
+endif
+# Extend the all target as follows if you want to build secman:
+#all: setenv $(LOCAL_COMPONENTS) 
+##################################################################
+# Get the rule for the setenv target:
+# setenv:
+##################################################################
+include $(NDS_ROOT)/platforms/$(NDS_PLATFORM)/$(NDS_HOST)/setenv.mk
+
+.PHONY: $(LOCAL_COMPONENTS)
+$(LOCAL_COMPONENTS):
+	$(MAKE) -C $(NDS_ROOT)/$@ $(MAKE_ARGS)
+
+.PHONY: mils_generation
+mils_generation:
+ifdef MILS
+	@echo +++ Xrayparser Generation for milestones 
+	$(COMMANDS_RMDIR) $(NDS_BUILD_ROOT)/../xrayparser/$(NDS_PLATFORM)
+	$(NDS_ROOT)/tools/xrayparser/xrayparser.exe $(NDS_ROOT)/$(NDS_PLATFORM) -f $(NDS_BUILD_ROOT)/../xrayparser/$(NDS_PLATFORM) -d $(NDS_BUILD_ROOT)/../xrayparser/$(NDS_PLATFORM)/xReyDB.mdf
+endif
+
+.PHONY: xdebug_ndbg
+xdebug_ndbg:
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xdebug/src $(MAKE_ARGS) DT=
+	
+.PHONY: xosglue
+xosglue:
+	@echo in xosglue
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xosglue IP= $(MAKE_ARGS)
+
+.PHONY: xosglue_ip
+xosglue_ip:
+	@echo in xosglue_ip
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xosglue IP=$(IP) $(MAKE_ARGS)
+	
+.PHONY: xtvfs
+xtvfs:
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xtvfs DISK_SIZE= $(MAKE_ARGS)
+	
+.PHONY: xtvfs_4g
+xtvfs_4g:
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xtvfs DISK_SIZE=_4GB XTVFS_HIDE=296 XTVFS_RELEASE=4 $(MAKE_ARGS)
+
+.PHONY: xdebug_dbg
+xdebug_dbg:
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xdebug/src $(MAKE_ARGS) DT=_d2s IP=
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xdebug/src $(MAKE_ARGS) DT=_d2d IP=
+
+
+.PHONY: xdebug_dbg_ip
+xdebug_dbg_ip:
+	@echo in xdebug_dbg_ip
+	@echo ip is $(IP)
+	$(MAKE) -C $(NDS_ROOT)/$(NDS_PLATFORM)/$(NDS)/xtvser/xdebug/src $(MAKE_ARGS) DT=_d2d IP=_ip 
+
+
+.PHONY:
+
+# No need for entries for making libraries, e.g ipc, applicationengines.
+# Instead use LOCAL_COMPONENTS (above) instead.
+
+-include $(NDS_ROOT)/platforms/$(NDS_PLATFORM)/epilogue.mk
+
+##################################################################
+# End of File.
+##################################################################

@@ -1,0 +1,38 @@
+
+//add warnings which are connected to string format bugs.
++e557
++e557
++e558
++e559
++e560
++e561
++e626
++e567
+
+//it means that the function of DIAG which prints should be regarded like printf from its first parameter
+-printf(1, __DIAG_LOG_GetExpandedTraceBufferIdx)
+
+
+// This command suppresses warnings about ignore return value of functions
+// The function xint64_t_to_XI64 cannot fail if the parameters are not null
+-esym(534, xint64_t_to_XI64, XI64_to_xint64_t, sqlite3_profile)
+
+
+// Side effect on logical operator. Happens mainly for comparison functions like XI64GR
+-esym(960,12.4)
+
+// pointer parameter can be defined as const.  This should be ignored for callback functions
+-esym(818, argv, stam)
+
+// Possible use of null pointer
+-e613
+// Variable may not have been initialized (caused by a code structure that constantly tests status)
+-e644
+-e645
+
+// cast from pointer to unsigned long [MISRA 2004 Rule 11.3] - to avoid warnings for MDI API calls
+-e923
+
+// Remove warnings from external header files
++libh(*.h)
+-libdir(*/media_services/msm/src/mfs*)

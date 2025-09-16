@@ -1,0 +1,23 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 10.00
+# Visual Studio 2008
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DEVMAN_CUNIT", "DEVMAN_CUNIT.vcproj", "{08320098-1469-45DE-979E-5B09B465D7DD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		High_Debug|Win32 = High_Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{08320098-1469-45DE-979E-5B09B465D7DD}.Debug|Win32.ActiveCfg = Debug|Win32
+		{08320098-1469-45DE-979E-5B09B465D7DD}.Debug|Win32.Build.0 = Debug|Win32
+		{08320098-1469-45DE-979E-5B09B465D7DD}.High_Debug|Win32.ActiveCfg = High_Debug|Win32
+		{08320098-1469-45DE-979E-5B09B465D7DD}.High_Debug|Win32.Build.0 = High_Debug|Win32
+		{08320098-1469-45DE-979E-5B09B465D7DD}.Release|Win32.ActiveCfg = Release|Win32
+		{08320098-1469-45DE-979E-5B09B465D7DD}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

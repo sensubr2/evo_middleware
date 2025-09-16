@@ -1,0 +1,4 @@
+MetaSupInvalidateCurPos (PASSIVE)
+MetaSupGetPlaybackPosition (PASSIVE)
+MetaSupConvertTime (PASSIVE)
+MetaSupSetPlaybackTime (PASSIVE)

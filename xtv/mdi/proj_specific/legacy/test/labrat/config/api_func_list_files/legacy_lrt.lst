@@ -1,0 +1,8 @@
+MetaStartRecord_Lrt (ACTIVE)
+MetaSavePmtData_Lrt (ACTIVE)
+MetaStartPlayback_Lrt(ACTIVE)
+MetaRegPlayPmtNotify_Lrt(ACTIVE)
+MetaPdlOpenSession_Lrt(ACTIVE)
+MetaSrvOpenSessionByDir_Lrt(ACTIVE)
+MetaSrvGetDuration_Lrt(ACTIVE)
+MetaSrvConvertFileOffset_Lrt(ACTIVE)

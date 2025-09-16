@@ -1,0 +1,14 @@
+./suites/user_content_select_file_without_subtitles.sut
+./suites/user_content_all_transitions.sut
+./suites/user_content_select_file_with_subtitles.sut
+./suites/user_content_all_transitions.sut
+./suites/user_content_select_file_without_subtitles.sut
+./suites/user_content_EOF.sut
+./suites/user_content_select_file_with_subtitles.sut
+./suites/user_content_EOF.sut
+./suites/user_content_select_file_without_subtitles.sut
+./suites/user_content_set_position.sut
+./suites/user_content_select_file_with_subtitles.sut
+./suites/user_content_set_position.sut
+./suites/user_content_select_file_with_subtitles.sut
+^

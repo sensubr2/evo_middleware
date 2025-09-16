@@ -1,0 +1,19 @@
+<StepsTableData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_rcm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>MY_XCATALOG_SetPartialEntry(pEntry(prog_id=2, prog_handle=2, start_time=100, duration=10000, recored_state=E_RECORD_STATE_SGT, temp=XTRUE),retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Number_x0020_Of_x0020_Parameters>2</Number_x0020_Of_x0020_Parameters>
+    <Api_x0020_Name>xtvser_used_by_rcm</Api_x0020_Name>
+    <Function_x0020_Name>MY_XCATALOG_SetPartialEntry()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="MY_XCATALOG_SetPartialEntry()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="pEntry" Type="CTLG_PARTIAL_ENTRY*" TId="E_LRT_SER_TYPE_CTLG_PARTIAL_ENTRY" Len="1" InOut="INOUT" Union="FALSE" Callback="" CSharpType="_CTLG_PARTIAL_ENTRY" Value="" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_NONE" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;Sub1 Name="prog_id" Type="XPROGRAM_ID" TId="E_LRT_SER_TYPE_XPROGRAM_ID" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="2" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="param_prog_id" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;Sub1 Name="prog_handle" Type="XPROGHANDLE" TId="E_LRT_SER_TYPE_XPROGHANDLE" Len="1" Union="FALSE" Callback="" CSharpType="ushort" Value="2" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="param_prog_handle" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;Sub1 Name="start_time" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="100" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;Sub1 Name="duration" Type="XULONG" TId="E_LRT_SER_TYPE_XULONG" Len="1" Union="FALSE" Callback="" CSharpType="uint" Value="10000" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;Sub1 Name="recored_state" Type="XUCHAR" TId="E_LRT_SER_TYPE_XUCHAR" Len="1" Union="FALSE" Callback="" CSharpType="byte" Value="E_RECORD_STATE_SGT" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;Sub1 Name="temp" Type="XBOOL" TId="E_LRT_SER_TYPE_XBOOL" Len="1" Union="FALSE" Callback="" CSharpType="int" Value="XTRUE" ExpectedValue="" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="xbool" RealLen="1" IsExpGetRef=""&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="E_LRT_INPUT_HANDLE_DEC" Enum="" RealLen="1" IsExpGetRef=""&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <Comments />
+    <executerRealName>labrat_rcm.ControlTask</executerRealName>
+  </StepsTable>
+   <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</StepsTableData>

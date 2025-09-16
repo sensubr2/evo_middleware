@@ -1,0 +1,6 @@
+..\..\..\test_tools\MWF_tool\xrpc\inc\opentvx.h 
+..\..\..\..\include\xtvtypes.h   
+..\..\..\inc\tv_core.h
+..\..\..\test_tools\mwf_tool\mwf_in_ird\inc\mwf_utils.h
+..\..\..\test_tools\mwf_tool\mwf_in_ird\inc\mwf_test_x48.h
+..\..\..\inc\xt_t048.h   

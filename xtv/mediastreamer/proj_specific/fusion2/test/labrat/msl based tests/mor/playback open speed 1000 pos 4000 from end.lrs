@@ -1,0 +1,22 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>playback open.lrt</Name>
+    <FullName>.\playback open.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <IsPass>true</IsPass>
+    <NumberOfInParameters>3</NumberOfInParameters>
+    <InParameter1Name>speed.Param</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="speed" Type="XLONG" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="1000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>position.Param</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="position" Type="XLONG" TId="E_LRT_SER_TYPE_XLONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="-4000" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <InParameter3Name>seekMode.Param</InParameter3Name>
+    <InParameter3XML>&lt;Param Name="seekMode" Type="MS_TEST_SEEK_MODE" TId="E_LRT_SER_TYPE_MS_TEST_SEEK_MODE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="MS_TEST_SEEK_END" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="ms_test_seek_mode" RealLen="1"&gt;&lt;/Param&gt;</InParameter3XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

@@ -1,0 +1,28 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>CTM_Shutdown(retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_Shutdown()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTM_Shutdown()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_ctm.ControlTask</executerName>
+    <Minor>0</Minor>
+    <Details>CTMSTUB_XTV_Term(retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>xtv_labrat_simulators_and_stubs</Api_x0020_Name>
+    <Function_x0020_Name>CTMSTUB_XTV_Term()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTMSTUB_XTV_Term()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.ControlTask</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

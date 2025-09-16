@@ -1,0 +1,17 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>in_executer_name</executerName>
+    <Minor>0</Minor>
+    <Details>RCM_BeginBatchUpdate(p_handle=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>rcm</Api_x0020_Name>
+    <Function_x0020_Name>RCM_BeginBatchUpdate()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="RCM_BeginBatchUpdate()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="p_handle" Type="RCM_BATCH_UPDATE_HANDLE*" TId="E_LRT_SER_TYPE_RCM_BATCH_UPDATE_HANDLE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="out_batch_update.Param" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" OnError="" Check="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>in_executer_name.Exec</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

@@ -1,0 +1,28 @@
+#release or debug    
+BUILD_TYPE=release
+
+# [ dbs | viasat_m6 | bcm ]
+STB_TYPE=dbs
+
+STB_TARGET=dbs
+
+# default test group
+TEST_GROUP=groups/all_sanity.grp
+
+# required environment
+ENV=MOR_LLT
+
+# [ pvr_only | dynamic | ip_zapper | pvr_netserver | pvr_netclient | pvr_abr | pdl_only | pvr_pdl | user_content_pb | user_content_pb_write_to_file | user_content_pb_write_to_file_with_avcu_hack | uc_subtitles | ip_vod | dtt ]
+FEATURE=pvr_only
+
+# [ M4 | M6 ]
+DRIVERS=M6
+
+# whether to appear in auto run script
+SHOW_IN_AUTO_RUN=true
+
+# true or false. If true, only build.sh is called.
+BUILD_ONLY=true
+
+# true or false. If true, runs also in auto run short
+AUTO_RUN_SHORT=true

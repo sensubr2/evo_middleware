@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# remove trailing slashes
+parameter_no_slash=`echo $1 | sed 's|/*$||g'`
+
+# copy original verion aside and create private file
+cp -r $parameter_no_slash $parameter_no_slash.temp.$$
+
+# keep original config spec
+cleartool catcs > /tmp/saved_cs.$$
+echo saved config spec in /tmp/saved_cs.$$
+
+# extract path to version (begining at vobs directory)
+path_to_version=`pwd | grep -o '/vobs/.*'`
+new_cs_line="element $path_to_version /main/0 -nocheckout"
+
+# add new line to begining of config spec
+echo $new_cs_line > /tmp/new_cs.$$
+cat /tmp/saved_cs.$$ >> /tmp/new_cs.$$
+
+# set new_cs.$$ as new config spec
+cleartool setcs /tmp/new_cs.$$
+
+# move private file back to original name
+mv $parameter_no_slash.temp.$$ $parameter_no_slash
+
+# change permissions to allow writing
+chmod -R +w $parameter_no_slash
+
+# setcs back to the original cs
+cleartool setcs /tmp/saved_cs.$$
+

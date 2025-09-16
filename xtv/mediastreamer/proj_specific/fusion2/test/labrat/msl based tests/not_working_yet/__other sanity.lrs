@@ -1,0 +1,42 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>_live mpeg2 playback mpeg2 live mpeg2.lrs</Name>
+    <FullName>.\_live mpeg2 playback mpeg2 live mpeg2.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_live mpeg2 playback mpeg4 live mpeg2.lrs</Name>
+    <FullName>.\_live mpeg2 playback mpeg4 live mpeg2.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_live mpeg4 playback mpeg4 live mpeg4.lrs</Name>
+    <FullName>.\_live mpeg4 playback mpeg4 live mpeg4.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>_live mpeg4 playback mpeg2 live mpeg4.lrs</Name>
+    <FullName>.\_live mpeg4 playback mpeg2 live mpeg4.lrs</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

@@ -1,0 +1,28 @@
+#release or debug    
+BUILD_TYPE=debug
+
+# [ dbs | viasat_m6 | bcm ]
+STB_TYPE=viasat_m6
+
+STB_TARGET=viasat_m6
+
+# default test group
+TEST_GROUP=groups/all_sanity.grp
+
+# required environment
+ENV=MHA_Env
+
+# [ M4 | M6 ]
+DRIVERS=M6
+
+# whether to appear in auto run script
+SHOW_IN_AUTO_RUN=false
+
+# true or false. If true, only build.sh is called.
+BUILD_ONLY=true
+
+# true or false. If true, runs also in auto run short
+AUTO_RUN_SHORT=false
+
+#need to edit the config file for gpvr client
+RUN_EPILOG=false

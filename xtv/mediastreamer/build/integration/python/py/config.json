@@ -1,0 +1,11 @@
+{
+    "GW"  : { "hostname":"REPLACE_THIS", "port":10101, "internal_hostname":"REPLACE_THIS"},
+    "CL1" : { "hostname":"REPLACE_THIS", "port":10101 },
+    "CL2" : { "hostname":"REPLACE_THIS", "port":10101 },
+    "CL3" : { "hostname":"REPLACE_THIS", "port":10101 },
+    "CL4" : { "hostname":"REPLACE_THIS", "port":10101 },
+    "QOS" : { "hostname":"REPLACE_THIS", "port":23 },
+    "ABRS" : { "hostname":"REPLACE_THIS", "port":10101 },
+    "TRANSCODING_CLIENT" : { "hostname":"REPLACE_THIS", "port":0, "type":"Cerberus" },
+    "CerberusServer" : { "hostname":"REPLACE_THIS", "port":0, "type":"Cerberus" }
+}

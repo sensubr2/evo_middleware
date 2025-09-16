@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<Toolsets>
+	<Toolset name="Common" root="">
+		<Tool name="DependBuilder" executable="makedepend.exe" flags="-Y -f-"/>
+	</Toolset>
+	<Toolset name="ghs_mips405" root="${CompilersRoot.dir}/mips405/">
+		<Env name="GHS_LMHOST" value="@xtvsrv1"/>
+		<Env name="GHS_LMWHICH" value="elan"/>
+		<Tool name="Compiler" executable="ccmips">
+			<Flags name="Compile" value="-c -sda=0 -O0 -G --diag_suppress 494 
+						-cpu=mips64_5kf -gnu -signedchar 
+						-noshortenum -bigendian -pedantic"/>
+			<Flags name="Defines" value="-D__BIG_ENDIAN__ -D__LONG_INT__ -D__LONG_ALIGN__ -D__FLAT__ -D_REENTRANT -DGHS -DOSA_TYPE -DOSA_TYPE_NUCLEUS -D__mips64_5kf__"/>
+			<Flags name="Release" value="-Ospeed"/>
+			<Flags name="Debug" value="-g -DDEBUG XDEBUG_CONFIG_COMPILE_LEVEL=XDEBUG_LEVEL_TRACE1 -DXDEBUG_FLD_COMPILE_LEVEL"/>
+	    </Tool>
+	    <Tool name="Linker" executable="ax" flags="-crm"/>
+		<Ext name="header.ext" value=".hpp"/>
+		<Ext name="source.ext" value=".cpp"/>
+		<Ext name="obj.ext" value=".o"/>
+		<Ext name="out.ext" value=".lib"/>
+		<Suffix name="debug" value="_debug"/>
+		<Suffix name="release" value="_nondebug"/>
+	</Toolset>
+	<Toolset name="st20_196" root="${CompilersRoot.dir}/st20_196/bin/">
+		<Env name="ST20ROOT" value="${CompilersRoot.dir}/st20_196"/>
+	    <Tool name="Compiler" executable="st20cc">
+			<Flags name="Compile" value="-c -c2 -cpp -fdisable-type"/>
+			<Flags name="Defines" value=""/>
+			<Flags name="Release" value="-O2 -DMASS_PRODUCTION"/>
+			<Flags name="Debug" value="-O0 -g -DDEBUG -DPSC_DEBUG_ON -DSERIES_CONFIG_XVOD_DEBUG_ON -DSERIES_CONFIG_SERIES_QC_TEST -DDEVICEMAN_CONFIG_DEBUG_ON -DPANEL_CONFIG_DEBUG_ON -DCOREPORTING_DEBUG_ON -DPSC_MSG_DEBUG_ON -DBGTASK_CONFIG_DEBUG_ON -DXDEBUG_COMPILE_LEVEL_FLAGS -DCRIDRES_CONFIG_DEBUG_ON -DXTVSER_CONFIG_PRINT_DOCUMENT_ON -DDEVICEMAN_CONFIG_DEBUG_ON -DREMBOOK_CONFIG_DEBUG_ON -DFAT_CHECK -DXTVFS_ERRSIM"/>
+		</Tool>
+		<Tool name="Linker" executable="st20libr" flags="-o"/>
+		<Ext name="header.ext" value=".h"/>
+		<Ext name="source.ext" value=".c"/>
+		<Ext name="obj.ext" value=".o"/>
+		<Ext name="out.ext" value=".lib"/>
+		<Suffix name="debug" value="_debug"/>
+		<Suffix name="release" value="_release"/>
+	</Toolset>
+</Toolsets>

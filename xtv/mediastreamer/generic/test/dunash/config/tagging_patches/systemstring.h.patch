@@ -1,0 +1,12 @@
+--- /view/lnx_okohalsk_hfrenkel_ms_comp_pc_compilation/vobs/CMS_SYSTEM_INFRASTRUCTURE/SYSTEMSTRING/inc/systemstring.h	2013-09-06 13:28:21.000000000 +0300
++++ systemstring.h	2013-11-20 17:51:37.000489000 +0200
+@@ -396,8 +396,7 @@
+                  If the buffer is too small for the string, the returned string is
+                  truncated to fit at a character boundary.
+       @param[out] actualLength The actual length in bytes of the returned byte representation.
+-      @param[out] buffer The buffer where the byte representation of the string string is returned.
+-                   {SIZEPARAM(actualLength) SIZECONST(256)}
++      @param[out] buffer The buffer where the byte representation of the string string is returned. {SIZENULL SIZECONST(actualLength)}
+       @retval #SYSTEMSTRING_STATUS_OK if successful.
+       @retval #SYSTEMSTRING_STATUS_NULL_POINTER if handle is null.
+       @retval #SYSTEMSTRING_STATUS_NOT_IMPLEMENTED if requested encoding is not

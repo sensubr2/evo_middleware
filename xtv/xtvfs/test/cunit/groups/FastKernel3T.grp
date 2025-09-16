@@ -1,0 +1,7 @@
+## File: FastKernel3T.grp for Fusion
+## Descr: Same as FastKernel.grp but first fills disk with over 2 Terabytes of data
+##   in order to run tests at high addresses on the disk.
+## 2nd suite don't need 3T version because disk already filled by 1st suite
+./suites/XtvfsKernel3T.sut
+./suites/SingleDiskCommon.sut
+^

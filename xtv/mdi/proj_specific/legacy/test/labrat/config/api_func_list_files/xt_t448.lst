@@ -1,0 +1,7 @@
+XMW_CONN_GetStreamInfo (PASSIVE_MOCK)
+XMW_CONN_GetStreamComponentInfo (PASSIVE_MOCK)
+XMW_CONN_GetActivityInfo (PASSIVE_MOCK)
+XMW_CONN_GetDeviceInfo (PASSIVE_MOCK)
+XMW_CONN_AllocateDevice (PASSIVE_MOCK)
+XMW_CONN_ReleaseDevice (PASSIVE_MOCK)
+XMW_TIME_GetCurrent (PASSIVE_MOCK)

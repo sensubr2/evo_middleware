@@ -1,0 +1,1 @@
+#define BDLMGR_VERSION "1.4.00"

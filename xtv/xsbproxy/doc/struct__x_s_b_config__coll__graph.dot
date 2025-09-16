@@ -1,0 +1,13 @@
+digraph G
+{
+  bgcolor="transparent";
+  edge [fontname="FreeSans.ttf",fontsize=10,labelfontname="FreeSans.ttf",labelfontsize=10];
+  node [fontname="FreeSans.ttf",fontsize=10,shape=record];
+  Node1 [label="_xSBConfig",height=0.2,width=0.4,color="black", fillcolor="grey75", style="filled" fontcolor="black"];
+  Node2 -> Node1 [dir=back,color="darkorchid3",fontsize=10,style="dashed",label="svol_info",fontname="FreeSans.ttf"];
+  Node2 [label="storage_volume_info",height=0.2,width=0.4,color="black",URL="$structstorage__volume__info.html",tooltip="storage_volume_info volume information"];
+  Node3 -> Node1 [dir=back,color="darkorchid3",fontsize=10,style="dashed",label="einfo",fontname="FreeSans.ttf"];
+  Node3 [label="_eth_info",height=0.2,width=0.4,color="black",URL="$struct__eth__info.html",tooltip="eth_info wired ethernet information"];
+  Node4 -> Node1 [dir=back,color="darkorchid3",fontsize=10,style="dashed",label="winfo",fontname="FreeSans.ttf"];
+  Node4 [label="_wifi_info",height=0.2,width=0.4,color="black",URL="$struct__wifi__info.html",tooltip="wifi_info wifi information"];
+}

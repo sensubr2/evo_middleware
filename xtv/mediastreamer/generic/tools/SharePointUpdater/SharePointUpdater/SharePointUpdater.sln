@@ -1,0 +1,72 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SharePointUpdater", "SharePointUpdater.csproj", "{ACBEB179-B6EC-422D-B847-9362A7E3F291}"
+EndProject
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "http://localhost/SharePointUpdaterWS/", "http://localhost/SharePointUpdaterWS", "{593087FC-50AD-4C27-93C0-6A3E171418B9}"
+	ProjectSection(WebsiteProperties) = preProject
+		ProjectReferences = "{ACBEB179-B6EC-422D-B847-9362A7E3F291}|SharePointUpdater.dll;"
+		Debug.AspNetCompiler.VirtualPath = "/SharePointUpdaterWS"
+		Debug.AspNetCompiler.PhysicalPath = "..\..\..\..\..\..\..\inetpub\wwwroot\SharePointUpdaterWS\"
+		Debug.AspNetCompiler.TargetPath = "PrecompiledWeb\SharePointUpdaterWS\"
+		Debug.AspNetCompiler.Updateable = "true"
+		Debug.AspNetCompiler.ForceOverwrite = "true"
+		Debug.AspNetCompiler.FixedNames = "false"
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.VirtualPath = "/SharePointUpdaterWS"
+		Release.AspNetCompiler.PhysicalPath = "..\..\..\..\..\..\..\inetpub\wwwroot\SharePointUpdaterWS\"
+		Release.AspNetCompiler.TargetPath = "PrecompiledWeb\SharePointUpdaterWS\"
+		Release.AspNetCompiler.Updateable = "true"
+		Release.AspNetCompiler.ForceOverwrite = "true"
+		Release.AspNetCompiler.FixedNames = "false"
+		Release.AspNetCompiler.Debug = "False"
+		SlnRelativePath = "..\..\..\..\..\..\..\inetpub\wwwroot\SharePointUpdaterWS\"
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SharePointUpdaterForm", "..\SharePointUpdaterForm\SharePointUpdaterForm.csproj", "{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|.NET = Debug|.NET
+		Debug|Any CPU = Debug|Any CPU
+		Debug|Mixed Platforms = Debug|Mixed Platforms
+		Release|.NET = Release|.NET
+		Release|Any CPU = Release|Any CPU
+		Release|Mixed Platforms = Release|Mixed Platforms
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Debug|.NET.ActiveCfg = Debug|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Release|.NET.ActiveCfg = Release|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{ACBEB179-B6EC-422D-B847-9362A7E3F291}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Debug|.NET.ActiveCfg = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Debug|.NET.Build.0 = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Debug|Any CPU.ActiveCfg = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Debug|Mixed Platforms.ActiveCfg = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Debug|Mixed Platforms.Build.0 = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Release|.NET.ActiveCfg = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Release|.NET.Build.0 = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Release|Any CPU.ActiveCfg = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Release|Mixed Platforms.ActiveCfg = Debug|.NET
+		{593087FC-50AD-4C27-93C0-6A3E171418B9}.Release|Mixed Platforms.Build.0 = Debug|.NET
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Debug|.NET.ActiveCfg = Debug|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Release|.NET.ActiveCfg = Release|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{FE678F18-9E0F-4740-8BB3-C80D69F13D3F}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

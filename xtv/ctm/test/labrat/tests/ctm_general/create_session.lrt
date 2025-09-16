@@ -1,0 +1,94 @@
+<LrtData>
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>0</Minor>
+    <Details>CTM_SessionParamsCreate(pSessionParams=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_SessionParamsCreate()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTM_SessionParamsCreate()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="pSessionParams" Type="CTM_SESSION_PARAMS_HANDLE*" TId="E_LRT_SER_TYPE_CTM_SESSION_PARAMS_HANDLE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="ctm_session_param_bag" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>1</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>0</Minor>
+    <Details>CTM_SessionParamsSetImpExpHandle(sessionParams=ctm_session_param_bag (Global), impexpSession=impexp_handle (Global), retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_SessionParamsSetImpExpHandle()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTM_SessionParamsSetImpExpHandle()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="sessionParams" Type="CTM_SESSION_PARAMS_HANDLE" TId="E_LRT_SER_TYPE_CTM_SESSION_PARAMS_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="ctm_session_param_bag" ExpectedValue="" IsExpGetRef="" IsGetRef="ctm_session_param_bag" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="impexpSession" Type="IMPEXP_HANDLE" TId="E_LRT_SER_TYPE_IMPEXP_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="impexp_handle" ExpectedValue="" IsExpGetRef="" IsGetRef="impexp_handle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>2</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>0</Minor>
+    <Details>CTM_SessionParamsSetTransferRequestUrl(sessionParams=ctm_session_param_bag (Global), pUrl=url (Global), retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_SessionParamsSetTransferRequestUrl()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTM_SessionParamsSetTransferRequestUrl()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="sessionParams" Type="CTM_SESSION_PARAMS_HANDLE" TId="E_LRT_SER_TYPE_CTM_SESSION_PARAMS_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="ctm_session_param_bag" ExpectedValue="" IsExpGetRef="" IsGetRef="ctm_session_param_bag" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pUrl" Type="char *" TId="E_LRT_SER_TYPE_char" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="sbyte" Value="url" ExpectedValue="" IsExpGetRef="" IsGetRef="url" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>4</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>0</Minor>
+    <Details>CTM_SessionParamsDestroy(sessionParams=ctm_session_param_bag (Global), retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_SessionParamsDestroy()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTM_SessionParamsDestroy()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="sessionParams" Type="CTM_SESSION_PARAMS_HANDLE" TId="E_LRT_SER_TYPE_CTM_SESSION_PARAMS_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="ctm_session_param_bag" ExpectedValue="" IsExpGetRef="" IsGetRef="ctm_session_param_bag" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>0</Minor>
+    <Details>CTM_SessionCreate(sessionParams=ctm_session_param_bag (Global), pSession=?, retVal=?)</Details>
+    <IsActive>true</IsActive>
+    <Api_x0020_Name>ctm_control</Api_x0020_Name>
+    <Function_x0020_Name>CTM_SessionCreate()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="CTM_SessionCreate()" Direction="ACTIVE" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="sessionParams" Type="CTM_SESSION_PARAMS_HANDLE" TId="E_LRT_SER_TYPE_CTM_SESSION_PARAMS_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="ctm_session_param_bag" ExpectedValue="" IsExpGetRef="" IsGetRef="ctm_session_param_bag" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="pSession" Type="CTM_SESSION_HANDLE*" TId="E_LRT_SER_TYPE_CTM_SESSION_HANDLE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="ctm_session_handle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="" ExpectedValue="X_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>0</Minor>
+    <Details>IMPEXP_MD_GetDownloadInfo(handle=?, info={fullPath="c:/folderName/MDPath"} ,retVal=X_OK)</Details>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>impexp</Api_x0020_Name>
+    <Function_x0020_Name>IMPEXP_MD_GetDownloadInfo()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="IMPEXP_MD_GetDownloadInfo()" Direction="PASSIVE_MOCK" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="handle" Type="IMPEXP_HANDLE" TId="E_LRT_SER_TYPE_IMPEXP_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="impexp_handle" IsExpGetRef="impexp_handle" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="info" Type="IMPEXP_MD_INFO*" TId="E_LRT_SER_TYPE_IMPEXP_MD_INFO" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="_IMPEXP_MD_INFO" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub1 Name="fullPath" Type="XCHAR" TId="E_LRT_SER_TYPE_XCHAR" Len="50" InOut="OUT" Union="FALSE" Callback="" CSharpType="sbyte" Value="&amp;quot;c:/folderName/MDPath&amp;quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="ASCII" Enum="" RealLen="50"&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="X_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP_Mock</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>1</Minor>
+    <Details>IMPEXP_CONT_GetDownloadInfo(handle=?, info={fullPath="C:/folderName/CONTPath", appendPoint={DontUseIt={DontUseIt0=0, DontUseIt1=0} ,} ,} ,retVal=XSTATUS_OK)</Details>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>impexp</Api_x0020_Name>
+    <Function_x0020_Name>IMPEXP_CONT_GetDownloadInfo()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="IMPEXP_CONT_GetDownloadInfo()" Direction="PASSIVE_MOCK" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="handle" Type="IMPEXP_HANDLE" TId="E_LRT_SER_TYPE_IMPEXP_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="impexp_handle" IsExpGetRef="impexp_handle" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="info" Type="IMPEXP_CONT_INFO*" TId="E_LRT_SER_TYPE_IMPEXP_CONT_INFO" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="_IMPEXP_CONT_INFO" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub1 Name="fullPath" Type="XCHAR" TId="E_LRT_SER_TYPE_XCHAR" Len="50" InOut="OUT" Union="FALSE" Callback="" CSharpType="sbyte" Value="&amp;quot;C:/folderName/CONTPath&amp;quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="ASCII" Enum="" RealLen="50"&gt;&lt;/Sub1&gt;&lt;Sub1 Name="appendPoint" Type="XI64" TId="E_LRT_SER_TYPE_XI64" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="long" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;Sub2 Name="DontUseIt" Type="long" TId="E_LRT_SER_TYPE_long" Len="2" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="HEX" Enum="" RealLen="2"&gt;&lt;Sub3 Name="DontUseIt0" Type="long" TId="E_LRT_SER_TYPE_long" Len="0" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="0"&gt;&lt;/Sub3&gt;&lt;Sub3 Name="DontUseIt1" Type="long" TId="E_LRT_SER_TYPE_long" Len="0" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="0" HandleInput="DEC" Enum="" RealLen="0"&gt;&lt;/Sub3&gt;&lt;/Sub2&gt;&lt;/Sub1&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP_Mock</executerRealName>
+  </StepsTable>
+  <StepsTable>
+    <Major>3</Major>
+    <executerName>labrat_ctm.MSP</executerName>
+    <Minor>2</Minor>
+    <Details>IMPEXP_MD_GetState(handle=?, state=E_IMPEXP_MD_STATE_INIT, retVal=XSTATUS_OK)</Details>
+    <IsActive>false</IsActive>
+    <Api_x0020_Name>impexp</Api_x0020_Name>
+    <Function_x0020_Name>IMPEXP_MD_GetState()</Function_x0020_Name>
+    <FuncXml>&lt;Func Name="IMPEXP_MD_GetState()" Direction="PASSIVE_MOCK" ReturnType="XSTATUS" ReturnTId="E_LRT_SER_TYPE_XSTATUS" CSharpType="ushort"&gt;&lt;Param Name="handle" Type="IMPEXP_HANDLE" TId="E_LRT_SER_TYPE_IMPEXP_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="impexp_handle" IsExpGetRef="impexp_handle" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;&lt;Param Name="state" Type="IMPEXP_MD_STATE*" TId="E_LRT_SER_TYPE_IMPEXP_MD_STATE" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="E_IMPEXP_MD_STATE_INIT" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="_IMPEXP_MD_STATE*" RealLen="1"&gt;&lt;/Param&gt;&lt;Return Name="retVal" Type="XSTATUS" TId="E_LRT_SER_TYPE_XSTATUS" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="ushort" Value="XSTATUS_OK" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Return&gt;&lt;/Func&gt;</FuncXml>
+    <executerRealName>labrat_ctm.MSP_Mock</executerRealName>
+  </StepsTable>
+  <DetailsTable>
+    <Test_x0020_Version>1</Test_x0020_Version>
+    <Test_x0020_Details />
+  </DetailsTable>
+</LrtData>

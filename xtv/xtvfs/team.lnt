@@ -1,0 +1,21 @@
+// Tell it what compiler we're using
+-D__mips
+
+// Tell it about any reserved words
++rw(__builtin_va_list)
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+//     Exclusions for problems from other components         //
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+// Make sure only XTVFS headers are warned about
+
+// Turn off warnings for all header files
++libh(*.h)
+
+// Turn back on for any found in XTVFS inc or src
+// Handle both upper and lower case to be sure
+-libdir(*\XTVFS*\inc\*)
+-libdir(*\XTVFS*\src\*)
+-libdir(*\xtvfs*\inc\*)
+-libdir(*\xtvfs*\src\*)

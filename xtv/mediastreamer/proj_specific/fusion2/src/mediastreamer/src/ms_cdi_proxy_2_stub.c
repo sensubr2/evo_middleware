@@ -1,0 +1,1 @@
+../../../../../generic/src/ms_cdi_proxy_2_stub.c

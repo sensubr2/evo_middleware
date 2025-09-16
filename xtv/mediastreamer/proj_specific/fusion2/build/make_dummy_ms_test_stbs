@@ -1,0 +1,1 @@
+make NDS_BUILD_ROOT=c:/fusion/build/dummy_ms_test NDS_PLATFORM=NDS_INTEL_X86_WIN_STBS_01 NDS_PROJECT=dummy_ms_test NDS_BUILD_TYPE=debug NDS_LINT=xml MS_WARNINGS_AS_ERRORS=true

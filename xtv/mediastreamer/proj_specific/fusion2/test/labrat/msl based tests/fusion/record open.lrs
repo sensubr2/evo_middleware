@@ -1,0 +1,83 @@
+<LrsTableData>
+  <LrsTable>
+    <Name>msl allocate recording resources.lrt</Name>
+    <FullName>.\msl allocate recording resources.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>serviceId.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="serviceId" Type="MSL_SRV_STREAM_SVL" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="g_serviceId" ExpectedValue="" IsExpGetRef="" IsGetRef="g_serviceId" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="MSL_SRV_STREAM_SVL" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>4</NumberOfOutParameters>
+    <OutParameter1Name>sourceLocator.Output</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="sourceLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_recordingSourceLocator" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <OutParameter2Name>RecordMdmHandle.Output</OutParameter2Name>
+    <OutParameter2XML>&lt;Param Name="RecordMdmHandle" Type="uint32_t*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_mdmRecordingHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter2XML>
+    <OutParameter3Name>shrecHandle.Output</OutParameter3Name>
+    <OutParameter3XML>&lt;Param Name="shrecHandle" Type="MSM_MFS_SHREC_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_recordingShrecHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter3XML>
+    <OutParameter4Name>shrecLocator.Output</OutParameter4Name>
+    <OutParameter4XML>&lt;Param Name="shrecLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_recordingDestLocator" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter4XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl mcm open session.lrt</Name>
+    <FullName>.\msl mcm open session.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>0</NumberOfInParameters>
+    <NumberOfOutParameters>1</NumberOfOutParameters>
+    <OutParameter1Name>McmSessionHandle.Output</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="McmSessionHandle" Type="MCM_MEDIACONN_SESSION*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_mcmRecordSessionHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl prepare recording.lrt</Name>
+    <FullName>.\msl prepare recording.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>4</NumberOfInParameters>
+    <InParameter1Name>McmSessionHandle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="McmSessionHandle" Type="MCM_MEDIACONN_SESSION" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_mcmRecordSessionHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_mcmRecordSessionHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>RecordSourceLocator.Input</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="RecordSourceLocator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_recordingSourceLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="g_recordingSourceLocator" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <InParameter3Name>RecordDestinationLocator.Input</InParameter3Name>
+    <InParameter3XML>&lt;Param Name="RecordDestinationLocator" Type="SYSTEMLOCATOR_Handle" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_recordingDestLocator" ExpectedValue="" IsExpGetRef="" IsGetRef="g_recordingDestLocator" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter3XML>
+    <InParameter4Name>RecordMdmHandle.Input</InParameter4Name>
+    <InParameter4XML>&lt;Param Name="RecordMdmHandle" Type="uint32_t" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_mdmRecordingHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_mdmRecordingHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter4XML>
+    <NumberOfOutParameters>1</NumberOfOutParameters>
+    <OutParameter1Name>RecordMcmHandle.Output</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="RecordMcmHandle" Type="MCM_MEDIACONN_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_mcmRecordingHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl start vfile recording.lrt</Name>
+    <FullName>.\msl start vfile recording.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>2</NumberOfInParameters>
+    <InParameter1Name>shrecHandle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="shrecHandle" Type="MSM_MFS_SHREC_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_recordingShrecHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_recordingShrecHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <InParameter2Name>isTemp.Input</InParameter2Name>
+    <InParameter2XML>&lt;Param Name="isTemp" Type="bool" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="bool" Value="0" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter2XML>
+    <NumberOfOutParameters>2</NumberOfOutParameters>
+    <OutParameter1Name>vfileHandle.Output</OutParameter1Name>
+    <OutParameter1XML>&lt;Param Name="vfileHandle" Type="MSM_MFS_VFILE_HANDLE*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_recordingVfileHandle" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter1XML>
+    <OutParameter2Name>vfileLocator.Output</OutParameter2Name>
+    <OutParameter2XML>&lt;Param Name="vfileLocator" Type="SYSTEMLOCATOR_Handle*" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="uint" Value="" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="g_recordingVfileLocator" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</OutParameter2XML>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <LrsTable>
+    <Name>msl start recording.lrt</Name>
+    <FullName>.\msl start recording.lrt</FullName>
+    <Iterator>1</Iterator>
+    <FailureHandle>false</FailureHandle>
+    <NumberOfInParameters>1</NumberOfInParameters>
+    <InParameter1Name>RecordMcmHandle.Input</InParameter1Name>
+    <InParameter1XML>&lt;Param Name="RecordMcmHandle" Type="MCM_MEDIACONN_HANDLE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="g_mcmRecordingHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="g_mcmRecordingHandle" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" RealLen="1"&gt;&lt;/Param&gt;</InParameter1XML>
+    <NumberOfOutParameters>0</NumberOfOutParameters>
+    <NumberOfContextParameters>0</NumberOfContextParameters>
+  </LrsTable>
+  <DetailsTable>
+    <Test_x0020_Details />
+    <Requierment_x0020_Tokens />
+  </DetailsTable>
+</LrsTableData>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<project name="SPS_PDL" default="all">
+	<description>Build all SPS PDL modules</description>
+	<property name="compile_mode" value="d"/>
+	<property name="config" value="BSKYB_HERMES_BROADCOM"/>
+	<property name="CompilersRoot.dir" value="C:/GHS"/>
+	<property name="full" value="true"/>
+	<property environment="env"/>
+	<property name="GBSBuild.dir" value="${env.PDL_CTM_HOME}/../EPGBuild"/>
+	<property name="XTVRoot.dir" value="${env.PDL_XTV_HOME}/nds"/>
+	<property name="MSRoot.dir"  value="${env.PDL_MS_HOME}"/>
+	<property name="OCPRoot.dir" value="${env.PDL_XTV_HOME}/../../../OCP_VOB/OCP2.0"/>
+	<property name="OIGRoot.dir" value="${env.PDL_XTV_HOME}/../../../TI_NDS_Middleware/OIG"/>
+	<property name="PDLRoot.dir" value="${env.PDL_CTM_HOME}/CTM_FT"/>
+	<property name="FLMRoot.dir" value="${env.PDL_CTM_HOME}/FLM"/>
+	<property name="PDLSMRoot.dir" value="${env.PDL_CTM_HOME}/PDLSM/PDLSM"/>
+	<property name="PTHRoot.dir" value="${env.PDL_CTM_HOME}/PTH"/>
+	<property name="LibTarget.dir" value="${env.PDL_XTV_HOME}/../hermes_tree/mware/nds_xtv/bcm7038/debug"/>
+	<property file="pdl.props"/>
+
+	<target name="all">
+		<ant antfile="${XTVRoot.dir}/build.xml" target="all"/>
+		<ant antfile="${MSRoot.dir}/build.xml" target="all"/>
+		<ant antfile="${OCPRoot.dir}/build.xml" target="all"/>
+		<ant antfile="${OIGRoot.dir}/build.xml" target="all"/>
+		<move file="${LibTarget.dir}/liboqtp_client_debug.a" todir="${LibTarget.dir}/../oqtp/debug" overwrite="true"/>
+		<ant antfile="${PDLRoot.dir}/build.xml" target="all"/>
+		<ant antfile="${FLMRoot.dir}/build.xml" target="all"/>
+		<ant antfile="${PDLSMRoot.dir}/build.xml" target="all"/>
+		<ant antfile="${PTHRoot.dir}/build.xml" target="all"/>
+                <antcall inheritall="true" target="hd"/>
+	</target>                                    
+
+	<target name="hd">
+		<exec executable="subst">
+			<arg line="/D W:"/>
+		</exec>
+		<exec executable="subst">
+			<arg line="W: ${env.PDL_XTV_HOME}/.."/>
+		</exec>
+		<exec executable="W:\hd1.bat" dir="W:\" failonerror="true">
+			<arg line="${debug.type}"/>
+		</exec>
+		<copy file="${image.file}" todir="${tftp.root}" overwrite="true" verbose="true"/>
+	</target>	
+</project>

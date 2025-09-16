@@ -1,0 +1,97 @@
+New scripts are now (17/5/2010 - CQ527452) introduced to manage the environment settings.
+
+PROLOG
+======
+Current scripts approach is to maintain a stream and a certain view for every environment 
+that is required. When a developer wishes to set the environment in his/her view, they
+call a script called ms_change_cs.sh with the appropriate view name. The script imports
+the characteristics of the view representing the environment into the developer's view.
+
+A risk with the current mechanism is that if a view is inadvertently changed, there is no
+way to revert to the old configuration, since there is no track of the changes made.
+
+The purpose of the new scripts is to capture the definition of the environment in clearcase
+in a way that captures changes.
+
+The advantage is twofold:
+1. Avoid the risk mentioned above.
+2. Capture the changes in environment as part of the changes required for a certain activity (CQ).
+
+
+How to apply changes to an environment configuration
+====================================================
+In order to apply changes in ClearCase to a configuration, the following steps should be taken:
+
+1. update the environment view (e.g. the view MOR_M6_Env) with all required changes. This includes:
+	a. changing the configuration of components (changing the baseline of media streamer has not effect).
+	b. Adding a private file requires adding a matching file with the suffix ".requires_private_copy"
+	   E.g., for adding string.h, there should also be a file under the same directory (in addition to string.h) 
+	   called string.h.requires_private_copy
+	c. Adding symbolic link requires adding a matching file with the suffix ".requires_sym_link".
+	d. Eclipsing a file and changing it does not require adding an additional file. 
+
+NOTE: this step is done in exaclty the same way as it was done with the old mechanism.
+
+2. Run either of the following scripts:
+- ms_prepare_env.sh which is located under Media_Streamer/generic/tools/bin.
+or
+- rs_prepare_env.sh which is a wrapper to ms_prepare_env.sh which is located in 
+/usr/ms/bin. In this case the script MUST run from within the view in which the 
+changes are to be made and from which the changes are to be delivered. 
+This is NOT the Env view.
+
+The parameters for either of the scripts is <check_in | create_only> [env_name]
+
+check_in causes the changes to be checked in.
+create_only creates private files which can be used for inspection purposes only.
+In case that the optional env_name is not specified, the user will be prompted to choose an environment.
+
+3. Deliver the changes to the main Media Streamer branch. 
+
+Example:
+-------
+
+Suppose you want to add a file called new_file.c to MHC_BuildTree in the MOR_M6_Env environment.
+It would look something like that:
+
+[yreiss@avery:~]$ cd /view/MOR_M6_Env/vobs/MHC_BUILD/MHC_BuildTree/
+[yreiss@avery:/view/MOR_M6_Env/vobs/MHC_BUILD/MHC_BuildTree]$ cp ~/new_file.c .
+[yreiss@avery:/view/MOR_M6_Env/vobs/MHC_BUILD/MHC_BuildTree]$ touch new_file.c.requires_private_copy
+[yreiss@avery:/view/MOR_M6_Env/vobs/MHC_BUILD/MHC_BuildTree]$ cd /view/yreiss_ms_cq527452/
+[yreiss@avery:/view/yreiss_ms_cq527452]$ rs_prepare_env.sh check_in MOR_M6_Env
+
+
+
+How to import an environment into my view
+=========================================
+
+From the view into which the environment is to be imported, run either:
+- ms_change_env.sh which is located under Media_Streamer/generic/tools/bin.
+or
+- rs_change_env.sh which is a wrapper to ms_change_env.sh which is located in
+/usr/ms/bin. In this case the script MUST run from within the view to which 
+the import is done. This should NOT be an Env view.
+
+The script can accept the environment name as parameter. In case the enviroment is not 
+specified, the user will be prompted to choose an environment. 
+
+
+Example how to create new environment
+=====================================
+
+Suppose you want to add a new environment named UPC_Env environment.
+1. create the new env view with need eclipse/private/etc. (as usall).
+2. create directory named "UPC_Env" for it under Media_Streamer/generic/tools/config_envs/
+3. create & add to source control the 3 needed files 
+4. run ms_prepare_env with check_in flag
+5. add the new env to ms_choose_env.sh
+
+for example:
+akatz@avery /view/akatz_ms_comp_upc_client_playback/vobs/CMS_MEDIA_SERVICES/Media_Streamer/generic/tools/config_envs> ct mkdir -nc UPC_MSL_MAIN_5_Env 
+akatz@avery /view/akatz_ms_comp_upc_client_playback/vobs/CMS_MEDIA_SERVICES/Media_Streamer/generic/tools/config_envs/UPC_MSL_MAIN_5_Env> touch changes.tar
+akatz@avery /view/akatz_ms_comp_upc_client_playback/vobs/CMS_MEDIA_SERVICES/Media_Streamer/generic/tools/config_envs/UPC_MSL_MAIN_5_Env> touch config_spec_tpl
+akatz@avery /view/akatz_ms_comp_upc_client_playback/vobs/CMS_MEDIA_SERVICES/Media_Streamer/generic/tools/config_envs/UPC_MSL_MAIN_5_Env> touch eclipsed_files
+(add to ClearCase)
+akatz@avery /view/akatz_ms_comp_upc_client_playback/vobs/CMS_MEDIA_SERVICES/Media_Streamer/generic/tools/bin> ms_prepare_env.sh check_in UPC_MSL_MAIN_5_Env
+(edit ms_choose_env.sh)
+

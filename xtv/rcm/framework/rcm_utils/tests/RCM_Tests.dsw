@@ -1,0 +1,99 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "MultipleUseProperties"=.\MultipleUseProperties\MultipleUseProperties.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "TunerBookingTest"=.\TunerBookingTest.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    TunerBookingTest
+    ..\..\..\..\Trees_vob\Mwin\nds\xtvser\rcm\rcm_utils\tests\TunerBookingTest
+    end source code control
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name portingLayer
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name xdebug
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "obc_on_pc"=.\obc_on_pc.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    obc_on_pc
+    ..\..\..\..\Trees_vob\Mwin\nds\xtvser\rcm\rcm_utils\tests
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "portingLayer"=..\..\..\..\Trees_vob\Mwin\nds\xtvser\xosglue\windows\portingLayer.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    portingLayer
+    ..\..\..\..\Trees_vob\Mwin\nds\xtvser\xosglue\windows
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "xdebug"=..\..\..\..\Trees_vob\Mwin\nds\xtvser\XDEBUG\xdebug.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+    begin source code control
+    xdebug
+    ..\..\..\..\Trees_vob\Mwin\nds\xtvser\xdebug
+    end source code control
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

@@ -1,0 +1,33 @@
+DECLARE_TEST(AccPosPowerFailureAfterGcSizeTest)
+DECLARE_TEST(MultyStreamSimulationTest)
+DECLARE_TEST(OpenConcurrentStreamFiles)
+DECLARE_TEST(AcceleratedPosixGC_powerFailureTest)
+DECLARE_TEST(AcceleratedPosixHugeGCTest)
+/* DECLARE_TEST(PosixStreamWrite4MbTest) */
+DECLARE_TEST(PosixStreamWrite2GbTest)
+DECLARE_TEST(GcTruncateWriteTest)
+DECLARE_TEST(WriteStreamTest)
+DECLARE_TEST(ReadRWFileTest)
+DECLARE_TEST(PosixTruncateTest1)
+DECLARE_TEST(StreamTest0)
+DECLARE_TEST(PosixTruncateSimpleTest)
+DECLARE_TEST(PosixLittleHoleTest)
+DECLARE_TEST(StreamFileTest)
+DECLARE_TEST(WriteAfterGCTest)
+DECLARE_TEST(AcceleratedGCTest)
+/* DECLARE_TEST(StreamEofReadTest) */
+DECLARE_TEST(DataFileTest)
+DECLARE_TEST(StreamAppendTest)
+DECLARE_TEST(RmDirFileTest)
+DECLARE_TEST(stat_test)
+DECLARE_TEST(StreamDataFileTest)
+DECLARE_TEST(TestXI64s)
+DECLARE_TEST(FileModificationTimeTest)
+
+#ifdef EXTERNAL_DISK_TEST
+DECLARE_TEST(LoggerTest) 
+DECLARE_TEST(ZeroSizedStreamFileStatTest)
+DECLARE_TEST(Check_partition_state)
+DECLARE_TEST(StreamTest1)
+DECLARE_TEST(Write_after_unbind)
+#endif /*EXTERNAL_DISK_TESTS*/

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+<Configurations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="configuration_data.xsd">
+	<Network name="BSKYB">   <!-- SKY_PLUS -->	
+		<NetworkFlag name="XTVSER_CONFIG_SYSTEM_TYPE_PVOD_RCM"/>
+		<NetworkFlag name="XTVSER_CONFIG_PROJECT_SKY_PLUS"/>
+		<NetworkFlag name="XTVSER_CONFIG_XTV_ROADMAP_6"/>
+		<NetworkFlag name="OPENTV"/>
+		<NetworkFlag name="NATIVE"/>
+		<Configuration name="HERMES"> <!-- HERMES -->
+			<ConfigFlag name="HERMES"/>
+			<ConfigFlag name="XTVSER_CONFIG_PLATFORM_HERMES"/>
+			<ConfigFlag name="PDL"/>
+			<ConfigFlag name="XTVFS_CONFIG_POSIX_IO"/>
+			<ConfigFlag name="NON_POSIX"/>
+			<ConfigFlag name="MEM_ALLOC_STATIC"/>
+			<ConfigFlag name="ENABLE_DISKCOPY"/>
+      <ConfigFlag name="HTTP_BASICTest"/>
+			<Chipset name="BROADCOM" toolset="ghs_mips405">  <!-- BROADCOM -->
+				<ChipsetFlag name="MBOT"/>
+			</Chipset>
+		</Configuration>
+        
+		<Configuration name="PACE">
+			<Chipset name="SKY_PVR25" toolset="st20_196">
+				<ChipsetFlag name="MSOP3"/>
+			</Chipset>
+		</Configuration>
+	</Network>
+</Configurations>

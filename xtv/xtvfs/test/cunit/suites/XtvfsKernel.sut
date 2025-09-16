@@ -1,0 +1,13 @@
+init_tests
+MultyStreamSimulationTest
+SeekAfterEOFTest
+PosixRmDirTest
+PosixStatTest
+RandomPermutationTest
+RandomWriteTest
+StreamWriteAfterEofTest
+PosixFileCacheAfterTruncate
+PosixWriteAfterEofOverClusterBoundaryTest
+HeuristicFunctionTest
+RmDirInodeDelTest
+^

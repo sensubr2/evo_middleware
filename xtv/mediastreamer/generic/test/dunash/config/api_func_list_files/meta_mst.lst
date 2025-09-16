@@ -1,0 +1,4 @@
+MetaMstGetSupportedFeatures (PASSIVE)
+MetaMstSetNumberOfAddedPackets (DUMMY)
+MetaMstTruncateByPacket (ACTIVE)
+MetaMstConvertPtsToTimeAndPacket (DUMMY)

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<LrtData Ver="2" Comment="" ReqTokens="">
+  <StepsTable>
+    <Major>0</Major>
+    <executerName>Control.Verifier</executerName>
+    <executerRealName>Control.Verifier</executerRealName>
+    <Minor>0</Minor>
+    <FuncXml>
+      <Func Name="CAMETA_ControlPacketProcessed_Lrt()" Direction="ACTIVE">
+        <Param Name="context_handle" Type="NDS_ULONG" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="uint" Value="verConHandle" ExpectedValue="" IsExpGetRef="" IsGetRef="verConHandle.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="ecm_pid" Type="NDS_USHORT" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="ushort" Value="ecmPid" ExpectedValue="" IsExpGetRef="" IsGetRef="ecmPid.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="ecm_polarity" Type="NDS_BYTE" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="ecmPolarity" ExpectedValue="" IsExpGetRef="" IsGetRef="ecmPolarity.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="tag" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="tag" ExpectedValue="" IsExpGetRef="" IsGetRef="tag.Input" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="HEX" Enum="" />
+        <Param Name="tag_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="8" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="index_info" Type="NDS_BYTE*" Len="8" InOut="IN" Union="FALSE" Callback="" CSharpType="byte" Value="&quot;ffff&quot;" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="ASCII" Enum="" />
+        <Param Name="index_info_length" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="4" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Param Name="cw_status" Type="int" Len="1" InOut="IN" Union="FALSE" Callback="" CSharpType="int" Value="1" ExpectedValue="" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+        <Return Name="retVal" Type="int" Len="1" InOut="OUT" Union="FALSE" Callback="" CSharpType="int" Value="" ExpectedValue="CAMETA_OK" IsExpGetRef="" IsGetRef="" IsSetRef="" ChildSelected="FALSE" UnionIndex="-1" HandleInput="DEC" Enum="" />
+      </Func>
+    </FuncXml>
+  </StepsTable>
+</LrtData>

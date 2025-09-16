@@ -1,0 +1,12 @@
+..\..\..\..\include\xtvtypes.h
+..\..\..\test_tools\xapp\xrpc\foxtel\inc\rpc_utils.h
+..\..\..\test_tools\xapp\xrpc\foxtel\inc\opentvx.h
+..\..\..\inc\deviceman.h   
+..\..\..\..\include\powerstate.h   
+..\..\..\inc\xtv1_037.h  
+..\..\..\inc\x37_prop.h  
+..\..\..\inc\tv_core.h
+..\..\..\test_tools\xapp\xrpc\foxtel\inc\otxdvbsi.h
+..\..\..\test_tools\xapp\xrpc\foxtel\inc\otxxsi.h
+..\..\..\inc\xpush_types.h
+..\..\..\inc\xsignup.h

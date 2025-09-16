@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='iso-8859-1' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.4.5.NDS.2">
+  <compounddef id="group___p_v_r___c_l_e_a_n_u_p___t_e_s_t_s" kind="group">
+    <compoundname>PVR_CLEANUP_TESTS</compoundname>
+    <title>[7] Cleanup scenarios Tests</title>
+    <innergroup refid="group___c_l_e_a_n_u_p___b_a_s_i_c___t_e_s_t_s">Basic Test cases</innergroup>
+    <innergroup refid="group___c_l_e_a_n_u_p___a_d_v_a_n_c_e___t_e_s_t_s">Advance Test cases</innergroup>
+    <innergroup refid="group___c_l_e_a_n_u_p___e_d_g_e___t_e_s_t_s">Edge Test cases</innergroup>
+    <briefdescription>
+<para>Test the cleanup mechanism, in pvr, pvr_cleanup &amp; pvr_recover. </para>    </briefdescription>
+    <detaileddescription>
+<para><linebreak/>
+ </para>    </detaileddescription>
+  </compounddef>
+</doxygen>

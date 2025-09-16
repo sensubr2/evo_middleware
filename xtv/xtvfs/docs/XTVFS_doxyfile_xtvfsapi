@@ -1,0 +1,24 @@
+# Doxyfile 1.4.3
+
+@INCLUDE = ..\..\..\XTV_Tools_vob\Doxygen_Comp\config\doxyfile_config
+@INCLUDE = .\doxyfile_config_overide
+# This statement includes the master doxyfile.  
+
+PROJECT_NAME           = XTVFS API
+# The name of your project. 
+
+HTML_OUTPUT = XTVFSAPI_html
+RTF_OUTPUT = XTVFSAPI_rtf
+RTF_FILENAME = XTVFSAPI.rtf
+# This creates sub directories with the names that you give for example ..\pcat_view_html\ to store the html files. This prevents overwriting the directories each time. The RTF_FILENAME tag is important when generating RTF output. It prevents overwriting the RTF file each time. 
+
+# PREDEFINED             =  Script2
+# The macro names that should be expanded. 
+
+IMAGE_PATH = "./Image Files/"
+# This is where you have stored any images for use in the docs (e.g. state machine diagrams)
+
+INPUT = "../export/xtvfsapi.h"
+# You will need a copy of this file per interface held within the component/inc directory. 
+# Ensure you explicitly include any common header files!
+

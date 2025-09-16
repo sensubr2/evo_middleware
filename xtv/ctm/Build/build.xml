@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project basedir="." default="win32" name="PDL">
+	<property name="pvob.name" value="\TI_NDS_Middleware_pvob"/>
+	<target name="win32">
+		<echo>Building win32 configuration ...</echo>
+		<ant antfile="build.win32.xml" inheritAll="true"/>
+	</target>
+	<target name="win32inc">
+		<echo>Incremental build of win32 configuration ...</echo>
+		<ant antfile="build.win32.xml" target="inc" inheritAll="true"/>
+	</target>
+	
+	<target name="stb">
+		<echo>Building stb configuration ...</echo>
+		<ant antfile="build.stb.xml" inheritAll="true"/>
+	</target>
+	<target name="cc_deploy" depends="win32,stb" description="-> Deploy under CruiseControl">
+		<!-- create a new baseline -->
+		<!--exec executable="cleartool">
+			<arg value="mkbl"/>
+			<arg value="-full"/>
+			<arg value="-identical"/>
+			<arg value="${label}"/>
+		</exec-->
+		<!-- promote to BUILT -->
+		<!--exec executable="cleartool">
+			<arg value="chbl"/>
+			<arg value="-level"/>
+			<arg value="BUILT"/>
+			<arg value="${label}@${pvob.name}"/>
+		</exec-->
+		<!--recommend baseline  -->
+		<!--exec executable="cleartool">
+			<arg value="chstream"/>
+			<arg value="-recommend"/>
+			<arg value="${label}@${pvob.name}"/>
+			<arg value="-cview"/>
+		</exec-->
+	</target>
+	<!-- ClearCase snapshot view update -->
+	<!--target name="update-view" description="-> update ClearCase snapshot view">
+		<exec executable="cleartool">
+			<arg value="update"/>
+			<arg value="-force"/>
+			<arg value="-log"/>
+			<arg value="NUL"/>
+			<arg value=".\..\.."/>
+		</exec>
+	</target-->
+</project>

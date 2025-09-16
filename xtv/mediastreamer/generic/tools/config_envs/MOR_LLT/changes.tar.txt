@@ -1,0 +1,1178 @@
+#@#@#@FUSIONOS/FOS_INC/nds/usbtuner.h
+/*****************************************************************************
+*  Copyright (c) 2008  : NDS Ltd
+*
+*  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+*
+*  The copyright of this document is vested in NDS Ltd. without
+*  whose prior written permission its contents must not be published,adapted
+*  or reproduced in any form or disclosed or issued to any third party.
+******************************************************************************
+*
+*  Project Name        :  MOR
+*  Task/Module Name    :  Module to expose SHIM interfaces to MS to handle USB tuner calls
+*  File Name           :  usbtuner.h
+*  Author              :  Sivakumar Arumugam
+*  Originated          :  11/01/2012
+*
+*  Description         :  USB Tuner Prototypes
+*
+******************************************************************************
+*  Modification History  (Ref. CVS for Modification History)
+*  ---------------------------------------------------------------------------
+*  $Revision:   1.0  $$Author:   sivakumarar  $$Date:   Jan 11 2012 16:00:00  $
+*
+******************************************************************************/
+
+#ifndef __USB_TUNER_H__
+#define __USB_TUNER_H__
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*****************************************************************************
+*Include files    
+*****************************************************************************/
+#include "xusbtuner.h" /*usb tuner library  */ 
+#include "xtvtypes.h" /*for XCONNECTION typedef  */
+
+/*****************************************************************************
+*Definitions    
+******************************************************************************/
+
+/** 
+ * @brief A callback function to perform the data transfer operation.
+ *
+ * @param xcon the xcon that represents this USBTuner connection
+ * @param chunkListId the 			ID of the incoming chunklist
+ * @param numChunks number of chunks in the chunklist
+ * @param chunkList pointer to an array of chunk descriptors of length numChunks
+ */
+typedef void  (*MS_USBTUNER_DATA_READY_CALLBACK)(XCONNECTION 		 xcon,
+                                                                					    uint32_t 			 chunkListId,
+                                                                					    uint32_t 			 numChunks,
+                                                                					    XUSBTunerChunkDescriptor 	*chunkList);
+
+
+
+/***************************************************************************** 
+*Function prototypes    
+*****************************************************************************/
+
+/** 
+ * @brief Get the ts buffer size. will be used to set the ts buffer size. 
+ *
+ * @param xcon the xcon that represents this USBTuner connection
+ * @param tsBufferSize out param in which the buffersize will be set
+ * 
+ * @return 0 on success, -1 on failure with errno as specified in the USB tuner specification
+ */
+int USBTuner_GetBufferSize(XCONNECTION xcon, uint32_t *tsBufferSize);
+
+/** 
+ * @brief Configurs the USBTuner tuner library for data transfer
+ *
+ * @param xcon the xcon that represents this USBTuner connection
+ * @param alignment memory alignment needed for destination device for each chunk
+ * @param tsBuffer a pointer to the start of the ts buffer
+ * @param dataReadyCallback a pointer to the MS callback that handles the data transfer
+ * @param jitter maximum value in msec on the jitter present on the data
+ * @return 0 on success, -1 on failure with errno as specified in the USB tuner specification
+ */
+int USBTuner_Configure(XCONNECTION 			xcon,
+		  uint32_t                		alignment,
+		       void*                   		tsBuffer,
+		       MS_USBTUNER_DATA_READY_CALLBACK  	dataReadyCallback,
+		       uint32_t*               		jitter);
+
+
+
+/** 
+ * @brief A callback function to perform the data transfer operation.
+ *
+ * @param fd the fd that represents this USBTuner connection
+ * @param chunkListId the 			ID of the incoming chunklist
+ * @param numChunks number of chunks in the chunklist
+ * @param chunkList pointer to an array of chunk descriptors of length numChunks
+ */
+void USBTuner_data_ready(int fd,uint32_t chunkListID,uint32_t numChunks,XUSBTunerChunkDescriptor *chunkList);
+
+/** 
+ * @brief Release the resources associated with the specified chunk list
+ *
+ * @param xcon the xcon that represents this USBTuner connection
+ * @param chunkListID The chunk list id identifying the chunklist that was consumed. 
+ */
+void USBTuner_TransferComplete(XCONNECTION 	xcon,
+			  uint32_t  	chunkListID);
+
+/** 
+ * @brief Stop transferring data from the usb device
+ *
+ * @param xcon the xcon that represents this USBTuner connection
+ */
+void USBTuner_Stop(XCONNECTION xcon);
+
+#ifdef __cplusplus
+}
+#endif
+
+
+#endif /*__SHIM_USB_TUNER_H__*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#@#@#@MHC_BUILD/MHC_BuildTree/make_mor_cunit
+#!/bin/sh
+
+BUILD_TYPE=$1
+TARGET=$2
+COMP=$3
+SHIFT_PARAMS=3
+
+case "$COMP" in
+
+    clean)
+	CLEAN=clean
+	   break ;;
+    *)
+       . $PWD/components/xtv/xtvser/$COMP/test/cunit/ccflags
+	   shift $SHIFT_PARAMS
+	   ARGS=$*
+esac
+
+echo "$BUILD_TYPE $TARGET MS_CUNIT $CLEAN Calling make_LLT ..."
+
+cd components/xtv/xtvser/test_tools/xtvharm_g4
+./make_LLT $BUILD_TYPE $TARGET MS_CUNIT $CLEAN $ARGS
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#@#@#@MHC_BUILD/MHC_Project_Config/projects/EVOLUTION/enpab2/defines.mk
+#############################################################################
+#  Copyright (c) 2005  : NDS
+#
+#  P R O P R I E T A R Y    &   C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  defines.mk
+#  Version      :
+#  Type of file :  makefile
+#  Project      :
+#  Description  :  Script to define compiler options
+#
+##############################################################################
+#
+#  Modification History
+#  --------------------
+#
+# Preliminary version
+#
+##############################################################################
+#
+#  Symbols appearing in this script
+#  --------------------------------
+#  Name                 Description
+#  ----                 -----------
+#  PROJECT_FEATURE      Exported project specific compiler defines
+#
+##############################################################################
+
+######################## Features list #############################
+
+UPGRADE_TO_CDI_ISSUE_10:=used
+FDCA_LENGTH_USED:=256
+FEATURE_FRONT_PANEL_DISPLAY_TYPE_SEGMENTED:=7
+FEATURE_256COLORS_USED:=used
+FEATURE_AMS:=used
+FEATURE_APP_AMS:=used
+FEATURE_APPLICATION_SIGNING:=unused
+FEATURE_AZ_SEARCH:=unused
+FEATURE_BISS:=unused
+FEATURE_BMAIL:=used
+FEATURE_BOOKMARKS:=unused
+FEATURE_BORAZONE_FONT:=unused
+FEATURE_CALLER_ID_SUPPORT:=used
+FEATURE_CAM:=unused
+FEATURE_DISK_SPINDOWN:=unused
+FEATURE_DV3:=used
+FEATURE_EIT_FAST_LOAD:=used
+FEATURE_EMM_SWITCH_ON_COMPLETION:=unused
+FEATURE_ENHANCED_BOOTLOADER:=used
+FEATURE_EPG_FREEZE_ON_ITV_TRANSITION:=used
+FEATURE_EPG_INFO_BITS:=used
+FEATURE_EPGE_NVRAM_MAPPER:=unused
+FEATURE_EPGE_NVRAM_TLV_FORMAT:=used
+FEATURE_FONT_FUSION_FONT:=unused
+FEATURE_GIF_IMAGE:=unused
+FEATURE_HD_OSD:=used
+FEATURE_HDSUPPORT:=used
+FEATURE_HTML_JAVASCRIPTS:=used
+FEATURE_IP_CALLBACK:=used
+FEATURE_IPTV:=unused
+FEATURE_IVG:=used
+FEATURE_IVG_BMAIL:=used
+FEATURE_IVG_PHASE5:=used
+FEATURE_IVG_SSF:=used
+FEATURE_JPEG_IMAGE:=used
+FEATURE_MANUAL_RECORDING:=unused
+FEATURE_MOSAIC:=used
+FEATURE_MULTI_OFFER:=unused
+FEATURE_NVOD:=used
+FEATURE_PANORAMA_FONT:=used
+FEATURE_PNG_IMAGE:=used
+FEATURE_PNGDECODE:=used
+FEATURE_PPV:=used
+FEATURE_PSEUDO_PF:=unused
+FEATURE_PSTN_CALLBACK:=used
+FEATURE_REMOTE_BOOKING:=used
+FEATURE_SATCR:=unused
+FEATURE_SERIES_LINK:=used
+FEATURE_SINOTYPE_FONT:=unused
+FEATURE_SPIN_LED:=unused
+FEATURE_TELETEXT_MAGAZINE_DECODER:=unused
+FEATURE_THERMAL_SHUTDOWN:=unused
+FEATURE_THIRD_PARTY_SERVICES:=unused
+FEATURE_TOKEN_PPV:=unused
+FEATURE_XPUSH:=used
+FILE_SYSTEM:=JFFS
+FEATURE_IP_SUPPORT:=used
+FEATURE_IP_OCT:=unused
+FEATURE_IP_OIG_CLIENT:=used
+FEATURE_IP_PDL:=used
+FEATURE_ETHERNET_INTERFACE:=used
+FEATURE_IP_SNTP:=used
+FEATURE_RCU_LOW_BATTERY:=used
+FEATURE_OPTIMIZED_SERVICE_LIST:=used
+FEATURE_VOD:=unused
+FEATURE_IP_VOD:=unused
+FEATURE_SHIM_2_0:=used
+FEATURE_DISABLE_INTERACTIVE_HOURGLASS:=used
+FEATURE_AR_REFACTORED:=used
+FEATURE_MEDIA_EXTENDER:=used
+FEATURE_IP_HTTP_TS_PLAYBACK:=used
+FEATURE_USBCOPY:=used
+FEATURE_ANIMAGIK:=used
+FEATURE_INTERACTIVE_APP:=used
+FEATURE_NETFRONT_BROWSER:=unused
+FEATURE_LEGACY_AND_ADV_BROWSER_SUPPORT:=unused
+FEATURE_TEMPERATURE_CONTROL:=unused
+FEATURE_DISK_SHORT_TEST:=unused
+FEATURE_AUTO_STANDBY:=unused
+FEATURE_PDL:=used
+FEATURE_ALL_SUBTITLING_SERVICES:=used
+FEATURE_GIRGIT_MANAGER:=used
+FEATURE_RESOURCE_POOL:=used
+FEATURE_GIRGIT_PERSISTENCE:=used
+FEATURE_CMCF_UCOS_EXTENSION:=used
+FEATURE_PUSH_INTERACTIVE:=used
+FEATURE_CORE_HD_SUBTITLE:=used
+FEATURE_IPV6_SUPPORT:=unused
+FEATURE_PVR_SUPPORT:=used
+# FEATURE_MR_DVR_SERVER:=used
+# FEATURE_MR_DVR_CLIENT:=used
+
+#This check needs to be removed when MediaShare starts using UPNP CMC
+ifeq ($(COMPDEV), used)
+FEATURE_MEDIA_EXTENDER:=unused
+FEATURE_UPNP_REMOTE_UI_SERVICE:=used
+FEATURE_UPNP_MEDIASERVER:=used
+FEATURE_PCDB_SUPPORT:=used
+FEATURE_UPNP_MEDIARENDERER:=used
+FEATURE_SERVICE_DB_MANAGER:=used
+else
+FEATURE_MEDIA_EXTENDER:=used
+FEATURE_UPNP_REMOTE_UI_SERVICE:=used
+FEATURE_UPNP_MEDIASERVER:=unused
+FEATURE_UPNP_MEDIARENDERER:=unused
+endif
+######################## PROJECT_FEATURE string #############################
+
+PROJECT_FEATURE:=
+PROJECT_FEATURE+=UPGRADE_TO_CDI_ISSUE_10:=used
+PROJECT_FEATURE+=FDCA_LENGTH_USED:=256
+PROJECT_FEATURE+=FEATURE_256COLORS_USED:=used
+PROJECT_FEATURE+=FEATURE_AMS:=used
+PROJECT_FEATURE+=FEATURE_APP_AMS:=used
+PROJECT_FEATURE+=FEATURE_APPLICATION_SIGNING:=unused
+PROJECT_FEATURE+=FEATURE_AZ_SEARCH:=unused
+PROJECT_FEATURE+=FEATURE_BISS:=unused
+PROJECT_FEATURE+=FEATURE_BMAIL:=used
+PROJECT_FEATURE+=FEATURE_BOOKMARKS:=unused
+PROJECT_FEATURE+=FEATURE_BORAZONE_FONT:=unused
+PROJECT_FEATURE+=FEATURE_CALLER_ID_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_CAM:=unused
+PROJECT_FEATURE+=FEATURE_DISK_SPINDOWN:=unused
+PROJECT_FEATURE+=FEATURE_DV3:=used
+PROJECT_FEATURE+=FEATURE_EIT_FAST_LOAD:=used
+PROJECT_FEATURE+=FEATURE_EMM_SWITCH_ON_COMPLETION:=unused
+PROJECT_FEATURE+=FEATURE_ENHANCED_BOOTLOADER:=used
+PROJECT_FEATURE+=FEATURE_EPG_FREEZE_ON_ITV_TRANSITION:=used
+PROJECT_FEATURE+=FEATURE_EPG_INFO_BITS:=used
+PROJECT_FEATURE+=FEATURE_EPGE_NVRAM_MAPPER:=unused
+PROJECT_FEATURE+=FEATURE_EPGE_NVRAM_TLV_FORMAT:=used
+PROJECT_FEATURE+=FEATURE_FONT_FUSION_FONT:=unused
+PROJECT_FEATURE+=FEATURE_GIF_IMAGE:=unused
+PROJECT_FEATURE+=FEATURE_HD_OSD:=used
+PROJECT_FEATURE+=FEATURE_HDSUPPORT:=used
+PROJECT_FEATURE+=FEATURE_HTML_JAVASCRIPTS:=used
+PROJECT_FEATURE+=FEATURE_IP_CALLBACK:=used
+PROJECT_FEATURE+=FEATURE_IP_OCT:=unused
+PROJECT_FEATURE+=FEATURE_IPTV:=unused
+PROJECT_FEATURE+=FEATURE_IVG:=used
+PROJECT_FEATURE+=FEATURE_IVG_BMAIL:=used
+PROJECT_FEATURE+=FEATURE_IVG_PHASE5:=used
+PROJECT_FEATURE+=FEATURE_IVG_SSF:=used
+PROJECT_FEATURE+=FEATURE_JPEG_IMAGE:=used
+PROJECT_FEATURE+=FEATURE_MANUAL_RECORDING:=unused
+PROJECT_FEATURE+=FEATURE_MOSAIC:=used
+PROJECT_FEATURE+=FEATURE_MULTI_OFFER:=unused
+PROJECT_FEATURE+=FEATURE_NVOD:=used
+PROJECT_FEATURE+=FEATURE_PANORAMA_FONT:=used
+PROJECT_FEATURE+=FEATURE_PNG_IMAGE:=used
+PROJECT_FEATURE+=FEATURE_PNGDECODE:=used
+PROJECT_FEATURE+=FEATURE_PPV:=used
+PROJECT_FEATURE+=FEATURE_PSEUDO_PF:=unused
+PROJECT_FEATURE+=FEATURE_PSTN_CALLBACK:=used
+PROJECT_FEATURE+=FEATURE_REMOTE_BOOKING:=used
+PROJECT_FEATURE+=FEATURE_SATCR:=unused
+PROJECT_FEATURE+=FEATURE_SERIES_LINK:=used
+PROJECT_FEATURE+=FEATURE_SINOTYPE_FONT:=unused
+PROJECT_FEATURE+=FEATURE_SPIN_LED:=unused
+PROJECT_FEATURE+=FEATURE_TELETEXT_MAGAZINE_DECODER:=unused
+PROJECT_FEATURE+=FEATURE_THERMAL_SHUTDOWN:=unused
+PROJECT_FEATURE+=FEATURE_THIRD_PARTY_SERVICES:=unused
+PROJECT_FEATURE+=FEATURE_TOKEN_PPV:=unused
+PROJECT_FEATURE+=FEATURE_XPUSH:=used
+PROJECT_FEATURE+=FEATURE_IP_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_IP_OIG_CLIENT:=used
+PROJECT_FEATURE+=FEATURE_IP_PDL:=used
+PROJECT_FEATURE+=FEATURE_ETHERNET_INTERFACE:=used
+PROJECT_FEATURE+=FEATURE_IP_SNTP:=used
+PROJECT_FEATURE+=FEATURE_RCU_LOW_BATTERY:=used
+PROJECT_FEATURE+=FEATURE_OPTIMIZED_SERVICE_LIST:=used
+PROJECT_FEATURE+=FEATURE_VOD:=unused
+PROJECT_FEATURE+=FEATURE_IP_VOD:=unused
+PROJECT_FEATURE+=FEATURE_INTERACTIVE_APP:=used
+PROJECT_FEATURE+=FEATURE_ANIMAGIK:=used
+PROJECT_FEATURE+=FEATURE_NETFRONT_BROWSER:=unused
+PROJECT_FEATURE+=FEATURE_LEGACY_AND_ADV_BROWSER_SUPPORT:=unused
+PROJECT_FEATURE+= FEATURE_TEMPERATURE_CONTROL:=unused
+PROJECT_FEATURE+= FEATURE_DISK_SHORT_TEST:=unused
+PROJECT_FEATURE+= FEATURE_AUTO_STANDBY:=unused
+PROJECT_FEATURE+=FEATURE_USBCOPY:=used
+PROJECT_FEATURE+=FEATURE_DISABLE_INTERACTIVE_HOURGLASS:=used
+PROJECT_FEATURE+= FEATURE_AR_REFACTORED:=used
+PROJECT_FEATURE+=FEATURE_MEDIA_EXTENDER:=used
+PROJECT_FEATURE+=FEATURE_IP_HTTP_TS_PLAYBACK:=used
+PROJECT_FEATURE+=FEATURE_PDL:=used
+PROJECT_FEATURE+=FEATURE_ALL_SUBTITLING_SERVICES:=used
+PROJECT_FEATURE+=FEATURE_IPV6_SUPPORT:=unused
+PROJECT_FEATURE+=FEATURE_GIRGIT_MANAGER:=used
+PROJECT_FEATURE+=FEATURE_RESOURCE_POOL:=used
+PROJECT_FEATURE+=FEATURE_GIRGIT_PERSISTENCE:=used
+PROJECT_FEATURE+=FEATURE_CMCF_UCOS_EXTENSION:=used
+PROJECT_FEATURE+=FEATURE_PUSH_INTERACTIVE:=used
+PROJECT_FEATURE+=FEATURE_CORE_HD_SUBTITLE:=used
+PROJECT_FEATURE+=FEATURE_PVR_SUPPORT:=used
+# PROJECT_FEATURE+=FEATURE_MR_DVR_SERVER:=used
+# PROJECT_FEATURE+=FEATURE_MR_DVR_CLIENT:=used
+
+ifeq ($(BDL), on)
+FEATURE_MHC_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_MHC_SUPPORT:=used
+
+FEATURE_BDL:=used
+PROJECT_FEATURE+=FEATURE_BDL:=used
+
+FEATURE_PVR_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_PVR_SUPPORT:=used
+endif
+
+ifeq ($(4K), on)
+
+FEATURE_4K_SECTOR_DRIVE:=used
+PROJECT_FEATURE+=FEATURE_4K_SECTOR_DRIVE:=used
+
+endif
+
+#This check needs to be removed when MediaShare starts using UPNP CMC
+ifeq ($(COMPDEV), used)
+PROJECT_FEATURE+=FEATURE_MEDIA_EXTENDER:=unused
+PROJECT_FEATURE+=FEATURE_UPNP_REMOTE_UI_SERVICE:=used
+PROJECT_FEATURE+=FEATURE_UPNP_MEDIASERVER:=used
+PROJECT_FEATURE+=FEATURE_PCDB_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_UPNP_MEDIARENDERER:=used
+PROJECT_FEATURE+=FEATURE_SERVICE_DB_MANAGER:=used
+else
+PROJECT_FEATURE+=FEATURE_MEDIA_EXTENDER:=used
+PROJECT_FEATURE+=FEATURE_UPNP_REMOTE_UI_SERVICE:=used
+PROJECT_FEATURE+=FEATURE_UPNP_MEDIASERVER:=unused
+PROJECT_FEATURE+=FEATURE_UPNP_MEDIARENDERER:=unused
+endif
+
+############################# Multi Room DVR defines #############################
+#  Note: enpab2 - 7335 target can act as MRDVR server & MRDVR client
+##################################################################################
+
+ifeq ($(MRDVR_PHASE_2), on)
+CMCF_INC_REQUIRED:=yes
+
+FEATURE_MR_DVR_SERVER:=used
+PROJECT_FEATURE+=FEATURE_MR_DVR_SERVER:=used
+
+FEATURE_MR_DVR_CLIENT:=used
+PROJECT_FEATURE+=FEATURE_MR_DVR_CLIENT:=used
+
+FEATURE_MR_DVR_SERVER_PH2:=used
+PROJECT_FEATURE+=FEATURE_MR_DVR_SERVER_PH2:=used
+
+FEATURE_MR_DVR_CLIENT_PH2=:used
+PROJECT_FEATURE+=FEATURE_MR_DVR_CLIENT_PH2:=used
+endif
+
+ifeq ($(MRDVR),on)
+
+CMCF_INC_REQUIRED:=yes
+
+FEATURE_MR_DVR_SERVER:=used
+PROJECT_FEATURE+=FEATURE_MR_DVR_SERVER:=used
+
+FEATURE_MR_DVR_CLIENT:=used
+PROJECT_FEATURE+=FEATURE_MR_DVR_CLIENT:=used
+endif
+
+ifeq ($(FEATURE_MR_DVR_SERVER), used)
+
+FEATURE_PCDB_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_PCDB_SUPPORT:=used
+
+FEATURE_UPNP_MEDIASERVER:=used
+PROJECT_FEATURE+=FEATURE_UPNP_MEDIASERVER:=used
+
+# COMPONENT_CC_DEFINES+=ENABLE_DEVICE_FILTER_MATCH
+COMPONENT_CC_DEFINES+=ENABLE_CD_SUPPORT
+COMPONENT_CC_DEFINES+=ENABLE_UPNP_WRAPPER
+
+PROJECT_DEFINES+=ENABLE_MR_DVR_SERVER
+PROJECT_DEFINES += XTVSER_FEATURE_SAM
+PROJECT_DEFINES += XTVSER_FEATURE_PCDB
+
+endif
+
+ifeq ($(FEATURE_MR_DVR_CLIENT), used)
+
+# COMPONENT_CC_DEFINES+=ENABLE_DEVICE_FILTER_MATCH
+COMPONENT_CC_DEFINES+=ENABLE_CD_SUPPORT
+COMPONENT_CC_DEFINES+=ENABLE_UPNP_WRAPPER
+
+PROJECT_DEFINES += XTVSER_FEATURE_SAM
+PROJECT_DEFINES+=ENABLE_MR_DVR_CLIENT
+
+endif
+
+ifeq ($(FEATURE_MR_DVR_SERVER_PH2), used)
+PROJECT_DEFINES += ENABLE_MR_DVR_SERVER_PH2
+endif
+
+ifeq ($(FEATURE_MR_DVR_CLIENT_PH2), used)
+PROJECT_DEFINES += ENABLE_MR_DVR_CLIENT_PH2
+endif
+
+ifeq ($(FEATURE_UPNP_REMOTE_UI_SERVICE), used)
+FEATURE_UPNP_REMOTE_UI_SERVICE:=used
+PROJECT_FEATURE+=FEATURE_UPNP_REMOTE_UI_SERVICE:=used
+PROJECT_DEFINES+=ENABLE_REMOTE_UI_SERVICE
+endif
+
+ifeq ($(FEATURE_UPNP_MEDIARENDERER), used)
+FEATURE_UPNP_MEDIARENDERER:=used
+PROJECT_FEATURE+=FEATURE_UPNP_MEDIARENDERER:=used
+endif
+
+#######################################################
+ifeq ($(BDL), on)
+FEATURE_MHC_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_MHC_SUPPORT:=used
+
+FEATURE_BDL:=used
+PROJECT_FEATURE+=FEATURE_BDL:=used
+
+FEATURE_PVR_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_PVR_SUPPORT:=used
+endif
+
+ifeq ($(PANORAMA),on)
+FEATURE_REMOTEDIAG_PANORAMA:=used
+PROJECT_FEATURE+=FEATURE_REMOTEDIAG_PANORAMA:=used
+endif
+
+ifeq ($(APP), droid)
+ifeq ($(SIMULCRYPT), on)
+PROJECT_DEFINES +=ENABLE_DROID_ENTRY
+endif
+endif
+
+######################## Core specific defines #############################
+
+CORE_CONFIGURATION_DEFINES:=HEAPSIZE=5*1024*1024
+CORE_CONFIGURATION_DEFINES+=EIT_MAX_CMM_MEM_USAGE=4*1024
+CORE_CONFIGURATION_DEFINES+=OFS_MAX_CACHE_SIZE=6*1024
+CORE_CONFIGURATION_DEFINES+=SUBTITLE_BUFFER_SIZE=127*1024
+CORE_CONFIGURATION_DEFINES+=MAX_NUM_CONCURRENT_OQTP_REQUESTS=26
+CORE_CONFIGURATION_DEFINES+=GFXTASK_USED
+CORE_CONFIGURATION_DEFINES+=XTVSER_CHAR_SET_UNICODE
+CORE_CONFIGURATION_DEFINES+=EITSC_CYCLE_TIME=300
+CORE_CONFIGURATION_DEFINES+=HTTP_SGW_USED
+CORE_CONFIGURATION_DEFINES+=PRINTF_SUPPORTED
+CORE_CONFIGURATION_DEFINES+=TRECK_DNS_TIMEOUT=1
+CORE_CONFIGURATION_DEFINES+=TRECK_DNS_RETRIES=3
+CORE_CONFIGURATION_DEFINES+=COMMON_XCONNECTION_ENHANCEMENT
+CORE_CONFIGURATION_DEFINES+=DVB_SUBTITLE_PAUSE_SUPPORT
+CORE_CONFIGURATION_DEFINES+=DBMAN_SEMS_DECOUPLE
+CORE_CONFIGURATION_DEFINES+=ENABLE_DEMUX_BUFFER_OVERFLOW_HANDLING
+CORE_CONFIGURATION_DEFINES+=RESCHEDULE_PAT_WHEN_SERVICE_PMT_NOT_FOUND
+CORE_CONFIGURATION_DEFINES+=EIT_DAYS_PER_CYCLE=1
+CORE_CONFIGURATION_DEFINES+=TRUST_EITSC_FLAG_FROM_SDT
+
+
+
+#ULive01148597: [CI]: Enable xdebug support in evolution for build command
+ifeq ($(XDEBUG), ON)
+PROJECT_FEATURE+=FEATURE_XDEBUG_RUNTIME_CONFIGURATION_SUPPORT:=used
+CORE_CONFIGURATION_DEFINES+=ENABLE_XDEBUG_SUPPORT
+endif
+
+
+#LOCAL_CMCF_DEFINES_FOR_COMPDEV is used only to enable CMCF related defines for multiples FDs... to avaoid duplicating all thsoe under different FDs
+ifeq ($(FEATURE_UPNP_REMOTE_UI_SERVICE), used)
+LOCAL_CMCF_DEFINES_FOR_COMPDEV=used
+endif
+
+ifeq ($(FEATURE_UPNP_MEDIASERVER), used)
+LOCAL_CMCF_DEFINES_FOR_COMPDEV=used
+COMPONENT_CC_DEFINES+=UMS_PRJ_USE_CDS
+COMPONENT_CC_DEFINES+=UMS_PRJ_USE_SRS
+COMPONENT_CC_DEFINES+=UMS_PRJ_MAX_NUM_CDS_PROPS=100
+COMPONENT_CC_DEFINES+=UMS_PRJ_MAX_NUM_CONTAINERS=3
+COMPONENT_CC_DEFINES+=UMS_PRJ_MAX_VENDOR_ST_VAR=1
+COMPONENT_CC_DEFINES+=UMS_PRJ_MAX_PROP_VAL_BUFSIZE=604
+COMPONENT_CC_DEFINES+=UMS_PRJ_MAX_LOC_ID_LEN=160
+COMPONENT_CC_DEFINES+=UMS_PRJ_MAX_CDS_ITEM_MD_SIZE=5120
+PROJECT_DEFINES+=MW_SERVICES_CD_MAX_SERVER_SESSIONS=4
+# PROJECT_DEFINES+=ENABLE_SERVICE_DB_MANAGER
+PROJECT_DEFINES+=ENABLE_EITDB_SUPPORT
+PROJECT_DEFINES+=ENABLE_UPNP_MEDIASERVER
+PROJECT_DEFINES+=ENABLE_PVR_PLUGIN
+endif
+
+ifeq ($(FEATURE_UPNP_MEDIARENDERER), used)
+LOCAL_CMCF_DEFINES_FOR_COMPDEV=used
+endif
+
+ifeq ($(LOCAL_CMCF_DEFINES_FOR_COMPDEV), used)
+CMCF_INC_SYSTEM_CONFIG=used
+CMCF_INC_SYSTEM_ITC=used
+CMCF_INC_SYSTEMUTIL_CTX=used
+CMCF_INC_SYSTEMUTIL_THREAD=used
+CMCF_INC_MEMMAN=used
+CMCF_INC_DIAG=used
+CMCF_INC_SYSTEMUTIL_MUTEX=used
+CMCF_INC_SYSTEMUTIL_XML=used
+CMCF_INC_SYSTEM_ALARM = used
+CMCF_INC_SYSTEM_TIME = used
+CMCF_INC_SYSTEMUTIL_DLIST = used
+CMCF_INC_SYSTEM_LANG = used
+CMCF_INC_SYSTEM_STRING = used
+CMCF_INC_SYSTEMUTIL_COND_VARIABLE=used
+CMCF_INC_SYSTEMUTIL_HASH=used
+CMCF_INC_DBENGINE:=used
+CMCF_INC_SYSTEM_LOCATOR=used
+COMPONENT_CC_DEFINES+=ENABLE_CD_SUPPORT
+endif
+
+######### This flag is used in build automation for CI #####################
+
+#ULive01148597: [CI]: Enable xdebug support in evolution for build command
+ifeq ($(XDEBUG), ON)
+CORE_CONFIGURATION_DEFINES+=ENABLE_XDEBUG_SUPPORT
+endif
+
+ifeq ($(BREAKPAD), on)
+PROJECT_FEATURE+=FEATURE_BREAKPAD:=used
+FEATURE_BREAKPAD:=used
+COMPONENT_CC_DEFINES+=ENABLE_BREAKPAD=on
+endif
+
+ifeq ($(FEATURE_IPV6_SUPPORT), used)
+CORE_CONFIGURATION_DEFINES+=DISABLE_TRECK_DNS_CLIENT
+else
+CORE_CONFIGURATION_DEFINES+=TRECK_DHCP_CLIENT_CDI
+endif
+
+ifeq ($(NFS_MOUNT), on)
+COMPONENT_CC_DEFINES+=DISABLE_IP_INIT_TO_ZERO_FOR_DEBUG
+COMPONENT_CC_DEFINES+=ENABLE_NFS_MOUNT_DBG
+endif
+
+######################## CASM specific defines #############################
+
+CORE_CONFIGURATION_DEFINES+=ALLOW_CLEAR_DSMCC
+CORE_CONFIGURATION_DEFINES+=ENABLE_CA_SET_LIMIT_FIX
+
+######################## XTV specific defines  ################################
+
+PROJECT_DEFINES += HIDE_DISK=70
+PROJECT_DEFINES += RELEASE_DISK=70
+PROJECT_DEFINES += XTVSER_CHAR_SET_UNICODE
+PROJECT_DEFINES += XTVSER_FEATURE_SUPPORT_1TB_HDD
+PROJECT_DEFINES += XTVSER_CONFIG_RB_STOP_IN_TWO_STEPS
+PROJECT_DEFINES += XTVSER_CONFIG_INTERNAL_DRIVE_DEVICE_NAME
+PROJECT_DEFINES += SUBTITLE_FINGERPRINT_SUPPORTED
+PROJECT_DEFINES += MULTIPLE_GO_SUPPORTED
+PROJECT_DEFINES += XTVSER_CONFIG_USBCOPY_DEVICE='\"/dev/sdb1\"'
+PROJECT_DEFINES += XTVSER_ENBL_INTERNAL_RB_CLEANUP_NOTFICATION
+
+XTVSER_CONFIG_RB_STOP_IN_TWO_STEPS:=true
+XTVSER_CONFIG_USBCOPY_DEVICE='\"/dev/sdb1\"'
+
+######################## GRAPHICS specific defines  ################################
+
+PLATFORM_GRAPHICS_CPU_CACHE:=used
+PLATFORM_GRAPHICS_ENABLE_HDOSD_AUTOFIT_TO_SD:=used
+PLATFORM_GRAPHICS_ST_RENDER_MODE_AUTO:=used
+PLATFORM_GRAPHICS_MEMORY_CACHE:=used
+PLATFORM_GRAPHICS_AUTO_FONT_HINTING:=used
+GRAPHICS_ENABLE_ANIMATION_PLANE_OPTIMIZATION:=used
+PROJECT_DEFINES += GRAPHICS_ENABLE_ANIMATION_PLANE_OPTIMIZATION=used
+
+
+ifeq ($(USE_FRAMEWORK_EPG), yes)
+PLATFORM_GRAPHICS_DYNAMIC_CONTIG_MEMORY_SIZE=10*1024*1024
+PLATFORM_GRAPHICS_PANORAMA_RIGHT_TO_LEFT_LANG_SUPPORT=used
+PLATFORM_GRAPHICS_SYNC_REFRESH_FLIP_MODEL:=used
+PLATFORM_GRAPHICS_REFRESH_TIMEOUT_TICKS:=3
+PLATFORM_GRAPHICS_REFRESH_FORCED_DELAY_IN_TICKS:=1
+PLATFORM_GRAPHICS_UNDERLINE_OFFSET:=3
+PLATFORM_GRAPHICS_UNDERLINE_THICKNESS:=3
+PLATFORM_GRAPHICS_ENABLE_FORCE_RTL_DIRECTION:=used
+PLATFORM_GRAPHICS_3RD_PARTY_FONTCACHE_SIZE_IN_BYTES=0x14000
+PLATFORM_GRAPHICS_IMAGE_CACHE_RESERVED_SIZE_IN_BYTES:=0x800000
+PROJECT_FEATURE+=PLATFORM_GRAPHICS_IMAGE_CACHE_RESERVED_SIZE_IN_BYTES:=0x800000
+else
+PLATFORM_GRAPHICS_DYNAMIC_CONTIG_MEMORY_SIZE=5*1024*1024
+PLATFORM_GRAPHICS_IMAGE_CACHE_RESERVED_SIZE_IN_BYTES:=0x500000
+PROJECT_FEATURE+=PLATFORM_GRAPHICS_IMAGE_CACHE_RESERVED_SIZE_IN_BYTES:=0x500000
+endif
+
+######################## Engine specific defines  ################################
+
+PLATFORM_API:=40
+PLATFORM_HDI:=40
+PLATFORM_CPU:=CPU_LITTLE_ENDIAN
+PLATFORM_API_BROADCOM:=40 BROADCOM
+PLATFORM_CUSTOM_JAVA_HEAP_SIZE_KBYTES:=1500
+PLATFORM_EXCLUDE_DEPRECATED_API:=EXCLUDE_DEPRECATED_API
+PLATFORM_GRAPHICS_UNKNOWN_CHARACTER=63
+ENGINE_CONFIGURATION_DEFINES:=USE_CLASS_HASHTABLE
+ENGINE_CONFIGURATION_DEFINES+=NVRAM_MANAGER_SUPPORTED
+ENGINE_CONFIGURATION_DEFINES+=CUSTOM_JAVA_HEAP_SIZE_KBYTES=1500
+ENGINE_CONFIGURATION_DEFINES+=MULTIPLE_GO_SUPPORTED
+ENGINE_CONFIGURATION_DEFINES+=XTVSER_CONFIG_PROJECT_NCU
+#ENGINE_CONFIGURATION_DEFINES+=BLOCKED_PLAYBACK_FIX
+ENGINE_CONFIGURATION_DEFINES+=ITVE_HYBRID_RETURNPATH
+ENGINE_CONFIGURATION_DEFINES+=USE_INT_PSTN
+
+ifeq ($(FEATURE_MEDIA_EXTENDER), used)
+CMCF_INC_REQUIRED:=yes
+COMPONENT_CC_DEFINES += ENABLE_MEDIA_EXTENDER
+COMPONENT_CC_DEFINES += ENABLE_DEVICE_FILTER_MATCH
+endif
+
+ifeq ($(FEATURE_IPV6_SUPPORT), used)
+CORE_CONFIGURATION_DEFINES+=DISABLE_TRECK_DNS_CLIENT
+else
+CORE_CONFIGURATION_DEFINES+=TRECK_DHCP_CLIENT_CDI
+endif
+######################## SHIM specific defines  ################################
+
+SHIM_XINIT_USED:=used
+SHIM_ONE_TUNERS:=unused
+SHIM_SAMSARA:=unused
+SHIM_MS_STUBS:=unused
+PLATFORM_NUM_FRONTEND_DEVICES:=2
+FRONT_END:=SAT
+
+export PROJECT_FEATURE:=$(PROJECT_FEATURE)
+
+ifeq ($(FEATURE_BDL), used)
+CMCF_INC_SYSTEMUTIL_CTX=used
+CMCF_INC_SYSTEMUTIL_THREAD=used
+CMCF_INC_SYSTEMUTIL_MUTEX=used
+CMCF_INC_SYSTEM_CONFIG=used
+CMCF_INC_SYSTEM_ITC=used
+CMCF_INC_MEMMAN=used
+CMCF_INC_SYSTEM_ALARM = used
+CMCF_INC_SYSTEM_TIME = used
+CMCF_INC_DIAG=used
+CMCF_INC_DBENGINE:=used
+endif
+
+ifeq ($(FEATURE_REMOTEDIAG_PANORAMA), used)
+CMCF_INC_SYSTEMUTIL_CTX=used
+CMCF_INC_SYSTEMUTIL_THREAD=used
+CMCF_INC_SYSTEMUTIL_MUTEX=used
+CMCF_INC_SYSTEMUTIL_DLIST=used
+CMCF_INC_SYSTEM_ITC=used
+CMCF_INC_MEMMAN=used
+CMCF_INC_DIAG=used
+CMCF_INC_DBENGINE=used
+CMCF_INC_SYSTEM_ALARM=used
+CMCF_INC_SYSTEM_TIME=used
+CMCF_INC_SYSTEM_CONFIG=used
+MHC_HTTP_WRAPPER_USES:=HTTP_LIBCURL
+
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_MK_PROJ=evolution
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_MK_MW=evo
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_CC_MW_evo
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_MK_CFG_RPA_069=yes
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_MK_CFG_CNR_LIB=rnc
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_MK_DBE_SAMPLER=YES
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_MK_CFG_SUPPORT_ADD_REMOVE_OBJECT_RPC=YES
+COMPONENT_CC_INHERITABLE_DEFINES +=PAN_DYNAMIC_DM=YES
+
+COMPONENT_CC_DEFINES += $(COMPONENT_CC_INHERITABLE_DEFINES)
+
+CORE_CONFIGURATION_DEFINES+=BFS_MAX_MEMORY_ALLOCATED=1*1024*1024
+
+endif
+
+#ULive00995227: [CI ] [Evo - Bharthi] - STB reboots on entering PVR Setup screen
+FEATURE_XTV_TWO_STEP_INIT:=unused
+PROJECT_FEATURE+=FEATURE_XTV_TWO_STEP_INIT:=unused
+
+# Simulcrypt
+ifeq ($(SIMULCRYPT), on)
+COMPONENT_CC_DEFINES+=SIMULCRYPT_ON
+endif
+
+ifeq ($(UOD) ,on)
+
+FEATURE_GLOBAL_SEARCH:=used
+PROJECT_FEATURE+=FEATURE_GLOBAL_SEARCH:=used
+
+FEATURE_RICH_METADATA:=used
+PROJECT_FEATURE+=FEATURE_RICH_METADATA:=used
+
+FEATURE_IP_CMDC_CLIENT:=used
+PROJECT_FEATURE+=FEATURE_IP_CMDC_CLIENT:=used
+
+FEATURE_PCDB_SUPPORT:=unused
+PROJECT_FEATURE+=FEATURE_PCDB_SUPPORT:=unused
+
+CMCF_INC_REQUIRED:=yes
+
+PROJECT_DEFINES += MW_SERVICES_GSA_MEMORY_POOL_SIZE=1*1024*1024
+PROJECT_DEFINES += MW_SERVICES_GSA_MAX_QUERY_SESSIONS=3
+PROJECT_DEFINES += MW_SERVICES_GSA_DEF_MAX_SEARCH_RESULTS_PER_SESSION=10
+PROJECT_DEFINES += MW_SERVICES_GSA_DEF_MAX_AC_RESULTS_PER_SESSION=10
+PROJECT_DEFINES += MW_SERVICES_CONTENT_IDENTIFIER_MAX_LEN=96
+PROJECT_DEFINES += ENABLE_GSA_SUPPORT
+PROJECT_DEFINES += EVOLUTION_GSA_CONFIG
+
+# size in KBs. CMCF_SYSTEMSTRING_MEM_SIZE is the total memory allocated, SYSTEMSTRING_MAX_POOL_SIZE actually project needs
+PROJECT_DEFINES +=CMCF_SYSTEMSTRING_MEM_SIZE=384
+PROJECT_DEFINES +=CMCF_SYSTEMLOCATOR_MEM_SIZE=32
+
+# size configured in bytes
+PROJECT_DEFINES +=SYSTEMSTRING_MAX_POOL_SIZE=65536*3
+PROJECT_DEFINES +=SYSTEMLOCATOR_MAX_POOL_SIZE=32768
+
+# in KBs. See the FD card for details >= POOL_SIZE in cmdc.cfg
+PROJECT_DEFINES +=CMDC_CLIENT_MEM_USAGE=524
+
+# GSA_CMDC_PLUGIN_MEM_USAGE should be >= POOL_SIZE in gsa_cmdc_plugin.cfg
+PROJECT_DEFINES +=GSA_CMDC_PLUGIN_MEM_USAGE=50
+
+# MDM_RMD_MEM_USAGE should be >= MDM_MEM_POOL_SIZE in mdm.cfg
+PROJECT_DEFINES +=MDM_RMD_MEM_USAGE=1
+
+#This is for max number of GSA PLUGINS
+PROJECT_DEFINES+=MW_SERVICES_GSA_MAX_NUM_OF_PLUGINS=5
+
+# This is for max number of Auto Complete sessions
+PROJECT_DEFINES +=MW_SERVICES_GSA_MAX_AC_SESSIONS=2
+
+# This is for max number of search sessions
+PROJECT_DEFINES +=MW_SERVICES_GSA_MAX_SEARCH_SESSIONS=5
+
+# IP address of the CMDC server. This should come from OCT table, to be implemented
+#PROJECT_DEFINES+=PROJECT_DEFINED_CMDC_SERVER_LOCATION='\"http://10.201.253.101:8085\"'
+
+endif
+
+############################# Global Search defines #############################
+ifeq ($(GSA) ,on)
+
+FEATURE_GLOBAL_SEARCH:=used
+PROJECT_FEATURE+=FEATURE_GLOBAL_SEARCH:=used
+
+FEATURE_RICH_METADATA:=used
+PROJECT_FEATURE+=FEATURE_RICH_METADATA:=used
+
+FEATURE_IP_CMDC_CLIENT:=used
+PROJECT_FEATURE+=FEATURE_IP_CMDC_CLIENT:=used
+
+FEATURE_PCDB_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_PCDB_SUPPORT:=used
+
+CMCF_INC_REQUIRED:=yes
+
+PROJECT_DEFINES += MW_SERVICES_GSA_MEMORY_POOL_SIZE=1*1024*1024
+PROJECT_DEFINES += MW_SERVICES_GSA_MAX_QUERY_SESSIONS=3
+PROJECT_DEFINES += MW_SERVICES_GSA_DEF_MAX_SEARCH_RESULTS_PER_SESSION=10
+PROJECT_DEFINES += MW_SERVICES_GSA_DEF_MAX_AC_RESULTS_PER_SESSION=10
+PROJECT_DEFINES += MW_SERVICES_CONTENT_IDENTIFIER_MAX_LEN=96
+PROJECT_DEFINES += ENABLE_GSA_SUPPORT
+PROJECT_DEFINES += EVOLUTION_GSA_CONFIG
+
+# size in KBs. CMCF_SYSTEMSTRING_MEM_SIZE is the total memory allocated, SYSTEMSTRING_MAX_POOL_SIZE actually project needs
+PROJECT_DEFINES +=CMCF_SYSTEMSTRING_MEM_SIZE=384
+PROJECT_DEFINES +=CMCF_SYSTEMLOCATOR_MEM_SIZE=32
+
+# size configured in bytes
+PROJECT_DEFINES +=SYSTEMSTRING_MAX_POOL_SIZE=65536*3
+PROJECT_DEFINES +=SYSTEMLOCATOR_MAX_POOL_SIZE=32768
+
+# in KBs. See the FD card for details >= POOL_SIZE in cmdc.cfg
+PROJECT_DEFINES +=CMDC_CLIENT_MEM_USAGE=524
+
+# GSA_CMDC_PLUGIN_MEM_USAGE should be >= POOL_SIZE in gsa_cmdc_plugin.cfg
+PROJECT_DEFINES +=GSA_CMDC_PLUGIN_MEM_USAGE=50
+
+# MDM_RMD_MEM_USAGE should be >= MDM_MEM_POOL_SIZE in mdm.cfg
+PROJECT_DEFINES +=MDM_RMD_MEM_USAGE=1
+
+#This is for max number of GSA PLUGINS
+PROJECT_DEFINES+=MW_SERVICES_GSA_MAX_NUM_OF_PLUGINS=5
+
+# This is for max number of Auto Complete sessions
+PROJECT_DEFINES +=MW_SERVICES_GSA_MAX_AC_SESSIONS=2
+
+# This is for max number of search sessions
+PROJECT_DEFINES +=MW_SERVICES_GSA_MAX_SEARCH_SESSIONS=5
+
+# IP address of the CMDC server. This should come from OCT table, to be implemented
+#PROJECT_DEFINES+=PROJECT_DEFINED_CMDC_SERVER_LOCATION='\"http://10.201.253.101:8085\"'
+
+endif
+
+ifeq ($(JAVAEPG_DEBUGGING), on)
+FEATURE_MCHAI_DEBUGGER:=used
+PROJECT_FEATURE+=FEATURE_MCHAI_DEBUGGER:=used
+endif
+
+ifeq ($(XDEBUG), ON)
+FEATURE_XDEBUG_RUNTIME_CONFIGURATION_SUPPORT:=used
+PROJECT_FEATURE+=FEATURE_XDEBUG_RUNTIME_CONFIGURATION_SUPPORT:=used
+CORE_CONFIGURATION_DEFINES+=ENABLE_XDEBUG_SUPPORT
+export XDEBUG_EPG := ON
+endif
+
+ifeq ($(D2D),ON)
+export XDEBUG_EPG := ON
+endif
+
+ifeq ($(FEATURE_PCDB_SUPPORT), used)
+CORE_CONFIGURATION_DEFINES+=BFS_MAX_MEMORY_ALLOCATED=1*1024*1024
+CORE_CONFIGURATION_DEFINES+=PCDB_MAX_MEMORY_ALLOCATED=750*1024
+endif
+
+ifeq ($(CMCF_INC_REQUIRED), yes)
+CMCF_INC_SYSTEMUTIL_MUTEX:=used
+CMCF_INC_SYSTEMUTIL_DLIST:=used
+CMCF_INC_DIAG:=used
+CMCF_INC_SYSTEM_ITC:=used
+CMCF_INC_SYSTEM_ALARM:=used
+CMCF_INC_SYSTEM_STRING:=used
+CMCF_INC_SYSTEM_LOCATOR:=used
+CMCF_INC_MEMMAN:=used
+CMCF_INC_SYSTEMUTIL_CTX:=used
+CMCF_INC_SYSTEM_TIME:=used
+CMCF_INC_SYSTEM_LANG:=used
+CMCF_INC_SYSTEMUTIL_THREAD:=used
+CMCF_INC_SYSTEM_CONFIG:=used
+CMCF_INC_DBENGINE:=used
+CMCF_INC_SYSTEMUTIL_HASH:=used
+CMCF_INC_SYSTEMUTIL_XML=used
+CMCF_INC_SYSTEMUTIL_COND_VARIABLE=used
+endif
+
+ifeq ($(NONTS), on)
+FEATURE_NONTS_PLAYBACK:=used
+PROJECT_FEATURE+=FEATURE_NONTS_PLAYBACK:=used
+endif
+ifeq ($(FEATURE_NONTS_PLAYBACK), used)
+CMCF_INC_DIAG=used
+endif
+
+# PROJECT_DEFINES +=UCOS_WRAP_DBG_RESOURCE_SNAPSHOT=1
+
+###################
+# End of Makefile #
+###################
+
+
+
+#@#@#@XTV_Tools_VOB/xtvharm_g4/make_LLT
+#!/bin/bash
+BUILD_TYPE=$1
+TARGET=$2
+LLT_CLIENT=$3
+OPERATION=$4
+echo "BUILD_TYPE $BUILD_TYPE"
+echo "TARGET $TARGET"
+echo "LLT_CLIENT $LLT_CLIENT"
+SHIFT_PARAMS=3
+CLIENT_DEFINES=""
+xsl_file_location=`pwd`/target/src/LLT_RESULTS.xsl
+xtvharm_g4_target_src=`pwd`/target/src 
+LLT_DRM_CFG_file_location=`pwd`/target/src/LLT_DRM.cfg 
+echo "xsl_file_location $xsl_file_location"   
+vobs_dir=`pwd |sed 's/\/vobs\/.*/\/vobs/'|sed 's/\(.*\/views\/[^\/]*\).*/\1/'`
+cd $vobs_dir/MHC_BUILD/MHC_BuildTree  
+
+case $OPERATION in 
+	clean | CLEAN )
+	    echo "Clean was done"
+		rm -rf ./build/$TARGET/harmg4/$BUILD_TYPE
+		SHIFT_PARAMS=4
+		;;    
+	 
+esac
+
+case $LLT_CLIENT in
+	 MS_CUNIT)
+	    echo "Compiling LLT For MS_CUNIT client"
+		CLIENT_DEFINES="LLT_CLIENT=MS_CUNIT"  
+		
+		;;
+		LLT)
+	    echo "Compiling standard LLT"
+		;;
+		*)
+		echo "Error- Client: $LLT_CLIENT is not supported!!! " 
+		exit
+		;; 
+	
+esac
+
+shift $SHIFT_PARAMS
+	   ARGS=$*
+case $TARGET in 
+	enpab2 )  
+   		
+	  echo      "Calling:" 
+	  echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 LOOK=evo12 VOD=off PDL=on NONTS=on LINK_TYPE=static  NDS_BUILD_SYSTEM=EVOLUTION NDS_PLATFORM_ENDIAN=LittleEndian CDI_ISSUE_10_SUPPORT=true  LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true    META_TEST_SUPPORT=true LLT_TESTING=NON_TS COMPILER_ROOT=$vobs_dir/MOROS/BLD_ADB_BCM_MIPS4K_LNUX_DBS_03/platform_cfg/linux/compiler/mips4k_gcc_x86_linux_04 ARCH=mips STANDALONE=YES LLT_INDEPENDENT_FLM=true $CLIENT_DEFINES $ARGS"
+	  ./make_mor $BUILD_TYPE $TARGET APP=harmg4 LOOK=evo12 VOD=off PDL=on NONTS=on LINK_TYPE=static  NDS_BUILD_SYSTEM=EVOLUTION NDS_PLATFORM_ENDIAN=LittleEndian CDI_ISSUE_10_SUPPORT=true  LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true    META_TEST_SUPPORT=true LLT_TESTING=NON_TS COMPILER_ROOT=$vobs_dir/MOROS/BLD_ADB_BCM_MIPS4K_LNUX_DBS_03/platform_cfg/linux/compiler/mips4k_gcc_x86_linux_04 ARCH=mips STANDALONE=YES LLT_INDEPENDENT_FLM=true $CLIENT_DEFINES $ARGS
+	  make_result=$?
+      build_NDS_bin_folder=`pwd`/build/enpab2/harmg4/$BUILD_TYPE/ADB_BCM_MIPS4K_LNUX_DBS_03/fs/NDS/bin
+	      
+      MS_CFG=$build_NDS_bin_folder/../config/MS.CFG;  
+      chmod 777 $MS_CFG;
+	  while read line;
+	  do 
+	
+		case $line in
+		    MaxUserContentPlaybacks=0)
+		       echo -e "MaxUserContentPlaybacks=1"
+	   
+		    ;;
+		    *)
+		       echo -e "$line"; 
+		    ;;
+		esac
+	  done <$MS_CFG >TEMP_MS_CFG;
+	  rm $MS_CFG;
+	  cp TEMP_MS_CFG $MS_CFG;
+		  
+	;;
+	aozhypb2 )  
+   		
+          echo      "Calling:" 
+	  echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 VERIF=real CDI_ISSUE_10_SUPPORT=true FRONT_END_TYPE=SATELLITE LOOK=aura PDL=off DVRLITE=on VOD=off IP_MDU=on AMS=on PHASE_4C=on GSA=on LLT=on META_TEST_SUPPORT=true DT=_d2s_only MS_FLM_SIM=true EOF_NOTIFICATION_IS_SUPPORTED=true FEATURE_SHIM_2_0=used CUSTOMER_NAME:=JEPG_EVOLUTION_PROJECTS/EVOLUTION/PVR SOFTWARE_VERSION=E.3.9.01.HYBRIDDVRLite.5B LLT_TESTING=DRM $CLIENT_DEFINES $ARGS"
+	  ./make_mor $BUILD_TYPE $TARGET APP=harmg4 VERIF=real CDI_ISSUE_10_SUPPORT=true FRONT_END_TYPE=SATELLITE LOOK=aura PDL=off DVRLITE=on VOD=off IP_MDU=on AMS=on PHASE_4C=on GSA=on LLT=on META_TEST_SUPPORT=true DT=_d2s_only MS_FLM_SIM=true EOF_NOTIFICATION_IS_SUPPORTED=true FEATURE_SHIM_2_0=used CUSTOMER_NAME:=JEPG_EVOLUTION_PROJECTS/EVOLUTION/PVR SOFTWARE_VERSION=E.3.9.01.HYBRIDDVRLite.5B LLT_TESTING=DRM $CLIENT_DEFINES $ARGS
+          make_result=$?
+	  build_NDS_bin_folder=`pwd`/build/aozhypb2/harmg4/$BUILD_TYPE/PACE_BCM_MIPS4K_LNUX_ASTRO_02/fs/NDS/bin
+	  cp $LLT_DRM_CFG_file_location $build_NDS_bin_folder
+	;;
+        vtppb3 ) 
+	  echo      "Calling:" 
+          echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true   MS_FLM_SIM=true   META_TEST_SUPPORT=true SOFTWARE_VERSION=I.1.0.001 NDS_SW_VER=I10 IP_PDL=on IP_FE=on Hybrid=on  CMDC=on BALTIC=on PDL=on VOD=off QUALITY_CHECK=OFF LLT_TESTING=OTT OTT=on $CLIENT_DEFINES $ARGS"	
+	  ./make_mor $BUILD_TYPE $TARGET APP=harmg4 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true   MS_FLM_SIM=true   META_TEST_SUPPORT=true SOFTWARE_VERSION=I.1.0.001 NDS_SW_VER=I10 IP_PDL=on IP_FE=on Hybrid=on  CMDC=on BALTIC=on PDL=on VOD=off QUALITY_CHECK=OFF LLT_TESTING=OTT OTT=on $CLIENT_DEFINES $ARGS	
+          make_result=$?
+	  build_NDS_bin_folder=`pwd`/build/vtppb3/harmg4/$BUILD_TYPE/PACE_BCM_MIPS4K_LNUX_VIASAT_04/fs/NDS/bin    
+	;;
+	*)
+	  echo "$TARGET  target compilation is not supported yet" 
+	  exit
+	;;  
+esac
+
+cp $xsl_file_location $build_NDS_bin_folder 
+mkdir $build_NDS_bin_folder/../CI
+cp $xtvharm_g4_target_src/stop.sh $build_NDS_bin_folder/../CI/
+cp $xtvharm_g4_target_src/$TARGET.run $build_NDS_bin_folder/../CI/ 
+if [ $TARGET = "vtppb3" ]; then
+   cp $xtvharm_g4_target_src/../kernels/vtppb3/vmlinuz $build_NDS_bin_folder/../CI/ 
+fi
+
+exit $make_result
