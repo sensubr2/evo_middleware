@@ -3,6 +3,7 @@
 
        <suite name="booking" desc="To test the scenario releated to Booking(Reminders)" enable="true">
                 <testcase name="S2_T1_BookReminderDelSortTestCase" enable="true" desc="Future event reminder bookings ,deletion and get booked list based on sorttype for booking types REMIND and AUTO TUNE REMIND" />
+				<testcase name="S2_T2_AutoTuneReminderTestCase" enable="true" desc="Auto tune reminders" />
        </suite>
 
 </project>

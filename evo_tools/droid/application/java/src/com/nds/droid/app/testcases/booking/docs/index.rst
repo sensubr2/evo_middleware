@@ -8,7 +8,7 @@ EVP L3 Test Plan Documentation
    :caption: Contents:
 
    S2_T1_BookReminderDelSortTestCase
-   
+   S2_T2_AutoTuneReminderTestCase
 
 Welcome to the documentation for the EVP L3 Reminderbooking test plan. This documentation provides details about the test cases and procedures for validating the functionality of various scearios.
 

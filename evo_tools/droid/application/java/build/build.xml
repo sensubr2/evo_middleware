@@ -157,9 +157,50 @@
 	
   <!-- End of feature-based conditions -->
 
+  <!-- Preprocessor integration: use a local Preprocessor.jar placed in this build folder.
+       Please copy Preprocessor.jar into ${basedir}/Preprocessor.jar (one-time). The build will
+       fail with a clear message if the jar is missing. -->
+  <property name="run.preprocessor" value="true"/>
+  <property name="preprocessor.local.jar" location="${basedir}/Preprocessor.jar"/>
+  <!-- Arguments passed to the Preprocessor main. These are configurable. -->
+  <property name="preprocessor.type" value="${basedir}"/>
+  <property name="preprocessor.propPath" value="${basedir}/.."/>
+  <property name="preprocessor.buildToolPath" value=""/>
+  <!-- We will preprocess a copy of sources to avoid modifying originals (like epgengine does) -->
+  <property name="preprocessed.dir" location="${build}/preprocessed" />
+  <property name="preprocessor.srcFolder" value="${src}"/>
+  <property name="preprocessor.featureDefines" value="FEATURE_ALL"/>
+  <property name="preprocessor.target" value="${buildenvironment.TARGET}"/>
+
+  <available property="preprocessor.jar.exists.local" file="${preprocessor.local.jar}" />
+
+  <target name="preprocess" if="run.preprocessor">
+    <echo>Running Java source preprocessor (feature block handling)...</echo>
+    <fail unless="preprocessor.jar.exists.local">Preprocessor.jar not found at ${preprocessor.local.jar}. Please copy Preprocessor.jar into the droid application java build folder and re-run the build.</fail>
+    <echo message="Using Preprocessor jar at ${preprocessor.local.jar}" />
+    <!-- Copy sources to a preprocessed directory, then run the Preprocessor on the copy.
+         This keeps original ${src} files untouched (matches epgengine behavior). -->
+    <delete dir="${preprocessed.dir}" />
+    <mkdir dir="${preprocessed.dir}" />
+    <copy todir="${preprocessed.dir}" filtering="true">
+      <fileset dir="${preprocessor.srcFolder}">
+        <include name="**/*.java"/>
+      </fileset>
+    </copy>
+    <java jar="${preprocessor.local.jar}" fork="true" failonerror="true">
+      <arg value="${preprocessor.type}" />
+      <arg value="${preprocessor.propPath}" />
+      <arg value="${preprocessor.buildToolPath}" />
+      <arg value="${preprocessed.dir}" />
+      <arg value="${preprocessor.featureDefines}" />
+      <arg value="${preprocessor.target}" />
+    </java>
+  </target>
+
   <!-- Create output directory for compiled classes -->
   <target name="init">
     <mkdir dir="${build}/ant" />
+    <mkdir dir="${preprocessed.dir}" />
   </target>
 
   <!-- Clean previous build artifacts -->
@@ -194,10 +235,11 @@
 
   <!-- Main build target: compiles, packages, and prepares output -->
   <target name="build"
-          depends="clean, generate-run-links, init, copyTestApp">
+    depends="clean, generate-run-links, init, copyTestApp, preprocess">
 
     <!-- Compile Java sources, including testcases and always-needed files -->
-    <javac srcdir="${src}"
+  <!-- Compile from the preprocessed copy so original sources are not modified by preprocessing -->
+  <javac srcdir="${preprocessed.dir}"
            destdir="${build}/ant"
            target="1.1"
            bootclasspath="${classeszip} ; ${droidjar}"
@@ -234,7 +276,7 @@
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
       <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE "/>
       <include name="**/testcases/streamState/**" if="PVR_TEST_SUITE_ENABLE "/>
-      <include name="**/testcases/booking/**" if="PVR_TEST_SUITE_ENABLE" />
+      <include name="**/testcases/booking/**"/>
 
     </javac>
 

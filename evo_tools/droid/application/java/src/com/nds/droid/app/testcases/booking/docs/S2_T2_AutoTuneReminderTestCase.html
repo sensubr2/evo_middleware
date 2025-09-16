@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2_T2_AutoTuneReminderTestCase Test Case Details &mdash; EVP_L3 Test Plan</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="EVP L3 Test Plan Documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">S2_T2_AutoTuneReminderTestCase Test Case Details</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#test-case-s2-t2-autotuneremindertestcase">Test Case: S2_T2_AutoTuneReminderTestCase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#detailed-descriptions-of-methods">Detailed Descriptions of Methods</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S2_T2_AutoTuneReminderTestCase Test Case Details</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/S2_T2_AutoTuneReminderTestCase.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="s2-t2-autotuneremindertestcase-test-case-details">
+<span id="s2-t2-autotuneremindertestcase-test-details"></span><h1>S2_T2_AutoTuneReminderTestCase Test Case Details<a class="headerlink" href="#s2-t2-autotuneremindertestcase-test-case-details" title="Permalink to this heading"></a></h1>
+<p>This document provides a concise overview of the <code class="docutils literal notranslate"><span class="pre">S2_T2_AutoTuneReminderTestCase</span></code>, including scope, test steps, and implementation notes.</p>
+<section id="test-case-s2-t2-autotuneremindertestcase">
+<h2>Test Case: S2_T2_AutoTuneReminderTestCase<a class="headerlink" href="#test-case-s2-t2-autotuneremindertestcase" title="Permalink to this heading"></a></h2>
+</section>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Test Objectives</p></td>
+<td><ul class="simple">
+<li><p>Verify REMINDER and TUNE notification handling for AUTO_TUNE_REMIND bookings.</p></li>
+<li><p>Validate deletion of reminders and acceptance (auto-tune) flows.</p></li>
+<li><p>Ensure proper cleanup and diagnostic logging including stacktraces.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Booking Types Covered</p></td>
+<td><ul class="simple">
+<li><p>AUTO_TUNE_REMIND (<code class="docutils literal notranslate"><span class="pre">BookingType.AUTO_TUNE_REMIND</span></code>)</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Assumptions</p></td>
+<td><ul class="simple">
+<li><p>ReminderOperartion helpers are available to select future events.</p></li>
+<li><p>Listener callbacks may be delayed; tests book in init to reduce races.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-steps-and-descriptions">
+<h2>Test Steps and Descriptions<a class="headerlink" href="#test-steps-and-descriptions" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test Step</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Initialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Register reminder listener and clear existing reminders.</p></li>
+<li><p>Configure DisplayControl reminder lead time and enable auto-tune.</p></li>
+<li><p>Book a future event for REMIND and commit (scenario 1).</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Scenario 1: REMINDER (cancel)</p></td>
+<td><ol class="arabic simple">
+<li><p>Wait for REMINDER notification; listener stores event reference.</p></li>
+<li><p>Simulate user cancel by deleting the reminder.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Scenario 2: TUNE (accept)</p></td>
+<td><ol class="arabic simple">
+<li><p>Book a second future event for AUTO_TUNE_REMIND in execute and commit.</p></li>
+<li><p>Wait for TUNE notification and simulate user acceptance (setEventBookingAccepted).</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Uninitialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Deregister listener and delete all reminders to cleanup.</p></li>
+</ol>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="detailed-descriptions-of-methods">
+<h2>Detailed Descriptions of Methods<a class="headerlink" href="#detailed-descriptions-of-methods" title="Permalink to this heading"></a></h2>
+<ul>
+<li><p><strong>init(String id, TestCaseParam param)</strong></p>
+<p>Initializes test: registers listener, clears reminders, configures system controls and books scenario 1 event in init.</p>
+</li>
+<li><p><strong>execute()</strong></p>
+<p>Validates scenario 1 by deleting the notified event; books scenario 2 and validates acceptance.</p>
+</li>
+<li><p><strong>ReminderListenerImpl.reminderNotification()</strong></p>
+<p>Listener sets separate references for REMINDER and TUNE notifications so execute can act on them.</p>
+</li>
+<li><p><strong>unInit()</strong></p>
+<p>Performs cleanup and sets overall PASS/FAIL based on testCasePassed.</p>
+</li>
+</ul>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="EVP L3 Test Plan Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Synamedia Pvt Ltd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

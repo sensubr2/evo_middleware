@@ -66,6 +66,10 @@ public class ReminderOperartion {
 	/** The duration to be used by the filter */
 	private static final int DEFAULT_EVENT_DURATION = 6 * 60 * 60;
 
+	private static final int EVENT_DURATION_ONE_MINUTE = 60;
+
+	private static final int EVENT_DURATION_FIVE_MINUTES = 5 * 60;
+
 	private static int futureEventIndex = 0;
 
 	private static ServiceList serviceList = null;
@@ -361,6 +365,70 @@ public class ReminderOperartion {
 		}
 
 		return selecetedEvent;
+	}
+
+	/**
+	 * Get the future event from the service with the least event duration among all
+	 * services. In a service, all events have the same duration. This method finds
+	 * the service with the minimum event duration, then returns the first future
+	 * event (start time > now + 20s) from that service.
+	 *
+	 * @return Event with the least duration among all services
+	 * @throws InvalidEventFilterException
+	 * @throws InvalidServiceException
+	 * @throws InvalidParameterException
+	 */
+	public static Event getFutureEventForBookingLeastDuration() throws InvalidServiceException,
+			InvalidEventFilterException, InvalidParameterException {
+
+		if (serviceList == null || isServiceListEmpty()) {
+			throw new InvalidServiceException(1, "Services are not properly initialized");
+		}
+
+		Event selectedEvent = null;
+		int minDuration = Integer.MAX_VALUE;
+		DVBEventList minDurationEventList = null;
+		Service minDurationService = null;
+
+		// First pass: find the service with the minimum event duration
+		while (serviceList.hasNext()) {
+			Service currentService = (Service) serviceList.next();
+			TestLog.debug(
+					"[ReminderOperartion] [getFutureEventForBookingLeastDuration] " + currentService.getServiceName());
+			DVBEventFilter eventFilter = (DVBEventFilter) DVBEventFilter.getDVBEventFilter();
+			eventFilter.setEventFilterStartTime(EPGTime.getUTCCurrentTime());
+			eventFilter.setEventFilterDuration(DEFAULT_EVENT_DURATION);
+			DVBEventList currentEventList = (DVBEventList) currentService.getServiceEventList(eventFilter);
+			if (currentEventList.size() > 1) {
+				Event firstEvent = (Event) currentEventList.elementAt(0);
+				int duration = firstEvent.getEventDuration();
+				TestLog.debug("[ReminderOperartion] Service " + currentService.getServiceName() + " event duration: "
+						+ duration);
+				if (duration < minDuration) {
+					minDuration = duration;
+					minDurationEventList = currentEventList;
+					minDurationService = currentService;
+				}
+				// If we find an event with duration equal to 1 minutes (60s),
+				// this is the least meaningful duration for reminders; break early.
+				if ((duration >= EVENT_DURATION_ONE_MINUTE) || (duration <= EVENT_DURATION_FIVE_MINUTES)) {
+					TestLog.debug("[ReminderOperartion] Found 5-minute event duration; breaking early.");
+					break;
+				}
+			}
+		}
+
+		// Second pass: get the first future event from the min duration service
+		if (minDurationEventList != null) {
+			// reuse existing helper to find first future event in the list
+			selectedEvent = getFutureEventForBooking(minDurationEventList);
+		}
+
+		if (selectedEvent == null) {
+			throw new InvalidServiceException(0,
+					"No Events found in the available set of services with least duration");
+		}
+		return selectedEvent;
 	}
 
 	public static int getFutureEventIndex() {
