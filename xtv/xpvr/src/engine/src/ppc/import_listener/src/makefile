@@ -66,7 +66,7 @@ COMPONENT_NAME := xpvr_import_listener
 COMPONENT_CC_DEFINES += 
 COMPONENT_CC_DEFINES_DEBUG :=
 
-wa3qifeq ($(NDS_BUILD_TYPE), debug)
+ifeq ($(NDS_BUILD_TYPE), debug)
   COMPONENT_CC_DEFINES += $(COMPONENT_CC_DEFINES_DEBUG)
 endif
 ifeq ($(NDS_BUILD_TYPE), debug_fld)
@@ -88,9 +88,9 @@ include $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/xpvr/xpvr_libraries.mk
 include $(NDS_ROOT)/library.mk
 
 ###################
-\]
 
 # End of makefile #
 ###################
+
 
 
