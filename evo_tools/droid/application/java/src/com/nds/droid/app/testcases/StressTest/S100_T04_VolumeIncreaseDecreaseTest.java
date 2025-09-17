@@ -179,27 +179,27 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
 
     private boolean tuneToService(int serviceNumber) {
     boolean status = false;
-    boolean nextStatus = false;
+    boolean shouldTryNextService = false;
         try {
             status = serviceSelector.tuneToChannel(serviceNumber);
         } catch (ServiceNotFoundException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
-            nextStatus = true;
+            shouldTryNextService = true;
         } catch (InvalidLocatorException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
-            nextStatus = true;
+            shouldTryNextService = true;
         } catch (StreamException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
-            nextStatus = true;
+            shouldTryNextService = true;
         } catch (IllegalArgumentException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
-            nextStatus = true;
+            shouldTryNextService = true;
         }
-        if (nextStatus) {
+        if (shouldTryNextService) {
             tuneCount++;
             status = tuneToNextService();
         }
@@ -221,6 +221,10 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
             TestLog.debug(SUITE_NAME + " Failed to tune to service: " + configuredServiceNumbers[serviceIndex]);
         }
         return tuneResult;
+    }
+
+    private boolean isInvalidServiceNumber(int serviceNumber) {
+        return (serviceNumber > INVALID_SERVICE_NUMBER) || (serviceNumber < 1);
     }
 
     public class Listener implements StreamStateListener {
@@ -364,19 +368,19 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
                 for (int i = 0; i < channelNumberCount; i++) {
                     String configKey = "SERVICE_NUMBER_" + (i + 1) + SD_ClearSuffix;
                     configuredServiceNumbers[i] = droidConfig.getInteger("STRESS_TEST_VOLUME", configKey);
-                    if ((configuredServiceNumbers[i] > INVALID_SERVICE_NUMBER) || (configuredServiceNumbers[i] < 1)) {
+                    if (isInvalidServiceNumber(configuredServiceNumbers[i])) {
                         configKey = "SERVICE_NUMBER_" + (i + 1) + HD_ClearSuffix;
                         configuredServiceNumbers[i] = droidConfig.getInteger("STRESS_TEST_VOLUME", configKey);
                     }
-                    if ((configuredServiceNumbers[i] > INVALID_SERVICE_NUMBER) || (configuredServiceNumbers[i] < 1)) {
+                    if (isInvalidServiceNumber(configuredServiceNumbers[i])) {
                         configKey = "SERVICE_NUMBER_" + (i + 1) + SD_Scrambledsuffix;
                         configuredServiceNumbers[i] = droidConfig.getInteger("STRESS_TEST_VOLUME", configKey);
                     }
-                    if ((configuredServiceNumbers[i] > INVALID_SERVICE_NUMBER) || (configuredServiceNumbers[i] < 1)) {
+                    if (isInvalidServiceNumber(configuredServiceNumbers[i])) {
                         configKey = "SERVICE_NUMBER_" + (i + 1) + HD_ScrambledSuffix;
                         configuredServiceNumbers[i] = droidConfig.getInteger("STRESS_TEST_VOLUME", configKey);
                     }
-                    if ((configuredServiceNumbers[i] > INVALID_SERVICE_NUMBER) || (configuredServiceNumbers[i] < 1)) {
+                    if (isInvalidServiceNumber(configuredServiceNumbers[i])) {
                         TestLog.debug(SUITE_NAME + " No valid service number found for index:" + i + " resetting to 0");
                         configuredServiceNumbers[i] = 0;
                     }
