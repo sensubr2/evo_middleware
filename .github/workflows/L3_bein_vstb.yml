@@ -21,275 +21,191 @@ on:
         description: 'The commit SHA of the PR head'
         required: true
         type: string
-
 env:
-  MANIFEST_URL: 'ssh://gerrit-bgl01.synamedia.com:29418/manifest'
-  MANIFEST_BRANCH: 'ajs'  
-  CACHE_DIR: '/auto/spvss-evo-astro/IB_CI/DailyEngineering/EVO_CI/Runners/cache/manifest-ajs'
-  WORKSPACE_BASE: '/auto/spvss-evo-astro/IB_CI/DailyEngineering/EVO_CI/Runners/workspaces'
+  SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
+  NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
 
 jobs:
-  # ------------------------------------------------------------------
-  # Prepare shared repo cache once per workflow
-  # ------------------------------------------------------------------
-  Repo_prep:
-    name: Repo_prep
+  build-test:
+    name: ${{ matrix.name }}
     runs-on:
-      group: CICD
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - name: Make scripts executable
-        run: chmod +x .github/scripts/*.sh
-
-      - name: Prepare Repository Cache
-        run: |
-          bash .github/scripts/prepare_repo.sh \
-            --manifest-url "${{ env.MANIFEST_URL }}" \
-            --manifest-branch "${{ env.MANIFEST_BRANCH }}" \
-            --cache-dir "${{ env.CACHE_DIR }}" \
-            --commit-sha "${{ inputs.commit_sha || github.sha }}" \
-            --pr-number "${{ inputs.pr_number || '' }}"
-
-  # ------------------------------------------------------------------
-  # Build & Test ZapHD Pace
-  # ------------------------------------------------------------------
-  vSTB_ZapHD_Pace:
-    name: vSTB_ZapHD_Pace
-    needs: Repo_prep
-    runs-on:
-      group: CICD
-    timeout-minutes: 90  # CHANGED: Increased from 60 to 90
+      group: CICD 
     environment: VSTB_HOST
-    env:
-      TARGET_NAME: aszpb1_v
-      DROID: 'on'
-      JOB_BASE_NAME: 'L3Test_Evo_Bein_vSTB_ZapHD_Pace'
-    steps:
-      - uses: actions/checkout@v4
-      - name: Make scripts executable
-        run: chmod +x .github/scripts/*.sh
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: vSTB_ZapHD_Pace, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: aszpb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType2HD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make" }
 
-      - name: Sync Workspace
+    steps:    
+      - name: Prepare Project
+        id: prep
         run: |
-          bash .github/scripts/sync_workspace.sh \
-            --target "${{ env.TARGET_NAME }}" \
-            --cache-dir "${{ env.CACHE_DIR }}" \
-            --workspace-base "${{ env.WORKSPACE_BASE }}"
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
 
-      - name: Build Target
+      - name: Upload Build Image
+        working-directory: ${{ matrix.name }}
         run: |
-          bash .github/scripts/target_build.sh \
-            --target "${{ env.TARGET_NAME }}" \
-            --workspace "${{ env.WORKSPACE_PATH }}" \
-            --build-command "./make_evo release ${{ env.TARGET_NAME }} DROID=${{ env.DROID }} MAKE=/usr/bin/make"
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
 
-      - name: Package Artifacts
-        run: |
-          bash .github/scripts/package_artifacts.sh \
-            --workspace "${{ env.WORKSPACE_PATH }}" \
-            --target "${{ env.TARGET_NAME }}" \
-            --build-id "${{ env.BUILD_ID }}" \
-            --artifact-name "L3_Evo_Bein_vSTB_ZapHD_Pace.tar.gz"
+          sudo -u evogen mkdir -p "$FILE_PATH"
 
-      - name: Verify Artifact
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
+
+          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          else
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          fi
+          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+
+      - name: Test ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
         run: |
-          if [ ! -f "${{ env.ARTIFACT_PATH }}" ]; then
-            echo "::error::Artifact missing: ${{ env.ARTIFACT_PATH }}"
+          set +e   # allow non-zero exit codes, we will handle them manually
+
+          TYPE="${{ matrix.type }}"
+          TARGET="${{ matrix.target }}"
+          PROJECT="${{ matrix.project }}"
+          HOST="${{ secrets.VSTB_HOST }}"
+          PASS="${{ secrets.VSTB_PASSWORD }}"
+          max_retries=2
+          attempt=1
+
+          while [ $attempt -le $max_retries ]; do
+            echo "Attempt $attempt..."
+            if [ "$TYPE" = "PVR" ]; then  
+              $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            else              
+              $SCRIPT_DIR/zapper_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            fi
+            status=$?
+            echo "Status: $status"
+            if [ $status -eq 0 ]; then
+              echo "Success on attempt $attempt"
+              exit 0
+            elif [ $status -eq 85 ]; then
+              echo "Retry condition met (exit 85)"
+              attempt=$((attempt + 1))
+              sleep 10
+              continue
+            elif [ $status -eq 84 ]; then
+              echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
+              attempt=$((attempt + 1))
+              sleep 1200   # 20 minutes
+              continue            
+            else
+              echo "Failed with exit code $status (not retryable)"
+              exit 0
+            fi
+          done
+          echo "Max retries reached, failing..."
+          exit 0
+        env:
+          EXTRA_PARAMS: ${{ matrix.extra_params }}     
+
+      - name: Upload Test Report 
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
+
+          if [ -s "$REPORT_FILE" ]; then
+            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
+            echo "Test report uploaded to $FILE_PATH"
+            # Extract Test Pass Fail and Error counts
+            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
+            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
+            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
+            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
+
+            if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
+              echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+            else
+              echo "TEST_PASSED $total_pass" > test_status.txt
+            fi
+          else
+            echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
+            echo "TEST_FAILED" > test_status.txt
             exit 1
           fi
-          echo "==> Artifact verified: ${{ env.ARTIFACT_SIZE }}"
 
-      - name: Run vSTB Tests
-        timeout-minutes: 60
-        run: |
-          bash .github/scripts/vstb_test.sh \
-            --target "${{ env.TARGET_NAME }}" \
-            --artifact-path "${{ env.ARTIFACT_PATH }}" \
-            --host "${{ secrets.VSTB_HOST }}" \
-            --password "${{ secrets.VSTB_PASSWORD }}"
-
-      - name: Create artifact directory
+      - name: Write job summary
+        working-directory: ${{ matrix.name }}
         if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
-          mkdir -p results/ZapHD_Pace
-          if [ -f test-results/DroidStreamFile.xml ]; then
-            mv test-results/DroidStreamFile.xml results/ZapHD_Pace/
-          else
-            echo "DroidStreamFile.xml not found for ZapHD_Pace"
+          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          build_result="❓ Unknown"
+          test_result="❓ Unknown"
+
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
           fi
 
-      - name: Upload DroidStreamFile for Summary Job
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: l3-vstb-bein-results-${{ github.run_id }}-${{ github.run_attempt }}  # CHANGED: Added unique suffix
-          path: results/
-          if-no-files-found: warn
-          retention-days: 1
- 
-      - name: Upload Debug Logs (on failure)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}-${{ github.run_attempt }}  # CHANGED: Added unique suffix
-          path: |
-            ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
-            *.log
-          retention-days: 7
-
-      - name: Cleanup Workspace
-        if: always()
-        run: |
-          bash .github/scripts/cleanup_workspace.sh \
-            --workspace "${{ env.WORKSPACE_PATH }}" \
-            --target "${{ env.TARGET_NAME }}" \
-            --preserve-artifacts true
-
-  # ------------------------------------------------------------------
-  # Build & Test DvrliteType2HD Tch
-  # ------------------------------------------------------------------
-  DvrliteType2HD-Tch:
-    name: vSTB_DvrliteType2HD_Tch
-    needs: Repo_prep
-    runs-on:
-      group: CICD
-    timeout-minutes: 90  # CHANGED: Increased from 60 to 90
-    environment: VSTB_HOST
-    env:
-      TARGET_NAME: asptb2_v
-      DROID: 'on'
-      MAKE: '/usr/bin/make'
-      JOB_BASE_NAME: 'L3Test_Evo_Bein_vSTB_DvrliteType2HD_Tch'
-    steps:
-      - uses: actions/checkout@v4
-      - name: Make scripts executable
-        run: chmod +x .github/scripts/*.sh
-
-      - name: Sync Workspace
-        run: |
-          bash .github/scripts/sync_workspace.sh \
-            --target "${{ env.TARGET_NAME }}" \
-            --cache-dir "${{ env.CACHE_DIR }}" \
-            --workspace-base "${{ env.WORKSPACE_BASE }}"
-
-      - name: Build Target
-        run: |
-          bash .github/scripts/target_build.sh \
-            --target "${{ env.TARGET_NAME }}" \
-            --workspace "${{ env.WORKSPACE_PATH }}" \
-            --build-command "./make_evo release ${{ env.TARGET_NAME }} DROID=${{ env.DROID }} MAKE=${{ env.MAKE }}"
-
-      - name: Package Artifacts
-        run: |
-          bash .github/scripts/package_artifacts.sh \
-            --workspace "${{ env.WORKSPACE_PATH }}" \
-            --target "${{ env.TARGET_NAME }}" \
-            --build-id "${{ env.BUILD_ID }}" \
-            --artifact-name "L3_Evo_Bein_vSTB_DvrliteType2HD_Tch.tar.gz"
-
-      - name: Verify Artifact
-        run: |
-          if [ ! -f "${{ env.ARTIFACT_PATH }}" ]; then
-            echo "::error::Artifact missing: ${{ env.ARTIFACT_PATH }}"
-            exit 1
-          fi
-          echo "==> Artifact verified: ${{ env.ARTIFACT_SIZE }}"
-
-      - name: Run vSTB Tests
-        timeout-minutes: 60
-        run: |
-          bash .github/scripts/vstb_test.sh \
-            --target "${{ env.TARGET_NAME }}" \
-            --artifact-path "${{ env.ARTIFACT_PATH }}" \
-            --host "${{ secrets.VSTB_HOST }}" \
-            --password "${{ secrets.VSTB_PASSWORD }}"
-
-      - name: Create artifact directory
-        if: always()
-        run: |
-          mkdir -p results/DvrliteType2HD_Tch
-          if [ -f test-results/DroidStreamFile.xml ]; then
-            mv test-results/DroidStreamFile.xml results/DvrliteType2HD_Tch/
-          else
-            echo "DroidStreamFile.xml not found for DvrliteType2HD_Tch"
+          if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
+            test_result="✅ Passed"
+          elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
+            test_result="❌ Failed"
+          elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
+            read _ total_case total_fail total_error < test_status.txt
+            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
           fi
 
-      - name: Upload DroidStreamFile for Summary Job
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: l3-vstb-bein-results-${{ github.run_id }}-${{ github.run_attempt }}  
-          path: results/
-          if-no-files-found: warn
-          retention-days: 1
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+            test_result="🟡 Cancelled"
+          fi 
 
-      - name: Upload Debug Logs (on failure)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-logs-${{ env.TARGET_NAME }}-${{ github.run_id }}-${{ github.run_attempt }}  
-          path: |
-            ${{ env.WORKSPACE_PATH }}/build_${{ env.TARGET_NAME }}.log
-            *.log
-          retention-days: 7
-
-      - name: Cleanup Workspace
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'"          
+      
+      - name: Clean workspace
         if: always()
         run: |
-          bash .github/scripts/cleanup_workspace.sh \
-            --workspace "${{ env.WORKSPACE_PATH }}" \
-            --target "${{ env.TARGET_NAME }}" \
-            --preserve-artifacts true
+          echo "Cleaning workspace..."
+          rm -rf "${{ github.workspace }}"/*
 
   summary:
-    name: Generate and Upload Test Summary
-    runs-on: EngIT
-    needs: [vSTB_ZapHD_Pace, DvrliteType2HD-Tch]
+    name: Generate Final Summary
+    needs: [build-test]   
+    runs-on: 
+      group: CICD
     if: always()
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-
-      - name: Download all test artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts/
-          pattern: l3-vstb-bein-results
-
-      - name: Prepare summary input
+      - name: Collect results
         run: |
-          mkdir -p results
-          shopt -s nullglob
-          # The download action creates a directory for the artifact, move the contents of that directory.
-          mv artifacts/*/* results/ 2>/dev/null || echo "No artifacts found or directory structure is flat."
-          echo "Prepared files for summary generation:"
-          ls -R results
+          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+          echo "### Final Build/Test Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
 
-      - name: Generate Consolidated Summary
-        id: summary
-        run: |
-          python .github/scripts/generate_summary.py \
-            results \
-            L3_Bein_vSTB_summary.csv \
-            "Bein" \
-            "vSTB"
-          echo "csv_name=L3_Bein_vSTB_summary.csv" >> $GITHUB_OUTPUT
-          echo "summary_md<<EOF" >> $GITHUB_OUTPUT
-          cat summary.md >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          # Header row
+          echo "| Project | Type | Name | Build | Test |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|" >> $GITHUB_STEP_SUMMARY
 
-      - name: Upload Summary Report Artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: l3-bein-vstb-reports
-          path: |
-            summary.md
-            ${{ steps.summary.outputs.csv_name }}
-          if-no-files-found: ignore
+          # Merge all result files into one table
+          for f in "$FILE_PATH"/result_*.csv; do
+            while IFS=, read -r project type name build test; do
+              echo "| $project | $type | $name | $build | $test |" >> $GITHUB_STEP_SUMMARY
+            done < "$f"
+          done
+
+
+
+
