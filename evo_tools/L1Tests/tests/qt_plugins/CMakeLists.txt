@@ -57,27 +57,39 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         ${QT_INCLUDE_DIR}/QtQml/
         ${QT_INCLUDE_DIR}/QtNetwork/
         ${INC_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/
+        ${INC_FILE_OFFSET}/qt_plugins/qt_notifications/interface/
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         qtsystem-plugin/src/commercial_icon_infoTest.cpp
         qtsystem-plugin/src/ott_bundle_infoTest.cpp
         qtsystem-plugin/src/standbyTest.cpp
-        qtsystem-plugin/src/signalqualityTest.cpp)
+        qtsystem-plugin/src/signalqualityTest.cpp
+        qt_notifications/interface/notificationTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/commercial_icon_info.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/ott_bundle_info.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/standby.cpp
-        ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/signalquality.cpp)
+        ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/signalquality.cpp
+        ${SRC_FILE_OFFSET}/code/qt_plugins/qt_notifications/interface/notification.cpp)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/qtsystem_plugin.cpp
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/commercial_icon_infoMock.cpp
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/ott_bundle_infoMock.cpp
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/standbyMock.cpp
-        ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/signalqualityMock.cpp)
+        ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/signalqualityMock.cpp
+        # notification_interface.cpp, moc_notification.cpp, moc_notification_interface.cpp files
+        # are auto generated during target build and are available at
+        # build\aophysb3_IVP\CMAF\release\components\qt_plugins\qt_notifications\interface
+        # it has minimal extra code changes to mock QtDBus, QDBusAbstractInterface
+        # and QDBusConnection, which needs to be maintained.
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/notification_interface.cpp
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/moc_notification.cpp
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/moc_notification_interface.cpp)
 
     include(FetchContent)
 
