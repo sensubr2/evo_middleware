@@ -71,6 +71,12 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
     private int targetTuneCount = 0;
     private int[] configuredServiceNumbers;
 
+    private static final int DEFAULT_CHANNEL_ZAP_ITERATION_COUNT = 50;
+    private static final int DEFAULT_CHANNEL_NUMBER_COUNT = 16;
+    private static final int DEFAULT_CHANNEL_ZAP_WAIT_TIME = 7000;
+    private static final int MIN_CHANNEL_ZAP_WAIT_TIME = 6000;
+    private static final int ZERO = 0;
+
     private Timer timer = null;
     private LocalTimerTask localTimerTask;
     private long totalStallTime = 0;
@@ -141,13 +147,13 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
         try {
             tvServiceList = serviceSelector.createServiceList(DVBServiceFilter.SVC_TYPE_ALL_MASK);
         } catch (InvalidParameterException e) {
-            TestLog.debug("Exception while creating service list");
+            TestLog.debug(SUITE_NAME + " Exception while creating service list: InvalidParameterException - " + e.getMessage());
             e.printStackTrace();
         } catch (InvalidServiceFilterException e) {
-            TestLog.debug("Exception while creating service list");
+            TestLog.debug(SUITE_NAME + " Exception while creating service list: InvalidServiceFilterException - " + e.getMessage());
             e.printStackTrace();
         } catch (FeatureNotSupportedException e) {
-            TestLog.debug("Exception while creating service list");
+            TestLog.debug(SUITE_NAME + " Exception while creating service list: FeatureNotSupportedException - " + e.getMessage());
             e.printStackTrace();
         }
         if (tvServiceList == null || tvServiceList.isEmpty()) {
@@ -172,29 +178,30 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
     }
 
     private boolean tuneToService(int serviceNumber) {
-        boolean status = false;
+    boolean status = false;
+    boolean nextStatus = false;
         try {
             status = serviceSelector.tuneToChannel(serviceNumber);
         } catch (ServiceNotFoundException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
-            tuneCount++;
-            tuneToNextService();
+            nextStatus = true;
         } catch (InvalidLocatorException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
-            tuneCount++;
-            tuneToNextService();
+            nextStatus = true;
         } catch (StreamException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
-            tuneCount++;
-            tuneToNextService();
+            nextStatus = true;
         } catch (IllegalArgumentException e) {
             TestLog.debug("Exception while tuning to service: " + e.getMessage());
             e.printStackTrace();
+            nextStatus = true;
+        }
+        if (nextStatus) {
             tuneCount++;
-            tuneToNextService();
+            status = tuneToNextService();
         }
         return status;
     }
@@ -203,8 +210,7 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
         if (tuneCount >= targetTuneCount) {
             TestLog.debug(SUITE_NAME + " All " + targetTuneCount + " tune operations completed successfully");
             setResult(PASS);
-            stall(0);
-            return false;
+            return true;
         }
         int serviceIndex = tuneCount % configuredServiceNumbers.length;
         int currentIteration = (channelNumberCount > 0) ? (tuneCount / channelNumberCount) + 1 : 1;
@@ -340,17 +346,17 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
             channelZapWaitTime = droidConfig.getInteger("STRESS_TEST_VOLUME", "CHANNEL_ZAP_WAIT_TIME");
 
             // Add validation and fallback defaults
-            if (channelZapIterationCount <= 0 || channelZapIterationCount > MAX_CHANNEL_COUNT * 100) {
-                TestLog.debug(SUITE_NAME + " Invalid CHANNEL_ZAP_ITERATION_COUNT (" + channelZapIterationCount + "), setting to 50");
-                channelZapIterationCount = 50;
+            if (channelZapIterationCount <= ZERO || channelZapIterationCount > MAX_CHANNEL_COUNT * 100) {
+                TestLog.debug(SUITE_NAME + " Invalid CHANNEL_ZAP_ITERATION_COUNT (" + channelZapIterationCount + "), setting to " + DEFAULT_CHANNEL_ZAP_ITERATION_COUNT);
+                channelZapIterationCount = DEFAULT_CHANNEL_ZAP_ITERATION_COUNT;
             }
-            if (channelNumberCount <= 0 || channelNumberCount > MAX_CHANNEL_COUNT) {
-                TestLog.debug(SUITE_NAME + " Invalid CHANNEL_NUMBER_COUNT (" + channelNumberCount + "), setting to 16");
-                channelNumberCount = 16;
+            if (channelNumberCount <= ZERO || channelNumberCount > MAX_CHANNEL_COUNT) {
+                TestLog.debug(SUITE_NAME + " Invalid CHANNEL_NUMBER_COUNT (" + channelNumberCount + "), setting to " + DEFAULT_CHANNEL_NUMBER_COUNT);
+                channelNumberCount = DEFAULT_CHANNEL_NUMBER_COUNT;
             }
-            if (channelZapWaitTime <= 0 || channelZapWaitTime > 60000) {
-                TestLog.debug(SUITE_NAME + " Invalid CHANNEL_ZAP_WAIT_TIME (" + channelZapWaitTime + "), setting to 7000");
-                channelZapWaitTime = 7000;
+            if (channelZapWaitTime <= ZERO || channelZapWaitTime > 60000) {
+                TestLog.debug(SUITE_NAME + " Invalid CHANNEL_ZAP_WAIT_TIME (" + channelZapWaitTime + "), setting to " + DEFAULT_CHANNEL_ZAP_WAIT_TIME);
+                channelZapWaitTime = DEFAULT_CHANNEL_ZAP_WAIT_TIME;
             }
 
             if (channelNumberCount > 0 && channelNumberCount <= MAX_CHANNEL_COUNT) {
@@ -413,13 +419,13 @@ public class S100_T04_VolumeIncreaseDecreaseTest extends TestCase {
             TestLog.debug(SUITE_NAME + " === End of [STRESS_TEST_VOLUME] configuration ===");
 
         } catch (IllegalArgumentException e) {
-            TestLog.debug(SUITE_NAME + ", init, Exception occurred: " + e.getMessage());
+            TestLog.debug(SUITE_NAME + " Exception while reading config: IllegalArgumentException - " + e.getMessage());
             e.printStackTrace();
         } catch (IOException e) {
-            TestLog.debug(SUITE_NAME + ", init, Exception occurred: " + e.getMessage());
+            TestLog.debug(SUITE_NAME + " Exception while reading config: IOException - " + e.getMessage());
             e.printStackTrace();
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + ", init, Exception occurred: " + e.getMessage());
+            TestLog.debug(SUITE_NAME + " Exception while reading config: InvalidParameterException - " + e.getMessage());
             e.printStackTrace();
         }
     }
