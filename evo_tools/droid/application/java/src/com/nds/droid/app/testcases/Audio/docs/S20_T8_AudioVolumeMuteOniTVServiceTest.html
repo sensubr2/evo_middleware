@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>S20_T8_AudioVolumeMuteOniTVServiceTest</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        h1, h2 { color: #2d4e7c; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 2em; }
+        th, td { border: 1px solid #bbb; padding: 8px; }
+        th { background: #e0e6ef; }
+        tr:nth-child(even) { background: #f7f9fa; }
+        code { background: #f4f4f4; padding: 2px 4px; }
+        .section { margin-bottom: 2em; }
+    </style>
+</head>
+<body>
+    <h1 id="s20_t8_audiovolumemuteonitvservicetest">S20_T8_AudioVolumeMuteOniTVServiceTest</h1>
+
+    <div class="section">
+        <h2>Test Scope</h2>
+        <p>
+            This test case verifies the volume increase/decrease and mute/unmute functionality of the AudioControl API on an iTV service.
+            It ensures that audio volume can be adjusted up and down, and that mute/unmute operations work correctly, with all states accurately reported by the system.
+        </p>
+    </div>
+
+    <div class="section">
+        <h2>Test Steps and Expected Results</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Use Case</th>
+                    <th>Steps</th>
+                    <th>Expected Result</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Initialization</strong></td>
+                    <td>
+                        <ul>
+                            <li>Initialize ServiceSelector.</li>
+                            <li>Extract CHANNEL_NUMBER from parameters.</li>
+                            <li>Tune to the specified channel.</li>
+                            <li>Wait for 5 seconds to stabilize.</li>
+                        </ul>
+                    </td>
+                    <td>Channel is tuned successfully and ready for audio control tests.</td>
+                    <td>Ensures the test environment is set up with the correct channel and parameters.</td>
+                </tr>
+                <tr>
+                    <td><strong>TestCase 1: Volume Increase</strong></td>
+                    <td>
+                        <ul>
+                            <li>Get current audio output level.</li>
+                            <li>Increase volume by 20 (up to max 100).</li>
+                            <li>Set new volume.</li>
+                            <li>Wait for 1 second.</li>
+                            <li>Get and verify new audio output level.</li>
+                        </ul>
+                    </td>
+                    <td>Volume is increased successfully; new volume matches expected value.</td>
+                    <td>Validates that the audio volume increase operation works as expected.</td>
+                </tr>
+                <tr>
+                    <td><strong>TestCase 2: Volume Decrease</strong></td>
+                    <td>
+                        <ul>
+                            <li>Decrease volume by 30 (down to min 0).</li>
+                            <li>Set new volume.</li>
+                            <li>Wait for 1 second.</li>
+                            <li>Get and verify new audio output level.</li>
+                        </ul>
+                    </td>
+                    <td>Volume is decreased successfully; new volume matches expected value.</td>
+                    <td>Validates that the audio volume decrease operation works as expected.</td>
+                </tr>
+                <tr>
+                    <td><strong>TestCase 3: Enable Mute</strong></td>
+                    <td>
+                        <ul>
+                            <li>Call <code>AudioControl.mute(true)</code> to enable mute.</li>
+                            <li>Wait for 1 second.</li>
+                            <li>Call <code>AudioControl.isMuteEnabled()</code> to verify mute state.</li>
+                        </ul>
+                    </td>
+                    <td>Mute is enabled successfully; isMuteEnabled returns true.</td>
+                    <td>Validates that the audio mute operation works as expected.</td>
+                </tr>
+                <tr>
+                    <td><strong>TestCase 4: Disable Mute</strong></td>
+                    <td>
+                        <ul>
+                            <li>Call <code>AudioControl.mute(false)</code> to disable mute.</li>
+                            <li>Wait for 1 second.</li>
+                            <li>Call <code>AudioControl.isMuteEnabled()</code> to verify mute state.</li>
+                        </ul>
+                    </td>
+                    <td>Mute is disabled successfully; isMuteEnabled returns false.</td>
+                    <td>Validates that the audio unmute operation works as expected.</td>
+                </tr>
+                <tr>
+                    <td><strong>Exception Handling</strong></td>
+                    <td>
+                        <ul>
+                            <li>If exceptions occur during initialization or execution.</li>
+                        </ul>
+                    </td>
+                    <td>Test fails and logs the error.</td>
+                    <td>Ensures robust error handling for invalid parameters or unexpected failures.</td>
+                </tr>
+                <tr>
+                    <td><strong>Uninitialization</strong></td>
+                    <td>
+                        <ul>
+                            <li>Release ServiceSelector and other resources.</li>
+                        </ul>
+                    </td>
+                    <td>Test result set to PASS if all operations succeed; else FAIL.</td>
+                    <td>Cleans up resources after test execution.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Implementation Notes</h2>
+        <ul>
+            <li>Uses ServiceSelector for channel tuning and AudioControl API for volume/mute operations.</li>
+            <li>Defensive exception handling is implemented for service selection, parameter extraction, and test execution.</li>
+            <li>Result is set to PASS only if all volume and mute/unmute operations succeed; otherwise, it is set to FAIL.</li>
+        </ul>
+    </div>
+</body>
+</html>

@@ -10,10 +10,8 @@ if [ ! -d "$OUT_DIR" ]; then
     mkdir -p "$OUT_DIR"
 fi
 
-AUDIO_XML_SRC="$(dirname "$0")/../bin/asset/config/TestRuns/Audio.xml.src"
-AUDIO_XML_DST="$(dirname "$0")/../bin/asset/config/TestRuns/Audio.xml"
-
-cp "$AUDIO_XML_SRC" "$AUDIO_XML_DST"
+AUDIO_XML="$(dirname "$0")/../bin/asset/config/TestRuns/Audio.xml"
+AUDIO_XML_TMP="${AUDIO_XML}.tmp"
 
 # Determine if target is vSTB (ends with _v)
 if [[ "${TARGET,,}" == *_v ]]; then
@@ -26,10 +24,12 @@ if [[ "${TARGET,,}" == *_v ]]; then
             gsub(/ hwOnly="true"/, "");
         }
         print;
-    }' "$AUDIO_XML_SRC" > "$AUDIO_XML_DST"
+    }' "$AUDIO_XML" > "$AUDIO_XML_TMP"
+    mv "$AUDIO_XML_TMP" "$AUDIO_XML"
 else
     # For hardware: remove hwOnly attribute, keep enable as is
-    awk '{gsub(/ hwOnly="true"/, ""); print;}' "$AUDIO_XML_SRC" > "$AUDIO_XML_DST"
+    awk '{gsub(/ hwOnly="true"/, ""); print;}' "$AUDIO_XML" > "$AUDIO_XML_TMP"
+    mv "$AUDIO_XML_TMP" "$AUDIO_XML"
 fi
 
 # Remove existing output files if present

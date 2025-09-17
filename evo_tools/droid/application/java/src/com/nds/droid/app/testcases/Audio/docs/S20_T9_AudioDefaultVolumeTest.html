@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>S20_T9_AudioDefaultVolumeTest</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        h1, h2 { color: #2d4e7c; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 2em; }
+        th, td { border: 1px solid #bbb; padding: 8px; }
+        th { background: #e0e6ef; }
+        tr:nth-child(even) { background: #f7f9fa; }
+        code { background: #f4f4f4; padding: 2px 4px; }
+        .section { margin-bottom: 2em; }
+    </style>
+</head>
+<body>
+    <h1 id="s20_t9_audiodefaultvolumetest">S20_T9_AudioDefaultVolumeTest</h1>
+
+    <div class="section">
+        <h2>Test Scope</h2>
+        <p>
+            This test case verifies the default audio output level using the AudioControl API. It ensures that the system reports a valid default volume level after tuning to a specified channel.
+        </p>
+    </div>
+
+    <div class="section">
+        <h2>Test Steps and Expected Results</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Use Case</th>
+                    <th>Steps</th>
+                    <th>Expected Result</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Initialization</strong></td>
+                    <td>
+                        <ul>
+                            <li>Initialize ServiceSelector.</li>
+                            <li>Extract CHANNEL_NUMBER from parameters.</li>
+                            <li>Tune to the specified channel.</li>
+                            <li>Wait for 5 seconds to stabilize.</li>
+                            <li>Initialize AudioControl implementation.</li>
+                        </ul>
+                    </td>
+                    <td>Channel is tuned successfully and AudioControl is ready.</td>
+                    <td>Ensures the test environment is set up with the correct channel and parameters.</td>
+                </tr>
+                <tr>
+                    <td><strong>TestCase 1: Get Default Volume</strong></td>
+                    <td>
+                        <ul>
+                            <li>Call <code>audioControl.getDefaultAudioOutputLevel()</code>.</li>
+                            <li>Log the returned default volume.</li>
+                            <li>Verify the default volume is within the valid range (0 to 100).</li>
+                        </ul>
+                    </td>
+                    <td>Default volume is reported and is within the valid range.</td>
+                    <td>Validates that the system provides a valid default audio output level.</td>
+                </tr>
+                <tr>
+                    <td><strong>Exception Handling</strong></td>
+                    <td>
+                        <ul>
+                            <li>If exceptions occur during initialization or execution.</li>
+                        </ul>
+                    </td>
+                    <td>Test fails and logs the error.</td>
+                    <td>Ensures robust error handling for invalid parameters or unexpected failures.</td>
+                </tr>
+                <tr>
+                    <td><strong>Uninitialization</strong></td>
+                    <td>
+                        <ul>
+                            <li>Release ServiceSelector and other resources.</li>
+                        </ul>
+                    </td>
+                    <td>Test result set to PASS if default volume is valid; else FAIL.</td>
+                    <td>Cleans up resources after test execution.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Implementation Notes</h2>
+        <ul>
+            <li>Uses ServiceSelector for channel tuning and AudioControl API for querying the default volume.</li>
+            <li>Defensive exception handling is implemented for service selection, parameter extraction, and test execution.</li>
+            <li>Result is set to PASS only if the default volume is within the valid range; otherwise, it is set to FAIL.</li>
+        </ul>
+    </div>
+</body>
+</html>

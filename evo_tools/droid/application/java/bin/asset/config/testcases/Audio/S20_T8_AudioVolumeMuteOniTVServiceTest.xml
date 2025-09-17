@@ -1,0 +1,5 @@
+<testcase name="S20_T8_AudioVolumeMuteOniTVServiceTest" desc="Valid sanity audio scenarios">
+	<sequence name="Sequence_1" enable="true" desc="Set Parameter Values for Volume/Mute on iTV service test case">
+		<param name="CHANNEL_NUMBER" desc="channel number to be tuned to the Service" type="int" value="105" />
+	</sequence>
+</testcase>
