@@ -19,21 +19,9 @@
 #include <QtCore/QStringList>
 #include <QtCore/QVariant>
 
-// Mock QtDBus types for unit testing (avoid QtDBus dependency)
-class QDBusConnection {
-public:
-    QDBusConnection() {}
-    static QDBusConnection sessionBus() { return QDBusConnection(); }
-    static QDBusConnection systemBus() { return QDBusConnection(); }
-};
-
-class QDBusAbstractInterface : public QObject {
-    Q_OBJECT
-public:
-    QDBusAbstractInterface(const QString &service, const QString &path, const char *interface, const QDBusConnection &connection, QObject *parent = nullptr)
-        : QObject(parent) {}
-    virtual ~QDBusAbstractInterface() {}
-};
+// Use separate mock header files instead of inline mocks
+#include "QDBusConnection.h"           // Use our mock QDBusConnection
+#include "QDBusAbstractAdaptor.h"      // Use our mock QDBusAbstractAdaptor (includes QDBusAbstractInterface)
 
 /*
  * Proxy class for interface notification.AFM.SettingsNotifier

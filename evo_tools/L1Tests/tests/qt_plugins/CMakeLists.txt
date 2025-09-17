@@ -51,6 +51,13 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
     set(QT_MOC_FILES_OFFSET ../../../qt_moc_files)
 
     include_directories(
+        # Mock directories FIRST to override real Qt headers
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/
+        ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/adaptor/
+        ${MOCK_FILE_OFFSET}
+        # Then original include directories
         ${INC_FILE_OFFSET}/qt_glue/system/include/
         ${QT_INCLUDE_DIR}
         ${QT_INCLUDE_DIR}/QtCore/
@@ -58,23 +65,23 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         ${QT_INCLUDE_DIR}/QtNetwork/
         ${INC_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/
         ${INC_FILE_OFFSET}/qt_plugins/qt_notifications/interface/
-        ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/
-        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/
-        ${MOCK_FILE_OFFSET})
+        ${INC_FILE_OFFSET}/qt_plugins/qt_notifications/adaptor/)
 
     set(TEST_FILES
         qtsystem-plugin/src/commercial_icon_infoTest.cpp
         qtsystem-plugin/src/ott_bundle_infoTest.cpp
         qtsystem-plugin/src/standbyTest.cpp
         qtsystem-plugin/src/signalqualityTest.cpp
-        qt_notifications/interface/notificationTest.cpp)
+        qt_notifications/interface/notificationTest.cpp
+        qt_notifications/adaptor/transient_signalstatus_notifier_implTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/commercial_icon_info.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/ott_bundle_info.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/standby.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/signalquality.cpp
-        ${SRC_FILE_OFFSET}/code/qt_plugins/qt_notifications/interface/notification.cpp)
+        ${SRC_FILE_OFFSET}/code/qt_plugins/qt_notifications/interface/notification.cpp
+        ${SRC_FILE_OFFSET}/code/qt_plugins/qt_notifications/adaptor/transient_signalstatus_notifier_impl.cpp)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/qtsystem_plugin.cpp
@@ -89,7 +96,18 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         # and QDBusConnection, which needs to be maintained.
         ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/notification_interface.cpp
         ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/moc_notification.cpp
-        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/moc_notification_interface.cpp)
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/interface/moc_notification_interface.cpp
+
+        # New mock files for transient signal status notifier testing,
+        # auto generated during target build at CMAF\release\components\qt_plugins\qt_notifications
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/adaptor/notification_adaptor.cpp
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/adaptor/moc_notification_adaptor.cpp
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/adaptor/moc_transient_signalstatus_notifier_impl.cpp
+
+        # generated mock classes for QtDBus with Q_OBJECT
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/QDBusConnection.cpp
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/QDBusAbstractAdaptor.cpp
+        ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/moc_QDBusAbstractAdaptor.cpp)
 
     include(FetchContent)
 

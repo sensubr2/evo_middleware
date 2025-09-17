@@ -1,0 +1,8 @@
+#ifndef QTDBUS_QDBUS_CONNECTION_H
+#define QTDBUS_QDBUS_CONNECTION_H
+
+// Mock system-style header that redirects to our mock implementation
+// This file enables #include <QDBusConnection> to find our mock instead of real Qt DBus
+#include "QDBusConnection.h"
+
+#endif // QTDBUS_QDBUS_CONNECTION_H
