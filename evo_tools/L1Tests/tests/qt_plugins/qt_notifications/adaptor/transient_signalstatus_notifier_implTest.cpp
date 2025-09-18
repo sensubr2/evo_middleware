@@ -38,8 +38,6 @@ using namespace ::testing;
 // Define test constants
 #define TEST_TRANSIENT_SIGNAL_STATE "test_transient_signal_state"
 #define TEST_TRANSIENT_SIGNAL_STATE_UPDATED "updated_signal_state"
-#define TEST_DBUS_SERVICE_PATH "notification.TransientSignalStatusNotifier"
-#define TEST_DBUS_OBJECT_PATH "/notification/TransientSignalStatusNotifier"
 
 // Simple signal capture class without Q_OBJECT (no MOC needed)
 class SimpleSignalCapture {
@@ -68,15 +66,17 @@ namespace
     class TransientSignalStatusNotifierImplTest : public ::testing::Test
     {
     public:
-        TransientSignalStatusNotifierImplTest() : signalCapture(std::make_unique<SimpleSignalCapture>()) {}
+        TransientSignalStatusNotifierImplTest() : signalCapture(std::make_unique<SimpleSignalCapture>()) 
+        {
+            // Get the singleton instance during construction
+            instance = TransientSignalStatusNotifierImpl::getInstance();
+        }
 
         virtual ~TransientSignalStatusNotifierImplTest() {}
 
         void SetUp() override
         {
-            // Get the singleton instance and disconnect all previous signal connections
-            // This ensures clean state for each test
-            TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
+            // Disconnect all previous signal connections to ensure clean state for each test
             if (instance) {
                 QObject::disconnect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
             }
@@ -91,6 +91,7 @@ namespace
 
     protected:
         std::unique_ptr<SimpleSignalCapture> signalCapture;
+        TransientSignalStatusNotifierImpl* instance;
     };
 }
 
@@ -114,7 +115,7 @@ namespace
 TEST_F(TransientSignalStatusNotifierImplTest, GetInstance_SingletonBehavior_SuccessTestPositive)
 {
     // Arrange & Act - Get instance multiple times
-    TransientSignalStatusNotifierImpl* instance1 = TransientSignalStatusNotifierImpl::getInstance();
+    TransientSignalStatusNotifierImpl* instance1 = this->instance;
     TransientSignalStatusNotifierImpl* instance2 = TransientSignalStatusNotifierImpl::getInstance();
     TransientSignalStatusNotifierImpl* instance3 = TransientSignalStatusNotifierImpl::getInstance();
 
@@ -143,10 +144,10 @@ TEST_F(TransientSignalStatusNotifierImplTest, GetInstance_DBusRegistration_Succe
     // The registration happens during the first getInstance() call in the process
     
     // Act - Get instance (registration may have already happened in previous test)
-    TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
+    TransientSignalStatusNotifierImpl* testInstance = this->instance;
 
     // Assert - Instance should be created
-    ASSERT_NE(instance, nullptr);
+    ASSERT_NE(testInstance, nullptr);
 
     // Verify D-Bus service registration (should be recorded from first getInstance() call)
     QString registeredService = QDBusConnection::getLastServiceName();
@@ -158,7 +159,7 @@ TEST_F(TransientSignalStatusNotifierImplTest, GetInstance_DBusRegistration_Succe
 
     // Verify the registered object is the instance itself
     QObject* registeredObject = QDBusConnection::getLastRegisteredObject();
-    EXPECT_EQ(registeredObject, instance);
+    EXPECT_EQ(registeredObject, testInstance);
 }
 
 /**************************************************************************************************
@@ -180,23 +181,22 @@ TEST_F(TransientSignalStatusNotifierImplTest, GetInstance_DBusRegistration_Succe
 TEST_F(TransientSignalStatusNotifierImplTest, OnTransientSignalStatusChanged_SlotEmitsSignal_SuccessTestPositive)
 {
     // Arrange - Get instance 
-    TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
-    ASSERT_NE(instance, nullptr);
+    ASSERT_NE(this->instance, nullptr);
 
     // CRITICAL: Disconnect all previous connections to avoid signal accumulation
-    QObject::disconnect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
+    QObject::disconnect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
 
     // Reset capture AFTER disconnecting
     signalCapture->reset();
 
     // Connect the signal to our capture function
-    QObject::connect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
+    QObject::connect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
                     [this](const QString &state) {
                         this->signalCapture->captureTransientSignalStatusChanged(state);
                     });
 
     // Act - Call the slot with test state
-    instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
+    this->instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
 
     // Assert - Verify signal was emitted with correct parameter
     EXPECT_EQ(signalCapture->getSignalCount(), 1);
@@ -214,25 +214,24 @@ TEST_F(TransientSignalStatusNotifierImplTest, OnTransientSignalStatusChanged_Slo
 TEST_F(TransientSignalStatusNotifierImplTest, OnTransientSignalStatusChanged_MultipleCallsEmitMultipleSignals_SuccessTestPositive)
 {
     // Arrange - Get instance
-    TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
-    ASSERT_NE(instance, nullptr);
+    ASSERT_NE(this->instance, nullptr);
 
     // CRITICAL: Disconnect all previous connections to avoid signal accumulation
-    QObject::disconnect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
+    QObject::disconnect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
 
     // Reset capture AFTER disconnecting previous connections
     this->signalCapture->reset();
 
     // Connect fresh signal connection for this test
-    QObject::connect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
+    QObject::connect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
                     [this](const QString &state) {
                         this->signalCapture->captureTransientSignalStatusChanged(state);
                     });
 
     // Act - Call the slot multiple times with different states
-    instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
-    instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE_UPDATED);
-    instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
+    this->instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
+    this->instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE_UPDATED);
+    this->instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
 
     // Assert - Verify all signals were emitted
     EXPECT_EQ(signalCapture->getSignalCount(), 3);
@@ -252,22 +251,21 @@ TEST_F(TransientSignalStatusNotifierImplTest, OnTransientSignalStatusChanged_Mul
 TEST_F(TransientSignalStatusNotifierImplTest, OnTransientSignalStatusChanged_EmptyStringParameter_SuccessTestPositive)
 {
     // Arrange - Get instance 
-    TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
-    ASSERT_NE(instance, nullptr);
+    ASSERT_NE(this->instance, nullptr);
 
     // CRITICAL: Disconnect all previous connections to avoid signal accumulation
-    QObject::disconnect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
+    QObject::disconnect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
 
     // Reset capture AFTER disconnecting previous connections
     this->signalCapture->reset();
 
-    QObject::connect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
+    QObject::connect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
                     [this](const QString &state) {
                         this->signalCapture->captureTransientSignalStatusChanged(state);
                     });
 
     // Act - Call the slot with empty string
-    instance->onTransientSignalStatusChanged("");
+    this->instance->onTransientSignalStatusChanged("");
 
     // Assert - Verify signal was emitted with empty parameter
     EXPECT_EQ(signalCapture->getSignalCount(), 1);
@@ -293,20 +291,19 @@ TEST_F(TransientSignalStatusNotifierImplTest, OnTransientSignalStatusChanged_Emp
 TEST_F(TransientSignalStatusNotifierImplTest, TransientSignalStatusChangedSignal_SignalConnection_SuccessTestPositive)
 {
     // Arrange - Get instance
-    TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
-    ASSERT_NE(instance, nullptr);
+    ASSERT_NE(this->instance, nullptr);
 
     // Create another signal capture for direct signal connection testing
     SimpleSignalCapture directCapture;
 
     // Connect directly to the signal
-    QObject::connect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
+    QObject::connect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
                     [&directCapture](const QString &state) {
                         directCapture.captureTransientSignalStatusChanged(state);
                     });
 
     // Act - Emit signal through the slot (which should trigger the signal)
-    instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE_UPDATED);
+    this->instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE_UPDATED);
 
     // Assert - Verify the signal was received
     EXPECT_EQ(directCapture.getSignalCount(), 1);
@@ -332,17 +329,16 @@ TEST_F(TransientSignalStatusNotifierImplTest, TransientSignalStatusChangedSignal
 TEST_F(TransientSignalStatusNotifierImplTest, ClassIntegrity_QObjectInheritance_SuccessTestPositive)
 {
     // Arrange & Act - Get instance
-    TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
     
     // Assert - Verify instance is valid and inherits from QObject
-    ASSERT_NE(instance, nullptr);
+    ASSERT_NE(this->instance, nullptr);
     
     // Test that we can cast to QObject (inheritance check)
-    QObject* qobjectPtr = qobject_cast<QObject*>(instance);
+    QObject* qobjectPtr = qobject_cast<QObject*>(this->instance);
     EXPECT_NE(qobjectPtr, nullptr);
     
     // Verify the class name is correct
-    const char* className = instance->metaObject()->className();
+    const char* className = this->instance->metaObject()->className();
     EXPECT_STREQ(className, "TransientSignalStatusNotifierImpl");
 }
 
@@ -357,23 +353,22 @@ TEST_F(TransientSignalStatusNotifierImplTest, ClassIntegrity_QObjectInheritance_
 TEST_F(TransientSignalStatusNotifierImplTest, SignalDisconnection_DisconnectedSignalsNotReceived_SuccessTestPositive)
 {
     // Arrange - Get instance 
-    TransientSignalStatusNotifierImpl* instance = TransientSignalStatusNotifierImpl::getInstance();
-    ASSERT_NE(instance, nullptr);
+    ASSERT_NE(this->instance, nullptr);
 
     // CRITICAL: Disconnect all previous connections to avoid signal accumulation
-    QObject::disconnect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
+    QObject::disconnect(this->instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
 
     // Reset capture AFTER disconnecting previous connections
     this->signalCapture->reset();
 
-    QMetaObject::Connection connection = QObject::connect(instance, 
+    QMetaObject::Connection connection = QObject::connect(this->instance, 
                                                          &TransientSignalStatusNotifierImpl::transientSignalStatusChanged,
                                                          [this](const QString &state) {
                                                              this->signalCapture->captureTransientSignalStatusChanged(state);
                                                          });
 
     // Act - Emit signal, then disconnect, then emit again
-    instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
+    this->instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE);
     
     // Verify first emission was received
     EXPECT_EQ(signalCapture->getSignalCount(), 1);
@@ -383,7 +378,7 @@ TEST_F(TransientSignalStatusNotifierImplTest, SignalDisconnection_DisconnectedSi
     
     // Reset capture and emit again
     this->signalCapture->reset();
-    instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE_UPDATED);
+    this->instance->onTransientSignalStatusChanged(TEST_TRANSIENT_SIGNAL_STATE_UPDATED);
 
     // Assert - Second emission should not be received after disconnection
     EXPECT_EQ(signalCapture->getSignalCount(), 0);
