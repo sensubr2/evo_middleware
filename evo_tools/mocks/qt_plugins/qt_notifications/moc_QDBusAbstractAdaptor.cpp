@@ -134,7 +134,7 @@ void QDBusAbstractInterface::qt_static_metacall(QObject *_o, QMetaObject::Call _
 }
 
 const QMetaObject QDBusAbstractInterface::staticMetaObject = { {
-    &QDBusAbstractAdaptor::staticMetaObject,
+    &QObject::staticMetaObject,
     qt_meta_stringdata_QDBusAbstractInterface.data,
     qt_meta_data_QDBusAbstractInterface,
     qt_static_metacall,

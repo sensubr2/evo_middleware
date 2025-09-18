@@ -17,8 +17,8 @@
  * transient_signalstatus_notifier_implTest.cpp
  * ============================
  *
- * @Author - GitHub Copilot
- * @Created date - $(date)
+ * @Author - GitHub Copilot / Prabahar Karnamaharajan
+ * @Created date - 17-Sep-2025
  *
  * @brief This file contains the Test case implementation for qt_plugins/qt_notifications/adaptor/transient_signalstatus_notifier_impl.cpp file.
  *        It has UNIT test cases for all public functions of the TransientSignalStatusNotifierImpl class.
@@ -80,12 +80,6 @@ namespace
             if (instance) {
                 QObject::disconnect(instance, &TransientSignalStatusNotifierImpl::transientSignalStatusChanged, nullptr, nullptr);
             }
-
-            // Reset signal capture before each test
-            signalCapture->reset();
-            
-            // Do not Reset mock states as static instance shared between all tests.
-            // QDBusConnection::resetMockState();
         }
 
         void TearDown() override
