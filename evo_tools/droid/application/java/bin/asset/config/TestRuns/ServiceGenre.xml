@@ -2,5 +2,6 @@
 <project name="EPG Engine">
 	<suite name="ServiceGenre" desc="Test cases for service genre" enable="true">
 		<testcase name="S18_T1_ServiceGenre" enable ="true" desc="Genre test case"/>
+		<testcase name="S18_T2_ServiceSubGenre" enable ="true" desc="Sub Genre Sanity test case"/>
 	</suite>
 </project>

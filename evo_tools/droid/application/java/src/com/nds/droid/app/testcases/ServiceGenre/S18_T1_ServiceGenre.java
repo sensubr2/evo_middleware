@@ -55,7 +55,6 @@ public class S18_T1_ServiceGenre extends TestCase {
 	public boolean init(String sequenceId, TestCaseParam param) {
 		TestLog.debug(testcaseName + "init start");
 		serviceListFactory = ServiceListFactory.getInstance();
-		//getGeneralServiceList();
 		TestLog.debug(testcaseName + "init ends");
 		return true;
 	}
@@ -68,9 +67,9 @@ public class S18_T1_ServiceGenre extends TestCase {
 		}
 		for (int index = 0; index < 2; index++) {
 			if (index == 0) {
-				genreCategory = ServiceGenreSuite.SUB_CATEGORY_HAVING_EMPTY_SERVICE_LIST;
+				genreCategory = ServiceGenreSuite.CATEGORY_HAVING_EMPTY_SERVICE_LIST;
 			} else {
-				genreCategory = ServiceGenreSuite.SUB_CATEGORY_HAVING_VALID_SERVICE_LIST;
+				genreCategory = ServiceGenreSuite.CATEGORY_HAVING_VALID_SERVICE_LIST;
 			}
 			getCatagerisedServiceList(genreCategory);
 		}
@@ -130,11 +129,11 @@ public class S18_T1_ServiceGenre extends TestCase {
 				TestLog.debug(testcaseName + " service at index [" + index
 						+ "] = " + service.getServiceName());
 			}
-			if (categoryIndex == ServiceGenreSuite.SUB_CATEGORY_HAVING_EMPTY_SERVICE_LIST) {
+			if (categoryIndex == ServiceGenreSuite.CATEGORY_HAVING_EMPTY_SERVICE_LIST) {
 				if (epgServiceList.size() == 0)
 					emptySubCatServiceGot = true;
 			}
-			if (categoryIndex == ServiceGenreSuite.SUB_CATEGORY_HAVING_VALID_SERVICE_LIST) {
+			if (categoryIndex == ServiceGenreSuite.CATEGORY_HAVING_VALID_SERVICE_LIST) {
 				if (epgServiceList.size() > 0)
 					validSubCatServiceGot = true;
 			}

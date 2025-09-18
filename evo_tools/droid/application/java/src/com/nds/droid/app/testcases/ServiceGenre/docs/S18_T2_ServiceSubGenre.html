@@ -1,0 +1,31 @@
+<html>
+<head>
+  <title>S18_T2_ServiceSubGenre</title>
+  <meta charset="utf-8"/>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.4; padding: 20px; }
+    h1 { border-bottom: 1px solid #ccc; }
+    pre { background: #f7f7f7; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h1>S18_T2_ServiceSubGenre</h1>
+  <h2>Summary</h2>
+  <p>This test verifies the service sub-genre functionality for services returned by the service discovery APIs. It ensures that sub-genre values are parsed and displayed correctly.</p>
+  <h2>Prerequisites</h2>
+  <ul>
+    <li>Device/emulator with appropriate EPG data</li>
+    <li>droid.cfg configured with SERVICE_GENRE / MAIN_GENRE / SUB_GENRE values if applicable</li>
+  </ul>
+  <h2>Test Steps</h2>
+  <ol>
+    <li>Launch the application under test.</li>
+    <li>Navigate to the service listing for the targeted service.</li>
+    <li>Verify the service's sub-genre matches the expected value from configuration or EPG.</li>
+  </ol>
+  <h2>Expected Result</h2>
+  <p>The sub-genre displayed in the UI matches the expected value.</p>
+  <h2>Notes</h2>
+  <p>If configuration keys are present in droid.cfg, the test will use those values as expected references.</p>
+</body>
+</html>

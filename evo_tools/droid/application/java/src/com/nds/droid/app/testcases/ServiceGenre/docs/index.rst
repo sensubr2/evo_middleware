@@ -6,3 +6,4 @@ ServiceGenre Test Documentation
 
    ServiceGenreSuite
    S18_T1_ServiceGenre
+   S18_T2_ServiceSubGenre
