@@ -34,7 +34,6 @@ public class S20_T8_AudioVolumeMuteOniTVServiceTest extends TestCase {
     private String testcaseName = "S20_T8_AudioVolumeMuteOniTVServiceTest ";
     private int channelNumber = -1;
     private ServiceSelector serviceSelector = null;
-    private boolean exceptionOccurred = false;
     private static final int VOLUME_INCREASE_STEP = 20;
     private static final int VOLUME_DECREASE_STEP = 30;
     private static final int VOLUME_MAX = 100;
@@ -129,8 +128,7 @@ public class S20_T8_AudioVolumeMuteOniTVServiceTest extends TestCase {
 
     public void unInit() {
         TestLog.debug(testcaseName + "unInit starts");
-        TestLog.debug(testcaseName + "exceptionOccurred = " + exceptionOccurred);
-        if (!exceptionOccurred && getResult() != FAIL) {
+        if (getResult() != FAIL) {
             setResult(PASS);
         }
         TestLog.debug(testcaseName + "unInit ends");

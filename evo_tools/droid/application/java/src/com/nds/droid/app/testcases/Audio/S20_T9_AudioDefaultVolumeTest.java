@@ -35,7 +35,6 @@ public class S20_T9_AudioDefaultVolumeTest extends TestCase {
     private String testcaseName = "S20_T9_AudioDefaultVolumeTest ";
     private int channelNumber = -1;
     private ServiceSelector serviceSelector = null;
-    private boolean exceptionOccurred = false;
     private int defaultVolume = -1;
     private AudioControl audioControl = null;
 	private SystemManager systemManager = null;
@@ -108,8 +107,7 @@ public class S20_T9_AudioDefaultVolumeTest extends TestCase {
 
     public void unInit() {
         TestLog.debug(testcaseName + "unInit starts");
-        TestLog.debug(testcaseName + "exceptionOccurred = " + exceptionOccurred);
-        if (!exceptionOccurred && getResult() != FAIL) {
+        if (getResult() != FAIL) {
             setResult(PASS);
         }
         TestLog.debug(testcaseName + "unInit ends");
