@@ -46,14 +46,8 @@ public class S20_T9_AudioDefaultVolumeTest extends TestCase {
             serviceSelector = new ServiceSelector();
             channelNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");
             serviceSelector.tuneToChannel(channelNumber);
-            // Initialize audioControl with the correct implementation
-            // Uncomment and use the correct implementation for your platform:
-            // audioControl = new AudioControlImpl();
-            // If AudioControl has a static getInstance() or similar, use that instead:
 			systemManager = SystemManager.getInstance();
             audioControl = systemManager.getAudioControl();
-			systemManager.setAudioControl(audioControl);
-            // For demonstration, we'll check for null and fail if not set
             if (audioControl == null) {
                 TestLog.debug(testcaseName + "audioControl is not initialized! Please initialize with the correct implementation.");
                 setResult(FAIL);
@@ -94,18 +88,17 @@ public class S20_T9_AudioDefaultVolumeTest extends TestCase {
                 setResult(FAIL);
                 return;
             }
-            // Step 2: Get the default volume
+            // Get the default volume
             defaultVolume = audioControl.getDefaultAudioOutputLevel();
             TestLog.debug(testcaseName + "Default audio output level: " + defaultVolume);
 
-            // Step 3: Verify the default volume is within valid range
+            // Verify the default volume is within valid range
             if (defaultVolume < 0 || defaultVolume > 100) {
                TestLog.debug(testcaseName + "Default volume out of range: " + defaultVolume);
                setResult(FAIL);
                return;
             }
         } catch (Exception e) {
-            exceptionOccurred = true;
             TestLog.debug(testcaseName + "Exception: " + e.getMessage());
             e.printStackTrace();
             setResult(FAIL);

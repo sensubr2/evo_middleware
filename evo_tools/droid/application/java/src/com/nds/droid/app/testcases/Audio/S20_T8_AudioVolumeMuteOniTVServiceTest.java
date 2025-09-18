@@ -120,7 +120,6 @@ public class S20_T8_AudioVolumeMuteOniTVServiceTest extends TestCase {
                 return;
             }
         } catch (Exception e) {
-            exceptionOccurred = true;
             TestLog.debug(testcaseName + "Exception: " + e.getMessage());
             e.printStackTrace();
             setResult(FAIL);
