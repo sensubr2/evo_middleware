@@ -15,669 +15,200 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # ===================================================================
-  # Final Summary Job
-  # ===================================================================
-  L3_Daily_Summary:
-    name: L3 Daily Run
-    runs-on: EngIT
-    needs:
-      - L3_Tataplay_HW
-      - L3_Tataplay_vSTB
-      - L3_Bein_vSTB
-    if: always() # Ensures this job runs even if some tests fail, to provide a complete summary
-    steps:
-      - name: Download test summaries
-        uses: actions/download-artifact@v4
-        with:
-          path: summaries
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on:
+      group: CICD 
+    environment: VSTB_HOST
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" }
+          - { name: vSTB_ZapHD_Nova, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Phoenix1, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Phoenix3, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm3_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Panna, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_T51, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_T52, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Jupiter, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2" } 
+          - { name: vSTB_ZapHD_Jade, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v, extra_params: "SOFTWARE_VERSION=V2" }                                                                           
+          - { name: vSTB_ZapHD_Zoran, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszsz1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" }
+          - { name: vSTB_ZapHD_Kaon, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszkb1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" }
+          - { name: vSTB_PVRHD_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v, extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF" } 
+          - { name: vSTB_ZapHD_Pace, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: aszpb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_ZapHD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType1.5HD_Humax, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType1.5HD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType2HD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_PVRHD_Pace, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_PVRHD_Tch, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make" }
+
+    steps:    
+      - name: Prepare Project
+        id: prep
         run: |
-          python -m pip install --upgrade pip
-          pip install pandas matplotlib tabulate
-      - name: Process and Summarize Test Results
-        id: process_results
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
         run: |
-          echo "### 📊 L3 Daily Run Summary" > $GITHUB_STEP_SUMMARY
-          python - <<'EOF'
-          import pandas as pd
-          import matplotlib.pyplot as plt
-          import numpy as np
-          import xml.etree.ElementTree as ET
-          import glob
-          import os
-          import re
-          import io
-          import base64
-          import sys
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
 
-          # Use a non-interactive backend for matplotlib
-          plt.switch_backend('Agg')
+      - name: Upload Build Image
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
 
-          def generate_graph_b64(df, x_col, y_cols, labels, title, figsize=(16, 8), is_summary=False):
-              """Generates a base64-encoded clustered column graph. Returns placeholder if df is empty."""
-              try:
-                  fig, ax = plt.subplots(figsize=figsize)
-                  
-                  if df.empty:
-                      ax.text(0.5, 0.5, 'No test data to display', horizontalalignment='center', verticalalignment='center', fontsize=20, color='gray')
-                      ax.axis('off')
-                  else:
-                      x_labels = df[x_col]
-                      x = np.arange(len(x_labels))
-                      width = 0.35
-                      
-                      ax.bar(x - width/2, df[y_cols[0]], width, label=labels[0], color="#28a745")
-                      ax.bar(x + width/2, df[y_cols[1]], width, label=labels[1], color="#dc3545")
+          sudo -u evogen mkdir -p "$FILE_PATH"
 
-                      ax.set_ylabel("Percentage (%)", fontsize=12)
-                      ax.set_title(title, fontsize=16, fontweight='bold')
-                      ax.set_xticks(x)
-                      if is_summary:
-                          ax.set_xticklabels(x_labels, rotation=0, ha="center", fontsize=10)
-                      else:
-                          ax.set_xticklabels(x_labels, rotation=45, ha="right", fontsize=10)
-                      ax.legend()
-                      ax.set_ylim(0, 100)
-                      ax.grid(axis='y', linestyle='--', alpha=0.7)
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
 
-                  buf = io.BytesIO()
-                  fig.savefig(buf, format='png', bbox_inches='tight')
-                  plt.close(fig)
-                  return base64.b64encode(buf.getvalue()).decode('utf-8')
-              except Exception as e:
-                  print(f"!!! ERROR generating graph '{title}': {e}", file=sys.stderr)
-                  return None
+          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          else
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          fi
+          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
 
-          # --- 1. Data Aggregation ---
-          initial_data = [
-               {'Project': 'Bein', 'Target Type': 'vSTB', 'Target Name': 'Bein-vSTB-PVRHD_Tch'},
-               {'Project': 'Bein', 'Target Type': 'vSTB', 'Target Name': 'Bein-vSTB-DvrliteType2HD_Tch'},
-               {'Project': 'Bein', 'Target Type': 'vSTB', 'Target Name': 'Bein-vSTB-PVRHD_Pace'},
-               {'Project': 'Bein', 'Target Type': 'vSTB', 'Target Name': 'Bein-vSTB-DvrliteType1.5HD_Humax'},
-               {'Project': 'Bein', 'Target Type': 'vSTB', 'Target Name': 'Bein-vSTB-DvrliteType1.5HD_Tch'},
-               {'Project': 'Bein', 'Target Type': 'vSTB', 'Target Name': 'Bein-vSTB-ZapHD_Tch'},
-               {'Project': 'Bein', 'Target Type': 'vSTB', 'Target Name': 'Bein-vSTB-ZapHD_Pace'},
-               {'Project': 'Bein', 'Target Type': 'HW', 'Target Name': 'Bein-HW-PVRHD_Pace'},
-               {'Project': 'Bein', 'Target Type': 'HW', 'Target Name': 'Bein-HW-ZapHD_Tch'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Jade'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Kaon'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Leo'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Zoran'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-T52'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-IVY'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Jupiter'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Nova'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Panna'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Phoenix1'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-Phoenix3'},
-               {'Project': 'Tataplay', 'Target Type': 'vSTB', 'Target Name': 'Tataplay-vSTB-T51'},
-               {'Project': 'Tataplay', 'Target Type': 'HW', 'Target Name': 'Tataplay-HW'},
-          ]
-          df = pd.DataFrame(initial_data)
-          df[['Total', 'Passed', 'Failed', 'Errors']] = 0.0
-          df['Failure Details'] = ''
+      - name: Test ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          set +e   # allow non-zero exit codes, we will handle them manually
 
-          summary_path = 'summaries'
-          xml_files = glob.glob(f'{summary_path}/**/DroidStreamFile.xml', recursive=True)
-          print(f"Found {len(xml_files)} result file(s) to process.")
+          TYPE="${{ matrix.type }}"
+          TARGET="${{ matrix.target }}"
+          PROJECT="${{ matrix.project }}"
+          HOST="${{ secrets.VSTB_HOST }}"
+          PASS="${{ secrets.VSTB_PASSWORD }}"
+          max_retries=2
+          attempt=1
 
-          if xml_files:
-              for xml_file in xml_files:
-                  try:
-                      dir_name = os.path.basename(os.path.dirname(xml_file))
-                      match = re.search(r'summary-((Tataplay|Bein)-.*)', dir_name)
-                      if not match:
-                          print(f"Could not parse target name from directory: {dir_name}", file=sys.stderr)
-                          continue
-                      
-                      target_name = match.group(1)
-                      tree = ET.parse(xml_file)
-                      root = tree.getroot()
-                      end_summary = root.find('EndSummary')
-                      if end_summary is not None:
-                          total = int(end_summary.get('TotalTestCaseCount', '0'))
-                          passed = int(end_summary.get('TotalPassCount', '0'))
-                          failed = int(end_summary.get('TotalFailCount', '0'))
-                          errors = int(end_summary.get('TotalErrorCount', '0'))
-                          target_idx = df[df['Target Name'] == target_name].index
-                          if not target_idx.empty:
-                              idx = target_idx[0]
-                              df.loc[idx, ['Total', 'Passed', 'Failed', 'Errors']] = [total, passed, failed, errors]                              
-                              print(f"Processed results for: {target_name}")
+          while [ $attempt -le $max_retries ]; do
+            echo "Attempt $attempt..."
+            if [ "$TYPE" = "PVR" ]; then
+              $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            else              
+              $SCRIPT_DIR/zapper_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            fi
+            status=$?
+            echo "Status: $status"
+            if [ $status -eq 0 ]; then
+              echo "Success on attempt $attempt"
+              exit 0
+            elif [ $status -eq 85 ]; then
+              echo "Retry condition met (exit 85)"
+              attempt=$((attempt + 1))
+              sleep 10
+              continue
+            elif [ $status -eq 84 ]; then
+              echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
+              attempt=$((attempt + 1))
+              sleep 1200   # 20 minutes
+              continue            
+            else
+              echo "Failed with exit code $status (not retryable)"
+              exit 0
+            fi
+          done
+          echo "Max retries reached, failing..."
+          exit 0
+        env:
+          EXTRA_PARAMS: ${{ matrix.extra_params }}     
 
-                              # --- New: Extract Failure Details ---
-                              failure_details = []
-                              if failed > 0 or errors > 0:
-                                  for suite in root.findall('Suite'):
-                                      suite_name = suite.get('name', 'Unknown Suite')
-                                      for test_case in suite.findall('TestCase'):
-                                          result_node = test_case.find('Result')
-                                          if result_node is not None and result_node.text.strip() == 'Fail':
-                                              test_case_name = test_case.get('name', 'Unknown TestCase')
-                                              failed_sequences = []
-                                              for seq in test_case.findall('Sequence'):
-                                                  if seq.get('result', '').strip().lower() == 'fail':
-                                                      failed_sequences.append(seq.get('name', 'Unnamed Sequence'))
-                                              
-                                              if failed_sequences:
-                                                  failure_str = f"TestCase: {test_case_name} : {', '.join(failed_sequences)}"
-                                              else:
-                                                  failure_str = f"TestCase: {test_case_name}"
-                                              failure_details.append(failure_str)
+      - name: Upload Test Report 
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
 
-                              # Format as a bulleted list within the cell
-                              df.loc[idx, 'Failure Details'] = "<br>".join([f"• {f}" for f in failure_details])
-                  except Exception as e:
-                      print(f"Could not process {xml_file}: {e}", file=sys.stderr)
-          # --- 2. Per Target Table & Graph Generation ---
-          df_targets = df.copy()
-          df_targets['Pass %'] = (df_targets['Passed'] / df_targets['Total'].replace(0, 1) * 100).round().astype(int)
-          df_targets['Fail %'] = (df_targets['Failed'] / df_targets['Total'].replace(0, 1) * 100).round().astype(int)
-          df_targets.sort_values(by=['Project', 'Target Type', 'Target Name'], inplace=True)
+          if [ -s "$REPORT_FILE" ]; then
+            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
+            echo "Test report uploaded to $FILE_PATH"
+            # Extract Test Pass Fail and Error counts
+            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
+            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
+            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
+            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
 
-          df_plot_targets = df_targets[df_targets['Total'] > 0].copy()
-          per_target_graph_b64 = generate_graph_b64(df_plot_targets, 'Target Name', ['Pass %', 'Fail %'], ['Pass %', 'Fail %'], 'Daily Test Results per Target')
+            if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
+              echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+            else
+              echo "TEST_PASSED $total_pass" > test_status.txt
+            fi
+          else
+            echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
+            echo "TEST_FAILED" > test_status.txt
+            exit 1
+          fi
 
-          COLS_ORDER = ['Project', 'Target Type', 'Target Name', 'Total', 'Passed', 'Failed', 'Errors', 'Pass %', 'Fail %', 'Failure Details']
-          df_targets_table = df_targets[COLS_ORDER].copy()
-          grand_total_total = df_targets_table['Total'].sum()
-          grand_total_passed = df_targets_table['Passed'].sum()
-          grand_total_failed = df_targets_table['Failed'].sum()
-          grand_total_errors = df_targets_table['Errors'].sum()
-          grand_total_pass_pct = int(round(grand_total_passed / grand_total_total * 100)) if grand_total_total > 0 else 0.0
-          grand_total_fail_pct = int(round(grand_total_failed / grand_total_total * 100)) if grand_total_total > 0 else 0.0
-
-          grand_total_csv_row = pd.DataFrame([{'Project': 'Grand Total', 'Target Type': '', 'Target Name': '', 'Total': grand_total_total, 'Passed': grand_total_passed, 'Failed': grand_total_failed, 'Errors': grand_total_errors, 'Pass %': grand_total_pass_pct, 'Fail %': grand_total_fail_pct, 'Failure Details': ''}])
-          df_targets_csv = pd.concat([df_targets_table, grand_total_csv_row], ignore_index=True)
-          df_targets_csv.to_csv("targets_table.csv", index=False)
-
-          markdown_lines = ["| Project | Target Type | Target Name | Total | Passed | Failed | Errors | Pass % | Fail % | Failure Details |", "|:---|:---|:---|---:|---:|---:|---:|:---:|:---:|:---|"]
-          last_project, last_target_type = "", ""
-          for _, row in df_targets_table.iterrows():
-              project, target_type = row['Project'], row['Target Type']
-              display_project = f"**{project}**" if project != last_project else ""
-              display_target_type = target_type if (target_type != last_target_type or project != last_project) else ""              
-              line = f"| {display_project} | {display_target_type} | {row['Target Name']} | {int(row['Total'])} | {int(row['Passed'])} | {int(row['Failed'])} | {int(row['Errors'])} | {row['Pass %']}% | {row['Fail %']}% | {row['Failure Details']} |"
-              markdown_lines.append(line)
-              last_project, last_target_type = project, target_type
-          markdown_lines.append(f"| **Grand Total** | | | **{int(grand_total_total)}** | **{int(grand_total_passed)}** | **{int(grand_total_failed)}** | **{int(grand_total_errors)}** | **{int(grand_total_pass_pct)}%** | **{int(grand_total_fail_pct)}%** | |")
-          per_target_table_md = "\n".join(markdown_lines)
-
-          # --- 3. Project Summary Table & Graph Generation ---
-          def create_summary(df, project_name):
-              project_df = df[df['Project'] == project_name].copy()
-              summary = project_df.groupby('Target Type').agg(Total_Targets=('Target Name', 'size'), Total=('Total', 'sum'), Passed=('Passed', 'sum'), Failed=('Failed', 'sum')).reset_index()
-              summary['Pass %'] = (summary['Passed'] / summary['Total'].replace(0, 1) * 100)
-              summary['Fail %'] = (summary['Failed'] / summary['Total'].replace(0, 1) * 100)
-
-              total_row = pd.DataFrame({
-                  'Target Type': ['**Total**'], 
-                  'Total_Targets': [summary['Total_Targets'].sum()], 
-                  'Total': [summary['Total'].sum()],
-                  'Passed': [summary['Passed'].sum()], 
-                  'Failed': [summary['Failed'].sum()]
-              })
-              total_row['Pass %'] = (total_row['Passed'] / total_row['Total'].replace(0, 1) * 100)
-              total_row['Fail %'] = (total_row['Failed'] / total_row['Total'].replace(0, 1) * 100)
-
-              final_summary = pd.concat([summary, total_row], ignore_index=True)
-              final_summary_for_csv = final_summary[['Target Type', 'Total_Targets', 'Total', 'Passed', 'Failed', 'Pass %', 'Fail %']].rename(columns={'Total_Targets': 'Total Targets'})
-              final_summary_display = final_summary_for_csv.copy()
-              for col in ['Total Targets', 'Total', 'Passed', 'Failed']:
-                  final_summary_display[col] = final_summary_display[col].astype(int)
-              final_summary_display['Pass %'] = final_summary_display['Pass %'].round().astype(int).astype(str) + '%'
-              final_summary_display['Fail %'] = final_summary_display['Fail %'].round().astype(int).astype(str) + '%'
-              
-              summary_plot_df = summary[summary['Total'] > 0].copy()
-              graph_b64 = generate_graph_b64(summary_plot_df, 'Target Type', ['Pass %', 'Fail %'], ['Pass %', 'Fail %'], f"{project_name} Summary by Target Type", figsize=(8,6), is_summary=True)
-              return final_summary_for_csv, final_summary_display, graph_b64
-
-          tataplay_summary_df, tataplay_summary_display_df, tataplay_graph_b64 = create_summary(df, 'Tataplay')
-          bein_summary_df, bein_summary_display_df, bein_graph_b64 = create_summary(df, 'Bein')
-
-          if tataplay_summary_df is not None: tataplay_summary_df.to_csv("tataplay_summary.csv", index=False)
-          if bein_summary_df is not None: bein_summary_df.to_csv("bein_summary.csv", index=False)
-
-          # --- 4. Output to GitHub Summary ---
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              f.write("### Per Target Results\n")
-              if per_target_graph_b64 and len(per_target_graph_b64) > 100:
-                  f.write(f'<img src="data:image/png;base64,{per_target_graph_b64}" alt="Per Target Results Graph">\n\n')
-              f.write(per_target_table_md)
-              f.write("\n\n")
-              
-              f.write(f"### Tataplay Summary\n")
-              if tataplay_graph_b64 and len(tataplay_graph_b64) > 100:
-                  f.write(f'<img src="data:image/png;base64,{tataplay_graph_b64}" alt="Tataplay Summary Graph">\n\n')
-              if tataplay_summary_display_df is not None:
-                  f.write(tataplay_summary_display_df.to_markdown(index=False))
-              else:
-                  f.write("No test results found for Tataplay.")
-              f.write("\n\n")
-
-              f.write(f"### Bein Summary\n")
-              if bein_graph_b64 and len(bein_graph_b64) > 100:
-                  f.write(f'<img src="data:image/png;base64,{bein_graph_b64}" alt="Bein Summary Graph">\n\n')
-              if bein_summary_display_df is not None:
-                  f.write(bein_summary_display_df.to_markdown(index=False))
-              else:
-                  f.write("No test results found for Bein.")
-              f.write("\n\n")
-          EOF
-
-      - name: Upload Tables as Artifact
+      - name: Write job summary
+        working-directory: ${{ matrix.name }}
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results-tables
-          path: |
-            targets_table.csv
-            tataplay_summary.csv
-            bein_summary.csv
-          if-no-files-found: ignore
-
-      - name: Check Dependent Jobs Status
         env:
-          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
-          GROUP_NAME: "L3 Daily Run"
+          JOB_STATUS: ${{ job.status }}
         run: |
-          python -c '
-          import json, sys, os
-          group_name = os.environ["GROUP_NAME"]
-          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
-          failed_jobs = [j for j, d in needs_context.items() if d.get("result") not in ("success", "skipped")]
-          if not failed_jobs:
-              print(f"All jobs in group ''{group_name}'' passed successfully.")
-              sys.exit(0)
-          else:
-              print(f"Failures in group ''{group_name}'': {failed_jobs}")
-              sys.exit(1)
-          '
-  # ===================================================================
-  # Tataplay HW Job (from L3_EVO_Tataplay.yml)
-  # ===================================================================
-  L3_Tataplay_HW:
-    name: "PVRHD_Leo_HW"
-    runs-on: EngIT
-    permissions:
-      contents: read
-      statuses: write
+          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          build_result="❓ Unknown"
+          test_result="❓ Unknown"
+
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
+          fi
+
+          if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
+            test_result="✅ Passed"
+          elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
+            test_result="❌ Failed"
+          elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
+            read _ total_case total_fail total_error < test_status.txt
+            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
+          fi
+
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+            test_result="🟡 Cancelled"
+          fi 
+
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'"          
+      
+      - name: Clean workspace
+        if: always()
+        run: |
+          echo "Cleaning workspace..."
+          rm -rf "${{ github.workspace }}"/*
+
+  summary:
+    name: Generate Final Summary
+    needs: [build-test]   
+    runs-on: 
+      group: CICD
+    if: always()
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.commit_sha || github.sha }}
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Trigger Jenkins Job - Leo_HW
-        id: build
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
-          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: "L3-Daily-Run"
-          GITHUB_CHECK_NAME: "Tataplay_Leo_HW_Build"
-        run: python .github/scripts/trigger_jenkins.py
-      - name: Monitor Test Job for Leo_HW
-        if: steps.build.outcome == 'success'
-        id: monitor_job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo"
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_HW/L3Test_Evo_Tataplay_HW_PVRHD_Leo"
-          GITHUB_CHECK_NAME: "Tataplay_Leo_HW_Test"
+      - name: Collect results
         run: |
-          echo "::group::Monitoring Downstream Jenkins Job for Leo_HW"
-          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
+          shopt -s nullglob
+          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+          echo "### Final Build/Test Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
 
-          if [[ $? -ne 0 ]]; then
-            echo "::error::monitor_downstream_job.py script failed. See logs above."
-            echo "::endgroup::"
-            exit 1
-          fi
+          # Header row
+          echo "| Project | Type | Name | Build | Test |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|" >> $GITHUB_STEP_SUMMARY
 
-          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
-          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
-
-          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
-            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
-            echo "::endgroup::"
-            exit 1
-          fi
-
-          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
-          echo "::endgroup::"
-
-      - name: Test Results
-        if: steps.monitor_job.outputs.build_number
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_HW/L3Test_Evo_Tataplay_HW_PVRHD_Leo"
-          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
-        run: |
-          echo "--- Downloading Artifacts ---"
-          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
-          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
-          ARTIFACT1="DroidStreamFile.xml"
-          ARTIFACT2="Evo_Tataplay_HW_PVRHD_Leo.xml"
-          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1" || echo "Could not download $ARTIFACT1"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2" || echo "Could not download $ARTIFACT2"
-          echo "Downloaded artifacts:"
-          ls -l
-          echo "--- Processing Artifacts ---"
-          if [ -f DroidStreamFile.xml ]; then
-            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
-          else
-            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
-          fi
-
-      - name: Upload HW Test Summary
-        if: steps.monitor_job.outputs.build_number
-        uses: actions/upload-artifact@v4
-        with:
-          name: summary-Tataplay-HW
-          path: DroidStreamFile.xml
-          if-no-files-found: ignore
-
-      - name: Check Final Status
-        if: steps.monitor_job.outputs.build_number
-        env:
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
-        run: |
-          echo "--- Checking Final Status ---"
-          echo "Final Jenkins build result was: $BUILD_RESULT"
-          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
-            echo "::error::Jenkins job for Leo_HW finished as UNSTABLE. Failing this workflow job."
-            exit 1
-          fi
-
-  # ===================================================================
-  # Tataplay vSTB Jobs (from L3_EVO_Tataplay.yml)
-  # ===================================================================
-  L3_Tataplay_vSTB:
-    name: "${{ matrix.type }}_${{ matrix.target }}"
-    runs-on: EngIT
-    strategy:
-      max-parallel: 5
-      fail-fast: false
-      matrix:
-        include:
-          - { target: "IVY",      type: "ZapHDHEVC", build_check_name: "VSTB-IVY" }
-          - { target: "Jade",     type: "ZapHD",     build_check_name: "Jade_VSTB" }
-          - { target: "Jupiter",  type: "ZapHD",     build_check_name: "Jupiter_VSTB" }
-          - { target: "Kaon",     type: "ZapHD",     build_check_name: "Kaon_VSTB" }
-          - { target: "Leo",      type: "PVRHD",     build_check_name: "Leo_VSTB" }
-          - { target: "Nova",     type: "ZapHD",     build_check_name: "Nova_VSTB" }
-          - { target: "Panna",    type: "ZapHDHEVC", build_check_name: "Panna_VSTB" }
-          - { target: "Phoenix1", type: "ZapHDHEVC", build_check_name: "Phoenix1_VSTB" }
-          - { target: "Phoenix3", type: "ZapHDHEVC", build_check_name: "Phoenix3_VSTB" }
-          - { target: "T51",      type: "ZapHDHEVC", build_check_name: "T51_VSTB" }
-          - { target: "T52",      type: "ZapHDHEVC", build_check_name: "T52_VSTB" }
-          - { target: "Zoran",    type: "ZapHD",     build_check_name: "Zoran_VSTB" }
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.commit_sha || github.sha }}
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Trigger Build Job for ${{ matrix.target }}
-        id: build
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: "L3-Daily-Run"
-          GITHUB_CHECK_NAME: "Tataplay_${{ matrix.build_check_name }}_Build"
-        run: python .github/scripts/trigger_jenkins.py
-      - name: Monitor Test Job for ${{ matrix.target }}
-        if: steps.build.outcome == 'success'
-        id: monitor_job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          UPSTREAM_JOB_NAME: "EVP_L3_Builds/L3_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          GITHUB_CHECK_NAME: "Tataplay_${{ matrix.build_check_name }}_Test"
-        run: |
-          # This script is expected to monitor the Jenkins job and print the build number upon success.
-          echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.target }}"
-          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
-
-          if [[ $? -ne 0 ]]; then
-            echo "::error::monitor_downstream_job.py script failed. See logs above."
-            echo "::endgroup::"
-            exit 1
-          fi
-
-          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
-          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
-
-          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
-            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
-            echo "::endgroup::"
-            exit 1
-          fi
-
-          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
-          echo "::endgroup::"
-
-      - name: Test Results
-        if: steps.monitor_job.outputs.build_number
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}"
-          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
-        run: |
-          echo "--- Downloading Artifacts ---"
-          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
-          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
-          ARTIFACT1="DroidStreamFile.xml"
-          ARTIFACT2="L3Test_Evo_Tataplay_vSTB_${{ matrix.type }}_${{ matrix.target }}.xml"
-          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2"
-          echo "Downloaded artifacts:"
-          ls -l "$ARTIFACT1" "$ARTIFACT2"
-          echo "--- Processing Artifacts ---"
-          if [ -f DroidStreamFile.xml ]; then
-            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
-          else
-            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
-          fi
-
-      - name: Upload vSTB Test Summary
-        if: steps.monitor_job.outputs.build_number
-        uses: actions/upload-artifact@v4
-        with:
-          name: summary-Tataplay-vSTB-${{ matrix.target }}
-          path: DroidStreamFile.xml
-          if-no-files-found: ignore
-
-      - name: Check Final Status
-        if: steps.monitor_job.outputs.build_number
-        env:
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
-        run: |
-          echo "--- Checking Final Status ---"
-          echo "Final Jenkins build result was: $BUILD_RESULT"
-          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
-            echo "::error::Jenkins job for ${{ matrix.target }} finished as UNSTABLE. Failing this workflow job."
-            exit 1
-          fi
-
-  # ===================================================================
-  # Bein vSTB Jobs (from L3_EVO_Bein.yml)
-  # ===================================================================
-  L3_Bein_vSTB:
-    name: "${{ matrix.check_name }}"
-    runs-on: EngIT
-    strategy:
-      max-parallel: 5
-      fail-fast: false
-      matrix:
-        include:
-          - { check_name: "ZapHD_Pace",              job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_ZapHD_Pace" }
-          - { check_name: "ZapHD_Tch",               job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_ZapHD_Tch" }
-          - { check_name: "PVRHD_Tch",               job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_PVRHD_Tch" }
-          - { check_name: "DvrliteType2HD_Tch",      job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_DvrliteType2HD_Tch" }
-          - { check_name: "DvrliteType1.5HD_Tch",    job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_DvrliteType1.5HD_Tch" }
-          - { check_name: "DvrliteType1.5HD_Humax",  job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_DvrliteType1.5HD_Humax" }
-          - { check_name: "PVRHD_Pace",              job_path: "EVP_L3_Builds/L3_Evo_Bein_vSTB_PVRHD_Pace" }
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.commit_sha || github.sha }}
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Trigger Jenkins Job - ${{ matrix.check_name }}
-        id: build
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ matrix.job_path }}
-          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_CHECK_NAME: "Bein_${{ matrix.check_name }}_Build"
-          PR_NUMBER: "L3-Daily-Run"
-        run: python .github/scripts/trigger_jenkins.py
-      - name: Monitor Test Job for ${{ matrix.check_name }}
-        if: steps.build.outcome == 'success'
-        id: monitor_job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          COMMIT_SHA: ${{ github.event.inputs.commit_sha || github.sha }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          UPSTREAM_JOB_NAME: ${{ matrix.job_path }}
-          # NOTE: Please verify and update the downstream test job name pattern
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Bein_vSTB_${{ matrix.check_name }}"
-          GITHUB_CHECK_NAME: "Bein_${{ matrix.check_name }}_Test"
-        run: |
-          echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.check_name }}"
-          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
-
-          if [[ $? -ne 0 ]]; then
-            echo "::error::monitor_downstream_job.py script failed. See logs above."
-            echo "::endgroup::"
-            exit 1
-          fi
- 
-          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
-          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
- 
-          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
-            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
-            echo "::endgroup::"
-            exit 1
-          fi
- 
-          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
-          echo "::endgroup::"
-
-      - name: Test Results
-        if: steps.monitor_job.outputs.build_number
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          # NOTE: Please verify and update the downstream test job name pattern
-          DOWNSTREAM_JOB_NAME: "EVP_L3_Builds/EVP_vSTB/L3Test_Evo_Bein_vSTB_${{ matrix.check_name }}"
-          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
-        run: |
-          echo "--- Downloading Artifacts ---"
-          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
-          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
-          # NOTE: You may need to adjust artifact names for Bein jobs
-          ARTIFACT1="DroidStreamFile.xml"
-          ARTIFACT2="L3Test_Evo_Bein_vSTB_${{ matrix.check_name }}.xml"
-          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1" || echo "Could not download $ARTIFACT1"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2" || echo "Could not download $ARTIFACT2"
-          echo "Downloaded artifacts:"
-          ls -l
-          echo "--- Processing Artifacts ---"
-          if [ -f DroidStreamFile.xml ]; then
-            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
-          else
-            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
-          fi
-
-      - name: Upload vSTB Test Summary
-        if: steps.monitor_job.outputs.build_number
-        uses: actions/upload-artifact@v4
-        with:
-          name: summary-Bein-vSTB-${{ matrix.check_name }}
-          path: DroidStreamFile.xml
-          if-no-files-found: ignore
-
-      - name: Check Final Status
-        if: steps.monitor_job.outputs.build_number
-        env:
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
-        run: |
-          echo "--- Checking Final Status ---"
-          echo "Final Jenkins build result was: $BUILD_RESULT"
-          if [[ "$BUILD_RESULT" == "UNSTABLE" ]]; then
-            echo "::error::Jenkins job for ${{ matrix.check_name }} finished as UNSTABLE. Failing this workflow job."
-            exit 1
-          fi
+          # Merge all result files into one table
+          for f in "$FILE_PATH"/result_*.csv; do
+            while IFS=, read -r project type name build test; do
+              echo "| $project | $type | $name | $build | $test |" >> $GITHUB_STEP_SUMMARY
+            done < "$f"
+          done
