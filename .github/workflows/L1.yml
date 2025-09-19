@@ -24,13 +24,14 @@ on:
       commit_sha:
         description: 'Commit SHA (optional, defaults to latest on master)'
         required: false
-      
+
 jobs:
   # Job
   build-and-test:
     name: Build, Test, and Analyze
     # Runner selection
-    runs-on: [self-hosted, L1-runner-01]
+    runs-on:
+      group: CICD
 
 
 
@@ -40,16 +41,28 @@ jobs:
         run: |
           rm -rf "$GITHUB_WORKSPACE"/*
 
-      # Checkout the main repo to create a .git context
-      - name: Checkout main repository
-        uses: actions/checkout@v4
 
       # Sync all other source repositories using the repo tool.
       - name: Initialize and Sync Repo Workspace
         run: |
           repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
           repo sync -d -c -q --force-sync
-
+          repo forall -c "git reset --hard"
+          repo forall -c "git clean -fdx"
+  
+          
+      - name: Checkout PR commit or master tip
+        run: |
+          cd ${{ github.workspace }}/code/evo_middleware
+          
+          echo "Fetching PR ${{ inputs.pr_number }} with commit ${{ inputs.commit_sha }}"
+          
+          # git checkout
+          git fetch evo_middleware '+refs/pull/*/head:refs/remotes/origin/pr/*'
+          git checkout ${{ inputs.commit_sha }}
+          
+          echo "Current commit: ${{ inputs.commit_sha }}"
+          git log -5 --oneline
       # Build 
       - name: Build All Components
         run: |
@@ -97,6 +110,10 @@ jobs:
 
       # Publish test results 
 
+      - name: Mark Git Directory as Safe
+        run: |
+           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Publish Test Report
         uses: dorny/test-reporter@v1
         if: success() || failure()
@@ -104,7 +121,7 @@ jobs:
           name: L1 Test Results
           path: "${{ github.workspace }}/artifacts/*.xml"
           reporter: java-junit
-
+          working-directory: ${{ github.workspace }}/code/evo_middleware
       # Generate and display summary 
       # Generate summary table in the workflow
       - name: Generate Component Summary Table

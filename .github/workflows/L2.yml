@@ -53,31 +53,30 @@ jobs:
       # =======================================================
       # GERRIT-SPECIFIC PREPARATION STEPS
       # =======================================================
-      - name: Clean Workspace (Gerrit)
-        if: inputs.trigger_source == 'gerrit' || github.event.client_payload.trigger_source == 'gerrit'
+      - name: Clean the workspace
         run: |
-          # Safer cleanup: only delete contents of the GitHub workspace, with safety checks
-          if [ -n "${GITHUB_WORKSPACE}" ] && [ "${GITHUB_WORKSPACE}" != "/" ]; then
-            echo "Cleaning contents of ${GITHUB_WORKSPACE} ..."
-            find "${GITHUB_WORKSPACE}" -mindepth 1 -delete
-          else
-            echo "Refusing to clean: GITHUB_WORKSPACE is not set or is root"
-            exit 1
-          fi
+          rm -rf "$GITHUB_WORKSPACE"/*
 
-      - name: Initialize, Clean, and Sync Workspace (Gerrit)
-        if: inputs.trigger_source == 'gerrit' || github.event.client_payload.trigger_source == 'gerrit'
+      - name: Initialize, Clean, and Sync Workspace
         run: |
           set -e
           repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml -p auto --current-branch
           repo forall -c "git reset --hard"
           repo forall -c "git clean -fdx"
           repo sync -d -c -q --force-sync
-
-      - name: Get Gerrit Commit Subject
-        if: inputs.trigger_source == 'gerrit' || github.event.client_payload.trigger_source == 'gerrit'
-        id: gerrit_info
-        run: echo "subject=$(git log -1 --pretty=%s ${{ inputs.commit_sha || github.event.client_payload.commit_sha }})" >> $GITHUB_OUTPUT
+          
+      - name: Checkout PR commit or master tip
+        run: |
+          cd ${{ github.workspace }}/code/evo_middleware
+          
+          echo "Fetching PR ${{ inputs.pr_number }} with commit ${{ inputs.commit_sha }}"
+          
+          # git checkout
+          git fetch evo_middleware '+refs/pull/*/head:refs/remotes/origin/pr/*'
+          git checkout ${{ inputs.commit_sha }}
+          
+          echo "Current commit: ${{ inputs.commit_sha }}"
+          git log -5 --oneline
 
       - name: Parse Gerrit Dependencies and Apply Changes
         if: inputs.trigger_source == 'gerrit' || github.event.client_payload.trigger_source == 'gerrit'
@@ -213,5 +212,12 @@ jobs:
               cmake .. -DCOMPONENT="$t_component"
               cmake --build .
           done
+
+
+      - name: Clean the workspace
+        run: |
+          rm -rf "$GITHUB_WORKSPACE"/*
+
+
 
 
