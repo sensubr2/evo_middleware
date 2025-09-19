@@ -132,7 +132,9 @@ jobs:
             total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
 
             if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
+              echo "Testcases failed inside test job => TEST_UNSTABLE"
               echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+              exit 1
             else
               echo "TEST_PASSED $total_pass" > test_status.txt
             fi
