@@ -120,6 +120,7 @@ jobs:
           ]
           df = pd.DataFrame(initial_data)
           df[['Total', 'Passed', 'Failed', 'Errors']] = 0.0
+          df['Failure Details'] = ''
 
           summary_path = 'summaries'
           xml_files = glob.glob(f'{summary_path}/**/DroidStreamFile.xml', recursive=True)
@@ -146,43 +147,65 @@ jobs:
                           target_idx = df[df['Target Name'] == target_name].index
                           if not target_idx.empty:
                               idx = target_idx[0]
-                              df.loc[idx, ['Total', 'Passed', 'Failed', 'Errors']] = [total, passed, failed, errors]
+                              df.loc[idx, ['Total', 'Passed', 'Failed', 'Errors']] = [total, passed, failed, errors]                              
                               print(f"Processed results for: {target_name}")
+
+                              # --- New: Extract Failure Details ---
+                              failure_details = []
+                              if failed > 0 or errors > 0:
+                                  for suite in root.findall('Suite'):
+                                      suite_name = suite.get('name', 'Unknown Suite')
+                                      for test_case in suite.findall('TestCase'):
+                                          result_node = test_case.find('Result')
+                                          if result_node is not None and result_node.text.strip() == 'Fail':
+                                              test_case_name = test_case.get('name', 'Unknown TestCase')
+                                              failed_sequences = []
+                                              for seq in test_case.findall('Sequence'):
+                                                  if seq.get('result', '').strip().lower() == 'fail':
+                                                      failed_sequences.append(seq.get('name', 'Unnamed Sequence'))
+                                              
+                                              if failed_sequences:
+                                                  failure_str = f"TestCase: {test_case_name} : {', '.join(failed_sequences)}"
+                                              else:
+                                                  failure_str = f"TestCase: {test_case_name}"
+                                              failure_details.append(failure_str)
+
+                              # Format as a bulleted list within the cell
+                              df.loc[idx, 'Failure Details'] = "<br>".join([f"• {f}" for f in failure_details])
                   except Exception as e:
                       print(f"Could not process {xml_file}: {e}", file=sys.stderr)
-
           # --- 2. Per Target Table & Graph Generation ---
           df_targets = df.copy()
-          df_targets['Pass %'] = (df_targets['Passed'] / df_targets['Total'].replace(0, 1) * 100)
-          df_targets['Fail %'] = (df_targets['Failed'] / df_targets['Total'].replace(0, 1) * 100)
+          df_targets['Pass %'] = (df_targets['Passed'] / df_targets['Total'].replace(0, 1) * 100).round().astype(int)
+          df_targets['Fail %'] = (df_targets['Failed'] / df_targets['Total'].replace(0, 1) * 100).round().astype(int)
           df_targets.sort_values(by=['Project', 'Target Type', 'Target Name'], inplace=True)
 
           df_plot_targets = df_targets[df_targets['Total'] > 0].copy()
           per_target_graph_b64 = generate_graph_b64(df_plot_targets, 'Target Name', ['Pass %', 'Fail %'], ['Pass %', 'Fail %'], 'Daily Test Results per Target')
 
-          COLS_ORDER = ['Project', 'Target Type', 'Target Name', 'Total', 'Passed', 'Failed', 'Errors', 'Pass %', 'Fail %']
+          COLS_ORDER = ['Project', 'Target Type', 'Target Name', 'Total', 'Passed', 'Failed', 'Errors', 'Pass %', 'Fail %', 'Failure Details']
           df_targets_table = df_targets[COLS_ORDER].copy()
           grand_total_total = df_targets_table['Total'].sum()
           grand_total_passed = df_targets_table['Passed'].sum()
           grand_total_failed = df_targets_table['Failed'].sum()
           grand_total_errors = df_targets_table['Errors'].sum()
-          grand_total_pass_pct = int(round(grand_total_passed / grand_total_total * 100)) if grand_total_total > 0 else 0
-          grand_total_fail_pct = int(round(grand_total_failed / grand_total_total * 100)) if grand_total_total > 0 else 0
+          grand_total_pass_pct = int(round(grand_total_passed / grand_total_total * 100)) if grand_total_total > 0 else 0.0
+          grand_total_fail_pct = int(round(grand_total_failed / grand_total_total * 100)) if grand_total_total > 0 else 0.0
 
-          grand_total_csv_row = pd.DataFrame([{'Project': 'Grand Total', 'Target Type': '', 'Target Name': '', 'Total': grand_total_total, 'Passed': grand_total_passed, 'Failed': grand_total_failed, 'Errors': grand_total_errors, 'Pass %': grand_total_pass_pct, 'Fail %': grand_total_fail_pct}])
+          grand_total_csv_row = pd.DataFrame([{'Project': 'Grand Total', 'Target Type': '', 'Target Name': '', 'Total': grand_total_total, 'Passed': grand_total_passed, 'Failed': grand_total_failed, 'Errors': grand_total_errors, 'Pass %': grand_total_pass_pct, 'Fail %': grand_total_fail_pct, 'Failure Details': ''}])
           df_targets_csv = pd.concat([df_targets_table, grand_total_csv_row], ignore_index=True)
           df_targets_csv.to_csv("targets_table.csv", index=False)
 
-          markdown_lines = ["| Project | Target Type | Target Name | Total | Passed | Failed | Errors | Pass % | Fail % |", "|:---|:---|:---|---:|---:|---:|---:|:---:|:---:|"]
+          markdown_lines = ["| Project | Target Type | Target Name | Total | Passed | Failed | Errors | Pass % | Fail % | Failure Details |", "|:---|:---|:---|---:|---:|---:|---:|:---:|:---:|:---|"]
           last_project, last_target_type = "", ""
           for _, row in df_targets_table.iterrows():
               project, target_type = row['Project'], row['Target Type']
               display_project = f"**{project}**" if project != last_project else ""
-              display_target_type = target_type if (target_type != last_target_type or project != last_project) else ""
-              line = f"| {display_project} | {display_target_type} | {row['Target Name']} | {int(row['Total'])} | {int(row['Passed'])} | {int(row['Failed'])} | {int(row['Errors'])} | {int(round(row['Pass %']))}% | {int(round(row['Fail %']))}% |"
+              display_target_type = target_type if (target_type != last_target_type or project != last_project) else ""              
+              line = f"| {display_project} | {display_target_type} | {row['Target Name']} | {int(row['Total'])} | {int(row['Passed'])} | {int(row['Failed'])} | {int(row['Errors'])} | {row['Pass %']}% | {row['Fail %']}% | {row['Failure Details']} |"
               markdown_lines.append(line)
               last_project, last_target_type = project, target_type
-          markdown_lines.append(f"| **Grand Total** | | | **{int(grand_total_total)}** | **{int(grand_total_passed)}** | **{int(grand_total_failed)}** | **{int(grand_total_errors)}** | **{grand_total_pass_pct}%** | **{grand_total_fail_pct}%** |")
+          markdown_lines.append(f"| **Grand Total** | | | **{int(grand_total_total)}** | **{int(grand_total_passed)}** | **{int(grand_total_failed)}** | **{int(grand_total_errors)}** | **{int(grand_total_pass_pct)}%** | **{int(grand_total_fail_pct)}%** | |")
           per_target_table_md = "\n".join(markdown_lines)
 
           # --- 3. Project Summary Table & Graph Generation ---
