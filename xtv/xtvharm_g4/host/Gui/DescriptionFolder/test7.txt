@@ -1,0 +1,10 @@
+Test Name: Test7
+ATP reference: XTQ657 - Advanced Tests - Test7 
+Description: Test7 Record and Simultaneous Playback
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 03:00
+Notes:
+Checks that the XTV drivers are capable of simultaneously 
+playing and recording one stream.
+This test runs all the combinations one after another.

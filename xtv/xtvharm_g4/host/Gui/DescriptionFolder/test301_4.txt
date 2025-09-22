@@ -1,0 +1,9 @@
+Test Name: Test301_4
+ATP reference: XTQ657 - HD Basic Tests - Test301.4
+Description: Test301.4 Set Position relative to BOF
+Prerequisite: Recordings of test Test301
+NeedFreeDiskSpace: NONE
+Test time H:M: 06:00
+Notes:
+Plays the HD recorded streams, verifiy that
+SetPositions relative to BOF work properly.

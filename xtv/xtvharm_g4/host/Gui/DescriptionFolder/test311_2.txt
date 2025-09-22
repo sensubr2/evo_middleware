@@ -1,0 +1,7 @@
+Test Name: Test311_2
+ATP reference: XTQ657 - Test311 - During 1SR
+Description: Test311_2 Playback of stream files with bad sectors, During 1SR, HD
+Prerequisite: Recordings of test Test311
+NeedFreeDiskSpace: Low
+Test time H:M: 00:30
+Notes:

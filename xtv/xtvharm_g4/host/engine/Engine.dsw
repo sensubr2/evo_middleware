@@ -1,0 +1,113 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "Des"=.\Des\Des.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Engine"=.\Engine.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name RaspChip
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Des
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name xtvfs
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Porting
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name XExplorerFS
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "Porting"=.\Porting\Porting.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "RaspChip"=.\RaspChip\RaspChip.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "XExplorerFS"=.\XExplorerFS\XExplorerFS.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name xtvfs
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Porting
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "xtvfs"=.\xtvfs\xtvfs.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name Porting
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

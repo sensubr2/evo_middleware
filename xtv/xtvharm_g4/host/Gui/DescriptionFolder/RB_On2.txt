@@ -1,0 +1,9 @@
+Test Name: RB_On2
+ATP reference: NONE
+Description: Performing live pause with RB on, in a loop, after StartPB x1,x0
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 00:20
+Notes:
+You can improve performace of the test by disabling some of the updates from the STB,
+by hitting the "disable" button in the harmonizer GUI

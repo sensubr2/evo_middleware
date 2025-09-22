@@ -1,0 +1,9 @@
+Test Name: Test302_1
+ATP reference: XTQ657 - Test302 - Combination1
+Description: Test302_1 Record And Simultaneous PlayBack of HD streams Combination1
+Prerequisite: Recordings of test Test302
+NeedFreeDiskSpace: Low
+Test time H:M: 00:15
+Notes:
+Record service 204
+Playback service 301

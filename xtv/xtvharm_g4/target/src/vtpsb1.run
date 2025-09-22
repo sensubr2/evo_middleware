@@ -1,0 +1,16 @@
+root
+/NDS/bin/NDS_init_debug
+dhcpcd
+mkdir /mnt/NDS
+umount /mnt/NDS
+mount $EVOLUTION_BUILD_ROOT$ /mnt/NDS >> /mnt/NDS/mount.txt 2>&1
+mount /mnt/NDS /NDS        
+mkdir -p /NDS/output
+chmod -R 777 /NDS/output
+cd /NDS/bin
+ulimit -c unlimited
+./$TEST_SCRIPT_NAME$ > /NDS/output/log.txt
+cd /NDS/CI
+chmod -R 777 stop.sh
+./stop.sh | tee 2>&1 /NDS/output/stop.txt
+

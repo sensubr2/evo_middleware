@@ -1,0 +1,11 @@
+Test Name: Test302
+ATP reference: XTQ657 - Test302 - Setup
+Description: Records all recordings needed for running some combinations of test302
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 00:10
+Notes:
+Records HD services 203,205,300,301, 
+each one for 5min
+
+The combinations that need this test are: 1,2,5,6,8

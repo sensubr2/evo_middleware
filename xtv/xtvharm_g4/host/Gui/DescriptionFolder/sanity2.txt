@@ -1,0 +1,12 @@
+Test Name: Sanity2
+ATP reference: NONE
+Description: Tries to Playback x1 all streams in the Harmonizer Kit
+Prerequisite: Recordings of test Sanity1
+NeedFreeDiskSpace: NONE
+Test time H:M: 00:05
+Notes:
+This test, tests that all streams that were recorded in Sanity1, 
+can be playedBack at Normal speed (x1).
+
+You should hear audio and see playback on all streams.
+On service 1 and 2 there is only audio and no video.

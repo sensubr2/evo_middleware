@@ -1,0 +1,9 @@
+Test Name: Basic
+ATP reference: XTQ657 - Basic Tests - Setup - Stage3
+Description: Records all recordings needed for Basic tests (Test1 - Test6)
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 02:00
+Notes:
+Records 4 services from CD8, each one for 30min,
+And while recording them, plays them Live.

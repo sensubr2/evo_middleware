@@ -1,0 +1,7 @@
+Test Name: Test306
+ATP reference: XTQ657 - Test306
+Description: Test306 Record in Append Mode, HD
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 01:30
+Notes:

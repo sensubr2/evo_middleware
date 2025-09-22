@@ -1,0 +1,10 @@
+Test Name: Test301_1
+ATP reference: XTQ657 - HD Basic Tests - Test301.1 
+Description: Test301.1 Basic speed alone
+Prerequisite: Recordings of test Test301
+NeedFreeDiskSpace: NONE
+Test time H:M: 06:00
+Notes:
+Verifies Playback speeds of HD streams.
+When requested to measure speed, user should hit OK,
+as soon as playback freezes.

@@ -1,0 +1,445 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: RaspChip - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "c:\temp\RSP14DB.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I "..\inc" /I ".\Inc" /D "A3_PLATFORM" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "DBG_VIA_PRINTF" /D "RASPTEST_LIB" /FR"Debug/A3/" /Fp"Debug/A3/RaspChip.pch" /YX /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\caStub.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\DESTest.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\DevMgr.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\InterfaceToIRD.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\PC_HarmUtil.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\PC_RaspXtvFsHook.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\PC_XHDebug.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\Portwin.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\printf10.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\Rasp_hil.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\RASPChip.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\RaspParser.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\RaspSimulatorMain.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\RaspTest.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\RASPUtil.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\Record.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\TranslatorToHigh.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\XHVerifier.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\XPortwin.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\XtvLiteH.c"
+]
+Creating command line "cl.exe @c:\temp\RSP14DB.tmp" 
+Creating temporary file "c:\temp\RSP14DC.tmp" with contents
+[
+/nologo /out:"Debug/RaspChipA3.lib" 
+.\Debug\A3\caStub.obj
+.\Debug\A3\DESTest.obj
+.\Debug\A3\DevMgr.obj
+.\Debug\A3\InterfaceToIRD.obj
+.\Debug\A3\PC_HarmUtil.obj
+.\Debug\A3\PC_RaspXtvFsHook.obj
+.\Debug\A3\PC_XHDebug.obj
+.\Debug\A3\Portwin.obj
+.\Debug\A3\printf10.obj
+.\Debug\A3\Rasp_hil.obj
+.\Debug\A3\RASPChip.obj
+.\Debug\A3\RaspParser.obj
+.\Debug\A3\RaspSimulatorMain.obj
+.\Debug\A3\RASPstubs.obj
+.\Debug\A3\RaspTest.obj
+.\Debug\A3\RASPUtil.obj
+.\Debug\A3\Record.obj
+.\Debug\A3\TranslatorToHigh.obj
+.\Debug\A3\XHVerifier.obj
+.\Debug\A3\XPortwin.obj
+.\Debug\A3\XtvLiteH.obj
+]
+Creating command line "link.exe -lib @c:\temp\RSP14DC.tmp"
+<h3>Output Window</h3>
+Compiling...
+caStub.c
+DESTest.c
+DevMgr.c
+InterfaceToIRD.cpp
+PC_HarmUtil.c
+PC_RaspXtvFsHook.c
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\pc_raspxtvfshook.c(314) : warning C4028: formal parameter 2 different from declaration
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\pc_raspxtvfshook.c(314) : warning C4028: formal parameter 4 different from declaration
+PC_XHDebug.c
+Portwin.c
+printf10.c
+Rasp_hil.c
+RASPChip.c
+RaspParser.c
+RaspSimulatorMain.c
+RASPstubs.cpp
+RaspTest.c
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\rasptest.c(952) : warning C4018: '>' : signed/unsigned mismatch
+RASPUtil.c
+Record.c
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\record.c(411) : warning C4028: formal parameter 2 different from declaration
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\record.c(419) : warning C4028: formal parameter 2 different from declaration
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\record.c(419) : warning C4029: declared formal parameter list different from definition
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\record.c(598) : warning C4133: 'function' : incompatible types - from 'int *' to 'struct _XI64 *'
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\raspchip\src\record.c(533) : warning C4101: 'startOffset' : unreferenced local variable
+TranslatorToHigh.cpp
+XHVerifier.c
+XPortwin.c
+XtvLiteH.c
+Creating library...
+<h3>
+--------------------Configuration: Des - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "c:\temp\RSP14DD.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/A3/Des.pch" /YX /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\Des\ndcdes.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @c:\temp\RSP14DD.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesA3.lib"  .\Debug\A3\ndcdes.obj .\Debug\A3\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+<h3>
+--------------------Configuration: Porting - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "c:\temp\RSP14DE.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /I ".\inc" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"DebugA3/Porting.pch" /YX /Fo"DebugA3/" /Fd"DebugA3/" /FD /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\Porting\src\mem_man.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\Porting\src\Portwin.c"
+]
+Creating command line "cl.exe @c:\temp\RSP14DE.tmp" 
+Creating command line "link.exe -lib /nologo /out:"DebugA3\Porting.lib"  .\DebugA3\mem_man.obj .\DebugA3\Portwin.obj "
+<h3>Output Window</h3>
+Compiling...
+mem_man.c
+Portwin.c
+Creating library...
+<h3>
+--------------------Configuration: xtvfs - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "c:\temp\RSP14DF.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /I ".\inc" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "ONE" /D "CHECK_BACK" /D "FAT_CHECK" /D "FREE_RISE" /D "ERTFS_SA" /D "USE_PORT_LAYER" /D "XTV_STANDARD" /D "DEBUG_PRINTF" /D "PC_DEBUG" /D "ANSI_TIME_FUNCTION" /D "DEBUG" /D "OF_DEBUG" /D "NO_LOC_DEBUG" /D "NO_TASK_VAR" /D "A3_PLATFORM" /FR"Debug/A3/" /Fp"Debug/A3/xtvfs.pch" /YX /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\API.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\APIUTIL.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\BLOCK.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Bss.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\CheckDiskInit.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\CHKDSK.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\ChkFat.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Chkmedia.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Criterr.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Data2Stream.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\DateTime.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\DEVIO.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\dir.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\DiskInit.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\DROBJ.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\extentw.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\extndfil.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\fndctgcl.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\FORMAT.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Ide_drv_h.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\InOut.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Lowl.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\otvfswrp.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Partition.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\PC_ENUM.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Pc_memry.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\PCCONST.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\src\PcPrint10.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\PcRead.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\PORTKERN.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\Scan188.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\tdate.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\TdatePort.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\src\Transfer.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\TRUEIDE.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\UTIL.C"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\UtilConst.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\XDBG_Printf.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\XFormat.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\XI64h.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\src\XtvDiscPc.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\xtvfs.c"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Src\XtvFsUtil.c"
+]
+Creating command line "cl.exe @c:\temp\RSP14DF.tmp" 
+Creating temporary file "c:\temp\RSP14E0.tmp" with contents
+[
+/nologo /out:"Debug/XtvfsPcLibA3.lib" 
+.\Debug\A3\API.OBJ
+.\Debug\A3\APIUTIL.OBJ
+.\Debug\A3\BLOCK.OBJ
+.\Debug\A3\Bss.obj
+.\Debug\A3\CheckDiskInit.obj
+.\Debug\A3\CHKDSK.OBJ
+.\Debug\A3\ChkFat.obj
+.\Debug\A3\Chkmedia.obj
+.\Debug\A3\Criterr.obj
+.\Debug\A3\Data2Stream.obj
+.\Debug\A3\DateTime.obj
+.\Debug\A3\DEVIO.OBJ
+.\Debug\A3\dir.obj
+.\Debug\A3\DiskInit.obj
+.\Debug\A3\DROBJ.OBJ
+.\Debug\A3\extentw.obj
+.\Debug\A3\extndfil.obj
+.\Debug\A3\fndctgcl.obj
+.\Debug\A3\FORMAT.OBJ
+.\Debug\A3\Ide_drv_h.obj
+.\Debug\A3\InOut.obj
+.\Debug\A3\Lowl.obj
+.\Debug\A3\otvfswrp.obj
+.\Debug\A3\Partition.obj
+.\Debug\A3\PC_ENUM.OBJ
+.\Debug\A3\Pc_memry.obj
+.\Debug\A3\PCCONST.OBJ
+.\Debug\A3\PcPrint10.obj
+.\Debug\A3\PcRead.obj
+.\Debug\A3\PORTKERN.OBJ
+.\Debug\A3\Scan188.obj
+.\Debug\A3\tdate.obj
+.\Debug\A3\TdatePort.obj
+.\Debug\A3\Transfer.obj
+.\Debug\A3\TRUEIDE.OBJ
+.\Debug\A3\UTIL.OBJ
+.\Debug\A3\UtilConst.obj
+.\Debug\A3\XDBG_Printf.obj
+.\Debug\A3\XFormat.obj
+.\Debug\A3\XI64h.obj
+.\Debug\A3\XtvDiscPc.obj
+.\Debug\A3\xtvfs.obj
+.\Debug\A3\XtvFsUtil.obj
+\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\Porting\DebugA3\Porting.lib
+]
+Creating command line "link.exe -lib @c:\temp\RSP14E0.tmp"
+<h3>Output Window</h3>
+Compiling...
+API.C
+APIUTIL.C
+BLOCK.C
+Bss.c
+CheckDiskInit.c
+CHKDSK.C
+ChkFat.c
+Chkmedia.c
+Criterr.c
+Data2Stream.c
+DateTime.c
+DEVIO.C
+dir.c
+DiskInit.c
+DROBJ.C
+extentw.c
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\xtvfs\src\extentw.c(1058) : warning C4142: benign redefinition of type
+extndfil.c
+fndctgcl.c
+FORMAT.C
+Ide_drv_h.c
+InOut.c
+Lowl.c
+otvfswrp.c
+Reformat on mount fail !!!
+Partition.c
+PC_ENUM.C
+Pc_memry.c
+PCCONST.C
+PcPrint10.c
+PcRead.c
+PORTKERN.C
+Scan188.c
+tdate.c
+TdatePort.c
+Transfer.c
+TRUEIDE.C
+UTIL.C
+UtilConst.c
+XDBG_Printf.c
+XFormat.c
+XI64h.c
+XtvDiscPc.c
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\xtvfs\inc\xtvfsapi.h(250) : warning C4005: 'S_IFDIR' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(181) : see previous definition of 'S_IFDIR'
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\xtvfs\inc\xtvfsapi.h(251) : warning C4005: 'S_IFREG' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(183) : see previous definition of 'S_IFREG'
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\xtvfs\inc\xtvfsapi.h(252) : warning C4005: 'S_IWRITE' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(185) : see previous definition of 'S_IWRITE'
+xtvfs.c
+XtvFsUtil.c
+Creating library...
+<h3>
+--------------------Configuration: XExplorerFS - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "c:\temp\RSP14E1.tmp" with contents
+[
+/nologo /MDd /W3 /Gm /GX /ZI /Od /I "..\inc" /I "..\raspchip\inc" /I "..\XExplorerFS\inc" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_AFXDLL" /D "_MBCS" /D "DBG_VIA_PRINTF" /D "A3_PLATFORM" /Fo"Debug\DebugA3/" /Fd"Debug\DebugA3/" /FD /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\XExplorerFS\src\XExpBaseFS.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\XExplorerFS\src\XExpPcWinFS.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\XExplorerFS\src\XExpPcXTVFS.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\XExplorerFS\src\XExpSerialCom.cpp"
+]
+Creating command line "cl.exe @c:\temp\RSP14E1.tmp" 
+Creating temporary file "c:\temp\RSP14E2.tmp" with contents
+[
+/nologo /out:"Debug\DebugA3\XExplorerFS.lib" 
+.\Debug\DebugA3\XExpBaseFS.obj
+.\Debug\DebugA3\XExpPcWinFS.obj
+.\Debug\DebugA3\XExpPcXTVFS.obj
+.\Debug\DebugA3\XExpSerialCom.obj
+\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\xtvfs\Debug\XtvfsPcLibA3.lib
+\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\Porting\DebugA3\Porting.lib
+]
+Creating command line "link.exe -lib @c:\temp\RSP14E2.tmp"
+<h3>Output Window</h3>
+Compiling...
+XExpBaseFS.cpp
+XExpPcWinFS.cpp
+XExpPcXTVFS.cpp
+o:\akruman_harm_g4_dev_main\xtv_tools_vob\xtvharm_g4\host\engine\xexplorerfs\src\xexppcxtvfs.cpp(296) : warning C4101: 'xiSize' : unreferenced local variable
+XExpSerialCom.cpp
+Generating Code...
+Creating library...
+Porting.lib(mem_man.obj) : warning LNK4006: _core_malloc already defined in XtvfsPcLibA3.lib(mem_man.obj); second definition ignored
+Porting.lib(mem_man.obj) : warning LNK4006: _sim_malloc already defined in XtvfsPcLibA3.lib(mem_man.obj); second definition ignored
+Porting.lib(mem_man.obj) : warning LNK4006: _core_free already defined in XtvfsPcLibA3.lib(mem_man.obj); second definition ignored
+Porting.lib(mem_man.obj) : warning LNK4006: _sim_free already defined in XtvfsPcLibA3.lib(mem_man.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_CreateProcess already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Send_Message already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Get_Message already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Send_MessageEx already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Get_MessageEx already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_CreateSemaphore already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_ReleaseSemaphore already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_RequestSemaphore already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Enter_Critical already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Exit_Critical already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Time_Tick_Per_Sec already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Time_Delay already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Get_Time_In_Ticks already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Create_Timer_Object already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Get_Time_In_Mseconds already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Wait_On_Timer_Object already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Abort_Timer_Object already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+Porting.lib(Portwin.obj) : warning LNK4006: _NDS_OS_Get_Task_Handle already defined in XtvfsPcLibA3.lib(Portwin.obj); second definition ignored
+<h3>
+--------------------Configuration: Engine - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"Debug/A3/Engine.res" /d "_DEBUG" "O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\Engine.rc"" 
+Creating temporary file "c:\temp\RSP14E3.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /I ".\XExplorerFS\inc" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "A3_PLATFORM" /FR"Debug/" /Fp"Debug/A3/Engine.pch" /Yu"stdafx.h" /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\compare.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\DataTransferSocketThread.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\SRC\Engine.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\fsmessageparser.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\HDlow_test.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\Ird2pc.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\messageparser.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\messagequeue.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\Pc2ird.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\PCcom.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\PCcomGlue.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\PlayRecordParser.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\Portwin.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\PRAmessageparcer.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\PushCompareParser.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\RASPmessageparser.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\ScriptManager.cpp"
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\XAnalyzerManager.cpp"
+]
+Creating command line "cl.exe @c:\temp\RSP14E3.tmp" 
+Creating temporary file "c:\temp\RSP14E4.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /I ".\XExplorerFS\inc" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "A3_PLATFORM" /FR"Debug/" /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\FileTransferEngine.cpp"
+]
+Creating command line "cl.exe @c:\temp\RSP14E4.tmp" 
+Creating temporary file "c:\temp\RSP14E5.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /I ".\XExplorerFS\inc" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "A3_PLATFORM" /FR"Debug/" /Fp"Debug/A3/Engine.pch" /Yc"stdafx.h" /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /GZ /c 
+"O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\StdAfx.cpp"
+]
+Creating command line "cl.exe @c:\temp\RSP14E5.tmp" 
+Creating temporary file "c:\temp\RSP14E6.tmp" with contents
+[
+ws2_32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib ../external_Libs/HiSpeed.lib ../external_Libs/Dbnlmsgs.lib ./XExplorerFS/Debug/DebugA3/XExplorerFS.lib /nologo /dll /incremental:yes /pdb:"Debug/A3/EngineA3.pdb" /debug /machine:I386 /nodefaultlib:"libcd" /out:"Debug/EngineA3.dll" /implib:"Debug/A3/EngineA3.lib" /pdbtype:sept 
+.\Debug\A3\compare.obj
+.\Debug\A3\DataTransferSocketThread.obj
+.\Debug\A3\Engine.obj
+.\Debug\A3\FileTransferEngine.obj
+.\Debug\A3\fsmessageparser.obj
+.\Debug\A3\HDlow_test.obj
+.\Debug\A3\Ird2pc.obj
+.\Debug\A3\messageparser.obj
+.\Debug\A3\messagequeue.obj
+.\Debug\A3\Pc2ird.obj
+.\Debug\A3\PCcom.obj
+.\Debug\A3\PCcomGlue.obj
+.\Debug\A3\PlayRecordParser.obj
+.\Debug\A3\Portwin.obj
+.\Debug\A3\PRAmessageparcer.obj
+.\Debug\A3\PushCompareParser.obj
+.\Debug\A3\RASPmessageparser.obj
+.\Debug\A3\RASPstubs.obj
+.\Debug\A3\ScriptManager.obj
+.\Debug\A3\StdAfx.obj
+.\Debug\A3\XAnalyzerManager.obj
+.\Debug\A3\Engine.res
+.\RaspChip\Debug\RaspChipA3.lib
+.\Des\Debug\DesA3.lib
+.\xtvfs\Debug\XtvfsPcLibA3.lib
+.\Porting\DebugA3\Porting.lib
+.\XExplorerFS\Debug\DebugA3\XExplorerFS.lib
+]
+Creating command line "link.exe @c:\temp\RSP14E6.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+compare.cpp
+O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\compare.cpp(627) : warning C4101: 'byte' : unreferenced local variable
+DataTransferSocketThread.cpp
+Engine.cpp
+fsmessageparser.cpp
+HDlow_test.cpp
+Ird2pc.cpp
+messageparser.cpp
+messagequeue.cpp
+Pc2ird.cpp
+PCcom.cpp
+PCcomGlue.cpp
+O:\akruman_HARM_G4_DEV_MAIN\XTV_Tools_VOB\xtvharm_g4\host\engine\src\PCcomGlue.cpp(223) : fatal error C1189: #error :  "SOCKET_GLUE_SERVER or SOCKET_GLUE_CLIENT must be defined!"
+PlayRecordParser.cpp
+Portwin.cpp
+PRAmessageparcer.cpp
+PushCompareParser.cpp
+RASPmessageparser.cpp
+RASPstubs.cpp
+ScriptManager.cpp
+XAnalyzerManager.cpp
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+EngineA3.dll - 1 error(s), 36 warning(s)
+</pre>
+</body>
+</html>

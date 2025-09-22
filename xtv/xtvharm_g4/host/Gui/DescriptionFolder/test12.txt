@@ -1,0 +1,9 @@
+Test Name: Test12
+ATP reference: XTQ657 - Advanced Tests - Test12
+Description: Test12 CA Exception During Playback
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 03:30
+Notes:
+You will be needed to Remove/Insert SC when told by the GUI.
+At Start SC should be inserted.

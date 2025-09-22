@@ -1,0 +1,28 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: XExplorerFS - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "c:\temp\RSPC1F.tmp" with contents
+[
+/nologo /MDd /W3 /Gm /GX /ZI /Od /I "..\inc" /I "..\raspchip\inc" /I "..\XExplorerFS\inc" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_AFXDLL" /D "_MBCS" /D "DBG_VIA_PRINTF" /D "A3_PLATFORM" /Fo"Debug\DebugA3/" /Fd"Debug\DebugA3/" /FD /GZ /c 
+"G:\HARMG4275_FT\Host\engine\XExplorerFS\src\XExpSerialCom.cpp"
+]
+Creating command line "cl.exe @c:\temp\RSPC1F.tmp" 
+<h3>Output Window</h3>
+Compiling...
+XExpSerialCom.cpp
+g:\harmg4275_ft\host\engine\xexplorerfs\src\xexpserialcom.cpp(179) : warning C4101: 'readBytes' : unreferenced local variable
+g:\harmg4275_ft\host\engine\xexplorerfs\src\xexpserialcom.cpp(377) : warning C4101: 'res' : unreferenced local variable
+g:\harmg4275_ft\host\engine\xexplorerfs\src\xexpserialcom.cpp(375) : warning C4101: 'info' : unreferenced local variable
+
+
+
+<h3>Results</h3>
+XExpSerialCom.obj - 0 error(s), 3 warning(s)
+</pre>
+</body>
+</html>

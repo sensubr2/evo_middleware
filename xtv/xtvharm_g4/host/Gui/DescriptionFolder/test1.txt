@@ -1,0 +1,10 @@
+Test Name: Test1
+ATP reference: XTQ657 - Basic Tests - Test1 - Stage3 
+Description: Test1 Basic speed alone
+Prerequisite: Recordings of test Basic
+NeedFreeDiskSpace: NONE
+Test time H:M: 07:08
+Notes:
+Verifies Playback speeds of CD8 streams.
+When requested to measure speed, user should hit OK,
+as soon as playback freezes.

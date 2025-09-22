@@ -1,0 +1,9 @@
+Test Name: Test5
+ATP reference: XTQ657 - Basic Tests - Test5 - Stage3 
+Description: Test5 Set Position relative to Current
+Prerequisite: Recordings of test Basic
+NeedFreeDiskSpace: NONE
+Test time H:M: 03:00
+Notes:
+Plays the CD8 recorded streams, verifiy that
+SetPositions relative to current position work properly.

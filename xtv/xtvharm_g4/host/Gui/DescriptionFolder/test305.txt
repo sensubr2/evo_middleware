@@ -1,0 +1,7 @@
+Test Name: Test305
+ATP reference: XTQ657 Test305
+Description: Test305 Playback from Divided File, HD
+Prerequisite: NONE
+NeedFreeDiskSpace: Medium
+Test time H:M: 02:00
+Notes:

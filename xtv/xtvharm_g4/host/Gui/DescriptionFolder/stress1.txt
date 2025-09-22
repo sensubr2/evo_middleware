@@ -1,0 +1,7 @@
+Test Name: Stress1
+ATP reference: NONE
+Description: Back2back 2 Recs each hour, and PB, AVCHD on DVD6 stream
+Prerequisite: NONE
+NeedFreeDiskSpace: High
+Test time H:M: 15:00
+Notes:

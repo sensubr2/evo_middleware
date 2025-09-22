@@ -1,0 +1,41 @@
+
+
+
+export LD_LIBRARY_PATH=/NDS/bin:$LD_LIBRARY_PATH
+
+
+
+
+
+
+chmod -R 777 /NDS
+
+
+
+
+
+chmod -R 777 *
+
+
+
+
+
+
+ls -lR /NDS
+
+
+
+
+
+ 
+ulimit -c unlimited 
+
+
+
+
+
+
+killall -9 udhcpc
+
+
+ 

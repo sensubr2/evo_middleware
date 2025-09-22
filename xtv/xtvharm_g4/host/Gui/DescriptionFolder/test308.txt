@@ -1,0 +1,9 @@
+Test Name: Test308
+ATP reference: XTQ657 - Test308
+Description: Test308 CA Exception During Recording, HD
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 00:30
+Notes:
+You will be needed to Remove/Insert SC when told by the GUI.
+At Start SC should be inserted.

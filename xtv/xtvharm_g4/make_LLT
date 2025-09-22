@@ -1,0 +1,138 @@
+#!/bin/bash
+BUILD_TYPE=$1
+TARGET=$2
+LLT_CLIENT=$3
+OPERATION=$4
+echo "BUILD_TYPE $BUILD_TYPE"
+echo "TARGET $TARGET"
+echo "LLT_CLIENT $LLT_CLIENT"
+SHIFT_PARAMS=3
+CLIENT_DEFINES=""
+xsl_file_location=`pwd`/target/src/LLT_RESULTS.xsl
+xtvharm_g4_target_src=`pwd`/target/src 
+LLT_DRM_CFG_file_location=`pwd`/target/src/LLT_DRM.cfg 
+echo "xsl_file_location $xsl_file_location"   
+vobs_dir=`pwd |sed 's/\/vobs\/.*/\/vobs/'|sed 's/\(.*\/views\/[^\/]*\).*/\1/'`
+cd $vobs_dir/MHC_BUILD/MHC_BuildTree  
+
+case $OPERATION in 
+  clean | CLEAN )
+	echo "Clean was done"
+	rm -rf ./build/$TARGET/harmg4/$BUILD_TYPE
+	SHIFT_PARAMS=4
+	;;    
+	 
+esac
+
+case $LLT_CLIENT in
+  MS_CUNIT)
+	echo "Compiling LLT For MS_CUNIT client"
+	CLIENT_DEFINES="LLT_CLIENT=MS_CUNIT"  
+	;;
+	
+  LLT)
+	echo "Compiling standard LLT"
+	;;
+  *)
+	echo "Error- Client: $LLT_CLIENT is not supported!!! " 
+	exit
+	;; 
+	
+esac
+
+shift $SHIFT_PARAMS
+ARGS=$*
+case $TARGET in
+ 
+  enpab2 )  
+   	
+    drm_string_exists=`echo "$vobs_dir"|grep -o -P -c "drm|DRM"`
+
+    if test $drm_string_exists -eq 0 ; then
+
+
+	
+	  echo      "Calling:" 
+	  echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 LOOK=evo12 VOD=off PDL=on NONTS=on LINK_TYPE=static  NDS_BUILD_SYSTEM=EVOLUTION NDS_PLATFORM_ENDIAN=LittleEndian CDI_ISSUE_10_SUPPORT=true  LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true    META_TEST_SUPPORT=true LLT_TESTING=NON_TS COMPILER_ROOT=$vobs_dir/MOROS/BLD_ADB_BCM_MIPS4K_LNUX_DBS_03/platform_cfg/linux/compiler/mips4k_gcc_x86_linux_04 ARCH=mips STANDALONE=YES LLT_INDEPENDENT_FLM=true $CLIENT_DEFINES $ARGS"
+	  ./make_mor $BUILD_TYPE $TARGET APP=harmg4 LOOK=evo12 VOD=off PDL=on NONTS=on LINK_TYPE=static  NDS_BUILD_SYSTEM=EVOLUTION NDS_PLATFORM_ENDIAN=LittleEndian CDI_ISSUE_10_SUPPORT=true  LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true    META_TEST_SUPPORT=true LLT_TESTING=NON_TS COMPILER_ROOT=$vobs_dir/MOROS/BLD_ADB_BCM_MIPS4K_LNUX_DBS_03/platform_cfg/linux/compiler/mips4k_gcc_x86_linux_04 ARCH=mips STANDALONE=YES LLT_INDEPENDENT_FLM=true MS_ENABLE_UDP_CLIENT=true FEATURE_IP_MEMORY_FRONTEND=used ENABLE_IPTV_LIVE=true FRONT_END=MEMORYSATsatellite $CLIENT_DEFINES $ARGS
+      build_NDS_bin_folder=`pwd`/build/enpab2/harmg4/$BUILD_TYPE/ADB_BCM_MIPS4K_LNUX_DBS_03/fs/NDS/bin
+	      
+      MS_CFG=$build_NDS_bin_folder/../config/MS.CFG;  
+      chmod 777 $MS_CFG;
+	  while read line;
+	  do 
+	
+		case $line in
+		
+		  MaxUserContentPlaybacks=0)
+		    echo -e "MaxUserContentPlaybacks=1"
+	        ;;
+		  
+		  MaxUDPClients=0)
+		    echo -e "MaxUDPClients=1"
+	        ;;
+			
+		  *)
+		    echo -e "$line"; 
+		    ;;
+		esac
+	  done <$MS_CFG >TEMP_MS_CFG;
+	  rm $MS_CFG;
+	  cp TEMP_MS_CFG $MS_CFG;
+	
+    fi
+    if test $drm_string_exists -eq 1 ; then
+ 
+      echo      "Calling:" 
+	  echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 VOD=off PDL=on CDI_ISSUE_10_SUPPORT=true  LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true    META_TEST_SUPPORT=true LLT_TESTING=DRM MS_FLM_SIM=true $CLIENT_DEFINES $ARGS"
+	  ./make_mor $BUILD_TYPE $TARGET APP=harmg4 VOD=off PDL=on CDI_ISSUE_10_SUPPORT=true  LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true    META_TEST_SUPPORT=true LLT_TESTING=DRM MS_FLM_SIM=true $CLIENT_DEFINES $ARGS
+      build_NDS_bin_folder=`pwd`/build/enpab2/harmg4/$BUILD_TYPE/ADB_BCM_MIPS4K_LNUX_DBS_03/fs/NDS/bin
+	  cp $LLT_DRM_CFG_file_location $build_NDS_bin_folder
+
+
+    fi	  
+	;;
+  aozhypb2 )  
+   		
+    echo      "Calling:" 
+	echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 VERIF=real CDI_ISSUE_10_SUPPORT=true FRONT_END_TYPE=SATELLITE LOOK=aura PDL=off DVRLITE=on VOD=off IP_MDU=on AMS=on PHASE_4C=on GSA=on LLT=on META_TEST_SUPPORT=true DT=_d2s_only MS_FLM_SIM=true EOF_NOTIFICATION_IS_SUPPORTED=true FEATURE_SHIM_2_0=used CUSTOMER_NAME:=JEPG_EVOLUTION_PROJECTS/EVOLUTION/PVR SOFTWARE_VERSION=E.3.9.01.HYBRIDDVRLite.5B LLT_TESTING=DRM $CLIENT_DEFINES $ARGS"
+	./make_mor $BUILD_TYPE $TARGET APP=harmg4 VERIF=real CDI_ISSUE_10_SUPPORT=true FRONT_END_TYPE=SATELLITE LOOK=aura PDL=off DVRLITE=on VOD=off IP_MDU=on AMS=on PHASE_4C=on GSA=on LLT=on META_TEST_SUPPORT=true DT=_d2s_only MS_FLM_SIM=true EOF_NOTIFICATION_IS_SUPPORTED=true FEATURE_SHIM_2_0=used CUSTOMER_NAME:=JEPG_EVOLUTION_PROJECTS/EVOLUTION/PVR SOFTWARE_VERSION=E.3.9.01.HYBRIDDVRLite.5B LLT_TESTING=DRM $CLIENT_DEFINES $ARGS
+    build_NDS_bin_folder=`pwd`/build/aozhypb2/harmg4/$BUILD_TYPE/PACE_BCM_MIPS4K_LNUX_ASTRO_02/fs/NDS/bin
+	cp $LLT_DRM_CFG_file_location $build_NDS_bin_folder
+	;;
+
+  enzkb3 )  
+   		
+    echo      "Calling:" 
+    echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 LOOK=evo12 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=stub EOF_NOTIFICATION_IS_SUPPORTED=true  META_TEST_SUPPORT=true LLT_TESTING=DRM FEATURE_DRM_OTT_SUPPORT=used LLT_INDEPENDENT_FLM=true $CLIENT_DEFINES $ARGS"
+    ./make_mor $BUILD_TYPE $TARGET APP=harmg4 LOOK=evo12 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=stub EOF_NOTIFICATION_IS_SUPPORTED=true  META_TEST_SUPPORT=true LLT_TESTING=DRM FEATURE_DRM_OTT_SUPPORT=used LLT_INDEPENDENT_FLM=true $CLIENT_DEFINES $ARGS
+    build_NDS_bin_folder=`pwd`/build/enzkb3/harmg4/$BUILD_TYPE/NEWCO_KAONNS1010_BCM7358_LNUX_01/fs/NDS/bin
+    cp $LLT_DRM_CFG_file_location $build_NDS_bin_folder
+    ;;
+	
+  vtppb3 ) 
+	echo      "Calling:" 
+    echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true   MS_FLM_SIM=true   META_TEST_SUPPORT=true SOFTWARE_VERSION=I.1.0.001 NDS_SW_VER=I10 IP_PDL=on IP_FE=on Hybrid=on  CMDC=on BALTIC=on PDL=on VOD=off QUALITY_CHECK=OFF LLT_TESTING=OTT OTT=on $CLIENT_DEFINES $ARGS"	
+	./make_mor $BUILD_TYPE $TARGET APP=harmg4 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true   MS_FLM_SIM=true   META_TEST_SUPPORT=true SOFTWARE_VERSION=I.1.0.001 NDS_SW_VER=I10 IP_PDL=on IP_FE=on Hybrid=on  CMDC=on BALTIC=on PDL=on VOD=off QUALITY_CHECK=OFF LLT_TESTING=OTT OTT=on $CLIENT_DEFINES $ARGS	
+    build_NDS_bin_folder=`pwd`/build/vtppb3/harmg4/$BUILD_TYPE/PACE_BCM_MIPS4K_LNUX_VIASAT_04/fs/NDS/bin    
+	;;
+	
+  vtpsb1 ) 
+	echo      "Calling:" 
+    echo      "./make_mor $BUILD_TYPE $TARGET APP=harmg4 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true   MS_FLM_SIM=true   META_TEST_SUPPORT=true ENABLE_FT=false FEATURE_SHIM_2_0=used PDL=off FEATURE_USB_FRONTEND=used MS_ENABLE_DTT=true LLT_TESTING=DTT SHIM_USB_HOTPLUG_SUPPORT=used DTT=on NDS_BUILD_TYPE_usb_helper=debug $CLIENT_DEFINES $ARGS"	
+	./make_mor $BUILD_TYPE $TARGET APP=harmg4 CDI_ISSUE_10_SUPPORT=true LLT=on DT=_d2s_only VERIF=real EOF_NOTIFICATION_IS_SUPPORTED=true   MS_FLM_SIM=true   META_TEST_SUPPORT=true ENABLE_FT=false FEATURE_SHIM_2_0=used PDL=off FEATURE_USB_FRONTEND=used MS_ENABLE_DTT=true LLT_TESTING=DTT SHIM_USB_HOTPLUG_SUPPORT=used DTT=on NDS_BUILD_TYPE_usb_helper=debug $CLIENT_DEFINES $ARGS	
+    build_NDS_bin_folder=`pwd`/build/vtpsb1/harmg4/$BUILD_TYPE/SAM_BCM_MIPS4K_LNUX_VIASAT_02/fs/NDS/bin 
+	;;
+  *)
+	echo "$TARGET  target compilation is not supported yet" 
+	exit
+	;;  
+esac
+
+cp $xsl_file_location $build_NDS_bin_folder 
+mkdir $build_NDS_bin_folder/../CI
+cp $xtvharm_g4_target_src/stop.sh $build_NDS_bin_folder/../CI/
+cp $xtvharm_g4_target_src/$TARGET.run $build_NDS_bin_folder/../CI/ 
+if [ $TARGET = "vtppb3" ]; then
+  cp $xtvharm_g4_target_src/../kernels/vtppb3/vmlinuz $build_NDS_bin_folder/../CI/ 
+fi

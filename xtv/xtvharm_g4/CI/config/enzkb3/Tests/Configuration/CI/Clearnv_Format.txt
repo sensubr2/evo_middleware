@@ -1,0 +1,35 @@
+rm -rf /NDS/bin/nvram.dat
+
+
+
+
+./clearnvram.elf
+
+
+
+rm -rf /NDS/bin/nvram_mock.txt
+
+
+
+
+touch /NDS/bin/nvram_mock.txt
+
+
+
+
+chmod 777 /NDS/bin/nvram_mock.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

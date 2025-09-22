@@ -1,0 +1,7 @@
+Test Name: Test17_2
+ATP reference: XTQ657 - Advanced Tests - Test17 - During 1SR
+Description: Test17_2 Playback of stream files with bad sectors, During 1SR
+Prerequisite: Recordings of test Test17
+NeedFreeDiskSpace: Low
+Test time H:M: 00:30
+Notes:

@@ -1,0 +1,9 @@
+Test Name: Test301_5
+ATP reference: XTQ657 - HD Basic Tests - Test301.5
+Description:  Test301.5 Set Position relative to Current
+Prerequisite: Recordings of test Test301
+NeedFreeDiskSpace: NONE
+Test time H:M: 04:00
+Notes:
+Plays the HD recorded streams, verifiy that
+SetPositions relative to current position work properly.

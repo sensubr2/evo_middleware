@@ -129,7 +129,7 @@ KERNEL_INCLUDE_DIRECTORY:=$(NDS_ROOT)/components/MuCosWrap/inc
 # .../components/$(LOCAL_COMPONENT)
 ##################################################################
 ifeq (,$(COMPONENTS_TO_BUILD))
-LOCAL_COMPONENTS+=$(LIBRARIES_INCDIR_xtvser)/xtvfs/XtvfsFormat/src
+LOCAL_COMPONENTS+=$(LIBRARIES_SRCDIR_xtvser)/xtvfs/XtvfsFormat/src
 else
 $(warning using COMPONENTS_TO_BUILD=$(COMPONENTS_TO_BUILD))
 LOCAL_COMPONENTS:=$(COMPONENTS_TO_BUILD)

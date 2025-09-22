@@ -1,0 +1,97 @@
+/*  ================================================================================================
+    Copyright (c) 1995 - 2011 : NDS Limited
+
+    P R O P R I E T A R Y & C O N F I D E N T I A L
+
+    The copyright of this code and related documentation is vested in NDS Limited and may not be 
+    used except in accordance with the terms of the license that you have entered into with NDS 
+    Limited. Use of this material without an express license from NDS Limited shall be an 
+    infringement of copyright and any other intellectual property rights that may be incorporated 
+    with this material. This software is intended for internal use only and is supplied "AS-IS" with 
+    no other warranty expressed or implied.
+    ================================================================================================
+
+    Product Name:       Videoguard DRM
+    Component Name:     DRM Agent
+
+    @brief              T017 API object status values
+
+    ============================================================================================= */
+
+#ifndef H_DRMM_STATUS
+#define H_DRMM_STATUS
+
+/* session status flags */
+#define DRMM_SESSION_STATUS_OK					0x00000001
+#define DRMM_SESSION_STATUS_ERROR				0x00000000
+#define DRMM_SESSION_STATUS_MISSING_USR_CRED    0x00000002
+#define DRMM_SESSION_STATUS_COM_ERROR			0x00000004
+#define DRMM_SESSION_STATUS_INVALID_CRED_ERROR	0x00000008
+#define DRMM_SESSION_STATUS_SEC_DEVICE_ERROR	0x00000010
+#define DRMM_SESSION_STATUS_DEVICE_PROBLEM		0x00000020
+#define DRMM_SESSION_STATUS_NUM_OF_DEVICES_EXCEED 0x00000040
+//#define DRMM_SESSION_STATUS_3RD_PARTY_SERVER_ERROR  0x00000080 // moved to maintenances
+// #define DRMM_SESSION_STATUS_USR_CRED_REQUIRED		0x00000020
+#define DRMM_SESSION_STATUS_SECURITY_ERROR		0x00000080 
+#define DRMM_SESSION_STATUS_TIMEOUT_ERROR		0x00000100 
+#define DRMM_SESSION_STATUS_PEER_NOT_READY_ERROR		  0x00000200	/*Only for internal SAC*/ 
+#define DRMM_SESSION_STATUS_SERVER_ERROR        0x00000400	/* backend H/E server fails to response  */
+#define DRMM_SESSION_STATUS_OUT_OF_RESOURCES	0x00000800
+
+/* license status flags */
+#define DRMM_LICENSE_STATUS_OK					0x00000001
+#define DRMM_LICENSE_STATUS_ERROR				0x00000000
+#define DRMM_LICENSE_STATUS_LOCALIZ_NOT_ALLOWED	0x00000002
+#define DRMM_LICENSE_STATUS_SECDE_OR_CONT_NOT_ENTIL	0x00000004
+#define DRMM_LICENSE_STATUS_ENTIL_EXPIRED		0x00000008
+#define DRMM_LICENSE_STATUS_SEC_DEVICE_ERROR		0x00000010
+#define DRMM_LICENSE_STATUS_MISSING_CONNECTION		0x00000020
+#define DRMM_LICENSE_STATUS_COM_ERROR			0x00000040
+#define DRMM_LICENSE_STATUS_SERVER_ERROR			0x00000080
+#define DRMM_LICENSE_STATUS_EXHAUSTED			0x00000100
+#define DRMM_LICENSE_STATUS_CA_ERROR				0x00000200
+#define DRMM_LICENSE_STATUS_LAUNCH_SDLL_FAIL		0x00000400
+#define DRMM_LICENSE_STATUS_DRMS_REFUSE_CREATE_SDLL	0x00000800
+#define DRMM_LICENSE_STATUS_SDLL_SESSION_TIMEOUT	0x00001000
+#define DRMM_LICENSE_STATUS_VGKEY_MSG_ERROR		0x00002000
+#define DRMM_LICENSE_STATUS_CONCURRENCY_REFUSED	0x00004000
+#define DRMM_LICENSE_STATUS_3RD_PARTY_SERVER_ERROR	0x00008000
+#define DRMM_LICENSE_STATUS_PLAYBACK_NOT_ALLOWED	0x00010000
+
+#define DRMM_LICENSE_STATUS_DOMAIN_ERROR       0x01000000
+#define DRMM_LICENSE_STATUS_CCI_ERROR          0x02000000
+#define DRMM_LICENSE_STATUS_NO_DEVICE_ERROR    0x04000000
+#define DRMM_LICENSE_STATUS_INVALID_DBR        0x08000000
+#define DRMM_LICENSE_STATUS_INVALID_ENC_SCHEME 0x10000000
+
+/* localization status flags */
+#define DRMM_LOCALIZATION_STATUS_OK					0x00000001
+#define DRMM_LOCALIZATION_STATUS_ERROR				0x00000000
+#define DRMM_LOCALIZATION_STATUS_TERMINATED_LOCALLY	0x00000002
+#define DRMM_LOCALIZATION_STATUS_TERMINATED_REMOTELY	0x00000004
+#define DRMM_LOCALIZATION_STATUS_STREAMING_REQUIRED	0x00000008
+#define DRMM_LOCALIZATION_STATUS_NOT_REQUIRED		0x00000010
+#define DRMM_LOCALIZATION_STATUS_MISSING_KEY			0x00000020
+
+/* playback status flags */
+#define DRMM_PLAYBACK_STATUS_OK					0x00000001
+#define DRMM_PLAYBACK_STATUS_ERROR				0x00000000
+#define DRMM_PLAYBACK_STATUS_TERMINATED_REMOTELY	0x00000004
+
+/* MAINTENANCE status flags */
+#define DRMM_MAINTENANCE_STATUS_OK				      0x00000001
+#define DRMM_MAINTENANCE_STATUS_ERROR			      0x00000000
+#define DRMM_MAINTENANCE_STATUS_SDLL_FOLDER_RDY	   0x00000002
+#define DRMM_MAINTENANCE_STATUS_SDLL_CREATION_FAIL	0x00000004
+#define DRMM_MAINTENANCE_STATUS_ONLINE_REQUIRED	   0x00000008
+#define DRMM_MAINTENANCE_STATUS_HW_SW_CHANGED	   0x00000010
+#define DRMM_MAINTENANCE_STATUS_SERVER_ERROR		   0x00000020
+#define DRMM_MAINTENANCE_STATUS_3RD_PARTY_SERVER_ERROR		   0x00000040
+
+
+/* device status flags */
+#define DRMM_DEVICE_STATUS_OK					0x00000001
+#define DRMM_DEVICE_STATUS_ERROR				0x00000000
+#define DRMM_DEVICE_STATUS_NOT_IN_DOMAIN  0x00000002
+
+#endif

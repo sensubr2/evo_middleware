@@ -1,0 +1,8 @@
+Test Name: Test301
+ATP reference: XTQ657 - HD Basic Tests - Setup
+Description: Records all recordings needed for HD Basic tests (Test301_1 - Test301_6)
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 01:10
+Notes:
+Records HD services, each one for 10min

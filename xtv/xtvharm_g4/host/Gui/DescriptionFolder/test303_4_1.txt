@@ -1,0 +1,7 @@
+Test Name: Test303_4_1
+ATP reference: XTQ657 - Test303.4.1 - Variation4 Combiantion1
+Description: Test303_4_1 Multiple Start and Stop of Playback and Recording Variation4 Combiantion1
+Prerequisite: Recordings of test Test303
+NeedFreeDiskSpace: Low
+Test time H:M: 00:15
+Notes:

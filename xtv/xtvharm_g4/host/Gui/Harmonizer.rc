@@ -1,0 +1,1398 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#define _AFX_NO_SPLITTER_RESOURCES\r\n"
+    "#define _AFX_NO_OLE_RESOURCES\r\n"
+    "#define _AFX_NO_TRACKER_RESOURCES\r\n"
+    "#define _AFX_NO_PROPERTY_RESOURCES\r\n"
+    "\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)\r\n"
+    "#ifdef _WIN32\r\n"
+    "LANGUAGE 9, 1\r\n"
+    "#pragma code_page(1252)\r\n"
+    "#endif //_WIN32\r\n"
+    "#include ""res\\Harmonizer.rc2""  // non-Microsoft Visual C++ edited resources\r\n"
+    "#include ""afxres.rc""         // Standard components\r\n"
+    "#endif\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDR_MAINFRAME           ICON    DISCARDABLE     "res\\Harmonizer.ico"
+IDI_ICON_CLSFOLD        ICON    DISCARDABLE     "res\\Clsdfold.ico"
+IDI_ICON_OPENFOLD       ICON    DISCARDABLE     "res\\Openfold.ico"
+IDI_ICON_DRIVE          ICON    DISCARDABLE     "res\\Drive.ico"
+IDI_ICON_NDS            ICON    DISCARDABLE     "Nds.ico"
+IDI_ICON_PAUSE          ICON    DISCARDABLE     "res\\HarmPauseIcon.ico"
+IDI_ICON_PLAY           ICON    DISCARDABLE     "res\\HarmPlayIcon.ico"
+IDI_ICON_STOP           ICON    DISCARDABLE     "res\\HarmStopIcon.ico"
+IDI_ICON_RECORD         ICON    DISCARDABLE     "res\\HarmRecIcon.ico"
+IDI_ICON_FORWARD        ICON    DISCARDABLE     "res\\HarmFfIcon.ico"
+IDI_ICON_BACKWARD       ICON    DISCARDABLE     "res\\HarmRewIcon.ico"
+IDI_ICON_PLAYLIVE       ICON    DISCARDABLE     "res\\icon_playlive.ico"
+IDI_ICON_DIVIDE         ICON    DISCARDABLE     "res\\icon_divide.ico"
+IDI_ICON_INVALID        ICON    DISCARDABLE     "res\\icon_invalid.ico"
+IDI_ICON_RECORDAPP      ICON    DISCARDABLE     "res\\icon_recApp.ico"
+IDI_ICON_STOPLIVE       ICON    DISCARDABLE     "res\\icon_stoplive.ico"
+IDI_ICON_STOPREC        ICON    DISCARDABLE     "res\\icon_stoprec.ico"
+IDI_ICON_STOPPB         ICON    DISCARDABLE     "res\\ico_stoppb.ico"
+IDI_ICON_POSCURF        ICON    DISCARDABLE     "res\\icon_posCurF.ico"
+IDI_ICON_POSCURB        ICON    DISCARDABLE     "res\\icon_posCurB.ico"
+IDI_ICON_POSSTARTF      ICON    DISCARDABLE     "res\\icon_posStartF.ico"
+IDI_ICON_POSSTARTB      ICON    DISCARDABLE     "res\\icon_posStartB.ico"
+IDI_ICON_POSENDF        ICON    DISCARDABLE     "res\\icon_posEndF.ico"
+IDI_ICON_POSENDB        ICON    DISCARDABLE     "res\\icon_posEndB.ico"
+IDI_ICON_WAITEOFBOF     ICON    DISCARDABLE     "res\\icon_waitEOFBOF.ico"
+IDI_ICON_BADSECTORF     ICON    DISCARDABLE     "res\\icon_bad.ico"
+IDI_ICON_CUT            ICON    DISCARDABLE     "res\\icon_cut.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_ABOUTBOX DIALOG DISCARDABLE  0, 0, 235, 55
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About XApp Low"
+FONT 8, "MS Sans Serif"
+BEGIN
+    ICON            IDR_MAINFRAME,IDC_STATIC,11,17,20,20
+    LTEXT           "2.0.1a",IDC_STATIC,40,10,119,8,SS_NOPREFIX
+    RTEXT           "Copyright (C) 2001",IDC_STATIC,103,34,119,8
+    DEFPUSHBUTTON   "OK",IDOK,178,7,50,14,WS_GROUP
+    LTEXT           "Derived from XTV Harmonizer",IDC_STATIC,38,23,107,8
+END
+
+IDD_HARMONIZER_DIALOG DIALOGEX 0, 0, 467, 285
+STYLE DS_MODALFRAME | WS_MINIMIZEBOX | WS_POPUP | WS_VISIBLE | WS_CAPTION | 
+    WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+#if (defined A3_PLATFORM)
+CAPTION "XAppLow A3 MULTI-TRANSPORT"
+
+#elif defined(DSS_PLATFORM)
+
+#if (defined ST5528)
+CAPTION "XAppLow DSS (132)"
+#else
+
+CAPTION "XAppLow DSS (130)"
+#endif // ST5528
+#elif defined(DVB_PLATFORM)
+
+CAPTION "XAppLow DVB"
+#else
+CAPTION "XAppLow   no platform? I would quit"
+#endif // A3 DSS or DVB
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    CONTROL         "Static",IDC_STATIC_SBAR,"Static",SS_LEFTNOWORDWRAP | 
+                    SS_CENTERIMAGE,7,248,155,14,WS_EX_STATICEDGE
+    LTEXT           "Static",IDC_STATIC_SBAR2,168,248,230,14,SS_CENTERIMAGE | 
+                    NOT WS_GROUP,WS_EX_STATICEDGE
+    PUSHBUTTON      "&Exit",IDC_BTN_EXIT,404,248,53,14,NOT WS_TABSTOP
+END
+
+IDD_DLG_FILETRANSFER DIALOGEX 0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "File Transfer"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    CONTROL         "Tree1",IDC_TREE_TARGET,"SysTreeView32",TVS_HASBUTTONS | 
+                    TVS_HASLINES | TVS_LINESATROOT | WS_BORDER | WS_TABSTOP,
+                    231,32,100,118,WS_EX_CLIENTEDGE
+    CONTROL         "Tree1",IDC_TREE_HOST,"SysTreeView32",TVS_HASBUTTONS | 
+                    TVS_HASLINES | TVS_LINESATROOT | WS_BORDER | WS_TABSTOP,
+                    11,33,103,117,WS_EX_CLIENTEDGE
+    GROUPBOX        "Host",IDC_GROUP_BOX_HOST,4,5,220,151
+    GROUPBOX        "Target",IDC_GROUP_BOX_TARGET,225,5,220,151
+    RTEXT           "",IDC_STATXT_TARGET,226,158,208,11
+    CONTROL         "List2",IDC_LIST_HOST,"SysListView32",LVS_SMALLICON | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    WS_BORDER | WS_TABSTOP,117,34,100,116
+    CONTROL         "List2",IDC_LIST_TARGET,"SysListView32",LVS_SMALLICON | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    WS_BORDER | WS_TABSTOP,334,33,100,117
+    CONTROL         "Progress1",IDC_PROGRESS_TRANS,"msctls_progress32",NOT 
+                    WS_VISIBLE | WS_BORDER,317,198,112,12
+    RTEXT           "",IDC_STATIC_PROGRESS,205,201,105,9,NOT WS_VISIBLE
+    RTEXT           "",IDC_STATXT_HOST,4,159,219,10
+    CONTROL         "Don't Swap Endians",IDC_CHK_SWAP_EN,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,4,198,78,12
+    EDITTEXT        IDC_EDIT_TARGET_PATH,232,19,172,12,ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_HOST_PATH,11,19,178,12,ES_AUTOHSCROLL
+    PUSHBUTTON      "Cancel",IDC_BUTTON_STOP_COPY,376,182,51,14,NOT 
+                    WS_VISIBLE
+    RTEXT           "",IDC_STATIC_PROGRESS_TEXT,205,185,105,9,NOT WS_VISIBLE
+    PUSHBUTTON      "Reset",IDC_TARGET_RESET,406,19,27,12
+    PUSHBUTTON      "Reset",IDC_HOST_RESET,189,19,27,12
+END
+
+IDD_DIALOG_EXIT DIALOG DISCARDABLE  0, 0, 186, 39
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_VISIBLE | WS_CAPTION
+CAPTION "XAppLow"
+FONT 8, "MS Sans Serif"
+BEGIN
+    ICON            IDI_ICON_NDS,IDC_STATIC,7,7,20,20
+    LTEXT           "Please wait while XAppLow exits..",IDC_STATIC,36,15,131,
+                    11
+END
+
+IDD_DIALOG_SETTINGS DIALOG DISCARDABLE  0, 0, 242, 226
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,175,183,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,175,199,50,14
+    COMBOBOX        IDC_COMBO_PORTS,181,5,36,54,CBS_DROPDOWNLIST | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Host com port for communication with target:",
+                    IDC_STATIC_PORT,10,6,147,13
+    GROUPBOX        "File Transfer method",IDC_STATICFRA_PORT2,11,67,143,148
+    LTEXT           "Target IP address:",IDC_STAT_IP,32,94,60,10
+    CONTROL         "Over IP",IDC_RADIO_IP,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP,19,80,79,12
+    CONTROL         "Over com port",IDC_RADIO_COM,"Button",
+                    BS_AUTORADIOBUTTON,19,123,63,12
+    CONTROL         "Over high speed connection",IDC_RADIO_HI_SPEED,"Button",
+                    BS_AUTORADIOBUTTON | WS_DISABLED,19,155,117,12
+    CONTROL         "Locally (disk to disk)",IDC_RADIO_D2D,"Button",
+                    BS_AUTORADIOBUTTON,19,171,93,12
+    CONTROL         "IPAddress1",IDC_IPADDRESS,"SysIPAddress32",WS_TABSTOP,
+                    31,107,100,13
+    EDITTEXT        IDC_EDIT_DRIVE_NUM,101,187,14,13,ES_CENTER | 
+                    ES_AUTOHSCROLL
+    LTEXT           "Target drive number:",IDC_STAT_DRIVE_NUM,31,188,68,10
+    PUSHBUTTON      "Reset Registry",IDC_RESETREGISTRY,175,157,50,15
+    LTEXT           "Debug:",IDC_STATIC,13,22,26,10
+    COMBOBOX        IDC_DEBUG_LEVEL,87,21,53,65,CBS_DROPDOWNLIST | 
+                    WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Set",IDC_SET_DEBUG_LEVEL,145,21,33,12
+    LTEXT           "Note, that the current debug level settings may differ from the shown above. In order to be sure regarding the current setting - choose the desired level and press the ""Change"" button.",
+                    IDC_STATIC,13,39,205,26
+    EDITTEXT        IDC_EDIT_COMPORT_DELAY,76,135,49,12,ES_AUTOHSCROLL | 
+                    ES_NUMBER
+    LTEXT           "Send Delay:",IDC_STATIC_OVERCOM1,33,137,40,11
+    LTEXT           "ms",IDC_STATIC_OVERCOM2,129,136,22,10
+    COMBOBOX        IDC_DEBUG_COMP,40,21,45,65,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    PUSHBUTTON      "Toggle FH",IDC_FH_TOGGLE,175,127,50,14
+END
+
+IDD_DIALOG_SPLASHING DIALOGEX 0, 0, 320, 222
+STYLE DS_CENTER | WS_POPUP | WS_VISIBLE
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_REDIT_VER,"RICHEDIT",ES_MULTILINE | ES_READONLY | 
+                    WS_DISABLED | WS_TABSTOP,153,137,124,28,
+                    WS_EX_ACCEPTFILES | WS_EX_TRANSPARENT
+    PUSHBUTTON      "X",IDC_BUTTON_CLOSE,304,5,10,10,BS_CENTER | BS_VCENTER | 
+                    NOT WS_VISIBLE
+END
+
+IDD_DLG_COMPARE DIALOGEX 0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Compare"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    CONTROL         "Tree1",IDC_TREE_LEFT_COMPARE,"SysTreeView32",
+                    TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | 
+                    WS_BORDER | WS_TABSTOP,10,31,95,131,WS_EX_CLIENTEDGE
+    LISTBOX         IDC_LIST_LEFT_COMPARE,113,31,95,131,LBS_SORT | 
+                    LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | 
+                    WS_TABSTOP,WS_EX_CLIENTEDGE
+    GROUPBOX        "Left",IDC_STATIC_LEFT,5,7,210,175
+    LTEXT           "",IDC_STATIC_LEFT_PATH,11,18,196,10,0,WS_EX_STATICEDGE
+    CONTROL         "Tree1",IDC_TREE_RIGHT_COMPARE,"SysTreeView32",
+                    TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | 
+                    WS_BORDER | WS_TABSTOP,227,31,95,131,WS_EX_CLIENTEDGE
+    LISTBOX         IDC_LIST_RIGHT_COMPARE,329,31,95,131,LBS_SORT | 
+                    LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | 
+                    WS_TABSTOP,WS_EX_CLIENTEDGE
+    GROUPBOX        "Right",IDC_STATIC_RIGHT,220,7,210,175
+    LTEXT           "",IDC_STATIC_RIGHT_PATH,227,18,196,10,0,
+                    WS_EX_STATICEDGE
+    LTEXT           "",IDC_STAT_SIZE_LEFT,11,165,94,10,0,WS_EX_STATICEDGE
+    LTEXT           "",IDC_STAT_SIZE_RIGHT,228,166,94,10,0,WS_EX_STATICEDGE
+    COMBOBOX        IDC_CMB_COMP_STYLE,252,188,99,46,CBS_DROPDOWNLIST | 
+                    WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Perform",IDC_BTN_COMPARE,381,188,47,14
+    LTEXT           "Action:",IDC_STATIC,227,190,23,10
+END
+
+IDD_DLG_COMP_PROP DIALOG DISCARDABLE  0, 0, 196, 170
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Properties"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,139,149,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,139,130,50,14
+    COMBOBOX        IDC_CMB_BITRATE,69,151,48,113,CBS_DROPDOWN | NOT 
+                    WS_VISIBLE | WS_VSCROLL | WS_TABSTOP
+    CTEXT           "Bit Rate(Mbps):",IDC_STATIC,13,152,50,11,SS_CENTERIMAGE | 
+                    NOT WS_VISIBLE
+    LTEXT           "Packet Error",IDC_STATIC,7,151,43,10,NOT WS_VISIBLE
+    EDITTEXT        IDC_EDIT_PACK_ERR,74,149,36,13,ES_AUTOHSCROLL | 
+                    ES_NUMBER | NOT WS_VISIBLE
+    LTEXT           "Timer units per second:",IDC_STATIC,19,57,113,10
+    EDITTEXT        IDC_EDIT_TIMER_UNITS_PER_SEC,134,57,36,13,ES_AUTOHSCROLL | 
+                    ES_NUMBER
+    DEFPUSHBUTTON   "&Get Ticks Per Second From IRD",ID_GET_FROM_IRD,19,7,
+                    152,14
+    CONTROL         "Just ticks",IDC_CHECK_JUST_TICKS,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,19,112,74,14
+    LTEXT           "Min time between events(millisec):",IDC_STATIC,20,75,
+                    113,10
+    EDITTEXT        IDC_EDIT_MIN_TIME_BETWEEN_EVENTS,134,75,36,13,
+                    ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Max time between events(millisec):",IDC_STATIC,19,93,
+                    113,10
+    EDITTEXT        IDC_EDIT_MAX_TIME_BETWEEN_EVENTS,134,93,36,13,
+                    ES_AUTOHSCROLL | ES_NUMBER
+    PUSHBUTTON      "Set Default",ID_BTN_DEFAULT,139,111,50,14
+    DEFPUSHBUTTON   "G&et Timer Units Per Second From IRD",
+                    ID_GET_TIMER_FROM_IRD,19,25,152,14
+END
+
+IDD_DLG_SCRIPT DIALOG DISCARDABLE  0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Script"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LISTBOX         IDC_LIST_SCRIPT,7,37,425,175,LBS_NOINTEGRALHEIGHT | 
+                    WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Open to run",IDC_BTN_OPENSCRIPT,7,7,169,14
+    PUSHBUTTON      "O&pen to edit",IDC_BTN_EDIT_SCRIPT,363,7,80,14
+    LTEXT           "Results:",IDC_STATIC,7,25,34,10
+END
+
+IDD_DIALOG_FS_LOW DIALOG DISCARDABLE  0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "File System Low Script"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LISTBOX         IDC_LIST_FS_SCRIPT,14,24,419,188,LBS_NOINTEGRALHEIGHT | 
+                    WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Open File && Execute",IDC_BTN_FS_SCR_OPEN,5,4,80,14
+    PUSHBUTTON      "O&pen && Edit Script",IDC_BTN_EDIT_FS_SCR,189,4,80,14
+    PUSHBUTTON      "&Clear Screen",IDC_BTN_CLEAR,351,7,80,14
+END
+
+IDD_DLG_FILE_SYSTEM DIALOGEX 0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "File System"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    COMBOBOX        IDC_CMB_API,12,28,98,182,CBS_SIMPLE | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Perform",IDC_BTN_PERFORM,12,10,98,12,WS_DISABLED
+    GROUPBOX        "Function Description",IDC_STAT_DESC,116,7,314,133
+    GROUPBOX        "Input Parameters",IDC_STAT_PARAM,115,146,315,66
+    EDITTEXT        IDC_EDIT_PARA1,123,167,76,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL | NOT WS_VISIBLE
+    EDITTEXT        IDC_EDIT_PARA2,123,193,76,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL | NOT WS_VISIBLE
+    EDITTEXT        IDC_EDIT_PARA3,235,167,76,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL | NOT WS_VISIBLE
+    EDITTEXT        IDC_EDIT_PARA4,235,193,76,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL | NOT WS_VISIBLE
+    EDITTEXT        IDC_EDIT_PARA5,235,167,183,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL | NOT WS_VISIBLE
+    EDITTEXT        IDC_EDIT_PARA6,347,193,71,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL | NOT WS_VISIBLE
+    LTEXT           "Static",IDC_STAT_PARA1,123,156,75,8,NOT WS_VISIBLE
+    LTEXT           "Static",IDC_STAT_PARA2,125,183,73,8,NOT WS_VISIBLE
+    LTEXT           "Static",IDC_STAT_PARA3,235,156,76,9,NOT WS_VISIBLE
+    LTEXT           "Static",IDC_STAT_PARA4,235,183,75,8,NOT WS_VISIBLE
+    LTEXT           "Static",IDC_STAT_PARA5,349,156,68,9,NOT WS_VISIBLE
+    LTEXT           "Static",IDC_STAT_PARA6,349,183,69,8,NOT WS_VISIBLE
+    CONTROL         "Synchronize",IDC_CHK_SYNCHRONIZE,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,13,211,98,12
+    CONTROL         "",IDC_REDIT_FS_DESC,"RICHEDIT",ES_MULTILINE | 
+                    ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP,
+                    122,18,300,113,WS_EX_ACCEPTFILES
+END
+
+IDD_DLG_DES_CONF DIALOG DISCARDABLE  0, 0, 249, 133
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "DES Encryption configuration"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "Apply",IDOK,180,84,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,180,59,50,14
+    LTEXT           "Base Key:",IDC_STATIC,19,54,36,10
+    LTEXT           "Read Key:",IDC_STATIC,19,74,33,10
+    LTEXT           "Write Key:",IDC_STATIC,19,94,36,10
+    COMBOBOX        IDC_CMB_DES_BASE_KEY,110,52,60,106,CBS_DROPDOWNLIST | 
+                    CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_CMB_DES_READ_KEY,60,72,110,103,CBS_DROPDOWN | 
+                    CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_CMB_DES_WRITE_KEY,60,92,110,135,CBS_DROPDOWN | 
+                    CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT        IDC_EDIT_DES_BLK_SIZE,110,26,60,12,ES_AUTOHSCROLL
+    LTEXT           "DES Encryption Block Size:",IDC_STAT_DES_INIT,19,27,88,
+                    10
+    GROUPBOX        "Initializing The Pc RASP Recorder && DES Encryption Simulator",
+                    IDC_STAT_DES_INIT_GRP,7,14,235,31
+    PUSHBUTTON      "Init",ID_BUTTON_INIT_DES,180,25,50,14
+END
+
+IDD_DIALOG_RASP DIALOG DISCARDABLE  0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "RASP"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL         "",IDC_PID_RICHEDIT,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,229,26,33,13
+    CONTROL         "List2",IDC_LIST_PID,"SysListView32",LVS_SMALLICON | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | 
+                    WS_TABSTOP,229,55,33,65
+    CONTROL         "Print events to log",IDC_CHK_DEBUG_PRINT_EVENTS,"Button",
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,77,141,76,9
+    CONTROL         "Print Ticks to log",IDC_CHK_SAVE_TICKS,"Button",
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,160,141,70,9
+    PUSHBUTTON      "Record",IDC_BTN_SEND,89,159,69,14
+    PUSHBUTTON      "Record All",IDC_BTN_REC_ALL,167,159,55,14
+    PUSHBUTTON      "Stop",IDC_BTN_STOP,229,159,69,14
+    CONTROL         "Generate PC files",IDC_CHK_PC_COMP,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,89,190,69,10
+    PUSHBUTTON      "...",IDC_BUTTON_BROWSE,283,203,12,12,WS_DISABLED
+    PUSHBUTTON      "Open",IDC_BTN_OPEN,7,7,50,14
+    PUSHBUTTON      "Save",IDC_BTN_SAVE,7,25,50,14
+    PUSHBUTTON      "Clear",IDC_BTN_CLEAR,7,55,50,14
+    GROUPBOX        "Supported Events",IDC_STATIC_EVENTS,316,7,127,187
+    GROUPBOX        "Perform Test",IDD_STAT_PERFORM_TEST,71,177,241,46
+    LTEXT           "TS Path",IDC_STATIC,89,203,31,9
+    GROUPBOX        "Output Settings",IDC_STATIC,70,130,241,26
+    GROUPBOX        "Record Parameters",IDC_STATIC,70,7,140,119
+    GROUPBOX        "PIDSCID List",IDC_STATIC_PID,215,7,97,119
+    PUSHBUTTON      "Add",IDC_BTN_ADDPID,266,26,30,15
+    PUSHBUTTON      "Remove",IDC_BTN_REMPID,267,55,30,15
+    CONTROL         "Stop at last test packet",
+                    IDC_CHK_STOP_AT_LAST_TEST_PACKET,"Button",
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,242,138,61,
+                    16
+    LTEXT           "Event Masks",IDC_STATIC_EV,320,17,27,19
+    RTEXT           "Payload Masks",IDC_STATIC_PAY,409,17,28,19
+    LTEXT           "xConnection",IDC_STATIC,76,20,41,8
+    COMBOBOX        IDC_RASP_FILE_NAME,123,203,160,80,CBS_DROPDOWN | 
+                    CBS_SORT | WS_DISABLED | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Settings...",IDC_BTN_XCONSETTINGS,155,17,45,14
+    CONTROL         "List1",IDC_STREAMINFO_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_NOSCROLL | LVS_NOCOLUMNHEADER | WS_BORDER | 
+                    WS_TABSTOP,83,34,115,88
+    COMBOBOX        IDC_XCONNECTION,118,17,32,190,CBS_DROPDOWNLIST | 
+                    CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Exist",IDC_STATIC,219,45,88,78
+    GROUPBOX        "New",IDC_STATIC,219,16,88,28
+    LTEXT           "Corrupt with:",IDC_STATIC,315,214,40,9
+    CONTROL         "",IDC_EDIT_CORRUPTION_DATA_BYTE,"RICHEDIT",
+                    ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP,356,211,25,12
+    LTEXT           "At offset:",IDC_STATIC,384,214,29,9
+    EDITTEXT        IDC_EDIT_CORRUPTION_OFFSET,416,210,27,13,ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_F2P_PATH,348,195,95,13,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL
+    LTEXT           "F2P Path",IDC_STATIC,315,198,30,9
+END
+
+IDD_DIALOG_PLAY DIALOG DISCARDABLE  0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Play"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL         "From Disk",IDC_RADIO_HDD,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP | WS_TABSTOP,391,7,46,9
+    CONTROL         "From Live",IDC_RADIO_LIVE,"Button",BS_AUTORADIOBUTTON | 
+                    WS_TABSTOP,391,22,45,9
+    CONTROL         "Live + Rec",IDC_RADIO_RB,"Button",BS_AUTORADIOBUTTON | 
+                    WS_TABSTOP,391,57,51,10
+    CONTROL         "Clear",IDC_RADIO_CLEAR,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP | WS_TABSTOP,99,138,32,10
+    CONTROL         "Scrambled",IDC_RADIO_SCRAMBLED,"Button",
+                    BS_AUTORADIOBUTTON | WS_TABSTOP,153,138,49,10
+    CONTROL         "",IDC_RICHEDIT_ESPV,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,103,158,40,12
+    CONTROL         "",IDC_RICHEDIT_ECMV,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,157,158,40,12
+    CONTROL         "",IDC_RICHEDIT_ESPA,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,103,174,40,12
+    CONTROL         "",IDC_RICHEDIT_ECMA,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,157,174,40,12
+    CONTROL         "",IDC_RICHEDIT_PCR,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,103,197,40,12
+    PUSHBUTTON      "Button1",IDC_BUTTON_PLAY,221,36,36,32,BS_ICON
+    PUSHBUTTON      "Button3",IDC_BUTTON_STOP,345,36,36,32,BS_ICON
+    EDITTEXT        IDC_EDIT_SPEED,280,97,39,12,ES_CENTER | ES_AUTOHSCROLL
+    PUSHBUTTON      "Button1",IDC_BTN_FORWARD,345,87,36,32,BS_ICON
+    PUSHBUTTON      "Button1",IDC_BTN_BACKWARD,221,87,36,32,BS_ICON
+    PUSHBUTTON      "Open",IDC_BTN_OPEN,6,7,50,14
+    PUSHBUTTON      "Save",IDC_BTN_SAVE,6,25,50,14
+    PUSHBUTTON      "Clear",IDC_BTN_CLEAR,6,55,50,14
+    GROUPBOX        "Set Speed",IDC_STATIC_SPEED_GROUP,213,76,174,50,BS_LEFT
+    LTEXT           "Audio",IDC_STAT_FOR_AUDIO,75,174,22,10,NOT WS_GROUP
+    LTEXT           "Video",IDC_STAT_FOR_VIDEO,73,158,22,10,NOT WS_GROUP
+    GROUPBOX        "ECM's",IDC_STAT_ECMS_GROUP,151,148,52,42,BS_CENTER
+    GROUPBOX        "PID's",IDC_STAT_PIDS_GROUP,97,148,52,42,BS_CENTER
+    GROUPBOX        "",IDC_STATIC_PCR_PID_GROUP,97,189,52,26
+    LTEXT           "PCR",IDC_STATIC_PCR,77,194,16,8
+    GROUPBOX        "Stream information",IDC_DSS_GRUOP,70,127,139,94
+    GROUPBOX        "Playback Control",IDC_STATIC,213,25,174,50
+    EDITTEXT        IDC_EDIT_POSITION,309,151,52,12,ES_CENTER | 
+                    ES_AUTOHSCROLL
+    CONTROL         "Start",IDC_RADIO_SEEK,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP,230,143,39,12
+    CONTROL         "Current",IDC_RADIO_SEEK2,"Button",BS_AUTORADIOBUTTON,
+                    230,154,39,12
+    CONTROL         "End",IDC_RADIO_SEEK3,"Button",BS_AUTORADIOBUTTON,230,
+                    164,45,12
+    PUSHBUTTON      "Set",IDC_BTN_SEEK,309,164,52,12
+    GROUPBOX        "Set Position",IDC_STATIC_POSITION_GROUP,214,127,174,56,
+                    BS_LEFT
+    LTEXT           "Position (msec)",IDC_STATIC_POSITION,313,142,48,8
+    GROUPBOX        "Seek Mode",IDC_STATIC_SEEK_GROUP,224,134,64,44
+    LTEXT           "File Name",IDC_STATIC,217,7,32,8,NOT WS_GROUP
+    PUSHBUTTON      "Settings...",IDC_BTN_XCONSETTINGS,155,17,45,14
+    COMBOBOX        IDC_FILE_NAME_COMBO,258,7,129,115,CBS_DROPDOWN | 
+                    CBS_AUTOHSCROLL | CBS_SORT | CBS_UPPERCASE | WS_VSCROLL | 
+                    WS_TABSTOP
+    CONTROL         "",IDC_RICHEDIT_EMM,"RICHEDIT",ES_AUTOHSCROLL | 
+                    ES_NUMBER | WS_BORDER | WS_TABSTOP,393,123,36,12
+    LTEXT           "PID",IDC_STATIC_EMM_PID,393,111,18,8
+    EDITTEXT        IDC_EDIT_EMM_XCONNECTION,393,148,36,12,ES_AUTOHSCROLL
+    GROUPBOX        "Play Parameters",IDC_STATIC,70,7,140,119
+    CONTROL         "List1",IDC_STREAMINFO_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_NOSCROLL | LVS_NOCOLUMNHEADER | WS_BORDER | 
+                    WS_TABSTOP,83,33,115,88
+    GROUPBOX        "Seek Range",IDC_STATIC_SEEK_GROUP2,299,133,71,47
+    PUSHBUTTON      "Button3",IDC_BUTTON_PAUSE,283,36,36,32,BS_ICON
+    GROUPBOX        "EMMs",IDC_EMM_FRAME,389,76,47,95
+    CONTROL         "Disabled",IDC_RADIO_EMM_DISABLED,"Button",
+                    BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,393,87,41,8
+    CONTROL         "Enabled",IDC_RADIO_EMM_ENABLED,"Button",
+                    BS_AUTORADIOBUTTON | WS_TABSTOP,393,98,40,8
+    LTEXT           "xConnection",IDC_STATIC,76,20,39,8
+    COMBOBOX        IDC_XCONNECTION,118,17,32,190,CBS_DROPDOWNLIST | 
+                    CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "XCon:",IDC_STATIC_EMM_XCON,393,138,20,10
+    GROUPBOX        "EMMs",IDC_EMM_FRAME2,389,76,47,34
+    GROUPBOX        "Get Position",IDC_STATIC_GET_POSITION_GROUP,213,184,175,
+                    37
+    PUSHBUTTON      "Get:",IDC_BUTTON_GET_POSITION,217,202,29,13
+    CONTROL         "Every:",IDC_AUTO_GET_POSITION,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,297,204,33,10
+    EDITTEXT        IDC_ELAPSE_BETWEEN_GET_POS,332,203,29,12,ES_AUTOHSCROLL
+    LTEXT           "msec",IDC_STATIC,361,204,19,9
+    GROUPBOX        "Once",IDC_GET_POSITION_ONCE,215,192,75,29
+    GROUPBOX        "Auto",IDC_GET_POSITION_AUTO,293,192,92,29
+    EDITTEXT        IDC_EDIT_DISPLAY_POS,248,201,40,14,ES_AUTOHSCROLL | 
+                    ES_READONLY
+    COMBOBOX        IDC_COMBOXAD,391,191,48,55,CBS_DROPDOWN | WS_TABSTOP
+    LTEXT           "Dynamode",IDC_STATIC,393,177,44,8
+    CONTROL         "FbF",IDC_CHECK_FBF,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,295,84,28,10
+    CONTROL         "Sticky",IDC_CHECK_STICKY,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,293,112,35,10
+END
+
+IDD_DIALOG_RECORD DIALOG DISCARDABLE  0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Record"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL         "Append",IDC_CHECK_APPEND,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,71,140,45,9
+    CONTROL         "Clear",IDC_RADIO_CLEAR,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP | WS_TABSTOP,219,15,38,12
+    CONTROL         "Scrambled",IDC_RADIO_SCRAMBLED,"Button",
+                    BS_AUTORADIOBUTTON,257,15,52,12
+    CONTROL         "",IDC_RICHEDIT_VIDEO_0,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,271,39,29,12
+    CONTROL         "",IDC_RICHEDIT_VECM_0,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,39,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_0,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,63,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_0,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,63,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_1,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,75,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_1,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,75,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_2,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,88,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_2,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,88,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_3,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,101,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_3,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,101,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_4,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,114,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_4,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,114,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_5,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,127,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_5,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,127,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_6,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,141,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_6,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,141,29,12
+    CONTROL         "",IDC_RICHEDIT_AUDIO_7,"RICHEDIT",WS_BORDER | 
+                    WS_TABSTOP,271,154,29,13
+    CONTROL         "",IDC_RICHEDIT_AECM_7,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,325,154,29,12
+    CONTROL         "",IDC_RICHEDIT_PCR,"RICHEDIT",ES_AUTOHSCROLL | 
+                    WS_BORDER | WS_TABSTOP,271,188,29,13
+    PUSHBUTTON      "Button1",IDC_BUTTON_RECORD,95,180,35,32,BS_ICON
+    PUSHBUTTON      "Button2",IDC_BUTTON_STOP,153,180,35,32,BS_ICON
+    PUSHBUTTON      "Open",IDC_BTN_OPEN,7,7,50,14
+    PUSHBUTTON      "Save",IDC_BTN_SAVE,7,25,50,14
+    PUSHBUTTON      "Clear",IDC_BTN_CLEAR,7,55,50,14
+    LTEXT           "xConnection",IDC_STATIC,75,23,39,10
+    LTEXT           "PCR",IDC_STAT_PCR,245,190,16,8,NOT WS_GROUP
+    LTEXT           "File",IDC_STATIC,69,154,12,8
+    GROUPBOX        "",IDC_AUDIO_PID_LIST_GROUP,245,55,65,115,BS_CENTER
+    LTEXT           "#1",IDC_STATIC,253,64,13,8
+    LTEXT           "#2",IDC_STATIC,253,77,13,8
+    LTEXT           "#3",IDC_STATIC,253,90,13,8
+    LTEXT           "#4",IDC_STATIC,253,103,13,8
+    LTEXT           "#5",IDC_STATIC,253,117,13,8
+    LTEXT           "#6",IDC_STATIC,253,130,13,8
+    LTEXT           "#7",IDC_STATIC,253,143,13,8
+    LTEXT           "#8",IDC_STATIC,253,154,13,8
+    GROUPBOX        "PID List",IDC_VIDEO_PID_LIST_GROUP,245,27,65,29,
+                    BS_CENTER
+    LTEXT           "#1",IDC_STATIC,253,41,13,8
+    GROUPBOX        "",IDC_PCR_PID_LIST_GROUP,265,181,43,24,BS_CENTER
+    LTEXT           "Video",IDC_STATIC,219,41,23,9
+    LTEXT           "Audio",IDC_STATIC,219,64,23,9
+    GROUPBOX        "ECMs",IDC_VIDEO_ECM_LIST_GROUP,317,27,46,29,BS_CENTER
+    GROUPBOX        "",IDC_AUDIO_ECM_LIST_GROUP,317,55,46,115,BS_CENTER
+    GROUPBOX        "Record Control",IDC_STATIC,71,171,140,51
+    GROUPBOX        "Record Parameters",IDC_STATIC,70,7,140,129
+    PUSHBUTTON      "Settings...",IDC_BTN_XCONSETTINGS,154,20,45,14
+    COMBOBOX        IDC_RECORD_FILE_NAME,91,154,119,97,CBS_DROPDOWN | 
+                    CBS_AUTOHSCROLL | CBS_SORT | CBS_UPPERCASE | WS_VSCROLL | 
+                    WS_TABSTOP
+    CONTROL         "List1",IDC_STREAMINFO_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_NOSCROLL | LVS_NOCOLUMNHEADER | WS_BORDER | 
+                    WS_TABSTOP,83,38,116,92
+    GROUPBOX        "Stream Information",IDC_DSS_STREAM_INFO_GROUP,213,7,159,
+                    215
+    COMBOBOX        IDC_XCONNECTION,117,20,32,190,CBS_DROPDOWNLIST | 
+                    CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Divide",IDC_STATIC,379,7,64,37
+    PUSHBUTTON      "Divide file",IDC_DIVIDE_MID_BUTTON,385,20,50,14
+END
+
+IDD_XCONSETTINGS DIALOG DISCARDABLE  0, 0, 207, 241
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+CAPTION "Stream and XConnection Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,157,11,43,14
+    EDITTEXT        IDC_TUNER,85,15,40,12,ES_AUTOHSCROLL
+    EDITTEXT        IDC_DEMUX,85,32,40,12,ES_AUTOHSCROLL
+    EDITTEXT        IDC_DECODER,85,48,40,12,ES_AUTOHSCROLL
+    COMBOBOX        IDC_TRANSPORT,72,79,66,110,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    COMBOBOX        IDC_ENCODING,72,96,66,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    EDITTEXT        IDC_FREQUENCY,73,153,66,12,ES_AUTOHSCROLL
+    COMBOBOX        IDC_POLARITY,73,169,66,110,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    COMBOBOX        IDC_FEC,73,188,66,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    EDITTEXT        IDC_SYMBOL_RATE,73,207,66,12,ES_AUTOHSCROLL
+    PUSHBUTTON      "Cancel",IDCANCEL,157,28,43,14
+    PUSHBUTTON      "Secondary Scrambling",IDC_BTN_AES,157,145,43,32,
+                    BS_CENTER | BS_VCENTER | BS_MULTILINE
+    LTEXT           "Tuner :",IDC_STATIC,13,18,24,8
+    LTEXT           "Demux :",IDC_STATIC,13,34,27,8
+    LTEXT           "Transport:",IDC_STATIC,14,82,33,8
+    LTEXT           "Video encoding:",IDC_STATIC,14,98,52,8
+    LTEXT           "Frequency:",IDC_STATIC,15,154,36,8
+    LTEXT           "Polarity:",IDC_STATIC,15,173,26,8
+    LTEXT           "FEC Rate:",IDC_STATIC,15,189,34,8
+    GROUPBOX        "Route Setting",IDC_STATIC,7,7,138,58
+    GROUPBOX        "Tuner Information",IDC_STATIC,7,142,138,92
+    LTEXT           "Symbol Rate:",IDC_STATIC,15,210,43,8
+    LTEXT           "Decoder:",IDC_STATIC,13,50,30,8
+    GROUPBOX        "Stream information",IDC_STATIC,7,70,137,63
+    LTEXT           "Audio type:",IDC_STATIC,14,116,36,8
+    COMBOBOX        IDC_AUDIO_TYPE,72,114,66,120,CBS_DROPDOWNLIST | 
+                    WS_VSCROLL | WS_TABSTOP
+END
+
+IDD_DIALOG_AES_SETTINGS DIALOG DISCARDABLE  0, 0, 224, 118
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Secondary Scrambling Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,167,7,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,167,29,50,14
+    COMBOBOX        IDC_SS_ALGORITHM,61,33,98,88,CBS_DROPDOWNLIST | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_BASE_KEY,61,55,98,81,CBS_DROPDOWN | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_READ_KEY,61,76,98,79,CBS_DROPDOWN | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_WRITE_KEY,61,99,98,79,CBS_DROPDOWN | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Enable Secondary Scrambling",IDC_CHECK_ENABLE_SS,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,13,7,118,14
+    LTEXT           "Algorithm:",IDC_STATIC,7,33,49,8
+    LTEXT           "Read Key (hex):",IDC_STATIC,7,77,52,8
+    LTEXT           "Base key (hex):",IDC_BASEKEY_LABEL,7,55,51,8
+    LTEXT           "Write Key (hex):",IDC_STATIC_READ_KEY,7,99,51,8
+END
+
+IDD_DIALOG_CUT DIALOG DISCARDABLE  0, 0, 450, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Cut And Divide"
+FONT 8, "MS Sans Serif"
+BEGIN
+    GROUPBOX        "Cut Master",IDC_STATIC,7,7,147,87
+    GROUPBOX        "Divide Master",IDC_STATIC,7,94,147,99
+    GROUPBOX        "Cut Slave",IDC_STATIC,163,7,147,87
+    GROUPBOX        "Divide Slave",IDC_STATIC,163,94,147,99
+    GROUPBOX        "Reset Time Base",IDC_STATIC,317,7,115,48
+    GROUPBOX        "Get Duration",IDC_STATIC,317,57,115,48
+    LTEXT           "Base time offset",IDC_STATIC,13,18,56,9
+    LTEXT           "Time Offset (msec)",IDC_STATIC,13,32,60,9
+    LTEXT           "Base Dir Name",IDC_STATIC,13,46,64,11
+    EDITTEXT        IDC_EDIT_BASE_OFFSET_CUT,81,16,49,12,ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_OFFSET,81,30,49,12,ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_BASE_DIR_NAME_CUT,81,44,49,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL
+    PUSHBUTTON      "CUT",IDC_CUT_BUTTON,56,60,31,12
+    CONTROL         "Auto Cut Each",IDC_CHECK_AUTOMATIC2,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,13,75,60,10
+    EDITTEXT        IDC_ELAPSE_BETWEEN_CUT,81,75,49,12,ES_AUTOHSCROLL
+    LTEXT           "msec",IDC_STATIC,133,78,17,8
+    LTEXT           "Base time offset",IDC_STATIC,170,18,56,9
+    LTEXT           "Time Offset (msec)",IDC_STATIC,170,32,60,9
+    LTEXT           "Base Dir Name",IDC_STATIC,170,46,64,11
+    EDITTEXT        IDC_EDIT_BASE_OFFSET_CUT_SLAVE,238,16,49,12,
+                    ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_OFFSET_SLAVE,238,30,49,12,ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_BASE_DIR_NAME_CUT_SLAVE,238,44,49,12,
+                    ES_UPPERCASE | ES_AUTOHSCROLL
+    PUSHBUTTON      "CUT",IDC_CUT_BUTTON_SLAVE,213,60,31,12
+    CONTROL         "Auto Cut Each",IDC_CHECK_AUTOMATIC_SLAVE,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,170,75,60,10
+    EDITTEXT        IDC_ELAPSE_BETWEEN_CUT_SLAVE,238,75,49,12,ES_AUTOHSCROLL
+    LTEXT           "msec",IDC_STATIC,288,78,17,8
+    LTEXT           "Base time offset",IDC_STATIC,13,107,56,9
+    LTEXT           "Time Offset (msec)",IDC_STATIC,13,120,60,9
+    LTEXT           "Base Dir Name",IDC_STATIC,14,132,64,11
+    LTEXT           "New Dir Name",IDC_STATIC,13,146,57,12
+    EDITTEXT        IDC_EDIT_BASE_OFFSET_DIVIDE,81,102,49,13,ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_OFFSET_DIVIDE,81,117,49,13,ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_BASE_DIR_NAME_DIVIDE,81,130,49,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_NEW_DIR_NAME_DIVIDE,81,144,49,12,ES_UPPERCASE | 
+                    ES_AUTOHSCROLL
+    PUSHBUTTON      "DIVIDE",IDC_DIVIDE_BUTTON,58,160,31,12
+    CONTROL         "Auto Divide Each",IDC_CHECK_AUTOMATIC_DIVIDE,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,13,177,67,10
+    EDITTEXT        IDC_ELAPSE_BETWEEN_DIVIDE,83,175,49,12,ES_AUTOHSCROLL
+    LTEXT           "msec",IDC_STATIC,133,177,17,8
+    LTEXT           "Base time offset",IDC_STATIC,169,107,56,9
+    LTEXT           "Time Offset (msec)",IDC_STATIC,169,120,60,9
+    LTEXT           "Base Dir Name",IDC_STATIC,170,132,64,11
+    LTEXT           "New Dir Name",IDC_STATIC,169,146,57,12
+    EDITTEXT        IDC_EDIT_BASE_OFFSET_DIVIDE_SLAVE,237,102,49,13,
+                    ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_OFFSET_DIVIDE_SLAVE,237,117,49,13,
+                    ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_BASE_DIR_NAME_DIVIDE_SLAVE,237,130,49,12,
+                    ES_UPPERCASE | ES_AUTOHSCROLL
+    EDITTEXT        IDC_EDIT_NEW_DIR_NAME_DIVIDE_SLAVE,237,144,49,12,
+                    ES_UPPERCASE | ES_AUTOHSCROLL
+    PUSHBUTTON      "DIVIDE",IDC_DIVIDE_BUTTON_SLAVE,214,160,31,12
+    CONTROL         "Auto Divide Each",IDC_CHECK_AUTOMATIC_DIVIDE_SLAVE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,165,178,67,10
+    EDITTEXT        IDC_ELAPSE_BETWEEN_DIVIDE_SLAVE,237,175,49,12,
+                    ES_AUTOHSCROLL
+    LTEXT           "msec",IDC_STATIC,289,177,17,8
+    LTEXT           "Base Dir Name",IDC_STATIC,323,20,52,11
+    EDITTEXT        IDC_EDIT_BASE_DIR_NAME_TIME_BASE,377,20,49,12,
+                    ES_AUTOHSCROLL
+    PUSHBUTTON      "Reset",IDC_RESET_BUTTON,353,36,31,12
+    LTEXT           "Base Dir Name",IDC_STATIC,323,68,52,11
+    EDITTEXT        IDC_EDIT_BASE_DIR_NAME_DURATION,377,68,49,12,
+                    ES_AUTOHSCROLL
+    PUSHBUTTON      "Get Duration",IDC_DURATION_BUTTON,349,85,43,12
+END
+
+IDD_DIALOG_FS_AUTO DIALOG DISCARDABLE  0, 0, 450, 230
+STYLE WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "FS Auto ATP"
+FONT 8, "MS Sans Serif"
+BEGIN
+    PUSHBUTTON      "RUN",IDC_BUTTON_FSAUTO_RUN,168,181,50,14
+    GROUPBOX        "File-System Automatic tests",IDC_STATIC,15,13,398,124
+    CONTROL         "Stop on first Error",IDC_CHECK_FS_AUTO_STOP_IN_ERROR,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,18,148,70,10
+    PUSHBUTTON      "Select All Tests",IDC_SET_ALL_TESTS,167,145,50,14
+    PUSHBUTTON      "Reset All Tests",IDC_CLEAR_ALL_TESTS,311,145,50,14
+    LISTBOX         IDC_LIST6,29,33,79,87,LBS_SORT | LBS_OWNERDRAWFIXED | 
+                    LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "",IDC_STATIC_FSAUTO_HELP,128,50,245,61
+    GROUPBOX        "Tests Help",IDC_STATIC_FSAUTO_HELP_TITLE,121,36,276,83
+END
+
+IDD_DIALOG_FS_AUTO_STATUS DIALOG DISCARDABLE  0, 0, 186, 95
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+CAPTION "FS Auto Test Status"
+FONT 8, "MS Sans Serif"
+BEGIN
+    PUSHBUTTON      "STOP",IDC_FSAUTO_STATUS_CANCEL,68,67,50,14
+    GROUPBOX        "",IDC_STATIC_FSAUTO_STATUS_TITLE,7,14,172,43,WS_GROUP
+    LTEXT           "",IDC_STATIC_FSAUTO_STAT_TEXT,13,26,160,27
+END
+
+IDD_DIALOG_RASPAUTO DIALOG DISCARDABLE  0, 0, 449, 231
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "RASP Auto ATP"
+FONT 8, "MS Sans Serif"
+BEGIN
+    PUSHBUTTON      "Start",IDC_BTN_START,112,7,45,14
+    PUSHBUTTON      "Abort",IDC_BTN_ABORT,157,7,49,14
+    CONTROL         "Run",IDC_CHECK_RUN,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,213,7,30,10
+    CONTROL         "Validate",IDC_CHECK_VALIDATE,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,213,17,41,10
+    LTEXT           "Test Set:",IDC_STATIC,7,7,30,8
+    CONTROL         "List1",IDC_LIST_TESTS,"SysListView32",LVS_REPORT | 
+                    LVS_NOLABELWRAP | WS_BORDER | WS_TABSTOP,7,30,116,155
+    COMBOBOX        IDC_COMBO_TESTSET,43,7,59,30,CBS_DROPDOWN | 
+                    CBS_AUTOHSCROLL | CBS_NOINTEGRALHEIGHT | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "Target Results Path:",IDC_STATIC,130,30,69,10
+    EDITTEXT        IDC_EDIT_TARGET_RESULTS_PATH,204,30,238,14,
+                    ES_AUTOHSCROLL
+    PUSHBUTTON      "Select All",IDC_BUTTON_SELECTALL,7,190,35,14
+    PUSHBUTTON      "Unselect All",IDC_BUTTON_UNSELECTALL,56,190,46,14
+    LTEXT           "Status",IDC_STATIC_STATUS,7,216,95,8
+    CONTROL         "Progress1",IDC_PROGRESS1,"msctls_progress32",WS_BORDER,
+                    112,215,330,9
+    CONTROL         "",IDC_RICHEDIT_HELP,"RICHEDIT",ES_MULTILINE | 
+                    ES_AUTOHSCROLL | ES_READONLY | WS_BORDER | WS_TABSTOP,
+                    130,50,312,135
+END
+
+IDD_DIALOG_PRA DIALOGEX 0, 0, 449, 231
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Play Record Auto"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    PUSHBUTTON      "Start",IDC_BTN_START,112,7,45,14
+    PUSHBUTTON      "Abort",IDC_BTN_ABORT,157,7,49,14
+    LTEXT           "Test Set:",IDC_STATIC,7,7,30,8
+    CONTROL         "List1",IDC_LIST_TESTS,"SysListView32",LVS_REPORT | 
+                    LVS_NOLABELWRAP | WS_BORDER | WS_TABSTOP,7,30,116,155
+    COMBOBOX        IDC_COMBO_TESTSET,43,7,59,30,CBS_DROPDOWN | 
+                    CBS_AUTOHSCROLL | CBS_NOINTEGRALHEIGHT | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "Target Work Path:",IDC_STATIC,213,7,69,10
+    EDITTEXT        IDC_EDIT_TARGET_RESULTS_PATH,282,7,160,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "Select All",IDC_BUTTON_SELECTALL,7,190,35,14
+    PUSHBUTTON      "Unselect All",IDC_BUTTON_UNSELECTALL,56,190,46,14
+    LTEXT           "Status",IDC_STATIC_STATUS,112,190,8,8
+    CONTROL         "",IDC_RICHEDIT_HELP,"RICHEDIT",ES_MULTILINE | 
+                    ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_READONLY | 
+                    WS_BORDER | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP,130,30,
+                    312,38
+    EDITTEXT        IDC_EDIT_TARGETMSG,7,209,339,15,ES_MULTILINE | 
+                    ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "OK",IDC_BTN_OK,349,210,57,14
+    PUSHBUTTON      "FAIL",IDC_BTN_FAIL,415,210,27,14,WS_DISABLED
+    CONTROL         "",IDC_RICHEDIT_CUROP,"RICHEDIT",ES_MULTILINE | 
+                    ES_AUTOHSCROLL | ES_READONLY | WS_BORDER | WS_HSCROLL | 
+                    WS_TABSTOP,130,86,244,48
+    CONTROL         "",IDC_RICHEDIT_NEXTOP,"RICHEDIT",ES_MULTILINE | 
+                    ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_READONLY | 
+                    WS_BORDER | WS_TABSTOP,179,137,263,16
+    CONTROL         "List1",IDC_LIST_XCONINFO,"SysListView32",LVS_REPORT | 
+                    LVS_NOLABELWRAP | WS_BORDER | WS_TABSTOP,130,158,312,48
+    PUSHBUTTON      "",IDC_BTN_CUROP_BMP,379,73,63,47,BS_ICON | BS_FLAT
+    LTEXT           "",IDC_STATIC_NEXTOP_TIME,130,138,49,14,0,
+                    WS_EX_CLIENTEDGE
+    LTEXT           "",IDC_STATIC_CUROP_TIME,379,121,63,13,0,
+                    WS_EX_CLIENTEDGE
+    PUSHBUTTON      "Enable",IDC_BUTTON_DEBUG_ENABLE,130,73,49,8
+    PUSHBUTTON      "Disable",IDC_BUTTON_DEBUG_DISABLE,182,73,49,8
+END
+
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 4,0,0,1
+ PRODUCTVERSION 4,0,0,1
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "Comments", "\0"
+            VALUE "CompanyName", "\0"
+            VALUE "FileDescription", "XAppLow MFC Application\0"
+            VALUE "FileVersion", "0, 0, 3, c\0"
+            VALUE "InternalName", "XAppLow\0"
+            VALUE "LegalCopyright", "Copyright (C) 2001\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "XAppLow.EXE\0"
+            VALUE "PrivateBuild", "\0"
+            VALUE "ProductName", "XAppLow Application\0"
+            VALUE "ProductVersion", "0, 0, 3, c\0"
+            VALUE "SpecialBuild", "\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_ABOUTBOX, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 228
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 48
+    END
+
+    IDD_HARMONIZER_DIALOG, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 460
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 279
+    END
+
+    IDD_DLG_FILETRANSFER, DIALOG
+    BEGIN
+        LEFTMARGIN, 4
+        RIGHTMARGIN, 445
+        TOPMARGIN, 5
+        BOTTOMMARGIN, 225
+    END
+
+    IDD_DIALOG_EXIT, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 179
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 32
+    END
+
+    IDD_DIALOG_SETTINGS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 235
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 222
+    END
+
+    IDD_DIALOG_SPLASHING, DIALOG
+    BEGIN
+        RIGHTMARGIN, 319
+        BOTTOMMARGIN, 208
+    END
+
+    IDD_DLG_COMPARE, DIALOG
+    BEGIN
+        LEFTMARGIN, 5
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_DLG_COMP_PROP, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 189
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 163
+    END
+
+    IDD_DLG_SCRIPT, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_DIALOG_FS_LOW, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_DLG_FILE_SYSTEM, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 442
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_DLG_DES_CONF, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 242
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 126
+    END
+
+    IDD_DIALOG_RASP, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_DIALOG_PLAY, DIALOG
+    BEGIN
+        LEFTMARGIN, 6
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 221
+    END
+
+    IDD_DIALOG_RECORD, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 222
+    END
+
+    IDD_XCONSETTINGS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 200
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 234
+    END
+
+    IDD_DIALOG_AES_SETTINGS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 217
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 111
+    END
+
+    IDD_DIALOG_CUT, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_DIALOG_FS_AUTO, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 443
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 207
+    END
+
+    IDD_DIALOG_FS_AUTO_STATUS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 179
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 88
+    END
+
+    IDD_DIALOG_RASPAUTO, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 442
+        VERTGUIDE, 102
+        VERTGUIDE, 112
+        VERTGUIDE, 123
+        VERTGUIDE, 130
+        VERTGUIDE, 157
+        VERTGUIDE, 179
+        VERTGUIDE, 204
+        VERTGUIDE, 206
+        VERTGUIDE, 213
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 224
+        HORZGUIDE, 17
+        HORZGUIDE, 30
+        HORZGUIDE, 50
+        HORZGUIDE, 68
+        HORZGUIDE, 185
+        HORZGUIDE, 190
+        HORZGUIDE, 206
+    END
+
+    IDD_DIALOG_PRA, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 442
+        VERTGUIDE, 102
+        VERTGUIDE, 112
+        VERTGUIDE, 123
+        VERTGUIDE, 130
+        VERTGUIDE, 157
+        VERTGUIDE, 179
+        VERTGUIDE, 204
+        VERTGUIDE, 206
+        VERTGUIDE, 213
+        VERTGUIDE, 374
+        VERTGUIDE, 379
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 224
+        HORZGUIDE, 17
+        HORZGUIDE, 30
+        HORZGUIDE, 50
+        HORZGUIDE, 68
+        HORZGUIDE, 73
+        HORZGUIDE, 81
+        HORZGUIDE, 86
+        HORZGUIDE, 134
+        HORZGUIDE, 153
+        HORZGUIDE, 160
+        HORZGUIDE, 185
+        HORZGUIDE, 190
+        HORZGUIDE, 206
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MENU_HARMONIZER MENU DISCARDABLE 
+BEGIN
+    POPUP "&Settings"
+    BEGIN
+        MENUITEM "S&ettings",                   ID_SETTINGS_SETTINGS
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&About",                      ID_HELP_ABOUT
+    END
+END
+
+IDR_MENU_FILES MENU DISCARDABLE 
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Create",                     ID_MENU_CREATE
+        MENUITEM "&Delete",                     ID_MENU_DELETE
+        MENUITEM "&Rename",                     ID_MENU_RENAME
+        MENUITEM SEPARATOR
+        MENUITEM "&Properties",                 ID_MENU_PROP
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog Info
+//
+
+IDD_DLG_COMPARE DLGINIT
+BEGIN
+    IDC_CMB_COMP_STYLE, 0x403, 16, 0
+0x7645, 0x6e65, 0x2074, 0x6f63, 0x706d, 0x7261, 0x6e69, 0x0067, 
+    IDC_CMB_COMP_STYLE, 0x403, 25, 0
+0x6150, 0x6c79, 0x616f, 0x2064, 0x6156, 0x696c, 0x6164, 0x6974, 0x6e6f, 
+0x2820, 0x4c50, 0x2955, "\000" 
+    IDC_CMB_COMP_STYLE, 0x403, 14, 0
+0x6954, 0x6b63, 0x6320, 0x6568, 0x6b63, 0x6e69, 0x0067, 
+    IDC_CMB_COMP_STYLE, 0x403, 17, 0
+0x6942, 0x616e, 0x7972, 0x6320, 0x6d6f, 0x6170, 0x6972, 0x676e, "\000" 
+    0
+END
+
+IDD_DLG_COMP_PROP DLGINIT
+BEGIN
+    IDC_CMB_BITRATE, 0x403, 1, 0
+"\000" 
+    0
+END
+
+IDD_DLG_FILE_SYSTEM DLGINIT
+BEGIN
+    IDC_CMB_API, 0x403, 12, 0
+0x6f46, 0x6d72, 0x7461, 0x4420, 0x7369, 0x006b, 
+    IDC_CMB_API, 0x403, 11, 0
+0x7453, 0x6c79, 0x2065, 0x6944, 0x6b73, "\000" 
+    IDC_CMB_API, 0x403, 15, 0
+0x614d, 0x656b, 0x4420, 0x7269, 0x6365, 0x6f74, 0x7972, "\000" 
+    IDC_CMB_API, 0x403, 10, 0
+0x614d, 0x656b, 0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 10, 0
+0x6553, 0x6b65, 0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 11, 0
+0x7257, 0x7469, 0x2065, 0x6946, 0x656c, "\000" 
+    IDC_CMB_API, 0x403, 10, 0
+0x6552, 0x6461, 0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 11, 0
+0x6c43, 0x736f, 0x2065, 0x6946, 0x656c, "\000" 
+    IDC_CMB_API, 0x403, 17, 0
+0x6552, 0x6f6d, 0x6576, 0x4420, 0x7269, 0x6365, 0x6f74, 0x7972, "\000" 
+    IDC_CMB_API, 0x403, 12, 0
+0x6544, 0x656c, 0x6574, 0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 12, 0
+0x6552, 0x616e, 0x656d, 0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 14, 0
+0x6553, 0x2074, 0x6944, 0x6572, 0x7463, 0x726f, 0x0079, 
+    IDC_CMB_API, 0x403, 17, 0
+0x6148, 0x6472, 0x4320, 0x646f, 0x2065, 0x6353, 0x6972, 0x7470, "\000" 
+    IDC_CMB_API, 0x403, 13, 0
+0x6547, 0x2074, 0x6854, 0x2065, 0x7254, 0x6565, "\000" 
+    IDC_CMB_API, 0x403, 18, 0
+0x6946, 0x6c6c, 0x4420, 0x7369, 0x206b, 0x7962, 0x5320, 0x7a69, 0x0065, 
+
+    IDC_CMB_API, 0x403, 6, 0
+0x6c46, 0x7375, 0x0068, 
+    IDC_CMB_API, 0x403, 10, 0
+0x704f, 0x6e65, 0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 18, 0
+0x7243, 0x6165, 0x6574, 0x4d20, 0x6e61, 0x2079, 0x6946, 0x656c, 0x0073, 
+
+    IDC_CMB_API, 0x403, 15, 0
+0x6e49, 0x6176, 0x696c, 0x2064, 0x6148, 0x646e, 0x656c, "\000" 
+    IDC_CMB_API, 0x403, 25, 0
+0x6547, 0x2074, 0x6946, 0x7372, 0x2074, 0x6944, 0x6572, 0x7463, 0x726f, 
+0x2079, 0x6946, 0x656c, "\000" 
+    IDC_CMB_API, 0x403, 24, 0
+0x6547, 0x2074, 0x654e, 0x7478, 0x4420, 0x7269, 0x6365, 0x6f74, 0x7972, 
+0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 19, 0
+0x6547, 0x2074, 0x6944, 0x6572, 0x7463, 0x726f, 0x2079, 0x6f44, 0x656e, 
+"\000" 
+    IDC_CMB_API, 0x403, 24, 0
+0x754d, 0x746c, 0x2069, 0x6854, 0x6572, 0x6461, 0x2073, 0x6353, 0x6e65, 
+0x7261, 0x6f69, 0x0073, 
+    IDC_CMB_API, 0x403, 21, 0
+0x7349, 0x5420, 0x6568, 0x4620, 0x6c69, 0x2065, 0x7349, 0x4120, 0x4420, 
+0x7269, "\000" 
+    IDC_CMB_API, 0x403, 12, 0
+0x6946, 0x656c, 0x5320, 0x6174, 0x7574, 0x0073, 
+    IDC_CMB_API, 0x403, 13, 0
+0x6547, 0x2074, 0x7246, 0x6565, 0x4c20, 0x4142, "\000" 
+    IDC_CMB_API, 0x403, 18, 0
+0x6547, 0x2074, 0x6c41, 0x6f6c, 0x6163, 0x6574, 0x2064, 0x424c, 0x0041, 
+
+    IDC_CMB_API, 0x403, 16, 0
+0x6c41, 0x6f6c, 0x6163, 0x6974, 0x6e6f, 0x5420, 0x7365, 0x0074, 
+    IDC_CMB_API, 0x403, 18, 0
+0x504d, 0x4745, 0x5320, 0x7274, 0x6165, 0x206d, 0x7257, 0x7469, 0x0065, 
+
+    IDC_CMB_API, 0x403, 17, 0
+0x504d, 0x4745, 0x5320, 0x7274, 0x6165, 0x206d, 0x6552, 0x6461, "\000" 
+    IDC_CMB_API, 0x403, 12, 0
+0x6353, 0x6e61, 0x5320, 0x7274, 0x6165, 0x006d, 
+    IDC_CMB_API, 0x403, 17, 0
+0x6944, 0x6b73, 0x4920, 0x666e, 0x726f, 0x616d, 0x6974, 0x6e6f, "\000" 
+    IDC_CMB_API, 0x403, 8, 0
+0x6350, 0x5220, 0x6165, 0x0064, 
+    IDC_CMB_API, 0x403, 20, 0
+0x7541, 0x6f74, 0x4420, 0x7461, 0x2061, 0x6f54, 0x5320, 0x7274, 0x6165, 
+0x006d, 
+    IDC_CMB_API, 0x403, 15, 0
+0x6547, 0x2074, 0x614c, 0x7473, 0x4520, 0x7272, 0x726f, "\000" 
+    IDC_CMB_API, 0x403, 12, 0
+0x6944, 0x6976, 0x6564, 0x4620, 0x6c69, 0x0065, 
+    IDC_CMB_API, 0x403, 24, 0
+0x6946, 0x6c6c, 0x4420, 0x7369, 0x206b, 0x7962, 0x5020, 0x7265, 0x6563, 
+0x746e, 0x6761, 0x0065, 
+    0
+END
+
+IDD_XCONSETTINGS DLGINIT
+BEGIN
+    IDC_ENCODING, 0x403, 1, 0
+"\000" 
+    IDC_AUDIO_TYPE, 0x403, 1, 0
+"\000" 
+    0
+END
+
+IDD_DIALOG_SETTINGS DLGINIT
+BEGIN
+    IDC_DEBUG_LEVEL, 0x403, 5, 0
+0x4f4e, 0x454e, "\000" 
+    IDC_DEBUG_LEVEL, 0x403, 6, 0
+0x5245, 0x4f52, 0x0052, 
+    IDC_DEBUG_LEVEL, 0x403, 5, 0
+0x4157, 0x4e52, "\000" 
+    IDC_DEBUG_LEVEL, 0x403, 8, 0
+0x4143, 0x5455, 0x4f49, 0x004e, 
+    IDC_DEBUG_LEVEL, 0x403, 4, 0
+0x4c4d, 0x0053, 
+    IDC_DEBUG_LEVEL, 0x403, 4, 0
+0x4f4c, 0x0057, 
+    IDC_DEBUG_LEVEL, 0x403, 5, 0
+0x4948, 0x4847, "\000" 
+    IDC_DEBUG_LEVEL, 0x403, 4, 0
+0x4c41, 0x004c, 
+    IDC_DEBUG_COMP, 0x403, 5, 0
+0x4148, 0x4d52, "\000" 
+    IDC_DEBUG_COMP, 0x403, 4, 0
+0x4658, 0x0053, 
+    IDC_DEBUG_COMP, 0x403, 4, 0
+0x444d, 0x0049, 
+    IDC_DEBUG_COMP, 0x403, 4, 0
+0x4f43, 0x0052, 
+    IDC_DEBUG_COMP, 0x403, 4, 0
+0x5350, 0x0043, 
+    IDC_DEBUG_COMP, 0x403, 4, 0
+0x4c41, 0x004c, 
+    0
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_BITMAP_SPLASHING    BITMAP  DISCARDABLE     "res\\splash.bmp"
+IDB_BITMAP_VER          BITMAP  DISCARDABLE     "res\\bitmap1.bmp"
+IDB_PRAICONSSMALL       BITMAP  DISCARDABLE     "res\\praicons.bmp"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Cursor
+//
+
+IDC_CURSOR_DRAGCOPY     CURSOR  DISCARDABLE     "res\\Dragcopy.cur"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_ABOUTBOX            "&About XApp Low..."
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_PORT_MENU            "Change port connection."
+    ID_IP_MENU              "Changing IP address."
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+#define _AFX_NO_SPLITTER_RESOURCES
+#define _AFX_NO_OLE_RESOURCES
+#define _AFX_NO_TRACKER_RESOURCES
+#define _AFX_NO_PROPERTY_RESOURCES
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE 9, 1
+#pragma code_page(1252)
+#endif //_WIN32
+#include "res\Harmonizer.rc2"  // non-Microsoft Visual C++ edited resources
+#include "afxres.rc"         // Standard components
+#endif
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

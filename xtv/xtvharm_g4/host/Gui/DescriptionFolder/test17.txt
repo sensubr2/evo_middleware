@@ -1,0 +1,13 @@
+Test Name: Test17
+ATP reference: XTQ657 - Advanced Tests - Test17 - Setup
+Description: Test17 Playback of stream files with bad sectors, Setup for Test17_x
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 00:07
+Notes:
+Records 5 min of services 3 and 6 from the Advanced stream, 
+Then plays them to see they are recorded properly.
+If your STB supports bad sector creation, at the end the
+test can create them for you.
+
+These recordings are used during the Test17_x

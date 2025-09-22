@@ -1,0 +1,7 @@
+Test Name: Test8_4
+ATP reference: XTQ657 - Advanced Tests - Test8 - Variation4
+Description: Test8_4 Multiple Start and Stop of Playback and Recording Variation4
+Prerequisite: Recordings of test Test8
+NeedFreeDiskSpace: Low
+Test time H:M: 00:15
+Notes:

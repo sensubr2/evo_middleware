@@ -1,0 +1,9 @@
+Test Name: Test301_6
+ATP reference: XTQ657 - HD Basic Tests - Test301.6
+Description: Test301.6 Set Position relative to EOF
+Prerequisite: Recordings of test Test301
+NeedFreeDiskSpace: NONE
+Test time H:M: 05:00
+Notes:
+Plays the HD recorded streams, verifiy that
+SetPositions relative to EOF position work properly.

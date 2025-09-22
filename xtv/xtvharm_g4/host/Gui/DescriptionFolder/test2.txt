@@ -1,0 +1,9 @@
+Test Name: Test2
+ATP reference: XTQ657 - Basic Tests - Test2 - Stage3 
+Description: Test2 Speed States Machine
+Prerequisite: Recordings of test Basic
+NeedFreeDiskSpace: NONE
+Test time H:M: 02:30
+Notes:
+Plays the CD8 recorded streams at various speeds,
+you should notice the transitions from speed to speed.

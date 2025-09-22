@@ -1,0 +1,35 @@
+ifconfig
+ifconfig eth0 multicast
+route add -net 224.0.0.0 gateway 192.168.1.1 netmask 240.0.0.0 dev eth0
+route add -net 224.0.0.0 netmask 240.0.0.0 dev eth0
+route -n
+ifconfig
+mkdir /mnt/NDS
+umount /mnt/NDS
+mount $EVOLUTION_BUILD_ROOT$ /mnt/NDS >> /mnt/NDS/mount.txt 2>&1
+mount /mnt/NDS /NDS        
+mkdir -p /NDS/output
+chmod -R 777 /NDS/output
+cd /NDS/drivers/modules/debug
+insmod callisto_adb_bios.ko
+insmod callisto_97335.ko
+insmod callisto_adb_periph.ko
+insmod callisto_periph.ko
+insmod callisto_tuner.ko
+cd /NDS/drivers/scripts/debug
+./jhmknods_adb.sh
+./bumpup.sh
+cd /NDS/bin
+dmesg -n 1
+klogd -c 5
+ulimit -c unlimited
+killall -9 dhcpcd
+echo 2 > /proc/sys/vm/overcommit_memory
+echo 90 > /proc/sys/vm/overcommit_ratio
+cd /NDS/bin
+./$TEST_SCRIPT_NAME$ > /NDS/bin/log.txt
+chmod -R 777 *.*
+cd /NDS/CI
+chmod -R 777 stop.sh
+./stop.sh | tee 2>&1 /NDS/bin/stop.txt
+chmod -R 777 /NDS/bin

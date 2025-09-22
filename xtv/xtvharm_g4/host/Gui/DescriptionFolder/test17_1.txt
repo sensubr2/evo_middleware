@@ -1,0 +1,7 @@
+Test Name: Test17_1
+ATP reference: XTQ657 - Advanced Tests - Test17 - Standalone PB
+Description: Test17_1 Playback of stream files with bad sectors, Standalone PB
+Prerequisite: Recordings of test Test17
+NeedFreeDiskSpace: Low
+Test time H:M: 00:55
+Notes:

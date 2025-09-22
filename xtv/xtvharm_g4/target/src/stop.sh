@@ -1,0 +1,1 @@
+echo "END_OF_TEST"

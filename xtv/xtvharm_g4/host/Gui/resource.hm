@@ -1,0 +1,4 @@
+// Microsoft Developer Studio generated Help ID include file.
+// Used by Harmonizer.rc
+//
+#define HIDC_STATIC_NEXTOP_TIME         0x80ea05cf    // IDD_DIALOG_PRA

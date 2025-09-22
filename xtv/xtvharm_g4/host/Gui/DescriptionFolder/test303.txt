@@ -1,0 +1,8 @@
+Test Name: Test303
+ATP reference: XTQ657 - Test303 - Setup
+Description: Test303 records the recording need for Test303_variation_combination
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 00:20
+Notes:
+Currently only prepares ercordings for variation1

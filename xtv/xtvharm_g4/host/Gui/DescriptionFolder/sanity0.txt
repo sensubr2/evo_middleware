@@ -1,0 +1,13 @@
+Test Name: Sanity0
+ATP reference: NONE
+Description: Tries to PlayLive all streams in the Harmonizer Kit
+Prerequisite: NONE
+NeedFreeDiskSpace: NONE
+Test time H:M: 00:05
+Notes:
+This tests that all streams can be played live on the STB
+The test will ask to switch over all Harmonizer Kit Full transport streams,
+and play all the services from each stream.
+
+You should hear audio and see video on all streams.
+On service 1 and 2 there is only audio and no video.

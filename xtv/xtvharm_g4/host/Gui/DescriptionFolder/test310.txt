@@ -1,0 +1,7 @@
+Test Name: Test310
+ATP reference: XTQ657 - Test310
+Description: Test310 CatchUp to Live, HD
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 00:20
+Notes:

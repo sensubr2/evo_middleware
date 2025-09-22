@@ -1,0 +1,1545 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: Des - Win32 DebugDSS--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP50.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/DSS/Des.pch" /YX /Fo"Debug/DSS/" /Fd"Debug/DSS/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP50.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesDSS.lib"  .\Debug\DSS\ndcdes.obj .\Debug\DSS\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+
+
+
+<h3>Results</h3>
+DesDSS.lib - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: Des - Win32 DebugDVB--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP51.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/DVB/Des.pch" /YX /Fo"Debug/DVB/" /Fd"Debug/DVB/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP51.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesDVB.lib"  .\Debug\DVB\ndcdes.obj .\Debug\DVB\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+
+
+
+<h3>Results</h3>
+DesDVB.lib - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: Des - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP52.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/A3/Des.pch" /YX /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP52.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesA3.lib"  .\Debug\A3\ndcdes.obj .\Debug\A3\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+
+
+
+<h3>Results</h3>
+DesA3.lib - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: Des - Win32 DebugDSS5528--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP53.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/DSS5528/Des.pch" /YX /Fo"Debug/DSS5528/" /Fd"Debug/DSS5528/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP53.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesDSS5528.lib"  .\Debug\DSS5528\ndcdes.obj .\Debug\DSS5528\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+
+
+
+<h3>Results</h3>
+DesDSS5528.lib - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: RaspChip - Win32 DebugDSS--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP54.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I "..\Inc" /I ".\Inc" /I "..\inc" /D "DSS_PLATFORM" /D "RASP_BUILD_DSS" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "DBG_VIA_PRINTF" /FR"Debug/DSS/" /Fp"Debug/DSS/RaspChip.pch" /YX /Fo"Debug/DSS/" /Fd"Debug/DSS/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\caStub.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DESTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DevMgr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\InterfaceToIRD.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_HarmUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_RaspXtvFsHook.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_XHDebug.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\printf10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Rasp_hil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPChip.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspParser.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspSimulatorMain.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Record.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\TranslatorToHigh.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XHVerifier.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XPortwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XtvLiteH.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP54.tmp" 
+Creating temporary file "C:\TEMP\RSP55.tmp" with contents
+[
+/nologo /out:"Debug/RaspChipDSS.lib" 
+.\Debug\DSS\caStub.obj
+.\Debug\DSS\DESTest.obj
+.\Debug\DSS\DevMgr.obj
+.\Debug\DSS\InterfaceToIRD.obj
+.\Debug\DSS\PC_HarmUtil.obj
+.\Debug\DSS\PC_RaspXtvFsHook.obj
+.\Debug\DSS\PC_XHDebug.obj
+.\Debug\DSS\Portwin.obj
+.\Debug\DSS\printf10.obj
+.\Debug\DSS\Rasp_hil.obj
+.\Debug\DSS\RASPChip.obj
+.\Debug\DSS\RaspParser.obj
+.\Debug\DSS\RaspSimulatorMain.obj
+.\Debug\DSS\RASPstubs.obj
+.\Debug\DSS\RaspTest.obj
+.\Debug\DSS\RASPUtil.obj
+.\Debug\DSS\Record.obj
+.\Debug\DSS\TranslatorToHigh.obj
+.\Debug\DSS\XHVerifier.obj
+.\Debug\DSS\XPortwin.obj
+.\Debug\DSS\XtvLiteH.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP55.tmp"
+<h3>Output Window</h3>
+Compiling...
+caStub.c
+DESTest.c
+DevMgr.c
+InterfaceToIRD.cpp
+PC_HarmUtil.c
+PC_RaspXtvFsHook.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 2 different from declaration
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 4 different from declaration
+PC_XHDebug.c
+Portwin.c
+printf10.c
+Rasp_hil.c
+RASPChip.c
+RaspParser.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(306) : warning C4101: 'xConnection' : unreferenced local variable
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(477) : warning C4013: 'GetStreamData' undefined; assuming extern returning int
+RaspSimulatorMain.c
+RASPstubs.cpp
+RaspTest.c
+RASPUtil.c
+Record.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(531) : warning C4133: 'function' : incompatible types - from 'int *' to 'struct _XI64 *'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(497) : warning C4101: 'startOffset' : unreferenced local variable
+TranslatorToHigh.cpp
+XHVerifier.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\xhverifier.c(148) : warning C4101: 'caDesc' : unreferenced local variable
+XPortwin.c
+XtvLiteH.c
+Creating library...
+<h3>
+--------------------Configuration: Des - Win32 DebugDSS--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP56.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/DSS/Des.pch" /YX /Fo"Debug/DSS/" /Fd"Debug/DSS/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP56.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesDSS.lib"  .\Debug\DSS\ndcdes.obj .\Debug\DSS\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+Skipping... (no relevant changes detected)
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+<h3>
+--------------------Configuration: xtvfs - Win32 DebugDSS--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP57.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /I ".\inc" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "ONE" /D "CHECK_BACK" /D "FAT_CHECK" /D "FREE_RISE" /D "ERTFS_SA" /D "USE_PORT_LAYER" /D "XTV_STANDARD" /D "DEBUG_PRINTF" /D "PC_DEBUG" /D "ANSI_TIME_FUNCTION" /D "DEBUG" /D "OF_DEBUG" /D "NO_LOC_DEBUG" /D "NO_TASK_VAR" /D "DSS_PLATFORM" /FR"Debug/DSS/" /Fp"Debug/DSS/xtvfs.pch" /YX /Fo"Debug/DSS/" /Fd"Debug/DSS/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\API.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\APIUTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\BLOCK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Bss.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CheckDiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CHKDSK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\ChkFat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Chkmedia.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Criterr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Data2Stream.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DateTime.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DEVIO.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\dir.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DROBJ.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extentw.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extndfil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\fndctgcl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\FORMAT.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Ide_drv_h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\InOut.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Lowl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\mem_man.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\otvfswrp.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Partition.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PC_ENUM.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Pc_memry.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PCCONST.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\PcPrint10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PcRead.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PORTKERN.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Scan188.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\tdate.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TdatePort.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Transfer.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TRUEIDE.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UtilConst.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XDBG_Printf.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XFormat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XI64h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\XtvDiscPc.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\xtvfs.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XtvFsUtil.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP57.tmp" 
+Creating temporary file "C:\TEMP\RSP58.tmp" with contents
+[
+/nologo /out:"Debug/XtvfsPcLibDSS.lib" 
+.\Debug\DSS\API.OBJ
+.\Debug\DSS\APIUTIL.OBJ
+.\Debug\DSS\BLOCK.OBJ
+.\Debug\DSS\Bss.obj
+.\Debug\DSS\CheckDiskInit.obj
+.\Debug\DSS\CHKDSK.OBJ
+.\Debug\DSS\ChkFat.obj
+.\Debug\DSS\Chkmedia.obj
+.\Debug\DSS\Criterr.obj
+.\Debug\DSS\Data2Stream.obj
+.\Debug\DSS\DateTime.obj
+.\Debug\DSS\DEVIO.OBJ
+.\Debug\DSS\dir.obj
+.\Debug\DSS\DiskInit.obj
+.\Debug\DSS\DROBJ.OBJ
+.\Debug\DSS\extentw.obj
+.\Debug\DSS\extndfil.obj
+.\Debug\DSS\fndctgcl.obj
+.\Debug\DSS\FORMAT.OBJ
+.\Debug\DSS\Ide_drv_h.obj
+.\Debug\DSS\InOut.obj
+.\Debug\DSS\Lowl.obj
+.\Debug\DSS\mem_man.obj
+.\Debug\DSS\otvfswrp.obj
+.\Debug\DSS\Partition.obj
+.\Debug\DSS\PC_ENUM.OBJ
+.\Debug\DSS\Pc_memry.obj
+.\Debug\DSS\PCCONST.OBJ
+.\Debug\DSS\PcPrint10.obj
+.\Debug\DSS\PcRead.obj
+.\Debug\DSS\PORTKERN.OBJ
+.\Debug\DSS\Portwin.obj
+.\Debug\DSS\Scan188.obj
+.\Debug\DSS\tdate.obj
+.\Debug\DSS\TdatePort.obj
+.\Debug\DSS\Transfer.obj
+.\Debug\DSS\TRUEIDE.OBJ
+.\Debug\DSS\UTIL.OBJ
+.\Debug\DSS\UtilConst.obj
+.\Debug\DSS\XDBG_Printf.obj
+.\Debug\DSS\XFormat.obj
+.\Debug\DSS\XI64h.obj
+.\Debug\DSS\XtvDiscPc.obj
+.\Debug\DSS\xtvfs.obj
+.\Debug\DSS\XtvFsUtil.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP58.tmp"
+<h3>Output Window</h3>
+Compiling...
+API.C
+APIUTIL.C
+BLOCK.C
+Bss.c
+CheckDiskInit.c
+CHKDSK.C
+ChkFat.c
+Chkmedia.c
+Criterr.c
+Data2Stream.c
+DateTime.c
+DEVIO.C
+dir.c
+DiskInit.c
+DROBJ.C
+extentw.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\src\extentw.c(1058) : warning C4142: benign redefinition of type
+extndfil.c
+fndctgcl.c
+FORMAT.C
+Ide_drv_h.c
+InOut.c
+Lowl.c
+mem_man.c
+otvfswrp.c
+Reformat on mount fail !!!
+Partition.c
+PC_ENUM.C
+Pc_memry.c
+PCCONST.C
+PcPrint10.c
+PcRead.c
+PORTKERN.C
+Portwin.c
+Scan188.c
+tdate.c
+TdatePort.c
+Transfer.c
+TRUEIDE.C
+UTIL.C
+UtilConst.c
+XDBG_Printf.c
+XFormat.c
+XI64h.c
+XtvDiscPc.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(238) : warning C4005: 'S_IFDIR' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(181) : see previous definition of 'S_IFDIR'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(239) : warning C4005: 'S_IFREG' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(183) : see previous definition of 'S_IFREG'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(240) : warning C4005: 'S_IWRITE' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(185) : see previous definition of 'S_IWRITE'
+xtvfs.c
+XtvFsUtil.c
+Creating library...
+<h3>
+--------------------Configuration: Engine - Win32 DebugDSS--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"Debug/DSS/Engine.res" /d "_DEBUG" "O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Engine.rc"" 
+Creating temporary file "C:\TEMP\RSP59.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "DSS_PLATFORM" /FR"Debug/DSS/" /Fp"Debug/DSS/Engine.pch" /Yu"stdafx.h" /Fo"Debug/DSS/" /Fd"Debug/DSS/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\DataTransferSocketThread.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\SRC\Engine.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\fsmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\HDlow_test.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Ird2pc.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messagequeue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Pc2ird.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcom.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcomGlue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PlayRecordParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Portwin.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PushCompareParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\RASPmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\ScriptManager.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\SerialFileTransferring.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\XAnalyzerManager.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP59.tmp" 
+Creating temporary file "C:\TEMP\RSP5A.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "DSS_PLATFORM" /FR"Debug/DSS/" /Fp"Debug/DSS/Engine.pch" /Yc"stdafx.h" /Fo"Debug/DSS/" /Fd"Debug/DSS/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\StdAfx.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP5A.tmp" 
+Creating temporary file "C:\TEMP\RSP5B.tmp" with contents
+[
+ws2_32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib ../ExLibs/HiSpeed.lib ../ExLibs/Dbnlmsgs.lib /nologo /dll /incremental:yes /pdb:"Debug/DSS/EngineDSS.pdb" /debug /machine:I386 /nodefaultlib:"libcd" /out:"Debug/EngineDSS.dll" /implib:"Debug/DSS/EngineDSS.lib" /pdbtype:sept 
+.\Debug\DSS\compare.obj
+.\Debug\DSS\DataTransferSocketThread.obj
+.\Debug\DSS\Engine.obj
+.\Debug\DSS\fsmessageparser.obj
+.\Debug\DSS\HDlow_test.obj
+.\Debug\DSS\Ird2pc.obj
+.\Debug\DSS\messageparser.obj
+.\Debug\DSS\messagequeue.obj
+.\Debug\DSS\Pc2ird.obj
+.\Debug\DSS\PCcom.obj
+.\Debug\DSS\PCcomGlue.obj
+.\Debug\DSS\PlayRecordParser.obj
+.\Debug\DSS\Portwin.obj
+.\Debug\DSS\PushCompareParser.obj
+.\Debug\DSS\RASPmessageparser.obj
+.\Debug\DSS\RASPstubs.obj
+.\Debug\DSS\ScriptManager.obj
+.\Debug\DSS\SerialFileTransferring.obj
+.\Debug\DSS\StdAfx.obj
+.\Debug\DSS\XAnalyzerManager.obj
+.\Debug\DSS\Engine.res
+.\RaspChip\Debug\RaspChipDSS.lib
+.\Des\Debug\DesDSS.lib
+.\xtvfs\Debug\XtvfsPcLibDSS.lib
+]
+Creating command line "link.exe @C:\TEMP\RSP5B.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+compare.cpp
+O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp(168) : warning C4554: '&' : check operator precedence for possible error; use parentheses to clarify precedence
+DataTransferSocketThread.cpp
+Engine.cpp
+fsmessageparser.cpp
+HDlow_test.cpp
+Ird2pc.cpp
+messageparser.cpp
+messagequeue.cpp
+Pc2ird.cpp
+PCcom.cpp
+PCcomGlue.cpp
+PlayRecordParser.cpp
+Portwin.cpp
+PushCompareParser.cpp
+RASPmessageparser.cpp
+RASPstubs.cpp
+ScriptManager.cpp
+SerialFileTransferring.cpp
+XAnalyzerManager.cpp
+Generating Code...
+Linking...
+   Creating library Debug/DSS/EngineDSS.lib and object Debug/DSS/EngineDSS.exp
+
+
+
+<h3>Results</h3>
+EngineDSS.dll - 0 error(s), 12 warning(s)
+<h3>
+--------------------Configuration: RaspChip - Win32 DebugDVB--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP5F.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I "..\inc" /I ".\Inc" /D "DVB_PLATFORM" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "DBG_VIA_PRINTF" /FR"Debug/DVB/" /Fp"Debug/DVB/RaspChip.pch" /YX /Fo"Debug/DVB/" /Fd"Debug/DVB/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\caStub.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DESTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DevMgr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\InterfaceToIRD.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_HarmUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_RaspXtvFsHook.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_XHDebug.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\printf10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Rasp_hil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPChip.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspParser.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspSimulatorMain.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Record.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\TranslatorToHigh.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XHVerifier.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XPortwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XtvLiteH.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP5F.tmp" 
+Creating temporary file "C:\TEMP\RSP60.tmp" with contents
+[
+/nologo /out:"Debug/RaspChipDVB.lib" 
+.\Debug\DVB\caStub.obj
+.\Debug\DVB\DESTest.obj
+.\Debug\DVB\DevMgr.obj
+.\Debug\DVB\InterfaceToIRD.obj
+.\Debug\DVB\PC_HarmUtil.obj
+.\Debug\DVB\PC_RaspXtvFsHook.obj
+.\Debug\DVB\PC_XHDebug.obj
+.\Debug\DVB\Portwin.obj
+.\Debug\DVB\printf10.obj
+.\Debug\DVB\Rasp_hil.obj
+.\Debug\DVB\RASPChip.obj
+.\Debug\DVB\RaspParser.obj
+.\Debug\DVB\RaspSimulatorMain.obj
+.\Debug\DVB\RASPstubs.obj
+.\Debug\DVB\RaspTest.obj
+.\Debug\DVB\RASPUtil.obj
+.\Debug\DVB\Record.obj
+.\Debug\DVB\TranslatorToHigh.obj
+.\Debug\DVB\XHVerifier.obj
+.\Debug\DVB\XPortwin.obj
+.\Debug\DVB\XtvLiteH.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP60.tmp"
+<h3>Output Window</h3>
+Compiling...
+caStub.c
+DESTest.c
+DevMgr.c
+InterfaceToIRD.cpp
+PC_HarmUtil.c
+PC_RaspXtvFsHook.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 2 different from declaration
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 4 different from declaration
+PC_XHDebug.c
+Portwin.c
+printf10.c
+Rasp_hil.c
+RASPChip.c
+RaspParser.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(306) : warning C4101: 'xConnection' : unreferenced local variable
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(477) : warning C4013: 'GetStreamData' undefined; assuming extern returning int
+RaspSimulatorMain.c
+RASPstubs.cpp
+RaspTest.c
+RASPUtil.c
+Record.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(531) : warning C4133: 'function' : incompatible types - from 'int *' to 'struct _XI64 *'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(497) : warning C4101: 'startOffset' : unreferenced local variable
+TranslatorToHigh.cpp
+XHVerifier.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\xhverifier.c(148) : warning C4101: 'caDesc' : unreferenced local variable
+XPortwin.c
+XtvLiteH.c
+Creating library...
+<h3>
+--------------------Configuration: Des - Win32 DebugDVB--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP61.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/DVB/Des.pch" /YX /Fo"Debug/DVB/" /Fd"Debug/DVB/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP61.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesDVB.lib"  .\Debug\DVB\ndcdes.obj .\Debug\DVB\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+Skipping... (no relevant changes detected)
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+<h3>
+--------------------Configuration: xtvfs - Win32 DebugDVB--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP62.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /I ".\inc" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "ONE" /D "CHECK_BACK" /D "FAT_CHECK" /D "FREE_RISE" /D "ERTFS_SA" /D "USE_PORT_LAYER" /D "XTV_STANDARD" /D "DEBUG_PRINTF" /D "PC_DEBUG" /D "ANSI_TIME_FUNCTION" /D "DEBUG" /D "OF_DEBUG" /D "NO_LOC_DEBUG" /D "NO_TASK_VAR" /D "DVB_PLATFORM" /FR"Debug/DVB/" /Fp"Debug/DVB/xtvfs.pch" /YX /Fo"Debug/DVB/" /Fd"Debug/DVB/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\API.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\APIUTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\BLOCK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Bss.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CheckDiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CHKDSK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\ChkFat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Chkmedia.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Criterr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Data2Stream.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DateTime.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DEVIO.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\dir.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DROBJ.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extentw.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extndfil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\fndctgcl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\FORMAT.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Ide_drv_h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\InOut.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Lowl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\mem_man.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\otvfswrp.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Partition.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PC_ENUM.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Pc_memry.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PCCONST.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\PcPrint10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PcRead.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PORTKERN.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Scan188.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\tdate.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TdatePort.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Transfer.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TRUEIDE.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UtilConst.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XDBG_Printf.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XFormat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XI64h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\XtvDiscPc.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\xtvfs.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XtvFsUtil.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP62.tmp" 
+Creating temporary file "C:\TEMP\RSP63.tmp" with contents
+[
+/nologo /out:"Debug/XtvfsPcLibDVB.lib" 
+.\Debug\DVB\API.OBJ
+.\Debug\DVB\APIUTIL.OBJ
+.\Debug\DVB\BLOCK.OBJ
+.\Debug\DVB\Bss.obj
+.\Debug\DVB\CheckDiskInit.obj
+.\Debug\DVB\CHKDSK.OBJ
+.\Debug\DVB\ChkFat.obj
+.\Debug\DVB\Chkmedia.obj
+.\Debug\DVB\Criterr.obj
+.\Debug\DVB\Data2Stream.obj
+.\Debug\DVB\DateTime.obj
+.\Debug\DVB\DEVIO.OBJ
+.\Debug\DVB\dir.obj
+.\Debug\DVB\DiskInit.obj
+.\Debug\DVB\DROBJ.OBJ
+.\Debug\DVB\extentw.obj
+.\Debug\DVB\extndfil.obj
+.\Debug\DVB\fndctgcl.obj
+.\Debug\DVB\FORMAT.OBJ
+.\Debug\DVB\Ide_drv_h.obj
+.\Debug\DVB\InOut.obj
+.\Debug\DVB\Lowl.obj
+.\Debug\DVB\mem_man.obj
+.\Debug\DVB\otvfswrp.obj
+.\Debug\DVB\Partition.obj
+.\Debug\DVB\PC_ENUM.OBJ
+.\Debug\DVB\Pc_memry.obj
+.\Debug\DVB\PCCONST.OBJ
+.\Debug\DVB\PcPrint10.obj
+.\Debug\DVB\PcRead.obj
+.\Debug\DVB\PORTKERN.OBJ
+.\Debug\DVB\Portwin.obj
+.\Debug\DVB\Scan188.obj
+.\Debug\DVB\tdate.obj
+.\Debug\DVB\TdatePort.obj
+.\Debug\DVB\Transfer.obj
+.\Debug\DVB\TRUEIDE.OBJ
+.\Debug\DVB\UTIL.OBJ
+.\Debug\DVB\UtilConst.obj
+.\Debug\DVB\XDBG_Printf.obj
+.\Debug\DVB\XFormat.obj
+.\Debug\DVB\XI64h.obj
+.\Debug\DVB\XtvDiscPc.obj
+.\Debug\DVB\xtvfs.obj
+.\Debug\DVB\XtvFsUtil.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP63.tmp"
+<h3>Output Window</h3>
+Compiling...
+API.C
+APIUTIL.C
+BLOCK.C
+Bss.c
+CheckDiskInit.c
+CHKDSK.C
+ChkFat.c
+Chkmedia.c
+Criterr.c
+Data2Stream.c
+DateTime.c
+DEVIO.C
+dir.c
+DiskInit.c
+DROBJ.C
+extentw.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\src\extentw.c(1058) : warning C4142: benign redefinition of type
+extndfil.c
+fndctgcl.c
+FORMAT.C
+Ide_drv_h.c
+InOut.c
+Lowl.c
+mem_man.c
+otvfswrp.c
+Reformat on mount fail !!!
+Partition.c
+PC_ENUM.C
+Pc_memry.c
+PCCONST.C
+PcPrint10.c
+PcRead.c
+PORTKERN.C
+Portwin.c
+Scan188.c
+tdate.c
+TdatePort.c
+Transfer.c
+TRUEIDE.C
+UTIL.C
+UtilConst.c
+XDBG_Printf.c
+XFormat.c
+XI64h.c
+XtvDiscPc.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(238) : warning C4005: 'S_IFDIR' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(181) : see previous definition of 'S_IFDIR'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(239) : warning C4005: 'S_IFREG' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(183) : see previous definition of 'S_IFREG'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(240) : warning C4005: 'S_IWRITE' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(185) : see previous definition of 'S_IWRITE'
+xtvfs.c
+XtvFsUtil.c
+Creating library...
+<h3>
+--------------------Configuration: Engine - Win32 DebugDVB--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"Debug/DVB/Engine.res" /d "_DEBUG" "O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Engine.rc"" 
+Creating temporary file "C:\TEMP\RSP64.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "DVB_PLATFORM" /FR"Debug/DVB/" /Fp"Debug/DVB/Engine.pch" /Yu"stdafx.h" /Fo"Debug/DVB/" /Fd"Debug/DVB/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\DataTransferSocketThread.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\SRC\Engine.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\fsmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\HDlow_test.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Ird2pc.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messagequeue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Pc2ird.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcom.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcomGlue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PlayRecordParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Portwin.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PushCompareParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\RASPmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\ScriptManager.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\SerialFileTransferring.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\XAnalyzerManager.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP64.tmp" 
+Creating temporary file "C:\TEMP\RSP65.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "DVB_PLATFORM" /FR"Debug/DVB/" /Fp"Debug/DVB/Engine.pch" /Yc"stdafx.h" /Fo"Debug/DVB/" /Fd"Debug/DVB/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\StdAfx.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP65.tmp" 
+Creating temporary file "C:\TEMP\RSP66.tmp" with contents
+[
+ws2_32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib ../ExLibs/HiSpeed.lib ../ExLibs/Dbnlmsgs.lib /nologo /dll /incremental:yes /pdb:"Debug/DVB/EngineDVB.pdb" /debug /machine:I386 /nodefaultlib:"libcd" /out:"Debug/EngineDVB.dll" /implib:"Debug/DVB/EngineDVB.lib" /pdbtype:sept 
+.\Debug\DVB\compare.obj
+.\Debug\DVB\DataTransferSocketThread.obj
+.\Debug\DVB\Engine.obj
+.\Debug\DVB\fsmessageparser.obj
+.\Debug\DVB\HDlow_test.obj
+.\Debug\DVB\Ird2pc.obj
+.\Debug\DVB\messageparser.obj
+.\Debug\DVB\messagequeue.obj
+.\Debug\DVB\Pc2ird.obj
+.\Debug\DVB\PCcom.obj
+.\Debug\DVB\PCcomGlue.obj
+.\Debug\DVB\PlayRecordParser.obj
+.\Debug\DVB\Portwin.obj
+.\Debug\DVB\PushCompareParser.obj
+.\Debug\DVB\RASPmessageparser.obj
+.\Debug\DVB\RASPstubs.obj
+.\Debug\DVB\ScriptManager.obj
+.\Debug\DVB\SerialFileTransferring.obj
+.\Debug\DVB\StdAfx.obj
+.\Debug\DVB\XAnalyzerManager.obj
+.\Debug\DVB\Engine.res
+.\RaspChip\Debug\RaspChipDVB.lib
+.\Des\Debug\DesDVB.lib
+.\xtvfs\Debug\XtvfsPcLibDVB.lib
+]
+Creating command line "link.exe @C:\TEMP\RSP66.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+compare.cpp
+O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp(168) : warning C4554: '&' : check operator precedence for possible error; use parentheses to clarify precedence
+O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp(585) : warning C4101: 'byte' : unreferenced local variable
+DataTransferSocketThread.cpp
+Engine.cpp
+fsmessageparser.cpp
+HDlow_test.cpp
+Ird2pc.cpp
+messageparser.cpp
+messagequeue.cpp
+Pc2ird.cpp
+PCcom.cpp
+PCcomGlue.cpp
+PlayRecordParser.cpp
+Portwin.cpp
+PushCompareParser.cpp
+RASPmessageparser.cpp
+RASPstubs.cpp
+ScriptManager.cpp
+SerialFileTransferring.cpp
+XAnalyzerManager.cpp
+Generating Code...
+Linking...
+   Creating library Debug/DVB/EngineDVB.lib and object Debug/DVB/EngineDVB.exp
+
+
+
+<h3>Results</h3>
+EngineDVB.dll - 0 error(s), 13 warning(s)
+<h3>
+--------------------Configuration: RaspChip - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP6A.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I "..\inc" /I ".\Inc" /D "A3_PLATFORM" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "DBG_VIA_PRINTF" /FR"Debug/A3/" /Fp"Debug/A3/RaspChip.pch" /YX /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\caStub.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DESTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DevMgr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\InterfaceToIRD.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_HarmUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_RaspXtvFsHook.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_XHDebug.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\printf10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Rasp_hil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPChip.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspParser.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspSimulatorMain.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Record.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\TranslatorToHigh.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XHVerifier.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XPortwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XtvLiteH.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP6A.tmp" 
+Creating temporary file "C:\TEMP\RSP6B.tmp" with contents
+[
+/nologo /out:"Debug/RaspChipA3.lib" 
+.\Debug\A3\caStub.obj
+.\Debug\A3\DESTest.obj
+.\Debug\A3\DevMgr.obj
+.\Debug\A3\InterfaceToIRD.obj
+.\Debug\A3\PC_HarmUtil.obj
+.\Debug\A3\PC_RaspXtvFsHook.obj
+.\Debug\A3\PC_XHDebug.obj
+.\Debug\A3\Portwin.obj
+.\Debug\A3\printf10.obj
+.\Debug\A3\Rasp_hil.obj
+.\Debug\A3\RASPChip.obj
+.\Debug\A3\RaspParser.obj
+.\Debug\A3\RaspSimulatorMain.obj
+.\Debug\A3\RASPstubs.obj
+.\Debug\A3\RaspTest.obj
+.\Debug\A3\RASPUtil.obj
+.\Debug\A3\Record.obj
+.\Debug\A3\TranslatorToHigh.obj
+.\Debug\A3\XHVerifier.obj
+.\Debug\A3\XPortwin.obj
+.\Debug\A3\XtvLiteH.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP6B.tmp"
+<h3>Output Window</h3>
+Compiling...
+caStub.c
+DESTest.c
+DevMgr.c
+InterfaceToIRD.cpp
+PC_HarmUtil.c
+PC_RaspXtvFsHook.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 2 different from declaration
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 4 different from declaration
+PC_XHDebug.c
+Portwin.c
+printf10.c
+Rasp_hil.c
+RASPChip.c
+RaspParser.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(306) : warning C4101: 'xConnection' : unreferenced local variable
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(477) : warning C4013: 'GetStreamData' undefined; assuming extern returning int
+RaspSimulatorMain.c
+RASPstubs.cpp
+RaspTest.c
+RASPUtil.c
+Record.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(531) : warning C4133: 'function' : incompatible types - from 'int *' to 'struct _XI64 *'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(497) : warning C4101: 'startOffset' : unreferenced local variable
+TranslatorToHigh.cpp
+XHVerifier.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\xhverifier.c(148) : warning C4101: 'caDesc' : unreferenced local variable
+XPortwin.c
+XtvLiteH.c
+Creating library...
+<h3>
+--------------------Configuration: Des - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP6C.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/A3/Des.pch" /YX /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP6C.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesA3.lib"  .\Debug\A3\ndcdes.obj .\Debug\A3\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+Skipping... (no relevant changes detected)
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+<h3>
+--------------------Configuration: xtvfs - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP6D.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /I ".\inc" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "ONE" /D "CHECK_BACK" /D "FAT_CHECK" /D "FREE_RISE" /D "ERTFS_SA" /D "USE_PORT_LAYER" /D "XTV_STANDARD" /D "DEBUG_PRINTF" /D "PC_DEBUG" /D "ANSI_TIME_FUNCTION" /D "DEBUG" /D "OF_DEBUG" /D "NO_LOC_DEBUG" /D "NO_TASK_VAR" /D "A3_PLATFORM" /FR"Debug/A3/" /Fp"Debug/A3/xtvfs.pch" /YX /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\API.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\APIUTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\BLOCK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Bss.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CheckDiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CHKDSK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\ChkFat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Chkmedia.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Criterr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Data2Stream.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DateTime.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DEVIO.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\dir.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DROBJ.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extentw.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extndfil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\fndctgcl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\FORMAT.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Ide_drv_h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\InOut.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Lowl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\mem_man.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\otvfswrp.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Partition.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PC_ENUM.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Pc_memry.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PCCONST.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\PcPrint10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PcRead.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PORTKERN.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Scan188.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\tdate.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TdatePort.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Transfer.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TRUEIDE.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UtilConst.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XDBG_Printf.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XFormat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XI64h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\XtvDiscPc.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\xtvfs.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XtvFsUtil.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP6D.tmp" 
+Creating temporary file "C:\TEMP\RSP6E.tmp" with contents
+[
+/nologo /out:"Debug/XtvfsPcLibA3.lib" 
+.\Debug\A3\API.OBJ
+.\Debug\A3\APIUTIL.OBJ
+.\Debug\A3\BLOCK.OBJ
+.\Debug\A3\Bss.obj
+.\Debug\A3\CheckDiskInit.obj
+.\Debug\A3\CHKDSK.OBJ
+.\Debug\A3\ChkFat.obj
+.\Debug\A3\Chkmedia.obj
+.\Debug\A3\Criterr.obj
+.\Debug\A3\Data2Stream.obj
+.\Debug\A3\DateTime.obj
+.\Debug\A3\DEVIO.OBJ
+.\Debug\A3\dir.obj
+.\Debug\A3\DiskInit.obj
+.\Debug\A3\DROBJ.OBJ
+.\Debug\A3\extentw.obj
+.\Debug\A3\extndfil.obj
+.\Debug\A3\fndctgcl.obj
+.\Debug\A3\FORMAT.OBJ
+.\Debug\A3\Ide_drv_h.obj
+.\Debug\A3\InOut.obj
+.\Debug\A3\Lowl.obj
+.\Debug\A3\mem_man.obj
+.\Debug\A3\otvfswrp.obj
+.\Debug\A3\Partition.obj
+.\Debug\A3\PC_ENUM.OBJ
+.\Debug\A3\Pc_memry.obj
+.\Debug\A3\PCCONST.OBJ
+.\Debug\A3\PcPrint10.obj
+.\Debug\A3\PcRead.obj
+.\Debug\A3\PORTKERN.OBJ
+.\Debug\A3\Portwin.obj
+.\Debug\A3\Scan188.obj
+.\Debug\A3\tdate.obj
+.\Debug\A3\TdatePort.obj
+.\Debug\A3\Transfer.obj
+.\Debug\A3\TRUEIDE.OBJ
+.\Debug\A3\UTIL.OBJ
+.\Debug\A3\UtilConst.obj
+.\Debug\A3\XDBG_Printf.obj
+.\Debug\A3\XFormat.obj
+.\Debug\A3\XI64h.obj
+.\Debug\A3\XtvDiscPc.obj
+.\Debug\A3\xtvfs.obj
+.\Debug\A3\XtvFsUtil.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP6E.tmp"
+<h3>Output Window</h3>
+Compiling...
+API.C
+APIUTIL.C
+BLOCK.C
+Bss.c
+CheckDiskInit.c
+CHKDSK.C
+ChkFat.c
+Chkmedia.c
+Criterr.c
+Data2Stream.c
+DateTime.c
+DEVIO.C
+dir.c
+DiskInit.c
+DROBJ.C
+extentw.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\src\extentw.c(1058) : warning C4142: benign redefinition of type
+extndfil.c
+fndctgcl.c
+FORMAT.C
+Ide_drv_h.c
+InOut.c
+Lowl.c
+mem_man.c
+otvfswrp.c
+Reformat on mount fail !!!
+Partition.c
+PC_ENUM.C
+Pc_memry.c
+PCCONST.C
+PcPrint10.c
+PcRead.c
+PORTKERN.C
+Portwin.c
+Scan188.c
+tdate.c
+TdatePort.c
+Transfer.c
+TRUEIDE.C
+UTIL.C
+UtilConst.c
+XDBG_Printf.c
+XFormat.c
+XI64h.c
+XtvDiscPc.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(238) : warning C4005: 'S_IFDIR' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(181) : see previous definition of 'S_IFDIR'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(239) : warning C4005: 'S_IFREG' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(183) : see previous definition of 'S_IFREG'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(240) : warning C4005: 'S_IWRITE' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(185) : see previous definition of 'S_IWRITE'
+xtvfs.c
+XtvFsUtil.c
+Creating library...
+<h3>
+--------------------Configuration: Engine - Win32 DebugA3--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"Debug/A3/Engine.res" /d "_DEBUG" "O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Engine.rc"" 
+Creating temporary file "C:\TEMP\RSP6F.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "A3_PLATFORM" /FR"Debug/" /Fp"Debug/A3/Engine.pch" /Yu"stdafx.h" /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\DataTransferSocketThread.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\SRC\Engine.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\fsmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\HDlow_test.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Ird2pc.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messagequeue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Pc2ird.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcom.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcomGlue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PlayRecordParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Portwin.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PushCompareParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\RASPmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\ScriptManager.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\SerialFileTransferring.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\XAnalyzerManager.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP6F.tmp" 
+Creating temporary file "C:\TEMP\RSP70.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "A3_PLATFORM" /FR"Debug/" /Fp"Debug/A3/Engine.pch" /Yc"stdafx.h" /Fo"Debug/A3/" /Fd"Debug/A3/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\StdAfx.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP70.tmp" 
+Creating temporary file "C:\TEMP\RSP71.tmp" with contents
+[
+ws2_32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib ../ExLibs/HiSpeed.lib ../ExLibs/Dbnlmsgs.lib /nologo /dll /incremental:yes /pdb:"Debug/A3/EngineA3.pdb" /debug /machine:I386 /nodefaultlib:"libcd" /out:"Debug/EngineA3.dll" /implib:"Debug/A3/EngineA3.lib" /pdbtype:sept 
+.\Debug\A3\compare.obj
+.\Debug\A3\DataTransferSocketThread.obj
+.\Debug\A3\Engine.obj
+.\Debug\A3\fsmessageparser.obj
+.\Debug\A3\HDlow_test.obj
+.\Debug\A3\Ird2pc.obj
+.\Debug\A3\messageparser.obj
+.\Debug\A3\messagequeue.obj
+.\Debug\A3\Pc2ird.obj
+.\Debug\A3\PCcom.obj
+.\Debug\A3\PCcomGlue.obj
+.\Debug\A3\PlayRecordParser.obj
+.\Debug\A3\Portwin.obj
+.\Debug\A3\PushCompareParser.obj
+.\Debug\A3\RASPmessageparser.obj
+.\Debug\A3\RASPstubs.obj
+.\Debug\A3\ScriptManager.obj
+.\Debug\A3\SerialFileTransferring.obj
+.\Debug\A3\StdAfx.obj
+.\Debug\A3\XAnalyzerManager.obj
+.\Debug\A3\Engine.res
+.\RaspChip\Debug\RaspChipA3.lib
+.\Des\Debug\DesA3.lib
+.\xtvfs\Debug\XtvfsPcLibA3.lib
+]
+Creating command line "link.exe @C:\TEMP\RSP71.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+compare.cpp
+O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp(168) : warning C4554: '&' : check operator precedence for possible error; use parentheses to clarify precedence
+O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp(585) : warning C4101: 'byte' : unreferenced local variable
+DataTransferSocketThread.cpp
+Engine.cpp
+fsmessageparser.cpp
+HDlow_test.cpp
+Ird2pc.cpp
+messageparser.cpp
+messagequeue.cpp
+Pc2ird.cpp
+PCcom.cpp
+PCcomGlue.cpp
+PlayRecordParser.cpp
+Portwin.cpp
+PushCompareParser.cpp
+RASPmessageparser.cpp
+RASPstubs.cpp
+ScriptManager.cpp
+SerialFileTransferring.cpp
+XAnalyzerManager.cpp
+Generating Code...
+Linking...
+   Creating library Debug/A3/EngineA3.lib and object Debug/A3/EngineA3.exp
+
+
+
+<h3>Results</h3>
+EngineA3.dll - 0 error(s), 13 warning(s)
+<h3>
+--------------------Configuration: RaspChip - Win32 DebugDSS5528--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP75.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I "..\inc" /I ".\Inc" /D "DSS_PLATFORM" /D "ST5528" /D "RASP_BUILD_DSS" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "DBG_VIA_PRINTF" /FR"Debug/DSS5528/" /Fp"Debug/DSS5528/RaspChip.pch" /YX /Fo"Debug/DSS5528/" /Fd"Debug/DSS5528/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\caStub.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DESTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\DevMgr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\InterfaceToIRD.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_HarmUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_RaspXtvFsHook.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\PC_XHDebug.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\printf10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Rasp_hil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPChip.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspParser.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspSimulatorMain.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RaspTest.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPUtil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\Record.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\TranslatorToHigh.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XHVerifier.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XPortwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\XtvLiteH.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP75.tmp" 
+Creating temporary file "C:\TEMP\RSP76.tmp" with contents
+[
+/nologo /out:"Debug/RaspChipDSS5528.lib" 
+.\Debug\DSS5528\caStub.obj
+.\Debug\DSS5528\DESTest.obj
+.\Debug\DSS5528\DevMgr.obj
+.\Debug\DSS5528\InterfaceToIRD.obj
+.\Debug\DSS5528\PC_HarmUtil.obj
+.\Debug\DSS5528\PC_RaspXtvFsHook.obj
+.\Debug\DSS5528\PC_XHDebug.obj
+.\Debug\DSS5528\Portwin.obj
+.\Debug\DSS5528\printf10.obj
+.\Debug\DSS5528\Rasp_hil.obj
+.\Debug\DSS5528\RASPChip.obj
+.\Debug\DSS5528\RaspParser.obj
+.\Debug\DSS5528\RaspSimulatorMain.obj
+.\Debug\DSS5528\RASPstubs.obj
+.\Debug\DSS5528\RaspTest.obj
+.\Debug\DSS5528\RASPUtil.obj
+.\Debug\DSS5528\Record.obj
+.\Debug\DSS5528\TranslatorToHigh.obj
+.\Debug\DSS5528\XHVerifier.obj
+.\Debug\DSS5528\XPortwin.obj
+.\Debug\DSS5528\XtvLiteH.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP76.tmp"
+<h3>Output Window</h3>
+Compiling...
+caStub.c
+DESTest.c
+DevMgr.c
+InterfaceToIRD.cpp
+PC_HarmUtil.c
+PC_RaspXtvFsHook.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 2 different from declaration
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\pc_raspxtvfshook.c(286) : warning C4028: formal parameter 4 different from declaration
+PC_XHDebug.c
+Portwin.c
+printf10.c
+Rasp_hil.c
+RASPChip.c
+RaspParser.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(306) : warning C4101: 'xConnection' : unreferenced local variable
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\raspparser.c(477) : warning C4013: 'GetStreamData' undefined; assuming extern returning int
+RaspSimulatorMain.c
+RASPstubs.cpp
+RaspTest.c
+RASPUtil.c
+Record.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(531) : warning C4133: 'function' : incompatible types - from 'int *' to 'struct _XI64 *'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\record.c(497) : warning C4101: 'startOffset' : unreferenced local variable
+TranslatorToHigh.cpp
+XHVerifier.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\raspchip\src\xhverifier.c(148) : warning C4101: 'caDesc' : unreferenced local variable
+XPortwin.c
+XtvLiteH.c
+Creating library...
+<h3>
+--------------------Configuration: Des - Win32 DebugDSS5528--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP77.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /Fp"Debug/DSS5528/Des.pch" /YX /Fo"Debug/DSS5528/" /Fd"Debug/DSS5528/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\ndcdes.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Des\PCDESTest.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP77.tmp" 
+Creating command line "link.exe -lib /nologo /out:"Debug/DesDSS5528.lib"  .\Debug\DSS5528\ndcdes.obj .\Debug\DSS5528\PCDESTest.obj "
+<h3>Output Window</h3>
+Compiling...
+Skipping... (no relevant changes detected)
+ndcdes.cpp
+PCDESTest.cpp
+Creating library...
+<h3>
+--------------------Configuration: xtvfs - Win32 DebugDSS5528--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\TEMP\RSP78.tmp" with contents
+[
+/nologo /MLd /W3 /Gm /GX /ZI /Od /I ".\inc" /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /D "ONE" /D "CHECK_BACK" /D "FAT_CHECK" /D "FREE_RISE" /D "ERTFS_SA" /D "USE_PORT_LAYER" /D "XTV_STANDARD" /D "DEBUG_PRINTF" /D "PC_DEBUG" /D "ANSI_TIME_FUNCTION" /D "DEBUG" /D "OF_DEBUG" /D "NO_LOC_DEBUG" /D "NO_TASK_VAR" /D "DSS_PLATFORM" /D "ST5528" /FR"Debug/DSS5528/" /Fp"Debug/DSS5528/xtvfs.pch" /YX /Fo"Debug/DSS5528/" /Fd"Debug/DSS5528/" /FD /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\API.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\APIUTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\BLOCK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Bss.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CheckDiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\CHKDSK.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\ChkFat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Chkmedia.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Criterr.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Data2Stream.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DateTime.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DEVIO.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\dir.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DiskInit.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\DROBJ.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extentw.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\extndfil.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\fndctgcl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\FORMAT.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Ide_drv_h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\InOut.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Lowl.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\mem_man.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\otvfswrp.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Partition.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PC_ENUM.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Pc_memry.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PCCONST.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\PcPrint10.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PcRead.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\PORTKERN.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Portwin.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\Scan188.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\tdate.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TdatePort.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\Transfer.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\TRUEIDE.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UTIL.C"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\UtilConst.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XDBG_Printf.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XFormat.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XI64h.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\src\XtvDiscPc.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\xtvfs.c"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\xtvfs\Src\XtvFsUtil.c"
+]
+Creating command line "cl.exe @C:\TEMP\RSP78.tmp" 
+Creating temporary file "C:\TEMP\RSP79.tmp" with contents
+[
+/nologo /out:"Debug/XtvfsPcLibDSS5528.lib" 
+.\Debug\DSS5528\API.OBJ
+.\Debug\DSS5528\APIUTIL.OBJ
+.\Debug\DSS5528\BLOCK.OBJ
+.\Debug\DSS5528\Bss.obj
+.\Debug\DSS5528\CheckDiskInit.obj
+.\Debug\DSS5528\CHKDSK.OBJ
+.\Debug\DSS5528\ChkFat.obj
+.\Debug\DSS5528\Chkmedia.obj
+.\Debug\DSS5528\Criterr.obj
+.\Debug\DSS5528\Data2Stream.obj
+.\Debug\DSS5528\DateTime.obj
+.\Debug\DSS5528\DEVIO.OBJ
+.\Debug\DSS5528\dir.obj
+.\Debug\DSS5528\DiskInit.obj
+.\Debug\DSS5528\DROBJ.OBJ
+.\Debug\DSS5528\extentw.obj
+.\Debug\DSS5528\extndfil.obj
+.\Debug\DSS5528\fndctgcl.obj
+.\Debug\DSS5528\FORMAT.OBJ
+.\Debug\DSS5528\Ide_drv_h.obj
+.\Debug\DSS5528\InOut.obj
+.\Debug\DSS5528\Lowl.obj
+.\Debug\DSS5528\mem_man.obj
+.\Debug\DSS5528\otvfswrp.obj
+.\Debug\DSS5528\Partition.obj
+.\Debug\DSS5528\PC_ENUM.OBJ
+.\Debug\DSS5528\Pc_memry.obj
+.\Debug\DSS5528\PCCONST.OBJ
+.\Debug\DSS5528\PcPrint10.obj
+.\Debug\DSS5528\PcRead.obj
+.\Debug\DSS5528\PORTKERN.OBJ
+.\Debug\DSS5528\Portwin.obj
+.\Debug\DSS5528\Scan188.obj
+.\Debug\DSS5528\tdate.obj
+.\Debug\DSS5528\TdatePort.obj
+.\Debug\DSS5528\Transfer.obj
+.\Debug\DSS5528\TRUEIDE.OBJ
+.\Debug\DSS5528\UTIL.OBJ
+.\Debug\DSS5528\UtilConst.obj
+.\Debug\DSS5528\XDBG_Printf.obj
+.\Debug\DSS5528\XFormat.obj
+.\Debug\DSS5528\XI64h.obj
+.\Debug\DSS5528\XtvDiscPc.obj
+.\Debug\DSS5528\xtvfs.obj
+.\Debug\DSS5528\XtvFsUtil.obj
+]
+Creating command line "link.exe -lib @C:\TEMP\RSP79.tmp"
+<h3>Output Window</h3>
+Compiling...
+API.C
+APIUTIL.C
+BLOCK.C
+Bss.c
+CheckDiskInit.c
+CHKDSK.C
+ChkFat.c
+Chkmedia.c
+Criterr.c
+Data2Stream.c
+DateTime.c
+DEVIO.C
+dir.c
+DiskInit.c
+DROBJ.C
+extentw.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\src\extentw.c(1058) : warning C4142: benign redefinition of type
+extndfil.c
+fndctgcl.c
+FORMAT.C
+Ide_drv_h.c
+InOut.c
+Lowl.c
+mem_man.c
+otvfswrp.c
+Reformat on mount fail !!!
+Partition.c
+PC_ENUM.C
+Pc_memry.c
+PCCONST.C
+PcPrint10.c
+PcRead.c
+PORTKERN.C
+Portwin.c
+Scan188.c
+tdate.c
+TdatePort.c
+Transfer.c
+TRUEIDE.C
+UTIL.C
+UtilConst.c
+XDBG_Printf.c
+XFormat.c
+XI64h.c
+XtvDiscPc.c
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(238) : warning C4005: 'S_IFDIR' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(181) : see previous definition of 'S_IFDIR'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(239) : warning C4005: 'S_IFREG' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(183) : see previous definition of 'S_IFREG'
+o:\obental_g4env_proj\g3env_vob\harmonize_host\engine\xtvfs\inc\xtvfsapi.h(240) : warning C4005: 'S_IWRITE' : macro redefinition
+        c:\program files\microsoft visual studio\vc98\include\sys\stat.h(185) : see previous definition of 'S_IWRITE'
+xtvfs.c
+XtvFsUtil.c
+Creating library...
+<h3>
+--------------------Configuration: Engine - Win32 DebugDSS5528--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"Debug/DSS5528/Engine.res" /d "_DEBUG" "O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\Engine.rc"" 
+Creating temporary file "C:\TEMP\RSP7A.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "DSS_PLATFORM" /D "ST5528" /FR"Debug/DSS5528/" /Fp"Debug/DSS5528/Engine.pch" /Yu"stdafx.h" /Fo"Debug/DSS5528/" /Fd"Debug/DSS5528/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\DataTransferSocketThread.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\SRC\Engine.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\fsmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\HDlow_test.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Ird2pc.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\messagequeue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Pc2ird.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcom.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PCcomGlue.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PlayRecordParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\Portwin.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\PushCompareParser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\RASPmessageparser.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\RaspChip\src\RASPstubs.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\ScriptManager.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\SerialFileTransferring.cpp"
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\XAnalyzerManager.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP7A.tmp" 
+Creating temporary file "C:\TEMP\RSP7B.tmp" with contents
+[
+/nologo /MTd /W3 /Gm /GX /ZI /Od /I ".\Inc" /I "RaspChip\inc" /I "..\..\Version" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "COMMUNICATION_EXPORTS" /D "AsDll" /D "DBG_VIA_PRINTF" /D "DSS_PLATFORM" /D "ST5528" /FR"Debug/DSS5528/" /Fp"Debug/DSS5528/Engine.pch" /Yc"stdafx.h" /Fo"Debug/DSS5528/" /Fd"Debug/DSS5528/" /FD /GZ /GZ /c 
+"O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\StdAfx.cpp"
+]
+Creating command line "cl.exe @C:\TEMP\RSP7B.tmp" 
+Creating temporary file "C:\TEMP\RSP7C.tmp" with contents
+[
+ws2_32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib ../ExLibs/HiSpeed.lib ../ExLibs/Dbnlmsgs.lib /nologo /dll /incremental:yes /pdb:"Debug/DSS5528/EngineDSS5528.pdb" /debug /machine:I386 /nodefaultlib:"libcd" /out:"Debug/EngineDSS5528.dll" /implib:"Debug/DSS5528/EngineDSS5528.lib" /pdbtype:sept 
+.\Debug\DSS5528\compare.obj
+.\Debug\DSS5528\DataTransferSocketThread.obj
+.\Debug\DSS5528\Engine.obj
+.\Debug\DSS5528\fsmessageparser.obj
+.\Debug\DSS5528\HDlow_test.obj
+.\Debug\DSS5528\Ird2pc.obj
+.\Debug\DSS5528\messageparser.obj
+.\Debug\DSS5528\messagequeue.obj
+.\Debug\DSS5528\Pc2ird.obj
+.\Debug\DSS5528\PCcom.obj
+.\Debug\DSS5528\PCcomGlue.obj
+.\Debug\DSS5528\PlayRecordParser.obj
+.\Debug\DSS5528\Portwin.obj
+.\Debug\DSS5528\PushCompareParser.obj
+.\Debug\DSS5528\RASPmessageparser.obj
+.\Debug\DSS5528\RASPstubs.obj
+.\Debug\DSS5528\ScriptManager.obj
+.\Debug\DSS5528\SerialFileTransferring.obj
+.\Debug\DSS5528\StdAfx.obj
+.\Debug\DSS5528\XAnalyzerManager.obj
+.\Debug\DSS5528\Engine.res
+.\RaspChip\Debug\RaspChipDSS5528.lib
+.\Des\Debug\DesDSS5528.lib
+.\xtvfs\Debug\XtvfsPcLibDSS5528.lib
+]
+Creating command line "link.exe @C:\TEMP\RSP7C.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+StdAfx.cpp
+Compiling...
+compare.cpp
+O:\obental_G4env_proj\G3env_vob\harmonize_host\engine\src\compare.cpp(168) : warning C4554: '&' : check operator precedence for possible error; use parentheses to clarify precedence
+DataTransferSocketThread.cpp
+Engine.cpp
+fsmessageparser.cpp
+HDlow_test.cpp
+Ird2pc.cpp
+messageparser.cpp
+messagequeue.cpp
+Pc2ird.cpp
+PCcom.cpp
+PCcomGlue.cpp
+PlayRecordParser.cpp
+Portwin.cpp
+PushCompareParser.cpp
+RASPmessageparser.cpp
+RASPstubs.cpp
+ScriptManager.cpp
+SerialFileTransferring.cpp
+XAnalyzerManager.cpp
+Generating Code...
+Linking...
+   Creating library Debug/DSS5528/EngineDSS5528.lib and object Debug/DSS5528/EngineDSS5528.exp
+
+
+
+<h3>Results</h3>
+EngineDSS5528.dll - 0 error(s), 12 warning(s)
+</pre>
+</body>
+</html>

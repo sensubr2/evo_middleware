@@ -1,0 +1,9 @@
+Test Name: Test307
+ATP reference: XTQ657 - Test307
+Description: Test307 CA Exception During Playback, HD
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 03:30
+Notes:
+You will be needed to Remove/Insert SC when told by the GUI.
+At Start SC should be inserted.

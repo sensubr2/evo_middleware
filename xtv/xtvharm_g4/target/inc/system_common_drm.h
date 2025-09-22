@@ -1,0 +1,110 @@
+/** \defgroup SYSTEM_COMMON
+
+ */
+
+/** \addtogroup SYSTEM_COMMON
+  * \{
+  */
+#ifndef SYSTEM_COMMON_H_INCLUDED
+#define SYSTEM_COMMON_H_INCLUDED
+
+#include <stdint.h>
+#ifdef CDI
+#include <stddef.h>
+#endif
+
+/*! \file system_common.h
+ *  \brief  Header file for CMCF(Common Middleware Components Framework).
+ *
+ *
+ */
+
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
+
+/*! \ingroup cmcf_status
+ * \{
+ */
+#define SYSTEM_STATUS_OK    (0) /*!< Status to indicate, that the request was executed successfully. */
+#define SYSTEM_STATUS_NOT_OK (1) /*!< An unexpected error occurred. */
+#define SYSTEM_STATUS_INVALID_PARAMETER (2) /*!< Status to indicate, that one or more parameters in the request is not valid. More details can be provided by the interface on this error. */
+/*! \} */
+#define COMPONENT_MAX_VERSION_STRING_LENGTH (256)/*!< \brief Maximum length of version string */
+/*!< \brief Builds a component's standard version string given the component name, last modification date and version number */
+#define CREATE_VERSION_STRING(compName, date, version, pCompVersionString) \
+            do { if (pCompVersionString != NULL) { (void )snprintf(pCompVersionString, (size_t )COMPONENT_MAX_VERSION_STRING_LENGTH, "%s:%s:%s", compName, date, version); } } while (0)
+
+/**
+ * \brief Component Identifiers
+ */
+#define DIAG_COMP_ID            ((uint32_t)( 9)) /*!< \brief Diagnostic Library */
+#define MEMMAN_COMP_ID          ((uint32_t)(19)) /*!< \brief Memory Management */
+#define SFM_COMP_ID             ((uint32_t)(38)) /*!< \brief Section Filter Management */
+#define SYSTEMLOCATOR_COMP_ID   ((uint32_t)(47)) /*!< \brief System Locators */
+#define SYSTEMLANG_COMP_ID      ((uint32_t)(48)) /*!< \brief System Language */
+#define SYSTEMTIME_COMP_ID      ((uint32_t)(49)) /*!< \brief System Time */
+#define SYSTEMSTRING_COMP_ID    ((uint32_t)(50)) /*!< \brief System String */
+#define HTTP_COMP_ID            ((uint32_t)(53)) /*!< \brief HTTP */
+
+/* #ifndef is used to avoid confilict between system_common.h of teletext */
+#ifndef ASM_COMP_ID
+#define ASM_COMP_ID             ((uint32_t)(58))   /*!< @brief ASM */
+#endif
+
+#define SYSTEMCONFIG_COMP_ID    ((uint32_t)(65)) /*!< \brief System Configuration */
+#define SYSTEMALARM_COMP_ID     ((uint32_t)(66)) /*!< \brief System Alarm */
+#define SYSTEMUTIL_COMP_ID      ((uint32_t)(71)) /*!< \brief System Util */
+#define ZLIB_COMP_ID            ((uint32_t)(86)) /*!< \brief ZLIB */
+#define CMDC_COMP_ID            ((uint32_t)(92)) /*!< \brief CMDC */
+#define PANORAMA_AGENT_COMP_ID  ((uint32_t)(99)) /*!< @brief Panorama agent */
+#define ATM_COMP_ID             ((uint32_t)(101)) /*!< @brief ATM_COMP_ID */
+#define COLMAN_COMP_ID          ((uint32_t)(102)) /*!< @brief COLMAN_COMP_ID */
+#define GSA_COMP_ID             ((uint32_t)(103)) /*!< @brief GSA_COMP_ID */
+#define UMS_PRJ_COMPONENT_ID    ((uint32_t)(104))/*!< @brief UMS_PRJ_COMPONENT_ID */
+
+#define UMS_PRJ_IF_ID_OFFSET    ((uint32_t)(0))/*!< @brief UMS_PRJ_IF_ID_OFFSET */
+
+/**
+ * \brief Severity Levels
+ */
+#define SEVERITY_NONE    ((uint32_t)(0x0))   /*!< \brief No severity return status - for use with #SYSTEM_MAKE_COMPONENT_STATUS and #SYSTEM_STATUS_GET_SEVERITY */
+#define SEVERITY_WARNING ((uint32_t)(0x1))   /*!< \brief Warning return status - for use with #SYSTEM_MAKE_COMPONENT_STATUS and #SYSTEM_STATUS_GET_SEVERITY */
+#define SEVERITY_SEVERE  ((uint32_t)(0x2))   /*!< \brief Severe return status - for use with #SYSTEM_MAKE_COMPONENT_STATUS and #SYSTEM_STATUS_GET_SEVERITY */
+#define SEVERITY_FATAL   ((uint32_t)(0x3))   /*!< \brief Fatal return status - for use with #SYSTEM_MAKE_COMPONENT_STATUS and #SYSTEM_STATUS_GET_SEVERITY */
+
+/*!< \brief Builds a status code, given the component ID, interface ID, severity level and status ID. */
+/* 32-bit status code -> component_ID:10 ; reserved:4 ; severity:2 ; if:4 ; status:12 */
+#define SYSTEM_MAKE_COMPONENT_STATUS(COMP_COMP_ID, COMP_IF_ID, SEVERITY, STATUS) \
+            ((uint32_t)(((COMP_COMP_ID & (uint32_t)0x3FF) << 22) | ((SEVERITY & (uint32_t)0x3) << 16) \
+            | (((uint32_t)COMP_IF_ID & (uint32_t)0xF) << 12) | (((uint32_t)STATUS & (uint32_t)0xFFF))))
+
+
+/*!< \brief Returns the component ID from a status code */
+#define SYSTEM_STATUS_GET_COMP_ID(status) \
+            ((((uint32_t)status) & 0xFFC00000U) >> 22)
+/*!< \brief Returns the severity from a status code */
+#define SYSTEM_STATUS_GET_SEVERITY(status) \
+            ((((uint32_t)status) & 0x00030000U) >> 16)
+/*!< \brief Returns the interface ID from a status code */
+#define SYSTEM_STATUS_GET_IF_ID(status) \
+            ((((uint32_t)status) & 0x0000F000U) >> 12)
+/*!< \brief Returns the status ID from a status code */
+#define SYSTEM_STATUS_GET_STATUS(status) \
+            (((uint32_t)status) & 0x00000FFFU)
+
+/* #ifndef is used to avoid confilict between system_common.h of teletext */
+#ifndef SYSTEM_STATUS_IS_OK
+#define SYSTEM_STATUS_IS_OK(status) \
+            ((((uint32_t)(status)) & 0x30000U) == 0U)
+            /*!< @brief Returns true if and only if severity == SEVERITY_NONE */
+#endif
+
+// REVISIT to sync the SYSTEM_STATUS
+typedef uint32_t SYSTEM_STATUS;     /*!< \brief System wide return status. */
+
+/**
+  * \}
+  */
+#endif      /* SYSTEM_COMMON_H_INCLUDED */
+

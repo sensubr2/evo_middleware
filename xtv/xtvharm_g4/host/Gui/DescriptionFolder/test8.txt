@@ -1,0 +1,8 @@
+Test Name: Test8
+ATP reference: XTQ657 - Advanced Tests - Test8 - Setup
+Description: Test8 records the recording need for test8_x variations
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 00:20
+Notes:
+Records service3 from the Advanced stream

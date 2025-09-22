@@ -1,0 +1,7 @@
+Test Name: Test9
+ATP reference: XTQ657 - Advanced Tests - Test9
+Description: Test9 Record and Simultaneous Play from Live
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 01:00
+Notes:

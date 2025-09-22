@@ -1,0 +1,7 @@
+Test Name: Test10
+ATP reference: XTQ657 - Advanced Tests - Test10
+Description: Test10 Playback from Divided File
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 02:00
+Notes:

@@ -1,0 +1,9 @@
+Test Name: Test6
+ATP reference: XTQ657 - Basic Tests - Test6 - Stage3 
+Description: Test6 Set Position relative to EOF
+Prerequisite: Recordings of test Basic
+NeedFreeDiskSpace: NONE
+Test time H:M: 04:00
+Notes:
+Plays the CD8 recorded streams, verifiy that
+SetPositions relative to EOF position work properly.

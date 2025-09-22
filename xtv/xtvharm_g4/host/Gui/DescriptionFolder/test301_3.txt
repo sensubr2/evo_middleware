@@ -1,0 +1,9 @@
+Test Name: Test301_3
+ATP reference: XTQ657 - HD Basic Tests - Test301.3 
+Description: Test301.3 Live Pause Simulation
+Prerequisite: Recordings of test Test301
+NeedFreeDiskSpace: NONE
+Test time H:M: 03:00
+Notes:
+Plays the HD recorded streams, verifiy that
+TM work when starting PB not from BOF.

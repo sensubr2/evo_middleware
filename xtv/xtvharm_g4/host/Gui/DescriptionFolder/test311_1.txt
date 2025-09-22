@@ -1,0 +1,7 @@
+Test Name: Test311_1
+ATP reference: XTQ657 - Test311 - Standalone PB
+Description: Test17_1 Playback of stream files with bad sectors, Standalone PB, HD
+Prerequisite: Recordings of test Test311
+NeedFreeDiskSpace: Low
+Test time H:M: 00:55
+Notes:

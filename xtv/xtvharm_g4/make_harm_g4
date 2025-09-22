@@ -1,0 +1,116 @@
+#!/bin/sh
+TARGET=$1
+BUILD_TYPE=$2
+
+#check host platform
+LOCAL_HOST=`/bin/uname -o`
+
+if [ $LOCAL_HOST = "Cygwin" ]
+    then
+    NDS_HOST=win32;
+elif [ $LOCAL_HOST = "GNU/Linux" ]
+    then
+    NDS_HOST=linux;
+else
+    echo "host \"$LOCAL_HOST\" is unsupported";
+    exit 1;
+fi
+
+echo "NDS_HOST is: $NDS_HOST"
+
+ 
+
+Usage()
+{
+echo "Usage: make_harm_g4 <platform (stbs|7401)> <build-type (debug|release)> <extra parameters>"
+}
+
+if [ $NDS_HOST != "linux" ]
+    then
+ #setting k drive
+    BUILD_DIR=$PWD
+    BUILD_DIR=`echo $BUILD_DIR | sed 's,/cygdrive/,,' | sed 's,.,&:,'`    
+    if [ ! -d "k:/" ] ; then
+	echo
+	echo "setting k drive to $NDS_ROOT/tools/compilers"
+	subst K: /d
+	subst k: $BUILD_DIR/tools/compilers 
+    fi
+    # On windows the tree has to be built onto a regular disk drive.
+    NDS_BUILD_ROOT=c:/harm_g4
+else
+    # On Linux we compile the tree into the view itself.
+    NDS_BUILD_ROOT=$PWD/build
+fi
+
+case "$BUILD_TYPE" in
+
+    debug)
+
+        NDS_BUILD_TYPE="NDS_BUILD_TYPE:=debug"
+	echo "Build type is debug"
+        break ;;
+
+    release)
+
+        NDS_BUILD_TYPE="NDS_BUILD_TYPE:=release"
+        echo "Build type is release"
+        break ;;
+
+    *)
+        echo "Unexpected build type <$BUILD_TYPE>"
+	Usage
+        exit 1
+esac
+echo
+
+case "$TARGET" in
+
+    stbs)
+        NDS_PLATFORM="NDS_PLATFORM:=NDS_INTEL_X86_WIN_STBS_01"
+        NDS_STB="NDS_STB:=b_pc_win_01_01"
+        echo "Build for target STBS ($NDS_PLATFORM)"
+	PRODUCT_IDENTIFIER="PRODUCT_IDENTIFIER=Metro"
+	OS="OS=posix"
+        break ;;
+
+    7401)
+        NDS_PLATFORM="NDS_PLATFORM:=SAM_BCM_MIPS4K_LNUX_MOR_01"
+	NDS_STB="NDS_STB:=b_bcm_lnux_97038_c0"
+	PRODUCT_IDENTIFIER="PRODUCT_IDENTIFIER=FusionII"
+        echo "Build for target BCM 7401 Platform $NDS_PLATFORM"
+	OS="OS=xucos"
+        break ;;
+
+    *)
+        echo "Unexpected target <$TARGET>"
+	Usage
+        exit 2
+
+esac
+
+shift 2
+ARGS=$*
+
+echo "$ARGS BUILDING ..."
+
+make \
+NDS_BUILD_ROOT=$NDS_BUILD_ROOT \
+$NDS_PLATFORM \
+$NDS_STB \
+NDS_PROJECT=harm_g4 \
+$NDS_BUILD_TYPE \
+$PRODUCT_IDENTIFIER \
+MEM_ALLOC=os_malloc \
+NDS_CORE_VER=4_0 \
+METRO_TARGET=TESTAPP \
+XTV_PATH=xtv \
+MIDDLEWARE=core \
+DRIVERS_API=cdi \
+RASP_MDM_API=mor \
+NDS_LOCATION=CF \
+DT=_d2s \
+CC_BUILD=true \
+$OS \
+$INCLUDE_PVCS \
+$ARGS

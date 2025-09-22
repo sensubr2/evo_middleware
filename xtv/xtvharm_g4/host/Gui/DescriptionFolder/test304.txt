@@ -1,0 +1,7 @@
+Test Name: Test304
+ATP reference: XTQ657 - Test304
+Description: Test304 Record and Simultaneous Play from Live, HD
+Prerequisite: NONE
+NeedFreeDiskSpace: Low
+Test time H:M: 01:00
+Notes:

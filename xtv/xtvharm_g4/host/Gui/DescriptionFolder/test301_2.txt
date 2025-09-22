@@ -1,0 +1,9 @@
+Test Name: Test301_2
+ATP reference: XTQ657 - HD Basic Tests - Test301.2 
+Description: Test301.2 Speed States Machine
+Prerequisite: Recordings of test Test301
+NeedFreeDiskSpace: NONE
+Test time H:M: 04:30
+Notes:
+Plays the HD recorded streams at various speeds,
+you should notice the transitions from speed to speed.

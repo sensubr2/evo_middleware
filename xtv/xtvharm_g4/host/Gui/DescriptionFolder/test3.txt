@@ -1,0 +1,9 @@
+Test Name: Test3
+ATP reference: XTQ657 - Basic Tests - Test3 - Stage3 
+Description: Test3 Live Pause Simulation
+Prerequisite: Recordings of test Basic
+NeedFreeDiskSpace: NONE
+Test time H:M: 03:30
+Notes:
+Plays the CD8 recorded streams, verifiy that
+TM work when starting PB not from BOF.
