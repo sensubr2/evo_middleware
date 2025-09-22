@@ -1,14 +1,9 @@
 name: L2
 
 on:
-  # 2. Trigger via a call from another workflow in the same repository
+  # Trigger via a call from another workflow
   workflow_call:
     inputs:
-      trigger_source:
-        description: 'The source of the trigger (github or gerrit)'
-        required: false
-        type: string
-        default: 'github'
       pr_number:
         required: false
         type: number
@@ -16,171 +11,71 @@ on:
         required: false
         type: string
 
-  # 3. Trigger manually from the GitHub UI Actions tab
+  # Trigger manually from the GitHub UI Actions tab
   workflow_dispatch:
     inputs:
-      trigger_source:
-        description: 'The source of the trigger'
-        required: true
-        type: 'choice'
-        options:
-          - github
-          - gerrit
-        default: 'github'
       pr_number:
         description: 'PR number (optional)'
         required: false
       commit_sha:
         description: 'Commit SHA (optional)'
         required: false
-
-  # 4. Trigger from another repository via an API call
+        
+  # Trigger from another repository via an API call
   repository_dispatch:
-    types: [trigger-l2-test] # A custom event name to listen for
+    types: [trigger-l2-test]
 
 jobs:
   build-and-test:
-    name: ${{ matrix.check_name }}
+    name: L2 Build and Test
     runs-on:
       group: CICD
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { check_name: "L2 Build and Test" }
-
+      
     steps:
       # =======================================================
-      # GERRIT-SPECIFIC PREPARATION STEPS
+      # WORKSPACE PREPARATION STEPS
       # =======================================================
       - name: Clean the workspace
         run: |
-          rm -rf "$GITHUB_WORKSPACE"/*
-
-      - name: Initialize, Clean, and Sync Workspace
-        run: |
-          set -e
-          repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml -p auto --current-branch
-          repo forall -c "git reset --hard"
-          repo forall -c "git clean -fdx"
-          repo sync -d -c -q --force-sync
-          
-      - name: Checkout PR commit or master tip
-        run: |
-          cd ${{ github.workspace }}/code/evo_middleware
-          
-          echo "Fetching PR ${{ inputs.pr_number }} with commit ${{ inputs.commit_sha }}"
-          
-          # git checkout
-          git fetch evo_middleware '+refs/pull/*/head:refs/remotes/origin/pr/*'
-          git checkout ${{ inputs.commit_sha }}
-          
-          echo "Current commit: ${{ inputs.commit_sha }}"
-          git log -5 --oneline
-
-      - name: Parse Gerrit Dependencies and Apply Changes
-        if: inputs.trigger_source == 'gerrit' || github.event.client_payload.trigger_source == 'gerrit'
-        env:
-          GERRIT_PROJECT: ${{ github.repository }}
-          GERRIT_REFSPEC: ${{ (inputs.pr_number || github.event.client_payload.pr_number) && format('refs/pull/{0}/head', (inputs.pr_number || github.event.client_payload.pr_number)) || github.ref }}
-          DESTINATION_PROJECT: ${{ github.job }}
-          GERRIT_CHANGE_SUBJECT: ${{ steps.gerrit_info.outputs.subject }}
-        run: |
-          set -e
-          # Function to pull a project and cherry-pick a change
-          pull_project() {
-            local PROJ="$1"
-            local PROJ1="$1"
-            local SPEC="$2"
-            local DBS_Client=false
-
-            # Map project names to their paths
-            if [ "$PROJ" = "JEPG_CAFE" ] || [ "$PROJ" = "JEPG_DUIF" ] || [ "$PROJ" = "JEPG_OIGC" ] || [ "$PROJ" = "JEPG_TOOLS" ]; then
-              PROJ="MHC_JEPG_FRAMEWORK/$PROJ"
-            elif [ "$PROJ" = "JEPG_EVOL_DBS" ]; then
-              PROJ="JEPG_EVOLUTION_PROJECTS/$PROJ"
-              DBS_Client=true
-            elif [ "$PROJ" = "EVOL_DBS_DESIGNER" ]; then
-              PROJ="JEPG_DESIGNER/$PROJ"
-              DBS_Client=true
-            fi
-
-            echo "Project path mapping: $PROJ"
-            echo "Pulling change '$SPEC' from project '$PROJ1'"
-            local TARGET_DIR="$GITHUB_WORKSPACE/code/$PROJ"
-            if [ ! -d "$TARGET_DIR" ]; then
-              echo "::error::Target directory does not exist: $TARGET_DIR"
-              exit 1
-            fi
-
-            if [ "$DBS_Client" = "true" ] && [[ ! $DESTINATION_PROJECT =~ .*DBS.* ]]; then
-              echo "Skipping DBS client changes for non-DBS platform!"
-            else
-              cd "$TARGET_DIR"
-              echo "Changed directory to $(pwd)"
-              git fetch origin "$SPEC"
-              git cherry-pick FETCH_HEAD
-            fi
-          }
-
-          DEP_START="DEP_START"
-          DEP_END="DEP_END"
-          PARSED_SUBJECT=$(sed "s/^.*${DEP_START}/${DEP_START}/" <<< "$GERRIT_CHANGE_SUBJECT")
-
-          if [[ "$PARSED_SUBJECT" != "$DEP_START"* ]]; then
-            echo "No dependency markers found. Applying the main change only."
-            pull_project "$GERRIT_PROJECT" "$GERRIT_REFSPEC"
-            exit 0
-          fi
-
-          echo "Dependencies found. Parsing commit message..."
-          read -ra DEPS <<< "$PARSED_SUBJECT"
-          NO_OF_DEP=0
-          for ((i=1; i<${#DEPS[@]}; i+=2)); do
-            if [ "${DEPS[i]}" == "$DEP_END" ]; then
-              break
-            fi
-            DEP_PROJ="${DEPS[i]}"
-            DEP_CHANGE="${DEPS[i+1]}"
-            echo "Dependency $NO_OF_DEP: Project: $DEP_PROJ, Change: $DEP_CHANGE"
-            pull_project "$DEP_PROJ" "$DEP_CHANGE"
-            NO_OF_DEP=$((NO_OF_DEP + 1))
-          done
-          echo "Applied $NO_OF_DEP dependencies."
-          echo "Finally, applying the main change that triggered the workflow..."
-          pull_project "$GERRIT_PROJECT" "$GERRIT_REFSPEC"
-
-      # =======================================================
-      # GITHUB-SPECIFIC PREPARATION STEPS
-      # =======================================================
-      - name: Clean Workspace (GitHub)
-        if: inputs.trigger_source == 'github' || github.event_name == 'push' || github.event.client_payload.trigger_source == 'github'
-        run: |
-          # Safer cleanup: only delete contents of the GitHub workspace, with safety checks
+          echo "Cleaning the workspace..."
           if [ -n "${GITHUB_WORKSPACE}" ] && [ "${GITHUB_WORKSPACE}" != "/" ]; then
-            echo "Cleaning contents of ${GITHUB_WORKSPACE} ..."
-            find "${GITHUB_WORKSPACE}" -mindepth 1 -delete
+            rm -rf "$GITHUB_WORKSPACE"/*
           else
-            echo "Refusing to clean: GITHUB_WORKSPACE is not set or is root"
+            echo "::error:: GITHUB_WORKSPACE is not set or is root. Aborting for safety."
             exit 1
           fi
 
-      - name: Initialize and Sync Workspace (GitHub)
-        if: inputs.trigger_source == 'github' || github.event_name == 'push' || github.event.client_payload.trigger_source == 'github'
+      - name: Initialize and Sync Workspace using Repo
         run: |
           set -e
           echo "Initializing repo from manifest..."
           repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml -p auto --current-branch
+
           echo "Syncing all source code..."
+          # SYNC FIRST to create the directories and checkout the code
           repo sync -d -c -q --force-sync
+
+          echo "Cleaning all git repositories..."
+          # CLEAN SECOND now that the directories exist
+          repo forall -c "git clean -fdx"
+
+      - name: Checkout Specific Commit in evo_middleware
+        run: |
+          set -e
+          cd ${{ github.workspace }}/code/evo_middleware
           
-      - name: Checkout Specific GitHub Commit
-        if: inputs.trigger_source == 'github' || github.event_name == 'push' || github.event.client_payload.trigger_source == 'github'
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository }}
-          ref: ${{ inputs.commit_sha || github.event.client_payload.commit_sha || github.sha }}
-          path: 'code/evo_middleware'
+          # Use commit_sha from workflow_call/dispatch input, or default to the event's SHA
+          COMMIT_TO_CHECKOUT="${{ inputs.commit_sha || github.event.client_payload.commit_sha || github.sha }}"
+          
+          echo "Fetching refs to ensure the commit is available..."
+          # This fetch command is robust for finding PR commits
+          git fetch evo_middleware '+refs/pull/*/head:refs/remotes/origin/pr/*'
+          
+          echo "Checking out commit: $COMMIT_TO_CHECKOUT"
+          git checkout $COMMIT_TO_CHECKOUT
+          
+          echo "Successfully checked out commit. Current status:"
+          git log -5 --oneline
 
       # =======================================================
       # COMMON BUILD AND TEST STEP
@@ -188,24 +83,21 @@ jobs:
       - name: Build and Test L2 Components
         run: |
           set -e
-          COMPONENTS_FILE="./code/evo_middleware/evo_tools/L2components.md"
+          COMPONENTS_FILE="${{ github.workspace }}/code/evo_middleware/evo_tools/L2components.md"
           if [ ! -f "$COMPONENTS_FILE" ]; then
               echo "::error:: Components file not found at $COMPONENTS_FILE"
               exit 1
           fi
-          test_components=""
-          while IFS= read -r line || [[ -n $line ]]; do
-            if [[ -z "$test_components" ]]; then
-              test_components="$line"
-            else
-              test_components+=",$line"
-            fi
-          done < "$COMPONENTS_FILE"
+          
+          # Read components from file into a comma-separated string
+          test_components=$(grep -v '^$' "$COMPONENTS_FILE" | paste -sd,)
           echo "Components to test: $test_components"
-          TEST_DIR="./code/evo_middleware/evo_tools/L2Tests/"
+          
+          TEST_DIR="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests/"
           cd "$TEST_DIR"
           mkdir -p build
           cd build
+          
           IFS=','
           for t_component in $test_components; do
               echo "--- Building component: $t_component ---"
@@ -213,11 +105,15 @@ jobs:
               cmake --build .
           done
 
-
-      - name: Clean the workspace
+      - name: Clean the workspace post-run
+        if: always()
         run: |
-          rm -rf "$GITHUB_WORKSPACE"/*
-
-
+          echo "Cleaning up workspace..."
+          if [ -n "${GITHUB_WORKSPACE}" ] && [ "${GITHUB_WORKSPACE}" != "/" ]; then
+            rm -rf "$GITHUB_WORKSPACE"/*
+          else
+            echo "::error:: GITHUB_WORKSPACE is not set or is root. Aborting for safety."
+            exit 1
+          fi
 
 
