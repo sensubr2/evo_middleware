@@ -17,11 +17,11 @@
 
   <link name="config/TestRuns/ProgramInfo.xml" desc="program info" enable="true" run="All"/>
 
-  <link name="config/TestRuns/StandBy.xml" desc="program info" enable="true" run="All" if="FEATURE_GSA_ON,STANDBY_SUITE_ENABLE"/>
+  <link name="config/TestRuns/StandBy.xml" desc="program info" enable="true" run="Daily" if="FEATURE_GSA_ON"/>
 
   <link name="config/TestRuns/LnbSetup.xml" desc="LNB test cases" enable="false" run="All"/>
 
-  <link name="config/TestRuns/SIData.xml" desc="SIData test cases" enable="false" run="All" if="FEATURE_GSA_ON"/>
+  <link name="config/TestRuns/SIData.xml" desc="SIData test cases" enable="true" run="Daily" if="FEATURE_GSA_ON"/>
 
   <link name="config/TestRuns/BookRecording_DailyRun.xml" desc="List of test cases to Book Recordings" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
 
@@ -48,4 +48,5 @@
   <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
 
 </project>
+
 
