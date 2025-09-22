@@ -66,11 +66,11 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
-        ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${MOCK_FILE_OFFSET})
-
+    
     set(TEST_FILES
         service/service_apiTest.cpp)
 

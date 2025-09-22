@@ -1,1 +1,1 @@
-../../../../xtvfs/export/xtvmaapi.h
+../../../xtv/xtvfs/export/xtvmaapi.h

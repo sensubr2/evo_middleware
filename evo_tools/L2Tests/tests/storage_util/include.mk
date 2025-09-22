@@ -6,8 +6,8 @@
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/core_4_0/servmon/code
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/services/code/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/parambag/inc
-        ${INC_FILE_OFFSET}/build_system/components/xtv/include/
-        ${INC_FILE_OFFSET}/build_system/components/xtv/xtvser/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/build_system/components/casm/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/
@@ -44,4 +44,6 @@
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
 	${EMPTY_HEADERS_INC_OFFSET}/storage_util/
+
         ${EMPTY_HEADERS_INC_OFFSET})
+

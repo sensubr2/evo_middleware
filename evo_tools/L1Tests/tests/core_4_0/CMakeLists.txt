@@ -79,8 +79,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/xtv/xtvser/inc/
-        ${INC_FILE_OFFSET}/xtv/include/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/XTV_BUILD_ROOT/MOR/xtvser/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/XTV_BUILD_ROOT/MOR/include/
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/inc/

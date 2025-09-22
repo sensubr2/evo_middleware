@@ -1,1 +1,1 @@
-../../../../xtvfs/export/ata_cmd.h
+../../../xtv/xtvfs/export/ata_cmd.h

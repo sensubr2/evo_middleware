@@ -1,6 +1,6 @@
     include_directories(
         ./
-        ${INC_FILE_OFFSET}/build_system/components/PPM/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/PPM/inc/
         ${INC_FILE_OFFSET}/build_system/components/AppEngine/include/
         ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/metadata/include/
         ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/mediaplayer/include/
@@ -16,7 +16,7 @@
         ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengrpc/client/inc/
         ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengdba/inc/
         ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengdba/src/inc/
-        ${INC_FILE_OFFSET}/build_system/components/urcm/export/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/urcm/export/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/include/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/client_api/include 
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/services/include
@@ -41,8 +41,8 @@
         ${INC_FILE_OFFSET}/build_system/components/AVCU/inc/
         ${INC_FILE_OFFSET}/build_system/components/DRMA/include/
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include/
-        ${INC_FILE_OFFSET}/build_system/components/xtv/include/
-        ${INC_FILE_OFFSET}/build_system/components/xtv/xtvser/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/build_system/components/verifier/include/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/build_system/components/psclite/inc/
@@ -50,7 +50,7 @@
         ${INC_FILE_OFFSET}/build_system/components/DUPM/inc/
         ${INC_FILE_OFFSET}/build_system/components/GIRGIT_MANAGER/inc/
         ${INC_FILE_OFFSET}/build_system/components/GIRGIT_RP/inc/
-        ${INC_FILE_OFFSET}/build_system/components/msp/msp_core/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/msp/msp_core/inc/
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/../code/seservices/inc/
         ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/../code/hp/inc/
@@ -117,7 +117,7 @@
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/build_system/components/casm/inc/
-        ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/build_system/components/interactiveheaders/
         ${INC_FILE_OFFSET}/build_system/components/sdbm/include/
@@ -128,7 +128,7 @@
         ${INC_FILE_OFFSET}/build_system/components/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/build_system/components/GIRGIT_MANAGER/inc
         ${INC_FILE_OFFSET}/build_system/components/GIRGIT_RP/inc
-        ${INC_FILE_OFFSET}/build_system/components/msp/msp_core/inc		
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/msp/msp_core/inc		
         ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/nds/
@@ -157,4 +157,6 @@
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
+
         ${EMPTY_HEADERS_INC_OFFSET})
+

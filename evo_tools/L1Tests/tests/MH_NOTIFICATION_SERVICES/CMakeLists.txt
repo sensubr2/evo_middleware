@@ -101,7 +101,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/casm/inc/
-        ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/

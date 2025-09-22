@@ -84,7 +84,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/casm/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
-        ${INC_FILE_OFFSET}/xtvser_inc_comp/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
