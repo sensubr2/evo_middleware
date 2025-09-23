@@ -28,7 +28,7 @@ SELECTED_PORT=""
 LOCK_BASE="/tmp/vstb_locks"
 START_PORT=11001
 END_PORT=11016
-MAX_WAIT=1200
+MAX_WAIT=7200
 SLEEP_INTERVAL=60
 elapsed=0
 
@@ -151,7 +151,7 @@ sleep 10
 
 echo "==> Step 9: Running tests via telnet (Jenkins exact pattern)"
 expect <<EOF
-set timeout 1200
+set timeout 7200
 set project_name "$project_name"
 
 log_user 1
