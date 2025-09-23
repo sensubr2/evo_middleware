@@ -44,6 +44,7 @@ import com.nds.epg.xtvsi.rcm.ConflictException;
 public class S2_T2_AutoTuneReminderTestCase extends TestCase {
 
     private final int REMINDER_NOTIFICATION_DURATION = 300;
+    private final int MILISECONDS_IN_SECOND = 1000;
     private final XTVManager xtvMgr = XTVManager.getInstance();
     private final SystemManager sysMgr = SystemManager.getInstance();
     private TestCaseParam tcp = null;
@@ -56,6 +57,8 @@ public class S2_T2_AutoTuneReminderTestCase extends TestCase {
         tcp = param;
         int auto_tune = VideoControl.AUTO_TUNE_OPTION_AUTO_TUNE;
         int reminderNotificationDuration = REMINDER_NOTIFICATION_DURATION;
+        int stall_time = 0;
+
         TestLog.debug("[init] Starting initialization of S2_T2_AutoTuneReminderTestCase");
         boolean status = !ReminderOperartion.isServiceListEmpty();
         if (status) {
@@ -78,8 +81,10 @@ public class S2_T2_AutoTuneReminderTestCase extends TestCase {
                 TestLog.debug("[init] Booking event " +event1.getEventName() + " for scenario 1");
                 ReminderOperartion.addXTVBooking(event1, BookingType.REMIND);
                 ReminderOperartion.commit();
-                TestLog.debug("[init] Booking committed for scenario 1. Waiting for notification...");
-                stall((ReminderOperartion.getWaitTime(event1) + 1) * 30000);
+                /*getWaitTime returns time in seconds, add 5 sec buffer time. Convert this to miliseconds*/
+                stall_time = (ReminderOperartion.getWaitTime(event1) + 5) * MILISECONDS_IN_SECOND
+                TestLog.debug("[init] Booking committed for scenario 1. Waiting  "+ stall_time +"milisec fornotification");
+                stall(stall_time);
             } catch (Exception e) {
                 TestLog.debug("[init] Exception: " + e.getMessage());
                 e.printStackTrace();
@@ -105,8 +110,10 @@ public class S2_T2_AutoTuneReminderTestCase extends TestCase {
                 TestLog.debug("[execute] Booking event " +event2.getEventName() + " for scenario 2 (accept notification)");
                 ReminderOperartion.addXTVBooking(event2, BookingType.AUTO_TUNE_REMIND);
                 ReminderOperartion.commit();
-                TestLog.debug("[execute] Booking committed for scenario 2. Waiting for notification...");
-                stall((ReminderOperartion.getWaitTime(event2) + 1) * 30000);
+                /*getWaitTime returns time in seconds, add 5 sec buffer time. Convert this to miliseconds*/
+                stall_time = (ReminderOperartion.getWaitTime(event2) + 5) * MILISECONDS_IN_SECOND
+                TestLog.debug("[execute] Booking committed for scenario 1. Waiting  "+ stall_time +"milisec fornotification");
+                stall(stall_time);
             } catch (Exception e) {
                 TestLog.debug("[execute] Exception deleting reminder for scenario 1: " + e.getMessage());
                 e.printStackTrace();
