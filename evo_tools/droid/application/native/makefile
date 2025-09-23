@@ -45,6 +45,8 @@
 -include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
 COMPONENTS_DIR:= $(NDS_ROOT)/components
+OUTPUT_RUN_XML_PATH:= $(NDS_ROOT)/projects/$(CUSTOMER)/$(TARGET)/CI
+INPUT_RUN_XML_PATH :=./../java/bin/asset/config
 SOURCE_LOCATION:=$(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_droid)
 SOURCE_OFFSET:=code/
 TESTCASE_DIR := ./../java/src/com/nds/droid/app/testcases
@@ -227,6 +229,9 @@ ifeq ($(EPG_EPGE_OFF), on)
 else
 		${ANT_HOME}/bin/ant ${ant_args1}
 		${ANT_HOME}/bin/ant ${ant_args2}
+		if [ ! -d "$(OUTPUT_RUN_XML_PATH)" ]; then \
+			cp -r $(INPUT_RUN_XML_PATH)/CI/ $(OUTPUT_RUN_XML_PATH)/; \
+		fi
 
 endif
 
