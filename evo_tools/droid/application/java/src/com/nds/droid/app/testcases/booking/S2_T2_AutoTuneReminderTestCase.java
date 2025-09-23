@@ -82,7 +82,7 @@ public class S2_T2_AutoTuneReminderTestCase extends TestCase {
                 ReminderOperartion.addXTVBooking(event1, BookingType.REMIND);
                 ReminderOperartion.commit();
                 /*getWaitTime returns time in seconds, add 5 sec buffer time. Convert this to miliseconds*/
-                stall_time = (ReminderOperartion.getWaitTime(event1) + 5) * MILISECONDS_IN_SECOND
+                stall_time = (ReminderOperartion.getWaitTime(event1) + 5) * MILISECONDS_IN_SECOND;
                 TestLog.debug("[init] Booking committed for scenario 1. Waiting  "+ stall_time +"milisec fornotification");
                 stall(stall_time);
             } catch (Exception e) {
@@ -98,6 +98,7 @@ public class S2_T2_AutoTuneReminderTestCase extends TestCase {
     }
 
     public void execute() {
+    	int stall_time = 0;
         TestLog.debug("[execute] Starting validation for scenario 1 (cancel notification)");
         if (xtvNotifiedEvent1 != null) {
             try {
@@ -111,7 +112,7 @@ public class S2_T2_AutoTuneReminderTestCase extends TestCase {
                 ReminderOperartion.addXTVBooking(event2, BookingType.AUTO_TUNE_REMIND);
                 ReminderOperartion.commit();
                 /*getWaitTime returns time in seconds, add 5 sec buffer time. Convert this to miliseconds*/
-                stall_time = (ReminderOperartion.getWaitTime(event2) + 5) * MILISECONDS_IN_SECOND
+                stall_time = (ReminderOperartion.getWaitTime(event2) + 5) * MILISECONDS_IN_SECOND;
                 TestLog.debug("[execute] Booking committed for scenario 1. Waiting  "+ stall_time +"milisec fornotification");
                 stall(stall_time);
             } catch (Exception e) {
