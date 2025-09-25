@@ -21,7 +21,7 @@
  * @Created date - 22-01-2025
  *
  * @brief This file contains the Test case implementation for core_4_0/servmon/code/apisvm.c file.
-  it has UNIT test cases for ActionSelectComponent,EnableComponent and APISetDigitalAudioOutputPreference functions.
+  it has UNIT test cases for ActionSelectComponent, EnableComponent and APISetDigitalAudioOutputPreference functions.
  */
 
 #include <gtest/gtest.h>
