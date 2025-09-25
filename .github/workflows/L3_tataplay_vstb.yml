@@ -24,6 +24,10 @@ on:
 env:
   SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
   NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+  WF_NAME_SAFE: "L3_Tataplay"
+  PR_NUMBER: ${{ inputs.pr_number }}
+  COMMIT_SHA: ${{ inputs.commit_sha }}          
+  RUN_NUMBER: ${{ github.run_number }}
 
 jobs:
   build-test:
@@ -41,10 +45,6 @@ jobs:
     steps:    
       - name: Prepare Project
         id: prep
-        env:
-          PR_NUMBER: ${{ github.event.inputs.pr_number }}
-          COMMIT_SHA: ${{ github.event.inputs.commit_sha }}
-          RUN_NUMBER: ${{ github.run_number }}
         run: |
           $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
         
@@ -153,8 +153,9 @@ jobs:
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-        run: |
-          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+        run: |          
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+
           sudo -u evogen mkdir -p "$FILE_PATH"
 
           build_result="❓ Unknown"
@@ -197,7 +198,8 @@ jobs:
     steps:
       - name: Collect results
         run: |
-          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+
           echo "### Final Build/Test Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
