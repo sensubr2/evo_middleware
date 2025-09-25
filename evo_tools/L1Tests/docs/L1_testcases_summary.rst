@@ -61,8 +61,8 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 94
      - This comprehensive test suite covers the voice skill management component, including skill enablement/disablement, HTTP request/response handling, MQTT notification processing, state management, error handling, memory management, RNC interaction, and access token management.
    * - apisvmTest.cpp
-     - 16
-     - This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, and error handling.
+     - 23
+     - This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, digital audio output preference configuration (including HDMI, PCM, AC3, AC3_PLUS formats), AUTO_EDID support scenarios, parameter validation, and comprehensive error handling.
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -204,4 +204,4 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is 489.
+Total test case count is 496.

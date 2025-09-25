@@ -375,6 +375,10 @@ public:
     MOCK_METHOD(STATUS, APIStrnCpy, (UBYTE *dest, const UBYTE *src, USHORT count), ());
     MOCK_METHOD(ULONG, ConvertBCD, (ULONG BCD_value), ());
     MOCK_METHOD(STATUS, APICheckForValidIF, (ULONG local_osc_freq, ULONG signal_freq), ());
+#ifdef ENABLE_AUTO_EDID_SUPPORT
+    MOCK_METHOD(BOOLEAN,IsAutoEdidModeEnabled,(),());
+    MOCK_METHOD(void, GetEdidAudioPref,(DOLBYDIGITAL_STATUS *dd_status, USHORT *user_pref_format),());
+#endif
 };
 
 

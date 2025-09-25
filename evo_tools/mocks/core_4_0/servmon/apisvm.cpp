@@ -480,7 +480,7 @@ STATUS SetDisplayType (TV_ASPECT_RATIOS display_type)
 }
 void SetDolbyDigitalEnableStatus(DOLBYDIGITAL_STATUS dd_status)
 {
-    return GetInstance<Core_4_0_Servmon_ApisvmMock>().SetDolbyDigitalEnableStatus(dd_status);
+    GetInstance<Core_4_0_Servmon_ApisvmMock>().SetDolbyDigitalEnableStatus(dd_status);
 }
 void SetDolbyDigitalOperationalMode    (DOLBYDIGITAL_OPMODE dd_opmode)
 {
@@ -723,3 +723,13 @@ STATUS APICheckForValidIF(ULONG local_osc_freq, ULONG signal_freq)
     return GetInstance<Core_4_0_Servmon_ApisvmMock>().APICheckForValidIF(local_osc_freq, signal_freq);
 }
 
+#ifdef ENABLE_AUTO_EDID_SUPPORT
+BOOLEAN IsAutoEdidModeEnabled ()
+{
+    return GetInstance<Core_4_0_Servmon_ApisvmMock>().IsAutoEdidModeEnabled();
+}
+void GetEdidAudioPref(DOLBYDIGITAL_STATUS *dd_status, USHORT *user_pref_format)
+{
+    return GetInstance<Core_4_0_Servmon_ApisvmMock>().GetEdidAudioPref(dd_status, user_pref_format);
+}
+#endif

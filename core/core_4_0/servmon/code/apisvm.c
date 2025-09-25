@@ -5025,6 +5025,19 @@ STATUS APISetDigitalAudioOutputPreference(DIGITAL_AUDIO_OUTPUT_TYPE audio_output
 #endif
                 {
                     audio_hdmi_info.user_pref_format = audio_preference;
+#ifndef ENABLE_AUTO_EDID_SUPPORT
+                    if (audio_preference == DIGITAL_AUDIO_FORMAT_DECODED_PCM_PREF)
+                    {
+                        API_SERVMON_DBG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "APISetDigitalAudioOutputPreference", "audio_preference PCM case, update to DD_NOT_PREFERRED" ));
+                        SetDolbyDigitalEnableStatus(DD_NOT_PREFERRED);
+                    }
+                    else
+                    {
+                        API_SERVMON_DBG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "APISetDigitalAudioOutputPreference", "audio_preference DD case, update to DD_PREFERRED"));
+                        SetDolbyDigitalEnableStatus(DD_PREFERRED);
+                    }
+#endif /* ifndef ENABLE_AUTO_EDID_SUPPORT */
+
                 }
                 audio_hdmi_info.enabled = TRUE;
                 audio_hdmi_info.output_type = audio_output;

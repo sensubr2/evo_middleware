@@ -117,3 +117,38 @@ The following table provides a detailed breakdown of the test cases, their objec
      - Verify `APIGetDecodingComponentsInfo` handles `XCGetDecoderConsumer` failure.
        `XCGetDecoderConsumer` returns `NULL`.
      - `NOT_OK`
+   * - 17
+     - ``APISetDigitalAudioOutputPreference_HDMI_PCM_Success_Test_Positive``
+     - Verify `APISetDigitalAudioOutputPreference` with HDMI output and PCM preference (without AUTO_EDID_SUPPORT).
+       `audio_output` is `DIGITAL_AUDIO_HDMI_OUTPUT`, `audio_preference` is `DIGITAL_AUDIO_FORMAT_DECODED_PCM_PREF`.
+     - `OK`
+   * - 18
+     - ``APISetDigitalAudioOutputPreference_HDMI_AC3_Success_Test_Positive``
+     - Verify `APISetDigitalAudioOutputPreference` with HDMI output and AC3 preference (without AUTO_EDID_SUPPORT).
+       `audio_output` is `DIGITAL_AUDIO_HDMI_OUTPUT`, `audio_preference` is `DIGITAL_AUDIO_FORMAT_UNDECODED_AC3_PREF`.
+     - `OK`
+   * - 19
+     - ``APISetDigitalAudioOutputPreference_HDMI_AC3Plus_Success_Test_Positive``
+     - Verify `APISetDigitalAudioOutputPreference` with HDMI output and AC3 Plus preference (without AUTO_EDID_SUPPORT).
+       `audio_output` is `DIGITAL_AUDIO_HDMI_OUTPUT`, `audio_preference` is `DIGITAL_AUDIO_FORMAT_UNDECODED_AC3_PLUS_PREF`.
+     - `OK`
+   * - 20
+     - ``APISetDigitalAudioOutputPreference_HDMI_PCM_AutoEdid_Success_Test_Positive``
+     - Verify `APISetDigitalAudioOutputPreference` with HDMI output and PCM preference (with AUTO_EDID_SUPPORT enabled).
+       Tests AUTO_EDID path where audio preferences are determined by EDID data. `IsAutoEdidModeEnabled` returns `TRUE`.
+     - `OK`
+   * - 21
+     - ``APISetDigitalAudioOutputPreference_HDMI_InterfaceDisabled_Test_Negative``
+     - Verify `APISetDigitalAudioOutputPreference` handles digital audio interface capability disabled.
+       `GetDigitalAudioInterfaceCapab` returns `FALSE` and `audio_output` is not `DIGITAL_AUDIO_IEC958_OUTPUT`.
+     - `ILLEGAL_FEATURE`
+   * - 22
+     - ``APISetDigitalAudioOutputPreference_HDMI_InvalidPreference_Test_Negative``
+     - Verify `APISetDigitalAudioOutputPreference` handles invalid audio preference.
+       `audio_preference` is set to an invalid value (99) not in the valid range (PCM, AC3, AC3_PLUS).
+     - `ILLEGAL_PARAMETER`
+   * - 23
+     - ``APISetDigitalAudioOutputPreference_InvalidOutput_Test_Negative``
+     - Verify `APISetDigitalAudioOutputPreference` handles invalid audio output type.
+       `audio_output` is set to an invalid value (99) not in the valid output type range.
+     - `ILLEGAL_PARAMETER`
