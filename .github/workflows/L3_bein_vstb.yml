@@ -41,6 +41,10 @@ jobs:
     steps:    
       - name: Prepare Project
         id: prep
+        env:
+          PR_NUMBER: ${{ github.event.inputs.pr_number }}
+          COMMIT_SHA: ${{ github.event.inputs.commit_sha }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
         
