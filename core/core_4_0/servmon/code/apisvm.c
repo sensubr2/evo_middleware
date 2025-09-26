@@ -5026,6 +5026,9 @@ STATUS APISetDigitalAudioOutputPreference(DIGITAL_AUDIO_OUTPUT_TYPE audio_output
                 {
                     audio_hdmi_info.user_pref_format = audio_preference;
 #ifndef ENABLE_AUTO_EDID_SUPPORT
+                    /* Fix for Jira-ID EVOFOUBEIN-664 If AUTO_EDID is disabled and the EPG selection is set to STEREO for HDMI,
+					core was not saving the user selection in f_dd_enable_status through SetDolbyDigitalEnableStatus.
+					Because of this, during PID selection from the PMT, preference is always given to DD_PREFERRED. */
                     if (audio_preference == DIGITAL_AUDIO_FORMAT_DECODED_PCM_PREF)
                     {
                         API_SERVMON_DBG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "APISetDigitalAudioOutputPreference", "audio_preference PCM case, update to DD_NOT_PREFERRED" ));
@@ -5037,7 +5040,6 @@ STATUS APISetDigitalAudioOutputPreference(DIGITAL_AUDIO_OUTPUT_TYPE audio_output
                         SetDolbyDigitalEnableStatus(DD_PREFERRED);
                     }
 #endif /* ifndef ENABLE_AUTO_EDID_SUPPORT */
-
                 }
                 audio_hdmi_info.enabled = TRUE;
                 audio_hdmi_info.output_type = audio_output;
