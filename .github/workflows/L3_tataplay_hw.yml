@@ -1,6 +1,16 @@
 name: L3 Tataplay HW
 
 on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Git commit SHA to build (optional)'
+        required: false
+        type: string
+      pr_number:
+        description: 'PR number (optional)'
+        required: false
+        type: number
   workflow_call:
     inputs:
       pr_number:
@@ -11,204 +21,176 @@ on:
         description: 'The commit SHA of the PR head'
         required: true
         type: string
-    secrets:
-      JENKINS_USER:
-        required: true
-      JENKINS_API_TOKEN:
-        required: true
+
+env:
+  SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
+  NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
 
 jobs:
-  build:
-    name: ${{ matrix.display_name }}
-    runs-on: EngIT
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on: 
+      group: CICD_HW
+    environment: HW_HOST
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { display_name: "PVRHD_Leo_HW", check_name: "Leo_HW", jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo" }
-          # You can add other HW targets here in the future
-    concurrency:
-      group: L3-Tataplay-HW-Build-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
-      cancel-in-progress: true
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Trigger Jenkins Job - ${{ matrix.check_name }}
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ matrix.jenkins_job_path }}
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
-        run: python .github/scripts/trigger_jenkins.py
+          - { name: HW_PVRHD_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on" }
 
-  tests:
-    name: ${{ matrix.display_name }}_Test
-    runs-on: EngIT
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { display_name: "PVRHD_Leo_HW", check_name: "Leo_HW", jenkins_job_path: "EVP_L3_Builds/L3_Evo_Tataplay_HW_PVRHD_Leo", downstream_job_path: "EVP_L3_Builds/EVP_HW/L3Test_Evo_Tataplay_HW_PVRHD_Leo" }
-    concurrency:
-      group: L3-Tataplay-HW-Test-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
-      cancel-in-progress: true
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Monitor Test Job for ${{ matrix.check_name }}
-        id: monitor_job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          UPSTREAM_JOB_NAME: ${{ matrix.jenkins_job_path }}
-          DOWNSTREAM_JOB_NAME: ${{ matrix.downstream_job_path }}
-          GITHUB_CHECK_NAME: "${{ matrix.check_name }}_Test"
+    steps:    
+      - name: Prepare Project
+        id: prep
         run: |
-          echo "::group::Monitoring Downstream Jenkins Job for ${{ matrix.check_name }}"
-          MONITOR_OUTPUT=$(python .github/scripts/monitor_downstream_job.py)
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
+          cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/libpng16.so build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/
+          cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/libz.so build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/libz.so.1
+          cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/zlib.so build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/
+          
+          ls -la build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/ 
+          pwd
 
-          if [[ $? -ne 0 ]]; then
-            echo "::error::monitor_downstream_job.py script failed. See logs above."
-            echo "::endgroup::"
+      - name: Upload Build Image
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
+          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            TP_SRC_DIR="build/${{ matrix.target }}/droid/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS"
+          else
+            TP_SRC_DIR="build/${{ matrix.target }}/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS"
+          fi
+          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$TP_SRC_DIR" .
+          
+      - name: Test ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          echo "Creating folder /home/${{ matrix.name }}"
+          mkdir -p /home/${{ matrix.name }}
+          
+          echo "Copying tar file to /home/${{ matrix.name }}"
+          echo "$BUILD_ID"
+          cp "$NFS_PATH/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" /home/${{ matrix.name }}
+          
+          echo "Untarring the file"
+          tar -xvf /home/${{ matrix.name }}/${{ matrix.name }}.tar.gz -C /home/${{ matrix.name }}
+
+          echo "Power OFF/ON STB"
+          $SCRIPT_DIR/RPC_on_off.exp 1 off
+          sleep 10
+          $SCRIPT_DIR/RPC_on_off.exp 1 on
+          sleep 15
+          
+          echo "Running test script"
+          chmod +x $SCRIPT_DIR/L3Test_Evo_Tataplay_HW_PVRHD_Leo.exp
+          $SCRIPT_DIR/L3Test_Evo_Tataplay_HW_PVRHD_Leo.exp
+
+      - name: Upload Test Report 
+        working-directory: ${{ matrix.name }}
+        run: |
+          cp /home/${{ matrix.name }}/bin/DroidStreamFile.xml /home/${{ matrix.name }}
+          chmod 777 /home/${{ matrix.name }}/DroidStreamFile.xml
+          chown synauser:synauser /home/${{ matrix.name }}/DroidStreamFile.xml
+          
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          REPORT_FILE="/home/${{ matrix.name }}/DroidStreamFile.xml"
+
+          if [ -s "$REPORT_FILE" ]; then
+            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
+            echo "Test report uploaded to $FILE_PATH"
+            # Extract Test Pass Fail and Error counts
+            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
+            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
+            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
+            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
+
+            if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
+              echo "Testcases failed inside test job => TEST_UNSTABLE"
+              echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+              exit 1
+            else
+              echo "TEST_PASSED $total_pass" > test_status.txt
+            fi
+          else
+            echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
+            echo "TEST_FAILED" > test_status.txt
             exit 1
           fi
 
-          BUILD_NUMBER=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_NUMBER=' | cut -d'=' -f2)
-          BUILD_RESULT=$(echo "$MONITOR_OUTPUT" | grep '^BUILD_RESULT=' | cut -d'=' -f2)
-
-          if [[ -z "$BUILD_NUMBER" || -z "$BUILD_RESULT" ]]; then
-            echo "::error::The monitor_downstream_job.py script did not return the expected output (BUILD_NUMBER, BUILD_RESULT)."
-            echo "::endgroup::"
-            exit 1
-          fi
-
-          echo "Successfully retrieved build number: $BUILD_NUMBER and result: $BUILD_RESULT"
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
-          echo "build_result=$BUILD_RESULT" >> $GITHUB_OUTPUT
-          echo "::endgroup::"
-
-      - name: Test Results
-        if: steps.monitor_job.outputs.build_number
+      - name: Write job summary
+        working-directory: ${{ matrix.name }}
+        if: always()
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          DOWNSTREAM_JOB_NAME: ${{ matrix.downstream_job_path }}
-          BUILD_NUMBER: ${{ steps.monitor_job.outputs.build_number }}
-          BUILD_RESULT: ${{ steps.monitor_job.outputs.build_result }}
+          JOB_STATUS: ${{ job.status }}
         run: |
-          echo "--- Downloading Artifacts ---"
-          JOB_PATH_URL=$(echo "${{ env.DOWNSTREAM_JOB_NAME }}" | sed 's#/#/job/#g')
-          JENKINS_JOB_URL="${{ env.JENKINS_URL }}/job/$JOB_PATH_URL"
-          ARTIFACT1="DroidStreamFile.xml"
-          ARTIFACT2="Evo_Tataplay_HW_PVRHD_Leo.xml"
-          echo "Downloading artifacts from $JENKINS_JOB_URL/$BUILD_NUMBER/artifact/"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT1" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT1"
-          curl -u "${JENKINS_USERNAME}:${JENKINS_API_TOKEN}" --fail -L -o "$ARTIFACT2" "${JENKINS_JOB_URL}/${BUILD_NUMBER}/artifact/$ARTIFACT2"
-          echo "Downloaded artifacts:"
-          ls -l "$ARTIFACT1" "$ARTIFACT2"
-          echo "--- Processing Artifacts ---"
-           if [ -f DroidStreamFile.xml ]; then
-            sed -n '/<EndSummary/,/<\/EndSummary>/p' DroidStreamFile.xml
-          else
-            echo "::warning::DroidStreamFile.xml not found. Cannot extract summary."
+          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          build_result="❓ Unknown"
+          test_result="❓ Unknown"
+
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
           fi
 
-      - name: Create artifact directory
-        if: always()
-        run: |
-          mkdir -p results/${{ matrix.display_name }}
-          if [ -f DroidStreamFile.xml ]; then
-            mv DroidStreamFile.xml results/${{ matrix.display_name }}/
-          else
-            echo "DroidStreamFile.xml not found for ${{ matrix.display_name }}"
+          if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
+            test_result="✅ Passed"
+          elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
+            test_result="❌ Failed"
+          elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
+            read _ total_case total_fail total_error < test_status.txt
+            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
           fi
 
-      - name: Upload DroidStreamFile for Summary Job
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+            test_result="🟡 Cancelled"
+          fi 
+
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'"          
+      
+      - name: Clean workspace
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: l3-hw-results
-          path: results/
-          if-no-files-found: warn
-          retention-days: 1
+        run: |
+          echo "Cleaning workspace..."
+          rm -rf "${{ github.workspace }}"/*
 
   summary:
-    name: Generate and Upload Test Summary
-    runs-on: EngIT
-    needs: tests
+    name: Generate Final Summary
+    needs: [build-test]   
+    runs-on: 
+      group: CICD_HW
     if: always()
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-
-      - name: Download all test artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts/
-          pattern: l3-hw-results
-
-      - name: Prepare summary input
+      - name: Collect results
         run: |
-          mkdir -p results
-          shopt -s nullglob
-          # The download action creates a directory for the artifact, move the contents of that directory.
-          mv artifacts/*/* results/ 2>/dev/null || echo "No artifacts found or directory structure is flat."
-          echo "Prepared files for summary generation:"
-          ls -R results
+          FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
+          echo "### Final Build/Test Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
 
-      - name: Generate Consolidated Summary
-        id: summary
-        run: |
-          python .github/scripts/generate_summary.py \
-            results \
-            L3_Tataplay_HW_summary.csv \
-            "Tataplay" \
-            "HW"
-          echo "csv_name=L3_Tataplay_HW_summary.csv" >> $GITHUB_OUTPUT
-          echo "summary_md<<EOF" >> $GITHUB_OUTPUT
-          cat summary.md >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          # Header row
+          echo "| Project | Type | Name | Build | Test |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|" >> $GITHUB_STEP_SUMMARY
 
-      - name: Upload Summary Report Artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: l3-tataplay-hw-reports
-          path: |
-            summary.md
-            ${{ steps.summary.outputs.csv_name }}
-          if-no-files-found: ignore
+          # Merge all result files into one table
+          for f in "$FILE_PATH"/result_*.csv; do
+            while IFS=, read -r project type name build test; do
+              echo "| $project | $type | $name | $build | $test |" >> $GITHUB_STEP_SUMMARY
+            done < "$f"
+          done
+
+
