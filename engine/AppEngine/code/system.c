@@ -8614,7 +8614,7 @@ STATUS ENGAPISystemProcessFactoryReset(void)
 {
     STATUS          status = OK;
     ULONG           reset_user_settings = E_NV_ALL_USER_SETTINGS;
-#ifdef ALIGN_WITH_OVP
+#if defined (ENABLE_DRM_SUPPORT) && defined (ALIGN_WITH_OVP)
     VGC_DSAM_STATUS dsam_status = VGC_DSAM_STATUS_OK;
     uint32_t        drm_handle = VGC_INVALID_OBJECT_HANDLE;
 
