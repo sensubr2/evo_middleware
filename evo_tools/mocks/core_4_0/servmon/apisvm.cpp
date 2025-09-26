@@ -730,6 +730,6 @@ BOOLEAN IsAutoEdidModeEnabled ()
 }
 void GetEdidAudioPref(DOLBYDIGITAL_STATUS *dd_status, USHORT *user_pref_format)
 {
-    return GetInstance<Core_4_0_Servmon_ApisvmMock>().GetEdidAudioPref(dd_status, user_pref_format);
+    GetInstance<Core_4_0_Servmon_ApisvmMock>().GetEdidAudioPref(dd_status, user_pref_format);
 }
 #endif
