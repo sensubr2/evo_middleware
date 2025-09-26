@@ -85,7 +85,7 @@ jobs:
           PROJECT="${{ matrix.project }}"
           HOST="${{ secrets.VSTB_HOST }}"
           PASS="${{ secrets.VSTB_PASSWORD }}"
-          max_retries=2
+          max_retries=3
           attempt=1
 
           while [ $attempt -le $max_retries ]; do
@@ -108,7 +108,7 @@ jobs:
             elif [ $status -eq 84 ]; then
               echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
               attempt=$((attempt + 1))
-              sleep 1200   # 20 minutes
+              sleep 480   # 8 minutes
               continue            
             else
               echo "Failed with exit code $status (not retryable)"
