@@ -1,0 +1,216 @@
+name: L4_Genie_soak_Tataplay
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Git commit SHA to build (optional)'
+        required: false
+        type: string
+      pr_number:
+        description: 'PR number (optional)'
+        required: false
+        type: number
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+
+  push:
+    branches:
+      -  amit_L4_genie
+env:
+  SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
+  NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on:
+      group: CICD 
+    environment: VSTB_HOST
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=Genie_build PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB__Phoenix1, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          
+         
+
+    steps:    
+      - name: Prepare Project
+        id: prep
+        run: |
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build_genie.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
+      - name: Upload Build Image
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
+
+          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          else
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          fi
+          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+
+      - name: Test ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          set +e   # allow non-zero exit codes, we will handle them manually
+
+          TYPE="${{ matrix.type }}"
+          TARGET="${{ matrix.target }}"
+          PROJECT="${{ matrix.project }}"
+          HOST="${{ secrets.VSTB_HOST }}"
+          PASS="${{ secrets.VSTB_PASSWORD }}"
+          max_retries=2
+          attempt=1
+
+          while [ $attempt -le $max_retries ]; do
+            echo "Attempt $attempt..."
+            if [ "$TYPE" = "PVR" ]; then
+              $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            else              
+              $SCRIPT_DIR/zapper_test_genie.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            fi
+            status=$?
+            echo "Status: $status"
+            if [ $status -eq 0 ]; then
+              echo "Success on attempt $attempt"
+              exit 0
+            elif [ $status -eq 85 ]; then
+              echo "Retry condition met (exit 85)"
+              attempt=$((attempt + 1))
+              sleep 10
+              continue
+            elif [ $status -eq 84 ]; then
+              echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
+              attempt=$((attempt + 1))
+              sleep 1200   # 20 minutes
+              continue            
+            else
+              echo "Failed with exit code $status (not retryable)"
+              exit 0
+            fi
+          done
+          echo "Max retries reached, failing..."
+          exit 0
+        env:
+          EXTRA_PARAMS: ${{ matrix.extra_params }}     
+
+      - name: Upload Test Report 
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
+
+          if [ -s "$REPORT_FILE" ]; then
+            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
+            echo "Test report uploaded to $FILE_PATH"
+            # Extract Test Pass Fail and Error counts
+            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
+            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
+            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
+            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
+
+            if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
+              echo "Testcases failed inside test job => TEST_UNSTABLE"
+              echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+              exit 1
+            else
+              echo "TEST_PASSED $total_pass" > test_status.txt
+            fi
+          else
+            echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
+            echo "TEST_FAILED" > test_status.txt
+            exit 1
+          fi
+
+      - name: Write job summary
+        working-directory: ${{ matrix.name }}
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |          
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          build_result="❓ Unknown"
+          test_result="❓ Unknown"
+
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
+          fi
+
+          if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
+            test_result="✅ Passed"
+          elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
+            test_result="❌ Failed"
+          elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
+            read _ total_case total_fail total_error < test_status.txt
+            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
+          fi
+
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+            test_result="🟡 Cancelled"
+          fi 
+
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'"          
+      
+      #- name: Clean workspace
+      #  if: always()
+      #  run: |
+      #    echo "Cleaning workspace..."
+      #    rm -rf "${{ github.workspace }}"/*
+
+  summary:
+    name: Generate Final Summary
+    needs: [build-test]   
+    runs-on: 
+      group: CICD
+    if: always()
+    steps:
+      - name: Collect results
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+
+          echo "### Final Build/Test Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # Header row
+          echo "| Project | Type | Name | Build | Test |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|" >> $GITHUB_STEP_SUMMARY
+
+          # Merge all result files into one table
+          for f in "$FILE_PATH"/result_*.csv; do
+            while IFS=, read -r project type name build test; do
+              echo "| $project | $type | $name | $build | $test |" >> $GITHUB_STEP_SUMMARY
+            done < "$f"
+          done
