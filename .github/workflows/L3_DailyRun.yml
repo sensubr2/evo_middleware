@@ -17,6 +17,9 @@ concurrency:
 env:
   SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
   NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+  PR_NUMBER: ${{ inputs.pr_number }}
+  COMMIT_SHA: ${{ inputs.commit_sha }}          
+  RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
 
 jobs:
   build-test:

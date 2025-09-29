@@ -27,7 +27,7 @@ env:
   WF_NAME_SAFE: "L3_Tataplay"
   PR_NUMBER: ${{ inputs.pr_number }}
   COMMIT_SHA: ${{ inputs.commit_sha }}          
-  RUN_NUMBER: ${{ github.run_number }}
+  RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
 
 jobs:
   build-test:
