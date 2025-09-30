@@ -135,12 +135,44 @@ jobs:
             total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
             total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
 
+            failure_details=""
             if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
               echo "Testcases failed inside test job => TEST_UNSTABLE"
               echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
-              exit 1      
+              # Extract failure details
+              awk '
+                /<TestCase name=/ {
+                  in_test_case=1
+                  tc_name=$0
+                  sub(/.*name="/, "", tc_name)
+                  sub(/".*/, "", tc_name)
+                  failed_sequences=""
+                  is_failed=0
+                }
+  
+                # Match <Result>Fail (possibly with spaces/newlines)
+                in_test_case && /<Result>[[:space:]]*Fail[[:space:]]*/ { is_failed=1 }
+  
+                # Match <Sequence ... result=" Fail" or result="fail"
+                in_test_case && /<Sequence/ && /result=/ {
+                  if ($0 ~ /result=["'\''][[:space:]]*[Ff]ail["'\'']/) {
+                    seq_name=$0
+                    sub(/.*name="/, "", seq_name)
+                    sub(/".*/, "", seq_name)
+                    failed_sequences = (failed_sequences == "" ? seq_name : failed_sequences ", " seq_name)
+                  }
+                }
+  
+                /<\/TestCase>/ {
+                  if (is_failed) { print "• " tc_name " : " failed_sequences }
+                  in_test_case=0
+                }
+              ' "$REPORT_FILE" | tr '\n' ';' > failure_details.txt
+              exit 1
             else
               echo "TEST_PASSED $total_pass" > test_status.txt
+              # Create an empty failure details file for passed tests
+              echo "N/A" > failure_details.txt
             fi
           else
             echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
@@ -160,6 +192,7 @@ jobs:
 
           build_result="❓ Unknown"
           test_result="❓ Unknown"
+          failure_details="-"
 
           if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
             build_result="✅ Passed"
@@ -173,16 +206,18 @@ jobs:
             test_result="❌ Failed"
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
-            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
+            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)" # NOSONAR
+            failure_details=$(cat failure_details.txt)
           fi
 
           if [ "$JOB_STATUS" = "cancelled" ]; then
             build_result="🟡 Cancelled"
             test_result="🟡 Cancelled"
+            failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'"          
-      
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_result|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+
       - name: Clean workspace
         if: always()
         run: |
@@ -204,16 +239,12 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
 
           # Header row
-          echo "| Project | Type | Name | Build | Test |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------|------|------|-------|------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Project | Type | Name | Build | Test | Failure Details |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|-----------------|" >> $GITHUB_STEP_SUMMARY
 
           # Merge all result files into one table
           for f in "$FILE_PATH"/result_*.csv; do
-            while IFS=, read -r project type name build test; do
-              echo "| $project | $type | $name | $build | $test |" >> $GITHUB_STEP_SUMMARY
+            while IFS='|' read -r project type name build test details; do
+              echo "| $project | $type | $name | $build | $test | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
             done < "$f"
           done
-
-
-
-
