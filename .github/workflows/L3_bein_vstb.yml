@@ -41,6 +41,11 @@ jobs:
         include:
           - { name: vSTB_ZapHD_Pace, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: aszpb1_v, extra_params: "MAKE=/usr/bin/make" }
           - { name: vSTB_DvrliteType2HD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_ZapHD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType1.5HD_Humax, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType1.5HD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_PVRHD_Pace, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_PVRHD_Tch, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make" }
 
     steps:    
       - name: Prepare Project
